@@ -74,25 +74,6 @@
   overflow: visible;
 }
 
-.intro__ring {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ring-draw 1500ms var(--ease-orbit) 750ms forwards;
-}
-
-@keyframes ring-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-.intro__satellite {
-  opacity: 0;
-  animation: sat-in 200ms linear 750ms forwards;
-}
-
-@keyframes sat-in {
-  to { opacity: 1; }
-}
-
 .intro__word {
   font-family: var(--font-display);
   font-weight: 600;

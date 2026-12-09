@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.0.005 (alpha)
+
+- Smoother orbit: ring, satellite and its glowing comet tail now run on one frame-accurate clock instead of separate CSS/SVG animations.
+- The satellite bursts into clean sparks with a soft light flash and shock ring when the orbit closes.
+- Startup sound is now "Glass", retimed to the burst (tiny spark plings on the burst moment) and much quieter (about -8 dB).
+- Intro timeline shared between animation and sound (`src/components/introTimeline.ts`).
+
+![Funken](docs/screenshots/06-orbit-funken.png)
+
 ## v0.0.004 (alpha)
 
 - New default startup sound "Air": a soft breath that moves with the satellite, air that gently sings in a chord, and a light high bell with a long airy tail when the orbit closes.

@@ -3,9 +3,9 @@
  * (timed to the orbit intro) and shipped as a WAV asset; only the selected
  * variant is bundled into the app.
  */
-import startupUrl from "../../../assets/sounds/startup-air.wav";
+import startupUrl from "../../../assets/sounds/startup-glass.wav";
 
-const VOLUME = 0.55;
+const VOLUME = 0.22; // quiet on purpose: a greeting, not an alarm
 
 export interface StartupSound {
   /** Fades out quickly (used when the intro is skipped). */

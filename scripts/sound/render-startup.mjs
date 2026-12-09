@@ -3,8 +3,8 @@
  *
  * Renders the startup sound variants offline into WAV files, timed to the
  * orbit intro (see src/components/OrbitIntro.css):
- *   0.25s mark appears · 0.75s–2.25s satellite orbit · ~2.1s orbit closes,
- *   wordmark opens · 2.45s intro fades.
+ *   0.25s mark appears · 0.75s–2.1s satellite orbit · 2.1s satellite bursts
+ *   into sparks · 2.75s intro fades. Keep in sync with src/components/introTimeline.ts.
  *
  * Usage: node scripts/sound/render-startup.mjs [outDir]
  * Output: startup-air.wav (default), startup-bloom.wav, startup-glass.wav, startup-deep.wav
@@ -15,7 +15,7 @@ import { join } from "node:path";
 const SR = 48000;
 const LENGTH = 4.6; // seconds
 const ORBIT_START = 0.75;
-const ORBIT_DUR = 1.5;
+const ORBIT_DUR = 1.35; // satellite completes the orbit and bursts at ARRIVAL
 const ARRIVAL = 2.1;
 
 // ---------------------------------------------------------------- helpers
@@ -258,6 +258,17 @@ function glass() {
     dry.add(ORBIT_START, 3, v, pan, 0.035);
     send.add(ORBIT_START, 3, v, pan, 0.05);
   }
+
+  // Sparks: tiny high glass plings scattering right after the burst.
+  const scatter = rng(5);
+  [100, 103, 98, 107, 105, 102, 110, 104, 108].forEach((note, k) => {
+    const at = ARRIVAL + 0.015 + k * 0.032 + Math.abs(scatter()) * 0.02;
+    const v = fmBell(midi(note), { ratio: 2.0, index: 0.8, indexDecay: 0.05, decay: 0.35, attack: 0.001 });
+    const pan = scatter() * 0.9;
+    const g = 0.03 * Math.exp(-k * 0.18);
+    dry.add(at, 0.5, v, pan, g);
+    send.add(at, 0.5, v, pan, g * 2);
+  });
 
   // Landing: E5 + B5 + E6 bell, rolled up.
   [[76, 0, 0.15, -0.25], [83, 0.05, 0.12, 0.25], [88, 0.1, 0.08, 0]].forEach(([note, off, g, pan]) => {

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { playStartupSound, type StartupSound } from "../lib/sound/startupSound";
 import mark from "../../assets/brand/subnet-mark.png";
+import { OrbitSystem } from "./OrbitSystem";
+import { INTRO } from "./introTimeline";
 import "./OrbitIntro.css";
 
-const DURATION_MS = 3000;
-const LEAVE_AT_MS = 2450;
+const DURATION_MS = INTRO.done * 1000;
+const LEAVE_AT_MS = INTRO.leave * 1000;
 
 /** Deterministic star field so every start looks the same calm sky. */
 function makeStars(count: number) {
@@ -21,12 +23,13 @@ function makeStars(count: number) {
 
 /**
  * Startup sequence: stars appear, the SUBNET mark settles in, a satellite
- * draws its orbit once around it, the wordmark opens up, then everything
- * steps back to reveal the app, with a synced sound. Click or any key skips it.
+ * draws its orbit once around it and bursts into sparks, the wordmark opens up,
+ * then everything steps back to reveal the app, with a synced sound. Click or any key skips it.
  */
 export function OrbitIntro({ onDone }: { onDone: () => void }) {
   const stars = useMemo(() => makeStars(70), []);
   const [leaving, setLeaving] = useState(false);
+  const [startedAt] = useState(() => performance.now());
   const sound = useRef<StartupSound | null>(null);
 
   const skip = () => {
@@ -78,38 +81,7 @@ export function OrbitIntro({ onDone }: { onDone: () => void }) {
       </svg>
 
       <div className="intro__stage">
-        <svg className="intro__orbit" viewBox="0 0 400 400" aria-hidden="true">
-          <defs>
-            <linearGradient id="orbitStroke" x1="0" x2="1">
-              <stop offset="0" stopColor="#7c4dff" stopOpacity="0.05" />
-              <stop offset="0.6" stopColor="#7c4dff" stopOpacity="0.7" />
-              <stop offset="1" stopColor="#c56bff" stopOpacity="0.9" />
-            </linearGradient>
-            <radialGradient id="satGlow">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="0.35" stopColor="#d9c7ff" />
-              <stop offset="1" stopColor="#7c4dff" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <g transform="rotate(-22 200 200)">
-            <path
-              id="orbitPath"
-              className="intro__ring"
-              d="M15,200 a185,62 0 1,0 370,0 a185,62 0 1,0 -370,0"
-              fill="none"
-              stroke="url(#orbitStroke)"
-              strokeWidth="1.4"
-              pathLength={1}
-            />
-            <g className="intro__satellite">
-              <circle r="9" fill="url(#satGlow)" />
-              <circle r="2.4" fill="#fff" />
-              <animateMotion dur="1.5s" begin="0.75s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" rotate="auto">
-                <mpath href="#orbitPath" />
-              </animateMotion>
-            </g>
-          </g>
-        </svg>
+        <OrbitSystem startedAt={startedAt} />
         <img className="intro__mark" src={mark} alt="" draggable={false} />
       </div>
 
