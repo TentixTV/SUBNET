@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.003 (alpha)
+
+- New startup sound "Bloom": a warm chord that blooms with the orbit, glass notes riding along with the satellite, and a soft bell when the orbit closes. Replaces the v0.0.002 sound.
+- Sound is rendered offline by `scripts/sound/render-startup.mjs` (with reverb and stereo movement); two more variants, "Glass" and "Deep", are in `assets/sounds/` for comparison.
+
 ## v0.0.002 (alpha)
 
 - Startup sound for the orbit intro: an airy sweep that travels with the satellite (left, right, left) and a clean two-note chime when the orbit closes. Synthesised live, no audio files. Stops when the intro is skipped; off when the system asks for reduced motion.
