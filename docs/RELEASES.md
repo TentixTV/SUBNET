@@ -34,13 +34,12 @@ removes them afterwards. Output in `target\release\bundle\nsis\`:
 
 The app checks
 `https://github.com/TentixTV/SUBNET/releases/download/channel-alpha/latest.json`.
-**This repo is private, so that URL is not reachable for the app.** Before the
-first update goes out, pick one of:
+The repository is public, so this works as soon as a GitHub release with the tag
+`channel-alpha` contains `latest.json` and the signed installer. Note: anything
+attached to a release in a public repo can be downloaded by anyone. As long as
+there should be no public download, no such release is created.
 
-1. a separate public repo only for release files (e.g. `TentixTV/subnet-releases`), or
-2. own static hosting (any HTTPS URL).
-
-Then change the endpoint in `tauri.conf.json`. `latest.json` looks like:
+`latest.json` looks like:
 
 ```json
 {
@@ -50,7 +49,7 @@ Then change the endpoint in `tauri.conf.json`. `latest.json` looks like:
   "platforms": {
     "windows-x86_64": {
       "signature": "<contents of the .sig file>",
-      "url": "https://<host>/SUBNET_0.0.2_x64-setup.exe"
+      "url": "https://github.com/TentixTV/SUBNET/releases/download/channel-alpha/SUBNET_0.0.2_x64-setup.exe"
     }
   }
 }
