@@ -1,0 +1,23 @@
+# deps / builds
+node_modules/
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+
+# signing keys & secrets: NIEMALS committen
+*.key
+*.key.pub.bak
+.env
+.env.*
+!.env.example
+keys/
+secrets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

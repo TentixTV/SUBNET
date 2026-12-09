@@ -1,0 +1,248 @@
+.auth {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: auth-in 600ms var(--ease-out) both;
+}
+
+@keyframes auth-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.auth__column {
+  width: min(100% - 2 * var(--s6), 380px);
+  margin: auto;
+  padding: var(--s5) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth__mark {
+  width: 52px;
+  height: 52px;
+  margin-left: -5px;
+  margin-bottom: var(--s4);
+  filter: drop-shadow(0 0 18px rgba(124, 77, 255, 0.35));
+}
+
+.auth__title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.auth__lead {
+  margin: var(--s2) 0 var(--s5);
+  color: var(--mist);
+  font-size: var(--text-md);
+}
+
+/* Segmented switch with a sliding thumb. */
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--dusk);
+  border: 1px solid var(--line);
+  margin-bottom: var(--s4);
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-sm);
+  background: var(--haze);
+  border: 1px solid var(--line-strong);
+  transition: transform var(--t-med) var(--ease-out);
+}
+
+.switch[data-mode="create"] .switch__thumb {
+  transform: translateX(100%);
+}
+
+.switch button {
+  position: relative;
+  border: 0;
+  background: none;
+  height: 34px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--mist);
+  transition: color var(--t-fast);
+}
+
+.switch button[aria-selected="true"],
+.switch button:hover {
+  color: var(--starlight);
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--starlight);
+  display: flex;
+  justify-content: space-between;
+}
+
+.field__hint {
+  font-weight: 500;
+  color: var(--mist-dim);
+}
+
+.field__box {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--dusk);
+  border: 1px solid var(--line);
+  transition: border-color var(--t-fast), box-shadow var(--t-med), background var(--t-fast);
+}
+
+.field__box:hover {
+  border-color: var(--line-strong);
+}
+
+.field__box:focus-within {
+  border-color: rgba(124, 77, 255, 0.6);
+  background: #181427;
+  box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.12);
+}
+
+.field__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  color: var(--mist-dim);
+  transition: color var(--t-fast), filter var(--t-med);
+}
+
+.field__box:focus-within .field__icon {
+  color: #b9a3ff;
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.field__box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: var(--text-md);
+  user-select: text;
+}
+
+.field__box input::placeholder {
+  color: var(--mist-dim);
+}
+
+.field__toggle {
+  width: 40px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--mist-dim);
+  display: grid;
+  place-items: center;
+}
+
+.field__toggle:hover {
+  color: var(--starlight);
+}
+
+.auth__error {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.primary {
+  position: relative;
+  height: 48px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: linear-gradient(100deg, var(--orbit), var(--nebula));
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--text-md);
+  box-shadow: 0 6px 22px -8px rgba(124, 77, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow var(--t-med) var(--ease-out), transform var(--t-fast), filter var(--t-fast);
+  overflow: hidden;
+}
+
+/* A light sweep crosses the button on hover, like a satellite passing. */
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+
+.primary:hover:not(:disabled) {
+  box-shadow: 0 8px 30px -6px rgba(150, 100, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.primary:hover:not(:disabled)::after {
+  transform: translateX(100%);
+  transition: transform 700ms var(--ease-out);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.primary:disabled {
+  filter: saturate(0.4) brightness(0.7);
+  cursor: default;
+  box-shadow: none;
+}
+
+.primary__label {
+  position: relative;
+}
+
+.auth__footer {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--s3) var(--s4);
+  font-size: var(--text-xs);
+  color: var(--mist-dim);
+}
+
+.auth__local {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 8px var(--ember);
+}

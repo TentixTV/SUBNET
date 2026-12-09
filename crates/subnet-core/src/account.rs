@@ -1,0 +1,233 @@
+﻿//! Local accounts.
+//!
+//! SUBNET has no central server: an account lives on this device. The password
+//! is never stored, only an Argon2id hash of it. Later phases attach a
+//! cryptographic identity (key pair) to the account for peer-to-peer use.
+
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+use argon2::{
+    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    Argon2,
+};
+use rand_core::{OsRng, RngCore};
+use serde::{Deserialize, Serialize};
+
+const STORE_FILE: &str = "accounts.json";
+const STORE_VERSION: u32 = 1;
+
+pub const USERNAME_MIN: usize = 3;
+pub const USERNAME_MAX: usize = 24;
+pub const DISPLAY_NAME_MAX: usize = 32;
+pub const PASSWORD_MIN: usize = 8;
+
+#[derive(Debug, thiserror::Error)]
+pub enum AccountError {
+    #[error("username_invalid")]
+    UsernameInvalid,
+    #[error("username_taken")]
+    UsernameTaken,
+    #[error("display_name_invalid")]
+    DisplayNameInvalid,
+    #[error("password_too_short")]
+    PasswordTooShort,
+    #[error("invalid_credentials")]
+    InvalidCredentials,
+    #[error("storage: {0}")]
+    Storage(String),
+}
+
+impl AccountError {
+    /// Stable machine-readable code for the UI.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::UsernameInvalid => "username_invalid",
+            Self::UsernameTaken => "username_taken",
+            Self::DisplayNameInvalid => "display_name_invalid",
+            Self::PasswordTooShort => "password_too_short",
+            Self::InvalidCredentials => "invalid_credentials",
+            Self::Storage(_) => "storage",
+        }
+    }
+}
+
+/// Public view of an account (never contains the hash).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Account {
+    pub id: String,
+    pub username: String,
+    pub display_name: String,
+    pub created_at: u64,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredAccount {
+    #[serde(flatten)]
+    account: Account,
+    password_hash: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StoreFile {
+    version: u32,
+    accounts: Vec<StoredAccount>,
+}
+
+pub struct AccountStore {
+    path: PathBuf,
+}
+
+impl AccountStore {
+    /// Opens (or lazily creates) the store inside `dir`.
+    pub fn open(dir: impl AsRef<Path>) -> Self {
+        Self { path: dir.as_ref().join(STORE_FILE) }
+    }
+
+    pub fn list(&self) -> Result<Vec<Account>, AccountError> {
+        Ok(self.load()?.accounts.into_iter().map(|s| s.account).collect())
+    }
+
+    pub fn create(&self, username: &str, display_name: &str, password: &str) -> Result<Account, AccountError> {
+        let username = normalize_username(username)?;
+        let display_name = display_name.trim();
+        let display_name = if display_name.is_empty() { username.clone() } else { display_name.to_owned() };
+        if display_name.chars().count() > DISPLAY_NAME_MAX || display_name.chars().any(char::is_control) {
+            return Err(AccountError::DisplayNameInvalid);
+        }
+        if password.chars().count() < PASSWORD_MIN {
+            return Err(AccountError::PasswordTooShort);
+        }
+
+        let mut file = self.load()?;
+        if file.accounts.iter().any(|a| a.account.username == username) {
+            return Err(AccountError::UsernameTaken);
+        }
+
+        let salt = SaltString::generate(&mut OsRng);
+        let password_hash = Argon2::default()
+            .hash_password(password.as_bytes(), &salt)
+            .map_err(|e| AccountError::Storage(e.to_string()))?
+            .to_string();
+
+        let account = Account {
+            id: new_id(),
+            username,
+            display_name,
+            created_at: now_secs(),
+        };
+        file.accounts.push(StoredAccount { account: account.clone(), password_hash });
+        self.save(&file)?;
+        Ok(account)
+    }
+
+    pub fn login(&self, username: &str, password: &str) -> Result<Account, AccountError> {
+        let username = username.trim().to_lowercase();
+        let file = self.load()?;
+        let stored = file
+            .accounts
+            .into_iter()
+            .find(|a| a.account.username == username)
+            .ok_or(AccountError::InvalidCredentials)?;
+        let hash = PasswordHash::new(&stored.password_hash).map_err(|e| AccountError::Storage(e.to_string()))?;
+        Argon2::default()
+            .verify_password(password.as_bytes(), &hash)
+            .map_err(|_| AccountError::InvalidCredentials)?;
+        Ok(stored.account)
+    }
+
+    fn load(&self) -> Result<StoreFile, AccountError> {
+        match fs::read(&self.path) {
+            Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| AccountError::Storage(e.to_string())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                Ok(StoreFile { version: STORE_VERSION, accounts: Vec::new() })
+            }
+            Err(e) => Err(AccountError::Storage(e.to_string())),
+        }
+    }
+
+    /// Writes atomically (temp file + rename) so a crash never corrupts the store.
+    fn save(&self, file: &StoreFile) -> Result<(), AccountError> {
+        let io = |e: std::io::Error| AccountError::Storage(e.to_string());
+        if let Some(dir) = self.path.parent() {
+            fs::create_dir_all(dir).map_err(io)?;
+        }
+        let tmp = self.path.with_extension("json.tmp");
+        let bytes = serde_json::to_vec_pretty(file).map_err(|e| AccountError::Storage(e.to_string()))?;
+        fs::write(&tmp, bytes).map_err(io)?;
+        fs::rename(&tmp, &self.path).map_err(io)
+    }
+}
+
+fn normalize_username(raw: &str) -> Result<String, AccountError> {
+    let name = raw.trim().to_lowercase();
+    let len = name.chars().count();
+    let valid_chars = name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.');
+    if !(USERNAME_MIN..=USERNAME_MAX).contains(&len) || !valid_chars {
+        return Err(AccountError::UsernameInvalid);
+    }
+    Ok(name)
+}
+
+fn new_id() -> String {
+    let mut bytes = [0u8; 16];
+    OsRng.fill_bytes(&mut bytes);
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn now_secs() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn store() -> (tempfile::TempDir, AccountStore) {
+        let dir = tempfile::tempdir().unwrap();
+        let store = AccountStore::open(dir.path());
+        (dir, store)
+    }
+
+    #[test]
+    fn create_and_login() {
+        let (_d, s) = store();
+        let acc = s.create("Sandro", "Sandro", "supersecret").unwrap();
+        assert_eq!(acc.username, "sandro");
+        assert_eq!(acc.id.len(), 32);
+        assert_eq!(s.login("SANDRO", "supersecret").unwrap(), acc);
+        assert_eq!(s.list().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn wrong_password_is_rejected() {
+        let (_d, s) = store();
+        s.create("sandro", "", "supersecret").unwrap();
+        assert!(matches!(s.login("sandro", "nope-nope"), Err(AccountError::InvalidCredentials)));
+        assert!(matches!(s.login("ghost", "supersecret"), Err(AccountError::InvalidCredentials)));
+    }
+
+    #[test]
+    fn validation() {
+        let (_d, s) = store();
+        assert!(matches!(s.create("ab", "", "supersecret"), Err(AccountError::UsernameInvalid)));
+        assert!(matches!(s.create("no spaces", "", "supersecret"), Err(AccountError::UsernameInvalid)));
+        assert!(matches!(s.create("sandro", "", "short"), Err(AccountError::PasswordTooShort)));
+        s.create("sandro", "", "supersecret").unwrap();
+        assert!(matches!(s.create("Sandro", "", "supersecret"), Err(AccountError::UsernameTaken)));
+    }
+
+    #[test]
+    fn password_is_never_stored_in_plain_text() {
+        let (d, s) = store();
+        s.create("sandro", "", "supersecret").unwrap();
+        let raw = std::fs::read_to_string(d.path().join(STORE_FILE)).unwrap();
+        assert!(!raw.contains("supersecret"));
+        assert!(raw.contains("$argon2id$"));
+    }
+}

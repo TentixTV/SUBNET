@@ -1,0 +1,109 @@
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s5);
+  background: radial-gradient(70% 50% at 50% 45%, rgba(124, 77, 255, 0.14), transparent 70%), var(--ink);
+  overflow: hidden;
+  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out), filter 520ms var(--ease-out);
+}
+
+.intro--leaving {
+  opacity: 0;
+  transform: scale(1.06);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.intro__stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.star {
+  fill: #e9e2ff;
+  opacity: 0;
+  animation: star-in 900ms var(--ease-out) forwards;
+}
+
+.star--twinkle {
+  animation: star-in 900ms var(--ease-out) forwards, twinkle 1.6s ease-in-out 1s infinite alternate;
+}
+
+@keyframes star-in {
+  to { opacity: 0.55; }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 0.12; }
+}
+
+.intro__stage {
+  position: relative;
+  width: min(62vw, 340px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.intro__mark {
+  width: 58%;
+  opacity: 0;
+  transform: scale(0.82);
+  filter: blur(10px);
+  animation: mark-in 1100ms var(--ease-out) 250ms forwards;
+}
+
+@keyframes mark-in {
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: scale(1); filter: blur(0) drop-shadow(0 0 28px rgba(124, 77, 255, 0.45)); }
+}
+
+.intro__orbit {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  overflow: visible;
+}
+
+.intro__ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ring-draw 1500ms var(--ease-orbit) 750ms forwards;
+}
+
+@keyframes ring-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.intro__satellite {
+  opacity: 0;
+  animation: sat-in 200ms linear 750ms forwards;
+}
+
+@keyframes sat-in {
+  to { opacity: 1; }
+}
+
+.intro__word {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xl);
+  letter-spacing: 0.75em;
+  margin-right: -0.75em; /* keeps tracked text optically centred */
+  color: var(--starlight);
+  opacity: 0;
+  animation: word-in 900ms var(--ease-out) 1400ms forwards;
+}
+
+@keyframes word-in {
+  to { opacity: 1; letter-spacing: 0.42em; margin-right: -0.42em; }
+}

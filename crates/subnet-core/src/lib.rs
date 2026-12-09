@@ -1,0 +1,9 @@
+//! SUBNET core.
+//!
+//! Everything in here is plain Rust without any UI or OS-window dependency so
+//! it can later be reused by the mobile apps (iOS/Android) unchanged.
+
+pub mod account;
+pub mod version;
+
+pub use account::{Account, AccountError, AccountStore};
