@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { playStartupSound, type StartupSound } from "../lib/sound/startupSound";
 import mark from "../../assets/brand/subnet-mark.png";
 import "./OrbitIntro.css";
 
@@ -21,35 +22,45 @@ function makeStars(count: number) {
 /**
  * Startup sequence: stars appear, the SUBNET mark settles in, a satellite
  * draws its orbit once around it, the wordmark opens up, then everything
- * steps back to reveal the app. Click or any key skips it.
+ * steps back to reveal the app, with a synced sound. Click or any key skips it.
  */
 export function OrbitIntro({ onDone }: { onDone: () => void }) {
   const stars = useMemo(() => makeStars(70), []);
   const [leaving, setLeaving] = useState(false);
+  const sound = useRef<StartupSound | null>(null);
+
+  const skip = () => {
+    sound.current?.stop();
+    sound.current = null;
+    setLeaving(true);
+    setTimeout(onDone, 260);
+  };
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) sound.current = playStartupSound();
+    let finished = false;
     const leave = setTimeout(() => setLeaving(true), reduced ? 150 : LEAVE_AT_MS);
-    const done = setTimeout(onDone, reduced ? 300 : DURATION_MS);
-    const skip = () => {
-      setLeaving(true);
-      setTimeout(onDone, 260);
-    };
+    const done = setTimeout(() => {
+      finished = true; // the chime tail may ring on into the app
+      onDone();
+    }, reduced ? 300 : DURATION_MS);
     window.addEventListener("keydown", skip, { once: true });
     return () => {
       clearTimeout(leave);
       clearTimeout(done);
       window.removeEventListener("keydown", skip);
+      if (!finished) {
+        sound.current?.stop();
+        sound.current = null;
+      }
     };
   }, [onDone]);
 
   return (
     <div
       className={`intro${leaving ? " intro--leaving" : ""}`}
-      onClick={() => {
-        setLeaving(true);
-        setTimeout(onDone, 260);
-      }}
+      onClick={skip}
       aria-label="SUBNET startet"
       role="img"
     >
