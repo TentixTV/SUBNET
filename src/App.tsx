@@ -34,7 +34,7 @@ export function App() {
 
   return (
     <div className="app">
-      <TitleBar info={info} update={update} onInstallUpdate={installUpdate} installing={installing} />
+      <TitleBar update={update} onInstallUpdate={installUpdate} installing={installing} />
       <div className="app__body">
         {!introDone && <OrbitIntro onDone={finishIntro} />}
         {introDone && hasAccounts !== null && !account && (

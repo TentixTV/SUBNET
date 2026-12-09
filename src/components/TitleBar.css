@@ -32,16 +32,6 @@
   color: var(--starlight);
 }
 
-.titlebar__channel {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: var(--r-pill);
-  color: var(--ember);
-  background: rgba(255, 180, 140, 0.1);
-  border: 1px solid rgba(255, 180, 140, 0.18);
-}
-
 .titlebar__update {
   display: flex;
   align-items: center;

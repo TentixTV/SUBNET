@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.006 (alpha)
+
+- Removed the "Lokal gespeichert" label from the sign-in screen.
+- Removed the Alpha badge from the title bar.
+
 ## v0.0.005 (alpha)
 
 - Smoother orbit: ring, satellite and its glowing comet tail now run on one frame-accurate clock instead of separate CSS/SVG animations.

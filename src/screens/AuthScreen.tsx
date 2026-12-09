@@ -153,10 +153,6 @@ export function AuthScreen({ info, initialMode, onSignedIn }: Props) {
 
       <footer className="auth__footer">
         <span>{info ? `${info.displayVersion} ${info.channel}` : ""}</span>
-        <span className="auth__local">
-          <span className="auth__dot" aria-hidden="true" />
-          Lokal gespeichert
-        </span>
       </footer>
     </main>
   );

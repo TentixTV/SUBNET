@@ -11,7 +11,7 @@ export async function previewInvoke<T>(cmd: string, args: Record<string, unknown
   await new Promise((r) => setTimeout(r, 350));
   switch (cmd) {
     case "app_info":
-      return { version: "0.0.5", displayVersion: "v0.0.005", channel: "alpha" } as T;
+      return { version: "0.0.6", displayVersion: "v0.0.006", channel: "alpha" } as T;
     case "account_list":
       return [...accounts.values()].map((a) => a.account) as T;
     case "account_create": {

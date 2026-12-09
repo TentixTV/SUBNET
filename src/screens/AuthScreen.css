@@ -232,17 +232,3 @@
   font-size: var(--text-xs);
   color: var(--mist-dim);
 }
-
-.auth__local {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.auth__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ember);
-  box-shadow: 0 0 8px var(--ember);
-}
