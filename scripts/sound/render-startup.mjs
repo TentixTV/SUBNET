@@ -7,7 +7,7 @@
  *   wordmark opens · 2.45s intro fades.
  *
  * Usage: node scripts/sound/render-startup.mjs [outDir]
- * Output: startup-bloom.wav, startup-glass.wav, startup-deep.wav
+ * Output: startup-air.wav (default), startup-bloom.wav, startup-glass.wav, startup-deep.wav
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -107,6 +107,26 @@ function lowpass(source, cutoffAt, q = 0.7) {
     ic1 = 2 * v1 - ic1;
     ic2 = 2 * v2 - ic2;
     return v2;
+  };
+}
+
+/** Zero-delay-feedback state-variable bandpass (unity gain at centre). */
+function bandpass(source, freqAt, q = 1) {
+  let ic1 = 0;
+  let ic2 = 0;
+  return (t) => {
+    const x = source(t);
+    const g = Math.tan((Math.PI * clamp(freqAt(t), 20, SR * 0.45)) / SR);
+    const k = 1 / q;
+    const a1 = 1 / (1 + g * (g + k));
+    const a2 = g * a1;
+    const a3 = g * a2;
+    const v3 = x - ic2;
+    const v1 = a1 * ic1 + a2 * v3;
+    const v2 = ic2 + a2 * ic1 + a3 * v3;
+    ic1 = 2 * v1 - ic1;
+    ic2 = 2 * v2 - ic2;
+    return v1 * k;
   };
 }
 
@@ -298,6 +318,59 @@ function deep() {
   return dry;
 }
 
+/** Airy: breath that travels with the satellite, air that sings in a chord, a soft high bell. */
+function air() {
+  const dry = new Bus();
+  const send = new Bus();
+
+  // Breath: noise through a soft bandpass that brightens with the orbit and moves with the satellite.
+  const n1 = rng(7);
+  const breathRaw = bandpass(n1, (t) => {
+    const p = orbitProgress(t + 0.4);
+    return 700 + 2600 * Math.sin(p * Math.PI) + 500 * p;
+  }, 0.9);
+  // Round off the top so it breathes instead of hissing.
+  const breath = lowpass(lowpass(breathRaw, () => 4200, 0.6), () => 4200, 0.6);
+  dry.add(0.4, 2.6, (t) => {
+    const abs = t + 0.4;
+    const rise = clamp((abs - 0.4) / 1.3, 0, 1);
+    const fall = abs > 1.9 ? Math.exp(-(abs - 1.9) * 3.2) : 1;
+    return breath(t) * Math.pow(Math.sin((rise * Math.PI) / 2), 2) * fall;
+  }, (t) => orbitPan(t + 0.4), 0.3);
+
+  // Sparkle: very quiet high air on top, wide.
+  for (const [seed, pan] of [[11, -0.8], [12, 0.8]]) {
+    const hi = bandpass(rng(seed), () => 6000, 0.8);
+    const v = (t) => hi(t) * Math.sin(clamp(t / 2.2, 0, 1) * Math.PI);
+    dry.add(0.6, 2.2, v, pan, 0.007);
+    send.add(0.6, 2.2, v, pan, 0.012);
+  }
+
+  // Singing air: noise through narrow resonances tuned to Emaj9 (E5 B5 D#6 F#6 G#6).
+  [[76, -0.6], [83, 0.5], [87, -0.2], [90, 0.7], [92, -0.8]].forEach(([note, pan], i) => {
+    const f = midi(note);
+    const tone = bandpass(rng(100 + i), (t) => f * (1 + 0.002 * Math.sin(TAU * (0.7 + i * 0.13) * t)), 45);
+    const v = (t) => {
+      const abs = t + 0.6;
+      const rise = clamp((abs - 0.6 - i * 0.12) / 1.4, 0, 1);
+      const fall = abs > ARRIVAL + 0.2 ? Math.exp(-(abs - ARRIVAL - 0.2) * 1.6) : 1;
+      return tone(t) * Math.pow(Math.sin((rise * Math.PI) / 2), 2) * fall;
+    };
+    dry.add(0.6, 3.8, v, pan, 0.32);
+    send.add(0.6, 3.8, v, pan, 0.3);
+  });
+
+  // Soft breath-bell at the arrival: slow-ish attack (no pluck), long airy tail.
+  [[88, 0, 0.055, -0.3], [95, 0.06, 0.04, 0.35], [100, 0.12, 0.018, 0]].forEach(([note, off, g, pan]) => {
+    const v = fmBell(midi(note), { ratio: 2.0, index: 0.5, indexDecay: 0.5, decay: 2.4, attack: 0.05 });
+    dry.add(ARRIVAL + off, 2.5, v, pan, g);
+    send.add(ARRIVAL + off, 2.5, v, pan, g * 2.4);
+  });
+
+  dry.mix(reverb(send, { room: 0.92, damp: 0.2 }), 1);
+  return dry;
+}
+
 // ---------------------------------------------------------------- master + write
 
 function master(bus) {
@@ -362,7 +435,7 @@ function report(name, bus) {
 
 const outDir = process.argv[2] ?? "assets/sounds";
 mkdirSync(outDir, { recursive: true });
-for (const [name, fn] of [["bloom", bloom], ["glass", glass], ["deep", deep]]) {
+for (const [name, fn] of [["air", air], ["bloom", bloom], ["glass", glass], ["deep", deep]]) {
   const bus = master(fn());
   report(name, bus);
   writeFileSync(join(outDir, `startup-${name}.wav`), wav(bus));

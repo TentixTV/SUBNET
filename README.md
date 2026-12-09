@@ -3,7 +3,7 @@
 Local-first chat platform for Windows. Communities, chat and voice without a
 central server. Proprietary software, see [LICENSE](LICENSE).
 
-> Status: **v0.0.003** (alpha, no download yet)
+> Status: **v0.0.004** (alpha, no download yet)
 
 ![Konto erstellen](docs/screenshots/03-konto-ausgefuellt.png)
 

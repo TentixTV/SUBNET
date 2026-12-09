@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.004 (alpha)
+
+- New default startup sound "Air": a soft breath that moves with the satellite, air that gently sings in a chord, and a light high bell with a long airy tail when the orbit closes.
+- "Bloom", "Glass" and "Deep" stay in `assets/sounds/` for comparison; only the selected sound is bundled.
+
 ## v0.0.003 (alpha)
 
 - New startup sound "Bloom": a warm chord that blooms with the orbit, glass notes riding along with the satellite, and a soft bell when the orbit closes. Replaces the v0.0.002 sound.

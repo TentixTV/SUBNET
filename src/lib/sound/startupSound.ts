@@ -3,7 +3,7 @@
  * (timed to the orbit intro) and shipped as a WAV asset; only the selected
  * variant is bundled into the app.
  */
-import startupUrl from "../../../assets/sounds/startup-bloom.wav";
+import startupUrl from "../../../assets/sounds/startup-air.wav";
 
 const VOLUME = 0.55;
 
