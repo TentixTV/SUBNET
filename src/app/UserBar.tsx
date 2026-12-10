@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../components/Icon";
 import { mediaUrl, type PresenceKind } from "../lib/api";
 import { Avatar } from "../ui/Avatar";
-import { Modal } from "../ui/Modal";
+import { createPortal } from "react-dom";
 import { BadgeRow, useBadges } from "../ui/Badge";
-import { PRESENCE_HINT, PRESENCE_LABEL, designName, StatusGlyph } from "../ui/StatusDot";
+import { PRESENCE_LABEL, designName, StatusGlyph } from "../ui/StatusDot";
 import type { Nav } from "./nav";
 import { useSession } from "./session";
 
 const DURATIONS: { label: string; secs: number | null }[] = [
-  { label: "30 Minuten", secs: 30 * 60 },
-  { label: "1 Stunde", secs: 3600 },
-  { label: "6 Stunden", secs: 6 * 3600 },
-  { label: "24 Stunden", secs: 24 * 3600 },
-  { label: "3 Tage", secs: 3 * 86400 },
-  { label: "7 Tage", secs: 7 * 86400 },
-  { label: "Bis ich es wieder ausschalte", secs: null },
+  { label: "Für 15 Minuten", secs: 15 * 60 },
+  { label: "Für 1 Stunde", secs: 3600 },
+  { label: "Für 8 Stunden", secs: 8 * 3600 },
+  { label: "Für 24 Stunden", secs: 24 * 3600 },
+  { label: "Für 3 Tage", secs: 3 * 86400 },
+  { label: "Für immer", secs: null },
 ];
+
+const FLY_HINT: Partial<Record<PresenceKind, string>> = {
+  dnd: "Du bekommst keine Töne und keine Hinweise",
+  offline: "Du wirst für andere als offline angezeigt",
+  custom: "Dein selbst gezeichneter Punkt",
+};
 
 export function untilText(until: number | null) {
   if (!until) return null;
@@ -117,34 +122,55 @@ function ProfileMenu({ nav, onClose }: { nav: Nav; onClose: () => void }) {
   const s = useSession();
   const { account, data } = s;
   const ref = useRef<HTMLDivElement>(null);
-  const [ask, setAsk] = useState<PresenceKind | null>(null);
+  const statusRow = useRef<HTMLButtonElement>(null);
+  const [fly, setFly] = useState<{ left: number; bottom: number } | null>(null);
+  const [sub, setSub] = useState<{ kind: PresenceKind; left: number; top: number } | null>(null);
+  const timer = useRef(0);
+  const stay = () => window.clearTimeout(timer.current);
+  const leave = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setFly(null);
+      setSub(null);
+    }, 260);
+  };
+  const openFly = () => {
+    stay();
+    const r = statusRow.current?.getBoundingClientRect();
+    if (r) setFly({ left: r.right + 6, bottom: Math.max(8, window.innerHeight - r.bottom - 60) });
+  };
+  const openSub = (kind: PresenceKind, el: HTMLElement) => {
+    stay();
+    const r = el.getBoundingClientRect();
+    setSub({ kind, left: r.right + 6, top: Math.min(r.top - 6, window.innerHeight - 290) });
+  };
   const [statusText, setStatusText] = useState(data.profile.statusText);
   const banner = mediaUrl(data.profile.banner);
 
   useEffect(() => {
     const down = (e: MouseEvent) => {
-      if (ask) return;
       const t = e.target as HTMLElement;
-      if (!ref.current?.contains(t) && !t.closest(".userbar__me")) onClose();
+      if (!ref.current?.contains(t) && !t.closest(".userbar__me") && !t.closest(".pmenu-fly")) onClose();
     };
-    const key = (e: KeyboardEvent) => e.key === "Escape" && !ask && onClose();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("mousedown", down);
     window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("mousedown", down);
       window.removeEventListener("keydown", key);
     };
-  }, [onClose, ask]);
+  }, [onClose]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const pick = (kind: PresenceKind) => {
-    if (kind === "dnd" || kind === "offline") return setAsk(kind);
-    if (kind === "custom") {
+  const pick = (kind: PresenceKind, secs: number | null) => {
+    setFly(null);
+    setSub(null);
+    if (kind === "custom" && !data.statusDesign) {
       onClose();
-      if (data.statusDesign) void s.setPresence("custom", null);
-      else nav.open({ kind: "studio" });
+      nav.open({ kind: "studio" });
       return;
     }
-    void s.setPresence(kind, null);
+    void s.setPresence(kind, secs);
   };
 
   const saveStatusText = () => {
@@ -191,80 +217,115 @@ function ProfileMenu({ nav, onClose }: { nav: Nav; onClose: () => void }) {
           />
         </label>
 
-        <div className="pmenu__list" role="menu">
-          {kinds.map((k) => {
-            const current = data.presence.kind === k;
-            return (
-              <button key={k} className={`pmenu__status${current ? " pmenu__status--on" : ""}`} onClick={() => pick(k)} role="menuitemradio" aria-checked={current}>
-                <StatusGlyph kind={k} design={k === "custom" ? data.statusDesign : undefined} size={14} />
-                <span className="pmenu__status-text">
-                  <span>{k === "custom" && data.statusDesign ? designName(data.statusDesign) : PRESENCE_LABEL[k]}</span>
-                  <small>
-                    {current && data.presence.until ? untilText(data.presence.until) : k === "custom" && !data.statusDesign ? "Im Status-Studio zeichnen" : PRESENCE_HINT[k]}
-                  </small>
-                </span>
-                {(k === "dnd" || k === "offline" || k === "custom") && <Icon name="chevronRight" size={16} />}
-              </button>
-            );
-          })}
-          {data.statusDesign && (
-            <button
-              className="pmenu__link"
-              onClick={() => {
-                onClose();
-                nav.open({ kind: "studio" });
-              }}
-            >
-              <Icon name="palette" size={16} /> Eigenen Status bearbeiten
-            </button>
-          )}
-        </div>
-
-        <div className="pmenu__foot">
+        <div className="pmenu__card" role="menu">
           <button
-            className="pmenu__link"
+            className="pmenu__item"
             onClick={() => {
               onClose();
               nav.open({ kind: "settings", section: "profile" });
             }}
           >
-            <Icon name="edit" size={16} /> Profil bearbeiten
+            <Icon name="edit" size={17} /> <span>Profil bearbeiten</span>
           </button>
+          <button
+            ref={statusRow}
+            className={`pmenu__item${fly ? " pmenu__item--open" : ""}`}
+            onMouseEnter={() => openFly()}
+            onMouseLeave={leave}
+            onClick={() => (fly ? setFly(null) : openFly())}
+            aria-haspopup="menu"
+          >
+            <StatusGlyph kind={data.presence.kind} design={data.presence.kind === "custom" ? data.statusDesign : undefined} size={14} />
+            <span className="pmenu__item-text">
+              <span>{data.presence.kind === "custom" ? designName(data.statusDesign) : PRESENCE_LABEL[data.presence.kind]}</span>
+              {data.presence.until && <small>{untilText(data.presence.until)}</small>}
+            </span>
+            <Icon name="chevronRight" size={16} />
+          </button>
+          <div className="pmenu__sep" />
+          <button
+            className="pmenu__item"
+            onClick={() => {
+              onClose();
+              nav.open({ kind: "settings", section: "badges" });
+            }}
+          >
+            <Icon name="star" size={17} /> <span>Abzeichen</span>
+          </button>
+          <button
+            className="pmenu__item"
+            onClick={() => {
+              onClose();
+              nav.open({ kind: "studio" });
+            }}
+          >
+            <Icon name="palette" size={17} /> <span>{data.statusDesign ? "Eigenen Status bearbeiten" : "Eigenen Status zeichnen"}</span>
+          </button>
+        </div>
+
+        <div className="pmenu__foot">
           <button className="pmenu__link pmenu__link--danger" onClick={() => void s.signOut()}>
             <Icon name="logout" size={16} /> Abmelden
           </button>
         </div>
       </div>
 
-      {ask && (
-        <Modal
-          title={ask === "dnd" ? "Nicht stören" : "Offline erscheinen"}
-          lead={
-            ask === "dnd"
-              ? "Solange das läuft, bekommst du keine Nachrichten-Töne und keine Hinweise. Wie lange?"
-              : "Für andere wirkst du abgemeldet, du kannst SUBNET aber normal nutzen. Wie lange?"
-          }
-          onClose={() => setAsk(null)}
-          width={420}
-        >
-          <div className="durations">
+      {fly &&
+        createPortal(
+          <div className="pmenu-fly" style={{ left: fly.left, bottom: fly.bottom }} onMouseEnter={stay} onMouseLeave={leave} role="menu">
+            {kinds.map((k, i) => {
+              const current = data.presence.kind === k;
+              const hasSub = k !== "online";
+              return (
+                <div key={k}>
+                  {(i === 1 || i === 4) && <div className="pmenu__sep" />}
+                  <button
+                    className={`pmenu-fly__item${current ? " pmenu-fly__item--on" : ""}${sub?.kind === k ? " pmenu-fly__item--open" : ""}`}
+                    role="menuitemradio"
+                    aria-checked={current}
+                    onMouseEnter={(e) => (hasSub ? openSub(k, e.currentTarget) : setSub(null))}
+                    onClick={() => pick(k, null)}
+                  >
+                    <StatusGlyph kind={k} design={k === "custom" ? data.statusDesign : undefined} size={14} />
+                    <span className="pmenu__item-text">
+                      <span>{k === "custom" ? (data.statusDesign ? designName(data.statusDesign) : "Eigener Status") : PRESENCE_LABEL[k]}</span>
+                      {k !== "online" && k !== "busy" && <small>{k === "custom" && !data.statusDesign ? "Im Status-Studio zeichnen" : FLY_HINT[k]}</small>}
+                    </span>
+                    {hasSub && <Icon name="chevronRight" size={16} />}
+                  </button>
+                </div>
+              );
+            })}
+          </div>,
+          document.querySelector(".app") ?? document.body,
+        )}
+
+      {fly &&
+        sub &&
+        createPortal(
+          <div className="pmenu-fly pmenu-fly--sub" style={{ left: sub.left, top: sub.top }} onMouseEnter={stay} onMouseLeave={leave} role="menu">
             {DURATIONS.map((d) => (
-              <button
-                key={d.label}
-                className="duration"
-                onClick={() => {
-                  void s.setPresence(ask, d.secs);
-                  setAsk(null);
-                }}
-              >
-                <StatusGlyph kind={ask} size={14} />
+              <button key={d.label} className="pmenu-fly__item pmenu-fly__item--plain" onClick={() => pick(sub.kind, d.secs)}>
                 <span>{d.label}</span>
-                {d.secs && <small>{untilText(Math.floor(Date.now() / 1000) + d.secs)}</small>}
               </button>
             ))}
-          </div>
-        </Modal>
-      )}
+            {sub.kind === "custom" && (
+              <>
+                <div className="pmenu__sep" />
+                <button
+                  className="pmenu-fly__item pmenu-fly__item--plain"
+                  onClick={() => {
+                    onClose();
+                    nav.open({ kind: "studio" });
+                  }}
+                >
+                  <span>Im Studio bearbeiten</span>
+                </button>
+              </>
+            )}
+          </div>,
+          document.querySelector(".app") ?? document.body,
+        )}
     </>
   );
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.1.002 (alpha)
+
+- **Status menu:** hovering your status opens all statuses, and the durations open beside them (15 minutes up to "für immer").
+- **Own status:** now a circle, exactly as many frames as you draw, preview with controls on the right, a name and a designable hover bubble.
+- **Tooltips:** SUBNET's own tooltips everywhere, no more Windows tooltips.
+- **Badges:** icons only, name on hover, "+N" opens all. New emblems: Founder, Moderator, Supporter der ersten Stunde, Bug Hunter (3 tiers). Gallery with "Code einlösen", codes are Ed25519-signed per SUBNET-ID. Moderation view for Founder and Moderators.
+- **Fiber:** new wordmarks. Fiber gets a living border, Fiber Classic a plate with "CLASSIC" cut out.
+- **Servers:** create from scratch or from templates, join with an invite, new Entdecken page.
+- **Friends:** the planet is gone, "Gerade aktiv" shows what friends are doing.
+- **Microphone:** works in the app without a browser prompt. Allow button, speaker test, "Mich selbst hören", hint when muted.
+- **App icon:** no background any more and filling the whole icon, so it stands out in the taskbar.
+- Fixed the cut-off home circle at the top of the server rail. Removed every mention of another chat app.
+
+![Status-Menü](docs/screenshots/31-status-menue.png)
+![Abzeichen](docs/screenshots/35-abzeichen.png)
+![Server erstellen](docs/screenshots/32-server-erstellen.png)
+
 ## v0.1.001 (alpha)
 
 - The Fiber logo comes alive on hover and while open: light pulses run along the three strands and the tip flares.

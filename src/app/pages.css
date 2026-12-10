@@ -1275,3 +1275,5 @@
   color: var(--mist);
 }
 .activity__samples { margin-top: 12px; }
+.modal.srv-pick { padding-bottom: 0; }
+.srv-pick .pick-invite { margin: 10px calc(-1 * var(--s5)) 0; padding: 16px var(--s5) var(--s5); }

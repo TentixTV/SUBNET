@@ -19,6 +19,34 @@ pub struct AppState {
     pub current: Mutex<Option<String>>,
 }
 
+/// SUBNET only loads its own bundled page, so the microphone may be used
+/// without WebView2's own permission prompt (which looked like a web page).
+/// Windows' privacy switch for microphones still applies.
+#[cfg(windows)]
+fn allow_microphone(app: &tauri::App) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CAMERA, COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
+        COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+    };
+    use webview2_com::PermissionRequestedEventHandler;
+    let Some(win) = app.get_webview_window("main") else { return };
+    let _ = win.with_webview(|wv| unsafe {
+        let Ok(core) = wv.controller().CoreWebView2() else { return };
+        let handler = PermissionRequestedEventHandler::create(Box::new(|_, args| {
+            if let Some(args) = args {
+                let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+                args.PermissionKind(&mut kind)?;
+                if kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE || kind == COREWEBVIEW2_PERMISSION_KIND_CAMERA {
+                    args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+                }
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        let _ = core.add_PermissionRequested(&handler, &mut token);
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -34,6 +62,8 @@ pub fn run() {
                 session: SessionStore::open(&dir),
                 current: Mutex::new(None),
             });
+            #[cfg(windows)]
+            allow_microphone(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

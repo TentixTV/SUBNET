@@ -3,37 +3,98 @@
 Local-first chat platform for Windows. Communities, chat and voice without a
 central server. Proprietary software, see [LICENSE](LICENSE).
 
-> Status: **v0.1.001** (alpha, no download yet)
+> Status: **v0.1.002** (alpha, no download yet)
 
-![SUBNET v0.1.000: Server-Chat](docs/screenshots/13-server-chat.png)
+![SUBNET v0.1.002: Freunde mit "Gerade aktiv"](docs/screenshots/30-freunde-aktiv.png)
 
-## So sieht SUBNET aus (v0.1.001)
+## Was ist SUBNET?
+
+SUBNET ist eine Chat-App für Communitys, Freunde und Gruppen, die ohne zentralen Server auskommt.
+Dein Konto, deine Server und deine Nachrichten liegen auf deinem Gerät. Niemand in der Mitte liest
+mit, und nichts geht verloren, wenn irgendwo ein Rechenzentrum ausfällt. Später verbinden sich die
+Geräte direkt miteinander.
+
+**Die Ideen dahinter:**
+
+- **Local first:** alles funktioniert auf deinem PC, auch ohne Internet.
+- **Kostenlos, was wichtig ist:** Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein selbst gezeichneter Status kosten nie etwas.
+- **Mehr Persönlichkeit:** ein fünfter Status, den du Pixel für Pixel selbst zeichnest, mit eigener Hover-Bubble.
+- **Sicher von Anfang an:** Links werden auf deinem Gerät geprüft, Abzeichen sind fälschungssicher signiert, Passwörter werden mit Argon2 gehasht.
+
+## Funktionen im Überblick
+
+### Konto und Profil
+- Lokale Konten mit Benutzername und Passwort, "Angemeldet bleiben" und mehrere Konten auf einem PC.
+- Profilbild und Banner als PNG, JPG, WEBP oder animiertes GIF, Profilfarbe, Statustext und "Über mich".
+- Deine SUBNET-ID (zum Beispiel `1A2B-3C4D-5E6F-7A8B`), mit der dich Freunde finden.
+
+### Status
+- **Online**, **Beschäftigt**, **Nicht stören** und **Offline**, jeweils für 15 Minuten bis "für immer".
+- Das Status-Menü öffnet sich beim Drüberfahren, die Dauer gleich daneben.
+- **Eigener Status:** im Status-Studio zeichnest du einen runden 16×16-Punkt, auf Wunsch animiert. Es sind genau so viele Bilder, wie du zeichnest. Du gibst ihm einen Namen und gestaltest die Bubble, die beim Drüberfahren erscheint.
+
+### Server und Chat
+- Server selbst erstellen oder mit einer Vorlage starten: Gaming, Freunde, Lerngruppe, Schulklub, Creator & Community und Musik, jeweils mit passenden Kanälen.
+- Einem Server per Einladung beitreten (`subnet://join/…`) oder öffentliche Communitys unter **Entdecken** finden. Beides geht mit dem Netzwerk-Update live.
+- Text- und Sprachkanäle, Rechtsklick-Menüs, ungelesene Nachrichten und Server-Wechsel mit Strg+K.
+- Nachrichten bearbeiten (Pfeil hoch) und löschen, Tagestrenner, eigener Nachrichten-Sound.
+- **Link-Schutz:** gefälschte Marken-Domains, Kurz-Links und Lockwörter bekommen eine Warnung, bevor sie sich öffnen.
+
+### Freunde
+- Freunde-Seite mit Online, Alle, Ausstehend und Blockiert, dazu Nachrichtenanfragen mit Spam-Filter.
+- **Gerade aktiv:** rechts siehst du, was deine Freunde gerade spielen, hören oder in welchem Sprachkanal sie sind.
+
+### Abzeichen
+- Abzeichen erscheinen als Icons auf dem Profil, der Name beim Drüberfahren. Ab einer gewissen Anzahl zeigt "+N" alle.
+- Alpha-Tester, Founder, Moderator, Supporter der ersten Stunde und Bug Hunter in drei Stufen.
+- Team-Abzeichen sind mit einem Ed25519-Schlüssel signiert und gelten nur für eine SUBNET-ID. Eine bearbeitete Datei schaltet nichts frei.
+- Founder und Moderatoren bekommen eine eigene Moderations-Ansicht.
+
+### Fiber (freiwillige Unterstützung)
+- **Fiber:** Dateien bis 5 GB, 4 Uplinks, Profil-Themes, animierte Profilkante, eigene Emojis.
+- **Fiber Classic:** Dateien bis 500 MB, eigene Emojis, Classic-Rahmen.
+- Wer in der Startphase unterstützt, bekommt "Supporter der ersten Stunde". Noch nicht kaufbar.
+
+### Sprache und Töne
+- Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
+- Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
+
+## So sieht SUBNET aus (v0.1.002)
 
 | | |
 |---|---|
-| ![Freunde](docs/screenshots/10-freunde.png) | ![Profil und Status](docs/screenshots/11-profil-status.png) |
-| **Freunde:** Startseite mit Leer-Zustand, Nachrichtenanfragen und Fiber | **Profil-Bar:** 5 Status, Statustext, Profil bearbeiten |
-| ![Nicht stören](docs/screenshots/12-dnd-dauer.png) | ![Link-Schutz](docs/screenshots/14-link-schutz.png) |
-| **Nicht stören / Offline:** mit Dauer von 30 Minuten bis 7 Tage | **Link-Schutz:** Fake-Links werden lokal erkannt |
-| ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Fiber](docs/screenshots/17-fiber.png) |
-| **Status-Studio:** eigener Status, bis 60 Frames | **Fiber und Fiber Classic:** reine Unterstützung, 4 Uplinks |
-| ![Einstellungen](docs/screenshots/22-einstellungen-farben.png) | ![GIF-Profilbild](docs/screenshots/20-gif-profilbild.png) |
-| **Einstellungen:** jede Kategorie in eigener Farbe, Fiber-Logo animiert | **Profil:** Bild oder GIF, Banner, Farbe |
-
-| ![Fiber](docs/screenshots/21-fiber-seite.png) | ![Uplinks](docs/screenshots/23-uplinks.png) |
-| **Fiber-Seite:** der aktive Bereich leuchtet in seiner Farbe | **Uplinks:** neues Kristall-Icon |
+| ![Status-Menü](docs/screenshots/31-status-menue.png) | ![Abzeichen](docs/screenshots/35-abzeichen.png) |
+| **Status-Menü:** Hover öffnet den Status, daneben die Dauer | **Abzeichen:** Galerie, seltene Stufen, Code einlösen |
+| ![Server erstellen](docs/screenshots/32-server-erstellen.png) | ![Server beitreten](docs/screenshots/33-server-beitreten.png) |
+| **Server erstellen:** selbst oder mit Vorlage | **Server beitreten:** mit Einladung |
+| ![Entdecken](docs/screenshots/34-entdecken.png) | ![Fiber](docs/screenshots/36-fiber.png) |
+| **Entdecken:** öffentliche Communitys finden | **Fiber und Fiber Classic:** neu gestaltet |
+| ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Sprache](docs/screenshots/37-mikrofon.png) |
+| **Status-Studio:** dein eigener, runder Status | **Sprache & Video:** Mikrofon und Lautsprecher testen |
+| ![Server-Chat](docs/screenshots/13-server-chat.png) | ![Link-Schutz](docs/screenshots/14-link-schutz.png) |
+| **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Link-Schutz:** Fake-Links werden lokal erkannt |
 
 Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
-- **Direktnachrichten von Gerät zu Gerät:** verschlüsselt und ohne zentralen Server, mit der SUBNET-ID.
-- **Freundschaftsanfragen:** senden, annehmen und blockieren, inklusive Spam-Filter für Fremde.
-- **Server mit anderen teilen:** Leute einladen, Mitglieder und Rollen.
+- **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
+- **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
+- **Moderation:** Meldungen und Nutzer-Prüfung für das Team.
 - **Fiber:** freischalten, sobald alles andere stabil läuft.
 
-Fertig ist bisher: lokale Konten, Server, Kanäle, Chat, die 5 Status mit Status-Studio, Profile mit GIFs, eigene Sounds, Link-Schutz und Einstellungen.
+Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Status mit Status-Studio, Profile mit GIFs, Abzeichen, eigene Sounds, Link-Schutz und Einstellungen.
+
+## Roadmap
+
+| Phase | Inhalt | Stand |
+|---|---|---|
+| v0.0.x | Fundament, Anmeldung, Orbit-Intro, Updater | fertig |
+| v0.1.x | Haupt-App: Server, Chat, Status, Profile, Abzeichen, Fiber-Vorschau | läuft |
+| v0.2.x | Netzwerk: Geräte direkt verbinden, Direktnachrichten, Freunde | geplant |
+| v0.3.x | Sprachkanäle und Anrufe | geplant |
+| v1.0.000 | offizielle Veröffentlichung | wird von Sandro festgelegt |
 
 ## Stack
 
