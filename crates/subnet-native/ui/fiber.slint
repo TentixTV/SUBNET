@@ -10,7 +10,7 @@ component Wordmark inherits HorizontalLayout {
     in property <bool> classic;
     spacing: 10px;
     alignment: start;
-    FiberMark { size: 34px; classic: classic; }
+    FiberMark { size: 34px; classic: classic; live: true; }
     Text { text: "FIBER"; font-family: Theme.display; font-size: 30px; font-weight: 800; font-italic: true; color: classic ? #dfe6ff : #ffffff; vertical-alignment: center; }
     if classic: Rectangle {
         width: cl.preferred-width + 24px;
@@ -78,7 +78,7 @@ export component FiberPlans inherits VerticalLayout {
     spacing: 22px;
     HorizontalLayout {
         spacing: 22px;
-        FiberMark { size: 64px; }
+        FiberMark { size: 64px; live: true; }
         VerticalLayout {
             spacing: 6px;
             alignment: center;

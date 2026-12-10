@@ -143,13 +143,13 @@ export component FriendsPage inherits Rectangle {
                 fi := Input {
                     x: 4px;
                     y: 8px;
-                    width: parent.width - 170px;
+                    width: parent.width - 180px;
                     background: transparent;
                     border-width: 0px;
                     placeholder: "z. B. 4F2A-91C0-77BE-0D13";
                     text <=> friend-id;
                 }
-                Btn { x: parent.width - self.width - 10px; y: 10px; text: "Anfrage senden"; enabled: false; }
+                Btn { x: parent.width - self.width - 9px; y: 9px; width: self.min-width; text: "Anfrage senden"; enabled: false; }
             }
             Rectangle { height: 12px; }
             HorizontalLayout {
@@ -169,6 +169,7 @@ export component FriendsPage inherits Rectangle {
                 Btn {
                     x: parent.width - self.width - 18px;
                     y: 19px;
+                    width: self.min-width;
                     kind: "ghost";
                     icon: copied ? Icons.check : Icons.copy;
                     text: copied ? "Kopiert" : "Kopieren";
@@ -323,7 +324,7 @@ export component DiscoverPage inherits Rectangle {
                 border-color: Theme.line;
                 Text { x: 18px; y: 18px; text: "Lieber selbst loslegen?"; color: Theme.starlight; font-weight: 700; font-size: 15px; }
                 Text { x: 18px; y: 42px; width: parent.width - 220px; text: "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
-                Btn { x: parent.width - self.width - 18px; y: 23px; text: "Server erstellen"; clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; } }
+                Btn { x: parent.width - self.width - 18px; y: 23px; width: self.min-width; text: "Server erstellen"; clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; } }
             }
         }
     }

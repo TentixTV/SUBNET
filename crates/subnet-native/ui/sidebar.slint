@@ -38,7 +38,7 @@ export component HomeSidebar inherits Rectangle {
         alignment: start;
         SideLink { icon: Icons.friends; text: "Freunde"; accent: Theme.online; active: Ui.view == "home" && Ui.home-page == "friends"; clicked => { Ui.go-home("friends"); } }
         SideLink { icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: Theme.busy; active: Ui.view == "home" && Ui.home-page == "requests"; clicked => { Ui.go-home("requests"); } }
-        SideLink { icon: Icons.fiber; text: "Fiber"; accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
+        SideLink { icon: Icons.fiber; fiber: true; text: "Fiber"; accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
         Rectangle { height: 10px; }
         Rectangle { height: 1px; background: Theme.line; }
         Rectangle {

@@ -2,19 +2,22 @@ import { Theme } from "theme.slint";
 import { Ui } from "state.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip } from "widgets.slint";
+import { FiberMark } from "marks.slint";
 
 export component SideLink inherits Rectangle {
     in property <string> icon;
     in property <string> text;
     in property <bool> active;
     in property <color> accent: Theme.orbit;
+    in property <bool> fiber;
     callback clicked();
     height: 42px;
     border-radius: 10px;
     background: active ? accent.with-alpha(0.2) : (t.has-hover ? Theme.hover : transparent);
     animate background { duration: Theme.fast; }
     if active: Rectangle { x: 0; width: 3px; height: 22px; y: 10px; border-radius: 2px; background: accent; }
-    Icon { x: 14px; y: 11px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
+    if !fiber: Icon { x: 14px; y: 11px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
+    if fiber: FiberMark { x: 12px; y: 9px; size: 24px; live: true; }
     Text { x: 46px; height: parent.height; text: root.text; color: active || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }

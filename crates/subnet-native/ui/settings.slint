@@ -24,7 +24,7 @@ component NavLink inherits Rectangle {
     border-radius: Theme.r-sm;
     background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
     if on: Rectangle { x: 0; y: 10px; width: 3px; height: 18px; border-radius: 2px; background: e.tint; }
-    if e.id == "fiber": FiberMark { x: 12px; y: 10px; size: 18px; }
+    if e.id == "fiber": FiberMark { x: 12px; y: 10px; size: 18px; live: true; }
     if e.id == "uplinks": UplinkMark { x: 12px; y: 10px; size: 18px; }
     if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: 10px; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
     Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
@@ -600,7 +600,7 @@ component VoicePage inherits VerticalLayout {
         border-color: #ff4d6d40;
         Icon { x: 16px; y: 20px; d: Icons.mic-off; tint: Theme.danger; }
         Text { x: 48px; width: parent.width - 220px; height: 60px; text: "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; vertical-alignment: center; }
-        Btn { x: parent.width - self.width - 12px; y: 11px; kind: "ghost"; text: "Stumm aufheben"; clicked => { Ui.toggle-mic(); } }
+        Btn { x: parent.width - self.width - 12px; y: 11px; width: self.min-width; kind: "ghost"; text: "Stumm aufheben"; clicked => { Ui.toggle-mic(); } }
     }
     if Ui.mic-muted: Rectangle { height: 16px; }
     Card {
