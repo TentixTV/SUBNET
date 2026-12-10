@@ -16,7 +16,7 @@ export component OrbitIntro inherits Rectangle {
     property <float> end: 3.85;
     property <bool> finished;
     property <float> raw: max(0, min(1, (t - orbit-start) / (burst - orbit-start)));
-    property <float> p: raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+    property <float> p: raw < 0.5 ? 16 * Math.pow(raw, 5) : 1 - Math.pow(-2 * raw + 2, 5) / 2;
     property <float> zk: max(0, min(1, (t - zoom-at) / (end - zoom-at)));
     property <length> rx: min(root.width, root.height) * 0.36;
     property <length> ry: rx * 0.33;
@@ -62,17 +62,36 @@ export component OrbitIntro inherits Rectangle {
     // stage scales up while diving in
     stage := Rectangle {
         property <float> scale: 1 + zk * zk * 5;
-        // orbit trail: dots that appear behind the satellite
-        for i in 160: Rectangle {
-            property <float> k: i / 160;
-            property <angle> a: 180deg + k * 360deg;
-            property <length> ex: rx * Math.cos(a);
-            property <length> ey: ry * Math.sin(a);
-            property <length> px: cx + (ex * Math.cos(tilt) - ey * Math.sin(tilt)) * stage.scale;
-            property <length> py: cy + (ex * Math.sin(tilt) + ey * Math.cos(tilt)) * stage.scale;
-            x: px - 1.4px; y: py - 1.4px; width: 2.8px; height: 2.8px; border-radius: 1.4px;
-            background: k < 0.5 ? #7c4dff : #b44cf2;
-            opacity: k <= p ? (t < burst ? 0.9 : 0.9 - 0.6 * min(1, (t - burst) / 0.8)) : 0;
+        // orbit trail: one solid line drawn behind the satellite
+        trail := Rectangle {
+            property <float> sc: stage.scale;
+            property <float> q: min(p, 0.9995);
+            property <angle> a1: 180deg + q * 360deg;
+            property <length> e1x: rx * Math.cos(a1);
+            property <length> e1y: ry * Math.sin(a1);
+            property <float> sx: (cx + (-rx * Math.cos(tilt)) * sc) / 1px;
+            property <float> sy: (cy + (-rx * Math.sin(tilt)) * sc) / 1px;
+            property <float> ex: (cx + (e1x * Math.cos(tilt) - e1y * Math.sin(tilt)) * sc) / 1px;
+            property <float> ey: (cy + (e1x * Math.sin(tilt) + e1y * Math.cos(tilt)) * sc) / 1px;
+            property <string> d: "M \{sx} \{sy} A \{rx * sc / 1px} \{ry * sc / 1px} -21 \{q > 0.5 ? 1 : 0} 1 \{ex} \{ey}";
+            property <float> fade: t < burst ? 1 : 1 - 0.55 * min(1, (t - burst) / 1.2);
+            visible: p > 0.002;
+            Path {
+                width: root.width; height: root.height;
+                viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+                commands: trail.d;
+                stroke: #8f5cff;
+                stroke-width: 7px;
+                opacity: 0.14 * trail.fade;
+            }
+            Path {
+                width: root.width; height: root.height;
+                viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+                commands: trail.d;
+                stroke: @linear-gradient(90deg, #6a3dff 0%, #b44cf2 60%, #ff8fd8 100%);
+                stroke-width: 1.8px;
+                opacity: 0.95 * trail.fade;
+            }
         }
         // satellite with glow
         Rectangle {
@@ -83,30 +102,37 @@ export component OrbitIntro inherits Rectangle {
             y: cy + (ex * Math.sin(tilt) + ey * Math.cos(tilt)) * stage.scale - 9px;
             width: 18px; height: 18px; border-radius: 9px;
             background: @radial-gradient(circle, #ffffff 0%, #d8c6ff 30%, #7c4dff00 100%);
-            opacity: t >= orbit-start && t < burst ? min(1, (t - orbit-start) / 0.15) : 0;
+            opacity: t < orbit-start ? 0 : t < burst ? min(1, (t - orbit-start) / 0.15) : max(0, 1 - (t - burst) / 0.2);
         }
-        // burst: shock ring
+        // burst: a soft bloom of light, then sparks drifting out and fading
         Rectangle {
-            property <float> k: max(0, min(1, (t - burst) / 0.5));
-            property <length> rr: 3px + 34px * (1 - Math.pow(1 - k, 3));
+            property <float> k: max(0, min(1, (t - burst) / 1.1));
+            property <float> ease: 1 - Math.pow(1 - k, 4);
+            property <length> rr: 6px + 46px * ease;
             x: ox - rr; y: oy - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            border-width: 2px; border-color: #e6d9ff;
-            opacity: t >= burst ? 0.6 * (1 - k) : 0;
+            background: @radial-gradient(circle, #ffffff 0%, #e6d9ff 18%, #b44cf233 45%, #7c4dff00 70%);
+            opacity: t >= burst ? (k < 0.08 ? k / 0.08 : 1) * Math.pow(1 - k, 2) * 0.85 : 0;
         }
-        // burst: sparks with drag
-        for i in 28: Rectangle {
-            property <angle> a: i / 28 * 360deg + (Math.mod(i * 37, 20) - 10) * 1deg;
-            property <float> speed: 95 + Math.mod(i * 53, 110);
-            property <float> life: 0.55 + Math.mod(i * 29, 50) / 100;
+        Rectangle {
+            property <float> k: max(0, min(1, (t - burst) / 1.4));
+            property <length> rr: 10px + 70px * (1 - Math.pow(1 - k, 3));
+            x: ox - rr; y: oy - rr; width: rr * 2; height: rr * 2; border-radius: rr;
+            border-width: 1.2px; border-color: #e6d9ff;
+            opacity: t >= burst ? 0.35 * Math.pow(1 - k, 2) : 0;
+        }
+        for i in 24: Rectangle {
+            property <angle> a: i / 24 * 360deg + (Math.mod(i * 37, 20) - 10) * 1deg;
+            property <float> speed: 55 + Math.mod(i * 53, 70);
+            property <float> life: 0.9 + Math.mod(i * 29, 60) / 100;
             property <float> b: t - burst;
             property <float> age: b / life;
-            property <float> dist: speed / 3.4 * (1 - Math.pow(2.71828, -3.4 * max(0, b)));
-            property <length> sz: (1.6 + Math.mod(i * 13, 10) / 8) * 1px;
+            property <float> dist: speed / 2.2 * (1 - Math.pow(2.71828, -2.2 * max(0, b)));
+            property <length> sz: (1.2 + Math.mod(i * 13, 10) / 10) * 1px;
             x: ox + dist * Math.cos(a) * 1px - sz;
-            y: oy + dist * Math.sin(a) * 1px - sz;
+            y: oy + dist * Math.sin(a) * 1px - sz + b * b * 6px;
             width: sz * 2; height: sz * 2; border-radius: sz;
-            background: Math.mod(i, 3) == 0 ? #ff8fd8 : #e6d9ff;
-            opacity: b >= 0 && age < 1 ? Math.pow(1 - age, 1.6) : 0;
+            background: Math.mod(i, 3) == 0 ? #ffb3e6 : #ece4ff;
+            opacity: b >= 0 && age < 1 ? (age < 0.1 ? age / 0.1 : 1) * Math.pow(1 - age, 2) : 0;
         }
         // the mark
         Image {
