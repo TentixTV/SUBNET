@@ -61,7 +61,7 @@ Geräte direkt miteinander.
 
 ### Abzeichen
 - Abzeichen erscheinen als Icons auf dem Profil, der Name beim Drüberfahren. Ab einer gewissen Anzahl zeigt "+N" alle.
-- Alpha-Tester, Founder, Moderator, Supporter der ersten Stunde und Bug Hunter in drei Stufen.
+- Alpha-Tester, Founder, Moderator, Early Supporter und Bug Hunter in drei Stufen.
 - Team-Abzeichen sind mit einem Ed25519-Schlüssel signiert und gelten nur für eine SUBNET-ID. Eine bearbeitete Datei schaltet nichts frei.
 - Founder und Moderatoren bekommen eine eigene Moderations-Ansicht.
 
@@ -69,7 +69,7 @@ Geräte direkt miteinander.
 - **Fiber:** Dateien bis 5 GB, 4 Uplinks, Profil-Themes, animierte Profilkante, eigene Emojis.
 - **Fiber Classic:** Dateien bis 500 MB, eigene Emojis, Classic-Rahmen.
 - **Uplinks:** Fiber-Mitglieder geben Servern Uplinks. Ab 2, 7 und 14 Uplinks steigt ein Server eine Stufe: bis 250 Emojis, 384 kbps, 4K-Bildschirm teilen, 500 MB Uploads für alle, Banner, Rollen-Icons und eine eigene Einladung.
-- Wer in der Startphase unterstützt, bekommt "Supporter der ersten Stunde". Noch nicht kaufbar.
+- Wer in der Startphase unterstützt, bekommt "Early Supporter". Noch nicht kaufbar.
 
 ### Sprache und Töne
 - Animierte Knöpfe für Mikrofon und Ton, mit eigenen Schalter-Sounds.

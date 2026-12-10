@@ -424,7 +424,7 @@ component BadgesPage inherits VerticalLayout {
                 background: sel == i ? #7c4dff2e : (bt.has-hover ? Theme.hover : Theme.rail);
                 border-width: 1px;
                 border-color: sel == i ? #7c4dff99 : Theme.line;
-                BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.28; }
+                BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.4; }
                 if !b.owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
                 bt := TouchArea { mouse-cursor: pointer; clicked => { sel = i; } }
             }
@@ -439,7 +439,7 @@ component BadgesPage inherits VerticalLayout {
                 padding: 22px;
                 spacing: 8px;
                 alignment: start;
-                HorizontalLayout { alignment: center; BadgeIcon { id: info.id; size: 92px; opacity: info.owned ? 1 : 0.35; } }
+                HorizontalLayout { alignment: center; BadgeIcon { id: info.id; size: 92px; live: info.owned; opacity: info.owned ? 1 : 0.4; } }
                 Text { text: info.name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
                 HorizontalLayout {
                     alignment: center;

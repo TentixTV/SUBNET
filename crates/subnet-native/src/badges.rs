@@ -17,7 +17,7 @@ pub struct Badge {
 pub const BADGES: [Badge; 7] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
     Badge { id: "moderator", name: "Moderator", desc: "Hält SUBNET sicher und freundlich.", how: "Vom SUBNET-Team vergeben.", rarity: "Episch" },
-    Badge { id: "supporter", name: "Supporter der ersten Stunde", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
+    Badge { id: "supporter", name: "Early Supporter", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
     Badge { id: "alpha", name: "Alpha-Tester", desc: "War vor SUBNET v1.0 dabei.", how: "Ein Konto vor v1.0 anlegen.", rarity: "Selten" },
     Badge { id: "bughunter1", name: "Bug Hunter", desc: "Hat einen Fehler in SUBNET gefunden und gemeldet.", how: "Einen bestätigten Fehler melden.", rarity: "Besonders" },
     Badge { id: "bughunter2", name: "Bug Hunter Elite", desc: "Hat mehrere Fehler gefunden und gemeldet.", how: "Mehrere bestätigte Fehler melden.", rarity: "Selten" },

@@ -1,14 +1,46 @@
-// SUBNET badge emblems, drawn from the same shapes as before.
-export component BadgeIcon inherits Image {
+export component BadgeIcon inherits Rectangle {
     in property <string> id;
     in property <length> size: 20px;
+    in property <bool> live;
+    property <float> clock: live ? animation-tick() / 1ms : 0;
+    property <color> tone: id == "founder" || id == "bughunter3" ? #ffbf4d
+        : id == "moderator" ? #7c6cff
+        : id == "supporter" ? #ff5fc0
+        : id == "bughunter1" ? #e09a5a
+        : id == "bughunter2" ? #8fe3ff
+        : #45b4ff;
     width: size;
     height: size;
-    source: id == "founder" ? @image-url("badges/founder.svg")
-        : id == "moderator" ? @image-url("badges/moderator.svg")
-        : id == "supporter" ? @image-url("badges/supporter.svg")
-        : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
-        : id == "bughunter2" ? @image-url("badges/bughunter2.svg")
-        : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
-        : @image-url("badges/alpha.svg");
+    if live: Rectangle {
+        property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.18deg);
+        width: size * (1.25 + 0.12 * k);
+        height: self.width;
+        border-radius: self.width / 2;
+        background: @radial-gradient(circle, tone.with-alpha(0.32 + 0.18 * k) 0%, tone.with-alpha(0) 70%);
+    }
+    for i in (live ? 4 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / 2600 + i * 0.25, 1);
+        property <angle> a: i * 97deg + ph * 40deg;
+        property <length> d: size * (0.5 + 0.12 * ph);
+        property <length> r: size * 0.035 * Math.sin(ph * 180deg) + 0.5px;
+        x: size / 2 + d * Math.cos(a) - r;
+        y: size / 2 + d * Math.sin(a) - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        background: #ffffff;
+        opacity: Math.sin(ph * 180deg);
+    }
+    Image {
+        y: live ? size * 0.025 * Math.sin(clock * 0.12deg) : 0;
+        width: size;
+        height: size;
+        source: id == "founder" ? @image-url("badges/founder.svg")
+            : id == "moderator" ? @image-url("badges/moderator.svg")
+            : id == "supporter" ? @image-url("badges/supporter.svg")
+            : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
+            : id == "bughunter2" ? @image-url("badges/bughunter2.svg")
+            : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
+            : @image-url("badges/alpha.svg");
+    }
 }
