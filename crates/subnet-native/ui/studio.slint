@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Avatar, Btn, Input, FormLabel, Slider, Tip } from "widgets.slint";
+import { Avatar, Btn, Input, FormLabel, Slider, Tip, ColorPicker } from "widgets.slint";
 import { Modal } from "parts.slint";
 import { Ui } from "state.slint";
 
@@ -57,6 +57,7 @@ export component Studio inherits Rectangle {
     ];
     property <[string]> presets: ["Orbit", "Puls", "Funkeln", "Herz"];
     property <string> name: Ui.st-name;
+    property <bool> picking;
     init => { Ui.studio-open(); keys.focus(); }
 
     keys := FocusScope {
@@ -104,12 +105,14 @@ export component Studio inherits Rectangle {
                     }
                 }
                 Rectangle { height: 6px; }
-                Rectangle {
+                cur := Rectangle {
                     height: 28px;
                     border-radius: 8px;
                     background: Ui.st-color;
                     border-width: 1px;
-                    border-color: #ffffff33;
+                    border-color: pk.has-hover ? white : #ffffff33;
+                    Icon { x: parent.width - 18px; y: 7px; d: Icons.plus; size: 14px; tint: white; opacity: pk.has-hover ? 1 : 0.7; }
+                    pk := TouchArea { mouse-cursor: pointer; clicked => { root.picking = !root.picking; if root.picking { cpk.set-from(Ui.st-color); } } }
                 }
                 Text { text: "Aktuelle Farbe"; color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: center; }
             }
@@ -291,6 +294,25 @@ export component Studio inherits Rectangle {
             Rectangle { horizontal-stretch: 1; }
             Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.overlay = ""; } }
             Btn { text: "Speichern und tragen"; clicked => { Ui.studio-save(); } }
+        }
+    }
+
+    // free color choice, opened from the current color
+    if picking: TouchArea { clicked => { root.picking = false; } }
+    Rectangle {
+        visible: picking;
+        x: cur.absolute-position.x - root.absolute-position.x + cur.width + 12px;
+        y: cur.absolute-position.y - root.absolute-position.y - 178px;
+        width: 244px; height: 206px;
+        border-radius: 14px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 30px; drop-shadow-color: #00000099;
+        TouchArea { }
+        cpk := ColorPicker {
+            x: 12px; y: 12px;
+            changed(c) => { Ui.studio-custom(c); }
         }
     }
 }

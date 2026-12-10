@@ -278,3 +278,68 @@ export component Slider inherits Rectangle {
         moved => { if self.pressed { set(self.mouse-x); } }
     }
 }
+
+// Free color choice: a saturation/brightness field and a hue bar.
+export component ColorPicker inherits Rectangle {
+    in-out property <float> hue: 265;
+    in-out property <float> sat: 0.7;
+    in-out property <float> val: 0.95;
+    out property <color> value: hsv(hue, sat, val);
+    callback changed(color);
+    width: 220px;
+    height: 182px;
+    public function set-from(c: color) {
+        hue = c.to-hsv().hue;
+        sat = c.to-hsv().saturation;
+        val = c.to-hsv().value;
+    }
+    sv := Rectangle {
+        y: 0;
+        height: 146px;
+        border-radius: 10px;
+        clip: true;
+        background: hsv(hue, 1, 1);
+        Rectangle { background: @linear-gradient(90deg, #ffffff 0%, #ffffff00 100%); }
+        Rectangle { background: @linear-gradient(180deg, #00000000 0%, #000000 100%); }
+        Rectangle {
+            x: sat * parent.width - 8px;
+            y: (1 - val) * parent.height - 8px;
+            width: 16px; height: 16px; border-radius: 8px;
+            border-width: 2px; border-color: white;
+            background: root.value;
+            drop-shadow-blur: 4px; drop-shadow-color: #00000088;
+        }
+        ta := TouchArea {
+            mouse-cursor: crosshair;
+            function pick() {
+                sat = max(0, min(1, self.mouse-x / self.width));
+                val = 1 - max(0, min(1, self.mouse-y / self.height));
+                root.changed(root.value);
+            }
+            pointer-event(e) => { if e.kind == PointerEventKind.down { pick(); } }
+            moved => { if self.pressed { pick(); } }
+        }
+    }
+    Rectangle {
+        y: 160px;
+        height: 14px;
+        border-radius: 7px;
+        background: @linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+        Rectangle {
+            x: hue / 360 * parent.width - 7px;
+            y: -2px;
+            width: 14px; height: 18px; border-radius: 5px;
+            border-width: 2px; border-color: white;
+            background: hsv(hue, 1, 1);
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            function pick() {
+                hue = max(0, min(359.9, self.mouse-x / self.width * 360));
+                root.changed(root.value);
+            }
+            pointer-event(e) => { if e.kind == PointerEventKind.down { pick(); } }
+            moved => { if self.pressed { pick(); } }
+        }
+    }
+}

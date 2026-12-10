@@ -10,6 +10,7 @@ const SOUNDS: &[(&str, &[u8])] = &[
     ("deafen", include_bytes!("../../../assets/sounds/ui/deafen.wav")),
     ("undeafen", include_bytes!("../../../assets/sounds/ui/undeafen.wav")),
     ("message", include_bytes!("../../../assets/sounds/ui/message.wav")),
+    ("startup", include_bytes!("../../../assets/sounds/startup-glass.wav")),
 ];
 
 pub struct Sounds {

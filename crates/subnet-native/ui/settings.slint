@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { AboutSlint } from "std-widgets.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
-import { Avatar, Btn, Input, FormLabel, Toggle, Slider } from "widgets.slint";
+import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
@@ -254,6 +254,7 @@ component AccountPage inherits VerticalLayout {
 }
 
 component ProfilePage inherits Rectangle {
+    property <bool> own-color;
     property <bool> dirty: Ui.d-name != Ui.display-name || Ui.d-bio != Ui.bio || Ui.d-status != Ui.status-text || Ui.d-accent != Ui.accent || Ui.d-media-dirty;
     height: max(row.preferred-height, 10px) + (dirty ? 80px : 0px);
     row := HorizontalLayout {
@@ -298,6 +299,19 @@ component ProfilePage inherits Rectangle {
                     border-width: c == Ui.d-accent ? 2px : 0px; border-color: white;
                     TouchArea { mouse-cursor: pointer; clicked => { Ui.d-accent = c; } }
                 }
+                Rectangle {
+                    width: 30px; height: 30px; border-radius: 15px;
+                    background: @linear-gradient(135deg, #ff5f6d 0%, #ffc371 30%, #47e6a0 55%, #5b8cff 80%, #c65bff 100%);
+                    border-width: own-color ? 2px : 0px; border-color: white;
+                    Icon { x: 7px; y: 7px; d: Icons.plus; size: 16px; tint: white; }
+                    TouchArea { mouse-cursor: pointer; clicked => { own-color = !own-color; if own-color { cp.set-from(Ui.d-accent); } } }
+                }
+            }
+            if own-color: Rectangle { height: 12px; }
+            cp := ColorPicker {
+                visible: own-color;
+                height: own-color ? 182px : 0px;
+                changed(c) => { Ui.d-accent = c; }
             }
             Rectangle { height: 16px; }
             FormLabel { text: "Statustext"; }
@@ -632,7 +646,7 @@ component SoundsPage inherits VerticalLayout {
         }
         Row { title: "Nachrichten-Ton"; desc: "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."; Toggle { checked: Ui.s-message-sounds; toggled(v) => { Ui.set-flag("message_sounds", v); } } }
         Row { title: "Bedien-Töne"; desc: "Stumm, Ton aus und zurück."; Toggle { checked: Ui.s-ui-sounds; toggled(v) => { Ui.set-flag("ui_sounds", v); } } }
-        Row { title: "Start-Klang"; desc: "Der Klang zur Orbit-Animation beim Öffnen."; last: true; Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
+        Row { title: "Start-Klang"; desc: "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."; last: true; Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
     }
     Gap { }
     SectionTitle { text: "Anhören"; }
@@ -640,7 +654,15 @@ component SoundsPage inherits VerticalLayout {
     HorizontalLayout {
         spacing: 10px;
         alignment: start;
-        for snd in [{ id: "message", label: "Neue Nachricht" }, { id: "mute", label: "Stumm" }, { id: "unmute", label: "Stumm aus" }, { id: "deafen", label: "Ton aus" }, { id: "undeafen", label: "Ton an" }]: Btn {
+        for snd in [{ id: "message", label: "Neue Nachricht" }, { id: "startup", label: "Start-Klang" }]: Btn {
+            kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
+        }
+    }
+    Rectangle { height: 10px; }
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        for snd in [{ id: "mute", label: "Stumm" }, { id: "unmute", label: "Stumm aus" }, { id: "deafen", label: "Ton aus" }, { id: "undeafen", label: "Ton an" }]: Btn {
             kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
         }
     }

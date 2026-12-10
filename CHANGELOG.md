@@ -10,6 +10,8 @@
 - F11 for full screen, Ctrl+, opens the settings.
 - **E-mail address:** required when creating an account, checked for a valid shape and unique on this PC. Older accounts can add it under Mein Konto.
 - **New mute, unmute, deafen and undeafen sounds:** two short, round mallet notes (down for off, up for on) instead of the switch with glide.
+- **Start sound:** a short sound when SUBNET opens or you sign in, can be switched off under Töne & Hinweise and played there.
+- **Free colour choice:** the profile colour and the Status-Studio now have a colour field with a hue bar, besides the fixed swatches.
 
 ![Status-Studio](docs/screenshots/51-nativ-status-studio.png)
 ![Uplinks](docs/screenshots/50-nativ-uplinks.png)

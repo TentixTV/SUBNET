@@ -415,6 +415,18 @@ macro_rules! on {
     }};
 }
 
+/// The opening sound when you enter the app, if it is switched on.
+fn play_startup(app: &App) {
+    if std::env::var_os("SUBNET_STEPS").is_some() {
+        return;
+    }
+    if let Some(d) = app.data() {
+        if d.settings.startup_sound {
+            app.sound.play("startup", d.settings.sound_volume);
+        }
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let dir = app_dir();
     let accounts = AccountStore::open(&dir);
@@ -460,6 +472,10 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
     }
     refresh(&ui, &mut app.borrow_mut());
+    if app.borrow().me.is_some() {
+        let a = app.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(350), move || play_startup(&a.borrow()));
+    }
 
     // ------------------------------------------------------------ accounts
     {
@@ -475,6 +491,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_auth_error("".into());
                     ui.global::<Ui>().set_view("home".into());
                     refresh(&ui, &mut app);
+                    play_startup(&app);
                 }
                 Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
             }
@@ -493,6 +510,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_auth_error("".into());
                     ui.global::<Ui>().set_view("home".into());
                     refresh(&ui, &mut app);
+                    play_startup(&app);
                 }
                 Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
             }
@@ -1095,6 +1113,14 @@ fn main() -> Result<(), slint::PlatformError> {
             if st.tool != "fill" {
                 st.tool = "pen".into();
             }
+        }
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_custom, |ui, app, c| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.color = hex(c);
+        if st.tool != "fill" {
+            st.tool = "pen".into();
         }
         push_studio(&ui, st);
     });
