@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.001 (alpha)
+
+- The Fiber logo comes alive on hover and while open: light pulses run along the three strands and the tip flares.
+- Every category now has its own colour. The open tab glows in it (tinted background, light bar, coloured icon), hovering colours the icon. Works in the settings and in the home sidebar.
+- New Uplink icon: a power crystal with light chevrons climbing inside and two sparks, animated on hover. Empty Uplink slots show it in grey.
+
+![Farben und neue Icons](docs/screenshots/22-einstellungen-farben.png)
+
 ## v0.1.000 (alpha): die Hauptanwendung
 
 The first big update: SUBNET now has a full main app after sign-in.

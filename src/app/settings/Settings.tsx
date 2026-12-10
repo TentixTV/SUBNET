@@ -13,6 +13,8 @@ interface Entry {
   label: string;
   icon: ReactNode;
   keywords: string;
+  /** Category colour: lights up the icon on hover and while the section is open. */
+  color: string;
 }
 
 const icon = (n: IconName) => <Icon name={n} size={18} />;
@@ -21,27 +23,27 @@ const GROUPS: { title: string; items: Entry[] }[] = [
   {
     title: "Konto",
     items: [
-      { id: "account", label: "Mein Konto", icon: icon("user"), keywords: "name passwort löschen konto id" },
-      { id: "profile", label: "Profil", icon: icon("edit"), keywords: "avatar profilbild gif banner bio farbe" },
-      { id: "status", label: "Status-Studio", icon: icon("palette"), keywords: "status punkt animation frames zeichnen" },
-      { id: "privacy", label: "Datenschutz & Sicherheit", icon: icon("shield"), keywords: "phishing link schutz spam filter freundschaftsanfragen dm" },
+      { id: "account", color: "#8b6cff", label: "Mein Konto", icon: icon("user"), keywords: "name passwort löschen konto id" },
+      { id: "profile", color: "#ff5fa2", label: "Profil", icon: icon("edit"), keywords: "avatar profilbild gif banner bio farbe" },
+      { id: "status", color: "#c46bff", label: "Status-Studio", icon: icon("palette"), keywords: "status punkt animation frames zeichnen" },
+      { id: "privacy", color: "#3ddc97", label: "Datenschutz & Sicherheit", icon: icon("shield"), keywords: "phishing link schutz spam filter freundschaftsanfragen dm" },
     ],
   },
   {
     title: "Fiber",
     items: [
-      { id: "fiber", label: "Fiber", icon: <FiberMark size={18} />, keywords: "abo unterstützen classic" },
-      { id: "uplinks", label: "Uplinks", icon: <UplinkMark size={18} />, keywords: "server boost" },
+      { id: "fiber", color: "#ff7fd6", label: "Fiber", icon: <FiberMark size={18} />, keywords: "abo unterstützen classic" },
+      { id: "uplinks", color: "#2ec4d6", label: "Uplinks", icon: <UplinkMark size={18} />, keywords: "server boost" },
     ],
   },
   {
     title: "App",
     items: [
-      { id: "voice", label: "Sprache & Video", icon: icon("mic"), keywords: "mikrofon lautsprecher gerät test" },
-      { id: "sounds", label: "Töne & Hinweise", icon: icon("bell"), keywords: "sound lautstärke nachricht stumm" },
-      { id: "appearance", label: "Darstellung", icon: icon("eye"), keywords: "animation bewegung" },
-      { id: "keys", label: "Tastenkürzel", icon: icon("key"), keywords: "shortcut taste" },
-      { id: "about", label: "Über SUBNET", icon: icon("info"), keywords: "version update lizenz" },
+      { id: "voice", color: "#5b8cff", label: "Sprache & Video", icon: icon("mic"), keywords: "mikrofon lautsprecher gerät test" },
+      { id: "sounds", color: "#ffc24d", label: "Töne & Hinweise", icon: icon("bell"), keywords: "sound lautstärke nachricht stumm" },
+      { id: "appearance", color: "#ff8a5c", label: "Darstellung", icon: icon("eye"), keywords: "animation bewegung" },
+      { id: "keys", color: "#a98bff", label: "Tastenkürzel", icon: icon("key"), keywords: "shortcut taste" },
+      { id: "about", color: "#7fb2ff", label: "Über SUBNET", icon: icon("info"), keywords: "version update lizenz" },
     ],
   },
 ];
@@ -91,7 +93,12 @@ export function SettingsOverlay({ nav, section, onClose }: { nav: Nav; section: 
             <div key={g.title} className="settings__group">
               <span className="settings__group-title">{g.title}</span>
               {g.items.map((i) => (
-                <button key={i.id} className={`settings__link${active === i.id ? " settings__link--on" : ""}`} onClick={() => setActive(i.id)}>
+                <button
+                  key={i.id}
+                  className={`settings__link${active === i.id ? " settings__link--on" : ""}`}
+                  style={{ "--c": i.color } as React.CSSProperties}
+                  onClick={() => setActive(i.id)}
+                >
                   {i.icon}
                   {i.label}
                 </button>

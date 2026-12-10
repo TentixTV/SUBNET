@@ -780,3 +780,38 @@
   border-top: 1px solid var(--line);
   --cut: var(--bg-main);
 }
+
+/* Category colour: the open section and the hovered one show their colour. */
+.side-link {
+  position: relative;
+  transition: background 0.15s, color 0.15s;
+}
+.side-link > svg,
+.side-link .side-link__icon {
+  transition: color 0.15s, filter 0.2s, transform 0.2s;
+}
+.side-link:hover > svg,
+.side-link:hover .side-link__icon {
+  color: var(--c, var(--starlight));
+}
+.side-link--active {
+  background: color-mix(in srgb, var(--c, #7c4dff) 20%, transparent);
+  color: var(--starlight);
+}
+.side-link--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--c, #7c4dff);
+  box-shadow: 0 0 10px var(--c, #7c4dff);
+}
+.side-link--active > svg,
+.side-link--active .side-link__icon {
+  color: var(--c, var(--starlight));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c, #7c4dff) 70%, transparent));
+  transform: scale(1.06);
+}

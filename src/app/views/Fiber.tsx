@@ -37,7 +37,7 @@ export function FiberPlans() {
   return (
     <div className="fiber">
       <div className="fiber__hero">
-        <FiberMark size={64} />
+        <FiberMark size={64} animated />
         <div>
           <h2>Unterstütze SUBNET</h2>
           <p>

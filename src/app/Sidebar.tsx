@@ -16,8 +16,12 @@ export function Sidebar({ nav, unreadChannel }: { nav: Nav; unreadChannel: (serv
 
 function HomeSidebar({ nav }: { nav: Nav }) {
   const page = nav.view.kind === "home" ? nav.view.page : null;
-  const item = (p: HomePage, label: string, icon: React.ReactNode, count = 0) => (
-    <button className={`side-link${page === p ? " side-link--active" : ""}`} onClick={() => nav.go({ kind: "home", page: p })}>
+  const item = (p: HomePage, label: string, icon: React.ReactNode, color: string, count = 0) => (
+    <button
+      className={`side-link${page === p ? " side-link--active" : ""}`}
+      style={{ "--c": color } as React.CSSProperties}
+      onClick={() => nav.go({ kind: "home", page: p })}
+    >
       <span className="side-link__icon">{icon}</span>
       <span className="side-link__label">{label}</span>
       <UnreadBadge count={count} />
@@ -32,9 +36,9 @@ function HomeSidebar({ nav }: { nav: Nav }) {
       </div>
       <div className="sidebar__scroll">
         <div className="side-links">
-          {item("friends", "Freunde", <Icon name="friends" />)}
-          {item("requests", "Nachrichtenanfragen", <Icon name="inbox" />)}
-          {item("fiber", "Fiber", <FiberMark size={20} />)}
+          {item("friends", "Freunde", <Icon name="friends" />, "#3ddc97")}
+          {item("requests", "Nachrichtenanfragen", <Icon name="inbox" />, "#ffc24d")}
+          {item("fiber", "Fiber", <FiberMark size={20} />, "#ff7fd6")}
         </div>
 
         <div className="side-section">

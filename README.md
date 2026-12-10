@@ -3,11 +3,11 @@
 Local-first chat platform for Windows. Communities, chat and voice without a
 central server. Proprietary software, see [LICENSE](LICENSE).
 
-> Status: **v0.1.000** (alpha, no download yet)
+> Status: **v0.1.001** (alpha, no download yet)
 
 ![SUBNET v0.1.000: Server-Chat](docs/screenshots/13-server-chat.png)
 
-## So sieht SUBNET aus (v0.1.000)
+## So sieht SUBNET aus (v0.1.001)
 
 | | |
 |---|---|
@@ -17,8 +17,11 @@ central server. Proprietary software, see [LICENSE](LICENSE).
 | **Nicht stören / Offline:** mit Dauer von 30 Minuten bis 7 Tage | **Link-Schutz:** Fake-Links werden lokal erkannt |
 | ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Fiber](docs/screenshots/17-fiber.png) |
 | **Status-Studio:** eigener Status, bis 60 Frames | **Fiber und Fiber Classic:** reine Unterstützung, 4 Uplinks |
-| ![Einstellungen](docs/screenshots/15-einstellungen-konto.png) | ![GIF-Profilbild](docs/screenshots/20-gif-profilbild.png) |
-| **Einstellungen:** Konto, Profil, Datenschutz, Töne und mehr | **Profil:** Bild oder GIF, Banner, Farbe |
+| ![Einstellungen](docs/screenshots/22-einstellungen-farben.png) | ![GIF-Profilbild](docs/screenshots/20-gif-profilbild.png) |
+| **Einstellungen:** jede Kategorie in eigener Farbe, Fiber-Logo animiert | **Profil:** Bild oder GIF, Banner, Farbe |
+
+| ![Fiber](docs/screenshots/21-fiber-seite.png) | ![Uplinks](docs/screenshots/23-uplinks.png) |
+| **Fiber-Seite:** der aktive Bereich leuchtet in seiner Farbe | **Uplinks:** neues Kristall-Icon |
 
 Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
