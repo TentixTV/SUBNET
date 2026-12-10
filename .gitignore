@@ -8,6 +8,7 @@ src-tauri/gen/
 # local installer copy (no public download)
 SUBNET_Installer.exe
 /SUBNET.exe
+/WebView2Loader.dll
 
 # signing keys & secrets: NIEMALS committen
 *.key
