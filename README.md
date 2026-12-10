@@ -5,7 +5,32 @@ central server. Proprietary software, see [LICENSE](LICENSE).
 
 > Status: **v0.1.000** (alpha, no download yet)
 
-![Konto erstellen](docs/screenshots/03-konto-ausgefuellt.png)
+![SUBNET v0.1.000: Server-Chat](docs/screenshots/13-server-chat.png)
+
+## So sieht SUBNET aus (v0.1.000)
+
+| | |
+|---|---|
+| ![Freunde](docs/screenshots/10-freunde.png) | ![Profil und Status](docs/screenshots/11-profil-status.png) |
+| **Freunde:** Startseite mit Leer-Zustand, Nachrichtenanfragen und Fiber | **Profil-Bar:** 5 Status, Statustext, Profil bearbeiten |
+| ![Nicht stören](docs/screenshots/12-dnd-dauer.png) | ![Link-Schutz](docs/screenshots/14-link-schutz.png) |
+| **Nicht stören / Offline:** mit Dauer von 30 Minuten bis 7 Tage | **Link-Schutz:** Fake-Links werden lokal erkannt |
+| ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Fiber](docs/screenshots/17-fiber.png) |
+| **Status-Studio:** eigener Status, bis 60 Frames | **Fiber und Fiber Classic:** reine Unterstützung, 4 Uplinks |
+| ![Einstellungen](docs/screenshots/15-einstellungen-konto.png) | ![GIF-Profilbild](docs/screenshots/20-gif-profilbild.png) |
+| **Einstellungen:** Konto, Profil, Datenschutz, Töne und mehr | **Profil:** Bild oder GIF, Banner, Farbe |
+
+Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
+
+## Woran wir gerade arbeiten
+
+- **Direktnachrichten von Gerät zu Gerät:** verschlüsselt und ohne zentralen Server, mit der SUBNET-ID.
+- **Freundschaftsanfragen:** senden, annehmen und blockieren, inklusive Spam-Filter für Fremde.
+- **Server mit anderen teilen:** Leute einladen, Mitglieder und Rollen.
+- **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
+- **Fiber:** freischalten, sobald alles andere stabil läuft.
+
+Fertig ist bisher: lokale Konten, Server, Kanäle, Chat, die 5 Status mit Status-Studio, Profile mit GIFs, eigene Sounds, Link-Schutz und Einstellungen.
 
 ## Stack
 
