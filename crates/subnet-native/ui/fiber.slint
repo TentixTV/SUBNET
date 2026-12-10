@@ -1,0 +1,328 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Btn } from "widgets.slint";
+import { BadgeIcon } from "badge.slint";
+import { FiberMark, UplinkMark } from "marks.slint";
+
+struct Perk { icon: string, text: string, kind: string }
+
+component Wordmark inherits HorizontalLayout {
+    in property <bool> classic;
+    spacing: 10px;
+    alignment: start;
+    FiberMark { size: 34px; classic: classic; }
+    Text { text: "FIBER"; font-family: Theme.display; font-size: 30px; font-weight: 800; font-italic: true; color: classic ? #dfe6ff : #ffffff; vertical-alignment: center; }
+    if classic: Rectangle {
+        width: cl.preferred-width + 24px;
+        height: 30px;
+        y: 2px;
+        border-radius: 6px;
+        background: @linear-gradient(120deg, #c9d4f5 0%, #8fa2d6 50%, #5b6fa8 100%);
+        cl := Text { text: "CLASSIC"; font-family: Theme.display; font-size: 15px; font-weight: 800; letter-spacing: 2px; color: #1b1f33; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+component Plan inherits Rectangle {
+    in property <bool> classic;
+    in property <string> tag;
+    in property <string> price;
+    in property <string> year;
+    in property <[Perk]> perks;
+    border-radius: 20px;
+    background: classic ? @linear-gradient(160deg, #22223a 0%, #181628 100%) : @linear-gradient(160deg, #2a1c44 0%, #1a1530 70%);
+    border-width: 1.5px;
+    border-color: classic ? #ffffff1f : #e07cff;
+    drop-shadow-blur: classic ? 0px : 40px;
+    drop-shadow-color: #b44cf244;
+    if !classic: Rectangle {
+        x: parent.width - self.width - 16px;
+        y: 16px;
+        width: 64px;
+        height: 24px;
+        border-radius: 12px;
+        background: #ff8fd833;
+        border-width: 1px;
+        border-color: #ff8fd888;
+        Text { text: "Beliebt"; color: #ffd1ee; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    VerticalLayout {
+        padding: 24px;
+        spacing: 8px;
+        Wordmark { classic: classic; }
+        Text { text: tag; color: Theme.mist; font-size: 14px; }
+        Rectangle { height: 6px; }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            Text { text: price; font-family: Theme.display; font-size: 36px; font-weight: 800; color: Theme.starlight; }
+            Text { text: "/Monat"; color: Theme.mist; font-size: 14px; vertical-alignment: bottom; }
+        }
+        Text { text: year; color: Theme.mist-dim; font-size: 13px; }
+        Rectangle { height: 16px; Rectangle { y: 8px; height: 1px; background: Theme.line; } }
+        for p in perks: HorizontalLayout {
+            spacing: 12px;
+            padding-top: 4px;
+            padding-bottom: 4px;
+            if p.kind == "uplink": UplinkMark { size: 18px; }
+            if p.kind == "supporter": BadgeIcon { id: "supporter"; size: 18px; }
+            if p.kind == "": Icon { d: p.icon; size: 18px; tint: #b8a6ff; }
+            Text { text: p.text; color: Theme.starlight; font-size: 14.5px; wrap: word-wrap; vertical-alignment: center; }
+        }
+        Rectangle { vertical-stretch: 1; }
+        Btn { kind: classic ? "ghost" : "fiber"; text: "Bald verfügbar"; enabled: false; }
+    }
+}
+
+// The two support plans. Everything SUBNET needs to work stays free.
+export component FiberPlans inherits VerticalLayout {
+    spacing: 22px;
+    HorizontalLayout {
+        spacing: 22px;
+        FiberMark { size: 64px; }
+        VerticalLayout {
+            spacing: 6px;
+            alignment: center;
+            Text { text: "Unterstütze SUBNET"; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
+            Text { text: "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein eigener Status bleiben für alle kostenlos, für immer."; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; }
+        }
+    }
+    HorizontalLayout {
+        spacing: 16px;
+        Plan {
+            tag: "Für alle, die SUBNET groß machen"; price: "7,99 €"; year: "79,90 € im Jahr";
+            perks: [
+                { icon: Icons.upload, text: "Dateien bis 5 GB", kind: "" },
+                { icon: "", text: "4 Uplinks für Server deiner Wahl", kind: "uplink" },
+                { icon: Icons.palette, text: "Profil-Themes mit zwei Farben", kind: "" },
+                { icon: Icons.spark, text: "Animierte Fiber-Kante am Profil", kind: "" },
+                { icon: Icons.smile, text: "Eigene Emojis überall", kind: "" },
+                { icon: "", text: "Supporter der ersten Stunde (nur in der Startphase)", kind: "supporter" },
+            ];
+        }
+        Plan {
+            classic: true; tag: "Der kleine Beitrag"; price: "2,99 €"; year: "29,90 € im Jahr";
+            perks: [
+                { icon: Icons.upload, text: "Dateien bis 500 MB", kind: "" },
+                { icon: Icons.smile, text: "Eigene Emojis überall", kind: "" },
+                { icon: Icons.palette, text: "Classic-Rahmen am Profil", kind: "" },
+                { icon: "", text: "Supporter der ersten Stunde (nur in der Startphase)", kind: "supporter" },
+            ];
+        }
+    }
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        height: ul.preferred-height;
+        ul := HorizontalLayout {
+            padding: 20px;
+            spacing: 16px;
+            UplinkMark { size: 28px; }
+            VerticalLayout {
+                spacing: 4px;
+                Text { text: "Uplinks"; color: Theme.starlight; font-size: 16px; font-weight: 700; }
+                Text { text: "Mit Fiber bekommst du 4 Uplinks. Gib sie Servern, die dir wichtig sind: mehr Platz für Emojis, bessere Anrufqualität und ein eigenes Banner für den Server."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+            }
+        }
+    }
+}
+
+struct LevelPerk { icon: string, label: string, v0: string, v1: string, v2: string, v3: string }
+
+// Uplinks: Fiber members power up servers. The whole server profits.
+export component UplinksPage inherits VerticalLayout {
+    property <int> level: 2;
+    property <[{ name: string, need: int, tint: color, text: string }]> levels: [
+        { name: "Basis", need: 0, tint: #8a849e, text: "Was jeder Server kostenlos hat." },
+        { name: "Stufe 1", need: 2, tint: #2ec4d6, text: "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild." },
+        { name: "Stufe 2", need: 7, tint: #7c4dff, text: "Banner, Rollen-Icons und doppelte Upload-Größe für alle." },
+        { name: "Stufe 3", need: 14, tint: #ff7fd6, text: "Alles: eigene Einladung, Server-Farben, 500 MB für alle." },
+    ];
+    property <[LevelPerk]> perks: [
+        { icon: Icons.smile, label: "Eigene Emojis", v0: "50", v1: "100", v2: "150", v3: "250" },
+        { icon: Icons.image, label: "Sticker", v0: "5", v1: "15", v2: "30", v3: "60" },
+        { icon: Icons.speaker, label: "Sprachqualität", v0: "96 kbps", v1: "128 kbps", v2: "256 kbps", v3: "384 kbps" },
+        { icon: Icons.fullscreen, label: "Bildschirm teilen", v0: "720p 30", v1: "1080p 60", v2: "1440p 60", v3: "4K 60" },
+        { icon: Icons.upload, label: "Uploads für alle", v0: "25 MB", v1: "50 MB", v2: "100 MB", v3: "500 MB" },
+        { icon: Icons.spark, label: "Animiertes Serverbild", v0: "", v1: "ja", v2: "ja", v3: "ja" },
+        { icon: Icons.palette, label: "Server-Banner", v0: "", v1: "", v2: "animiert", v3: "animiert" },
+        { icon: Icons.badge, label: "Eigene Rollen-Icons", v0: "", v1: "", v2: "ja", v3: "ja" },
+        { icon: Icons.layers, label: "Kanal-Hintergründe und Server-Farben", v0: "", v1: "", v2: "", v3: "ja" },
+        { icon: Icons.link, label: "Eigene Einladung (subnet://join/name)", v0: "", v1: "", v2: "", v3: "ja" },
+    ];
+    spacing: 0px;
+
+    // hero
+    Rectangle {
+        border-radius: 20px;
+        background: @linear-gradient(110deg, #13283a 0%, #1d1a33 55%, #2b1d36 100%);
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        height: hero.preferred-height;
+        hero := HorizontalLayout {
+            padding: 26px;
+            spacing: 24px;
+            VerticalLayout { alignment: center; UplinkMark { size: 72px; } }
+            VerticalLayout {
+                spacing: 8px;
+                Text { text: "Uplinks machen Server stärker"; font-family: Theme.display; font-size: 24px; font-weight: 700; color: Theme.starlight; }
+                Text { text: "Ein Uplink ist ein Verstärker, den du einem Server gibst. Je mehr Uplinks ein Server von seinen Mitgliedern bekommt, desto höher steigt er in der Stufe, und alle auf dem Server haben etwas davon: mehr Emojis, bessere Sprachqualität, größere Uploads und ein eigener Look."; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; }
+            }
+        }
+    }
+    Rectangle { height: 14px; }
+    // wallet
+    Rectangle {
+        border-radius: 18px;
+        background: Theme.rail;
+        border-width: 1px;
+        border-color: Theme.line;
+        height: wl.preferred-height;
+        wl := HorizontalLayout {
+            padding: 18px;
+            spacing: 18px;
+            HorizontalLayout {
+                spacing: 10px;
+                for i in 4: Rectangle {
+                    width: 58px;
+                    height: 58px;
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.line-strong;
+                    UplinkMark { size: 24px; opacity: 0.35; }
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                alignment: center;
+                Text { text: "0 von 4 Uplinks"; color: Theme.starlight; font-size: 16px; font-weight: 700; }
+                Text { text: "Mit Fiber bekommst du 4 Uplinks. Verteile sie, wie du willst: alle auf einen Server oder einzeln auf mehrere, auch auf Server von Freunden."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            }
+        }
+    }
+    Rectangle { height: 26px; }
+    Text { text: "So funktioniert es"; font-family: Theme.display; font-size: 17px; font-weight: 600; color: Theme.starlight; }
+    Rectangle { height: 12px; }
+    Rectangle {
+        height: 176px;
+        for st[i] in [
+            { t: "Fiber holen", d: "Mit Fiber bekommst du jeden Monat 4 Uplinks." },
+            { t: "Server wählen", d: "Rechtsklick auf einen Server und dann „Uplink geben“. Du kannst sie jederzeit umziehen, nach 7 Tagen." },
+            { t: "Stufe steigt", d: "Die Uplinks aller Mitglieder zählen zusammen. Ab 2, 7 und 14 steigt der Server eine Stufe." },
+        ]: Rectangle {
+            x: i * (parent.width + 12px) / 3;
+            width: (parent.width - 24px) / 3;
+            border-radius: 16px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            sl := VerticalLayout {
+                alignment: start;
+                padding: 16px;
+                spacing: 6px;
+                Rectangle {
+                    width: 26px; height: 26px; border-radius: 13px;
+                    background: @linear-gradient(135deg, #2ec4d6 0%, #7c4dff 100%);
+                    Text { text: i + 1; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                Text { text: st.t; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: st.d; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+            }
+        }
+    }
+    Rectangle { height: 26px; }
+    Text { text: "Was ein Server pro Stufe bekommt"; font-family: Theme.display; font-size: 17px; font-weight: 600; color: Theme.starlight; }
+    Rectangle { height: 12px; }
+    HorizontalLayout {
+        spacing: 10px;
+        for l[i] in levels: Rectangle {
+            height: 84px;
+            border-radius: 14px;
+            background: level == i ? l.tint.with-alpha(0.16) : (lt.has-hover ? Theme.hover : Theme.raised);
+            border-width: level == i ? 1.5px : 1px;
+            border-color: level == i ? l.tint : Theme.line;
+            HorizontalLayout {
+                x: 14px; y: 12px; height: 14px; spacing: 3px; alignment: start;
+                for k in i + 1: UplinkMark { size: 14px; }
+            }
+            Text { x: 14px; y: 34px; text: l.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+            Text { x: 14px; y: 56px; text: l.need > 0 ? "ab " + l.need + " Uplinks" : "kostenlos"; color: Theme.mist; font-size: 12.5px; }
+            lt := TouchArea { mouse-cursor: pointer; clicked => { level = i; } }
+        }
+    }
+    Rectangle { height: 12px; }
+    Rectangle {
+        border-radius: 18px;
+        background: levels[level].tint.with-alpha(0.08);
+        border-width: 1px;
+        border-color: levels[level].tint.with-alpha(0.5);
+        height: dl.preferred-height;
+        dl := VerticalLayout {
+            padding: 18px;
+            spacing: 10px;
+            Text { text: levels[level].text; color: Theme.starlight; font-size: 15px; wrap: word-wrap; }
+            Rectangle {
+                height: 34px;
+                Rectangle { y: 4px; height: 6px; border-radius: 3px; background: #ffffff14; }
+                Rectangle {
+                    x: 0; y: 4px; height: 6px; border-radius: 3px;
+                    width: parent.width * levels[level].need / 14;
+                    background: @linear-gradient(90deg, #2ec4d6 0%, levels[level].tint 100%);
+                    animate width { duration: 300ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                }
+                for n in [2, 7, 14]: Text {
+                    x: min(parent.width * n / 14 - 8px, parent.width - 18px); y: 16px; width: 18px;
+                    text: n; horizontal-alignment: center;
+                    color: levels[level].need >= n ? Theme.starlight : Theme.mist-dim; font-size: 12px; font-weight: 700;
+                }
+            }
+            for row in 5: HorizontalLayout {
+                spacing: 10px;
+                for col in 2: Rectangle {
+                    property <LevelPerk> p: perks[row * 2 + col];
+                    property <string> v: level == 0 ? p.v0 : level == 1 ? p.v1 : level == 2 ? p.v2 : p.v3;
+                    property <string> before: level == 0 ? p.v0 : level == 1 ? p.v0 : level == 2 ? p.v1 : p.v2;
+                    property <bool> fresh: v != "" && v != before;
+                    height: 42px;
+                    border-radius: 10px;
+                    background: v == "" ? #ffffff05 : Theme.raised;
+                    border-width: 1px;
+                    border-color: fresh ? levels[level].tint : (v == "" ? transparent : Theme.line);
+                    opacity: v == "" ? 0.55 : 1;
+                    Icon { x: 12px; y: 12px; d: p.icon; size: 18px; tint: fresh ? levels[level].tint : Theme.mist; }
+                    Text { x: 40px; width: parent.width - (v == "" ? 72px : 120px); height: parent.height; text: p.label; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; wrap: word-wrap; }
+                    if v != "": Text { x: parent.width - 90px; width: 78px; height: parent.height; text: v; color: fresh ? levels[level].tint.brighter(40%) : Theme.starlight; font-size: 14px; font-weight: 700; horizontal-alignment: right; vertical-alignment: center; }
+                    if v == "": Icon { x: parent.width - 28px; y: 13px; d: Icons.lock; size: 14px; }
+                }
+            }
+        }
+    }
+    Rectangle { height: 26px; }
+    Text { text: "Was du selbst davon hast"; font-family: Theme.display; font-size: 17px; font-weight: 600; color: Theme.starlight; }
+    Rectangle { height: 12px; }
+    VerticalLayout {
+        spacing: 10px;
+        for item[i] in [
+            { b: "Uplink-Kristall", t: " neben deinem Namen in der Mitgliederliste des Servers." },
+            { b: "Rolle „Uplinker“", t: ", die der Server-Besitzer mit eigenen Rechten versehen kann." },
+            { b: "Treue-Stufen:", t: " nach 1, 3, 6 und 12 Monaten wächst dein Kristall mit." },
+        ]: Rectangle {
+            height: 50px;
+            border-radius: 14px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            if i == 0: UplinkMark { x: 16px; y: 15px; size: 20px; }
+            if i == 1: Icon { x: 16px; y: 15px; d: Icons.badge; size: 20px; tint: #7ef0ff; }
+            if i == 2: Icon { x: 16px; y: 15px; d: Icons.star; size: 20px; tint: #7ef0ff; }
+            HorizontalLayout {
+                x: 48px; width: parent.width - 60px; height: parent.height; alignment: start;
+                Text { text: item.b; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                Text { text: item.t; color: Theme.mist; font-size: 14px; vertical-alignment: center; overflow: elide; }
+            }
+        }
+    }
+    Rectangle { height: 14px; }
+    Text { text: "Uplinks gibt es zusammen mit Fiber. Beides ist noch nicht kaufbar und kommt, sobald SUBNET Geräte miteinander verbindet."; color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
+}

@@ -1,0 +1,15 @@
+// Fiber and Uplink marks, drawn from the same shapes as before.
+export component FiberMark inherits Image {
+    in property <length> size: 20px;
+    in property <bool> classic;
+    width: size;
+    height: size;
+    source: classic ? @image-url("marks/fiber-classic.svg") : @image-url("marks/fiber.svg");
+}
+
+export component UplinkMark inherits Image {
+    in property <length> size: 20px;
+    width: size;
+    height: size;
+    source: @image-url("marks/uplink.svg");
+}

@@ -2,6 +2,8 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
+import { FiberPlans } from "fiber.slint";
+import { FiberMark } from "marks.slint";
 
 component Tab inherits Rectangle {
     in property <string> text;
@@ -333,6 +335,13 @@ export component FiberPage inherits Rectangle {
     Rectangle {
         y: 50px;
         height: parent.height - 50px;
-        Empty { title: "Fiber"; body: "Fiber und Uplinks kommen im nächsten Schritt in die native App."; }
+        Flickable {
+            content-height: fp.preferred-height + 64px;
+            fp := FiberPlans {
+                x: max(32px, (parent.width - 900px) / 2);
+                y: 32px;
+                width: min(900px, parent.width - 64px);
+            }
+        }
     }
 }

@@ -57,6 +57,13 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 win.dispatch_event(WindowEvent::KeyReleased { text: ctrl });
                 wait = 400;
             }
+            "m" => {
+                let v: Vec<f32> = arg.split(',').map(|v| v.trim().parse().unwrap_or(0.0)).collect();
+                let p = LogicalPosition::new(v[0], v[1]);
+                win.dispatch_event(WindowEvent::PointerMoved { position: p });
+                win.dispatch_event(WindowEvent::PointerScrolled { position: p, delta_x: 0.0, delta_y: -v[2] });
+                wait = 400;
+            }
             "h" => {
                 win.dispatch_event(WindowEvent::PointerMoved { position: pos() });
                 wait = 500;

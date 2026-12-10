@@ -7,6 +7,8 @@ import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
 import { BadgeItem } from "types.slint";
 import { BadgeIcon } from "badge.slint";
+import { FiberMark, UplinkMark } from "marks.slint";
+import { FiberPlans, UplinksPage } from "fiber.slint";
 
 component AlphaPill inherits Rectangle {
     width: 74px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
@@ -21,7 +23,10 @@ component NavLink inherits Rectangle {
     height: 38px;
     border-radius: Theme.r-sm;
     background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
-    Icon { x: 12px; y: 10px; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
+    if on: Rectangle { x: 0; y: 10px; width: 3px; height: 18px; border-radius: 2px; background: e.tint; }
+    if e.id == "fiber": FiberMark { x: 12px; y: 10px; size: 18px; }
+    if e.id == "uplinks": UplinkMark { x: 12px; y: 10px; size: 18px; }
+    if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: 10px; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
     Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
     t := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = e.id; } }
 }
@@ -845,7 +850,7 @@ export component Settings inherits Rectangle {
                 border-color: si.has-focus ? Theme.orbit : Theme.line;
                 Icon { x: 12px; y: 11px; d: Icons.search; size: 16px; }
                 if q == "": Text { x: 36px; height: 38px; text: "Suche"; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
-                si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited(t) => { q = t; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
+                si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited => { q = self.text; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
             }
             for g[gi] in groups: VerticalLayout {
                 visible: g.title != "Team" || Ui.staff;
@@ -894,8 +899,8 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "badges": BadgesPage { }
                 if Ui.settings-section == "moderation": ModerationPage { }
                 if Ui.settings-section == "privacy": PrivacyPage { }
-                if Ui.settings-section == "fiber": Placeholder { title: "Fiber"; body: "Fiber und die Abo-Stufen folgen im nächsten Schritt der nativen App."; }
-                if Ui.settings-section == "uplinks": Placeholder { title: "Uplinks"; body: "Uplinks für Server folgen im nächsten Schritt der nativen App."; }
+                if Ui.settings-section == "fiber": FiberPlans { }
+                if Ui.settings-section == "uplinks": UplinksPage { }
                 if Ui.settings-section == "voice": VoicePage { }
                 if Ui.settings-section == "sounds": SoundsPage { }
                 if Ui.settings-section == "appearance": AppearancePage { }
