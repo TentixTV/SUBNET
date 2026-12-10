@@ -1,0 +1,77 @@
+.badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+}
+.badge-chip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  transition: transform 0.15s, background 0.15s;
+  cursor: default;
+}
+.badge-chip:hover {
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+.badge-chip:hover .badge-icon {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.35));
+}
+.badge-chip--more {
+  width: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mist);
+  cursor: pointer;
+}
+.badge-chip--more:hover {
+  color: var(--starlight);
+}
+.badge-pop {
+  position: fixed;
+  z-index: 900;
+  width: 290px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-float);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  animation: tip-in 0.14s ease-out;
+}
+.badge-pop__title {
+  display: block;
+  padding: 2px 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mist);
+}
+.badge-pop__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border-radius: 8px;
+}
+.badge-pop__item:hover {
+  background: var(--bg-hover);
+}
+.badge-pop__item strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--starlight);
+}
+.badge-pop__item small {
+  display: block;
+  font-size: 12px;
+  color: var(--mist);
+}

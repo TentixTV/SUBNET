@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react";
-import { STATUS_GRID, type PresenceKind, type StatusDesign } from "../lib/api";
+import { DEFAULT_BUBBLE, STATUS_GRID, type PresenceKind, type StatusDesign } from "../lib/api";
 
 export const PRESENCE_LABEL: Record<PresenceKind, string> = {
   online: "Online",
@@ -20,14 +20,24 @@ export const PRESENCE_HINT: Record<PresenceKind, string> = {
 /** Unpacks a 0xRRGGBBAA pixel. */
 export const unpack = (p: number) => [(p >>> 24) & 255, (p >>> 16) & 255, (p >>> 8) & 255, p & 255] as const;
 
-/** Draws one frame of a status design onto a 16×16 canvas. */
+/** True when a grid cell lies inside the round status dot. */
+export const inCircle = (i: number) => {
+  const x = (i % STATUS_GRID) + 0.5 - STATUS_GRID / 2;
+  const y = Math.floor(i / STATUS_GRID) + 0.5 - STATUS_GRID / 2;
+  return Math.hypot(x, y) <= STATUS_GRID / 2;
+};
+
+/** Draws one frame of a status design onto a 16×16 canvas, clipped to the circle. */
 export function drawFrame(canvas: HTMLCanvasElement, frame: number[]) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const img = ctx.createImageData(STATUS_GRID, STATUS_GRID);
-  frame.forEach((p, i) => img.data.set(unpack(p), i * 4));
+  frame.forEach((p, i) => inCircle(i) && img.data.set(unpack(p), i * 4));
   ctx.putImageData(img, 0, 0);
 }
+
+/** Name shown for a custom status. */
+export const designName = (d?: StatusDesign | null) => d?.name?.trim() || PRESENCE_LABEL.custom;
 
 /** Plays a status design (static when it has a single frame). */
 export function DesignCanvas({ design, className }: { design: StatusDesign; className?: string }) {
@@ -55,7 +65,7 @@ export function StatusGlyph({ kind, design, size = 12 }: { kind: PresenceKind; d
   const id = useId();
   if (kind === "custom" && design) {
     return (
-      <span className="status-glyph" style={{ width: size, height: size }}>
+      <span className="status-glyph status-glyph--design" style={{ width: size, height: size }}>
         <DesignCanvas design={design} />
       </span>
     );
@@ -101,8 +111,17 @@ export function StatusDot({
   title?: string;
 }) {
   return (
-    <span className="status-dot" title={title ?? PRESENCE_LABEL[kind]}>
+    <span className="status-dot" {...statusTip(kind, design, title)}>
       <StatusGlyph kind={kind} design={design} size={size} />
     </span>
   );
+}
+
+/** Hover-bubble attributes for a status: the custom one uses the user's own bubble design. */
+export function statusTip(kind: PresenceKind, design?: StatusDesign | null, title?: string) {
+  if (kind === "custom" && design) {
+    const b = design.bubble ?? DEFAULT_BUBBLE;
+    return { "data-tip": title ?? designName(design), "data-tip-bg": b.bg, "data-tip-fg": b.fg, "data-tip-accent": b.accent };
+  }
+  return { "data-tip": title ?? PRESENCE_LABEL[kind] };
 }

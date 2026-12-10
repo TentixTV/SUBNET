@@ -1,0 +1,44 @@
+.tip {
+  --tip-bg: #0c0a14;
+  --tip-fg: var(--starlight, #fff);
+  --tip-accent: rgba(157, 149, 185, 0.28);
+  position: fixed;
+  z-index: 10000;
+  max-width: 260px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  font: 600 13px/1.35 var(--font-body, sans-serif);
+  border: 1px solid color-mix(in srgb, var(--tip-accent) 60%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  white-space: pre-line;
+  animation: tip-in 0.14s ease-out;
+}
+.tip--custom {
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 0 18px color-mix(in srgb, var(--tip-accent) 45%, transparent);
+}
+.tip::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--tip-bg);
+  border: inherit;
+  border-top: 0;
+  border-left: 0;
+}
+.tip--top { transform: translate(-50%, -100%); }
+.tip--top::after { left: calc(50% - 5px); bottom: -5.5px; transform: rotate(45deg); }
+.tip--bottom { transform: translate(-50%, 0); }
+.tip--bottom::after { left: calc(50% - 5px); top: -5.5px; transform: rotate(-135deg); }
+.tip--right { transform: translate(0, -50%); }
+.tip--right::after { top: calc(50% - 5px); left: -5.5px; transform: rotate(135deg); }
+
+@keyframes tip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "../../components/Icon";
 import { FiberMark, UplinkMark } from "../../ui/FiberMark";
+import { useBadges } from "../../ui/Badge";
+import { isStaff } from "../../lib/badges";
+import { BadgesSection, ModerationSection } from "./BadgeSections";
 import type { Nav, SettingsSection } from "../nav";
 import { useSession } from "../session";
 import { AboutSection, AppearanceSection, KeysSection, SoundsSection, VoiceSection } from "./AppSections";
@@ -19,13 +22,14 @@ interface Entry {
 
 const icon = (n: IconName) => <Icon name={n} size={18} />;
 
-const GROUPS: { title: string; items: Entry[] }[] = [
+const GROUPS: { title: string; staff?: boolean; items: Entry[] }[] = [
   {
     title: "Konto",
     items: [
       { id: "account", color: "#8b6cff", label: "Mein Konto", icon: icon("user"), keywords: "name passwort löschen konto id" },
       { id: "profile", color: "#ff5fa2", label: "Profil", icon: icon("edit"), keywords: "avatar profilbild gif banner bio farbe" },
       { id: "status", color: "#c46bff", label: "Status-Studio", icon: icon("palette"), keywords: "status punkt animation frames zeichnen" },
+      { id: "badges", color: "#ffc24d", label: "Abzeichen", icon: <Icon name="star" size={18} />, keywords: "badge founder supporter bug hunter code einlösen" },
       { id: "privacy", color: "#3ddc97", label: "Datenschutz & Sicherheit", icon: icon("shield"), keywords: "phishing link schutz spam filter freundschaftsanfragen dm" },
     ],
   },
@@ -35,6 +39,11 @@ const GROUPS: { title: string; items: Entry[] }[] = [
       { id: "fiber", color: "#ff7fd6", label: "Fiber", icon: <FiberMark size={18} />, keywords: "abo unterstützen classic" },
       { id: "uplinks", color: "#2ec4d6", label: "Uplinks", icon: <UplinkMark size={18} />, keywords: "server boost" },
     ],
+  },
+  {
+    title: "Team",
+    staff: true,
+    items: [{ id: "moderation", color: "#c9a0ff", label: "Moderation", icon: icon("shield"), keywords: "mod meldungen founder" }],
   },
   {
     title: "App",
@@ -60,16 +69,21 @@ export function SettingsOverlay({ nav, section, onClose }: { nav: Nav; section: 
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
 
+  const badges = useBadges(s.data.profile.badgeCodes, s.account.id);
+  const staff = isStaff(badges);
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return GROUPS;
-    return GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => `${i.label} ${i.keywords}`.toLowerCase().includes(needle)) })).filter((g) => g.items.length);
-  }, [q]);
+    const visible = GROUPS.filter((g) => !g.staff || staff);
+    if (!needle) return visible;
+    return visible.map((g) => ({ ...g, items: g.items.filter((i) => `${i.label} ${i.keywords}`.toLowerCase().includes(needle)) })).filter((g) => g.items.length);
+  }, [q, staff]);
 
   const body: Record<SettingsSection, ReactNode> = {
     account: <AccountSection />,
     profile: <ProfileSection />,
     status: <StatusSection nav={nav} />,
+    badges: <BadgesSection />,
+    moderation: <ModerationSection />,
     privacy: <PrivacySection />,
     fiber: <FiberPlans />,
     uplinks: <UplinksSection />,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TitleBar } from "./components/TitleBar";
 import { OrbitIntro } from "./components/OrbitIntro";
+import { TooltipLayer } from "./ui/Tooltip";
 import { AuthScreen } from "./screens/AuthScreen";
 import { SessionProvider } from "./app/session";
 import { Shell } from "./app/Shell";
@@ -94,6 +95,7 @@ export function App() {
           </SessionProvider>
         )}
       </div>
+      <TooltipLayer />
     </div>
   );
 }

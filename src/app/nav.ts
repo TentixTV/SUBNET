@@ -1,8 +1,10 @@
 export type HomePage = "friends" | "requests" | "fiber";
 
-export type View = { kind: "home"; page: HomePage } | { kind: "server"; serverId: string; channelId: string | null };
+export type View = { kind: "home"; page: HomePage } | { kind: "server"; serverId: string; channelId: string | null } | { kind: "discover" };
 
 export type SettingsSection =
+  | "badges"
+  | "moderation"
   | "account"
   | "profile"
   | "status"

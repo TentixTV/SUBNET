@@ -11,6 +11,7 @@ import { UserBar } from "./UserBar";
 import { ChannelView, VoiceView } from "./views/Channel";
 import { FiberView } from "./views/Fiber";
 import { FriendsView, RequestsView } from "./views/Home";
+import { DiscoverView } from "./views/Discover";
 import "./shell.css";
 import "./pages.css";
 
@@ -96,6 +97,8 @@ export function Shell() {
   let main: React.ReactNode;
   if (view.kind === "home") {
     main = view.page === "friends" ? <FriendsView nav={nav} /> : view.page === "requests" ? <RequestsView nav={nav} /> : <FiberView />;
+  } else if (view.kind === "discover") {
+    main = <DiscoverView nav={nav} />;
   } else if (server && channel) {
     main = channel.kind === "text" ? <ChannelView key={channel.id} server={server} channelId={channel.id} /> : <VoiceView server={server} channelId={channel.id} />;
   } else if (server) {

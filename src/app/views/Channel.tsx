@@ -211,7 +211,7 @@ function LinkPill({ link, protect, onOpen }: { link: LinkCheck; protect: boolean
         e.preventDefault();
         onOpen(link);
       }}
-      title={risk === "ok" ? link.url : `Link-Schutz: ${link.reasons[0]}`}
+      data-tip={risk === "ok" ? link.url : `Link-Schutz: ${link.reasons[0]}`}
     >
       {risk !== "ok" && <Icon name="shield" size={14} />}
       {link.url}

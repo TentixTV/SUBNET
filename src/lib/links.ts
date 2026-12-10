@@ -2,7 +2,7 @@
  * Link protection: finds links in a message and rates each one with local
  * heuristics, without sending anything anywhere. Catches the usual phishing
  * tricks: look-alike brand domains, punycode, raw IP hosts, "@" tricks,
- * fake gift/nitro/steam pages, shorteners and risky TLDs.
+ * fake gift/steam pages, shorteners and risky TLDs.
  */
 
 export type LinkRisk = "ok" | "caution" | "danger";
@@ -18,7 +18,6 @@ const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
 
 /** Brands phishers copy most, with their real registrable domains. */
 const BRANDS: Record<string, string[]> = {
-  discord: ["discord.com", "discord.gg", "discordapp.com", "discord.media", "discordapp.net"],
   steam: ["steampowered.com", "steamcommunity.com", "steamstatic.com"],
   paypal: ["paypal.com", "paypal.me"],
   google: ["google.com", "google.de", "youtube.com", "youtu.be", "gmail.com"],
@@ -42,7 +41,7 @@ const BRANDS: Record<string, string[]> = {
 
 const SHORTENERS = new Set(["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "ow.ly", "t.ly", "s.id", "v.gd"]);
 const RISKY_TLDS = new Set(["zip", "mov", "xyz", "top", "click", "gq", "tk", "ml", "cf", "ga", "ru", "cn", "su", "rest", "cam", "icu", "sbs", "cfd", "buzz", "monster", "lol", "quest"]);
-const BAIT = /(free|gratis|gift|giveaway|nitro|airdrop|claim|verify|verif|login|signin|secure|account|wallet|bonus|promo|reward|unlock|support|update|billing|recovery|steamgift|csgo|skins?)/i;
+const BAIT = /(free|gratis|gift|giveaway|airdrop|claim|verify|verif|login|signin|secure|account|wallet|bonus|promo|reward|unlock|support|update|billing|recovery|steamgift|csgo|skins?)/i;
 
 /** Character swaps phishers use (rn→m, 0→o, 1→l …). */
 const unconfuse = (s: string) =>

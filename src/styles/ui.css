@@ -491,3 +491,16 @@ span.status-glyph canvas {
   background: rgba(46, 196, 214, 0.12);
   border: 1px solid rgba(46, 196, 214, 0.3);
 }
+
+/* A self-drawn status is always a round dot, like the built-in ones. */
+.status-glyph--design {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.form-ok {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--st-online);
+}

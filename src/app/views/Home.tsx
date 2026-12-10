@@ -104,15 +104,70 @@ function AddFriend() {
   );
 }
 
+/** What a friend is doing right now. Filled by device-to-device presence. */
+export type Activity =
+  | { kind: "game"; who: string[]; title: string; detail: string; since: number }
+  | { kind: "voice"; who: string[]; server: string; channel: string }
+  | { kind: "music"; who: string[]; track: string; artist: string; progress: number };
+
+const SAMPLE: Activity[] = [
+  { kind: "game", who: ["Nova", "Kai"], title: "Rocket-Liga", detail: "Ranked 2v2", since: Date.now() - 54 * 60000 },
+  { kind: "voice", who: ["Mila", "Jonas", "Ari"], server: "Orbit Crew", channel: "Lounge" },
+  { kind: "music", who: ["Lea"], track: "Neon Nights", artist: "Lofi Ecke", progress: 0.42 },
+];
+
+function since(t: number) {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 60 ? `${m} Min.` : `${Math.round(m / 60)} Std.`;
+}
+
+export function ActivityCard({ a, sample }: { a: Activity; sample?: boolean }) {
+  const who = a.who.length > 2 ? `${a.who.slice(0, 2).join(", ")} und ${a.who.length - 2} weitere` : a.who.join(" und ");
+  const icon = a.kind === "game" ? "play" : a.kind === "voice" ? "speaker" : "headphones";
+  return (
+    <div className={`act act--${a.kind}${sample ? " act--sample" : ""}`}>
+      <div className="act__avatars">
+        {a.who.slice(0, 3).map((n) => (
+          <span key={n} className="act__avatar">{n[0]}</span>
+        ))}
+      </div>
+      <div className="act__text">
+        <strong>{who}</strong>
+        {a.kind === "game" && <span>{a.title} · spielt seit {since(a.since)}</span>}
+        {a.kind === "voice" && <span>Im Sprachkanal {a.channel} auf {a.server}</span>}
+        {a.kind === "music" && (
+          <>
+            <span>{a.track} · {a.artist}</span>
+            <span className="act__bar"><i style={{ width: `${a.progress * 100}%` }} /></span>
+          </>
+        )}
+      </div>
+      <span className="act__kind">
+        <Icon name={icon} size={16} />
+      </span>
+    </div>
+  );
+}
+
 function ActivityColumn({ nav }: { nav: Nav }) {
   const { data } = useSession();
+  const activities: Activity[] = [];
   return (
     <aside className="activity">
       <h2>Gerade aktiv</h2>
-      <div className="activity__card">
-        <strong>Hier ist es noch ruhig</strong>
-        <p>Wenn Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier.</p>
-      </div>
+      {activities.length > 0 ? (
+        activities.map((a, i) => <ActivityCard key={i} a={a} />)
+      ) : (
+        <div className="activity__card">
+          <strong>Hier ist es noch ruhig</strong>
+          <p>Wenn Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier. So sieht das dann aus:</p>
+          <div className="activity__samples">
+            {SAMPLE.map((a, i) => (
+              <ActivityCard key={i} a={a} sample />
+            ))}
+          </div>
+        </div>
+      )}
       {data.servers.length === 0 && (
         <div className="activity__card activity__card--cta">
           <strong>Dein erster Server</strong>

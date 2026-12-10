@@ -20,11 +20,65 @@ export function VoiceSection() {
   const [error, setError] = useState<string | null>(null);
   const stop = useRef<() => void>(() => {});
 
-  const refresh = () => navigator.mediaDevices?.enumerateDevices().then(setDevices).catch(() => setDevices([]));
+  const [loopback, setLoopback] = useState(false);
+  const [granted, setGranted] = useState(true);
+
+  const refresh = () =>
+    navigator.mediaDevices
+      ?.enumerateDevices()
+      .then((list) => {
+        setDevices(list);
+        // Without permission Windows hides the device names.
+        setGranted(list.some((d) => d.kind === "audioinput" && d.label));
+      })
+      .catch(() => setDevices([]));
   useEffect(() => {
     void refresh();
-    return () => stop.current();
+    const md = navigator.mediaDevices;
+    md?.addEventListener?.("devicechange", refresh);
+    return () => {
+      md?.removeEventListener?.("devicechange", refresh);
+      stop.current();
+    };
   }, []);
+
+  const allow = async () => {
+    setError(null);
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      st.getTracks().forEach((t) => t.stop());
+      await refresh();
+    } catch {
+      setError("Kein Zugriff aufs Mikrofon. Prüfe in Windows unter Einstellungen > Datenschutz und Sicherheit > Mikrofon, ob Desktop-Apps es nutzen dürfen.");
+    }
+  };
+
+  const testSpeaker = async () => {
+    const out = s.data.settings.outputDevice;
+    const ctx = new AudioContext();
+    const dest = ctx.createMediaStreamDestination();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, now + i * 0.16);
+      g.gain.linearRampToValueAtTime(0.18 * s.data.settings.soundVolume, now + i * 0.16 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.5);
+      o.connect(g).connect(dest);
+      o.start(now + i * 0.16);
+      o.stop(now + i * 0.16 + 0.55);
+    });
+    const el = new Audio();
+    el.srcObject = dest.stream;
+    const sink = el as HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> };
+    if (out && sink.setSinkId) await sink.setSinkId(out).catch(() => {});
+    await el.play().catch(() => {});
+    window.setTimeout(() => {
+      el.pause();
+      void ctx.close();
+    }, 1200);
+  };
 
   const inputs = devices.filter((d) => d.kind === "audioinput");
   const outputs = devices.filter((d) => d.kind === "audiooutput");
@@ -39,7 +93,18 @@ export function VoiceSection() {
       const ctx = new AudioContext();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
-      ctx.createMediaStreamSource(stream).connect(analyser);
+      const src = ctx.createMediaStreamSource(stream);
+      src.connect(analyser);
+      let echo: HTMLAudioElement | null = null;
+      if (loopback) {
+        const dest = ctx.createMediaStreamDestination();
+        src.connect(dest);
+        echo = new Audio();
+        echo.srcObject = dest.stream;
+        const sink = echo as HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> };
+        if (s.data.settings.outputDevice && sink.setSinkId) await sink.setSinkId(s.data.settings.outputDevice).catch(() => {});
+        void echo.play();
+      }
       const buf = new Float32Array(analyser.fftSize);
       let raf = 0;
       const tick = () => {
@@ -52,6 +117,7 @@ export function VoiceSection() {
       setTesting(true);
       stop.current = () => {
         cancelAnimationFrame(raf);
+        echo?.pause();
         stream.getTracks().forEach((t) => t.stop());
         void ctx.close();
         setTesting(false);
@@ -66,6 +132,24 @@ export function VoiceSection() {
 
   return (
     <div className="stack">
+      {!granted && (
+        <div className="voice-allow">
+          <Icon name="mic" size={20} />
+          <span>Damit SUBNET deine Mikrofone mit Namen zeigt, braucht es einmal deine Erlaubnis.</span>
+          <button className="btn btn--primary" onClick={() => void allow()}>
+            Mikrofon erlauben
+          </button>
+        </div>
+      )}
+      {s.data.settings.micMuted && (
+        <div className="voice-allow voice-allow--muted">
+          <Icon name="micOff" size={20} />
+          <span>Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand.</span>
+          <button className="btn btn--ghost" onClick={() => void s.setSettings({ micMuted: false, deafened: false })}>
+            Stumm aufheben
+          </button>
+        </div>
+      )}
       <div className="panel">
         <Row title="Eingabegerät" desc="Dein Mikrofon für Anrufe und Sprachkanäle.">
           <select className="input select" value={s.data.settings.inputDevice ?? ""} onChange={(e) => void s.setSettings({ inputDevice: e.target.value || null })}>
@@ -78,6 +162,9 @@ export function VoiceSection() {
           </select>
         </Row>
         <Row title="Ausgabegerät" desc="Kopfhörer oder Lautsprecher.">
+          <button className="btn btn--ghost" onClick={() => void testSpeaker()}>
+            <Icon name="speaker" size={16} /> Testen
+          </button>
           <select className="input select" value={s.data.settings.outputDevice ?? ""} onChange={(e) => void s.setSettings({ outputDevice: e.target.value || null })}>
             <option value="">Standard</option>
             {outputs.map((d, i) => (
@@ -97,9 +184,15 @@ export function VoiceSection() {
             <span key={i} className={`meter__bar${i / 32 < level ? " meter__bar--on" : ""}`} />
           ))}
         </div>
-        <button className="btn btn--primary" onClick={() => (testing ? stop.current() : void startTest())}>
-          <Icon name={testing ? "pause" : "mic"} size={16} /> {testing ? "Test beenden" : "Test starten"}
-        </button>
+        <div className="voice-test">
+          <button className="btn btn--primary" onClick={() => (testing ? stop.current() : void startTest())}>
+            <Icon name={testing ? "pause" : "mic"} size={16} /> {testing ? "Test beenden" : "Test starten"}
+          </button>
+          <label className="voice-test__loop">
+            <Toggle checked={loopback} onChange={(v) => !testing && setLoopback(v)} label="Mich selbst hören" />
+            Mich selbst hören (mit Kopfhörern)
+          </label>
+        </div>
         {error && <p className="form-error">{error}</p>}
       </div>
     </div>

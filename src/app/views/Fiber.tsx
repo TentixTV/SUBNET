@@ -1,5 +1,6 @@
 import { Icon } from "../../components/Icon";
-import { FiberMark, UplinkMark } from "../../ui/FiberMark";
+import { BadgeIcon } from "../../ui/Badge";
+import { FiberMark, FiberWordmark, UplinkMark } from "../../ui/FiberMark";
 import { PageHead } from "./Empty";
 
 const PLANS = [
@@ -15,7 +16,7 @@ const PLANS = [
       ["palette", "Profil-Themes mit zwei Farben"],
       ["spark", "Animierte Fiber-Kante am Profil"],
       ["smile", "Eigene Emojis überall"],
-      ["badge", "Fiber-Abzeichen"],
+      ["supporter", "Supporter der ersten Stunde (nur in der Startphase)"],
     ],
   },
   {
@@ -27,7 +28,8 @@ const PLANS = [
     perks: [
       ["upload", "Dateien bis 500 MB"],
       ["smile", "Eigene Emojis überall"],
-      ["badge", "Fiber-Classic-Abzeichen"],
+      ["palette", "Classic-Rahmen am Profil"],
+      ["supporter", "Supporter der ersten Stunde (nur in der Startphase)"],
     ],
   },
 ] as const;
@@ -50,9 +52,9 @@ export function FiberPlans() {
         {PLANS.map((p) => (
           <article key={p.id} className={`plan plan--${p.id}`}>
             {p.id === "fiber" && <span className="plan__flag">Beliebt</span>}
+            <span className="plan__glow" aria-hidden="true" />
             <header className="plan__head">
-              <FiberMark size={30} classic={p.id === "classic"} />
-              <h3>{p.name}</h3>
+              <FiberWordmark classic={p.id === "classic"} height={p.id === "classic" ? 30 : 34} />
             </header>
             <p className="plan__tag">{p.tag}</p>
             <div className="plan__price">
@@ -63,7 +65,7 @@ export function FiberPlans() {
             <ul>
               {p.perks.map(([icon, text]) => (
                 <li key={text}>
-                  {icon === "uplink" ? <UplinkMark size={18} /> : <Icon name={icon} size={18} />}
+                  {icon === "uplink" ? <UplinkMark size={18} /> : icon === "supporter" ? <BadgeIcon id="supporter" size={18} /> : <Icon name={icon} size={18} />}
                   {text}
                 </li>
               ))}

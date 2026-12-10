@@ -9,12 +9,136 @@ import { useSession } from "./session";
 
 export const COLORS = ["#7c4dff", "#b44cf2", "#ff5fa2", "#ff8a5c", "#ffc24d", "#3ddc97", "#2ec4d6", "#5b8cff", "#8a849e"];
 
-/** Create or edit a server: name, picture (GIF works) and colour. */
+/** Server templates: a starting set of channels on top of #allgemein and Lounge. */
+export const TEMPLATES = [
+  { id: "self", emoji: "🛠️", label: "Selbst erstellen", text: [] as string[], voice: [] as string[], color: "#7c4dff" },
+  { id: "gaming", emoji: "🎮", label: "Gaming", text: ["clips", "mitspieler-suche"], voice: ["Squad 1", "Squad 2"], color: "#5b8cff" },
+  { id: "friends", emoji: "💖", label: "Freunde", text: ["memes", "pläne"], voice: ["Abhängen"], color: "#ff5fa2" },
+  { id: "study", emoji: "🍎", label: "Lerngruppe", text: ["aufgaben", "ressourcen", "fragen"], voice: ["Lernraum"], color: "#3ddc97" },
+  { id: "school", emoji: "📘", label: "Schulklub", text: ["ankündigungen", "termine"], voice: ["Treffen"], color: "#2ec4d6" },
+  { id: "creator", emoji: "🎬", label: "Creator & Community", text: ["ankündigungen", "fan-art", "vorschläge"], voice: ["Bühne"], color: "#ff8a5c" },
+  { id: "music", emoji: "🎧", label: "Musik", text: ["empfehlungen", "eigene-tracks"], voice: ["Listening Party"], color: "#b44cf2" },
+] as const;
+type Template = (typeof TEMPLATES)[number];
+
+/** "Add a server": pick a template or join with an invite, then the details. */
 export function ServerDialog({ nav, server, onClose }: { nav: Nav; server?: Server; onClose: () => void }) {
+  const [step, setStep] = useState<"pick" | "join" | "details">(server ? "details" : "pick");
+  const [template, setTemplate] = useState<Template>(TEMPLATES[0]);
+  if (step === "pick")
+    return (
+      <PickServerDialog
+        onClose={onClose}
+        onPick={(t) => {
+          setTemplate(t);
+          setStep("details");
+        }}
+        onJoin={() => setStep("join")}
+      />
+    );
+  if (step === "join") return <JoinServerDialog nav={nav} onClose={onClose} onBack={() => setStep("pick")} />;
+  return <ServerDetailsDialog nav={nav} server={server} template={template} onClose={onClose} onBack={server ? undefined : () => setStep("pick")} />;
+}
+
+function PickServerDialog({ onClose, onPick, onJoin }: { onClose: () => void; onPick: (t: Template) => void; onJoin: () => void }) {
+  return (
+    <Modal title="Deinen Server erstellen" lead="Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit." onClose={onClose} className="srv-pick">
+      <button className="pick-row pick-row--main" onClick={() => onPick(TEMPLATES[0])}>
+        <span className="pick-row__emoji">{TEMPLATES[0].emoji}</span>
+        {TEMPLATES[0].label}
+        <Icon name="chevronRight" size={18} />
+      </button>
+      <span className="pick-label">Mit einer Vorlage starten</span>
+      <div className="pick-list">
+        {TEMPLATES.slice(1).map((t) => (
+          <button key={t.id} className="pick-row" onClick={() => onPick(t)} style={{ ["--c" as string]: t.color }}>
+            <span className="pick-row__emoji">{t.emoji}</span>
+            <span className="pick-row__text">
+              {t.label}
+              <small>{["allgemein", ...t.text].map((c) => "#" + c).join("  ")}</small>
+            </span>
+            <Icon name="chevronRight" size={18} />
+          </button>
+        ))}
+      </div>
+      <div className="pick-invite">
+        <strong>Hast du schon eine Einladung?</strong>
+        <button className="btn btn--ghost btn--block" onClick={onJoin}>
+          Einem Server beitreten
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+const INVITE_RE = /^(?:subnet:\/\/join\/)?([A-Za-z0-9]{6,12})$/;
+
+function JoinServerDialog({ nav, onClose, onBack }: { nav: Nav; onClose: () => void; onBack: () => void }) {
+  const [value, setValue] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const join = () => {
+    const m = INVITE_RE.exec(value.trim());
+    if (!m) return setMsg("Das ist keine gültige Einladung. Sie sieht aus wie in den Beispielen unten.");
+    setMsg(`Einladung ${m[1]} erkannt. Beitreten über Einladungen geht live, sobald SUBNET Geräte miteinander verbindet.`);
+  };
+  return (
+    <Modal
+      title="Einem Server beitreten"
+      lead="Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+      onClose={onClose}
+      className="srv-join"
+      footer={
+        <>
+          <button className="linkbtn srv-join__back" onClick={onBack}>
+            Zurück
+          </button>
+          <button className="btn btn--primary" onClick={join} disabled={!value.trim()}>
+            Server beitreten
+          </button>
+        </>
+      }
+    >
+      <label className="form-label">
+        <span>
+          Einladung <span className="req">*</span>
+        </span>
+        <input className="input" value={value} onChange={(e) => { setValue(e.target.value); setMsg(null); }} placeholder="subnet://join/Orb1tCrew" autoFocus onKeyDown={(e) => e.key === "Enter" && join()} />
+      </label>
+      {msg && <p className={msg.startsWith("Einladung") ? "form-ok" : "form-error"}>{msg}</p>}
+      <span className="pick-label">Einladungen sehen so aus</span>
+      <div className="invite-examples">
+        {["Orb1tCrew", "subnet://join/Orb1tCrew", "subnet://join/LofiEcke7"].map((e) => (
+          <button key={e} className="invite-example" onClick={() => setValue(e)}>
+            {e}
+          </button>
+        ))}
+      </div>
+      <button
+        className="discover-card"
+        onClick={() => {
+          nav.go({ kind: "discover" });
+          onClose();
+        }}
+      >
+        <span className="discover-card__icon">
+          <Icon name="compass" size={22} />
+        </span>
+        <span>
+          <strong>Du hast keine Einladung?</strong>
+          <small>Schau dir unter „Entdecken“ öffentliche Communitys an.</small>
+        </span>
+        <Icon name="chevronRight" size={18} />
+      </button>
+    </Modal>
+  );
+}
+
+/** Create or edit a server: name, picture (GIF works) and colour. */
+function ServerDetailsDialog({ nav, server, template, onClose, onBack }: { nav: Nav; server?: Server; template: Template; onClose: () => void; onBack?: () => void }) {
   const s = useSession();
-  const [name, setName] = useState(server?.name ?? `${s.account.displayName}s Server`);
+  const [name, setName] = useState(server?.name ?? (template.id === "self" ? `${s.account.displayName}s Server` : `${s.account.displayName}s ${template.label}`));
   const [icon, setIcon] = useState<string | null>(server?.icon ?? null);
-  const [color, setColor] = useState(server?.color ?? COLORS[Math.floor(Math.random() * 6)]);
+  const [color, setColor] = useState(server?.color ?? (template.id === "self" ? COLORS[Math.floor(Math.random() * 6)] : template.color));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const url = mediaUrl(icon);
@@ -27,6 +151,8 @@ export function ServerDialog({ nav, server, onClose }: { nav: Nav; server?: Serv
         await s.updateServer(server.id, name, icon, color);
       } else {
         const created = await s.createServer(name, icon, color);
+        for (const c of template.text) await s.createChannel(created.id, c, "text");
+        for (const c of template.voice) await s.createChannel(created.id, c, "voice");
         nav.go({ kind: "server", serverId: created.id, channelId: created.channels[0]?.id ?? null });
       }
       onClose();
@@ -43,8 +169,8 @@ export function ServerDialog({ nav, server, onClose }: { nav: Nav; server?: Serv
       onClose={onClose}
       footer={
         <>
-          <button className="btn btn--ghost" onClick={onClose}>
-            Abbrechen
+          <button className="btn btn--ghost" onClick={onBack ?? onClose}>
+            {onBack ? "Zurück" : "Abbrechen"}
           </button>
           <button className="btn btn--primary" onClick={() => void submit()} disabled={busy || !name.trim()}>
             {server ? "Speichern" : "Erstellen"}

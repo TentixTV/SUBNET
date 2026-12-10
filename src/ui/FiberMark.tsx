@@ -95,3 +95,68 @@ export function UplinkMark({ size = 20, animated = false, mono = false }: { size
     </svg>
   );
 }
+
+/**
+ * Plan wordmarks. Fiber: the mark plus a bright italic "FIBER". Fiber Classic:
+ * the single-strand mark, "FIBER" and a solid plate with "CLASSIC" cut out of
+ * it, so the surface behind shows through the letters.
+ */
+export function FiberWordmark({ classic = false, height = 30 }: { classic?: boolean; height?: number }) {
+  const id = useId();
+  const w = classic ? 214 : 118;
+  return (
+    <svg className={`fiber-wordmark${classic ? " fiber-wordmark--classic" : ""}`} height={height} viewBox={`0 0 ${w} 30`} aria-label={classic ? "Fiber Classic" : "Fiber"} role="img">
+      <defs>
+        <linearGradient id={`${id}t`} x1="0" y1="0" x2={w} y2="0" gradientUnits="userSpaceOnUse">
+          <stop stopColor={classic ? "#dfe6ff" : "#ffffff"} />
+          <stop offset="1" stopColor={classic ? "#9fb3e8" : "#ffd1ee"} />
+        </linearGradient>
+        <linearGradient id={`${id}p`} x1="120" y1="0" x2="214" y2="30" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#c9d4f5" />
+          <stop offset="0.5" stopColor="#8fa2d6" />
+          <stop offset="1" stopColor="#5b6fa8" />
+        </linearGradient>
+        {classic && (
+          <mask id={`${id}m`}>
+            <rect x="122" y="3" width="90" height="24" rx="6" fill="#fff" />
+            <text x="167" y="20.6" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="800" fontSize="13.5" letterSpacing="1.6" fill="#000">
+              CLASSIC
+            </text>
+          </mask>
+        )}
+      </defs>
+      <g transform="translate(0 3) scale(1)">
+        <FiberGlyph classic={classic} />
+      </g>
+      <text x="32" y="23" fontFamily="Sora, sans-serif" fontWeight="800" fontStyle="italic" fontSize="22" letterSpacing="0.5" fill={`url(#${id}t)`}>
+        FIBER
+      </text>
+      {classic && <rect x="122" y="3" width="90" height="24" rx="6" fill={`url(#${id}p)`} mask={`url(#${id}m)`} />}
+    </svg>
+  );
+}
+
+/** The Fiber mark as a plain group for use inside other SVGs (24×24). */
+function FiberGlyph({ classic }: { classic: boolean }) {
+  const id = useId();
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+          <stop stopColor={classic ? "#7f95d6" : "#5b8cff"} />
+          <stop offset="0.55" stopColor={classic ? "#b9c6ee" : "#b44cf2"} />
+          <stop offset="1" stopColor={classic ? "#ffffff" : "#ff8fd8"} />
+        </linearGradient>
+      </defs>
+      <path d="M3 20.5C9 20 13.5 15.5 17.5 6.5" stroke={`url(#${id})`} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      {!classic && (
+        <>
+          <path d="M3 14.5c5 0 9.5-2.5 14.5-8" stroke={`url(#${id})`} strokeWidth="1.7" strokeLinecap="round" opacity="0.75" fill="none" />
+          <path d="M9.2 21c3.2-2.6 6.2-7.4 8.3-14.5" stroke={`url(#${id})`} strokeWidth="1.7" strokeLinecap="round" opacity="0.75" fill="none" />
+        </>
+      )}
+      <circle cx="18.6" cy="5.4" r="4.6" fill={classic ? "#c9d4f5" : "#ff8fd8"} opacity="0.25" />
+      <circle cx="18.6" cy="5.4" r="2.6" fill="#fff6fd" />
+    </>
+  );
+}

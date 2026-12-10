@@ -3,7 +3,8 @@ import { Icon } from "../components/Icon";
 import { mediaUrl, type PresenceKind } from "../lib/api";
 import { Avatar } from "../ui/Avatar";
 import { Modal } from "../ui/Modal";
-import { PRESENCE_HINT, PRESENCE_LABEL, StatusGlyph } from "../ui/StatusDot";
+import { BadgeRow, useBadges } from "../ui/Badge";
+import { PRESENCE_HINT, PRESENCE_LABEL, designName, StatusGlyph } from "../ui/StatusDot";
 import type { Nav } from "./nav";
 import { useSession } from "./session";
 
@@ -31,7 +32,7 @@ export function UserBar({ nav }: { nav: Nav }) {
   const { account, data } = s;
   const [menu, setMenu] = useState(false);
   const { micMuted, deafened } = data.settings;
-  const statusLine = data.profile.statusText || PRESENCE_LABEL[data.presence.kind];
+  const statusLine = data.profile.statusText || (data.presence.kind === "custom" ? designName(data.statusDesign) : PRESENCE_LABEL[data.presence.kind]);
 
   const toggleMic = () => {
     if (deafened) {
@@ -86,7 +87,7 @@ export function UserBar({ nav }: { nav: Nav }) {
           className={`ubtn glow-icon${micMuted || deafened ? " ubtn--off" : ""}`}
           onClick={toggleMic}
           aria-label={micMuted || deafened ? "Stummschaltung aufheben" : "Stummschalten"}
-          title={micMuted || deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"}
+          data-tip={micMuted || deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"}
         >
           <Icon name={micMuted || deafened ? "micOff" : "mic"} size={19} />
         </button>
@@ -94,7 +95,7 @@ export function UserBar({ nav }: { nav: Nav }) {
           className={`ubtn glow-icon${deafened ? " ubtn--off" : ""}`}
           onClick={toggleDeafen}
           aria-label={deafened ? "Ton an" : "Ton aus"}
-          title={deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"}
+          data-tip={deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"}
         >
           <Icon name={deafened ? "headphonesOff" : "headphones"} size={19} />
         </button>
@@ -102,7 +103,7 @@ export function UserBar({ nav }: { nav: Nav }) {
           className="ubtn ubtn--gear glow-icon"
           onClick={() => nav.open({ kind: "settings", section: "account" })}
           aria-label="Einstellungen"
-          title="Einstellungen (Strg+,)"
+          data-tip="Einstellungen (Strg+,)"
         >
           <Icon name="settings" size={19} />
         </button>
@@ -197,7 +198,7 @@ function ProfileMenu({ nav, onClose }: { nav: Nav; onClose: () => void }) {
               <button key={k} className={`pmenu__status${current ? " pmenu__status--on" : ""}`} onClick={() => pick(k)} role="menuitemradio" aria-checked={current}>
                 <StatusGlyph kind={k} design={k === "custom" ? data.statusDesign : undefined} size={14} />
                 <span className="pmenu__status-text">
-                  <span>{PRESENCE_LABEL[k]}</span>
+                  <span>{k === "custom" && data.statusDesign ? designName(data.statusDesign) : PRESENCE_LABEL[k]}</span>
                   <small>
                     {current && data.presence.until ? untilText(data.presence.until) : k === "custom" && !data.statusDesign ? "Im Status-Studio zeichnen" : PRESENCE_HINT[k]}
                   </small>
@@ -268,17 +269,9 @@ function ProfileMenu({ nav, onClose }: { nav: Nav; onClose: () => void }) {
   );
 }
 
-/** Badges on a profile. Every account made before v1.0 is an Alpha tester. */
-export function ProfileBadges() {
-  return (
-    <span className="badges">
-      <span className="pbadge pbadge--alpha" title="Alpha-Tester: dabei vor SUBNET v1.0">
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path d="M8 1.2l5.9 3.4v6.8L8 14.8 2.1 11.4V4.6z" fill="currentColor" opacity="0.18" stroke="currentColor" strokeWidth="1.1" />
-          <path d="M10.6 5.6c-.3 2.8-1.4 4.8-3.2 4.8-1.3 0-2-1-2-2.4 0-1.5.9-2.6 2.1-2.6 1.6 0 2 2.3 3.4 5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-        Alpha
-      </span>
-    </span>
-  );
+/** Badges on a profile: Alpha for everyone before v1.0, plus signed team badges. */
+export function ProfileBadges({ max = 4 }: { max?: number }) {
+  const { account, data } = useSession();
+  const badges = useBadges(data.profile.badgeCodes, account.id);
+  return <BadgeRow badges={badges} max={max} />;
 }

@@ -83,6 +83,14 @@ export function ServerRail({ nav, unread }: { nav: Nav; unread: (s: Server) => n
           >
             <Icon name="plus" size={22} />
           </button>
+          <button
+            className={`rail__btn rail__btn--add rail__btn--discover${nav.view.kind === "discover" ? " rail__btn--on" : ""}`}
+            aria-label="Server entdecken"
+            onClick={() => nav.go({ kind: "discover" })}
+            {...hover("Server entdecken")}
+          >
+            <Icon name="compass" size={22} />
+          </button>
         </div>
       </div>
 

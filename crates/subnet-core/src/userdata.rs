@@ -52,6 +52,9 @@ pub struct Profile {
     pub avatar: Option<String>,
     pub banner: Option<String>,
     pub status_text: String,
+    /// Signed badge codes from the SUBNET team (verified by the app with the
+    /// team's public key, so editing this file grants nothing).
+    pub badge_codes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -80,7 +83,30 @@ pub struct Presence {
 pub struct StatusDesign {
     pub fps: u32,
     pub frames: Vec<Vec<u32>>,
+    /// Name shown in the hover bubble, e.g. "Im Flow". Empty = "Eigener Status".
+    pub name: String,
+    /// Colours of the hover bubble the user designed.
+    pub bubble: Bubble,
 }
+
+/// The hover bubble of a self-designed status.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Bubble {
+    pub bg: String,
+    pub fg: String,
+    pub accent: String,
+}
+
+impl Default for Bubble {
+    fn default() -> Self {
+        Self { bg: "#1b1530".into(), fg: "#ffffff".into(), accent: "#7c4dff".into() }
+    }
+}
+
+pub const STATUS_NAME_MAX: usize = 32;
+pub const BADGE_CODES_MAX: usize = 16;
+pub const BADGE_CODE_LEN_MAX: usize = 400;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
@@ -262,6 +288,9 @@ pub fn set_profile(data: &mut UserData, profile: Profile) -> Result<()> {
     if !is_hex_color(&profile.accent_color) {
         return Err(DataError::Invalid("color"));
     }
+    if profile.badge_codes.len() > BADGE_CODES_MAX || profile.badge_codes.iter().any(|c| c.len() > BADGE_CODE_LEN_MAX) {
+        return Err(DataError::Invalid("badge_codes"));
+    }
     data.profile = profile;
     Ok(())
 }
@@ -283,6 +312,12 @@ pub fn set_status_design(data: &mut UserData, design: StatusDesign) -> Result<()
     }
     if !(1..=30).contains(&design.fps) {
         return Err(DataError::Invalid("fps"));
+    }
+    let mut design = design;
+    design.name = design.name.trim().chars().take(STATUS_NAME_MAX).collect();
+    let b = &design.bubble;
+    if ![&b.bg, &b.fg, &b.accent].iter().all(|c| is_hex_color(c)) {
+        return Err(DataError::Invalid("bubble"));
     }
     data.status_design = Some(design);
     Ok(())
@@ -452,9 +487,9 @@ mod tests {
     fn status_design_validation() {
         let mut d = UserData::default();
         let frame = vec![0u32; STATUS_GRID * STATUS_GRID];
-        assert!(set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![frame.clone(); 61] }).is_err());
-        assert!(set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![vec![0; 3]] }).is_err());
-        set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![frame; 60] }).unwrap();
+        assert!(set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![frame.clone(); 61], ..Default::default() }).is_err());
+        assert!(set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![vec![0; 3]], ..Default::default() }).is_err());
+        set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![frame; 60], ..Default::default() }).unwrap();
         set_presence(&mut d, PresenceKind::Custom, None).unwrap();
     }
 

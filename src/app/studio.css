@@ -235,3 +235,116 @@
   color: var(--mist);
   font-size: 13px;
 }
+
+/* The drawing area is the round dot itself; cells outside the circle are off limits. */
+.grid {
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px rgba(124, 77, 255, 0.35), 0 0 30px rgba(124, 77, 255, 0.15);
+}
+.cell--out {
+  background: var(--bg-rail) !important;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.cell--out:hover {
+  box-shadow: none;
+}
+
+.studio__preview-big {
+  position: relative;
+  grid-template-columns: auto auto;
+  gap: 14px;
+  align-items: center;
+}
+.studio__preview-big canvas {
+  border-radius: 50%;
+}
+.bubble-preview {
+  position: relative;
+  max-width: 140px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
+  overflow-wrap: anywhere;
+}
+.bubble-preview::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-left: inherit;
+  border-bottom: inherit;
+  transform: rotate(45deg);
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.preview-controls__count {
+  min-width: 92px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mist);
+}
+
+.bubble-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bubble-chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.bubble-chip:hover,
+.bubble-chip--on {
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.bubble-chip--on {
+  outline: 2px solid var(--starlight);
+  outline-offset: 1px;
+}
+.bubble-colors {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.bubble-color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mist);
+  cursor: pointer;
+}
+.bubble-color > span {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+.bubble-color input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

@@ -28,13 +28,27 @@ export interface Profile {
   avatar: string | null;
   banner: string | null;
   statusText: string;
+  /** Signed badge codes from the SUBNET team. */
+  badgeCodes?: string[];
 }
 
 /** Up to 60 frames of a 16×16 grid, each pixel packed RGBA (0 = empty). */
 export interface StatusDesign {
   fps: number;
   frames: number[][];
+  /** Name in the hover bubble; empty = "Eigener Status". */
+  name?: string;
+  /** Colours of the self-designed hover bubble. */
+  bubble?: Bubble;
 }
+
+export interface Bubble {
+  bg: string;
+  fg: string;
+  accent: string;
+}
+
+export const DEFAULT_BUBBLE: Bubble = { bg: "#1b1530", fg: "#ffffff", accent: "#7c4dff" };
 
 export interface Settings {
   uiSounds: boolean;

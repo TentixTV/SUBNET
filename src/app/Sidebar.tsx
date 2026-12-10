@@ -5,11 +5,12 @@ import { UnreadBadge } from "../ui/UnreadBadge";
 import { ContextMenu } from "./ContextMenu";
 import type { HomePage, Nav } from "./nav";
 import { useSession } from "./session";
+import { DiscoverSidebar } from "./views/Discover";
 
 export function Sidebar({ nav, unreadChannel }: { nav: Nav; unreadChannel: (serverId: string, channelId: string) => number }) {
   return (
     <aside className="sidebar">
-      {nav.view.kind === "home" ? <HomeSidebar nav={nav} /> : <ServerSidebar nav={nav} unreadChannel={unreadChannel} />}
+      {nav.view.kind === "home" ? <HomeSidebar nav={nav} /> : nav.view.kind === "discover" ? <DiscoverSidebar /> : <ServerSidebar nav={nav} unreadChannel={unreadChannel} />}
     </aside>
   );
 }

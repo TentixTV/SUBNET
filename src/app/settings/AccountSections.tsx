@@ -5,7 +5,7 @@ import { checkLink } from "../../lib/links";
 import { Avatar } from "../../ui/Avatar";
 import { ImagePick } from "../../ui/ImagePick";
 import { Modal } from "../../ui/Modal";
-import { DesignCanvas, PRESENCE_LABEL } from "../../ui/StatusDot";
+import { DesignCanvas, PRESENCE_LABEL, designName } from "../../ui/StatusDot";
 import { Toggle } from "../../ui/Toggle";
 import { COLORS } from "../dialogs";
 import type { Nav } from "../nav";
@@ -298,7 +298,7 @@ export function ProfileSection() {
           {COLORS.map((c) => (
             <button key={c} className={`swatch${c === draft.accentColor ? " swatch--on" : ""}`} style={{ background: c }} onClick={() => set({ accentColor: c })} aria-label={c} />
           ))}
-          <label className="swatch swatch--custom" title="Eigene Farbe" style={{ background: draft.accentColor }}>
+          <label className="swatch swatch--custom" data-tip="Eigene Farbe" style={{ background: draft.accentColor }}>
             <input type="color" value={draft.accentColor} onChange={(e) => set({ accentColor: e.target.value })} />
             <Icon name="palette" size={14} />
           </label>
@@ -365,7 +365,7 @@ export function StatusSection({ nav }: { nav: Nav }) {
               </button>
             )}
           </div>
-          <p className="hint">Aktuell: {PRESENCE_LABEL[data.presence.kind]}</p>
+          <p className="hint">Aktuell: {data.presence.kind === "custom" ? designName(data.statusDesign) : PRESENCE_LABEL[data.presence.kind]}</p>
         </div>
       </div>
     </div>
@@ -386,7 +386,7 @@ export function PrivacySection() {
           <Toggle checked={st.linkProtection} onChange={(v) => set({ linkProtection: v })} label="Phishing-Links erkennen" />
         </Row>
         <div className="linktest">
-          <input className="input" value={test} onChange={(e) => setTest(e.target.value)} placeholder="Link zum Testen einfügen, z. B. discord-gift.xyz" />
+          <input className="input" value={test} onChange={(e) => setTest(e.target.value)} placeholder="Link zum Testen einfügen, z. B. steam-gift.xyz" />
           {result && (
             <div className={`linktest__result linktest__result--${result.risk}`}>
               <Icon name="shield" size={16} />

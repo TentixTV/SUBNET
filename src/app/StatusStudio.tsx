@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
-import { STATUS_FRAMES_MAX, STATUS_GRID, type StatusDesign } from "../lib/api";
+import { DEFAULT_BUBBLE, STATUS_FRAMES_MAX, STATUS_GRID, type Bubble, type StatusDesign } from "../lib/api";
 import { Avatar } from "../ui/Avatar";
 import { Modal } from "../ui/Modal";
-import { DesignCanvas, drawFrame, unpack } from "../ui/StatusDot";
+import { DesignCanvas, designName, drawFrame, inCircle, unpack } from "../ui/StatusDot";
 import { useSession } from "./session";
 import "./studio.css";
 
@@ -102,6 +102,18 @@ const PRESETS: { name: string; make: () => StatusDesign }[] = [
   },
 ];
 
+/** Ready-made bubble looks for the hover bubble of the custom status. */
+const BUBBLES: { name: string; bubble: Bubble }[] = [
+  { name: "Nacht", bubble: DEFAULT_BUBBLE },
+  { name: "Neon", bubble: { bg: "#0b0f1f", fg: "#7ef0ff", accent: "#2ec4d6" } },
+  { name: "Bonbon", bubble: { bg: "#ff5fa2", fg: "#ffffff", accent: "#ffd1e6" } },
+  { name: "Glut", bubble: { bg: "#2a1208", fg: "#ffc24d", accent: "#ff8a5c" } },
+  { name: "Wald", bubble: { bg: "#0d2219", fg: "#c8ffe4", accent: "#3ddc97" } },
+];
+
+const emptyDesign = (): StatusDesign => ({ fps: 12, frames: [blank()], name: "", bubble: DEFAULT_BUBBLE });
+const clip = (f: number[]) => f.map((p, i) => (inCircle(i) ? p : 0));
+
 type Tool = "pen" | "eraser" | "fill" | "picker";
 const TOOLS: [Tool, IconName, string][] = [
   ["pen", "pencil", "Stift (B)"],
@@ -116,7 +128,11 @@ const TOOLS: [Tool, IconName, string][] = [
  */
 export function StatusStudio({ onClose }: { onClose: () => void }) {
   const s = useSession();
-  const [design, setDesign] = useState<StatusDesign>(() => s.data.statusDesign ?? PRESETS[0].make());
+  const [design, setDesign] = useState<StatusDesign>(() =>
+    s.data.statusDesign ? { name: "", bubble: DEFAULT_BUBBLE, ...s.data.statusDesign } : emptyDesign(),
+  );
+  const bubble = design.bubble ?? DEFAULT_BUBBLE;
+  const setBubble = (b: Partial<Bubble>) => setDesign((d) => ({ ...d, bubble: { ...(d.bubble ?? DEFAULT_BUBBLE), ...b } }));
   const [current, setCurrent] = useState(0);
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState("#7c4dff");
@@ -133,6 +149,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
   );
 
   const apply = (idx: number) => {
+    if (!inCircle(idx)) return;
     if (tool === "picker") {
       if (frame[idx]) setColor(pixelToHex(frame[idx]));
       setTool("pen");
@@ -146,7 +163,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
         const stack = [idx];
         while (stack.length) {
           const i = stack.pop()!;
-          if (f[i] !== target) continue;
+          if (f[i] !== target || !inCircle(i)) continue;
           f[i] = value;
           const x = i % N;
           if (x > 0) stack.push(i - 1);
@@ -209,7 +226,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
   const save = async () => {
     setBusy(true);
     try {
-      await s.setStatusDesign(design);
+      await s.setStatusDesign({ ...design, frames: design.frames.map(clip), name: (design.name ?? "").trim(), bubble });
       await s.setPresence("custom", null);
       onClose();
     } finally {
@@ -218,12 +235,12 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
   };
 
   const onionFrame = onion && current > 0 ? frames[current - 1] : null;
-  const preview: StatusDesign = playing ? design : { fps: design.fps, frames: [frame] };
+  const preview: StatusDesign = playing && frames.length > 1 ? design : { ...design, frames: [frame] };
 
   return (
     <Modal
       title="Status-Studio"
-      lead="Zeichne deinen eigenen Status-Punkt. Ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+      lead="Zeichne deinen eigenen runden Status-Punkt. Ein Bild für einen festen Punkt, bis zu 60 für eine Animation. Gespeichert werden genau so viele Bilder, wie du anlegst."
       onClose={onClose}
       width={900}
       className="studio-modal"
@@ -244,7 +261,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
       <div className="studio">
         <div className="studio__tools">
           {TOOLS.map(([t, icon, label]) => (
-            <button key={t} className={`tool glow-icon${tool === t ? " tool--on" : ""}`} onClick={() => setTool(t)} title={label} aria-label={label}>
+            <button key={t} className={`tool glow-icon${tool === t ? " tool--on" : ""}`} onClick={() => setTool(t)} data-tip={label} aria-label={label}>
               <Icon name={t === "picker" ? "eye" : icon} size={18} />
             </button>
           ))}
@@ -253,7 +270,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
             {PALETTE.map((c) => (
               <button key={c} className={`pal${c === color ? " pal--on" : ""}`} style={{ background: c }} onClick={() => { setColor(c); if (tool !== "fill") setTool("pen"); }} aria-label={c} />
             ))}
-            <label className="pal pal--custom" title="Eigene Farbe" style={{ background: color }}>
+            <label className="pal pal--custom" data-tip="Eigene Farbe" style={{ background: color }}>
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </label>
           </div>
@@ -268,7 +285,7 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
               return (
                 <span
                   key={i}
-                  className="cell"
+                  className={`cell${inCircle(i) ? "" : " cell--out"}`}
                   style={{
                     background: a ? `rgba(${r},${g},${b},${a / 255})` : gc ? `rgba(${gc[0]},${gc[1]},${gc[2]},0.18)` : undefined,
                   }}
@@ -289,6 +306,23 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
           <div className="studio__preview">
             <div className="studio__preview-big">
               <DesignCanvas design={preview} />
+              <span className="bubble-preview" style={{ background: bubble.bg, color: bubble.fg, ["--accent" as string]: bubble.accent }}>
+                {designName(design)}
+              </span>
+            </div>
+            <div className="preview-controls">
+              <button className="tool glow-icon" onClick={() => { setPlaying(false); setCurrent((c) => (c - 1 + frames.length) % frames.length); }} aria-label="Vorheriges Bild" data-tip="Vorheriges Bild">
+                <Icon name="chevronLeft" size={16} />
+              </button>
+              <button className="tool tool--on glow-icon" onClick={() => setPlaying((v) => !v)} disabled={frames.length < 2} aria-label={playing ? "Vorschau anhalten" : "Vorschau abspielen"} data-tip={playing ? "Vorschau anhalten" : "Vorschau abspielen"}>
+                <Icon name={playing && frames.length > 1 ? "pause" : "play"} size={16} />
+              </button>
+              <button className="tool glow-icon" onClick={() => { setPlaying(false); setCurrent((c) => (c + 1) % frames.length); }} aria-label="Nächstes Bild" data-tip="Nächstes Bild">
+                <Icon name="chevronRight" size={16} />
+              </button>
+              <span className="preview-controls__count">
+                {frames.length < 2 ? "Fester Punkt" : `Bild ${current + 1} / ${frames.length}`}
+              </span>
             </div>
             <div className="studio__preview-row">
               {[64, 40, 28].map((size) => (
@@ -304,6 +338,35 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
             <input type="range" min={1} max={30} value={design.fps} onChange={(e) => setDesign((d) => ({ ...d, fps: Number(e.target.value) }))} />
           </label>
 
+          <label className="form-label">
+            Name deines Status
+            <input className="input" maxLength={32} value={design.name ?? ""} placeholder="z. B. Im Flow" onChange={(e) => setDesign((d) => ({ ...d, name: e.target.value }))} />
+          </label>
+
+          <span className="form-label">Hover-Bubble</span>
+          <div className="bubble-picker">
+            {BUBBLES.map((b) => (
+              <button
+                key={b.name}
+                className={`bubble-chip${bubble.bg === b.bubble.bg && bubble.fg === b.bubble.fg ? " bubble-chip--on" : ""}`}
+                style={{ background: b.bubble.bg, color: b.bubble.fg, ["--accent" as string]: b.bubble.accent }}
+                onClick={() => setBubble(b.bubble)}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
+          <div className="bubble-colors">
+            {([["bg", "Hintergrund"], ["fg", "Schrift"], ["accent", "Leuchten"]] as const).map(([k, label]) => (
+              <label key={k} className="bubble-color" data-tip={label}>
+                <span style={{ background: bubble[k] }}>
+                  <input type="color" value={bubble[k]} onChange={(e) => setBubble({ [k]: e.target.value })} />
+                </span>
+                {label}
+              </label>
+            ))}
+          </div>
+
           <span className="form-label">Vorlagen</span>
           <div className="presets">
             {PRESETS.map((p) => (
@@ -311,8 +374,9 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
                 key={p.name}
                 className="preset"
                 onClick={() => {
-                  setDesign(p.make());
+                  setDesign((d) => ({ ...p.make(), name: d.name, bubble: d.bubble }));
                   setCurrent(0);
+                  setPlaying(true);
                 }}
               >
                 <DesignCanvas design={p.make()} />
@@ -325,25 +389,22 @@ export function StatusStudio({ onClose }: { onClose: () => void }) {
 
       <div className="frames">
         <div className="frames__controls">
-          <button className="tool glow-icon" onClick={() => setPlaying((v) => !v)} title={playing ? "Vorschau anhalten" : "Vorschau abspielen"}>
-            <Icon name={playing ? "pause" : "play"} size={16} />
-          </button>
-          <button className={`tool glow-icon${onion ? " tool--on" : ""}`} onClick={() => setOnion((v) => !v)} title="Vorheriges Bild durchscheinen lassen">
+          <button className={`tool glow-icon${onion ? " tool--on" : ""}`} onClick={() => setOnion((v) => !v)} data-tip="Vorheriges Bild durchscheinen lassen">
             <Icon name="layers" size={16} />
           </button>
-          <button className="tool glow-icon" onClick={() => addFrame(false)} disabled={frames.length >= STATUS_FRAMES_MAX} title="Leeres Bild danach">
+          <button className="tool glow-icon" onClick={() => addFrame(false)} disabled={frames.length >= STATUS_FRAMES_MAX} data-tip="Leeres Bild danach">
             <Icon name="plus" size={16} />
           </button>
-          <button className="tool glow-icon" onClick={() => addFrame(true)} disabled={frames.length >= STATUS_FRAMES_MAX} title="Bild duplizieren">
+          <button className="tool glow-icon" onClick={() => addFrame(true)} disabled={frames.length >= STATUS_FRAMES_MAX} data-tip="Bild duplizieren">
             <Icon name="copy" size={16} />
           </button>
-          <button className="tool glow-icon" onClick={() => moveFrame(-1)} title="Nach links schieben">
+          <button className="tool glow-icon" onClick={() => moveFrame(-1)} data-tip="Nach links schieben">
             <Icon name="chevronLeft" size={16} />
           </button>
-          <button className="tool glow-icon" onClick={() => moveFrame(1)} title="Nach rechts schieben">
+          <button className="tool glow-icon" onClick={() => moveFrame(1)} data-tip="Nach rechts schieben">
             <Icon name="chevronRight" size={16} />
           </button>
-          <button className="tool tool--danger glow-icon" onClick={removeFrame} title="Bild löschen">
+          <button className="tool tool--danger glow-icon" onClick={removeFrame} data-tip="Bild löschen">
             <Icon name="trash" size={16} />
           </button>
         </div>
