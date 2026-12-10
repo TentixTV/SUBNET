@@ -62,6 +62,70 @@ export global Ui {
     // a short note at the bottom ("Kopiert" …)
     in-out property <string> toast;
 
+    // ---- profile pictures
+    in-out property <bool> has-avatar;
+    in-out property <image> avatar;
+    in-out property <bool> has-banner;
+    in-out property <image> banner;
+    in-out property <string> member-since;
+
+    // ---- settings
+    in-out property <string> settings-section: "account";
+    in-out property <bool> s-allow-dms;
+    in-out property <bool> s-message-requests;
+    in-out property <bool> s-fr-everyone;
+    in-out property <bool> s-fr-fof;
+    in-out property <bool> s-fr-members;
+    in-out property <bool> s-message-sounds;
+    in-out property <bool> s-ui-sounds;
+    in-out property <bool> s-startup-sound;
+    in-out property <bool> s-reduce-motion;
+    in-out property <string> s-spam: "strangers";
+    in-out property <float> s-volume: 0.6;
+    in-out property <string> s-input;
+    in-out property <string> s-output;
+    in-out property <[string]> input-devices;
+    in-out property <[string]> output-devices;
+    in-out property <float> mic-level;
+    in-out property <bool> mic-testing;
+    in-out property <string> mic-error;
+    in-out property <string> test-risk;
+    in-out property <string> test-reasons;
+    in-out property <string> update-state: "idle";
+    // profile editor draft
+    in-out property <string> d-name;
+    in-out property <string> d-bio;
+    in-out property <string> d-status;
+    in-out property <color> d-accent;
+    in-out property <bool> d-has-avatar;
+    in-out property <image> d-avatar;
+    in-out property <bool> d-has-banner;
+    in-out property <image> d-banner;
+    in-out property <bool> d-media-dirty;
+    in-out property <string> d-error;
+    // account dialogs: "" | name | password | delete
+    in-out property <string> account-dialog;
+    in-out property <string> account-error;
+
+    pure callback user-initials(string) -> string;
+    pure callback matches(string, string) -> bool;
+    callback load-settings();
+    callback set-flag(string, bool);
+    callback set-volume(float);
+    callback preview-sound(string);
+    callback set-spam(string);
+    callback set-device(string, string);
+    callback mic-test(bool);
+    callback test-link(string);
+    callback toggle-fullscreen();
+    callback change-name(string);
+    callback change-password(string, string, string);
+    callback delete-account(string);
+    callback draft-pick(string);
+    callback draft-clear(string);
+    callback draft-reset();
+    callback save-profile();
+
     callback select-server(string);
     callback select-channel(string);
     callback go-home(string);

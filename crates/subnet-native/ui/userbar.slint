@@ -105,7 +105,7 @@ export component UserBar inherits Rectangle {
             }
             ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
         }
-        st := IconBtn { x: parent.width - 40px; y: 12px; icon: Icons.settings; clicked => { Ui.overlay = "settings"; } }
+        st := IconBtn { x: parent.width - 40px; y: 12px; icon: Icons.settings; clicked => { Ui.settings-section = "account"; Ui.overlay = "settings"; } }
     }
     if mt.has-hover: Tip { x: bar.x + mic.x - 60px; y: bar.y - 36px; text: Ui.mic-muted || Ui.deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"; }
     if ht.has-hover: Tip { x: bar.x + hp.x - 40px; y: bar.y - 36px; text: Ui.deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"; }
@@ -183,7 +183,7 @@ export component UserBar inherits Rectangle {
                     border-color: Theme.line;
                     card := VerticalLayout {
                         padding: 6px;
-                        MenuItem { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { close-menu(); Ui.overlay = "settings"; } }
+                        MenuItem { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { close-menu(); Ui.settings-section = "profile"; Ui.overlay = "settings"; } }
                         MenuItem {
                             dot: Ui.presence;
                             text: Ui.presence-label;

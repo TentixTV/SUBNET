@@ -241,7 +241,7 @@ export component RequestsPage inherits Rectangle {
             body: tab == "received" ? "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
                 : tab == "sent" ? "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
                 : "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: " + Ui.spam-filter-label + ".";
-            Btn { kind: "ghost"; text: "Filter einstellen"; clicked => { Ui.overlay = "settings"; } }
+            Btn { kind: "ghost"; text: "Filter einstellen"; clicked => { Ui.settings-section = "privacy"; Ui.overlay = "settings"; } }
         }
     }
 }

@@ -219,3 +219,56 @@ export component Tip inherits Rectangle {
     drop-shadow-color: #00000090;
     label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
 }
+
+// Animated switch: the knob glides over and the track fills violet.
+export component Toggle inherits Rectangle {
+    in property <bool> checked;
+    callback toggled(bool);
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: checked ? @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%) : (t.has-hover ? #ffffff26 : #ffffff1a);
+    animate background { duration: Theme.med; }
+    Rectangle {
+        x: checked ? parent.width - self.width - 3px : 3px;
+        y: 3px;
+        width: t.pressed ? 24px : 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: white;
+        drop-shadow-blur: 6px;
+        drop-shadow-color: #00000060;
+        animate x, width { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.toggled(!checked); } }
+}
+
+// Horizontal slider from 0 to 1.
+export component Slider inherits Rectangle {
+    in property <float> value;
+    callback changed-value(float);
+    callback released();
+    width: 220px;
+    height: 24px;
+    Rectangle { y: 10px; height: 4px; border-radius: 2px; background: #ffffff1a; }
+    Rectangle { x: 0; y: 10px; width: parent.width * value; height: 4px; border-radius: 2px; background: @linear-gradient(90deg, Theme.orbit 0%, Theme.nebula 100%); }
+    Rectangle {
+        x: parent.width * value - 8px;
+        y: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: white;
+        border-width: 3px;
+        border-color: Theme.orbit;
+    }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        function set(x: length) { root.changed-value(Math.clamp(x / root.width, 0, 1)); }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down { set(self.mouse-x); }
+            if e.kind == PointerEventKind.up { root.released(); }
+        }
+        moved => { if self.pressed { set(self.mouse-x); } }
+    }
+}

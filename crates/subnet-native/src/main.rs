@@ -10,6 +10,7 @@
 mod devshot;
 mod links;
 mod sound;
+mod audio;
 mod view;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -40,6 +41,10 @@ pub struct App {
     switch_all: Vec<SwitchItem>,
     switch_shown: Vec<SwitchItem>,
     sound: sound::Sounds,
+    /// Pictures picked in the profile editor, not saved yet.
+    draft_avatar: Option<String>,
+    draft_banner: Option<String>,
+    mic: Option<audio::MicTest>,
 }
 
 impl App {
@@ -134,6 +139,59 @@ fn switch_item(label: &str, sub: &str, icon: &str, server: &str, channel: &str, 
     SwitchItem { label: label.into(), sub: sub.into(), icon: icon.into(), server: server.into(), channel: channel.into(), page: page.into() }
 }
 
+fn member_since(ts: u64) -> String {
+    use chrono::{Datelike, TimeZone};
+    const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    match chrono::Local.timestamp_opt(ts as i64, 0).single() {
+        Some(d) => format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year()),
+        None => String::new(),
+    }
+}
+
+fn fill_settings(g: &Ui, s: &userdata::Settings) {
+    g.set_s_allow_dms(s.allow_dms);
+    g.set_s_message_requests(s.message_requests);
+    g.set_s_fr_everyone(s.fr_everyone);
+    g.set_s_fr_fof(s.fr_friends_of_friends);
+    g.set_s_fr_members(s.fr_server_members);
+    g.set_s_message_sounds(s.message_sounds);
+    g.set_s_ui_sounds(s.ui_sounds);
+    g.set_s_startup_sound(s.startup_sound);
+    g.set_s_reduce_motion(s.reduce_motion);
+    g.set_s_spam(s.spam_filter.clone().into());
+    g.set_s_volume(s.sound_volume);
+    g.set_s_input(s.input_device.clone().unwrap_or_default().into());
+    g.set_s_output(s.output_device.clone().unwrap_or_default().into());
+}
+
+/// Copies the saved profile into the editor's draft.
+fn reset_draft(ui: &AppWindow, app: &mut App) {
+    let (Some(me), Some(d)) = (app.me.clone(), app.data()) else { return };
+    let g = ui.global::<Ui>();
+    g.set_d_name(me.display_name.into());
+    g.set_d_bio(d.profile.bio.clone().into());
+    g.set_d_status(d.profile.status_text.clone().into());
+    g.set_d_accent(view::color(&d.profile.accent_color));
+    app.draft_avatar = d.profile.avatar.clone();
+    app.draft_banner = d.profile.banner.clone();
+    let av = app.image(&app.draft_avatar);
+    g.set_d_has_avatar(av.is_some());
+    g.set_d_avatar(av.unwrap_or_default());
+    let bn = app.image(&app.draft_banner);
+    g.set_d_has_banner(bn.is_some());
+    g.set_d_banner(bn.unwrap_or_default());
+    g.set_d_media_dirty(false);
+    g.set_d_error("".into());
+}
+
+fn media_error(code: &str) -> &'static str {
+    match code {
+        "too_large" => "Das Bild ist größer als 10 MB.",
+        "unsupported_type" => "Das Format geht nicht. Nimm PNG, JPG, WEBP oder GIF.",
+        _ => "Das Bild konnte nicht gespeichert werden.",
+    }
+}
+
 /// Pushes the current state of the signed-in account into the window.
 fn refresh(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
@@ -153,6 +211,14 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     let kind = view::presence_kind(&data);
     g.set_presence(view::presence_code(kind).into());
     g.set_presence_label(view::presence_label(kind, &data).into());
+    let av = app.image(&data.profile.avatar);
+    g.set_has_avatar(av.is_some());
+    g.set_avatar(av.unwrap_or_default());
+    let bn = app.image(&data.profile.banner);
+    g.set_has_banner(bn.is_some());
+    g.set_banner(bn.unwrap_or_default());
+    g.set_member_since(member_since(me.created_at).into());
+    fill_settings(&g, &data.settings);
     g.set_mic_muted(data.settings.mic_muted);
     g.set_deafened(data.settings.deafened);
     g.set_link_protection(data.settings.link_protection);
@@ -276,6 +342,7 @@ macro_rules! on {
     ($ui:expr, $app:expr, $name:ident, |$u:ident, $a:ident $(, $arg:ident)*| $body:block) => {{
         let (w, a) = ($ui.as_weak(), $app.clone());
         $ui.global::<Ui>().$name(move |$($arg),*| {
+            #[allow(unused_variables)]
             let Some($u) = w.upgrade() else { return };
             #[allow(unused_mut, unused_variables)]
             let mut $a = a.borrow_mut();
@@ -303,6 +370,9 @@ fn main() -> Result<(), slint::PlatformError> {
         switch_all: Vec::new(),
         switch_shown: Vec::new(),
         sound: sound::Sounds::new(),
+        draft_avatar: None,
+        draft_banner: None,
+        mic: None,
     }));
     app.borrow_mut().load_read();
 
@@ -317,6 +387,8 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_sample_activity(model(view::sample_activity()));
         g.on_initials_of(|n| view::server_initials(&n).into());
         g.on_slug(|n| view::slug(&n).into());
+        g.on_user_initials(|n| view::initials(&n).into());
+        g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
     }
     refresh(&ui, &mut app.borrow_mut());
 
@@ -626,6 +698,262 @@ fn main() -> Result<(), slint::PlatformError> {
         let dur = if secs > 0 { Some(secs as u64) } else { None };
         let _ = app.update(|d, _| userdata::set_presence(d, kind, dur));
         refresh(&ui, &mut app);
+    });
+
+    // ------------------------------------------------------------ settings
+    on!(ui, app, on_load_settings, |ui, app| {
+        let g = ui.global::<Ui>();
+        g.set_input_devices(model(audio::inputs().into_iter().map(SharedString::from).collect()));
+        g.set_output_devices(model(audio::outputs().into_iter().map(SharedString::from).collect()));
+        g.set_test_risk("".into());
+        g.set_mic_error("".into());
+        g.set_account_dialog("".into());
+        reset_draft(&ui, &mut app);
+    });
+    on!(ui, app, on_set_flag, |ui, app, key, v| {
+        let _ = app.update(|d, _| {
+            let s = &mut d.settings;
+            match key.as_str() {
+                "link_protection" => s.link_protection = v,
+                "allow_dms" => s.allow_dms = v,
+                "message_requests" => s.message_requests = v,
+                "fr_everyone" => s.fr_everyone = v,
+                "fr_friends_of_friends" => s.fr_friends_of_friends = v,
+                "fr_server_members" => s.fr_server_members = v,
+                "message_sounds" => s.message_sounds = v,
+                "ui_sounds" => s.ui_sounds = v,
+                "startup_sound" => s.startup_sound = v,
+                "reduce_motion" => s.reduce_motion = v,
+                _ => {}
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_volume, |ui, app, v| {
+        let _ = app.update(|d, _| {
+            d.settings.sound_volume = v.clamp(0.0, 1.0);
+            Ok(())
+        });
+    });
+    on!(ui, app, on_preview_sound, |ui, app, name| {
+        let vol = app.data().map(|d| d.settings.sound_volume).unwrap_or(0.6);
+        app.sound.play(&name, vol);
+    });
+    on!(ui, app, on_set_spam, |ui, app, v| {
+        let _ = app.update(|d, _| {
+            d.settings.spam_filter = v.to_string();
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_device, |ui, app, which, name| {
+        let value = if name.is_empty() { None } else { Some(name.to_string()) };
+        let _ = app.update(|d, _| {
+            if which == "input" {
+                d.settings.input_device = value;
+            } else {
+                d.settings.output_device = value;
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    {
+        let mic_timer = Rc::new(slint::Timer::default());
+        let (w, a, t) = (ui.as_weak(), app.clone(), mic_timer.clone());
+        ui.global::<Ui>().on_mic_test(move |on| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let mut app = a.borrow_mut();
+            app.mic = None;
+            t.stop();
+            g.set_mic_level(0.0);
+            g.set_mic_testing(false);
+            if !on {
+                return;
+            }
+            let device = app.data().and_then(|d| d.settings.input_device);
+            match audio::MicTest::start(device.as_deref()) {
+                Ok(test) => {
+                    app.mic = Some(test);
+                    g.set_mic_testing(true);
+                    g.set_mic_error("".into());
+                    let (w2, a2) = (w.clone(), a.clone());
+                    t.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(50), move || {
+                        let (Some(ui), Ok(app)) = (w2.upgrade(), a2.try_borrow()) else { return };
+                        if let Some(m) = &app.mic {
+                            ui.global::<Ui>().set_mic_level(m.level());
+                        }
+                    });
+                }
+                Err(_) => g.set_mic_error(
+                    "Kein Zugriff aufs Mikrofon. Prüfe in Windows unter Einstellungen > Datenschutz und Sicherheit > Mikrofon, ob Desktop-Apps es nutzen dürfen.".into(),
+                ),
+            }
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_test_link(move |text| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let t = text.trim();
+            if t.is_empty() {
+                g.set_test_risk("".into());
+                return;
+            }
+            let url = if t.starts_with("http") { t.to_string() } else { format!("https://{t}") };
+            let c = links::check(&url);
+            g.set_test_risk(
+                match c.risk {
+                    links::Risk::Ok => "ok",
+                    links::Risk::Caution => "caution",
+                    links::Risk::Danger => "danger",
+                }
+                .into(),
+            );
+            g.set_test_reasons(c.reasons.join(" ").into());
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_toggle_fullscreen(move || {
+            use slint::winit_030::{winit::window::Fullscreen, WinitWindowAccessor};
+            if let Some(ui) = w.upgrade() {
+                ui.window().with_winit_window(|win| {
+                    let next = if win.fullscreen().is_some() { None } else { Some(Fullscreen::Borderless(None)) };
+                    win.set_fullscreen(next);
+                });
+            }
+        });
+    }
+    on!(ui, app, on_change_name, |ui, app, name| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        match app.accounts.update_display_name(&id, &name) {
+            Ok(acc) => {
+                app.me = Some(acc);
+                g.set_account_dialog("".into());
+                reset_draft(&ui, &mut app);
+            }
+            Err(e) => g.set_account_error(auth_error(e.code()).into()),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_change_password, |ui, app, current, next, confirm| {
+        let g = ui.global::<Ui>();
+        if next != confirm {
+            g.set_account_error("Die neuen Passwörter stimmen nicht überein.".into());
+            return;
+        }
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        match app.accounts.change_password(&id, &current, &next) {
+            Ok(()) => {
+                g.set_account_dialog("".into());
+                g.set_toast("Passwort geändert".into());
+            }
+            Err(e) => g.set_account_error(
+                match e.code() {
+                    "invalid_credentials" => "Das aktuelle Passwort stimmt nicht.",
+                    c => auth_error(c),
+                }
+                .into(),
+            ),
+        }
+    });
+    on!(ui, app, on_delete_account, |ui, app, password| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        match app.accounts.delete(&id, &password) {
+            Ok(()) => {
+                let _ = app.data.delete(&id);
+                if let Some(p) = app.read_path() {
+                    let _ = fs::remove_file(p);
+                }
+                app.session.clear();
+                app.me = None;
+                app.server.clear();
+                app.channel.clear();
+                g.set_account_dialog("".into());
+                g.set_overlay("".into());
+            }
+            Err(e) => g.set_account_error(
+                match e.code() {
+                    "invalid_credentials" => "Das Passwort stimmt nicht.",
+                    c => auth_error(c),
+                }
+                .into(),
+            ),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_draft_pick, |ui, app, which| {
+        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        let Some(file) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() else { return };
+        let g = ui.global::<Ui>();
+        let saved = fs::read(&file).map_err(|_| "storage".to_string()).and_then(|b| app.media.save(&b).map_err(|e| e.code().to_string()));
+        match saved {
+            Ok(name) => {
+                let img = app.image(&Some(name.clone())).unwrap_or_default();
+                if which == "avatar" {
+                    app.draft_avatar = Some(name);
+                    g.set_d_has_avatar(true);
+                    g.set_d_avatar(img);
+                } else {
+                    app.draft_banner = Some(name);
+                    g.set_d_has_banner(true);
+                    g.set_d_banner(img);
+                }
+                g.set_d_media_dirty(true);
+                g.set_d_error("".into());
+            }
+            Err(code) => g.set_d_error(media_error(&code).into()),
+        }
+    });
+    on!(ui, app, on_draft_clear, |ui, app, which| {
+        let g = ui.global::<Ui>();
+        if which == "avatar" {
+            app.draft_avatar = None;
+            g.set_d_has_avatar(false);
+        } else {
+            app.draft_banner = None;
+            g.set_d_has_banner(false);
+        }
+        g.set_d_media_dirty(true);
+    });
+    on!(ui, app, on_draft_reset, |ui, app| {
+        reset_draft(&ui, &mut app);
+    });
+    on!(ui, app, on_save_profile, |ui, app| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let name = g.get_d_name().to_string();
+        if app.me.as_ref().map(|m| m.display_name != name).unwrap_or(false) {
+            match app.accounts.update_display_name(&id, &name) {
+                Ok(acc) => app.me = Some(acc),
+                Err(e) => {
+                    g.set_d_error(auth_error(e.code()).into());
+                    return;
+                }
+            }
+        }
+        let (avatar, banner) = (app.draft_avatar.clone(), app.draft_banner.clone());
+        let (bio, status, accent) = (g.get_d_bio().trim().to_string(), g.get_d_status().trim().to_string(), hex(g.get_d_accent()));
+        let r = app.update(|d, _| {
+            let mut p = d.profile.clone();
+            p.bio = bio;
+            p.status_text = status;
+            p.accent_color = accent;
+            p.avatar = avatar;
+            p.banner = banner;
+            userdata::set_profile(d, p)
+        });
+        refresh(&ui, &mut app);
+        match r {
+            Ok(()) => reset_draft(&ui, &mut app),
+            Err(e) => g.set_d_error(e.into()),
+        }
     });
 
     // ------------------------------------------------------------ window

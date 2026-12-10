@@ -52,8 +52,10 @@ export component AppWindow inherits Window {
             if e.modifiers.control && e.modifiers.shift && (e.text == "m" || e.text == "M") { Ui.toggle-mic(); return accept; }
             if e.modifiers.control && e.modifiers.shift && (e.text == "d" || e.text == "D") { Ui.toggle-deafen(); return accept; }
             if signed-in && e.modifiers.control && (e.text == "k" || e.text == "K") { Ui.filter-switch(""); Ui.overlay = Ui.overlay == "switcher" ? "" : "switcher"; return accept; }
-            if signed-in && e.modifiers.control && e.text == "," { Ui.overlay = "settings"; return accept; }
-            if e.text == Key.Escape && Ui.overlay != "" { Ui.overlay = ""; return accept; }
+            if signed-in && e.modifiers.control && e.text == "," { Ui.settings-section = "account"; Ui.overlay = "settings"; return accept; }
+            if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
+            if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
+            if e.text == Key.Escape && Ui.overlay != "" { if Ui.overlay == "settings" { Ui.mic-test(false); } Ui.overlay = ""; return accept; }
             return reject;
         }
 
