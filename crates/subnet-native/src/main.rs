@@ -14,6 +14,7 @@ mod audio;
 mod studio;
 mod badges;
 mod view;
+mod tray;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -1327,9 +1328,14 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         });
     }
-    ui.on_win_close(|| {
-        let _ = slint::quit_event_loop();
-    });
+    {
+        let w = ui.as_weak();
+        ui.on_win_close(move || {
+            if let Some(ui) = w.upgrade() {
+                let _ = ui.hide();
+            }
+        });
+    }
 
     // Presence that runs out falls back to online; check twice a minute.
     let timer = slint::Timer::default();
@@ -1374,6 +1380,8 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     devshot::start(&ui);
-    ui.run()?;
+    let _tray = tray::start(&ui);
+    ui.show()?;
+    slint::run_event_loop_until_quit()?;
     std::process::exit(0)
 }

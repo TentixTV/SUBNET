@@ -1,5 +1,4 @@
 import { Theme } from "theme.slint";
-import { AboutSlint } from "std-widgets.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
 import { Modal, Panel, MenuRow } from "parts.slint";
@@ -715,11 +714,6 @@ component AboutPage inherits VerticalLayout {
         Row { title: "Lizenz"; desc: "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."; }
         Row { title: "Deine Daten"; desc: "Liegen unter %APPDATA%\\net.subnet.desktop auf diesem PC."; }
         Row { title: "Gebaut mit Slint"; desc: "Die Oberfläche zeichnet Slint direkt auf die Grafikkarte, ohne Browser und ohne Web-View."; last: true; }
-    }
-    Rectangle { height: 16px; }
-    HorizontalLayout {
-        alignment: start;
-        Rectangle { width: 240px; height: 120px; border-radius: 16px; background: #f4f2fa; AboutSlint { width: 220px; height: 104px; } }
     }
 }
 

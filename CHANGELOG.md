@@ -3,8 +3,9 @@
 ## v0.1.006 (alpha)
 
 - **Start animation is back:** it plays in the 600x800 start window again; sign-in stays in that window, and it grows into the full app once you are signed in (and shrinks back when you sign out). Stars fade in, the SUBNET mark settles, a satellite draws its orbit once around it and bursts into sparks, the wordmark opens up, then the view dives into the app. A click skips it; "Bewegung reduzieren" turns it off.
-- **Closing really closes:** SUBNET no longer keeps running in the background after the window is closed.
-- **App icon on the EXE:** `SUBNET.exe` now carries the SUBNET icon in Explorer and the taskbar.
+- **Tray icon:** closing the window keeps SUBNET running in the background with its icon bottom right in the taskbar. Click it to open SUBNET again, right-click for "SUBNET beenden".
+- **App icon without background:** the EXE, the window, the title bar and the sign-in card use the SUBNET mark on a transparent background.
+- The Slint box under "Über SUBNET" is gone.
 - **New badges:** metal frames, gloss and glow, each with its own shape; the selected badge floats and sparkles. "Supporter der ersten Stunde" is now "Early Supporter".
 - **Animated Fiber mark:** light pulses run up the fibres into the glowing tip.
 - **Calmer sounds:** new message sound (a soft low note, then a higher one, quietly in the background) and cleaner mute, unmute, deafen and undeafen sounds as short runs of three soft tones.
