@@ -723,17 +723,6 @@ component AboutPage inherits VerticalLayout {
     }
 }
 
-component Placeholder inherits VerticalLayout {
-    in property <string> title;
-    in property <string> body;
-    Card {
-        Rectangle { height: 14px; }
-        Text { text: title; font-family: Theme.display; font-size: 18px; font-weight: 600; color: Theme.starlight; }
-        Rectangle { height: 6px; }
-        Text { text: body; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-        Rectangle { height: 16px; }
-    }
-}
 
 component DialogFooter inherits HorizontalLayout {
     padding-top: 22px;

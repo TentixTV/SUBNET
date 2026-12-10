@@ -415,18 +415,6 @@ macro_rules! on {
     }};
 }
 
-/// The opening sound when you enter the app, if it is switched on.
-fn play_startup(app: &App) {
-    if std::env::var_os("SUBNET_STEPS").is_some() {
-        return;
-    }
-    if let Some(d) = app.data() {
-        if d.settings.startup_sound {
-            app.sound.play("startup", d.settings.sound_volume);
-        }
-    }
-}
-
 fn main() -> Result<(), slint::PlatformError> {
     let dir = app_dir();
     let accounts = AccountStore::open(&dir);
@@ -472,9 +460,17 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
     }
     refresh(&ui, &mut app.borrow_mut());
-    if app.borrow().me.is_some() {
-        let a = app.clone();
-        slint::Timer::single_shot(std::time::Duration::from_millis(350), move || play_startup(&a.borrow()));
+    {
+        let a = app.borrow();
+        let settings = a.data().map(|d| d.settings);
+        let calm = settings.as_ref().map(|s| s.reduce_motion).unwrap_or(false);
+        let sound_on = settings.as_ref().map(|s| s.startup_sound).unwrap_or(true);
+        let volume = settings.as_ref().map(|s| s.sound_volume).unwrap_or(0.6);
+        if calm || std::env::var_os("SUBNET_NO_INTRO").is_some() {
+            ui.set_intro(false);
+        } else if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
+            a.sound.play("startup", volume);
+        }
     }
 
     // ------------------------------------------------------------ accounts
@@ -491,7 +487,6 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_auth_error("".into());
                     ui.global::<Ui>().set_view("home".into());
                     refresh(&ui, &mut app);
-                    play_startup(&app);
                 }
                 Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
             }
@@ -510,7 +505,6 @@ fn main() -> Result<(), slint::PlatformError> {
                     ui.set_auth_error("".into());
                     ui.global::<Ui>().set_view("home".into());
                     refresh(&ui, &mut app);
-                    play_startup(&app);
                 }
                 Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
             }
