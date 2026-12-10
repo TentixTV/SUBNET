@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["src-tauri", "crates/subnet-core", "crates/subnet-native"]
+members = ["crates/subnet-core", "crates/subnet-native"]
 
 [workspace.package]
 version = "0.1.5"

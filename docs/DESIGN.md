@@ -1,7 +1,7 @@
 # SUBNET design system v1
 
 Mood: a warm cabin at night under a violet sky. Cozy, calm, a little sci-fi.
-Never "generic AI app": no gradient blobs everywhere, no identical card grids.
+Never generic: no gradient blobs everywhere, no identical card grids.
 
 ## Colour
 

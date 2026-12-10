@@ -1283,5 +1283,6 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     devshot::start(&ui);
-    ui.run()
+    ui.run()?;
+    std::process::exit(0)
 }

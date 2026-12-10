@@ -25,3 +25,4 @@ serde_json = "1"
 
 [build-dependencies]
 slint-build = "1.19"
+embed-resource = "3"
