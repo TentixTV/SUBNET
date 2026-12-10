@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.004-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.005-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
@@ -15,11 +15,11 @@
 
 </div>
 
-> **Status:** v0.1.004, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.005, Alpha. Es gibt noch keinen öffentlichen Download.
 >
 > **Neu:** SUBNET wird gerade zur komplett eigenen App. Die neue `SUBNET.exe` zeichnet ihre Oberfläche selbst, direkt über die Grafikkarte. Kein Browser, kein Edge, kein WebView, keine DLL daneben.
 
-![SUBNET v0.1.004: die neue native App mit Status-Menü](docs/screenshots/45-nativ-status.png)
+![SUBNET v0.1.005: das Status-Studio in der nativen App](docs/screenshots/51-nativ-status-studio.png)
 
 ## Was ist SUBNET?
 
@@ -76,7 +76,7 @@ Geräte direkt miteinander.
 - Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
 - Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.004)
+## So sieht SUBNET aus (v0.1.005)
 
 ### Die neue native App
 
@@ -86,6 +86,12 @@ Geräte direkt miteinander.
 | **Anmelden:** Konto liegt nur auf deinem PC | **Startseite:** Freunde, Anfragen, Fiber und "Gerade aktiv" |
 | ![Server-Chat](docs/screenshots/44-nativ-chat.png) | ![Server erstellen](docs/screenshots/43-nativ-server-erstellen.png) |
 | **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Server erstellen:** eigene Icons für jede Vorlage |
+| ![Einstellungen](docs/screenshots/46-nativ-einstellungen.png) | ![Datenschutz](docs/screenshots/47-nativ-datenschutz.png) |
+| **Einstellungen:** Konto, Profil, Passwort, Konto löschen | **Datenschutz:** Link-Schutz, Spamfilter, Anfragen |
+| ![Abzeichen](docs/screenshots/48-nativ-abzeichen.png) | ![Status-Studio](docs/screenshots/51-nativ-status-studio.png) |
+| **Abzeichen:** Galerie und signierte Team-Codes | **Status-Studio:** eigener animierter Status-Punkt |
+| ![Fiber](docs/screenshots/49-nativ-fiber.png) | ![Uplinks](docs/screenshots/50-nativ-uplinks.png) |
+| **Fiber:** die zwei Unterstützer-Stufen | **Uplinks:** was ein Server pro Stufe bekommt |
 
 ### Alles, was schon da ist (bisherige Oberfläche)
 
@@ -110,7 +116,7 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
-- **Native App:** SUBNET bekommt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Schon fertig: eigene Fensterleiste, Anmelden und Konto erstellen, Server-Leiste, Server mit Vorlagen, Kanäle, Chat, Profil-Bar mit animierten Mikro- und Ton-Knöpfen samt Sounds, Status-Menü mit Dauer. Als Nächstes ziehen Einstellungen, Status-Studio, Abzeichen, Profile, Fiber, Uplinks und Entdecken um.
+- **Native App:** SUBNET hat jetzt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Fertig: Fensterleiste, Anmelden mit weichen Übergängen, Server, Kanäle, Chat, Freunde, Entdecken, alle Einstellungen, Status-Studio, Abzeichen, Fiber und Uplinks. Als Nächstes: E-Mail-Adresse beim Konto erstellen und neue Mute/Unmute-Sounds.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
@@ -191,7 +197,7 @@ Schlüssel, Kanäle und Updates: [docs/RELEASES.md](docs/RELEASES.md).
 
 ### Versionen
 
-Intern SemVer (`0.1.4`), angezeigt als `v0.1.004`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.4`), angezeigt als `v0.1.005`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

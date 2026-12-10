@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.005 (alpha)
+
+- **The native app now has everything the previous one had:** all settings pages (account, profile, privacy with link tester and spam filter, voice and video with a live mic test, sounds, appearance, shortcuts, about), the Status-Studio, badges, Fiber and Uplinks.
+- **Sign in:** the circle behind the card is gone, switching to "Konto erstellen" and into the app now fades softly instead of jumping.
+- **Status-Studio:** 16x16 pixel circle, pen, eraser, fill and pipette, up to 60 frames with onion skin, presets, a hover bubble, and the animated dot shows in the avatar and the status menu.
+- **Badges:** gallery with details, team codes are checked against the Ed25519 team key and only work for your own SUBNET-ID.
+- **Fiber and Uplinks:** both plans with their own marks, and the four server levels with everything each one unlocks.
+- F11 for full screen, Ctrl+, opens the settings.
+
+![Status-Studio](docs/screenshots/51-nativ-status-studio.png)
+![Uplinks](docs/screenshots/50-nativ-uplinks.png)
+
 ## v0.1.004 (alpha)
 
 - **SUBNET becomes its own app:** a new native app in Rust with Slint draws the whole interface itself on the GPU. No browser, no Edge, no web view and no DLL next to the EXE.
