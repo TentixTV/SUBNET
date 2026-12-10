@@ -415,6 +415,38 @@ macro_rules! on {
     }};
 }
 
+const INTRO_W: f32 = 560.0;
+const INTRO_H: f32 = 400.0;
+
+/// The normal window size, kept inside the screen's work area.
+fn full_size(ui: &AppWindow) -> (f32, f32) {
+    use slint::winit_030::WinitWindowAccessor;
+    let mut size: (f32, f32) = (1200.0, 850.0);
+    ui.window().with_winit_window(|win| {
+        if let Some(m) = win.current_monitor() {
+            let s = m.size().to_logical::<f32>(m.scale_factor());
+            size = (size.0.min(s.width - 40.0), size.1.min(s.height - 60.0));
+        }
+    });
+    size
+}
+
+/// Sets the window size and keeps it centred on its screen.
+fn place_window(ui: &AppWindow, w: f32, h: f32) {
+    use slint::winit_030::WinitWindowAccessor;
+    ui.window().set_size(slint::LogicalSize::new(w, h));
+    ui.window().with_winit_window(|win| {
+        if let Some(m) = win.current_monitor() {
+            let sf = m.scale_factor();
+            let s = m.size().to_logical::<f32>(sf);
+            let p = m.position().to_logical::<f32>(sf);
+            let x = p.x + (s.width - w) / 2.0;
+            let y = p.y + (s.height - h) / 2.0 - 20.0;
+            ui.window().set_position(slint::LogicalPosition::new(x, y.max(p.y)));
+        }
+    });
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let dir = app_dir();
     let accounts = AccountStore::open(&dir);
@@ -468,9 +500,41 @@ fn main() -> Result<(), slint::PlatformError> {
         let volume = settings.as_ref().map(|s| s.sound_volume).unwrap_or(0.6);
         if calm || std::env::var_os("SUBNET_NO_INTRO").is_some() {
             ui.set_intro(false);
-        } else if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
-            a.sound.play("startup", volume);
+        } else {
+            if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
+                a.sound.play("startup", volume);
+            }
+            ui.window().set_size(slint::LogicalSize::new(INTRO_W, INTRO_H));
+            let w = ui.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
+                if let Some(ui) = w.upgrade() {
+                    place_window(&ui, INTRO_W, INTRO_H);
+                }
+            });
         }
+    }
+    {
+        let w = ui.as_weak();
+        let timer = Rc::new(slint::Timer::default());
+        let started = Rc::new(std::cell::Cell::new(false));
+        ui.on_intro_grow(move || {
+            let Some(ui) = w.upgrade() else { return };
+            if started.replace(true) {
+                return;
+            }
+            let start = std::time::Instant::now();
+            let (tw, th) = full_size(&ui);
+            let (w2, t2) = (ui.as_weak(), timer.clone());
+            timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(12), move || {
+                let Some(ui) = w2.upgrade() else { return };
+                let k = (start.elapsed().as_secs_f32() / 0.55).min(1.0);
+                let e = 1.0 - (1.0 - k).powi(3);
+                place_window(&ui, INTRO_W + (tw - INTRO_W) * e, INTRO_H + (th - INTRO_H) * e);
+                if k >= 1.0 {
+                    t2.stop();
+                }
+            });
+        });
     }
 
     // ------------------------------------------------------------ accounts

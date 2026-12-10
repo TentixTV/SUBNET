@@ -4,6 +4,8 @@ import { Theme } from "theme.slint";
 // bursts into sparks, the wordmark opens up, then the view dives into the mark.
 export component OrbitIntro inherits Rectangle {
     callback done();
+    callback grow();
+    property <bool> grown;
     property <duration> start;
     property <bool> started;
     property <float> t: started ? (animation-tick() - start) / 1s : 0;
@@ -36,6 +38,7 @@ export component OrbitIntro inherits Rectangle {
         interval: 50ms;
         running: started && !finished;
         triggered => {
+            if t >= zoom-at && !grown { grown = true; root.grow(); }
             if t >= end { finished = true; root.done(); }
         }
     }

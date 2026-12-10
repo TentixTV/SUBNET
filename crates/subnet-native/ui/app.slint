@@ -27,8 +27,8 @@ export component AppWindow inherits Window {
     title: "SUBNET";
     icon: @image-url("marks/app-icon.png");
     no-frame: true;
-    min-width: 960px;
-    min-height: 620px;
+    min-width: intro ? 0px : 960px;
+    min-height: intro ? 0px : 620px;
     preferred-width: 1200px;
     preferred-height: 850px;
     background: Theme.ink;
@@ -45,6 +45,7 @@ export component AppWindow inherits Window {
     callback create-account(string, string, string, string, bool);
     callback win-drag();
     in-out property <bool> intro: true;
+    callback intro-grow();
     callback win-minimize();
     callback win-maximize();
     callback win-close();
@@ -75,15 +76,18 @@ export component AppWindow inherits Window {
             if signed-in: Shell { }
         }
         if intro: OrbitIntro {
-            y: 36px;
-            height: parent.height - 36px;
-            done => { root.intro = false; }
+            y: 0;
+            height: parent.height;
+            grow => { root.intro-grow(); }
+            done => { root.intro-grow(); root.intro = false; }
         }
 
         // Own title bar: drag anywhere, double-click to maximise.
         Rectangle {
             y: 0;
             height: 36px;
+            opacity: intro ? 0 : 1;
+            animate opacity { duration: 250ms; }
             background: Theme.rail;
             drag := TouchArea {
                 width: parent.width - 3 * 46px;
