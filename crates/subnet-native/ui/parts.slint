@@ -1,4 +1,5 @@
 import { Theme } from "theme.slint";
+import { Ui } from "state.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip } from "widgets.slint";
 
@@ -29,6 +30,10 @@ export component StatusDot inherits Rectangle {
     if kind == "dnd": Rectangle { width: d * 0.58; height: d * 0.2; border-radius: 1px; background: ring; }
     if kind == "offline": Rectangle { width: d * 0.42; height: d * 0.42; border-radius: d * 0.21; background: ring; }
     if kind == "busy": Rectangle { x: -d * 0.12; y: -d * 0.12; width: d * 0.64; height: d * 0.64; border-radius: d * 0.32; background: ring; }
+    if kind == "custom": Rectangle {
+        border-radius: d / 2; clip: true; background: ring;
+        Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
+    }
 }
 
 export component MenuItem inherits Rectangle {

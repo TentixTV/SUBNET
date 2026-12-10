@@ -1,0 +1,296 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input, FormLabel, Slider, Tip } from "widgets.slint";
+import { Modal } from "parts.slint";
+import { Ui } from "state.slint";
+
+component Tool inherits Rectangle {
+    in property <string> icon;
+    in property <bool> on;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    in property <string> tip;
+    callback clicked();
+    width: 38px;
+    height: 38px;
+    border-radius: Theme.r-sm;
+    background: on ? #7c4dff33 : (t.has-hover && enabled ? Theme.hover : Theme.rail);
+    border-width: 1px;
+    border-color: on ? #7c4dff88 : Theme.line;
+    opacity: enabled ? 1 : 0.4;
+    Icon { d: icon; size: 17px; tint: danger && t.has-hover ? Theme.danger : (on || t.has-hover ? Theme.starlight : Theme.mist); }
+    t := TouchArea { mouse-cursor: enabled ? pointer : default; clicked => { if enabled { root.clicked(); } } }
+}
+
+component Swatch inherits Rectangle {
+    in property <color> c;
+    in property <bool> on;
+    callback clicked();
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: c;
+    border-width: on ? 2px : 1px;
+    border-color: on ? white : #ffffff22;
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// A round pixel picture: the status dot drawn crisp at any size.
+component Dot inherits Rectangle {
+    in property <image> source;
+    in property <length> size: 24px;
+    width: size;
+    height: size;
+    border-radius: size / 2;
+    clip: true;
+    Image { width: parent.width; height: parent.height; source: source; image-rendering: pixelated; }
+}
+
+export component Studio inherits Rectangle {
+    property <length> cell: 22px;
+    property <[{ name: string, bg: color, fg: color, accent: color }]> bubbles: [
+        { name: "Nacht", bg: #1b1530, fg: #ffffff, accent: #7c4dff },
+        { name: "Neon", bg: #0b0f1f, fg: #7ef0ff, accent: #2ec4d6 },
+        { name: "Bonbon", bg: #ff5fa2, fg: #ffffff, accent: #ffd1e6 },
+        { name: "Glut", bg: #2a1208, fg: #ffc24d, accent: #ff8a5c },
+        { name: "Wald", bg: #0d2219, fg: #c8ffe4, accent: #3ddc97 },
+    ];
+    property <[string]> presets: ["Orbit", "Puls", "Funkeln", "Herz"];
+    property <string> name: Ui.st-name;
+    init => { Ui.studio-open(); keys.focus(); }
+
+    keys := FocusScope {
+        key-pressed(e) => {
+            if e.text == "b" { Ui.studio-tool("pen"); return accept; }
+            if e.text == "e" { Ui.studio-tool("eraser"); return accept; }
+            if e.text == "g" { Ui.studio-tool("fill"); return accept; }
+            if e.text == "i" { Ui.studio-tool("picker"); return accept; }
+            if e.text == Key.RightArrow { Ui.studio-step(1); return accept; }
+            if e.text == Key.LeftArrow { Ui.studio-step(-1); return accept; }
+            return reject;
+        }
+    }
+
+    Modal {
+        title: "Status-Studio";
+        lead: "Zeichne deinen eigenen runden Status-Punkt. Ein Bild für einen festen Punkt, bis zu 60 für eine Animation. Gespeichert werden genau so viele Bilder, wie du anlegst.";
+        card-width: 960px;
+        close => { Ui.overlay = ""; }
+        Rectangle { height: 14px; }
+        HorizontalLayout {
+            spacing: 22px;
+            // tools and colours
+            VerticalLayout {
+                width: 84px;
+                spacing: 8px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Tool { icon: Icons.pencil; tip: "Stift (B)"; on: Ui.st-tool == "pen"; clicked => { Ui.studio-tool("pen"); } }
+                    Tool { icon: Icons.eraser; tip: "Radierer (E)"; on: Ui.st-tool == "eraser"; clicked => { Ui.studio-tool("eraser"); } }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Tool { icon: Icons.bucket; tip: "Füllen (G)"; on: Ui.st-tool == "fill"; clicked => { Ui.studio-tool("fill"); } }
+                    Tool { icon: Icons.eye; tip: "Farbe aufnehmen (I)"; on: Ui.st-tool == "picker"; clicked => { Ui.studio-tool("picker"); } }
+                }
+                Rectangle { height: 9px; Rectangle { y: 4px; height: 1px; background: Theme.line; } }
+                Rectangle {
+                    height: 7 * 36px - 8px;
+                    for c[i] in Ui.st-palette: Swatch {
+                        x: Math.mod(i, 2) * 38px;
+                        y: Math.floor(i / 2) * 36px;
+                        c: c; on: Ui.st-color-index == i; clicked => { Ui.studio-color(i); }
+                    }
+                }
+                Rectangle { height: 6px; }
+                Rectangle {
+                    height: 28px;
+                    border-radius: 8px;
+                    background: Ui.st-color;
+                    border-width: 1px;
+                    border-color: #ffffff33;
+                }
+                Text { text: "Aktuelle Farbe"; color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: center; }
+            }
+
+            // canvas and frames
+            VerticalLayout {
+                spacing: 10px;
+                alignment: start;
+                Rectangle {
+                    width: cell * 16 + 16px;
+                    height: cell * 16 + 16px;
+                    border-radius: 16px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    grid := Rectangle {
+                        x: 8px;
+                        y: 8px;
+                        width: cell * 16;
+                        height: cell * 16;
+                        for c[i] in Ui.st-cells: Rectangle {
+                            property <int> cx: Math.mod(i, 16);
+                            property <int> cy: Math.floor(i / 16);
+                            property <float> dx: cx + 0.5 - 8;
+                            property <float> dy: cy + 0.5 - 8;
+                            property <bool> inside: Math.sqrt(dx * dx + dy * dy) <= 8;
+                            x: cx * cell;
+                            y: cy * cell;
+                            width: cell - 1px;
+                            height: cell - 1px;
+                            border-radius: 3px;
+                            background: !inside ? transparent : (c.alpha > 0 ? c : (Ui.st-onion && Ui.st-current > 0 ? Ui.st-onion-cells[i] : #ffffff0d));
+                        }
+                        TouchArea {
+                            mouse-cursor: crosshair;
+                            function at(drag: bool) {
+                                if self.mouse-x < 0 || self.mouse-y < 0 || self.mouse-x >= parent.width || self.mouse-y >= parent.height { return; }
+                                Ui.studio-paint(Math.floor(self.mouse-y / cell) * 16 + Math.floor(self.mouse-x / cell), drag);
+                            }
+                            pointer-event(e) => {
+                                if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { at(false); }
+                            }
+                            moved => { if self.pressed { at(true); } }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Tool { icon: Icons.layers; on: Ui.st-onion; tip: "Vorheriges Bild durchscheinen lassen"; clicked => { Ui.studio-onion(); } }
+                    Tool { icon: Icons.plus; enabled: Ui.st-thumbs.length < 60; tip: "Leeres Bild danach"; clicked => { Ui.studio-add(false); } }
+                    Tool { icon: Icons.copy; enabled: Ui.st-thumbs.length < 60; tip: "Bild duplizieren"; clicked => { Ui.studio-add(true); } }
+                    Tool { icon: Icons.chevron-left; tip: "Nach links schieben"; clicked => { Ui.studio-move(-1); } }
+                    Tool { icon: Icons.chevron-right; tip: "Nach rechts schieben"; clicked => { Ui.studio-move(1); } }
+                    Tool { icon: Icons.trash; danger: true; tip: "Bild löschen"; clicked => { Ui.studio-remove(); } }
+                }
+                Rectangle {
+                    height: 66px;
+                    border-radius: 12px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    Flickable {
+                        x: 5px;
+                        width: parent.width - 10px;
+                        content-width: strip.preferred-width;
+                        strip := HorizontalLayout {
+                            padding-top: 5px;
+                            spacing: 4px;
+                            alignment: start;
+                            for img[i] in Ui.st-thumbs: Rectangle {
+                                width: 44px;
+                                height: 56px;
+                                border-radius: 10px;
+                                background: Ui.st-current == i ? #7c4dff2e : (th.has-hover ? Theme.hover : transparent);
+                                border-width: 1px;
+                                border-color: Ui.st-current == i ? #7c4dff99 : transparent;
+                                Dot { y: 6px; size: 30px; source: img; }
+                                Text { y: 39px; text: i + 1; color: Ui.st-current == i ? Theme.starlight : Theme.mist-dim; font-size: 11px; horizontal-alignment: center; }
+                                th := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-frame(i); } }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // preview and settings
+            VerticalLayout {
+                spacing: 8px;
+                alignment: start;
+                FormLabel { text: "Vorschau"; }
+                Rectangle {
+                    height: 96px;
+                    border-radius: 16px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    Dot { x: 18px; y: (parent.height - self.height) / 2; size: 62px; source: Ui.st-preview; }
+                    Rectangle {
+                        x: 98px;
+                        y: (parent.height - self.height) / 2;
+                        width: min(bl.preferred-width + 24px, parent.width - 110px);
+                        height: 32px;
+                        border-radius: 10px;
+                        background: Ui.st-bubble-bg;
+                        border-width: 1px;
+                        border-color: Ui.st-bubble-accent;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: Ui.st-bubble-accent.with-alpha(0.45);
+                        bl := Text { text: name == "" ? "Eigener Status" : name; color: Ui.st-bubble-fg; font-size: 13.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Tool { icon: Icons.chevron-left; tip: "Vorheriges Bild"; clicked => { Ui.studio-step(-1); } }
+                    Tool { icon: Ui.st-playing && Ui.st-thumbs.length > 1 ? Icons.pause : Icons.play; on: true; enabled: Ui.st-thumbs.length > 1; clicked => { Ui.studio-play(); } }
+                    Tool { icon: Icons.chevron-right; tip: "Nächstes Bild"; clicked => { Ui.studio-step(1); } }
+                    Text { text: Ui.st-thumbs.length < 2 ? "Fester Punkt" : "Bild " + (Ui.st-current + 1) + " / " + Ui.st-thumbs.length; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                }
+                HorizontalLayout {
+                    spacing: 16px;
+                    alignment: start;
+                    padding-top: 4px;
+                    for sz in [56px, 40px, 28px]: Rectangle {
+                        width: sz + 8px;
+                        height: sz + 8px;
+                        Avatar { x: 0; y: 0; size: sz; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; ring: Theme.float; }
+                        Rectangle {
+                            property <length> d: sz * 0.36;
+                            x: sz - d + 2px;
+                            y: sz - d + 2px;
+                            width: d + 4px;
+                            height: d + 4px;
+                            border-radius: self.width / 2;
+                            background: Theme.float;
+                            Dot { size: d; source: Ui.st-preview; }
+                        }
+                    }
+                }
+                FormLabel { text: "Tempo: " + Ui.st-fps + " Bilder pro Sekunde"; }
+                Slider { width: 260px; value: (Ui.st-fps - 1) / 29; changed-value(v) => { Ui.studio-fps(Math.round(v * 29) + 1); } }
+                FormLabel { text: "Name deines Status"; }
+                Input { placeholder: "z. B. Im Flow"; text <=> name; edited(t) => { Ui.studio-name(t); } }
+                FormLabel { text: "Hover-Bubble"; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    for b[i] in bubbles: Rectangle {
+                        height: 30px;
+                        border-radius: 9px;
+                        background: b.bg;
+                        border-width: Ui.st-bubble-index == i ? 2px : 1px;
+                        border-color: Ui.st-bubble-index == i ? b.accent : #ffffff1f;
+                        Text { text: b.name; color: b.fg; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-bubble(i); } }
+                    }
+                }
+                FormLabel { text: "Vorlagen"; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    for p[i] in presets: Rectangle {
+                        height: 62px;
+                        border-radius: 12px;
+                        background: pt.has-hover ? Theme.hover : Theme.rail;
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        Dot { y: 7px; size: 28px; source: Ui.st-presets[i]; }
+                        Text { y: 40px; text: p; color: Theme.starlight; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
+                        pt := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-preset(i); } }
+                    }
+                }
+            }
+        }
+
+        // footer
+        HorizontalLayout {
+            padding-top: 16px;
+            spacing: 10px;
+            Text { text: Ui.st-thumbs.length + " / 60 Bilder"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.overlay = ""; } }
+            Btn { text: "Speichern und tragen"; clicked => { Ui.studio-save(); } }
+        }
+    }
+}

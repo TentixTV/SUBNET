@@ -109,6 +109,46 @@ export global Ui {
 
     pure callback user-initials(string) -> string;
     pure callback matches(string, string) -> bool;
+    // ---- own status (Status-Studio)
+    in-out property <bool> has-design;
+    in-out property <image> custom-dot;
+    in-out property <string> st-name-worn: "Eigener Status";
+    in-out property <[color]> st-cells;
+    in-out property <[color]> st-onion-cells;
+    in-out property <[image]> st-thumbs;
+    in-out property <[image]> st-presets;
+    in-out property <[color]> st-palette;
+    in-out property <int> st-current;
+    in-out property <string> st-tool: "pen";
+    in-out property <color> st-color;
+    in-out property <int> st-color-index: 4;
+    in-out property <bool> st-onion: true;
+    in-out property <bool> st-playing: true;
+    in-out property <image> st-preview;
+    in-out property <int> st-fps: 12;
+    in-out property <string> st-name;
+    in-out property <color> st-bubble-bg;
+    in-out property <color> st-bubble-fg;
+    in-out property <color> st-bubble-accent;
+    in-out property <int> st-bubble-index;
+    callback studio-open();
+    callback studio-paint(int, bool);
+    callback studio-tool(string);
+    callback studio-color(int);
+    callback studio-frame(int);
+    callback studio-add(bool);
+    callback studio-remove();
+    callback studio-move(int);
+    callback studio-onion();
+    callback studio-play();
+    callback studio-step(int);
+    callback studio-fps(int);
+    callback studio-name(string);
+    callback studio-bubble(int);
+    callback studio-preset(int);
+    callback studio-save();
+    callback studio-wear();
+
     callback load-settings();
     callback set-flag(string, bool);
     callback set-volume(float);

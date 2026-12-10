@@ -7,6 +7,7 @@ import { ChannelView, VoiceView } from "chat.slint";
 import { FriendsPage, RequestsPage, DiscoverPage, FiberPage } from "home.slint";
 import { UserBar } from "userbar.slint";
 import { Settings } from "settings.slint";
+import { Studio } from "studio.slint";
 import { ServerDialogs, ChannelDialog, Switcher, LinkGuard } from "dialogs.slint";
 
 // The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
@@ -68,4 +69,5 @@ export component Shell inherits Rectangle {
     if Ui.overlay == "switcher": Switcher { }
     if Ui.overlay == "link-guard": LinkGuard { }
     if Ui.overlay == "settings": Settings { }
+    if Ui.overlay == "studio": Studio { }
 }

@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icon } from "icons.slint";
+import { Ui } from "state.slint";
 
 export component Btn inherits Rectangle {
     in property <string> text;
@@ -185,6 +186,11 @@ export component Avatar inherits Rectangle {
             if presence == "dnd": Rectangle { width: d * 0.55; height: d * 0.2; border-radius: 2px; background: ring; }
             if presence == "offline": Rectangle { width: d * 0.42; height: d * 0.42; border-radius: d * 0.21; background: ring; }
             if presence == "busy": Rectangle { x: -d * 0.12; y: -d * 0.12; width: d * 0.62; height: d * 0.62; border-radius: d * 0.31; background: ring; }
+            // Own status: the drawn pixel dot, animated by the app.
+            if presence == "custom": Rectangle {
+                width: d; height: d; border-radius: d / 2; clip: true; background: ring;
+                Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
+            }
         }
     }
 }

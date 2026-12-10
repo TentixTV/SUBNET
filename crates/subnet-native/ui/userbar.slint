@@ -208,7 +208,7 @@ export component UserBar inherits Rectangle {
     }
     if menu-open && fly-open: Panel {
         x: 8px + 300px + 6px;
-        y: bar.y - 10px - 330px;
+        y: bar.y - 10px - 330px - (Ui.has-design ? 57px : 0px);
         width: 290px;
         height: fcol.preferred-height;
         TouchArea { }
@@ -235,11 +235,17 @@ export component UserBar inherits Rectangle {
                 changed hovered => { if self.hovered { sub-kind = "offline"; } }
                 clicked => { sub-kind = "offline"; }
             }
+            if Ui.has-design: Rectangle { height: 1px; background: Theme.line; }
+            if Ui.has-design: MenuItem {
+                dot: "custom"; text: Ui.st-name-worn; hint: "Dein selbst gezeichneter Status"; current: Ui.presence == "custom";
+                changed hovered => { if self.hovered { sub-kind = ""; } }
+                clicked => { Ui.set-presence("custom", -1); close-menu(); }
+            }
         }
     }
     if menu-open && fly-open && sub-kind != "": Panel {
         x: 8px + 300px + 6px + 290px + 6px;
-        y: bar.y - 10px - 330px + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px);
+        y: bar.y - 10px - 330px - (Ui.has-design ? 57px : 0px) + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px);
         width: 190px;
         height: dcol.preferred-height;
         TouchArea { }

@@ -354,14 +354,23 @@ component StatusPage inherits VerticalLayout {
             spacing: 20px;
             Rectangle {
                 width: 96px; height: 96px; border-radius: 20px; background: Theme.rail; border-width: 1px; border-color: Theme.line;
-                Rectangle { width: 30px; height: 30px; border-radius: 15px; border-width: 2px; border-color: Theme.line-strong; }
+                if !Ui.has-design: Rectangle { width: 30px; height: 30px; border-radius: 15px; border-width: 2px; border-color: Theme.line-strong; }
+                if Ui.has-design: Rectangle {
+                    width: 64px; height: 64px; border-radius: 32px; clip: true;
+                    Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
+                }
             }
             VerticalLayout {
                 spacing: 8px;
                 alignment: center;
                 Text { text: "Dein fünfter Status"; font-family: Theme.display; font-size: 19px; font-weight: 600; color: Theme.starlight; }
                 Text { text: "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-                HorizontalLayout { alignment: start; Btn { icon: Icons.palette; text: "Status-Studio öffnen"; clicked => { Ui.overlay = "studio"; } } }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 10px;
+                    Btn { icon: Icons.palette; text: Ui.has-design ? "Im Studio bearbeiten" : "Status-Studio öffnen"; clicked => { Ui.overlay = "studio"; } }
+                    if Ui.has-design && Ui.presence != "custom": Btn { kind: "ghost"; text: "Jetzt tragen"; clicked => { Ui.studio-wear(); } }
+                }
                 Text { text: "Aktuell: " + Ui.presence-label; color: Theme.mist-dim; font-size: 12.5px; }
             }
         }

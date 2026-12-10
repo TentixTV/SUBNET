@@ -11,6 +11,7 @@ mod devshot;
 mod links;
 mod sound;
 mod audio;
+mod studio;
 mod view;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -45,6 +46,12 @@ pub struct App {
     draft_avatar: Option<String>,
     draft_banner: Option<String>,
     mic: Option<audio::MicTest>,
+    studio: Option<studio::Studio>,
+    /// Frames of the status you wear, ready to draw, and their speed.
+    worn: Vec<Image>,
+    worn_fps: u32,
+    worn_shown: usize,
+    clock: std::time::Instant,
 }
 
 impl App {
@@ -192,6 +199,35 @@ fn media_error(code: &str) -> &'static str {
     }
 }
 
+/// Shows the studio's design in the window.
+fn push_studio(ui: &AppWindow, st: &studio::Studio) {
+    let g = ui.global::<Ui>();
+    let frame = st.frame();
+    g.set_st_cells(model(frame.iter().map(|p| studio::pixel_to_color(*p)).collect()));
+    let onion: Vec<Color> = if st.current > 0 {
+        st.frames[st.current - 1].iter().map(|p| if *p == 0 { Color::from_argb_u8(13, 255, 255, 255) } else { studio::pixel_to_color(*p).with_alpha(0.18) }).collect()
+    } else {
+        Vec::new()
+    };
+    g.set_st_onion_cells(model(onion));
+    g.set_st_thumbs(model(st.frames.iter().map(|f| studio::frame_image(f)).collect()));
+    g.set_st_current(st.current as i32);
+    g.set_st_tool(st.tool.clone().into());
+    g.set_st_color(view::color(&st.color));
+    g.set_st_color_index(studio::PALETTE.iter().position(|c| *c == st.color).map(|i| i as i32).unwrap_or(-1));
+    g.set_st_onion(st.onion);
+    g.set_st_playing(st.playing);
+    g.set_st_fps(st.fps as i32);
+    g.set_st_name(st.name.clone().into());
+    g.set_st_bubble_bg(view::color(&st.bubble.bg));
+    g.set_st_bubble_fg(view::color(&st.bubble.fg));
+    g.set_st_bubble_accent(view::color(&st.bubble.accent));
+    g.set_st_bubble_index(studio::BUBBLES.iter().position(|b| b.1 == st.bubble.bg && b.2 == st.bubble.fg).map(|i| i as i32).unwrap_or(-1));
+    if !(st.playing && st.frames.len() > 1) {
+        g.set_st_preview(studio::frame_image(frame));
+    }
+}
+
 /// Pushes the current state of the signed-in account into the window.
 fn refresh(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
@@ -219,6 +255,20 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_banner(bn.unwrap_or_default());
     g.set_member_since(member_since(me.created_at).into());
     fill_settings(&g, &data.settings);
+    match &data.status_design {
+        Some(d) if !d.frames.is_empty() => {
+            app.worn = d.frames.iter().map(|f| studio::frame_image(f)).collect();
+            app.worn_fps = d.fps.clamp(1, 30);
+            app.worn_shown = usize::MAX;
+            g.set_has_design(true);
+            g.set_custom_dot(app.worn[0].clone());
+            g.set_st_name_worn(if d.name.is_empty() { "Eigener Status".into() } else { d.name.clone().into() });
+        }
+        _ => {
+            app.worn.clear();
+            g.set_has_design(false);
+        }
+    }
     g.set_mic_muted(data.settings.mic_muted);
     g.set_deafened(data.settings.deafened);
     g.set_link_protection(data.settings.link_protection);
@@ -373,6 +423,11 @@ fn main() -> Result<(), slint::PlatformError> {
         draft_avatar: None,
         draft_banner: None,
         mic: None,
+        studio: None,
+        worn: Vec::new(),
+        worn_fps: 12,
+        worn_shown: usize::MAX,
+        clock: std::time::Instant::now(),
     }));
     app.borrow_mut().load_read();
 
@@ -956,6 +1011,119 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    // ------------------------------------------------------------ Status-Studio
+    on!(ui, app, on_studio_open, |ui, app| {
+        let st = studio::Studio::from(app.data().and_then(|d| d.status_design).as_ref());
+        let g = ui.global::<Ui>();
+        g.set_st_palette(model(studio::PALETTE.iter().map(|c| view::color(c)).collect()));
+        g.set_st_presets(model(studio::PRESETS.iter().map(|p| { let (_, f) = studio::preset(p); studio::frame_image(&f[f.len() / 3]) }).collect()));
+        push_studio(&ui, &st);
+        app.studio = Some(st);
+    });
+    on!(ui, app, on_studio_paint, |ui, app, idx, drag| {
+        let Some(st) = app.studio.as_mut() else { return };
+        let tool_before = st.tool.clone();
+        if st.paint(idx.max(0) as usize, drag) || st.tool != tool_before || tool_before == "picker" {
+            push_studio(&ui, st);
+        }
+    });
+    on!(ui, app, on_studio_tool, |ui, app, tool| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.tool = tool.to_string();
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_color, |ui, app, i| {
+        let Some(st) = app.studio.as_mut() else { return };
+        if let Some(c) = studio::PALETTE.get(i.max(0) as usize) {
+            st.color = c.to_string();
+            if st.tool != "fill" {
+                st.tool = "pen".into();
+            }
+        }
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_frame, |ui, app, i| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.current = (i.max(0) as usize).min(st.frames.len() - 1);
+        st.playing = false;
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_add, |ui, app, copy| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.add_frame(copy);
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_remove, |ui, app| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.remove_frame();
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_move, |ui, app, dir| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.move_frame(dir);
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_onion, |ui, app| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.onion = !st.onion;
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_play, |ui, app| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.playing = !st.playing;
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_step, |ui, app, dir| {
+        let Some(st) = app.studio.as_mut() else { return };
+        let n = st.frames.len() as i32;
+        st.current = ((st.current as i32 + dir).rem_euclid(n)) as usize;
+        st.playing = false;
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_fps, |ui, app, fps| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.fps = fps.clamp(1, 30) as u32;
+        ui.global::<Ui>().set_st_fps(st.fps as i32);
+    });
+    on!(ui, app, on_studio_name, |ui, app, name| {
+        let Some(st) = app.studio.as_mut() else { return };
+        st.name = name.chars().take(32).collect();
+    });
+    on!(ui, app, on_studio_bubble, |ui, app, i| {
+        let Some(st) = app.studio.as_mut() else { return };
+        if let Some(b) = studio::BUBBLES.get(i.max(0) as usize) {
+            st.bubble = subnet_core::userdata::Bubble { bg: b.1.into(), fg: b.2.into(), accent: b.3.into() };
+        }
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_preset, |ui, app, i| {
+        let Some(st) = app.studio.as_mut() else { return };
+        if let Some(name) = studio::PRESETS.get(i.max(0) as usize) {
+            let (fps, frames) = studio::preset(name);
+            st.fps = fps;
+            st.frames = frames;
+            st.current = 0;
+            st.playing = true;
+        }
+        push_studio(&ui, st);
+    });
+    on!(ui, app, on_studio_save, |ui, app| {
+        let Some(design) = app.studio.as_ref().map(|s| s.design()) else { return };
+        let r = app.update(|d, _| {
+            userdata::set_status_design(d, design)?;
+            userdata::set_presence(d, PresenceKind::Custom, None)
+        });
+        if r.is_ok() {
+            app.studio = None;
+            ui.global::<Ui>().set_overlay("".into());
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_studio_wear, |ui, app| {
+        let _ = app.update(|d, _| userdata::set_presence(d, PresenceKind::Custom, None));
+        refresh(&ui, &mut app);
+    });
+
     // ------------------------------------------------------------ window
     {
         let w = ui.as_weak();
@@ -997,6 +1165,37 @@ fn main() -> Result<(), slint::PlatformError> {
         timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(30), move || {
             if let Some(ui) = w.upgrade() {
                 refresh(&ui, &mut a.borrow_mut());
+            }
+        });
+    }
+
+    // Animates the worn status dot and the studio preview.
+    let anim = slint::Timer::default();
+    {
+        let (w, a) = (ui.as_weak(), app.clone());
+        anim.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(33), move || {
+            let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
+            let g = ui.global::<Ui>();
+            let ms = app.clock.elapsed().as_millis() as u64;
+            if app.worn.len() > 1 {
+                let i = (ms * app.worn_fps as u64 / 1000) as usize % app.worn.len();
+                if i != app.worn_shown {
+                    app.worn_shown = i;
+                    g.set_custom_dot(app.worn[i].clone());
+                }
+            }
+            if g.get_overlay() != "studio" {
+                app.studio = None;
+                return;
+            }
+            if let Some(st) = app.studio.as_mut() {
+                if st.playing && st.frames.len() > 1 {
+                    let i = (ms * st.fps as u64 / 1000) as usize % st.frames.len();
+                    if i != st.tick {
+                        st.tick = i;
+                        g.set_st_preview(studio::frame_image(&st.frames[i]));
+                    }
+                }
             }
         });
     }
