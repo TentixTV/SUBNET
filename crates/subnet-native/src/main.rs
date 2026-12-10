@@ -509,7 +509,8 @@ fn main() -> Result<(), slint::PlatformError> {
             ui.set_intro(false);
         } else {
             if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
-                a.sound.play("startup", volume);
+                let a2 = app.clone();
+                ui.on_intro_started(move || a2.borrow().sound.play("startup", volume));
             }
         }
     }

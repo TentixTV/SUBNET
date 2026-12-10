@@ -47,6 +47,7 @@ export component AppWindow inherits Window {
     in-out property <bool> intro: true;
     in-out property <bool> compact: true;
     callback morph(bool);
+    callback intro-started();
     changed signed-in => { if !intro { root.morph(signed-in); } }
     callback win-minimize();
     callback win-maximize();
@@ -80,6 +81,7 @@ export component AppWindow inherits Window {
         if intro: OrbitIntro {
             y: 36px;
             height: parent.height - 36px;
+            begun => { root.intro-started(); }
             grow => { if signed-in { root.morph(true); } }
             done => { if signed-in { root.morph(true); } root.intro = false; }
         }

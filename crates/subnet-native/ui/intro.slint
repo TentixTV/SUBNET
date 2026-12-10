@@ -5,6 +5,7 @@ import { Theme } from "theme.slint";
 export component OrbitIntro inherits Rectangle {
     callback done();
     callback grow();
+    callback begun();
     property <bool> grown;
     property <duration> start;
     property <bool> started;
@@ -29,7 +30,7 @@ export component OrbitIntro inherits Rectangle {
     Timer {
         interval: 120ms;
         running: !started;
-        triggered => { start = animation-tick(); started = true; }
+        triggered => { start = animation-tick(); started = true; root.begun(); }
     }
     background: Theme.ink;
     opacity: 1 - zk;
