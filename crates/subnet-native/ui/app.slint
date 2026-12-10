@@ -1,0 +1,160 @@
+import "fonts/manrope.ttf";
+import "fonts/sora.ttf";
+import { Theme } from "theme.slint";
+import { Icons, Icon, SubnetMark } from "icons.slint";
+import { AuthView } from "auth.slint";
+import { Shell } from "shell.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration } from "types.slint";
+
+export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration }
+
+component TitleButton inherits Rectangle {
+    in property <string> icon;
+    in property <bool> close;
+    callback clicked();
+    width: 46px;
+    height: 36px;
+    background: t.has-hover ? (close ? #e81123 : Theme.hover) : transparent;
+    animate background { duration: 90ms; }
+    Icon { d: icon; size: 16px; tint: t.has-hover ? Theme.starlight : Theme.mist; }
+    t := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component AppWindow inherits Window {
+    title: "SUBNET";
+    icon: @image-url("../../../src-tauri/icons/128x128.png");
+    no-frame: true;
+    min-width: 960px;
+    min-height: 620px;
+    preferred-width: 1200px;
+    preferred-height: 850px;
+    background: Theme.ink;
+    default-font-family: Theme.body;
+    default-font-size: 15px;
+
+    in property <string> version;
+    in-out property <bool> signed-in;
+    in-out property <string> auth-error;
+    in-out property <bool> auth-busy;
+    in-out property <bool> is-maximized;
+
+    // Shell data
+    in-out property <string> display-name;
+    in-out property <string> username;
+    in-out property <string> initials;
+    in-out property <color> accent: Theme.orbit;
+    in-out property <string> presence: "online";
+    in-out property <string> presence-label: "Online";
+    in-out property <string> status-line;
+    in-out property <string> subnet-id;
+    in-out property <bool> mic-muted;
+    in-out property <bool> deafened;
+    in-out property <[ServerItem]> servers;
+    in-out property <[ChannelItem]> channels;
+    in-out property <[MessageItem]> messages;
+    in-out property <[TemplateItem]> templates;
+    in-out property <[Duration]> durations;
+    in-out property <string> active-server;
+    in-out property <string> active-channel;
+    in-out property <string> server-name;
+    in-out property <string> channel-name;
+    in-out property <bool> channel-voice;
+
+    callback login(string, string, bool);
+    callback create-account(string, string, string, bool);
+    callback sign-out();
+    callback select-server(string);
+    callback select-channel(string);
+    callback send(string);
+    callback toggle-mic();
+    callback toggle-deafen();
+    callback set-presence(string, int);
+    callback create-server(string, string);
+    callback win-drag();
+    callback win-minimize();
+    callback win-maximize();
+    callback win-close();
+
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(e) => {
+            if e.modifiers.control && e.modifiers.shift && (e.text == "m" || e.text == "M") { root.toggle-mic(); return accept; }
+            if e.modifiers.control && e.modifiers.shift && (e.text == "d" || e.text == "D") { root.toggle-deafen(); return accept; }
+            return reject;
+        }
+
+        Rectangle {
+            y: 36px;
+            height: parent.height - 36px;
+            if !signed-in: AuthView {
+                error: auth-error;
+                busy: auth-busy;
+                login(u, p, r) => { root.login(u, p, r); }
+                create(u, d, p, r) => { root.create-account(u, d, p, r); }
+                clear-error => { auth-error = ""; }
+            }
+            if signed-in: Shell {
+                display-name: display-name;
+                username: username;
+                initials: initials;
+                accent: accent;
+                presence: presence;
+                presence-label: presence-label;
+                status-line: status-line;
+                subnet-id: subnet-id;
+                mic-muted: mic-muted;
+                deafened: deafened;
+                servers: servers;
+                channels: channels;
+                messages: messages;
+                templates: templates;
+                durations: durations;
+                active-server: active-server;
+                active-channel: active-channel;
+                server-name: server-name;
+                channel-name: channel-name;
+                channel-voice: channel-voice;
+                select-server(id) => { root.select-server(id); }
+                select-channel(id) => { root.select-channel(id); }
+                send(t) => { root.send(t); }
+                toggle-mic => { root.toggle-mic(); }
+                toggle-deafen => { root.toggle-deafen(); }
+                set-presence(k, s) => { root.set-presence(k, s); }
+                create-server(n, t) => { root.create-server(n, t); }
+                sign-out => { root.sign-out(); }
+            }
+        }
+
+        // Own title bar: drag anywhere, double-click to maximise.
+        Rectangle {
+            y: 0;
+            height: 36px;
+            background: Theme.rail;
+            drag := TouchArea {
+                width: parent.width - 3 * 46px;
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.win-drag(); }
+                }
+                double-clicked => { root.win-maximize(); }
+            }
+            SubnetMark { x: 12px; y: 6px; size: 22px; }
+            Text {
+                x: 42px;
+                height: parent.height;
+                text: "SUBNET";
+                font-family: Theme.display;
+                font-weight: 700;
+                font-size: 14px;
+                letter-spacing: 4px;
+                color: Theme.starlight;
+                vertical-alignment: center;
+            }
+            HorizontalLayout {
+                x: parent.width - 3 * 46px;
+                TitleButton { icon: Icons.minimize; clicked => { root.win-minimize(); } }
+                TitleButton { icon: Icons.maximize; clicked => { root.win-maximize(); } }
+                TitleButton { icon: Icons.close; close: true; clicked => { root.win-close(); } }
+            }
+        }
+    }
+}

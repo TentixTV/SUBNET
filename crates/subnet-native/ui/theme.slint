@@ -1,0 +1,39 @@
+// SUBNET design tokens: a warm cabin at night under a violet sky.
+export global Theme {
+    out property <color> ink: #0d0b17;
+    out property <color> rail: #0a0812;
+    out property <color> side: #100d1a;
+    out property <color> main: #141120;
+    out property <color> raised: #1b1729;
+    out property <color> float: #1f1a30;
+    out property <color> hover: #ffffff0f;
+    out property <color> active: #a082ff24;
+    out property <color> line: #cec0ff17;
+    out property <color> line-strong: #cec0ff2e;
+    out property <color> starlight: #efeaff;
+    out property <color> mist: #9d95b9;
+    out property <color> mist-dim: #6b6585;
+    out property <color> orbit: #7c4dff;
+    out property <color> nebula: #b44cf2;
+    out property <color> danger: #ff7a90;
+    out property <color> online: #3ddc97;
+    out property <color> busy: #ffc24d;
+    out property <color> dnd: #ff4d6d;
+    out property <color> offline: #8a849e;
+    out property <color> pink: #ff5fa2;
+    out property <length> r-sm: 8px;
+    out property <length> r-md: 12px;
+    out property <length> r-lg: 20px;
+    out property <duration> fast: 140ms;
+    out property <duration> med: 260ms;
+    out property <string> display: "Sora";
+    out property <string> body: "Manrope";
+
+    public pure function status-color(kind: string) -> color {
+        if kind == "busy" { return busy; }
+        if kind == "dnd" { return dnd; }
+        if kind == "offline" { return offline; }
+        if kind == "custom" { return #b44cf2; }
+        return online;
+    }
+}

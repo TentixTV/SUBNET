@@ -1,0 +1,158 @@
+//! Turns stored data into what the window shows.
+
+use chrono::{Datelike, Local, TimeZone};
+use slint::Color;
+use subnet_core::{
+    userdata::{PresenceKind, Server, UserData},
+    Account,
+};
+
+use crate::{Duration, MessageItem, TemplateItem};
+
+pub fn color(hex: &str) -> Color {
+    let h = hex.trim_start_matches('#');
+    let p = |i: usize| u8::from_str_radix(h.get(i..i + 2).unwrap_or("7c"), 16).unwrap_or(0x7c);
+    if h.len() >= 6 { Color::from_rgb_u8(p(0), p(2), p(4)) } else { Color::from_rgb_u8(0x7c, 0x4d, 0xff) }
+}
+
+pub fn initials(name: &str) -> String {
+    name.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().collect()).unwrap_or_else(|| "?".into())
+}
+
+/// Server initials: first letters of up to two words ("Orbit Crew" -> "OC").
+pub fn server_initials(name: &str) -> String {
+    name.split_whitespace().filter_map(|w| w.chars().next()).take(2).flat_map(|c| c.to_uppercase()).collect()
+}
+
+/// SUBNET-ID: the first 16 hex characters of the account id, grouped by 4.
+pub fn subnet_id(id: &str) -> String {
+    let up: Vec<char> = id.chars().take(16).flat_map(|c| c.to_uppercase()).collect();
+    up.chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join("-")
+}
+
+pub fn presence_kind(data: &UserData) -> PresenceKind {
+    let now = chrono::Utc::now().timestamp() as u64;
+    match data.presence.until {
+        Some(until) if until <= now => PresenceKind::Online,
+        _ => data.presence.kind,
+    }
+}
+
+pub fn presence_code(kind: PresenceKind) -> &'static str {
+    match kind {
+        PresenceKind::Online => "online",
+        PresenceKind::Busy => "busy",
+        PresenceKind::Dnd => "dnd",
+        PresenceKind::Offline => "offline",
+        PresenceKind::Custom => "custom",
+    }
+}
+
+pub fn presence_label(kind: PresenceKind, data: &UserData) -> String {
+    match kind {
+        PresenceKind::Online => "Online".into(),
+        PresenceKind::Busy => "Beschäftigt".into(),
+        PresenceKind::Dnd => "Nicht stören".into(),
+        PresenceKind::Offline => "Offline".into(),
+        PresenceKind::Custom => data
+            .status_design
+            .as_ref()
+            .map(|d| if d.name.is_empty() { "Eigener Status".to_string() } else { d.name.clone() })
+            .unwrap_or_else(|| "Eigener Status".into()),
+    }
+}
+
+const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+fn day_label(ts: u64) -> String {
+    let d = Local.timestamp_opt(ts as i64, 0).single().unwrap_or_else(Local::now).date_naive();
+    let today = Local::now().date_naive();
+    if d == today {
+        "Heute".into()
+    } else if Some(d) == today.pred_opt() {
+        "Gestern".into()
+    } else {
+        format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year())
+    }
+}
+
+pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -> Vec<MessageItem> {
+    let mut out = Vec::new();
+    let mut last_author = String::new();
+    let mut last_day = String::new();
+    let mut last_ts = 0u64;
+    for m in server.messages.iter().filter(|m| m.channel_id == channel) {
+        let day = day_label(m.created_at);
+        let new_day = day != last_day;
+        let head = new_day || m.author_id != last_author || m.created_at.saturating_sub(last_ts) > 7 * 60;
+        let mine = m.author_id == me.id;
+        let name = if mine { me.display_name.clone() } else { "Unbekannt".into() };
+        let time = Local.timestamp_opt(m.created_at as i64, 0).single().map(|t| t.format("%H:%M").to_string()).unwrap_or_default();
+        out.push(MessageItem {
+            id: m.id.clone().into(),
+            author: name.clone().into(),
+            initials: initials(&name).into(),
+            accent: color(if mine { &data.profile.accent_color } else { "#8a849e" }),
+            time: time.into(),
+            content: if m.edited_at.is_some() { format!("{} (bearbeitet)", m.content) } else { m.content.clone() }.into(),
+            head,
+            day: if new_day { day.clone() } else { String::new() }.into(),
+            mine,
+        });
+        last_author = m.author_id.clone();
+        last_day = day;
+        last_ts = m.created_at;
+    }
+    out
+}
+
+/// Server templates: id, colour, text channels and voice channels on top of
+/// #allgemein and Lounge.
+pub fn template(id: &str) -> (&'static str, &'static str, &'static [&'static str], &'static [&'static str]) {
+    TEMPLATES.iter().find(|t| t.0 == id).map(|t| (t.0, t.2, t.4, t.5)).unwrap_or(("self", "#7c4dff", &[], &[]))
+}
+
+type Template = (&'static str, &'static str, &'static str, &'static str, &'static [&'static str], &'static [&'static str]);
+
+const TEMPLATES: &[Template] = &[
+    ("self", "Selbst erstellen", "#7c4dff",
+     "M5 19l6.5-6.5M7 21l6.5-6.5M11.5 12.5l2 2M5 19l2 2M14.6 3.4a4.2 4.2 0 0 0-1.3 5l-1.8 1.8 2.3 2.3 1.8-1.8a4.2 4.2 0 0 0 5-1.3l-2.6-.4-.6-2.2 1.6-1.9a4.2 4.2 0 0 0-4.4-1.5z", &[], &[]),
+    ("gaming", "Gaming", "#5b8cff",
+     "M7.2 7.5h9.6a4.4 4.4 0 0 1 4.3 3.6l.8 4.6a2.6 2.6 0 0 1-4.6 2.1L15.6 16H8.4l-1.7 1.8a2.6 2.6 0 0 1-4.6-2.1l.8-4.6a4.4 4.4 0 0 1 4.3-3.6zM7.5 10.2v3M6 11.7h3M15.6 10.8h.01M17.4 12.6h.01",
+     &["clips", "mitspieler-suche"], &["Squad 1", "Squad 2"]),
+    ("friends", "Freunde", "#ff5fa2",
+     "M12 20s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10zM18.6 2.8v2.8M17.2 4.2H20",
+     &["memes", "pläne"], &["Abhängen"]),
+    ("study", "Lerngruppe", "#3ddc97",
+     "M4 5.5c2.6-.8 5.3-.5 8 1.2 2.7-1.7 5.4-2 8-1.2v12.6c-2.6-.8-5.3-.5-8 1.2-2.7-1.7-5.4-2-8-1.2zM12 6.7v12.6M14.6 10.2c1.2-.4 2.3-.4 3.4 0M14.6 13.2c1.2-.4 2.3-.4 3.4 0",
+     &["aufgaben", "ressourcen", "fragen"], &["Lernraum"]),
+    ("school", "Schulklub", "#2ec4d6",
+     "M2.5 9.5 12 5l9.5 4.5L12 14zM6.5 11.4v4.4c3.3 2.3 7.7 2.3 11 0v-4.4M21.5 9.5v5",
+     &["ankündigungen", "termine"], &["Treffen"]),
+    ("creator", "Creator & Community", "#ff8a5c",
+     "M3 9h18v8.8a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.8zM3.4 9 6 3.8l15 2-1 3.2M8.6 4.4 7.4 8.6M13.4 5.1l-1.1 3.9M10.6 12.2v4.6l3.8-2.3z",
+     &["ankündigungen", "fan-art", "vorschläge"], &["Bühne"]),
+    ("music", "Musik", "#b44cf2",
+     "M10 17V5.6l10-2.2V15M10 9.2l10-2.2M7 14a3 3 0 1 1 0 6a3 3 0 1 1 0-6M17 12a3 3 0 1 1 0 6a3 3 0 1 1 0-6",
+     &["empfehlungen", "eigene-tracks"], &["Listening Party"]),
+];
+
+pub fn templates() -> Vec<TemplateItem> {
+    TEMPLATES
+        .iter()
+        .map(|t| TemplateItem {
+            id: t.0.into(),
+            label: t.1.into(),
+            color: color(t.2),
+            glyph: t.3.into(),
+            channels: if t.4.is_empty() { String::new() } else { std::iter::once("allgemein").chain(t.4.iter().copied()).map(|c| format!("#{c}")).collect::<Vec<_>>().join("  ") }.into(),
+        })
+        .collect()
+}
+
+pub fn durations() -> Vec<Duration> {
+    [("Für 15 Minuten", 15 * 60), ("Für 1 Stunde", 3600), ("Für 8 Stunden", 8 * 3600), ("Für 24 Stunden", 24 * 3600), ("Für 3 Tage", 3 * 86400), ("Für immer", -1)]
+        .iter()
+        .map(|(l, s)| Duration { label: (*l).into(), secs: *s })
+        .collect()
+}

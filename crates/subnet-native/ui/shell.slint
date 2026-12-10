@@ -1,0 +1,615 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon, MicIcon, HeadphoneIcon, SubnetMark } from "icons.slint";
+import { Avatar, Btn, Field, IconBtn, Tip } from "widgets.slint";
+import { RailButton, SideLink, MenuItem, Panel } from "parts.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration } from "types.slint";
+
+export component Shell inherits Rectangle {
+    // Account
+    in property <string> display-name;
+    in property <string> username;
+    in property <string> initials;
+    in property <color> accent;
+    in property <string> presence;
+    in property <string> presence-label;
+    in property <string> status-line;
+    in property <string> subnet-id;
+    in property <bool> mic-muted;
+    in property <bool> deafened;
+    // Navigation
+    in property <[ServerItem]> servers;
+    in property <[ChannelItem]> channels;
+    in property <[MessageItem]> messages;
+    in property <[TemplateItem]> templates;
+    in property <[Duration]> durations;
+    in property <string> active-server; // "" = home
+    in property <string> active-channel;
+    in property <string> server-name;
+    in property <string> channel-name;
+    in property <bool> channel-voice;
+    in-out property <string> home-page: "friends";
+
+    callback select-server(string);
+    callback select-channel(string);
+    callback send(string);
+    callback toggle-mic();
+    callback toggle-deafen();
+    callback set-presence(string, int);
+    callback create-server(string, string);
+    callback sign-out();
+
+    property <bool> menu-open;
+    property <bool> fly-open;
+    property <string> sub-kind;
+    property <bool> creating;
+    property <int> create-step; // 0 = pick, 1 = name
+    property <int> template-index;
+    property <string> new-server-name;
+    property <string> draft;
+    property <length> rail-w: 72px;
+    property <length> side-w: 248px;
+
+    background: Theme.main;
+
+    // ---------------------------------------------------------- server rail
+    Rectangle {
+        x: 0;
+        width: rail-w;
+        background: Theme.rail;
+    }
+    rail-flick := Flickable {
+        x: 0;
+        y: 0;
+        width: rail-w;
+        height: parent.height - 84px;
+        content-height: rail-list.preferred-height;
+        rail-list := VerticalLayout {
+            x: 12px;
+            y: 0;
+            alignment: start;
+            spacing: 10px;
+            padding-top: 14px;
+            width: 48px;
+            home := RailButton {
+                active: active-server == "" && home-page != "discover";
+                tint: #4a2a86;
+                clicked => { root.select-server(""); home-page = "friends"; }
+                SubnetMark { x: 10px; y: 10px; size: 28px; }
+            }
+            Rectangle {
+                height: 2px;
+                Rectangle { x: 8px; width: 32px; background: Theme.line-strong; border-radius: 1px; }
+            }
+            for s in servers: RailButton {
+                label: s.initials;
+                tint: s.color;
+                active: active-server == s.id;
+                clicked => { root.select-server(s.id); }
+            }
+            add := RailButton {
+                tint: Theme.online;
+                clicked => { creating = true; create-step = 0; }
+                Icon { x: 13px; y: 13px; d: Icons.plus; tint: add.hovered ? #0b2a1d : Theme.online; size: 22px; }
+            }
+            disc := RailButton {
+                tint: Theme.online;
+                active: home-page == "discover" && active-server == "";
+                clicked => { root.select-server(""); home-page = "discover"; }
+                Icon { x: 13px; y: 13px; d: Icons.compass; tint: disc.hovered || disc.active ? #0b2a1d : Theme.online; size: 22px; }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------- sidebar
+    side := Rectangle {
+        x: rail-w;
+        y: 0;
+        width: side-w;
+        height: parent.height;
+        background: Theme.side;
+        if active-server == "": Rectangle {
+            Rectangle {
+                x: 10px;
+                y: 12px;
+                width: parent.width - 20px;
+                height: 40px;
+                border-radius: 10px;
+                background: Theme.ink;
+                Text { x: 12px; height: parent.height; text: "Finde oder starte ein Gespräch"; color: Theme.mist-dim; font-size: 13.5px; vertical-alignment: center; }
+            }
+            SideLink { x: 10px; y: 66px; width: parent.width - 20px; icon: Icons.friends; text: "Freunde"; accent: #3ddc97; active: home-page == "friends"; clicked => { home-page = "friends"; } }
+            SideLink { x: 10px; y: 112px; width: parent.width - 20px; icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: #ffc24d; active: home-page == "requests"; clicked => { home-page = "requests"; } }
+            SideLink { x: 10px; y: 158px; width: parent.width - 20px; icon: Icons.fiber; text: "Fiber"; accent: #ff7fd6; active: home-page == "fiber"; clicked => { home-page = "fiber"; } }
+            Rectangle { x: 20px; y: 214px; width: parent.width - 40px; height: 1px; background: Theme.line; }
+            Text { x: 22px; y: 228px; text: "Direktnachrichten"; color: Theme.mist-dim; font-size: 12.5px; font-weight: 700; }
+        }
+        if active-server != "": Rectangle {
+            Text { x: 16px; y: 0; height: 52px; width: parent.width - 32px; text: server-name; font-family: Theme.display; font-weight: 700; font-size: 16px; color: Theme.starlight; vertical-alignment: center; overflow: elide; }
+            Rectangle { y: 51px; height: 1px; background: Theme.line; }
+            VerticalLayout {
+                y: 60px;
+                height: parent.height - 60px - 90px;
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 2px;
+                alignment: start;
+                Text { text: "  Textkanäle"; color: Theme.mist-dim; font-size: 12.5px; font-weight: 700; height: 26px; vertical-alignment: center; }
+                for c in channels: Rectangle {
+                    visible: !c.voice;
+                    height: c.voice ? 0px : 36px;
+                    border-radius: 8px;
+                    background: active-channel == c.id ? Theme.active : (ct.has-hover ? Theme.hover : transparent);
+                    Icon { x: 10px; y: 9px; d: Icons.hash; size: 18px; tint: active-channel == c.id ? Theme.starlight : Theme.mist-dim; }
+                    Text { x: 36px; height: parent.height; text: c.name; color: active-channel == c.id || ct.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; vertical-alignment: center; }
+                    ct := TouchArea { mouse-cursor: pointer; clicked => { root.select-channel(c.id); } }
+                }
+                Text { text: "  Sprachkanäle"; color: Theme.mist-dim; font-size: 12.5px; font-weight: 700; height: 36px; vertical-alignment: bottom; }
+                for c in channels: Rectangle {
+                    visible: c.voice;
+                    height: c.voice ? 36px : 0px;
+                    border-radius: 8px;
+                    background: active-channel == c.id ? Theme.active : (vt.has-hover ? Theme.hover : transparent);
+                    Icon { x: 10px; y: 9px; d: Icons.speaker; size: 18px; tint: Theme.mist-dim; }
+                    Text { x: 36px; height: parent.height; text: c.name; color: vt.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; vertical-alignment: center; }
+                    vt := TouchArea { mouse-cursor: pointer; clicked => { root.select-channel(c.id); } }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------- main area
+    content := Rectangle {
+        x: rail-w + side-w;
+        width: parent.width - self.x;
+        height: parent.height;
+        background: Theme.main;
+
+        // Home: friends with "Gerade aktiv" on the right.
+        if active-server == "" && home-page == "friends": Rectangle {
+            Rectangle {
+                height: 56px;
+                y: 0;
+                Icon { x: 20px; y: 18px; d: Icons.friends; }
+                Text { x: 50px; height: 56px; text: "Freunde"; font-family: Theme.display; font-size: 17px; font-weight: 700; color: Theme.starlight; vertical-alignment: center; }
+                HorizontalLayout {
+                    x: 140px;
+                    y: 12px;
+                    height: 32px;
+                    spacing: 6px;
+                    alignment: start;
+                    for tab[i] in ["Online", "Alle", "Ausstehend", "Blockiert"]: Rectangle {
+                        width: tl.preferred-width + 24px;
+                        border-radius: 8px;
+                        background: i == 0 ? Theme.active : (tt.has-hover ? Theme.hover : transparent);
+                        tl := Text { text: tab; color: i == 0 ? Theme.starlight : Theme.mist; font-size: 14.5px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                        tt := TouchArea { mouse-cursor: pointer; }
+                    }
+                    Rectangle { width: 8px; }
+                    Btn { text: "Freund hinzufügen"; height: 32px; pad: 14px; horizontal-stretch: 0; }
+                }
+                Rectangle { y: 55px; height: 1px; background: Theme.line; }
+            }
+            Rectangle {
+              y: 56px;
+              x: 0;
+              width: parent.width - 340px;
+              height: parent.height - 56px;
+              VerticalLayout {
+                alignment: center;
+                spacing: 10px;
+                padding: 40px;
+                Text { text: "Noch keine Freunde online"; font-family: Theme.display; font-size: 22px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
+                Text { text: "Teile deine SUBNET-ID " + subnet-id + ", damit dich Freunde finden. Freunde zwischen Geräten kommen mit dem Netzwerk-Update."; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; horizontal-alignment: center; }
+              }
+            }
+            Rectangle {
+                x: parent.width - 340px;
+                y: 56px;
+                width: 340px;
+                height: parent.height - 56px;
+                Rectangle { x: 0; width: 1px; background: Theme.line; }
+                VerticalLayout {
+                    padding: 22px;
+                    spacing: 14px;
+                    alignment: start;
+                    Text { text: "Gerade aktiv"; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
+                    Rectangle {
+                        border-radius: 14px;
+                        background: Theme.raised;
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        height: act.preferred-height;
+                        act := VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "Hier ist es noch ruhig"; font-weight: 700; color: Theme.starlight; font-size: 15px; }
+                            Text { text: "Wenn Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+        }
+
+        if active-server == "" && home-page != "friends": VerticalLayout {
+            alignment: center;
+            padding: 40px;
+            spacing: 10px;
+            Text {
+                text: home-page == "requests" ? "Keine Nachrichtenanfragen" : home-page == "fiber" ? "Fiber" : "Entdecken";
+                font-family: Theme.display; font-size: 24px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center;
+            }
+            Text {
+                text: home-page == "requests" ? "Anfragen von Leuten, die nicht deine Freunde sind, landen hier." : home-page == "fiber" ? "Fiber und Uplinks kommen als Nächstes in die native App." : "Öffentliche Communitys kommen mit dem Netzwerk-Update.";
+                color: Theme.mist; font-size: 14.5px; horizontal-alignment: center; wrap: word-wrap;
+            }
+        }
+
+        // Server: text channel with messages and composer.
+        if active-server != "": Rectangle {
+            Icon { x: 18px; y: 16px; d: channel-voice ? Icons.speaker : Icons.hash; tint: Theme.mist-dim; }
+            Text { x: 46px; y: 0; height: 52px; text: channel-name; font-family: Theme.display; font-size: 16px; font-weight: 700; color: Theme.starlight; vertical-alignment: center; }
+            Rectangle { y: 51px; height: 1px; background: Theme.line; }
+            flick := Flickable {
+                y: 52px;
+                height: parent.height - 52px - 84px;
+                content-height: max(msgs.preferred-height, self.height);
+                msgs := VerticalLayout {
+                    alignment: end;
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-bottom: 10px;
+                    if messages.length == 0: VerticalLayout {
+                        padding-bottom: 20px;
+                        spacing: 6px;
+                        Text { text: "Willkommen in #" + channel-name; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
+                        Text { text: "Das ist der Anfang des Kanals. Alles hier liegt auf deinem Gerät."; color: Theme.mist; font-size: 14.5px; }
+                    }
+                    for m in messages: VerticalLayout {
+                        if m.day != "": HorizontalLayout {
+                            padding-top: 14px;
+                            padding-bottom: 6px;
+                            spacing: 10px;
+                            Rectangle { Rectangle { height: 1px; background: Theme.line; } }
+                            Text { text: m.day; color: Theme.mist-dim; font-size: 12px; font-weight: 700; horizontal-stretch: 0; }
+                            Rectangle { Rectangle { height: 1px; background: Theme.line; } }
+                        }
+                        Rectangle {
+                            height: row.preferred-height;
+                            border-radius: 8px;
+                            background: mh.has-hover ? #ffffff07 : transparent;
+                            mh := TouchArea { }
+                            row := HorizontalLayout {
+                                padding-top: m.head ? 10px : 1px;
+                                padding-bottom: 2px;
+                                padding-left: 6px;
+                                spacing: 14px;
+                                if m.head: Avatar { name: m.initials; accent: m.accent; size: 40px; }
+                                if !m.head: Rectangle { width: 40px; }
+                                VerticalLayout {
+                                    spacing: 2px;
+                                    if m.head: HorizontalLayout {
+                                        spacing: 8px;
+                                        alignment: start;
+                                        Text { text: m.author; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+                                        Text { text: m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+                                    }
+                                    Text { text: m.content; color: #e2dcf5; font-size: 15px; wrap: word-wrap; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                x: 18px;
+                y: parent.height - 70px;
+                width: parent.width - 36px;
+                height: 52px;
+                border-radius: 14px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: composer.has-focus ? Theme.orbit.with-alpha(0.6) : Theme.line;
+                animate border-color { duration: Theme.fast; }
+                if draft == "": Text { x: 18px; height: parent.height; text: "Nachricht an #" + channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+                composer := TextInput {
+                    x: 18px;
+                    width: parent.width - 70px;
+                    height: parent.height;
+                    text <=> root.draft;
+                    color: Theme.starlight;
+                    font-size: 15px;
+                    vertical-alignment: center;
+                    single-line: true;
+                    accepted => { if draft != "" { root.send(draft); draft = ""; flick.content-y = flick.height - flick.content-height; } }
+                }
+                IconBtn {
+                    x: parent.width - 44px;
+                    y: 9px;
+                    icon: Icons.send;
+                    clicked => { if draft != "" { root.send(draft); draft = ""; } }
+                }
+            }
+        }
+    }
+
+    // Hover labels for the rail (drawn above the sidebar).
+    if home.hovered: Tip { x: rail-w + 4px; y: home.y + rail-list.y + rail-flick.content-y + 9px; text: "Startseite"; }
+    if add.hovered: Tip { x: rail-w + 4px; y: add.y + rail-list.y + rail-flick.content-y + 9px; text: "Server erstellen"; }
+    if disc.hovered: Tip { x: rail-w + 4px; y: disc.y + rail-list.y + rail-flick.content-y + 9px; text: "Server entdecken"; }
+
+    // ---------------------------------------------------------- profile bar
+    bar := Rectangle {
+        x: 8px;
+        y: parent.height - 72px;
+        width: rail-w + side-w - 16px;
+        height: 62px;
+        border-radius: 16px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000080;
+        Rectangle {
+            x: 6px;
+            y: 6px;
+            width: parent.width - 126px;
+            height: 50px;
+            border-radius: 12px;
+            background: me.has-hover || menu-open ? Theme.hover : transparent;
+        }
+        me := TouchArea {
+            width: parent.width - 120px;
+            mouse-cursor: pointer;
+            clicked => { menu-open = !menu-open; fly-open = false; sub-kind = ""; }
+        }
+        Avatar { x: 12px; y: 11px; name: initials; accent: accent; size: 40px; presence: presence; ring: Theme.raised; }
+        Text { x: 62px; y: 13px; width: parent.width - 62px - 124px; text: display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
+        Text { x: 62px; y: 33px; width: parent.width - 62px - 124px; text: status-line; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+        mic := Rectangle {
+            x: parent.width - 116px;
+            y: 14px;
+            width: 36px;
+            height: 34px;
+            border-radius: 9px;
+            background: mic-muted || deafened ? (mt.has-hover ? #ff4d6d45 : #ff4d6d28) : (mt.has-hover ? Theme.hover : transparent);
+            animate background { duration: Theme.fast; }
+            MicIcon {
+                x: 8px;
+                y: 7px;
+                off: mic-muted || deafened;
+                tint: mic-muted || deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
+                cut: mic-muted || deafened ? #3a1d2f : Theme.raised;
+            }
+            mt := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-mic(); } }
+        }
+        hp := Rectangle {
+            x: parent.width - 78px;
+            y: 14px;
+            width: 36px;
+            height: 34px;
+            border-radius: 9px;
+            background: deafened ? (ht.has-hover ? #ff4d6d45 : #ff4d6d28) : (ht.has-hover ? Theme.hover : transparent);
+            animate background { duration: Theme.fast; }
+            HeadphoneIcon {
+                x: 8px;
+                y: 7px;
+                off: deafened;
+                tint: deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
+                cut: deafened ? #3a1d2f : Theme.raised;
+            }
+            ht := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-deafen(); } }
+        }
+        IconBtn { x: parent.width - 40px; y: 14px; icon: Icons.settings; }
+    }
+    if mt.has-hover: Tip { x: bar.x + mic.x - 60px; y: bar.y - 36px; text: mic-muted || deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"; }
+    if ht.has-hover: Tip { x: bar.x + hp.x - 40px; y: bar.y - 36px; text: deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"; }
+
+    // ---------------------------------------------------------- status menu
+    if menu-open: TouchArea {
+        clicked => { menu-open = false; fly-open = false; sub-kind = ""; }
+    }
+    if menu-open: pmenu := Panel {
+        x: 8px;
+        y: bar.y - self.height - 10px;
+        width: 320px;
+        height: pcol.preferred-height;
+        border-radius: 18px;
+        TouchArea { }
+        pcol := VerticalLayout {
+            Rectangle {
+                height: 72px;
+                border-top-left-radius: 18px;
+                border-top-right-radius: 18px;
+                background: @linear-gradient(120deg, accent.brighter(20%) 0%, accent.darker(30%) 100%);
+            }
+            Rectangle {
+                height: 44px;
+                Avatar { x: 16px; y: -36px; name: initials; accent: accent; size: 76px; presence: presence; ring: Theme.float; }
+            }
+            VerticalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 2px;
+                Text { text: display-name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 19px; }
+                Text { text: "@" + username; color: Theme.mist; font-size: 13.5px; }
+            }
+            Rectangle { height: 12px; }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Rectangle {
+                    height: card.preferred-height;
+                    border-radius: 12px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    card := VerticalLayout {
+                        padding: 6px;
+                        MenuItem { icon: Icons.edit; text: "Profil bearbeiten"; }
+                        status-row := MenuItem {
+                            dot: presence;
+                            text: presence-label;
+                            chevron: true;
+                            open: fly-open;
+                            changed hovered => { if self.hovered { fly-open = true; } }
+                            clicked => { fly-open = !fly-open; }
+                        }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        MenuItem { icon: Icons.star; text: "Abzeichen"; }
+                        MenuItem { icon: Icons.palette; text: "Eigenen Status zeichnen"; }
+                    }
+                }
+            }
+            Rectangle { height: 8px; }
+            Rectangle { height: 1px; background: Theme.line; }
+            HorizontalLayout {
+                padding: 6px;
+                MenuItem {
+                    icon: Icons.logout;
+                    text: "Abmelden";
+                    danger: true;
+                    clicked => { menu-open = false; root.sign-out(); }
+                }
+            }
+        }
+    }
+    if menu-open && fly-open: Panel {
+        x: 8px + 320px + 6px;
+        y: bar.y - 10px - 360px;
+        width: 290px;
+        height: fcol.preferred-height;
+        TouchArea { }
+        fcol := VerticalLayout {
+            padding: 6px;
+            MenuItem {
+                dot: "online"; text: "Online"; current: presence == "online";
+                changed hovered => { if self.hovered { sub-kind = ""; } }
+                clicked => { root.set-presence("online", -1); menu-open = false; fly-open = false; }
+            }
+            Rectangle { height: 1px; background: Theme.line; }
+            MenuItem {
+                dot: "busy"; text: "Beschäftigt"; chevron: true; current: presence == "busy"; open: sub-kind == "busy";
+                changed hovered => { if self.hovered { sub-kind = "busy"; } }
+                clicked => { sub-kind = "busy"; }
+            }
+            MenuItem {
+                dot: "dnd"; text: "Nicht stören"; hint: "Du bekommst keine Töne und keine Hinweise"; chevron: true; current: presence == "dnd"; open: sub-kind == "dnd";
+                changed hovered => { if self.hovered { sub-kind = "dnd"; } }
+                clicked => { sub-kind = "dnd"; }
+            }
+            MenuItem {
+                dot: "offline"; text: "Offline"; hint: "Du wirst für andere als offline angezeigt"; chevron: true; current: presence == "offline"; open: sub-kind == "offline";
+                changed hovered => { if self.hovered { sub-kind = "offline"; } }
+                clicked => { sub-kind = "offline"; }
+            }
+        }
+    }
+    if menu-open && fly-open && sub-kind != "": Panel {
+        x: 8px + 320px + 6px + 290px + 6px;
+        y: bar.y - 10px - 360px + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px);
+        width: 190px;
+        height: dcol.preferred-height;
+        TouchArea { }
+        dcol := VerticalLayout {
+            padding: 6px;
+            for d in durations: MenuItem {
+                text: d.label;
+                clicked => { root.set-presence(sub-kind, d.secs); menu-open = false; fly-open = false; sub-kind = ""; }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------- create server
+    if creating: Rectangle {
+        background: #05030bb8;
+        TouchArea { clicked => { creating = false; } }
+        Rectangle {
+            width: 460px;
+            height: dlg.preferred-height;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: 20px;
+            background: Theme.float;
+            border-width: 1px;
+            border-color: Theme.line-strong;
+            drop-shadow-blur: 60px;
+            drop-shadow-color: #000000cc;
+            clip: true;
+            TouchArea { }
+            dlg := VerticalLayout {
+                if create-step == 0: VerticalLayout {
+                    padding: 24px;
+                    padding-bottom: 0;
+                    spacing: 8px;
+                    Text { text: "Deinen Server erstellen"; font-family: Theme.display; font-size: 22px; font-weight: 700; color: Theme.starlight; }
+                    Text { text: "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                    Rectangle { height: 6px; }
+                    for t[i] in templates: Rectangle {
+                        height: 62px;
+                        border-radius: 12px;
+                        background: tt2.has-hover ? t.color.with-alpha(0.12) : Theme.raised;
+                        border-width: 1px;
+                        border-color: tt2.has-hover ? t.color.with-alpha(0.6) : Theme.line;
+                        animate background, border-color { duration: Theme.fast; }
+                        Rectangle {
+                            x: 12px;
+                            y: 12px;
+                            width: 38px;
+                            height: 38px;
+                            border-radius: 10px;
+                            background: t.color.with-alpha(0.16);
+                            border-width: 1px;
+                            border-color: t.color.with-alpha(0.32);
+                            Path {
+                                width: 22px; height: 22px; viewbox-width: 24; viewbox-height: 24;
+                                fill: transparent; stroke: t.color.brighter(30%); stroke-width: 1.6px; stroke-line-cap: round; stroke-line-join: round;
+                                commands: t.glyph;
+                            }
+                        }
+                        VerticalLayout {
+                            x: 64px;
+                            width: parent.width - 100px;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: t.label; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+                            if t.channels != "": Text { text: t.channels; color: Theme.mist-dim; font-size: 12px; }
+                        }
+                        Icon { x: parent.width - 32px; y: 22px; d: Icons.chevron-right; size: 18px; }
+                        tt2 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { template-index = i; new-server-name = display-name + "s " + (i == 0 ? "Server" : t.label); create-step = 1; }
+                        }
+                    }
+                    Rectangle { height: 14px; }
+                }
+                if create-step == 0: Rectangle {
+                    height: 86px;
+                    background: Theme.rail;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 8px;
+                        Text { text: "Hast du schon eine Einladung?"; font-family: Theme.display; font-weight: 700; font-size: 16px; color: Theme.starlight; horizontal-alignment: center; }
+                        Text { text: "Beitreten mit Einladung kommt mit dem Netzwerk-Update."; color: Theme.mist; font-size: 13px; horizontal-alignment: center; }
+                    }
+                }
+                if create-step == 1: VerticalLayout {
+                    padding: 24px;
+                    spacing: 14px;
+                    Text { text: "Gib deinem Server einen Namen"; font-family: Theme.display; font-size: 22px; font-weight: 700; color: Theme.starlight; }
+                    Text { text: "Den Namen und das Bild kannst du später ändern."; color: Theme.mist; font-size: 14px; }
+                    Field {
+                        label: "Servername";
+                        text <=> new-server-name;
+                        accepted => { root.create-server(new-server-name, templates[template-index].id); creating = false; }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        alignment: end;
+                        Btn { kind: "ghost"; text: "Zurück"; clicked => { create-step = 0; } }
+                        Btn { text: "Erstellen"; enabled: new-server-name != ""; clicked => { root.create-server(new-server-name, templates[template-index].id); creating = false; } }
+                    }
+                }
+            }
+        }
+    }
+}

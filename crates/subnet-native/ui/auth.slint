@@ -1,0 +1,138 @@
+import { Theme } from "theme.slint";
+import { SubnetMark } from "icons.slint";
+import { Btn, Field } from "widgets.slint";
+
+// Sign in / create account. Everything stays on this PC.
+export component AuthView inherits Rectangle {
+    in property <string> error;
+    in property <bool> busy;
+    in-out property <bool> creating: false;
+    callback login(string, string, bool);
+    callback create(string, string, string, bool);
+    callback clear-error();
+
+    property <string> username;
+    property <string> display-name;
+    property <string> password;
+    property <string> password2;
+    property <bool> remember: true;
+    property <string> local-error;
+    property <float> glow: 0;
+
+    background: @radial-gradient(circle, #241650 0%, Theme.ink 70%);
+
+    // A slow drifting orbit behind the card.
+    Path {
+        width: 760px; height: 760px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        viewbox-width: 100; viewbox-height: 100;
+        fill: transparent;
+        stroke: #7c4dff30;
+        stroke-width: 1.2px;
+        commands: "M8 58c-6 6 2 9 20 5 18-4 40-14 54-24 9-7 8-11-6-9";
+    }
+    for star[i] in [
+        { x: 0.08, y: 0.12, r: 2px }, { x: 0.22, y: 0.82, r: 1.5px }, { x: 0.86, y: 0.18, r: 2px },
+        { x: 0.92, y: 0.7, r: 1.5px }, { x: 0.6, y: 0.08, r: 1px }, { x: 0.35, y: 0.3, r: 1px },
+        { x: 0.72, y: 0.9, r: 1.2px }, { x: 0.14, y: 0.48, r: 1.2px },
+    ]: Rectangle {
+        x: parent.width * star.x;
+        y: parent.height * star.y;
+        width: star.r * 2;
+        height: star.r * 2;
+        border-radius: star.r;
+        background: #e9e0ffcc;
+    }
+
+    card := Rectangle {
+        width: 420px;
+        height: col.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: 24px;
+        background: #17132acc;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 60px;
+        drop-shadow-color: #00000099;
+
+        col := VerticalLayout {
+            padding: 32px;
+            spacing: 16px;
+            HorizontalLayout {
+                alignment: center;
+                SubnetMark { size: 56px; }
+            }
+            Text {
+                text: creating ? "Konto erstellen" : "Willkommen zurück";
+                font-family: Theme.display;
+                font-size: 26px;
+                font-weight: 700;
+                color: Theme.starlight;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: creating ? "Dein Konto liegt nur auf diesem PC. Kein fremder Server, kein Mitlesen." : "Melde dich mit deinem SUBNET-Konto auf diesem PC an.";
+                color: Theme.mist;
+                font-size: 14px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+            Field { label: "Benutzername"; placeholder: "z. B. nova"; text <=> root.username; accepted => { root.submit(); } }
+            if creating: Field { label: "Anzeigename"; placeholder: "So sehen dich andere"; text <=> root.display-name; }
+            Field { label: "Passwort"; placeholder: "Mindestens 8 Zeichen"; password: true; text <=> root.password; accepted => { root.submit(); } }
+            if creating: Field { label: "Passwort wiederholen"; password: true; text <=> root.password2; accepted => { root.submit(); } }
+
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: start;
+                box := Rectangle {
+                    width: 20px; height: 20px; border-radius: 6px;
+                    background: remember ? Theme.orbit : transparent;
+                    border-width: remember ? 0 : 1.5px;
+                    border-color: Theme.line-strong;
+                    animate background { duration: Theme.fast; }
+                    if remember: Path { width: 14px; height: 14px; viewbox-width: 20; viewbox-height: 20; stroke: white; stroke-width: 2.2px; fill: transparent; stroke-line-cap: round; commands: "M5 10.5l3.2 3.2L15 7"; }
+                    TouchArea { mouse-cursor: pointer; clicked => { remember = !remember; } }
+                }
+                Text { text: "Angemeldet bleiben"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+            }
+
+            if error != "" || local-error != "": Text {
+                text: local-error != "" ? local-error : error;
+                color: Theme.danger;
+                font-size: 13.5px;
+                wrap: word-wrap;
+            }
+
+            Btn {
+                text: busy ? "Einen Moment …" : (creating ? "Konto erstellen" : "Anmelden");
+                enabled: !busy && username != "" && password != "";
+                clicked => { root.submit(); }
+            }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 6px;
+                Text { text: creating ? "Schon ein Konto?" : "Neu hier?"; color: Theme.mist; font-size: 14px; }
+                Text {
+                    text: creating ? "Anmelden" : "Konto erstellen";
+                    color: switch.has-hover ? #b9a2ff : #9b7bff;
+                    font-size: 14px;
+                    font-weight: 700;
+                    switch := TouchArea { mouse-cursor: pointer; clicked => { creating = !creating; local-error = ""; root.clear-error(); } }
+                }
+            }
+        }
+    }
+
+    function submit() {
+        local-error = "";
+        if creating {
+            if password != password2 { local-error = "Die Passwörter stimmen nicht überein."; return; }
+            root.create(username, display-name == "" ? username : display-name, password, remember);
+        } else {
+            root.login(username, password, remember);
+        }
+    }
+}

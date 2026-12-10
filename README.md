@@ -6,18 +6,20 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.003-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.004-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 
-[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01003) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
+[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01004) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
 
 </div>
 
-> **Status:** v0.1.003, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.004, Alpha. Es gibt noch keinen öffentlichen Download.
+>
+> **Neu:** SUBNET wird gerade zur komplett eigenen App. Die neue `SUBNET.exe` zeichnet ihre Oberfläche selbst, direkt über die Grafikkarte. Kein Browser, kein Edge, kein WebView, keine DLL daneben.
 
-![SUBNET v0.1.003: Freunde mit "Gerade aktiv"](docs/screenshots/30-freunde-aktiv.png)
+![SUBNET v0.1.004: die neue native App mit Status-Menü](docs/screenshots/45-nativ-status.png)
 
 ## Was ist SUBNET?
 
@@ -31,6 +33,7 @@ Geräte direkt miteinander.
 - **Local first:** alles funktioniert auf deinem PC, auch ohne Internet.
 - **Kostenlos, was wichtig ist:** Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein selbst gezeichneter Status kosten nie etwas.
 - **Mehr Persönlichkeit:** ein fünfter Status, den du Pixel für Pixel selbst zeichnest, mit eigener Hover-Bubble.
+- **Eine echte eigene App:** keine Webseite in einem Fenster, sondern ein eigenes Programm, das schnell startet und wenig Speicher braucht.
 - **Sicher von Anfang an:** Links werden auf deinem Gerät geprüft, Abzeichen sind fälschungssicher signiert, Passwörter werden mit Argon2 gehasht.
 
 ## Funktionen im Überblick
@@ -73,7 +76,20 @@ Geräte direkt miteinander.
 - Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
 - Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.003)
+## So sieht SUBNET aus (v0.1.004)
+
+### Die neue native App
+
+| | |
+|---|---|
+| ![Anmelden](docs/screenshots/41-nativ-anmelden.png) | ![Startseite](docs/screenshots/42-nativ-start.png) |
+| **Anmelden:** Konto liegt nur auf deinem PC | **Startseite:** Freunde, Anfragen, Fiber und "Gerade aktiv" |
+| ![Server-Chat](docs/screenshots/44-nativ-chat.png) | ![Server erstellen](docs/screenshots/43-nativ-server-erstellen.png) |
+| **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Server erstellen:** eigene Icons für jede Vorlage |
+
+### Alles, was schon da ist (bisherige Oberfläche)
+
+Diese Bereiche ziehen nach und nach in die native App um.
 
 | | |
 |---|---|
@@ -94,6 +110,7 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
+- **Native App:** SUBNET bekommt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Schon fertig: eigene Fensterleiste, Anmelden und Konto erstellen, Server-Leiste, Server mit Vorlagen, Kanäle, Chat, Profil-Bar mit animierten Mikro- und Ton-Knöpfen samt Sounds, Status-Menü mit Dauer. Als Nächstes ziehen Einstellungen, Status-Studio, Abzeichen, Profile, Fiber, Uplinks und Entdecken um.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
@@ -118,10 +135,15 @@ Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Stat
 
 | Ebene | Technik | Warum |
 |---|---|---|
-| App-Hülle | Tauri 2 (Rust) | echte Windows-`.exe`, kleiner Installer (~3,7 MB), signierte Auto-Updates |
+| Native App | Rust + Slint (`crates/subnet-native`) | zeichnet die Oberfläche selbst über die GPU (OpenGL, sonst Software), kein Browser, keine DLL |
+| Bisherige App-Hülle | Tauri 2 (Rust) | bisheriger Installer mit signierten Auto-Updates, bis die native App alles kann |
 | Kern-Logik | Rust-Crates in `crates/` | ohne UI-Abhängigkeiten, später auch für iOS und Android nutzbar |
 | Oberfläche | React 19, TypeScript, Vite | schnelle Entwicklung, volle Kontrolle über das Design |
 | Installer | NSIS (pro Benutzer, Deutsch und Englisch) | keine Admin-Rechte nötig |
+
+Die native Oberfläche ist mit [Slint](https://slint.dev) gebaut (Royalty-free License).
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-dark.svg)](https://slint.dev)
 
 ### Ordner
 
@@ -129,6 +151,7 @@ Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Stat
 assets/brand/        Logo (subnet-mark.png) und App-Icon
 assets/sounds/       eigene UI-Sounds
 crates/subnet-core/  plattformunabhängiger Kern: Konten, Daten, Medien, Sitzung, Versionen
+crates/subnet-native/ die neue native App (Slint-Oberfläche in ui/, Logik in src/)
 src/                 Oberfläche (app/, components/, ui/, lib/, styles/)
 src-tauri/           Desktop-Hülle: Fenster, Befehle, Updater, Installer
 scripts/             Build-Helfer und Abzeichen-Codes
@@ -148,19 +171,27 @@ npm run typecheck
 
 `npm run dev` allein öffnet nur die Oberfläche im Browser mit einem Ersatz-Backend, für Design-Vorschauen.
 
+### Native App bauen
+
+```powershell
+.\scripts\build-native.ps1
+```
+
+Legt die fertige `SUBNET.exe` direkt in den Projektordner. Sie nutzt dieselben Daten wie die bisherige App
+(`%APPDATA%\net.subnet.desktop`), Konten und Server bleiben also erhalten.
+
 ### Signierten Alpha-Installer bauen
 
 ```powershell
-.scriptsuild-alpha.ps1
+.\scripts\build-alpha.ps1
 ```
 
-Ergebnis: `targeteleaseundle
-sisSUBNET_<version>_x64-setup.exe` samt `.sig`, dazu eine Kopie als `SUBNET_Installer.exe` im Projektordner.
+Ergebnis: `target\release\bundle\nsis\SUBNET_<version>_x64-setup.exe` samt `.sig`, dazu eine Kopie als `SUBNET_Installer.exe` im Projektordner.
 Schlüssel, Kanäle und Updates: [docs/RELEASES.md](docs/RELEASES.md).
 
 ### Versionen
 
-Intern SemVer (`0.1.2`), angezeigt als `v0.1.003`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.4`), angezeigt als `v0.1.004`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

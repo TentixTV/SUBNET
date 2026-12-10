@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.004 (alpha)
+
+- **SUBNET becomes its own app:** a new native app in Rust with Slint draws the whole interface itself on the GPU. No browser, no Edge, no web view and no DLL next to the EXE.
+- Already in the native app: own title bar (drag, minimise, maximise, close), sign in and create account with "Angemeldet bleiben", server rail with hover labels, create servers from templates with SUBNET icons, text and voice channels, chat with day separators and grouped messages, profile bar with the animated mic and headphone buttons and their sounds, status menu with hover flyouts and durations.
+- Uses the same data folder as before, so existing accounts, servers and messages carry over.
+- `scripts/build-native.ps1` builds it and puts `SUBNET.exe` in the project folder. The previous web-view build is kept as `SUBNET-alt.exe`.
+
+![Native Status-Menü](docs/screenshots/45-nativ-status.png)
+![Native Chat](docs/screenshots/44-nativ-chat.png)
+
 ## v0.1.003 (alpha)
 
 - **New mute, unmute, deafen and undeafen sounds:** tactile like a real switch (a small tick, a soft low body and a short warm glide) instead of glass chimes.

@@ -9,6 +9,7 @@ src-tauri/gen/
 SUBNET_Installer.exe
 /SUBNET.exe
 /WebView2Loader.dll
+/SUBNET-alt.exe
 
 # signing keys & secrets: NIEMALS committen
 *.key

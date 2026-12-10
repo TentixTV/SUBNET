@@ -1,0 +1,22 @@
+[package]
+name = "subnet-native"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "SUBNET as a fully native desktop app (Slint, no web view)"
+
+[[bin]]
+name = "SUBNET"
+path = "src/main.rs"
+
+[dependencies]
+subnet-core = { path = "../subnet-core" }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "compat-1-2", "unstable-winit-030"] }
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+png = "0.17"
+
+[build-dependencies]
+slint-build = "1.19"

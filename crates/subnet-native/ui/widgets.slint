@@ -1,0 +1,149 @@
+import { Theme } from "theme.slint";
+import { Icon } from "icons.slint";
+
+export component Btn inherits Rectangle {
+    in property <string> text;
+    in property <string> kind: "primary"; // primary | ghost | danger
+    in property <bool> enabled: true;
+    in property <length> pad: 18px;
+    callback clicked();
+    height: 42px;
+    min-width: label.preferred-width + 2 * pad;
+    preferred-width: label.preferred-width + 2 * pad;
+    border-radius: Theme.r-md;
+    background: !enabled ? #ffffff10
+        : kind == "primary" ? (touch.pressed ? #6a3be6 : touch.has-hover ? #8a5fff : Theme.orbit)
+        : kind == "danger" ? (touch.has-hover ? #ff5c78 : #ff4d6d)
+        : (touch.has-hover ? Theme.hover : transparent);
+    border-width: kind == "ghost" ? 1px : 0;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: kind == "primary" && touch.has-hover && enabled ? 18px : 0;
+    drop-shadow-color: #7c4dff80;
+    animate background, drop-shadow-blur { duration: Theme.fast; }
+    label := Text {
+        text: root.text;
+        color: enabled ? Theme.starlight : Theme.mist-dim;
+        font-weight: 700;
+        font-size: 14.5px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Field inherits VerticalLayout {
+    in property <string> label;
+    in property <string> placeholder;
+    in property <bool> password;
+    in-out property <string> text;
+    callback accepted();
+    spacing: 7px;
+    alignment: start;
+    if label != "": Text { text: root.label; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-stretch: 0; }
+    box := Rectangle {
+        height: 44px;
+        border-radius: Theme.r-md;
+        background: Theme.ink;
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.orbit : Theme.line-strong;
+        animate border-color { duration: Theme.fast; }
+        if root.text == "": Text {
+            x: 14px;
+            text: root.placeholder;
+            color: Theme.mist-dim;
+            font-size: 15px;
+            vertical-alignment: center;
+            height: parent.height;
+        }
+        input := TextInput {
+            x: 14px;
+            width: parent.width - 28px;
+            height: parent.height;
+            text <=> root.text;
+            color: Theme.starlight;
+            font-size: 15px;
+            vertical-alignment: center;
+            input-type: root.password ? InputType.password : InputType.text;
+            single-line: true;
+            selection-background-color: #7c4dff80;
+            accepted => { root.accepted(); }
+        }
+    }
+}
+
+// Round profile picture: initials on the profile colour, status dot cut in.
+export component Avatar inherits Rectangle {
+    in property <string> name;
+    in property <color> accent: Theme.orbit;
+    in property <length> size: 38px;
+    in property <string> presence: "";
+    in property <color> ring: Theme.side;
+    width: size;
+    height: size;
+    Rectangle {
+        border-radius: size / 2;
+        background: @linear-gradient(135deg, accent.brighter(25%) 0%, accent 100%);
+        clip: true;
+        Text {
+            text: name == "" ? "?" : name.to-uppercase();
+            color: white;
+            font-size: size * 0.42;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    if presence != "": Rectangle {
+        property <length> d: size * 0.36;
+        x: size - d + 2px;
+        y: size - d + 2px;
+        width: d + 4px;
+        height: d + 4px;
+        border-radius: self.width / 2;
+        background: ring;
+        Rectangle {
+            width: d;
+            height: d;
+            border-radius: d / 2;
+            background: Theme.status-color(presence);
+            // Do not disturb: a bar; offline: a hollow ring; busy: a crescent.
+            if presence == "dnd": Rectangle { width: d * 0.55; height: d * 0.2; border-radius: 2px; background: ring; }
+            if presence == "offline": Rectangle { width: d * 0.42; height: d * 0.42; border-radius: d * 0.21; background: ring; }
+            if presence == "busy": Rectangle { x: -d * 0.12; y: -d * 0.12; width: d * 0.62; height: d * 0.62; border-radius: d * 0.31; background: ring; }
+        }
+    }
+}
+
+export component IconBtn inherits Rectangle {
+    in property <string> icon;
+    in property <string> tip;
+    in property <bool> danger;
+    callback clicked();
+    width: 34px;
+    height: 34px;
+    border-radius: Theme.r-sm;
+    background: danger ? (t.has-hover ? #ff4d6d40 : #ff4d6d24) : (t.has-hover ? Theme.hover : transparent);
+    animate background { duration: Theme.fast; }
+    Icon { d: icon; tint: danger ? #ff8197 : (t.has-hover ? Theme.starlight : Theme.mist); size: 19px; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// SUBNET's own tooltip: a small dark bubble with a little arrow.
+export component Tip inherits Rectangle {
+    in property <string> text;
+    in property <color> bg: #241e38;
+    in property <color> fg: Theme.starlight;
+    width: label.preferred-width + 22px;
+    height: 30px;
+    border-radius: 8px;
+    background: bg;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 14px;
+    drop-shadow-color: #00000090;
+    label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+}
