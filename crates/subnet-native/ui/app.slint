@@ -2,6 +2,7 @@ import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
 import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
+import { AppIcon } from "marks.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
 import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem } from "types.slint";
@@ -84,7 +85,7 @@ export component AppWindow inherits Window {
                 }
                 double-clicked => { root.win-maximize(); }
             }
-            SubnetMark { x: 12px; y: 6px; size: 22px; }
+            AppIcon { x: 11px; y: 5px; size: 24px; }
             Text {
                 x: 42px;
                 height: parent.height;

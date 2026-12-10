@@ -12,6 +12,7 @@
 - **New mute, unmute, deafen and undeafen sounds:** two short, round mallet notes (down for off, up for on) instead of the switch with glide.
 - **Start sound:** a short sound when SUBNET opens or you sign in, can be switched off under Töne & Hinweise and played there.
 - **Free colour choice:** the profile colour and the Status-Studio now have a colour field with a hue bar, besides the fixed swatches.
+- **Sign-in screen:** the real app icon in the title bar and on the card, a slowly drifting star field with twinkling stars, and an eye button to show the password.
 
 ![Status-Studio](docs/screenshots/51-nativ-status-studio.png)
 ![Uplinks](docs/screenshots/50-nativ-uplinks.png)

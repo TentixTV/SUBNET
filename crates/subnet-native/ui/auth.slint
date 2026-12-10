@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { SubnetMark } from "icons.slint";
+import { AppIcon } from "marks.slint";
 import { Btn, Field } from "widgets.slint";
 
 // Grows open and fades in, instead of popping into place.
@@ -83,19 +84,22 @@ export component AuthView inherits Rectangle {
         triggered => { shown = true; }
     }
 
-    for star[i] in [
-        { x: 0.08, y: 0.12, r: 2px }, { x: 0.22, y: 0.82, r: 1.5px }, { x: 0.86, y: 0.18, r: 2px },
-        { x: 0.92, y: 0.7, r: 1.5px }, { x: 0.6, y: 0.08, r: 1px }, { x: 0.35, y: 0.3, r: 1px },
-        { x: 0.72, y: 0.9, r: 1.2px }, { x: 0.14, y: 0.48, r: 1.2px },
-    ]: Rectangle {
-        x: parent.width * star.x;
-        y: parent.height * star.y;
-        width: star.r * 2;
-        height: star.r * 2;
-        border-radius: star.r;
-        background: #e9e0ffcc;
-        opacity: shown ? 1 : 0;
-        animate opacity { duration: 900ms; }
+    // A slowly drifting star field: three depths, each star twinkles on its own beat.
+    property <float> tick: animation-tick() / 1ms;
+    for i in 70: Rectangle {
+        property <float> seed-x: Math.mod(i * 0.6180339887, 1);
+        property <float> seed-y: Math.mod(i * 0.7548776662 + 0.31, 1);
+        property <int> depth: Math.mod(i, 3);
+        property <length> r: depth == 0 ? 0.8px : depth == 1 ? 1.2px : 1.8px;
+        property <float> speed: depth == 0 ? 0.0035 : depth == 1 ? 0.007 : 0.013;
+        property <float> span: root.width / 1px + 20;
+        x: (Math.mod(seed-x * span - tick * speed + span * 1000, span) - 10) * 1px;
+        y: (Math.mod(seed-y * (root.height / 1px + 20) + tick * speed * 0.35, root.height / 1px + 20) - 10) * 1px;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        background: depth == 2 ? #f1eaffee : #d9ccffbb;
+        opacity: shown ? (0.35 + 0.65 * Math.abs(Math.sin((tick / 9 + i * 47) * 1deg))) * (depth == 0 ? 0.6 : 1) : 0;
     }
 
     card := Rectangle {
@@ -118,7 +122,7 @@ export component AuthView inherits Rectangle {
             padding: creating ? 26px : 32px;
             HorizontalLayout {
                 alignment: center;
-                SubnetMark { size: 56px; }
+                AppIcon { size: 64px; }
             }
             Rectangle { height: creating ? 12px : 16px; }
             Swap {
