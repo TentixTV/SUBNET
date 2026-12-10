@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.006 (alpha)
+
+- **Start animation is back:** stars fade in, the SUBNET mark settles, a satellite draws its orbit once around it and bursts into sparks, the wordmark opens up, then the view dives into the app. A click skips it; "Bewegung reduzieren" turns it off.
+- **Closing really closes:** SUBNET no longer keeps running in the background after the window is closed.
+- **App icon on the EXE:** `SUBNET.exe` now carries the SUBNET icon in Explorer and the taskbar.
+- **New badges:** metal frames, gloss and glow, each with its own shape; the selected badge floats and sparkles. "Supporter der ersten Stunde" is now "Early Supporter".
+- **Animated Fiber mark:** light pulses run up the fibres into the glowing tip.
+- **Calmer sounds:** new message sound (a soft low note, then a higher one, quietly in the background) and cleaner mute, unmute, deafen and undeafen sounds as short runs of three soft tones.
+- **Add friend:** the ID field and buttons no longer overlap.
+- **Cleaned up:** the old web version (React, Tauri, WebView, installer) is removed from the project.
+
+![Start-Animation](docs/screenshots/53-nativ-start-animation.png)
+![Abzeichen](docs/screenshots/54-nativ-abzeichen.png)
+
 ## v0.1.005 (alpha)
 
 - **The native app now has everything the previous one had:** all settings pages (account, profile, privacy with link tester and spam filter, voice and video with a live mic test, sounds, appearance, shortcuts, about), the Status-Studio, badges, Fiber and Uplinks.
@@ -22,7 +36,7 @@
 - **SUBNET becomes its own app:** a new native app in Rust with Slint draws the whole interface itself on the GPU. No browser, no Edge, no web view and no DLL next to the EXE.
 - Already in the native app: own title bar (drag, minimise, maximise, close), sign in and create account with "Angemeldet bleiben", server rail with hover labels, create servers from templates with SUBNET icons, text and voice channels, chat with day separators and grouped messages, profile bar with the animated mic and headphone buttons and their sounds, status menu with hover flyouts and durations.
 - Uses the same data folder as before, so existing accounts, servers and messages carry over.
-- `scripts/build-native.ps1` builds it and puts `SUBNET.exe` in the project folder. The previous web-view build is kept as `SUBNET-alt.exe`.
+- `scripts/build-native.ps1` builds it and puts `SUBNET.exe` in the project folder. 
 
 ![Native Status-Menü](docs/screenshots/45-nativ-status.png)
 ![Native Chat](docs/screenshots/44-nativ-chat.png)
@@ -34,9 +48,6 @@
 - **Own icons instead of emojis:** server templates now use hand-drawn SUBNET glyphs with a soft colour fill.
 - **Uplinks in detail:** how they work, four server levels (Basis, 2, 7, 14 Uplinks) with everything each level unlocks, and what you get yourself.
 - `SUBNET.exe` is now copied into the project folder by the build script, ready to start directly.
-
-![Uplinks](docs/screenshots/40-uplinks-stufen.png)
-![Vorlagen](docs/screenshots/38-vorlagen-icons.png)
 
 ## v0.1.002 (alpha)
 
@@ -51,17 +62,11 @@
 - **App icon:** no background any more and filling the whole icon, so it stands out in the taskbar.
 - Fixed the cut-off home circle at the top of the server rail. Removed every mention of another chat app.
 
-![Status-Menü](docs/screenshots/31-status-menue.png)
-![Abzeichen](docs/screenshots/35-abzeichen.png)
-![Server erstellen](docs/screenshots/32-server-erstellen.png)
-
 ## v0.1.001 (alpha)
 
 - The Fiber logo comes alive on hover and while open: light pulses run along the three strands and the tip flares.
 - Every category now has its own colour. The open tab glows in it (tinted background, light bar, coloured icon), hovering colours the icon. Works in the settings and in the home sidebar.
 - New Uplink icon: a power crystal with light chevrons climbing inside and two sparks, animated on hover. Empty Uplink slots show it in grey.
-
-![Farben und neue Icons](docs/screenshots/22-einstellungen-farben.png)
 
 ## v0.1.000 (alpha): die Hauptanwendung
 
@@ -79,12 +84,6 @@ The first big update: SUBNET now has a full main app after sign-in.
 - **Settings:** Mein Konto (name, password, delete account), Profil, Status-Studio, Datenschutz & Sicherheit, Sprache & Video (mic test), Töne & Hinweise, Darstellung, Tastenkürzel, Über SUBNET.
 - `scripts/build-alpha.ps1` now also copies the newest setup to `SUBNET_Installer.exe` in the project folder (not in git).
 
-![Freunde](docs/screenshots/10-freunde.png)
-![Status](docs/screenshots/11-profil-status.png)
-![Server-Chat](docs/screenshots/13-server-chat.png)
-![Status-Studio](docs/screenshots/16-status-studio.png)
-![Fiber](docs/screenshots/17-fiber.png)
-
 ## v0.0.006 (alpha)
 
 - Removed the "Lokal gespeichert" label from the sign-in screen.
@@ -96,8 +95,6 @@ The first big update: SUBNET now has a full main app after sign-in.
 - The satellite bursts into clean sparks with a soft light flash and shock ring when the orbit closes.
 - Startup sound is now "Glass", retimed to the burst (tiny spark plings on the burst moment) and much quieter (about -8 dB).
 - Intro timeline shared between animation and sound (`src/components/introTimeline.ts`).
-
-![Funken](docs/screenshots/06-orbit-funken.png)
 
 ## v0.0.004 (alpha)
 

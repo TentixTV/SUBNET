@@ -6,20 +6,20 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.005-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.006-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 
-[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01004) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
+[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01006) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
 
 </div>
 
-> **Status:** v0.1.005, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.006, Alpha. Es gibt noch keinen öffentlichen Download.
 >
 > **Neu:** SUBNET wird gerade zur komplett eigenen App. Die neue `SUBNET.exe` zeichnet ihre Oberfläche selbst, direkt über die Grafikkarte. Kein Browser, kein Edge, kein WebView, keine DLL daneben.
 
-![SUBNET v0.1.005: das Status-Studio in der nativen App](docs/screenshots/51-nativ-status-studio.png)
+![SUBNET v0.1.006: die Start-Animation der nativen App](docs/screenshots/53-nativ-start-animation.png)
 
 ## Was ist SUBNET?
 
@@ -76,47 +76,28 @@ Geräte direkt miteinander.
 - Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
 - Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.005)
-
-### Die neue native App
+## So sieht SUBNET aus (v0.1.006)
 
 | | |
 |---|---|
+| ![Start-Animation](docs/screenshots/53-nativ-start-animation.png) | ![Freund hinzufügen](docs/screenshots/55-nativ-freund-hinzufuegen.png) |
+| **Start:** der Satellit zieht seine Bahn um das Logo | **Freund hinzufügen:** mit der SUBNET-ID |
 | ![Anmelden](docs/screenshots/41-nativ-anmelden.png) | ![Startseite](docs/screenshots/42-nativ-start.png) |
 | **Anmelden:** Konto liegt nur auf deinem PC | **Startseite:** Freunde, Anfragen, Fiber und "Gerade aktiv" |
 | ![Server-Chat](docs/screenshots/44-nativ-chat.png) | ![Server erstellen](docs/screenshots/43-nativ-server-erstellen.png) |
 | **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Server erstellen:** eigene Icons für jede Vorlage |
-| ![Einstellungen](docs/screenshots/46-nativ-einstellungen.png) | ![Datenschutz](docs/screenshots/47-nativ-datenschutz.png) |
-| **Einstellungen:** Konto, Profil, Passwort, Konto löschen | **Datenschutz:** Link-Schutz, Spamfilter, Anfragen |
-| ![Abzeichen](docs/screenshots/48-nativ-abzeichen.png) | ![Status-Studio](docs/screenshots/51-nativ-status-studio.png) |
-| **Abzeichen:** Galerie und signierte Team-Codes | **Status-Studio:** eigener animierter Status-Punkt |
+| ![Einstellungen](docs/screenshots/52-nativ-konto-email.png) | ![Datenschutz](docs/screenshots/47-nativ-datenschutz.png) |
+| **Mein Konto:** E-Mail, Passwort, Konto löschen | **Datenschutz:** Link-Schutz, Spamfilter, Anfragen |
+| ![Abzeichen](docs/screenshots/54-nativ-abzeichen.png) | ![Status-Studio](docs/screenshots/51-nativ-status-studio.png) |
+| **Abzeichen:** neu gestaltet, mit Glanz und Leuchten | **Status-Studio:** eigener animierter Status-Punkt |
 | ![Fiber](docs/screenshots/49-nativ-fiber.png) | ![Uplinks](docs/screenshots/50-nativ-uplinks.png) |
 | **Fiber:** die zwei Unterstützer-Stufen | **Uplinks:** was ein Server pro Stufe bekommt |
-
-### Alles, was schon da ist (bisherige Oberfläche)
-
-Diese Bereiche ziehen nach und nach in die native App um.
-
-| | |
-|---|---|
-| ![Status-Menü](docs/screenshots/31-status-menue.png) | ![Abzeichen](docs/screenshots/35-abzeichen.png) |
-| **Status-Menü:** Hover öffnet den Status, daneben die Dauer | **Abzeichen:** Galerie, seltene Stufen, Code einlösen |
-| ![Server erstellen](docs/screenshots/32-server-erstellen.png) | ![Server beitreten](docs/screenshots/33-server-beitreten.png) |
-| **Server erstellen:** selbst oder mit Vorlage | **Server beitreten:** mit Einladung |
-| ![Entdecken](docs/screenshots/34-entdecken.png) | ![Fiber](docs/screenshots/36-fiber.png) |
-| **Entdecken:** öffentliche Communitys finden | **Fiber und Fiber Classic:** neu gestaltet |
-| ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Sprache](docs/screenshots/37-mikrofon.png) |
-| **Status-Studio:** dein eigener, runder Status | **Sprache & Video:** Mikrofon und Lautsprecher testen |
-| ![Uplinks](docs/screenshots/40-uplinks-stufen.png) | ![Vorlagen](docs/screenshots/38-vorlagen-icons.png) |
-| **Uplinks:** was ein Server pro Stufe bekommt | **Vorlagen:** eigene Icons statt Emojis |
-| ![Server-Chat](docs/screenshots/13-server-chat.png) | ![Link-Schutz](docs/screenshots/14-link-schutz.png) |
-| **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Link-Schutz:** Fake-Links werden lokal erkannt |
 
 Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
-- **Native App:** SUBNET hat jetzt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Fertig: Fensterleiste, Anmelden mit weichen Übergängen, Server, Kanäle, Chat, Freunde, Entdecken, alle Einstellungen, Status-Studio, Abzeichen, Fiber und Uplinks. Neu dazu: E-Mail-Adresse beim Konto erstellen und neue Mute/Unmute-Sounds.
+- **Native App:** SUBNET ist jetzt komplett eine eigene App in Rust (mit Slint), ohne Browser darunter. Die alte Web-Version ist entfernt. Neu in v0.1.006: die Start-Animation ist zurück, neu gestaltete Abzeichen, ein animiertes Fiber-Zeichen, ruhigere Sounds, und die App beendet sich beim Schließen vollständig.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
@@ -142,10 +123,7 @@ Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Stat
 | Ebene | Technik | Warum |
 |---|---|---|
 | Native App | Rust + Slint (`crates/subnet-native`) | zeichnet die Oberfläche selbst über die GPU (OpenGL, sonst Software), kein Browser, keine DLL |
-| Bisherige App-Hülle | Tauri 2 (Rust) | bisheriger Installer mit signierten Auto-Updates, bis die native App alles kann |
 | Kern-Logik | Rust-Crates in `crates/` | ohne UI-Abhängigkeiten, später auch für iOS und Android nutzbar |
-| Oberfläche | React 19, TypeScript, Vite | schnelle Entwicklung, volle Kontrolle über das Design |
-| Installer | NSIS (pro Benutzer, Deutsch und Englisch) | keine Admin-Rechte nötig |
 
 Die native Oberfläche ist mit [Slint](https://slint.dev) gebaut (Royalty-free License).
 
@@ -157,47 +135,32 @@ Die native Oberfläche ist mit [Slint](https://slint.dev) gebaut (Royalty-free L
 assets/brand/        Logo (subnet-mark.png) und App-Icon
 assets/sounds/       eigene UI-Sounds
 crates/subnet-core/  plattformunabhängiger Kern: Konten, Daten, Medien, Sitzung, Versionen
-crates/subnet-native/ die neue native App (Slint-Oberfläche in ui/, Logik in src/)
-src/                 Oberfläche (app/, components/, ui/, lib/, styles/)
-src-tauri/           Desktop-Hülle: Fenster, Befehle, Updater, Installer
+crates/subnet-native/ die App (Slint-Oberfläche in ui/, Logik in src/)
 scripts/             Build-Helfer und Abzeichen-Codes
-docs/                Designsystem, Release-Anleitung, Screenshots
+docs/                Designsystem, Screenshots
 ```
 
 ### Entwickeln
 
-Voraussetzungen: Node 20+, Rust (stable), WebView2 (ist in Windows 11 dabei).
+Voraussetzungen: Rust (stable), für die Sounds Node 20+.
 
 ```powershell
-npm install
-npm run app:dev        # startet die App mit Hot Reload
+cargo run -p subnet-native
 cargo test -p subnet-core
-npm run typecheck
+node scripts/sound/render-ui.mjs   # UI-Sounds neu erzeugen
 ```
 
-`npm run dev` allein öffnet nur die Oberfläche im Browser mit einem Ersatz-Backend, für Design-Vorschauen.
-
-### Native App bauen
+### App bauen
 
 ```powershell
 .\scripts\build-native.ps1
 ```
 
-Legt die fertige `SUBNET.exe` direkt in den Projektordner. Sie nutzt dieselben Daten wie die bisherige App
-(`%APPDATA%\net.subnet.desktop`), Konten und Server bleiben also erhalten.
-
-### Signierten Alpha-Installer bauen
-
-```powershell
-.\scripts\build-alpha.ps1
-```
-
-Ergebnis: `target\release\bundle\nsis\SUBNET_<version>_x64-setup.exe` samt `.sig`, dazu eine Kopie als `SUBNET_Installer.exe` im Projektordner.
-Schlüssel, Kanäle und Updates: [docs/RELEASES.md](docs/RELEASES.md).
+Legt die fertige `SUBNET.exe` (mit App-Icon) direkt in den Projektordner. Daten liegen in `%APPDATA%\net.subnet.desktop`.
 
 ### Versionen
 
-Intern SemVer (`0.1.4`), angezeigt als `v0.1.005`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.6`), angezeigt als `v0.1.006`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

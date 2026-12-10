@@ -50,17 +50,18 @@ export component Input inherits Rectangle {
     in property <string> icon;
     in property <bool> password;
     in property <int> max: 0;
+    in property <bool> bare;
     in-out property <string> text;
     out property <bool> focused: input.has-focus;
     callback accepted();
     callback edited(string);
     height: 42px;
     border-radius: Theme.r-sm;
-    background: Theme.rail;
-    border-width: 1px;
+    background: bare ? transparent : Theme.rail;
+    border-width: bare ? 0px : 1px;
     border-color: input.has-focus ? Theme.orbit : Theme.line;
     animate border-color { duration: Theme.fast; }
-    if input.has-focus: Rectangle {
+    if input.has-focus && !bare: Rectangle {
         x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px;
         border-radius: Theme.r-sm + 3px;
         border-width: 3px;

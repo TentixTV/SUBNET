@@ -4913,7 +4913,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-core"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "argon2",
  "rand_core 0.6.4",
@@ -4925,7 +4925,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-native"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "arboard",
  "base64 0.22.1",
