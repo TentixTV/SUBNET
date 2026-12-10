@@ -1,0 +1,151 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon, SubnetMark } from "icons.slint";
+import { UnreadBadge, OrbitRing, MenuRow, Panel } from "parts.slint";
+import { Ui } from "state.slint";
+
+component RailButton inherits Rectangle {
+    in property <string> label;
+    in property <color> tint: Theme.orbit;
+    in property <bool> active;
+    in property <bool> home;
+    in property <bool> add;
+    in property <bool> on; // discover page open
+    in property <int> unread;
+    in property <bool> has-icon;
+    in property <image> icon;
+    out property <bool> hovered: t.has-hover;
+    callback clicked();
+    callback right-clicked(length, length);
+    width: 48px;
+    height: 48px;
+    property <bool> hot: t.has-hover || active || on;
+
+    if !add: OrbitRing { x: -8px; y: -8px; active: root.active; hover: t.has-hover; }
+    btn := Rectangle {
+        y: t.pressed ? 1px : 0px;
+        border-radius: hot ? 24px : 16px;
+        clip: true;
+        background: add ? (hot ? Theme.online : Theme.side)
+            : home ? (hot ? @linear-gradient(140deg, #2a1d58 0%, #4a2a86 100%) : Theme.raised)
+            : (hot ? tint : tint.mix(Theme.side, 0.26));
+        border-width: add && !hot ? 1px : 0px;
+        border-color: #3ddc9759;
+        drop-shadow-blur: hot && !home ? 22px : 0px;
+        drop-shadow-color: (add ? Theme.online : tint).with-alpha(0.6);
+        animate border-radius, drop-shadow-blur { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate background { duration: Theme.med; }
+        if has-icon: Image { width: parent.width; height: parent.height; source: icon; image-fit: cover; }
+        if !has-icon && label != "": Text {
+            text: label;
+            color: Theme.starlight;
+            font-family: Theme.display;
+            font-weight: 700;
+            font-size: 16px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        @children
+    }
+    UnreadBadge { x: parent.width - self.width + 7px; y: parent.height - 17px; count: unread; }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                root.right-clicked(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+}
+
+// Left rail: home, the servers, create and discover.
+export component Rail inherits Rectangle {
+    out property <string> tip-text;
+    out property <length> tip-y;
+    property <string> menu-id;
+    property <bool> menu-owner;
+    property <length> menu-x;
+    property <length> menu-y;
+    background: Theme.rail;
+
+    function hover(on: bool, label: string, y: length) {
+        if on { tip-text = label; tip-y = y; } else if tip-text == label { tip-text = ""; }
+    }
+
+    home := RailButton {
+        x: 12px;
+        y: 18px;
+        home: true;
+        active: Ui.view == "home";
+        clicked => { Ui.go-home("friends"); }
+        changed hovered => { hover(self.hovered, "Direktnachrichten", self.absolute-position.y + 24px); }
+        SubnetMark { x: 9px; y: 9px; size: 30px; }
+    }
+    Rectangle { x: 21px; y: 80px; width: 30px; height: 2px; border-radius: 1px; background: Theme.line-strong; }
+
+    list := Flickable {
+        y: 88px;
+        height: parent.height - 88px - 76px;
+        width: parent.width;
+        content-height: col.preferred-height;
+        col := VerticalLayout {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            padding-left: 12px;
+            spacing: 10px;
+            alignment: start;
+            for s in Ui.servers: HorizontalLayout {
+                RailButton {
+                    label: s.initials;
+                    tint: s.color;
+                    has-icon: s.has-icon;
+                    icon: s.icon;
+                    unread: s.unread;
+                    active: Ui.view == "server" && Ui.active-server == s.id;
+                    clicked => { Ui.select-server(s.id); }
+                    changed hovered => { hover(self.hovered, s.name, self.absolute-position.y + 24px); }
+                    right-clicked(mx, my) => {
+                        tip-text = "";
+                        menu-id = s.id;
+                        menu-owner = s.owner;
+                        menu-x = self.absolute-position.x - root.absolute-position.x + mx;
+                        menu-y = self.absolute-position.y - root.absolute-position.y + my;
+                        menu.show();
+                    }
+                }
+            }
+            HorizontalLayout {
+                addb := RailButton {
+                    add: true;
+                    clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; }
+                    changed hovered => { hover(self.hovered, "Server erstellen", self.absolute-position.y + 24px); }
+                    Icon { x: 13px; y: 13px; d: Icons.plus; size: 22px; tint: addb.hovered ? #0b2a1d : Theme.online; }
+                }
+            }
+            HorizontalLayout {
+                disc := RailButton {
+                    add: true;
+                    on: Ui.view == "discover";
+                    clicked => { Ui.go-discover(); }
+                    changed hovered => { hover(self.hovered, "Server entdecken", self.absolute-position.y + 24px); }
+                    Icon { x: 13px; y: 13px; d: Icons.compass; size: 22px; tint: disc.hovered || disc.on ? #0b2a1d : Theme.online; }
+                }
+            }
+        }
+    }
+
+    menu := PopupWindow {
+        x: menu-x;
+        y: menu-y;
+        width: 220px;
+        Panel {
+            height: rows.preferred-height;
+            rows := VerticalLayout {
+                padding: 6px;
+                MenuRow { icon: Icons.plus; text: "Kanal erstellen"; clicked => { Ui.overlay-server = menu-id; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; menu.close(); } }
+                MenuRow { icon: Icons.edit; text: "Server bearbeiten"; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-edit"; menu.close(); } }
+                MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; disabled: !menu-owner; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-delete"; menu.close(); } }
+            }
+        }
+    }
+}

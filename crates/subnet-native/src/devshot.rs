@@ -41,6 +41,22 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 win.dispatch_event(WindowEvent::PointerReleased { position: p, button: PointerEventButton::Left });
                 wait = 450;
             }
+            "r" => {
+                let p = pos();
+                win.dispatch_event(WindowEvent::PointerMoved { position: p });
+                win.dispatch_event(WindowEvent::PointerPressed { position: p, button: PointerEventButton::Right });
+                win.dispatch_event(WindowEvent::PointerReleased { position: p, button: PointerEventButton::Right });
+                wait = 450;
+            }
+            "ctrl" => {
+                let ctrl: SharedString = Key::Control.into();
+                let k: SharedString = arg.into();
+                win.dispatch_event(WindowEvent::KeyPressed { text: ctrl.clone() });
+                win.dispatch_event(WindowEvent::KeyPressed { text: k.clone() });
+                win.dispatch_event(WindowEvent::KeyReleased { text: k });
+                win.dispatch_event(WindowEvent::KeyReleased { text: ctrl });
+                wait = 400;
+            }
             "h" => {
                 win.dispatch_event(WindowEvent::PointerMoved { position: pos() });
                 wait = 500;
@@ -57,6 +73,8 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                     "enter" => Key::Return.into(),
                     "esc" => Key::Escape.into(),
                     "tab" => Key::Tab.into(),
+                    "up" => Key::UpArrow.into(),
+                    "down" => Key::DownArrow.into(),
                     _ => arg.into(),
                 };
                 win.dispatch_event(WindowEvent::KeyPressed { text: key.clone() });

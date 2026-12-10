@@ -3,36 +3,104 @@ import { Icon } from "icons.slint";
 
 export component Btn inherits Rectangle {
     in property <string> text;
-    in property <string> kind: "primary"; // primary | ghost | danger
+    in property <string> kind: "primary"; // primary | ghost | danger | danger-ghost | fiber
     in property <bool> enabled: true;
-    in property <length> pad: 18px;
+    in property <length> pad: 16px;
+    in property <string> icon;
     callback clicked();
-    height: 42px;
-    min-width: label.preferred-width + 2 * pad;
-    preferred-width: label.preferred-width + 2 * pad;
-    border-radius: Theme.r-md;
-    background: !enabled ? #ffffff10
-        : kind == "primary" ? (touch.pressed ? #6a3be6 : touch.has-hover ? #8a5fff : Theme.orbit)
-        : kind == "danger" ? (touch.has-hover ? #ff5c78 : #ff4d6d)
-        : (touch.has-hover ? Theme.hover : transparent);
-    border-width: kind == "ghost" ? 1px : 0;
-    border-color: Theme.line-strong;
-    drop-shadow-blur: kind == "primary" && touch.has-hover && enabled ? 18px : 0;
-    drop-shadow-color: #7c4dff80;
-    animate background, drop-shadow-blur { duration: Theme.fast; }
-    label := Text {
-        text: root.text;
-        color: enabled ? Theme.starlight : Theme.mist-dim;
-        font-weight: 700;
-        font-size: 14.5px;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    height: 38px;
+    min-width: row.preferred-width + 2 * pad;
+    preferred-width: row.preferred-width + 2 * pad;
+    border-radius: Theme.r-sm;
+    opacity: enabled ? 1 : 0.45;
+    background: kind == "primary" ? @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%)
+        : kind == "fiber" ? @linear-gradient(120deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%)
+        : kind == "danger" ? #ff4d6d
+        : kind == "danger-ghost" ? (touch.has-hover && enabled ? #ff4d6d18 : transparent)
+        : (touch.has-hover && enabled ? Theme.haze : Theme.raised);
+    border-width: kind == "ghost" || kind == "danger-ghost" ? 1px : 0;
+    border-color: kind == "danger-ghost" ? #ff4d6d73 : (touch.has-hover && enabled ? Theme.line-strong : Theme.line);
+    drop-shadow-blur: touch.has-hover && enabled && (kind == "primary" || kind == "danger" || kind == "fiber") ? 22px : 0;
+    drop-shadow-offset-y: self.drop-shadow-blur > 0 ? 6px : 0px;
+    drop-shadow-color: kind == "danger" ? #ff4d6d99 : #9664ff70;
+    animate drop-shadow-blur, background { duration: Theme.fast; }
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        if icon != "": Icon { d: icon; size: 16px; tint: label.color; y: (parent.height - 16px) / 2; }
+        label := Text {
+            text: root.text;
+            color: kind == "ghost" ? Theme.starlight : kind == "danger-ghost" ? Theme.danger : white;
+            font-weight: 600;
+            font-size: 13.5px;
+            vertical-alignment: center;
+        }
     }
     touch := TouchArea {
         enabled: root.enabled;
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
+}
+
+// A plain form input like the React .input: dark field, violet focus ring.
+export component Input inherits Rectangle {
+    in property <string> placeholder;
+    in property <string> icon;
+    in property <bool> password;
+    in property <int> max: 0;
+    in-out property <string> text;
+    out property <bool> focused: input.has-focus;
+    callback accepted();
+    callback edited(string);
+    height: 42px;
+    border-radius: Theme.r-sm;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.orbit : Theme.line;
+    animate border-color { duration: Theme.fast; }
+    if input.has-focus: Rectangle {
+        x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px;
+        border-radius: Theme.r-sm + 3px;
+        border-width: 3px;
+        border-color: #7c4dff29;
+    }
+    if icon != "": Icon { x: 12px; y: (parent.height - 16px) / 2; d: icon; size: 16px; }
+    property <length> left: icon != "" ? 36px : 12px;
+    if root.text == "": Text {
+        x: left;
+        width: parent.width - left - 12px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.mist-dim;
+        font-size: 15px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    input := TextInput {
+        x: left;
+        width: parent.width - left - 12px;
+        height: parent.height;
+        text <=> root.text;
+        color: Theme.starlight;
+        font-size: 15px;
+        vertical-alignment: center;
+        input-type: root.password ? InputType.password : InputType.text;
+        single-line: true;
+        selection-background-color: #7c4dff80;
+        accepted => { root.accepted(); }
+        edited => {
+            root.edited(self.text);
+        }
+    }
+    forward-focus: input;
+}
+
+// Small bold label above a form control.
+export component FormLabel inherits Text {
+    color: Theme.mist;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 export component Field inherits VerticalLayout {
@@ -82,13 +150,16 @@ export component Avatar inherits Rectangle {
     in property <length> size: 38px;
     in property <string> presence: "";
     in property <color> ring: Theme.side;
+    in property <image> image;
+    in property <bool> has-image;
     width: size;
     height: size;
     Rectangle {
         border-radius: size / 2;
         background: @linear-gradient(135deg, accent.brighter(25%) 0%, accent 100%);
         clip: true;
-        Text {
+        if has-image: Image { width: parent.width; height: parent.height; source: image; image-fit: cover; }
+        if !has-image: Text {
             text: name == "" ? "?" : name.to-uppercase();
             color: white;
             font-size: size * 0.42;
@@ -122,6 +193,7 @@ export component IconBtn inherits Rectangle {
     in property <string> icon;
     in property <string> tip;
     in property <bool> danger;
+    out property <bool> hovered: t.has-hover;
     callback clicked();
     width: 34px;
     height: 34px;

@@ -7,7 +7,8 @@ use subnet_core::{
     Account,
 };
 
-use crate::{Duration, MessageItem, TemplateItem};
+use crate::{links, Activity, Duration, MessageItem, TemplateItem};
+use slint::{ModelRc, SharedString, StyledText, VecModel};
 
 pub fn color(hex: &str) -> Color {
     let h = hex.trim_start_matches('#');
@@ -94,7 +95,8 @@ pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -
             initials: initials(&name).into(),
             accent: color(if mine { &data.profile.accent_color } else { "#8a849e" }),
             time: time.into(),
-            content: if m.edited_at.is_some() { format!("{} (bearbeitet)", m.content) } else { m.content.clone() }.into(),
+            content: render(&m.content, m.edited_at.is_some(), data.settings.link_protection),
+            raw: m.content.clone().into(),
             head,
             day: if new_day { day.clone() } else { String::new() }.into(),
             mine,
@@ -104,6 +106,45 @@ pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -
         last_ts = m.created_at;
     }
     out
+}
+
+/// Message text as styled text: links become clickable, risky ones are drawn
+/// red (danger) or amber (caution) and struck through, like the old link pills.
+pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
+    let mut md = String::new();
+    for part in links::split(text) {
+        match part {
+            links::Part::Text(t) => md.push_str(&links::escape(t)),
+            links::Part::Link(l) => {
+                let label = links::escape(&l.url);
+                let target = l.url.replace('>', "%3E").replace(' ', "%20");
+                match (protect, l.risk) {
+                    (true, links::Risk::Danger) => md.push_str(&format!("<font color=\"#ff7a90\">~~[{label}](<{target}>)~~</font>")),
+                    (true, links::Risk::Caution) => md.push_str(&format!("<font color=\"#ffc24d\">[{label}](<{target}>)</font>")),
+                    _ => md.push_str(&format!("[{label}](<{target}>)")),
+                }
+            }
+        }
+    }
+    if edited {
+        md.push_str(" <font color=\"#6b6585\">(bearbeitet)</font>");
+    }
+    StyledText::from_markdown(&md).unwrap_or_else(|_| StyledText::from_plain_text(text))
+}
+
+/// The sample cards under "Gerade aktiv".
+pub fn sample_activity() -> Vec<Activity> {
+    let faces = |f: &[&str]| ModelRc::new(VecModel::from(f.iter().map(|s| SharedString::from(*s)).collect::<Vec<_>>()));
+    vec![
+        Activity { kind: "game".into(), who: "Nova und Kai".into(), line: "Rocket-Liga · spielt seit 54 Minuten".into(), initials: faces(&["N", "K"]), progress: -1.0 },
+        Activity { kind: "voice".into(), who: "Mila, Jonas und 1 weitere Person".into(), line: "Im Sprachkanal Lounge · Orbit Crew".into(), initials: faces(&["M", "J", "A"]), progress: -1.0 },
+        Activity { kind: "music".into(), who: "Lea".into(), line: "Neon Nights · Lofi Ecke".into(), initials: faces(&["L"]), progress: 0.42 },
+    ]
+}
+
+/// A text channel name the way the old app typed it: lower case, dashes.
+pub fn slug(s: &str) -> String {
+    s.to_lowercase().replace(char::is_whitespace, "-")
 }
 
 /// Server templates: id, colour, text channels and voice channels on top of

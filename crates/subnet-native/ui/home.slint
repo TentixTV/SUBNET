@@ -1,0 +1,338 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input } from "widgets.slint";
+import { Ui } from "state.slint";
+
+component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked();
+    width: l.preferred-width + 24px;
+    height: 32px;
+    border-radius: Theme.r-sm;
+    background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+    l := Text { text: root.text; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// Page header: icon, title, divider, then tabs and buttons.
+export component PageHead inherits Rectangle {
+    in property <string> icon;
+    in property <string> title;
+    y: 0;
+    height: 50px;
+    Icon { x: 20px; y: 15px; d: icon; tint: Theme.mist; }
+    tl := Text { x: 50px; height: 50px; text: title; font-family: Theme.display; font-size: 16px; font-weight: 600; color: Theme.starlight; vertical-alignment: center; }
+    Rectangle { x: tl.x + tl.width + 16px; y: 14px; width: 1px; height: 22px; background: Theme.line-strong; }
+    HorizontalLayout {
+        x: tl.x + tl.width + 32px;
+        y: 9px;
+        height: 32px;
+        spacing: 8px;
+        alignment: start;
+        @children
+    }
+    Rectangle { y: 49px; height: 1px; background: Theme.line; }
+}
+
+// Centered empty state with title, text and an optional action.
+component Empty inherits VerticalLayout {
+    in property <string> title;
+    in property <string> body;
+    alignment: center;
+    spacing: 8px;
+    padding: 40px;
+    Text { text: title; font-family: Theme.display; font-size: 20px; font-weight: 600; color: Theme.starlight; horizontal-alignment: center; }
+    HorizontalLayout {
+        alignment: center;
+        Text { text: body; color: Theme.mist; font-size: 15px; wrap: word-wrap; horizontal-alignment: center; max-width: 520px; }
+    }
+    Rectangle { height: 14px; }
+    HorizontalLayout { alignment: center; @children }
+}
+
+component ActivityCard inherits Rectangle {
+    in property <string> kind;
+    in property <string> who;
+    in property <string> line;
+    in property <[string]> faces;
+    in property <float> progress: -1;
+    property <[color]> tints: [#7c4dff, #b44cf2, #3ddc97, #2ec4d6, #ff8a5c];
+    height: progress >= 0 ? 76px : 66px;
+    border-radius: Theme.r-md;
+    background: Theme.dusk;
+    border-width: 1px;
+    border-color: Theme.line;
+    for f[i] in faces: Rectangle {
+        x: 14px + i * 22px;
+        y: (66px - 30px) / 2;
+        width: 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: Theme.dusk;
+        Avatar { x: 2px; y: 2px; size: 26px; name: f; accent: kind == "music" ? #c07a4d : tints[(i + (kind == "voice" ? 2 : 0)).mod(5)]; }
+    }
+    property <length> tx: 14px + faces.length * 22px + 18px;
+    Text { x: tx; y: 14px; width: parent.width - tx - 54px; text: who; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
+    Text { x: tx; y: 36px; width: parent.width - tx - 54px; text: line; color: Theme.mist; font-size: 13px; overflow: elide; }
+    if progress >= 0: Rectangle {
+        x: tx; y: 58px; width: parent.width - tx - 54px; height: 3px; border-radius: 2px; background: Theme.raised;
+        Rectangle { x: 0; width: parent.width * progress; background: Theme.online; border-radius: 2px; }
+    }
+    Rectangle {
+        x: parent.width - 44px;
+        y: (66px - 30px) / 2;
+        width: 30px;
+        height: 30px;
+        border-radius: Theme.r-sm;
+        background: Theme.raised;
+        Icon { d: kind == "game" ? Icons.play : kind == "voice" ? Icons.speaker : Icons.headphones; size: 16px; }
+    }
+}
+
+export component FriendsPage inherits Rectangle {
+    property <string> tab: "online";
+    property <string> friend-id;
+    property <bool> copied;
+
+    PageHead {
+        icon: Icons.friends;
+        title: "Freunde";
+        Tab { text: "Online"; on: tab == "online"; clicked => { tab = "online"; } }
+        Tab { text: "Alle"; on: tab == "all"; clicked => { tab = "all"; } }
+        Tab { text: "Ausstehend"; on: tab == "pending"; clicked => { tab = "pending"; } }
+        Tab { text: "Blockiert"; on: tab == "blocked"; clicked => { tab = "blocked"; } }
+        Btn {
+            text: "Freund hinzufügen";
+            height: 32px;
+            pad: 14px;
+            kind: tab == "add" ? "ghost" : "primary";
+            clicked => { tab = "add"; }
+        }
+    }
+
+    main := Rectangle {
+        x: 0;
+        y: 50px;
+        width: parent.width - 360px;
+        height: parent.height - 50px;
+        if tab != "add": Empty {
+            title: tab == "online" ? "Noch niemand online" : tab == "all" ? "Noch keine Freunde" : tab == "pending" ? "Keine offenen Anfragen" : "Niemand blockiert";
+            body: tab == "online" ? "Sobald du Freunde hast, siehst du hier, wer gerade da ist."
+                : tab == "all" ? "Füge Leute über ihre SUBNET-ID hinzu. Du brauchst dafür keinen Server, nur ihre ID."
+                : tab == "pending" ? "Anfragen, die du sendest oder bekommst, warten hier."
+                : "Blockierte Personen können dir nicht schreiben und dich nicht anrufen.";
+            if tab == "online" || tab == "all": Btn { text: "Freund hinzufügen"; clicked => { tab = "add"; } }
+        }
+        if tab == "add": VerticalLayout {
+            padding: 28px;
+            spacing: 0px;
+            alignment: start;
+            Text { text: "Freund hinzufügen"; font-family: Theme.display; font-size: 20px; font-weight: 600; color: Theme.starlight; }
+            Rectangle { height: 6px; }
+            Text { text: "Gib die SUBNET-ID der Person ein. Die Verbindung läuft direkt von Gerät zu Gerät, ohne Server dazwischen."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+            Rectangle { height: 16px; }
+            Rectangle {
+                height: 58px;
+                border-radius: Theme.r-md;
+                background: Theme.rail;
+                border-width: 1px;
+                border-color: fi.focused ? Theme.orbit : Theme.line;
+                fi := Input {
+                    x: 4px;
+                    y: 8px;
+                    width: parent.width - 170px;
+                    background: transparent;
+                    border-width: 0px;
+                    placeholder: "z. B. 4F2A-91C0-77BE-0D13";
+                    text <=> friend-id;
+                }
+                Btn { x: parent.width - self.width - 10px; y: 10px; text: "Anfrage senden"; enabled: false; }
+            }
+            Rectangle { height: 12px; }
+            HorizontalLayout {
+                spacing: 8px;
+                Icon { d: Icons.info; size: 16px; y: 2px; }
+                Text { text: "Anfragen zwischen zwei Geräten werden mit dem nächsten Update freigeschaltet. Deine ID steht schon fest."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            }
+            Rectangle { height: 22px; }
+            Rectangle {
+                height: 76px;
+                border-radius: Theme.r-md;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                Text { x: 18px; y: 16px; text: "Deine SUBNET-ID"; color: Theme.mist; font-size: 12px; font-weight: 700; }
+                Text { x: 18px; y: 36px; text: Ui.subnet-id; color: Theme.starlight; font-size: 19px; font-weight: 700; letter-spacing: 1.5px; font-family: "Consolas"; }
+                Btn {
+                    x: parent.width - self.width - 18px;
+                    y: 19px;
+                    kind: "ghost";
+                    icon: copied ? Icons.check : Icons.copy;
+                    text: copied ? "Kopiert" : "Kopieren";
+                    clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; }
+                }
+                ct := Timer { interval: 1600ms; running: false; triggered => { copied = false; self.running = false; } }
+            }
+        }
+    }
+
+    // Right column: what friends are doing, then the first-server card.
+    Rectangle {
+        x: parent.width - 360px;
+        y: 50px;
+        width: 360px;
+        height: parent.height - 50px;
+        Rectangle { x: 0; width: 1px; background: Theme.line; }
+        VerticalLayout {
+            padding: 22px;
+            padding-left: 24px;
+            spacing: 16px;
+            alignment: start;
+            Text { text: "Gerade aktiv"; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
+            Rectangle {
+                border-radius: 16px;
+                background: Theme.side;
+                border-width: 1px;
+                border-color: Theme.line;
+                height: act.preferred-height;
+                act := VerticalLayout {
+                    padding: 18px;
+                    spacing: 10px;
+                    Text { text: "Hier ist es noch ruhig"; font-weight: 700; color: Theme.starlight; font-size: 16px; }
+                    Text { text: "Wenn Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier. So sieht das dann aus:"; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                    Rectangle { height: 2px; }
+                    for a in Ui.sample-activity: ActivityCard { kind: a.kind; who: a.who; line: a.line; faces: a.initials; progress: a.progress; }
+                }
+            }
+            if Ui.servers.length == 0: Rectangle {
+                border-radius: 16px;
+                background: @linear-gradient(140deg, #2a1d58 0%, #1b1729 100%);
+                border-width: 1px;
+                border-color: Theme.line;
+                height: fs.preferred-height;
+                fs := VerticalLayout {
+                    padding: 18px;
+                    spacing: 8px;
+                    Text { text: "Dein erster Server"; font-weight: 700; color: Theme.starlight; font-size: 16px; }
+                    Text { text: "Ein Ort für deine Leute, gespeichert auf deinem Gerät."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                    Rectangle { height: 4px; }
+                    HorizontalLayout { alignment: start; Btn { text: "Server erstellen"; clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; } } }
+                }
+            }
+        }
+    }
+}
+
+export component RequestsPage inherits Rectangle {
+    property <string> tab: "received";
+    PageHead {
+        icon: Icons.inbox;
+        title: "Nachrichtenanfragen";
+        Tab { text: "Erhalten"; on: tab == "received"; clicked => { tab = "received"; } }
+        Tab { text: "Gesendet"; on: tab == "sent"; clicked => { tab = "sent"; } }
+        Tab { text: "Gefiltert"; on: tab == "spam"; clicked => { tab = "spam"; } }
+    }
+    Rectangle {
+        y: 50px;
+        height: parent.height - 50px;
+        Empty {
+            title: tab == "received" ? "Keine Nachrichtenanfragen" : tab == "sent" ? "Keine gesendeten Anfragen" : "Kein Spam gefiltert";
+            body: tab == "received" ? "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+                : tab == "sent" ? "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+                : "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: " + Ui.spam-filter-label + ".";
+            Btn { kind: "ghost"; text: "Filter einstellen"; clicked => { Ui.overlay = "settings"; } }
+        }
+    }
+}
+
+export component DiscoverPage inherits Rectangle {
+    property <int> cat;
+    property <[{title: string, text: string, cat: int, tint: color, icon: string}]> areas: [
+        { title: "Gaming-Crews", text: "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel.", cat: 1, tint: #5b8cff, icon: Icons.play },
+        { title: "Musik & Producer", text: "Listening Partys, eigene Tracks und Feedback.", cat: 2, tint: #b44cf2, icon: Icons.headphones },
+        { title: "Serien & Filme", text: "Watch-Partys und Diskussionen ohne Spoiler.", cat: 2, tint: #ff5fa2, icon: Icons.star },
+        { title: "Lerngruppen", text: "Aufgaben, Ressourcen und Lernräume für Schule und Uni.", cat: 3, tint: #3ddc97, icon: Icons.layers },
+        { title: "Art & Design", text: "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges.", cat: 4, tint: #ff8a5c, icon: Icons.palette },
+        { title: "Tech & Coding", text: "Projekte, Hilfe und Ideen rund um Code und Hardware.", cat: 3, tint: #2ec4d6, icon: Icons.key },
+    ];
+    PageHead {
+        icon: Icons.compass;
+        title: "Entdecken";
+        for c[i] in ["Alle", "Gaming", "Unterhaltung", "Lernen", "Kreativ"]: Tab { text: c; on: cat == i; clicked => { cat = i; } }
+    }
+    Flickable {
+        y: 50px;
+        height: parent.height - 50px;
+        content-height: dcol.preferred-height;
+        dcol := VerticalLayout {
+            padding: 28px;
+            spacing: 0px;
+            alignment: start;
+            Rectangle {
+                height: 170px;
+                border-radius: 20px;
+                background: @linear-gradient(120deg, #2a1d58 0%, #4a2a86 55%, #6b2f8f 100%);
+                clip: true;
+                for s[i] in [0.1, 0.25, 0.4, 0.62, 0.78, 0.9]: Rectangle { x: parent.width * s; y: 20px + Math.mod(i * 47, 120) * 1px; width: 3px; height: 3px; border-radius: 1.5px; background: #ffffffaa; }
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 8px;
+                    alignment: center;
+                    Text { text: "Finde deine Community auf SUBNET"; font-family: Theme.display; font-size: 26px; font-weight: 700; color: white; }
+                    Text { text: "Von Games über Musik bis zu Lerngruppen: hier findest du bald öffentliche Server, die zu dir passen."; color: #e6dcff; font-size: 15px; wrap: word-wrap; }
+                }
+            }
+            Rectangle { height: 26px; }
+            Text { text: "Beliebte Bereiche"; font-family: Theme.display; font-size: 18px; font-weight: 600; color: Theme.starlight; }
+            Rectangle { height: 12px; }
+            for a in areas: VerticalLayout {
+                if cat == 0 || cat == a.cat: Rectangle {
+                    height: 70px;
+                    border-radius: Theme.r-md;
+                    background: at.has-hover ? Theme.haze : Theme.raised;
+                    border-width: 1px;
+                    border-color: at.has-hover ? a.tint.with-alpha(0.5) : Theme.line;
+                    Rectangle {
+                        x: 14px; y: 14px; width: 42px; height: 42px; border-radius: 12px; background: a.tint.with-alpha(0.18);
+                        Icon { d: a.icon; size: 22px; tint: a.tint.brighter(30%); }
+                    }
+                    Text { x: 70px; y: 15px; text: a.title; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+                    Text { x: 70px; y: 37px; width: parent.width - 90px; text: a.text; color: Theme.mist; font-size: 13.5px; overflow: elide; }
+                    at := TouchArea { }
+                }
+                if cat == 0 || cat == a.cat: Rectangle { height: 8px; }
+            }
+            Rectangle { height: 14px; }
+            Rectangle {
+                height: 56px;
+                border-radius: Theme.r-md;
+                border-width: 1px;
+                border-color: Theme.line-strong;
+                Icon { x: 16px; y: 18px; d: Icons.info; }
+                Text { x: 46px; height: 56px; text: "Öffentliche Server kommen mit dem Netzwerk-Update"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+            }
+            Rectangle { height: 14px; }
+            Rectangle {
+                height: 84px;
+                border-radius: Theme.r-md;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                Text { x: 18px; y: 18px; text: "Lieber selbst loslegen?"; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+                Text { x: 18px; y: 42px; width: parent.width - 220px; text: "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                Btn { x: parent.width - self.width - 18px; y: 23px; text: "Server erstellen"; clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; } }
+            }
+        }
+    }
+}
+
+// Placeholder until the Fiber page is ported.
+export component FiberPage inherits Rectangle {
+    PageHead { icon: Icons.fiber; title: "Fiber"; }
+    Rectangle {
+        y: 50px;
+        height: parent.height - 50px;
+        Empty { title: "Fiber"; body: "Fiber und Uplinks kommen im nächsten Schritt in die native App."; }
+    }
+}

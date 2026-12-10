@@ -2,38 +2,6 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip } from "widgets.slint";
 
-export component RailButton inherits Rectangle {
-    in property <string> label;
-    in property <color> tint: Theme.raised;
-    in property <bool> active;
-    in property <string> tip;
-    out property <bool> hovered: t.has-hover;
-    callback clicked();
-    width: 48px;
-    height: 48px;
-    property <bool> hot: t.has-hover || active;
-    // Active marker: a pill on the left edge that grows on hover and select.
-    Rectangle {
-        x: -12px;
-        width: 4px;
-        height: active ? 36px : (t.has-hover ? 18px : 0px);
-        y: (parent.height - self.height) / 2;
-        border-radius: 2px;
-        background: Theme.starlight;
-        animate height { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-    }
-    Rectangle {
-        border-radius: hot ? 16px : 24px;
-        background: hot ? tint : Theme.raised;
-        drop-shadow-blur: hot ? 20px : 0;
-        drop-shadow-color: tint.with-alpha(0.55);
-        animate border-radius, background, drop-shadow-blur { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-        Text { text: label; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
-    }
-    @children
-    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
 export component SideLink inherits Rectangle {
     in property <string> icon;
     in property <string> text;
@@ -100,4 +68,148 @@ export component Panel inherits Rectangle {
     border-color: Theme.line-strong;
     drop-shadow-blur: 40px;
     drop-shadow-color: #000000c0;
+}
+
+// Unread counter: pink-violet pill with a cut-out ring in the surface colour.
+export component UnreadBadge inherits Rectangle {
+    in property <int> count;
+    in property <color> cut: Theme.rail;
+    visible: count > 0;
+    width: max(18px, label.preferred-width + 10px) + 6px;
+    height: 24px;
+    border-radius: 12px;
+    background: cut;
+    Rectangle {
+        x: 3px;
+        y: 3px;
+        width: parent.width - 6px;
+        height: 18px;
+        border-radius: 9px;
+        background: @linear-gradient(135deg, Theme.unread-a 0%, Theme.unread-b 100%);
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #ff4fd88c;
+        label := Text {
+            text: count > 99 ? "99+" : count;
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// The active marker of the server rail: an orbit arc with a small moon.
+export component OrbitRing inherits Rectangle {
+    in property <bool> active;
+    in property <bool> hover;
+    width: 64px;
+    height: 64px;
+    opacity: active ? 1 : hover ? 0.35 : 0;
+    animate opacity { duration: Theme.med; }
+    Path {
+        width: 64px; height: 64px;
+        viewbox-width: 64; viewbox-height: 64;
+        fill: transparent;
+        stroke: #b496ff8c;
+        stroke-width: 1.4px;
+        stroke-line-cap: round;
+        commands: "M59.58 40.96A29 29 0 1 1 18.03 6.59";
+    }
+    Rectangle {
+        x: 40.96px - 2.6px;
+        y: 4.42px - 2.6px;
+        width: 5.2px;
+        height: 5.2px;
+        border-radius: 2.6px;
+        background: #e6dcff;
+        drop-shadow-blur: 4px;
+        drop-shadow-color: #b44cf2;
+    }
+}
+
+// One row of a right-click / dropdown menu.
+export component MenuRow inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    in property <bool> danger;
+    in property <bool> disabled;
+    callback clicked();
+    height: 36px;
+    border-radius: 6px;
+    opacity: disabled ? 0.4 : 1;
+    background: t.has-hover && !disabled ? (danger ? #ff4d6d24 : Theme.hover) : transparent;
+    Text {
+        x: 10px;
+        width: parent.width - 44px;
+        height: parent.height;
+        text: root.text;
+        color: danger ? Theme.danger : Theme.starlight;
+        font-size: 14px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+    if icon != "": Icon { x: parent.width - 28px; y: 9px; d: icon; size: 18px; tint: danger ? Theme.danger : Theme.mist; }
+    t := TouchArea {
+        enabled: !disabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Frame of a dialog: dimmed backdrop, centred card, title, lead and close.
+export component Modal inherits Rectangle {
+    in property <string> title;
+    in property <string> lead;
+    in property <length> card-width: 460px;
+    in property <string> tone: ""; // "" | danger | caution
+    in property <bool> padded: true;
+    callback close();
+    property <bool> shown;
+    background: shown ? #06040ca8 : #06040c00;
+    animate background { duration: 160ms; }
+    Timer { interval: 16ms; running: !shown; triggered => { shown = true; } }
+    TouchArea { clicked => { root.close(); } }
+    card := Rectangle {
+        width: min(card-width, parent.width - 32px);
+        height: min(body.preferred-height, parent.height - 64px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 + (shown ? 0px : 10px);
+        opacity: shown ? 1 : 0;
+        animate y, opacity { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        border-radius: Theme.r-lg;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: tone == "danger" ? #ff4d6d59 : tone == "caution" ? #ffc24d59 : Theme.line;
+        drop-shadow-blur: 80px;
+        drop-shadow-offset-y: 30px;
+        drop-shadow-color: #000000b3;
+        clip: true;
+        TouchArea { }
+        body := VerticalLayout {
+            padding: padded ? 24px : 0px;
+            spacing: 0px;
+            if title != "": Text {
+                text: root.title;
+                font-family: Theme.display;
+                font-size: 21px;
+                font-weight: 600;
+                color: Theme.starlight;
+                wrap: word-wrap;
+            }
+            if lead != "": Rectangle { height: 8px; }
+            if lead != "": Text { text: root.lead; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; }
+            @children
+        }
+        if title != "": Rectangle {
+            x: parent.width - 46px;
+            y: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: Theme.r-sm;
+            background: ct.has-hover ? Theme.hover : transparent;
+            Icon { d: Icons.close; size: 18px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
+            ct := TouchArea { mouse-cursor: pointer; clicked => { root.close(); } }
+        }
+    }
 }

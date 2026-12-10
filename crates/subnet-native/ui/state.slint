@@ -1,0 +1,93 @@
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity } from "types.slint";
+
+// Everything the screens show and every action they can trigger. Rust fills
+// the properties and answers the callbacks; the screens only read and call.
+export global Ui {
+    // ---- account
+    in-out property <string> display-name;
+    in-out property <string> username;
+    in-out property <string> initials;
+    in-out property <string> bio;
+    in-out property <string> status-text;
+    in-out property <color> accent: #7c4dff;
+    in-out property <string> subnet-id;
+    in-out property <string> presence: "online";
+    in-out property <string> presence-label: "Online";
+    in-out property <bool> mic-muted;
+    in-out property <bool> deafened;
+    in-out property <bool> link-protection: true;
+    in-out property <string> spam-filter-label: "Nachrichten von Fremden";
+    in-out property <string> version;
+
+    // ---- navigation
+    in-out property <string> view: "home"; // home | server | discover
+    in-out property <string> home-page: "friends"; // friends | requests | fiber
+    in-out property <[ServerItem]> servers;
+    in-out property <[ChannelItem]> channels;
+    in-out property <[MessageItem]> messages;
+    in-out property <string> active-server;
+    in-out property <string> active-channel;
+    in-out property <string> server-name;
+    in-out property <bool> server-owner;
+    in-out property <string> channel-name;
+    in-out property <bool> channel-voice;
+    in-out property <int> scroll-token; // bumps when the chat should jump to the end
+    in-out property <string> last-own-id;
+    in-out property <string> last-own-text;
+
+    // ---- static lists
+    in-out property <[TemplateItem]> templates;
+    in-out property <[Duration]> durations;
+    in-out property <[SwitchItem]> switch-items;
+    in-out property <[Activity]> sample-activity;
+
+    // ---- overlays: "" | server-create | server-edit | server-delete | channel-create | switcher | link-guard
+    in-out property <string> overlay;
+    in-out property <string> overlay-server;
+    in-out property <string> overlay-server-name;
+    in-out property <color> overlay-server-color;
+    in-out property <string> channel-kind: "text";
+    // server form picture
+    in-out property <bool> form-has-icon;
+    in-out property <image> form-icon;
+    in-out property <string> form-error;
+    // link guard
+    in-out property <string> guard-url;
+    in-out property <string> guard-host;
+    in-out property <bool> guard-danger;
+    in-out property <string> guard-reasons;
+    // join dialog
+    in-out property <string> invite-msg;
+    in-out property <bool> invite-ok;
+    // a short note at the bottom ("Kopiert" …)
+    in-out property <string> toast;
+
+    callback select-server(string);
+    callback select-channel(string);
+    callback go-home(string);
+    callback go-discover();
+    callback send(string);
+    callback edit-message(string, string);
+    callback delete-message(string);
+    callback create-channel(string, string, string); // server, kind, name
+    callback delete-channel(string, string); // server, channel
+    callback create-server(string, color, string); // name, colour, template
+    callback update-server(string, string, color); // id, name, colour
+    callback delete-server(string);
+    callback open-server-form(string); // "" = new, else server id to edit
+    callback pick-icon();
+    callback clear-icon();
+    callback toggle-mic();
+    callback toggle-deafen();
+    callback set-presence(string, int);
+    callback sign-out();
+    callback open-link(string);
+    callback open-url(string);
+    callback copy(string);
+    callback filter-switch(string);
+    callback switch-go(int);
+    callback set-status-text(string);
+    callback check-invite(string);
+    pure callback initials-of(string) -> string;
+    pure callback slug(string) -> string;
+}

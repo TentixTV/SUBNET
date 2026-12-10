@@ -2,6 +2,60 @@ import { Theme } from "theme.slint";
 import { SubnetMark } from "icons.slint";
 import { Btn, Field } from "widgets.slint";
 
+// Grows open and fades in, instead of popping into place.
+component Reveal inherits Rectangle {
+    in property <bool> open;
+    height: open ? inner.preferred-height : 0px;
+    opacity: open ? 1 : 0;
+    clip: true;
+    animate height { duration: 340ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    animate opacity { duration: 260ms; easing: ease-out; }
+    inner := VerticalLayout {
+        y: 0;
+        height: self.preferred-height;
+        padding-top: 16px;
+        @children
+    }
+}
+
+// Two texts on top of each other that cross-fade with a small lift.
+component Swap inherits Rectangle {
+    in property <bool> second;
+    in property <string> a;
+    in property <string> b;
+    in property <length> size: 14px;
+    in property <int> weight: 400;
+    in property <color> tint: Theme.mist;
+    in property <bool> display;
+    height: max(ta.preferred-height, tb.preferred-height);
+    ta := Text {
+        width: parent.width;
+        text: a;
+        y: second ? -6px : 0px;
+        opacity: second ? 0 : 1;
+        color: tint;
+        font-size: size;
+        font-weight: weight;
+        font-family: display ? Theme.display : Theme.body;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        animate opacity, y { duration: 260ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+    tb := Text {
+        width: parent.width;
+        text: b;
+        y: second ? 0px : 6px;
+        opacity: second ? 1 : 0;
+        color: tint;
+        font-size: size;
+        font-weight: weight;
+        font-family: display ? Theme.display : Theme.body;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        animate opacity, y { duration: 260ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+}
+
 // Sign in / create account. Everything stays on this PC.
 export component AuthView inherits Rectangle {
     in property <string> error;
@@ -17,21 +71,17 @@ export component AuthView inherits Rectangle {
     property <string> password2;
     property <bool> remember: true;
     property <string> local-error;
-    property <float> glow: 0;
+    property <bool> shown;
 
     background: @radial-gradient(circle, #241650 0%, Theme.ink 70%);
 
-    // A slow drifting orbit behind the card.
-    Path {
-        width: 760px; height: 760px;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        viewbox-width: 100; viewbox-height: 100;
-        fill: transparent;
-        stroke: #7c4dff30;
-        stroke-width: 1.2px;
-        commands: "M8 58c-6 6 2 9 20 5 18-4 40-14 54-24 9-7 8-11-6-9";
+    // Kick off the entrance once the view is on screen.
+    Timer {
+        interval: 30ms;
+        running: !shown;
+        triggered => { shown = true; }
     }
+
     for star[i] in [
         { x: 0.08, y: 0.12, r: 2px }, { x: 0.22, y: 0.82, r: 1.5px }, { x: 0.86, y: 0.18, r: 2px },
         { x: 0.92, y: 0.7, r: 1.5px }, { x: 0.6, y: 0.08, r: 1px }, { x: 0.35, y: 0.3, r: 1px },
@@ -43,74 +93,104 @@ export component AuthView inherits Rectangle {
         height: star.r * 2;
         border-radius: star.r;
         background: #e9e0ffcc;
+        opacity: shown ? 1 : 0;
+        animate opacity { duration: 900ms; }
     }
 
     card := Rectangle {
         width: 420px;
         height: col.preferred-height;
         x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
+        y: (parent.height - self.height) / 2 + (shown ? 0px : 14px);
+        opacity: shown ? 1 : 0;
         border-radius: 24px;
         background: #17132acc;
         border-width: 1px;
         border-color: Theme.line-strong;
         drop-shadow-blur: 60px;
         drop-shadow-color: #00000099;
+        clip: true;
+        animate height { duration: 340ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate y, opacity { duration: 520ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
 
         col := VerticalLayout {
             padding: 32px;
-            spacing: 16px;
             HorizontalLayout {
                 alignment: center;
                 SubnetMark { size: 56px; }
             }
-            Text {
-                text: creating ? "Konto erstellen" : "Willkommen zurück";
-                font-family: Theme.display;
-                font-size: 26px;
-                font-weight: 700;
-                color: Theme.starlight;
-                horizontal-alignment: center;
+            Rectangle { height: 16px; }
+            Swap {
+                second: creating;
+                a: "Willkommen zurück";
+                b: "Konto erstellen";
+                size: 26px;
+                weight: 700;
+                tint: Theme.starlight;
+                display: true;
             }
-            Text {
-                text: creating ? "Dein Konto liegt nur auf diesem PC. Kein fremder Server, kein Mitlesen." : "Melde dich mit deinem SUBNET-Konto auf diesem PC an.";
-                color: Theme.mist;
-                font-size: 14px;
-                wrap: word-wrap;
-                horizontal-alignment: center;
+            Rectangle { height: 12px; }
+            Swap {
+                second: creating;
+                a: "Melde dich mit deinem SUBNET-Konto auf diesem PC an.";
+                b: "Dein Konto liegt nur auf diesem PC. Kein fremder Server, kein Mitlesen.";
             }
+            Rectangle { height: 16px; }
             Field { label: "Benutzername"; placeholder: "z. B. nova"; text <=> root.username; accepted => { root.submit(); } }
-            if creating: Field { label: "Anzeigename"; placeholder: "So sehen dich andere"; text <=> root.display-name; }
+            Reveal {
+                open: creating;
+                Field { label: "Anzeigename"; placeholder: "So sehen dich andere"; text <=> root.display-name; }
+            }
+            Rectangle { height: 16px; }
             Field { label: "Passwort"; placeholder: "Mindestens 8 Zeichen"; password: true; text <=> root.password; accepted => { root.submit(); } }
-            if creating: Field { label: "Passwort wiederholen"; password: true; text <=> root.password2; accepted => { root.submit(); } }
+            Reveal {
+                open: creating;
+                Field { label: "Passwort wiederholen"; password: true; text <=> root.password2; accepted => { root.submit(); } }
+            }
+            Rectangle { height: 16px; }
 
             HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
-                box := Rectangle {
-                    width: 20px; height: 20px; border-radius: 6px;
+                Rectangle {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 6px;
                     background: remember ? Theme.orbit : transparent;
                     border-width: remember ? 0 : 1.5px;
                     border-color: Theme.line-strong;
                     animate background { duration: Theme.fast; }
-                    if remember: Path { width: 14px; height: 14px; viewbox-width: 20; viewbox-height: 20; stroke: white; stroke-width: 2.2px; fill: transparent; stroke-line-cap: round; commands: "M5 10.5l3.2 3.2L15 7"; }
+                    Path {
+                        width: 14px; height: 14px; viewbox-width: 20; viewbox-height: 20;
+                        stroke: white; stroke-width: 2.2px; fill: transparent; stroke-line-cap: round;
+                        commands: "M5 10.5l3.2 3.2L15 7";
+                        opacity: remember ? 1 : 0;
+                        animate opacity { duration: Theme.fast; }
+                    }
                     TouchArea { mouse-cursor: pointer; clicked => { remember = !remember; } }
                 }
                 Text { text: "Angemeldet bleiben"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
             }
 
-            if error != "" || local-error != "": Text {
-                text: local-error != "" ? local-error : error;
-                color: Theme.danger;
-                font-size: 13.5px;
-                wrap: word-wrap;
+            Reveal {
+                open: error != "" || local-error != "";
+                Text {
+                    text: local-error != "" ? local-error : error;
+                    color: Theme.danger;
+                    font-size: 13.5px;
+                    wrap: word-wrap;
+                }
             }
+            Rectangle { height: 16px; }
 
             Btn {
+                height: 44px;
+                border-radius: Theme.r-md;
                 text: busy ? "Einen Moment …" : (creating ? "Konto erstellen" : "Anmelden");
                 enabled: !busy && username != "" && password != "";
                 clicked => { root.submit(); }
             }
+            Rectangle { height: 16px; }
             HorizontalLayout {
                 alignment: center;
                 spacing: 6px;

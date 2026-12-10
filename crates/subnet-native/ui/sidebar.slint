@@ -1,0 +1,182 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
+import { Ui } from "state.slint";
+
+// Home sidebar: search, Freunde / Nachrichtenanfragen / Fiber, DM placeholders.
+export component HomeSidebar inherits Rectangle {
+    search := Rectangle {
+        x: 10px;
+        y: 9px;
+        width: parent.width - 20px;
+        height: 32px;
+        border-radius: Theme.r-sm;
+        background: Theme.rail;
+        border-width: 1px;
+        border-color: st.has-hover ? Theme.line-strong : Theme.line;
+        Text {
+            x: 10px;
+            width: parent.width - 20px;
+            height: parent.height;
+            text: "Finde oder starte ein Gespräch";
+            color: st.has-hover ? Theme.starlight : Theme.mist;
+            font-size: 13px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        st := TouchArea { mouse-cursor: pointer; clicked => { Ui.filter-switch(""); Ui.overlay = "switcher"; } }
+    }
+    Rectangle { y: 49px; height: 1px; background: Theme.line; }
+
+    VerticalLayout {
+        y: 58px;
+        height: parent.height - 58px;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 2px;
+        alignment: start;
+        SideLink { icon: Icons.friends; text: "Freunde"; accent: Theme.online; active: Ui.view == "home" && Ui.home-page == "friends"; clicked => { Ui.go-home("friends"); } }
+        SideLink { icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: Theme.busy; active: Ui.view == "home" && Ui.home-page == "requests"; clicked => { Ui.go-home("requests"); } }
+        SideLink { icon: Icons.fiber; text: "Fiber"; accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
+        Rectangle { height: 10px; }
+        Rectangle { height: 1px; background: Theme.line; }
+        Rectangle {
+            height: 42px;
+            Text { x: 10px; y: 18px; text: "Direktnachrichten"; font-size: 12px; font-weight: 700; color: Theme.mist; }
+        }
+        for w in [0.62, 0.44, 0.54]: Rectangle {
+            height: 44px;
+            Rectangle { x: 10px; y: 6px; width: 32px; height: 32px; border-radius: 16px; background: Theme.raised; }
+            Rectangle { x: 52px; y: 17px; width: (parent.width - 62px) * w; height: 10px; border-radius: 5px; background: Theme.raised; }
+        }
+        HorizontalLayout { padding-left: 10px; padding-right: 6px; Text {
+            text: "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast.";
+            color: Theme.mist-dim;
+            font-size: 12px;
+            wrap: word-wrap;
+        } }
+    }
+}
+
+component SectionHead inherits Rectangle {
+    in property <string> text;
+    in property <bool> can-add;
+    callback add();
+    height: 40px;
+    Text { x: 10px; y: 18px; text: root.text; color: Theme.mist; font-size: 12px; font-weight: 700; }
+    if can-add: Rectangle {
+        x: parent.width - 28px;
+        y: 14px;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: at.has-hover ? Theme.hover : transparent;
+        Icon { d: Icons.plus; size: 16px; tint: at.has-hover ? Theme.starlight : Theme.mist; }
+        at := TouchArea { mouse-cursor: pointer; clicked => { root.add(); } }
+    }
+}
+
+component ChannelRow inherits Rectangle {
+    in property <string> id;
+    in property <string> name;
+    in property <bool> voice;
+    in property <int> unread;
+    property <bool> active: Ui.active-channel == id;
+    height: 34px;
+    border-radius: Theme.r-sm;
+    background: active ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+    Icon { x: 8px; y: 8px; d: voice ? Icons.speaker : Icons.hash; size: 18px; tint: active || t.has-hover || unread > 0 ? Theme.starlight : Theme.mist; }
+    Text {
+        x: 34px;
+        width: parent.width - 34px - 34px;
+        height: parent.height;
+        text: name;
+        color: active || t.has-hover || unread > 0 ? Theme.starlight : Theme.mist;
+        font-size: 15px;
+        font-weight: unread > 0 ? 800 : 600;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.select-channel(id); } }
+    if unread > 0 && !t.has-hover: UnreadBadge { x: parent.width - self.width - 4px; y: 5px; count: unread; cut: active ? #1f1a33 : Theme.side; }
+    if Ui.server-owner && t.has-hover: Rectangle {
+        x: parent.width - 30px;
+        y: 5px;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        Icon { d: Icons.trash; size: 16px; tint: dt.has-hover ? Theme.danger : Theme.mist; }
+        dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.delete-channel(Ui.active-server, id); } }
+    }
+}
+
+// Server sidebar: name with dropdown, text and voice channels.
+export component ServerSidebar inherits Rectangle {
+    property <bool> menu-open;
+    head := Rectangle {
+        x: 10px;
+        y: 7px;
+        width: parent.width - 20px;
+        height: 36px;
+        border-radius: Theme.r-sm;
+        background: ht.has-hover || menu-open ? Theme.hover : transparent;
+        Text {
+            x: 8px;
+            width: parent.width - 40px;
+            height: parent.height;
+            text: Ui.server-name;
+            font-family: Theme.display;
+            font-weight: 600;
+            font-size: 15px;
+            color: Theme.starlight;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Icon { x: parent.width - 28px; y: 9px; d: menu-open ? Icons.close : Icons.chevron-down; size: 18px; tint: Theme.starlight; }
+        ht := TouchArea { mouse-cursor: pointer; clicked => { menu-open = !menu-open; } }
+    }
+    Rectangle { y: 49px; height: 1px; background: Theme.line; }
+
+    Flickable {
+        y: 50px;
+        height: parent.height - 50px;
+        content-height: col.preferred-height;
+        col := VerticalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-top: 0px;
+            padding-bottom: 90px;
+            alignment: start;
+            SectionHead { text: "Textkanäle"; can-add: Ui.server-owner; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
+            for c in Ui.channels: VerticalLayout {
+                if !c.voice: ChannelRow { id: c.id; name: c.name; voice: false; unread: c.unread; }
+                if !c.voice: Rectangle { height: 2px; }
+            }
+            SectionHead { text: "Sprachkanäle"; can-add: Ui.server-owner; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
+            for c in Ui.channels: VerticalLayout {
+                if c.voice: ChannelRow { id: c.id; name: c.name; voice: true; }
+                if c.voice: Rectangle { height: 2px; }
+            }
+        }
+    }
+
+    if menu-open: TouchArea { clicked => { menu-open = false; } }
+    if menu-open: Panel {
+        x: 10px;
+        y: 48px;
+        width: parent.width - 20px;
+        height: mrows.preferred-height;
+        TouchArea { }
+        mrows := VerticalLayout {
+            padding: 6px;
+            MenuRow { icon: Icons.friends; text: "Leute einladen"; disabled: true; }
+            Rectangle { height: 1px; background: Theme.line; }
+            MenuRow { icon: Icons.hash; text: "Textkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
+            MenuRow { icon: Icons.speaker; text: "Sprachkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
+            MenuRow { icon: Icons.edit; text: "Server bearbeiten"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.open-server-form(Ui.active-server); Ui.overlay = "server-edit"; } }
+            Rectangle { height: 1px; background: Theme.line; }
+            MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.open-server-form(Ui.active-server); Ui.overlay = "server-delete"; } }
+        }
+    }
+}

@@ -1,0 +1,314 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, IconBtn, Tip } from "widgets.slint";
+import { Ui } from "state.slint";
+import { MessageItem } from "types.slint";
+
+component Action inherits Rectangle {
+    in property <string> icon;
+    in property <bool> danger;
+    callback clicked();
+    width: 30px;
+    height: 28px;
+    border-radius: 6px;
+    background: t.has-hover ? (danger ? #ff4d6d24 : Theme.hover) : transparent;
+    Icon { d: icon; size: 16px; tint: t.has-hover ? (danger ? Theme.danger : Theme.starlight) : Theme.mist; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component MessageRow inherits Rectangle {
+    in property <MessageItem> m;
+    in property <bool> editing;
+    in-out property <string> edit-text;
+    callback start-edit();
+    callback save-edit();
+    callback cancel-edit();
+    height: col.preferred-height;
+
+    col := VerticalLayout {
+        if m.day != "": HorizontalLayout {
+            padding-top: 18px;
+            padding-bottom: 8px;
+            spacing: 14px;
+            Rectangle { Rectangle { height: 1px; background: Theme.line; } }
+            Text { text: m.day; color: Theme.mist; font-size: 12.5px; font-weight: 700; horizontal-stretch: 0; vertical-alignment: center; }
+            Rectangle { Rectangle { height: 1px; background: Theme.line; } }
+        }
+        body := Rectangle {
+            height: row.preferred-height;
+            border-radius: Theme.r-sm;
+            background: editing ? #7c4dff12 : mh.has-hover ? #cec0ff08 : transparent;
+            mh := TouchArea {
+            row := HorizontalLayout {
+                padding-top: m.head ? 14px : 2px;
+                padding-bottom: 2px;
+                padding-left: 4px;
+                padding-right: 90px;
+                spacing: 14px;
+                if m.head: VerticalLayout { alignment: start; Avatar { name: m.initials; accent: m.accent; size: 40px; } }
+                if !m.head: Rectangle {
+                    width: 40px;
+                    if mh.has-hover: Text { y: 3px; width: 40px; text: m.time; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
+                }
+                VerticalLayout {
+                    spacing: 3px;
+                    if m.head: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: m.author; color: m.accent.brighter(20%); font-weight: 700; font-size: 15.5px; }
+                        Text { text: m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+                    }
+                    if !editing: StyledText {
+                        text: m.content;
+                        default-color: #ece6fb;
+                        default-font-size: 15.5px;
+                        link-color: Theme.link;
+                        selectable: true;
+                        link-clicked(url) => { Ui.open-link(url); }
+                    }
+                    if editing: VerticalLayout {
+                        spacing: 6px;
+                        Rectangle {
+                            height: 42px;
+                            border-radius: Theme.r-sm;
+                            background: Theme.rail;
+                            border-width: 1px;
+                            border-color: Theme.orbit;
+                            edit-fs := FocusScope {
+                                capture-key-pressed(e) => {
+                                    if e.text == Key.Escape { root.cancel-edit(); return accept; }
+                                    return reject;
+                                }
+                                ei := TextInput {
+                                    x: 12px;
+                                    width: parent.width - 24px;
+                                    height: parent.height;
+                                    text <=> root.edit-text;
+                                    color: Theme.starlight;
+                                    font-size: 15px;
+                                    vertical-alignment: center;
+                                    single-line: true;
+                                    selection-background-color: #7c4dff80;
+                                    accepted => { root.save-edit(); }
+                                    init => { self.focus(); self.select-all(); }
+                                }
+                            }
+                        }
+                        Text { text: "Esc zum Abbrechen, Enter zum Speichern"; color: Theme.mist-dim; font-size: 12px; }
+                    }
+                }
+            }
+            if m.mine && mh.has-hover && !editing: Rectangle {
+                x: parent.width - 76px;
+                y: -14px;
+                width: 70px;
+                height: 34px;
+                border-radius: Theme.r-sm;
+                background: Theme.float;
+                border-width: 1px;
+                border-color: Theme.line;
+                drop-shadow-blur: 12px;
+                drop-shadow-color: #00000070;
+                HorizontalLayout {
+                    padding: 3px;
+                    spacing: 2px;
+                    Action { icon: Icons.edit; clicked => { root.start-edit(); } }
+                    Action { icon: Icons.trash; danger: true; clicked => { Ui.delete-message(m.id); } }
+                }
+            }
+            }
+        }
+    }
+}
+
+// A text channel: header, welcome block, messages and composer.
+export component ChannelView inherits Rectangle {
+    property <string> draft;
+    property <string> editing-id;
+    property <string> edit-text;
+
+    function jump() {
+        flick.content-y = min(0px, flick.height - flick.content-height);
+    }
+    changed height => { jump(); }
+
+    // header
+    Rectangle {
+        y: 0;
+        height: 50px;
+        Icon { x: 20px; y: 15px; d: Icons.hash; tint: Theme.mist; }
+        name := Text {
+            x: 50px;
+            height: 50px;
+            text: Ui.channel-name;
+            font-family: Theme.display;
+            font-size: 16px;
+            font-weight: 600;
+            color: Theme.starlight;
+            vertical-alignment: center;
+        }
+        Rectangle { x: name.x + name.width + 14px; y: 14px; width: 1px; height: 22px; background: Theme.line-strong; }
+        Icon { x: name.x + name.width + 30px; y: 17px; d: Icons.lock; size: 15px; tint: Theme.mist; }
+        Text {
+            x: name.x + name.width + 52px;
+            height: 50px;
+            text: "Nur auf deinem Gerät gespeichert";
+            color: Theme.mist;
+            font-size: 13.5px;
+            vertical-alignment: center;
+        }
+        Rectangle { y: 49px; height: 1px; background: Theme.line; }
+    }
+
+    flick := Flickable {
+        y: 50px;
+        height: parent.height - 50px - 92px;
+        content-height: max(msgs.preferred-height, self.height);
+        msgs := VerticalLayout {
+            alignment: end;
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-bottom: 12px;
+            VerticalLayout {
+                padding-top: 30px;
+                padding-bottom: 10px;
+                spacing: 0px;
+                alignment: start;
+                HorizontalLayout {
+                    alignment: start;
+                    Rectangle {
+                        width: 68px;
+                        height: 68px;
+                        border-radius: 34px;
+                        background: Theme.raised;
+                        Icon { d: Icons.hash; size: 38px; tint: Theme.starlight; }
+                    }
+                }
+                Rectangle { height: 16px; }
+                Text { text: "Willkommen in #" + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
+                Rectangle { height: 6px; }
+                Text { text: "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+            }
+            for m in Ui.messages: MessageRow {
+                m: m;
+                editing: editing-id == m.id;
+                edit-text <=> edit-text;
+                start-edit => { editing-id = m.id; edit-text = m.raw; }
+                save-edit => { if edit-text != "" { Ui.edit-message(m.id, edit-text); } editing-id = ""; composer.focus(); }
+                cancel-edit => { editing-id = ""; composer.focus(); }
+            }
+        }
+    }
+    property <int> token: Ui.scroll-token;
+    changed token => { jump(); }
+
+    Rectangle {
+        x: 18px;
+        y: parent.height - 74px;
+        width: parent.width - 36px;
+        height: 52px;
+        border-radius: Theme.r-md;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: composer.has-focus ? Theme.orbit.with-alpha(0.6) : Theme.line;
+        animate border-color { duration: Theme.fast; }
+        if draft == "": Text { x: 16px; height: parent.height; text: "Nachricht an #" + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+        FocusScope {
+            capture-key-pressed(e) => {
+                if e.text == Key.UpArrow && draft == "" {
+                    if Ui.messages.length > 0 {
+                        // Edit the newest own message, like the old app.
+                        editing-id = Ui.last-own-id;
+                        edit-text = Ui.last-own-text;
+                    }
+                    return accept;
+                }
+                return reject;
+            }
+            composer := TextInput {
+                x: 16px;
+                width: parent.width - 64px;
+                height: parent.height;
+                text <=> root.draft;
+                color: Theme.starlight;
+                font-size: 15px;
+                vertical-alignment: center;
+                single-line: true;
+                selection-background-color: #7c4dff80;
+                accepted => { if draft != "" { Ui.send(draft); draft = ""; } }
+            }
+        }
+        Rectangle {
+            x: parent.width - 44px;
+            y: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: Theme.r-sm;
+            background: snd.has-hover && draft != "" ? Theme.hover : transparent;
+            Icon { d: Icons.send; size: 19px; tint: draft != "" ? Theme.starlight : Theme.mist-dim; }
+            snd := TouchArea { mouse-cursor: pointer; clicked => { if draft != "" { Ui.send(draft); draft = ""; } } }
+        }
+    }
+    init => { composer.focus(); }
+}
+
+// A voice channel: your avatar on stage, mic and sound state, join (soon).
+export component VoiceView inherits Rectangle {
+    Rectangle {
+        y: 0;
+        height: 50px;
+        Icon { x: 20px; y: 15px; d: Icons.speaker; tint: Theme.mist; }
+        Text { x: 50px; height: 50px; text: Ui.channel-name; font-family: Theme.display; font-size: 16px; font-weight: 600; color: Theme.starlight; vertical-alignment: center; }
+        Rectangle { y: 49px; height: 1px; background: Theme.line; }
+    }
+    VerticalLayout {
+        y: 50px;
+        height: parent.height - 50px;
+        alignment: center;
+        spacing: 14px;
+        padding: 40px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 120px;
+                height: 120px;
+                border-radius: 60px;
+                border-width: 2px;
+                border-color: Theme.orbit.with-alpha(0.5);
+                drop-shadow-blur: 40px;
+                drop-shadow-color: #7c4dff55;
+                Avatar { name: Ui.initials; accent: Ui.accent; size: 96px; }
+            }
+        }
+        Text { text: Ui.channel-name; font-family: Theme.display; font-size: 24px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
+        HorizontalLayout {
+            alignment: center;
+            Text {
+                text: "Sprachkanäle verbinden euch direkt, Gerät zu Gerät, verschlüsselt. Anrufe werden mit dem Freunde-Update freigeschaltet.";
+                color: Theme.mist;
+                font-size: 15px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                max-width: 440px;
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+            for chip[i] in [
+                { off: Ui.mic-muted || Ui.deafened, on-label: "Mikrofon an", off-label: "Stumm", icon-on: Icons.mic, icon-off: Icons.mic-off },
+                { off: Ui.deafened, on-label: "Ton an", off-label: "Ton aus", icon-on: Icons.headphones, icon-off: Icons.headphones-off },
+            ]: Rectangle {
+                height: 32px;
+                width: cl.preferred-width + 44px;
+                border-radius: 16px;
+                background: chip.off ? #ff4d6d1f : Theme.raised;
+                border-width: 1px;
+                border-color: chip.off ? #ff4d6d55 : Theme.line;
+                Icon { x: 12px; y: 8px; d: chip.off ? chip.icon-off : chip.icon-on; size: 16px; tint: chip.off ? Theme.danger : Theme.mist; }
+                cl := Text { x: 34px; height: parent.height; text: chip.off ? chip.off-label : chip.on-label; color: chip.off ? Theme.danger : Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; }
+            }
+        }
+        HorizontalLayout { alignment: center; Btn { text: "Beitreten"; enabled: false; } }
+    }
+}

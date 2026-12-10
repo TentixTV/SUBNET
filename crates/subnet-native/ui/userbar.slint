@@ -1,0 +1,254 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
+import { Avatar, IconBtn, Tip } from "widgets.slint";
+import { MenuItem, Panel } from "parts.slint";
+import { Ui } from "state.slint";
+
+// The Alpha badge everyone carries before v1.0.
+export component AlphaBadge inherits Rectangle {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: Theme.line;
+    Rectangle {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: @linear-gradient(135deg, #7fb2ff 0%, #5b8cff 100%);
+        Text { text: "α"; color: white; font-size: 14px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+// Floating profile bar at the bottom left, with the profile menu above it.
+export component UserBar inherits Rectangle {
+    in property <length> bar-width;
+    property <bool> menu-open;
+    property <bool> fly-open;
+    property <string> sub-kind;
+    property <string> status-draft;
+
+    function close-menu() {
+        if status-draft != Ui.status-text { Ui.set-status-text(status-draft); }
+        menu-open = false;
+        fly-open = false;
+        sub-kind = "";
+    }
+
+    bar := Rectangle {
+        x: 8px;
+        y: parent.height - 66px;
+        width: bar-width - 16px;
+        height: 58px;
+        border-radius: 14px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000080;
+        Rectangle {
+            x: 5px;
+            y: 5px;
+            width: parent.width - 124px;
+            height: 48px;
+            border-radius: 10px;
+            background: me.has-hover || menu-open ? Theme.hover : transparent;
+        }
+        me := TouchArea {
+            width: parent.width - 120px;
+            mouse-cursor: pointer;
+            clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; menu-open = true; } }
+        }
+        Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; presence: Ui.presence; ring: Theme.raised; }
+        Text { x: 60px; y: 11px; width: parent.width - 60px - 124px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
+        Text {
+            x: 60px;
+            y: 31px;
+            width: parent.width - 60px - 124px;
+            text: me.has-hover ? "@" + Ui.username : (Ui.status-text != "" ? Ui.status-text : Ui.presence-label);
+            color: Theme.mist;
+            font-size: 12.5px;
+            overflow: elide;
+        }
+        mic := Rectangle {
+            x: parent.width - 116px;
+            y: 12px;
+            width: 36px;
+            height: 34px;
+            border-radius: 9px;
+            background: Ui.mic-muted || Ui.deafened ? (mt.has-hover ? #ff4d6d45 : #ff4d6d28) : (mt.has-hover ? Theme.hover : transparent);
+            animate background { duration: Theme.fast; }
+            MicIcon {
+                x: 8px;
+                y: 7px;
+                off: Ui.mic-muted || Ui.deafened;
+                tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
+                cut: Ui.mic-muted || Ui.deafened ? #3a1d2f : Theme.raised;
+            }
+            mt := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
+        }
+        hp := Rectangle {
+            x: parent.width - 78px;
+            y: 12px;
+            width: 36px;
+            height: 34px;
+            border-radius: 9px;
+            background: Ui.deafened ? (ht.has-hover ? #ff4d6d45 : #ff4d6d28) : (ht.has-hover ? Theme.hover : transparent);
+            animate background { duration: Theme.fast; }
+            HeadphoneIcon {
+                x: 8px;
+                y: 7px;
+                off: Ui.deafened;
+                tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
+                cut: Ui.deafened ? #3a1d2f : Theme.raised;
+            }
+            ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
+        }
+        st := IconBtn { x: parent.width - 40px; y: 12px; icon: Icons.settings; clicked => { Ui.overlay = "settings"; } }
+    }
+    if mt.has-hover: Tip { x: bar.x + mic.x - 60px; y: bar.y - 36px; text: Ui.mic-muted || Ui.deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"; }
+    if ht.has-hover: Tip { x: bar.x + hp.x - 40px; y: bar.y - 36px; text: Ui.deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"; }
+    if st.hovered: Tip { x: bar.x + st.x - 40px; y: bar.y - 36px; text: "Einstellungen (Strg+,)"; }
+
+    // ---------------------------------------------------------- profile menu
+    if menu-open: TouchArea { clicked => { close-menu(); } }
+    if menu-open: pmenu := Panel {
+        x: 8px;
+        y: bar.y - self.height - 10px;
+        width: 300px;
+        height: pcol.preferred-height;
+        border-radius: 18px;
+        clip: true;
+        TouchArea { }
+        pcol := VerticalLayout {
+            Rectangle {
+                height: 84px;
+                background: @linear-gradient(160deg, Ui.accent.brighter(25%) 0%, Ui.accent.darker(25%) 100%);
+            }
+            Rectangle {
+                height: 52px;
+                Rectangle {
+                    x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
+                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; presence: Ui.presence; ring: Theme.float; }
+                }
+            }
+            VerticalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 4px;
+                Text { text: Ui.display-name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 20px; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    Text { text: "@" + Ui.username; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                    AlphaBadge { }
+                }
+                if Ui.bio != "": Text { text: Ui.bio; color: Theme.starlight; font-size: 14px; wrap: word-wrap; }
+            }
+            Rectangle { height: 12px; }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Rectangle {
+                    height: 40px;
+                    border-radius: Theme.r-sm;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: sti.has-focus ? Theme.orbit : Theme.line;
+                    Icon { x: 12px; y: 11px; d: Icons.smile; size: 18px; }
+                    if status-draft == "": Text { x: 40px; height: 40px; text: "Statustext festlegen"; color: Theme.mist-dim; font-size: 14px; vertical-alignment: center; }
+                    sti := TextInput {
+                        x: 40px;
+                        width: parent.width - 52px;
+                        height: 40px;
+                        text <=> status-draft;
+                        color: Theme.starlight;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                        single-line: true;
+                        accepted => { Ui.set-status-text(status-draft); }
+                    }
+                }
+            }
+            Rectangle { height: 10px; }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                Rectangle {
+                    height: card.preferred-height;
+                    border-radius: 12px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    card := VerticalLayout {
+                        padding: 6px;
+                        MenuItem { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { close-menu(); Ui.overlay = "settings"; } }
+                        MenuItem {
+                            dot: Ui.presence;
+                            text: Ui.presence-label;
+                            chevron: true;
+                            open: fly-open;
+                            changed hovered => { if self.hovered { fly-open = true; } }
+                            clicked => { fly-open = !fly-open; }
+                        }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        MenuItem { icon: Icons.star; text: "Abzeichen"; clicked => { close-menu(); Ui.overlay = "badges"; } }
+                        MenuItem { icon: Icons.palette; text: "Eigenen Status zeichnen"; clicked => { close-menu(); Ui.overlay = "studio"; } }
+                    }
+                }
+            }
+            Rectangle { height: 8px; }
+            Rectangle { height: 1px; background: Theme.line; }
+            HorizontalLayout {
+                padding: 6px;
+                MenuItem { icon: Icons.logout; text: "Abmelden"; danger: true; clicked => { close-menu(); Ui.sign-out(); } }
+            }
+        }
+    }
+    if menu-open && fly-open: Panel {
+        x: 8px + 300px + 6px;
+        y: bar.y - 10px - 330px;
+        width: 290px;
+        height: fcol.preferred-height;
+        TouchArea { }
+        fcol := VerticalLayout {
+            padding: 6px;
+            MenuItem {
+                dot: "online"; text: "Online"; current: Ui.presence == "online";
+                changed hovered => { if self.hovered { sub-kind = ""; } }
+                clicked => { Ui.set-presence("online", -1); close-menu(); }
+            }
+            Rectangle { height: 1px; background: Theme.line; }
+            MenuItem {
+                dot: "busy"; text: "Beschäftigt"; chevron: true; current: Ui.presence == "busy"; open: sub-kind == "busy";
+                changed hovered => { if self.hovered { sub-kind = "busy"; } }
+                clicked => { sub-kind = "busy"; }
+            }
+            MenuItem {
+                dot: "dnd"; text: "Nicht stören"; hint: "Du bekommst keine Töne und keine Hinweise"; chevron: true; current: Ui.presence == "dnd"; open: sub-kind == "dnd";
+                changed hovered => { if self.hovered { sub-kind = "dnd"; } }
+                clicked => { sub-kind = "dnd"; }
+            }
+            MenuItem {
+                dot: "offline"; text: "Offline"; hint: "Du wirst für andere als offline angezeigt"; chevron: true; current: Ui.presence == "offline"; open: sub-kind == "offline";
+                changed hovered => { if self.hovered { sub-kind = "offline"; } }
+                clicked => { sub-kind = "offline"; }
+            }
+        }
+    }
+    if menu-open && fly-open && sub-kind != "": Panel {
+        x: 8px + 300px + 6px + 290px + 6px;
+        y: bar.y - 10px - 330px + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px);
+        width: 190px;
+        height: dcol.preferred-height;
+        TouchArea { }
+        dcol := VerticalLayout {
+            padding: 6px;
+            for d in Ui.durations: MenuItem {
+                text: d.label;
+                clicked => { Ui.set-presence(sub-kind, d.secs); close-menu(); }
+            }
+        }
+    }
+}

@@ -13,10 +13,12 @@ path = "src/main.rs"
 
 [dependencies]
 subnet-core = { path = "../subnet-core" }
-slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "compat-1-2", "unstable-winit-030"] }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "compat-1-2", "unstable-winit-030", "image-default-formats"] }
 rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 png = "0.17"
+arboard = { version = "3", default-features = false }
+rfd = "0.15"
 
 [build-dependencies]
 slint-build = "1.19"

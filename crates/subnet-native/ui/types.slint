@@ -1,5 +1,18 @@
-export struct ServerItem { id: string, name: string, initials: string, color: color }
-export struct ChannelItem { id: string, name: string, voice: bool }
-export struct MessageItem { id: string, author: string, initials: string, accent: color, time: string, content: string, head: bool, day: string, mine: bool }
+export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, has-icon: bool, icon: image }
+export struct ChannelItem { id: string, name: string, voice: bool, unread: int }
+export struct MessageItem {
+    id: string,
+    author: string,
+    initials: string,
+    accent: color,
+    time: string,
+    content: styled-text,
+    raw: string,
+    head: bool,
+    day: string,
+    mine: bool,
+}
 export struct TemplateItem { id: string, label: string, channels: string, color: color, glyph: string }
 export struct Duration { label: string, secs: int }
+export struct SwitchItem { label: string, sub: string, icon: string, server: string, channel: string, page: string }
+export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
