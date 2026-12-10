@@ -6,18 +6,18 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.002-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.003-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 
-[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01002) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
+[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01003) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
 
 </div>
 
-> **Status:** v0.1.002, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.003, Alpha. Es gibt noch keinen öffentlichen Download.
 
-![SUBNET v0.1.002: Freunde mit "Gerade aktiv"](docs/screenshots/30-freunde-aktiv.png)
+![SUBNET v0.1.003: Freunde mit "Gerade aktiv"](docs/screenshots/30-freunde-aktiv.png)
 
 ## Was ist SUBNET?
 
@@ -65,13 +65,15 @@ Geräte direkt miteinander.
 ### Fiber (freiwillige Unterstützung)
 - **Fiber:** Dateien bis 5 GB, 4 Uplinks, Profil-Themes, animierte Profilkante, eigene Emojis.
 - **Fiber Classic:** Dateien bis 500 MB, eigene Emojis, Classic-Rahmen.
+- **Uplinks:** Fiber-Mitglieder geben Servern Uplinks. Ab 2, 7 und 14 Uplinks steigt ein Server eine Stufe: bis 250 Emojis, 384 kbps, 4K-Bildschirm teilen, 500 MB Uploads für alle, Banner, Rollen-Icons und eine eigene Einladung.
 - Wer in der Startphase unterstützt, bekommt "Supporter der ersten Stunde". Noch nicht kaufbar.
 
 ### Sprache und Töne
+- Animierte Knöpfe für Mikrofon und Ton, mit eigenen Schalter-Sounds.
 - Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
 - Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.002)
+## So sieht SUBNET aus (v0.1.003)
 
 | | |
 |---|---|
@@ -83,6 +85,8 @@ Geräte direkt miteinander.
 | **Entdecken:** öffentliche Communitys finden | **Fiber und Fiber Classic:** neu gestaltet |
 | ![Status-Studio](docs/screenshots/16-status-studio.png) | ![Sprache](docs/screenshots/37-mikrofon.png) |
 | **Status-Studio:** dein eigener, runder Status | **Sprache & Video:** Mikrofon und Lautsprecher testen |
+| ![Uplinks](docs/screenshots/40-uplinks-stufen.png) | ![Vorlagen](docs/screenshots/38-vorlagen-icons.png) |
+| **Uplinks:** was ein Server pro Stufe bekommt | **Vorlagen:** eigene Icons statt Emojis |
 | ![Server-Chat](docs/screenshots/13-server-chat.png) | ![Link-Schutz](docs/screenshots/14-link-schutz.png) |
 | **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Link-Schutz:** Fake-Links werden lokal erkannt |
 
@@ -156,7 +160,7 @@ Schlüssel, Kanäle und Updates: [docs/RELEASES.md](docs/RELEASES.md).
 
 ### Versionen
 
-Intern SemVer (`0.1.2`), angezeigt als `v0.1.002`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.2`), angezeigt als `v0.1.003`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

@@ -80,7 +80,7 @@ export async function previewInvoke<T>(cmd: string, a: Record<string, unknown> =
 
   switch (cmd) {
     case "app_info":
-      return { version: "0.1.2", displayVersion: "v0.1.002", channel: "alpha", mediaDir: "" } as T;
+      return { version: "0.1.3", displayVersion: "v0.1.003", channel: "alpha", mediaDir: "" } as T;
     case "account_list":
       return db.accounts.map((x) => x.account) as T;
     case "session_restore": {

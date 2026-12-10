@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.003 (alpha)
+
+- **New mute, unmute, deafen and undeafen sounds:** tactile like a real switch (a small tick, a soft low body and a short warm glide) instead of glass chimes.
+- **Animated mic and sound buttons:** a slash is drawn across when switching off and pulled back when switching on, the mic capsule dips, the ear cups press together.
+- **Own icons instead of emojis:** server templates now use hand-drawn SUBNET glyphs with a soft colour fill.
+- **Uplinks in detail:** how they work, four server levels (Basis, 2, 7, 14 Uplinks) with everything each level unlocks, and what you get yourself.
+- `SUBNET.exe` is now copied into the project folder by the build script, ready to start directly.
+
+![Uplinks](docs/screenshots/40-uplinks-stufen.png)
+![Vorlagen](docs/screenshots/38-vorlagen-icons.png)
+
 ## v0.1.002 (alpha)
 
 - **Status menu:** hovering your status opens all statuses, and the durations open beside them (15 minutes up to "für immer").

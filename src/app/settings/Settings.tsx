@@ -4,6 +4,7 @@ import { FiberMark, UplinkMark } from "../../ui/FiberMark";
 import { useBadges } from "../../ui/Badge";
 import { isStaff } from "../../lib/badges";
 import { BadgesSection, ModerationSection } from "./BadgeSections";
+import { UplinksSection } from "./Uplinks";
 import type { Nav, SettingsSection } from "../nav";
 import { useSession } from "../session";
 import { AboutSection, AppearanceSection, KeysSection, SoundsSection, VoiceSection } from "./AppSections";
@@ -143,32 +144,3 @@ export function SettingsOverlay({ nav, section, onClose }: { nav: Nav; section: 
   );
 }
 
-function UplinksSection() {
-  return (
-    <div className="stack">
-      <div className="uplink-meter">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="uplink-meter__slot">
-            <UplinkMark size={26} />
-          </span>
-        ))}
-      </div>
-      <p className="muted">
-        Du hast 0 von 4 Uplinks. Mit Fiber bekommst du 4 Stück und kannst sie beliebig auf Server verteilen, auch auf fremde. Jeder Uplink gibt dem Server mehr Emoji-Plätze, bessere Anrufqualität und ab 2 Uplinks ein eigenes
-        Server-Banner.
-      </p>
-      <div className="tiers">
-        {[
-          ["1 Uplink", "50 zusätzliche Emoji-Plätze, Anrufe in 128 kbps"],
-          ["2 Uplinks", "Server-Banner, animiertes Serverbild, 256 kbps"],
-          ["4 Uplinks", "Eigene Einladungs-Adresse, Uploads bis 5 GB für alle Mitglieder"],
-        ].map(([t, d]) => (
-          <div className="tier" key={t}>
-            <strong>{t}</strong>
-            <span>{d}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}

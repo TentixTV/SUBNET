@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../components/Icon";
 import { errorText, mediaUrl, type Server } from "../lib/api";
 import { ImagePick } from "../ui/ImagePick";
+import { TemplateIcon } from "../ui/TemplateIcon";
 import { Modal } from "../ui/Modal";
 import type { Nav } from "./nav";
 import { serverInitials } from "./ServerRail";
@@ -11,13 +12,13 @@ export const COLORS = ["#7c4dff", "#b44cf2", "#ff5fa2", "#ff8a5c", "#ffc24d", "#
 
 /** Server templates: a starting set of channels on top of #allgemein and Lounge. */
 export const TEMPLATES = [
-  { id: "self", emoji: "🛠️", label: "Selbst erstellen", text: [] as string[], voice: [] as string[], color: "#7c4dff" },
-  { id: "gaming", emoji: "🎮", label: "Gaming", text: ["clips", "mitspieler-suche"], voice: ["Squad 1", "Squad 2"], color: "#5b8cff" },
-  { id: "friends", emoji: "💖", label: "Freunde", text: ["memes", "pläne"], voice: ["Abhängen"], color: "#ff5fa2" },
-  { id: "study", emoji: "🍎", label: "Lerngruppe", text: ["aufgaben", "ressourcen", "fragen"], voice: ["Lernraum"], color: "#3ddc97" },
-  { id: "school", emoji: "📘", label: "Schulklub", text: ["ankündigungen", "termine"], voice: ["Treffen"], color: "#2ec4d6" },
-  { id: "creator", emoji: "🎬", label: "Creator & Community", text: ["ankündigungen", "fan-art", "vorschläge"], voice: ["Bühne"], color: "#ff8a5c" },
-  { id: "music", emoji: "🎧", label: "Musik", text: ["empfehlungen", "eigene-tracks"], voice: ["Listening Party"], color: "#b44cf2" },
+  { id: "self", label: "Selbst erstellen", text: [] as string[], voice: [] as string[], color: "#7c4dff" },
+  { id: "gaming", label: "Gaming", text: ["clips", "mitspieler-suche"], voice: ["Squad 1", "Squad 2"], color: "#5b8cff" },
+  { id: "friends", label: "Freunde", text: ["memes", "pläne"], voice: ["Abhängen"], color: "#ff5fa2" },
+  { id: "study", label: "Lerngruppe", text: ["aufgaben", "ressourcen", "fragen"], voice: ["Lernraum"], color: "#3ddc97" },
+  { id: "school", label: "Schulklub", text: ["ankündigungen", "termine"], voice: ["Treffen"], color: "#2ec4d6" },
+  { id: "creator", label: "Creator & Community", text: ["ankündigungen", "fan-art", "vorschläge"], voice: ["Bühne"], color: "#ff8a5c" },
+  { id: "music", label: "Musik", text: ["empfehlungen", "eigene-tracks"], voice: ["Listening Party"], color: "#b44cf2" },
 ] as const;
 type Template = (typeof TEMPLATES)[number];
 
@@ -44,7 +45,7 @@ function PickServerDialog({ onClose, onPick, onJoin }: { onClose: () => void; on
   return (
     <Modal title="Deinen Server erstellen" lead="Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit." onClose={onClose} className="srv-pick">
       <button className="pick-row pick-row--main" onClick={() => onPick(TEMPLATES[0])}>
-        <span className="pick-row__emoji">{TEMPLATES[0].emoji}</span>
+        <span className="pick-row__emoji" style={{ ["--c" as string]: TEMPLATES[0].color }}><TemplateIcon id="self" color={TEMPLATES[0].color} /></span>
         {TEMPLATES[0].label}
         <Icon name="chevronRight" size={18} />
       </button>
@@ -52,7 +53,7 @@ function PickServerDialog({ onClose, onPick, onJoin }: { onClose: () => void; on
       <div className="pick-list">
         {TEMPLATES.slice(1).map((t) => (
           <button key={t.id} className="pick-row" onClick={() => onPick(t)} style={{ ["--c" as string]: t.color }}>
-            <span className="pick-row__emoji">{t.emoji}</span>
+            <span className="pick-row__emoji"><TemplateIcon id={t.id} color={t.color} /></span>
             <span className="pick-row__text">
               {t.label}
               <small>{["allgemein", ...t.text].map((c) => "#" + c).join("  ")}</small>

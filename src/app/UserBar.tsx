@@ -4,6 +4,7 @@ import { mediaUrl, type PresenceKind } from "../lib/api";
 import { Avatar } from "../ui/Avatar";
 import { createPortal } from "react-dom";
 import { BadgeRow, useBadges } from "../ui/Badge";
+import { HeadphoneIcon, MicIcon } from "../ui/ToggleIcons";
 import { PRESENCE_LABEL, designName, StatusGlyph } from "../ui/StatusDot";
 import type { Nav } from "./nav";
 import { useSession } from "./session";
@@ -94,7 +95,7 @@ export function UserBar({ nav }: { nav: Nav }) {
           aria-label={micMuted || deafened ? "Stummschaltung aufheben" : "Stummschalten"}
           data-tip={micMuted || deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"}
         >
-          <Icon name={micMuted || deafened ? "micOff" : "mic"} size={19} />
+          <MicIcon off={micMuted || deafened} />
         </button>
         <button
           className={`ubtn glow-icon${deafened ? " ubtn--off" : ""}`}
@@ -102,7 +103,7 @@ export function UserBar({ nav }: { nav: Nav }) {
           aria-label={deafened ? "Ton an" : "Ton aus"}
           data-tip={deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"}
         >
-          <Icon name={deafened ? "headphonesOff" : "headphones"} size={19} />
+          <HeadphoneIcon off={deafened} />
         </button>
         <button
           className="ubtn ubtn--gear glow-icon"

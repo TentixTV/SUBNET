@@ -1277,3 +1277,12 @@
 .activity__samples { margin-top: 12px; }
 .modal.srv-pick { padding-bottom: 0; }
 .srv-pick .pick-invite { margin: 10px calc(-1 * var(--s5)) 0; padding: 16px var(--s5) var(--s5); }
+.pick-row__emoji {
+  color: var(--c, #c9a0ff);
+  background: color-mix(in srgb, var(--c, #7c4dff) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c, #7c4dff) 30%, transparent);
+}
+.template-icon .ti-fill { fill: color-mix(in srgb, var(--c) 35%, transparent); stroke: none; }
+.template-icon .ti-dot { fill: currentColor; stroke: none; }
+.pick-row:hover .template-icon { animation: ti-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes ti-pop { 40% { transform: scale(1.18) rotate(-6deg); } }
