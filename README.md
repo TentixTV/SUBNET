@@ -116,7 +116,7 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
-- **Native App:** SUBNET hat jetzt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Fertig: Fensterleiste, Anmelden mit weichen Übergängen, Server, Kanäle, Chat, Freunde, Entdecken, alle Einstellungen, Status-Studio, Abzeichen, Fiber und Uplinks. Als Nächstes: E-Mail-Adresse beim Konto erstellen und neue Mute/Unmute-Sounds.
+- **Native App:** SUBNET hat jetzt eine komplett eigene Oberfläche in Rust (mit Slint), ohne Browser darunter. Fertig: Fensterleiste, Anmelden mit weichen Übergängen, Server, Kanäle, Chat, Freunde, Entdecken, alle Einstellungen, Status-Studio, Abzeichen, Fiber und Uplinks. Neu dazu: E-Mail-Adresse beim Konto erstellen und neue Mute/Unmute-Sounds.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.

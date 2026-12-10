@@ -1,71 +1,63 @@
 /**
- * SUBNET interface sounds, from the same "glass" family as the startup sound.
- * Mute and unmute use the same two notes, mirrored, so they are told apart but
- * clearly belong together; the same goes for deafen / undeafen.
+ * SUBNET interface sounds. Mute and unmute use the same two mallet notes,
+ * mirrored, so they are told apart but clearly belong together; the same goes
+ * for deafen / undeafen, a fourth lower.
  *
  * Usage: node scripts/sound/render-ui.mjs [outDir]   (default assets/sounds/ui)
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Bus, SR, TAU, bandpass, env, fmBell, lowpass, midi, reverb, rng, master, wav, report } from "./dsp.mjs";
+import { Bus, SR, TAU, fmBell, lowpass, midi, reverb, rng, master, wav, report } from "./dsp.mjs";
 
 /*
- * Mic and sound toggles: tactile instead of chimes. Each is a real-feeling
- * switch: a tiny bright tick, a soft low "thock" body and a short warm glide
- * that falls when something closes and rises when it opens.
+ * Mic and sound toggles: two short, round mallet notes, like a soft marimba
+ * or kalimba. Off steps down, on steps up. No pitch glides and no noise
+ * sweeps, so they sound like a real instrument and stay out of the way
+ * when you press them often. Deafen / undeafen use the same idea a fourth
+ * lower and a little darker.
  */
 
-/** Short noise tick, like the contact of a small physical switch. */
-function tick(seed, freq = 3800, decay = 0.012) {
-  const noise = rng(seed);
-  const src = (t) => noise() * env(t, 0.0004, decay);
-  return bandpass(src, () => freq, 1.6);
-}
-
-/** Low body of the switch: a sine that drops quickly in pitch. */
-function thock(f0, f1, decay = 0.06) {
-  let ph = 0;
+/** One mallet note: fundamental plus the short, bright partials of a wooden bar. */
+function mallet(freq, { decay = 0.16, bright = 1 } = {}) {
+  const parts = [
+    [1, 1, decay],
+    [3.93, 0.22 * bright, decay * 0.16],
+    [9.2, 0.05 * bright, decay * 0.06],
+  ];
+  const ph = parts.map(() => 0);
   return (t) => {
-    const f = f1 + (f0 - f1) * Math.exp(-t * 60);
-    ph += (TAU * f) / SR;
-    return Math.sin(ph) * env(t, 0.001, decay);
+    let v = 0;
+    parts.forEach(([r, g, d], i) => {
+      ph[i] += (TAU * freq * r) / SR;
+      v += Math.sin(ph[i]) * g * Math.exp(-t / d);
+    });
+    return v * Math.min(1, t / 0.0015);
   };
 }
 
-/** A warm glide (sine plus a little second harmonic) between two pitches. */
-function glide(fa, fb, dur, decay) {
-  let ph = 0;
-  return (t) => {
-    const k = Math.min(1, t / dur);
-    const e = 1 - Math.pow(1 - k, 3);
-    const f = fa * Math.pow(fb / fa, e);
-    ph += (TAU * f) / SR;
-    return (Math.sin(ph) + 0.18 * Math.sin(2 * ph)) * env(t, 0.004, decay);
-  };
-}
-
-/** Breath of air that opens (rising band) or closes (falling band). */
-function air(seed, fa, fb, dur) {
+/** The soft felt contact at the start of a note. */
+function felt(seed) {
   const noise = rng(seed);
-  const src = (t) => noise() * env(t, dur * 0.35, dur * 0.9);
-  return bandpass(src, (t) => fa * Math.pow(fb / fa, Math.min(1, t / dur)), 2.2);
+  return lowpass((t) => noise() * Math.exp(-t / 0.003), () => 2400, 0.7);
 }
 
 function toggle({ open, low = false }) {
-  const len = 0.5;
+  const len = 0.7;
   const bus = new Bus(len);
   const send = new Bus(len);
-  const base = low ? 0.62 : 1;
-  const [fa, fb] = open ? [300 * base, 560 * base] : [560 * base, 290 * base];
-  const g = glide(fa, fb, 0.09, 0.16);
-  const body = low ? lowpass(g, (t) => (open ? 900 + t * 9000 : 2600 - t * 9000), 0.8) : g;
-  bus.add(0, 0.05, tick(open ? 11 : 23, open ? 4200 : 3300), open ? 0.12 : -0.12, 0.5);
-  bus.add(0, 0.12, thock(open ? 190 : 230, open ? 120 : 95), 0, 0.42);
-  bus.add(0.012, 0.3, body, 0, 0.2);
-  send.add(0.012, 0.3, body, 0, 0.05);
-  bus.add(0.01, 0.2, air(open ? 5 : 9, open ? 900 : 3200, open ? 3600 : 700, 0.12), 0, 0.07);
-  if (!open) bus.add(0.085, 0.04, tick(31, 2600, 0.008), 0, 0.22); // the latch
-  bus.mix(reverb(send, { room: 0.35, damp: 0.5 }), 1);
+  const [hi, lo] = low ? [587.33, 440] : [880, 659.26];
+  const seq = open ? [lo, hi] : [hi, lo];
+  const bright = low ? 0.55 : 1;
+  seq.forEach((f, i) => {
+    const at = i * 0.075;
+    const gain = i === 0 ? 0.34 : 0.3;
+    let v = mallet(f, { decay: i === 0 ? 0.11 : 0.17, bright });
+    if (low) v = lowpass(v, () => 2600, 0.7);
+    bus.add(at, len - at, v, i === 0 ? -0.08 : 0.08, gain);
+    send.add(at, len - at, v, 0, gain * 0.18);
+    bus.add(at, 0.02, felt(7 + i), 0, 0.05);
+  });
+  bus.mix(reverb(send, { room: 0.3, damp: 0.6 }), 1);
   return bus;
 }
 
@@ -93,13 +85,13 @@ const sounds = {
       ],
       { length: 0.9 },
     ),
-  // Mic off: switch closes, glide falls, a soft latch.
+  // Mic off: two mallet notes stepping down.
   mute: () => toggle({ open: false }),
-  // Mic on: switch opens, glide rises with a breath of air.
+  // Mic on: the same two notes stepping up.
   unmute: () => toggle({ open: true }),
-  // Sound off: the same switch, lower, and the tone gets muffled.
+  // Sound off: lower and darker, stepping down.
   deafen: () => toggle({ open: false, low: true }),
-  // Sound on: lower switch, the tone opens up again.
+  // Sound on: lower and darker, stepping up.
   undeafen: () => toggle({ open: true, low: true }),
 };
 

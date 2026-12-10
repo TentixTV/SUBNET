@@ -8,6 +8,8 @@
 - **Badges:** gallery with details, team codes are checked against the Ed25519 team key and only work for your own SUBNET-ID.
 - **Fiber and Uplinks:** both plans with their own marks, and the four server levels with everything each one unlocks.
 - F11 for full screen, Ctrl+, opens the settings.
+- **E-mail address:** required when creating an account, checked for a valid shape and unique on this PC. Older accounts can add it under Mein Konto.
+- **New mute, unmute, deafen and undeafen sounds:** two short, round mallet notes (down for off, up for on) instead of the switch with glide.
 
 ![Status-Studio](docs/screenshots/51-nativ-status-studio.png)
 ![Uplinks](docs/screenshots/50-nativ-uplinks.png)
