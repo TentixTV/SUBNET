@@ -2,7 +2,7 @@
 
 ## v0.1.006 (alpha)
 
-- **Start animation is back:** it plays in the small start window again, which then grows into the app. Stars fade in, the SUBNET mark settles, a satellite draws its orbit once around it and bursts into sparks, the wordmark opens up, then the view dives into the app. A click skips it; "Bewegung reduzieren" turns it off.
+- **Start animation is back:** it plays in the 600x800 start window again; sign-in stays in that window, and it grows into the full app once you are signed in (and shrinks back when you sign out). Stars fade in, the SUBNET mark settles, a satellite draws its orbit once around it and bursts into sparks, the wordmark opens up, then the view dives into the app. A click skips it; "Bewegung reduzieren" turns it off.
 - **Closing really closes:** SUBNET no longer keeps running in the background after the window is closed.
 - **App icon on the EXE:** `SUBNET.exe` now carries the SUBNET icon in Explorer and the taskbar.
 - **New badges:** metal frames, gloss and glow, each with its own shape; the selected badge floats and sparkles. "Supporter der ersten Stunde" is now "Early Supporter".

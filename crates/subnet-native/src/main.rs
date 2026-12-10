@@ -415,36 +415,43 @@ macro_rules! on {
     }};
 }
 
-const INTRO_W: f32 = 560.0;
-const INTRO_H: f32 = 400.0;
+const AUTH_SIZE: (f32, f32) = (600.0, 800.0);
+const APP_SIZE: (f32, f32) = (1200.0, 850.0);
 
-/// The normal window size, kept inside the screen's work area.
-fn full_size(ui: &AppWindow) -> (f32, f32) {
+fn screen(ui: &AppWindow) -> Option<(f32, f32, f32, f32)> {
     use slint::winit_030::WinitWindowAccessor;
-    let mut size: (f32, f32) = (1200.0, 850.0);
-    ui.window().with_winit_window(|win| {
-        if let Some(m) = win.current_monitor() {
-            let s = m.size().to_logical::<f32>(m.scale_factor());
-            size = (size.0.min(s.width - 40.0), size.1.min(s.height - 60.0));
-        }
-    });
-    size
+    ui.window()
+        .with_winit_window(|win| {
+            win.current_monitor().map(|m| {
+                let sf = m.scale_factor();
+                let s = m.size().to_logical::<f32>(sf);
+                let p = m.position().to_logical::<f32>(sf);
+                (p.x, p.y, s.width, s.height - 48.0)
+            })
+        })
+        .flatten()
 }
 
-/// Sets the window size and keeps it centred on its screen.
-fn place_window(ui: &AppWindow, w: f32, h: f32) {
-    use slint::winit_030::WinitWindowAccessor;
-    ui.window().set_size(slint::LogicalSize::new(w, h));
-    ui.window().with_winit_window(|win| {
-        if let Some(m) = win.current_monitor() {
-            let sf = m.scale_factor();
-            let s = m.size().to_logical::<f32>(sf);
-            let p = m.position().to_logical::<f32>(sf);
-            let x = p.x + (s.width - w) / 2.0;
-            let y = p.y + (s.height - h) / 2.0 - 20.0;
-            ui.window().set_position(slint::LogicalPosition::new(x, y.max(p.y)));
-        }
-    });
+fn fit_screen(ui: &AppWindow, w: f32, h: f32) -> (f32, f32) {
+    match screen(ui) {
+        Some((_, _, sw, sh)) => (w.min(sw), h.min(sh)),
+        None => (w, h),
+    }
+}
+
+fn clamp_screen(ui: &AppWindow, x: f32, y: f32, w: f32, h: f32) -> (f32, f32) {
+    match screen(ui) {
+        Some((sx, sy, sw, sh)) => (x.clamp(sx, (sx + sw - w).max(sx)), y.clamp(sy, (sy + sh - h).max(sy))),
+        None => (x, y),
+    }
+}
+
+fn center_window(ui: &AppWindow, w: f32, h: f32) {
+    if let Some((sx, sy, sw, sh)) = screen(ui) {
+        let (w, h) = (w.min(sw), h.min(sh));
+        ui.window().set_size(slint::LogicalSize::new(w, h));
+        ui.window().set_position(slint::LogicalPosition::new(sx + (sw - w) / 2.0, sy + (sh - h) / 2.0));
+    }
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -504,33 +511,58 @@ fn main() -> Result<(), slint::PlatformError> {
             if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
                 a.sound.play("startup", volume);
             }
-            ui.window().set_size(slint::LogicalSize::new(INTRO_W, INTRO_H));
-            let w = ui.as_weak();
-            slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
-                if let Some(ui) = w.upgrade() {
-                    place_window(&ui, INTRO_W, INTRO_H);
-                }
-            });
         }
+    }
+    {
+        let compact = ui.get_intro() || !ui.get_signed_in();
+        ui.set_compact(compact);
+        let (w0, h0) = if compact { AUTH_SIZE } else { APP_SIZE };
+        ui.window().set_size(slint::LogicalSize::new(w0, h0));
+        let w = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
+            if let Some(ui) = w.upgrade() {
+                center_window(&ui, w0, h0);
+            }
+        });
     }
     {
         let w = ui.as_weak();
         let timer = Rc::new(slint::Timer::default());
-        let started = Rc::new(std::cell::Cell::new(false));
-        ui.on_intro_grow(move || {
+        let target = Rc::new(std::cell::Cell::new(None::<bool>));
+        ui.on_morph(move |to_app| {
             let Some(ui) = w.upgrade() else { return };
-            if started.replace(true) {
+            if target.get() == Some(to_app) && timer.running() {
                 return;
             }
+            if !to_app && ui.window().is_maximized() {
+                ui.window().set_maximized(false);
+            }
+            if !to_app && !ui.get_compact() && !timer.running() && target.get().is_none() && ui.window().size().width as f32 / ui.window().scale_factor() < 700.0 {
+                return;
+            }
+            target.set(Some(to_app));
+            if !to_app {
+                ui.set_compact(true);
+            }
+            let (tw, th) = if to_app { APP_SIZE } else { AUTH_SIZE };
+            let (tw, th) = fit_screen(&ui, tw, th);
+            let sf = ui.window().scale_factor();
+            let size = ui.window().size().to_logical(sf);
+            let pos = ui.window().position().to_logical(sf);
+            let (cx, cy) = (pos.x + size.width / 2.0, pos.y + size.height / 2.0);
+            let (tx, ty) = clamp_screen(&ui, cx - tw / 2.0, cy - th / 2.0, tw, th);
             let start = std::time::Instant::now();
-            let (tw, th) = full_size(&ui);
             let (w2, t2) = (ui.as_weak(), timer.clone());
             timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(12), move || {
                 let Some(ui) = w2.upgrade() else { return };
-                let k = (start.elapsed().as_secs_f32() / 0.55).min(1.0);
+                let k = (start.elapsed().as_secs_f32() / 0.42).min(1.0);
                 let e = 1.0 - (1.0 - k).powi(3);
-                place_window(&ui, INTRO_W + (tw - INTRO_W) * e, INTRO_H + (th - INTRO_H) * e);
+                ui.window().set_size(slint::LogicalSize::new(size.width + (tw - size.width) * e, size.height + (th - size.height) * e));
+                ui.window().set_position(slint::LogicalPosition::new(pos.x + (tx - pos.x) * e, pos.y + (ty - pos.y) * e));
                 if k >= 1.0 {
+                    if to_app {
+                        ui.set_compact(false);
+                    }
                     t2.stop();
                 }
             });
