@@ -5,6 +5,8 @@ import { Avatar, Btn, Input, FormLabel, Toggle, Slider } from "widgets.slint";
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
+import { BadgeItem } from "types.slint";
+import { BadgeIcon } from "badge.slint";
 
 component AlphaPill inherits Rectangle {
     width: 74px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
@@ -172,6 +174,7 @@ component ProfileCard inherits Rectangle {
                 alignment: start;
                 Text { text: "@" + Ui.username; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
                 AlphaPill { }
+                for b in Ui.my-badges: BadgeIcon { id: b; size: 20px; visible: b != "alpha"; width: b == "alpha" ? 0px : 20px; }
             }
             if details && status != "": Rectangle {
                 height: 36px;
@@ -374,6 +377,140 @@ component StatusPage inherits VerticalLayout {
                 Text { text: "Aktuell: " + Ui.presence-label; color: Theme.mist-dim; font-size: 12.5px; }
             }
         }
+    }
+}
+
+
+component BadgesPage inherits VerticalLayout {
+    property <int> sel: 3;
+    property <string> code;
+    property <BadgeItem> info: Ui.badges[sel];
+    spacing: 0px;
+    HorizontalLayout {
+        spacing: 18px;
+        Rectangle {
+            width: 236px;
+            height: 236px;
+            border-radius: 18px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            for b[i] in Ui.badges: Rectangle {
+                x: 14px + Math.mod(i, 3) * 72px;
+                y: 14px + Math.floor(i / 3) * 72px;
+                width: 64px;
+                height: 64px;
+                border-radius: 14px;
+                background: sel == i ? #7c4dff2e : (bt.has-hover ? Theme.hover : Theme.rail);
+                border-width: 1px;
+                border-color: sel == i ? #7c4dff99 : Theme.line;
+                BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.28; }
+                if !b.owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
+                bt := TouchArea { mouse-cursor: pointer; clicked => { sel = i; } }
+            }
+        }
+        Rectangle {
+            border-radius: 18px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            min-height: max(236px, dl.preferred-height);
+            dl := VerticalLayout {
+                padding: 22px;
+                spacing: 8px;
+                alignment: start;
+                HorizontalLayout { alignment: center; BadgeIcon { id: info.id; size: 92px; opacity: info.owned ? 1 : 0.35; } }
+                Text { text: info.name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 10px;
+                    Text { text: info.owned ? "Freigeschaltet" : "Noch nicht freigeschaltet"; color: info.owned ? Theme.online : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+                    Rectangle {
+                        property <color> tone: info.rarity == "Legendär" ? #ffc24d : info.rarity == "Episch" ? #c9a0ff : info.rarity == "Selten" ? #7fb2ff : #3ddc97;
+                        width: rl.preferred-width + 18px;
+                        height: 22px;
+                        border-radius: 11px;
+                        background: tone.with-alpha(0.14);
+                        border-width: 1px;
+                        border-color: tone.with-alpha(0.4);
+                        rl := Text { text: info.rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                    }
+                }
+                Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
+                Rectangle {
+                    height: 40px;
+                    border-radius: Theme.r-sm;
+                    background: Theme.rail;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        spacing: 8px;
+                        alignment: center;
+                        Icon { y: 11px; d: info.owned ? Icons.check : Icons.key; size: 16px; tint: info.owned ? Theme.online : Theme.mist; }
+                        Text { text: info.owned ? "Dieses Abzeichen siehst du auf deinem Profil." : info.how; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                    }
+                }
+            }
+        }
+    }
+    Gap { }
+    SectionTitle { text: "Code einlösen"; }
+    Rectangle { height: 8px; }
+    Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Der Code ist mit dem Team-Schlüssel signiert und gilt nur für deine SUBNET-ID " + Ui.subnet-id + "."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+    Rectangle { height: 12px; }
+    HorizontalLayout {
+        spacing: 10px;
+        Input { placeholder: "SNB1.…"; text <=> code; edited(t) => { code = t; } accepted => { Ui.redeem-badge(self.text); } }
+        Btn { text: "Einlösen"; enabled: code != ""; clicked => { Ui.redeem-badge(code); } }
+    }
+    if Ui.badge-msg != "": Rectangle { height: 10px; }
+    if Ui.badge-msg != "": Text { text: Ui.badge-msg; color: Ui.badge-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+}
+
+component ModerationPage inherits VerticalLayout {
+    property <string> lookup;
+    Card {
+        HorizontalLayout {
+            padding-top: 16px;
+            padding-bottom: 16px;
+            spacing: 14px;
+            BadgeIcon { id: Ui.founder ? "founder" : "moderator"; size: 44px; }
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                Text { text: Ui.founder ? "Founder-Ansicht" : "Moderator-Ansicht"; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+                Text { text: "Du siehst diesen Bereich, weil dein Konto ein signiertes " + (Ui.founder ? "Founder" : "Moderator") + "-Abzeichen hat."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            }
+        }
+    }
+    Gap { }
+    SectionTitle { text: "Meldungen"; }
+    Rectangle { height: 12px; }
+    Card {
+        HorizontalLayout {
+            padding-top: 16px;
+            padding-bottom: 16px;
+            spacing: 12px;
+            Icon { d: Icons.shield; size: 22px; }
+            Text { text: "Keine offenen Meldungen. Gemeldete Nachrichten und Profile landen hier, sobald SUBNET Geräte miteinander verbindet."; color: Theme.mist; font-size: 14px; wrap: word-wrap; vertical-alignment: center; }
+        }
+    }
+    Gap { }
+    SectionTitle { text: "Nutzer prüfen"; }
+    Rectangle { height: 12px; }
+    HorizontalLayout {
+        spacing: 10px;
+        Input { placeholder: "SUBNET-ID, z. B. 1A2B-3C4D-5E6F-7A8B"; text <=> lookup; edited(t) => { lookup = t; } }
+        Btn { kind: "ghost"; text: "Suchen"; enabled: false; }
+    }
+    Rectangle { height: 8px; }
+    Text { text: "Die Suche geht live, sobald SUBNET Geräte miteinander verbindet."; color: Theme.mist-dim; font-size: 12.5px; }
+    if Ui.founder: Gap { }
+    if Ui.founder: SectionTitle { text: "Founder-Werkzeuge"; }
+    if Ui.founder: Rectangle { height: 12px; }
+    if Ui.founder: Card {
+        Row { title: "Abzeichen vergeben"; desc: "Codes erstellst du auf deinem PC mit dem Team-Schlüssel: node scripts/grant-badge.mjs <SUBNET-ID> <abzeichen>. Der Schlüssel verlässt deinen PC nie."; }
+        Row { title: "Moderatoren ernennen"; desc: "Ein Moderator-Code macht jemanden zum Moderator. Er sieht dann die Moderator-Ansicht ohne Founder-Werkzeuge."; }
+        Row { title: "Bug Hunter"; desc: "Drei Stufen: Bug Hunter, Elite und Legende. Gezeigt wird immer nur die höchste."; last: true; }
     }
 }
 
@@ -584,7 +721,7 @@ component NameDialog inherits Rectangle {
         Rectangle { height: 16px; }
         FormLabel { text: "Anzeigename"; }
         Rectangle { height: 6px; }
-        Input { text <=> name; accepted => { Ui.change-name(name); } init => { self.focus(); } }
+        Input { text <=> name; edited(t) => { name = t; } accepted => { Ui.change-name(name); } init => { self.focus(); } }
         if Ui.account-error != "": Rectangle { height: 10px; }
         if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         DialogFooter {
@@ -604,15 +741,15 @@ component PasswordDialog inherits Rectangle {
         Rectangle { height: 16px; }
         FormLabel { text: "Aktuelles Passwort"; }
         Rectangle { height: 6px; }
-        Input { password: true; text <=> current; init => { self.focus(); } }
+        Input { password: true; text <=> current; edited(t) => { current = t; } init => { self.focus(); } }
         Rectangle { height: 14px; }
         FormLabel { text: "Neues Passwort"; }
         Rectangle { height: 6px; }
-        Input { password: true; placeholder: "Mindestens 8 Zeichen"; text <=> next; }
+        Input { password: true; placeholder: "Mindestens 8 Zeichen"; text <=> next; edited(t) => { next = t; } }
         Rectangle { height: 14px; }
         FormLabel { text: "Neues Passwort bestätigen"; }
         Rectangle { height: 6px; }
-        Input { password: true; text <=> confirm; accepted => { Ui.change-password(current, next, confirm); } }
+        Input { password: true; text <=> confirm; edited(t) => { confirm = t; } accepted => { Ui.change-password(current, next, confirm); } }
         if Ui.account-error != "": Rectangle { height: 10px; }
         if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         DialogFooter {
@@ -632,7 +769,7 @@ component DeleteAccountDialog inherits Rectangle {
         Rectangle { height: 16px; }
         FormLabel { text: "Passwort zur Bestätigung"; }
         Rectangle { height: 6px; }
-        Input { password: true; text <=> password; init => { self.focus(); } }
+        Input { password: true; text <=> password; edited(t) => { password = t; } init => { self.focus(); } }
         if Ui.account-error != "": Rectangle { height: 10px; }
         if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         DialogFooter {
@@ -657,6 +794,9 @@ export component Settings inherits Rectangle {
             { id: "fiber", label: "Fiber", icon: Icons.fiber, tint: #ff7fd6, keywords: "abo unterstützen classic" },
             { id: "uplinks", label: "Uplinks", icon: Icons.download, tint: #2ec4d6, keywords: "server boost" },
         ] },
+        { title: "Team", items: [
+            { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder" },
+        ] },
         { title: "App", items: [
             { id: "voice", label: "Sprache & Video", icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test" },
             { id: "sounds", label: "Töne & Hinweise", icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm" },
@@ -669,7 +809,7 @@ export component Settings inherits Rectangle {
         Ui.settings-section == "account" ? "Mein Konto" : Ui.settings-section == "profile" ? "Profil" : Ui.settings-section == "status" ? "Status-Studio"
         : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
         : Ui.settings-section == "uplinks" ? "Uplinks" : Ui.settings-section == "voice" ? "Sprache & Video" : Ui.settings-section == "sounds" ? "Töne & Hinweise"
-        : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : "Über SUBNET";
+        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : "Über SUBNET";
     property <length> nav-w: max(300px, (self.width - 820px) / 2 + 240px);
     property <bool> shown;
 
@@ -705,9 +845,11 @@ export component Settings inherits Rectangle {
                 border-color: si.has-focus ? Theme.orbit : Theme.line;
                 Icon { x: 12px; y: 11px; d: Icons.search; size: 16px; }
                 if q == "": Text { x: 36px; height: 38px; text: "Suche"; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
-                si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
+                si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited(t) => { q = t; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
             }
             for g[gi] in groups: VerticalLayout {
+                visible: g.title != "Team" || Ui.staff;
+                height: g.title != "Team" || Ui.staff ? self.preferred-height : 0px;
                 spacing: 2px;
                 Rectangle {
                     height: 36px;
@@ -749,7 +891,8 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "account": AccountPage { }
                 if Ui.settings-section == "profile": ProfilePage { }
                 if Ui.settings-section == "status": StatusPage { }
-                if Ui.settings-section == "badges": Placeholder { title: "Abzeichen"; body: "Alpha trägt jeder vor v1.0. Signierte Team-Abzeichen und das Einlösen von Codes folgen im nächsten Schritt der nativen App."; }
+                if Ui.settings-section == "badges": BadgesPage { }
+                if Ui.settings-section == "moderation": ModerationPage { }
                 if Ui.settings-section == "privacy": PrivacyPage { }
                 if Ui.settings-section == "fiber": Placeholder { title: "Fiber"; body: "Fiber und die Abo-Stufen folgen im nächsten Schritt der nativen App."; }
                 if Ui.settings-section == "uplinks": Placeholder { title: "Uplinks"; body: "Uplinks für Server folgen im nächsten Schritt der nativen App."; }

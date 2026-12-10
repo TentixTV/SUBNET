@@ -216,7 +216,7 @@ export component ServerDialogs inherits Rectangle {
         Rectangle { height: 16px; }
         FormLabel { text: "Servername"; }
         Rectangle { height: 6px; }
-        Input { text <=> name; accepted => { submit(); } }
+        Input { text <=> name; edited(t) => { name = t; } accepted => { submit(); } }
         Rectangle { height: 16px; }
         FormLabel { text: "Farbe"; }
         Rectangle { height: 8px; }
@@ -251,7 +251,7 @@ export component ServerDialogs inherits Rectangle {
         Rectangle { height: 16px; }
         FormLabel { text: "Gib zur Bestätigung den Servernamen ein"; }
         Rectangle { height: 6px; }
-        Input { placeholder: Ui.overlay-server-name; text <=> typed; }
+        Input { placeholder: Ui.overlay-server-name; text <=> typed; edited(t) => { typed = t; } }
         Footer {
             Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
             Btn { kind: "danger"; text: "Server löschen"; enabled: typed == Ui.overlay-server-name; clicked => { Ui.delete-server(Ui.overlay-server); root.close(); } }

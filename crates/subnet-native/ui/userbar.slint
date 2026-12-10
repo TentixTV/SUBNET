@@ -193,7 +193,7 @@ export component UserBar inherits Rectangle {
                             clicked => { fly-open = !fly-open; }
                         }
                         Rectangle { height: 1px; background: Theme.line; }
-                        MenuItem { icon: Icons.star; text: "Abzeichen"; clicked => { close-menu(); Ui.overlay = "badges"; } }
+                        MenuItem { icon: Icons.star; text: "Abzeichen"; clicked => { close-menu(); Ui.settings-section = "badges"; Ui.overlay = "settings"; } }
                         MenuItem { icon: Icons.palette; text: "Eigenen Status zeichnen"; clicked => { close-menu(); Ui.overlay = "studio"; } }
                     }
                 }

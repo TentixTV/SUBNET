@@ -1,0 +1,80 @@
+//! Badges. Team badges (Founder, Moderator, Supporter, Bug Hunter) come as
+//! codes signed with the SUBNET team key; the app checks the signature with
+//! the public key below, so a code cannot be forged or moved to another
+//! account. Every account made before v1.0 has the Alpha badge.
+
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+
+pub struct Badge {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub desc: &'static str,
+    pub how: &'static str,
+    pub rarity: &'static str,
+}
+
+pub const BADGES: [Badge; 7] = [
+    Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
+    Badge { id: "moderator", name: "Moderator", desc: "Hält SUBNET sicher und freundlich.", how: "Vom SUBNET-Team vergeben.", rarity: "Episch" },
+    Badge { id: "supporter", name: "Supporter der ersten Stunde", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
+    Badge { id: "alpha", name: "Alpha-Tester", desc: "War vor SUBNET v1.0 dabei.", how: "Ein Konto vor v1.0 anlegen.", rarity: "Selten" },
+    Badge { id: "bughunter1", name: "Bug Hunter", desc: "Hat einen Fehler in SUBNET gefunden und gemeldet.", how: "Einen bestätigten Fehler melden.", rarity: "Besonders" },
+    Badge { id: "bughunter2", name: "Bug Hunter Elite", desc: "Hat mehrere Fehler gefunden und gemeldet.", how: "Mehrere bestätigte Fehler melden.", rarity: "Selten" },
+    Badge { id: "bughunter3", name: "Bug Hunter Legende", desc: "Hat SUBNET mit vielen Funden stabiler gemacht.", how: "Viele bestätigte Fehler melden.", rarity: "Episch" },
+];
+
+const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
+
+pub fn info(id: &str) -> &'static Badge {
+    BADGES.iter().find(|b| b.id == id).unwrap_or(&BADGES[3])
+}
+
+fn b64(s: &str) -> Option<Vec<u8>> {
+    URL_SAFE_NO_PAD.decode(s.trim_end_matches('=').replace('+', "-").replace('/', "_")).ok()
+}
+
+/// Checks one code for this account and returns the badges it grants.
+pub fn verify(code: &str, account_id: &str) -> Vec<&'static str> {
+    let mut parts = code.trim().split('.');
+    let (Some("SNB1"), Some(payload), Some(sig)) = (parts.next(), parts.next(), parts.next()) else { return vec![] };
+    let Some(key) = b64(TEAM_KEY).and_then(|k| <[u8; 32]>::try_from(k).ok()).and_then(|k| VerifyingKey::from_bytes(&k).ok()) else { return vec![] };
+    let Some(sig) = b64(sig).and_then(|s| <[u8; 64]>::try_from(s).ok()).map(|s| Signature::from_bytes(&s)) else { return vec![] };
+    if key.verify(payload.as_bytes(), &sig).is_err() {
+        return vec![];
+    }
+    let Some(data) = b64(payload).and_then(|p| serde_json::from_slice::<serde_json::Value>(&p).ok()) else { return vec![] };
+    let me: String = account_id.chars().take(16).collect::<String>().to_lowercase();
+    if data["u"].as_str() != Some(me.as_str()) {
+        return vec![];
+    }
+    let list = data["b"].as_array().cloned().unwrap_or_default();
+    BADGES.iter().map(|b| b.id).filter(|id| *id != "alpha" && list.iter().any(|v| v.as_str() == Some(id))).collect()
+}
+
+/// All badges of an account in display order; only the top Bug Hunter tier shows.
+pub fn resolve(codes: &[String], account_id: &str) -> Vec<&'static str> {
+    let mut got: Vec<&str> = vec!["alpha"];
+    for c in codes {
+        got.extend(verify(c, account_id));
+    }
+    if got.contains(&"bughunter3") {
+        got.retain(|b| *b != "bughunter2");
+    }
+    if got.contains(&"bughunter3") || got.contains(&"bughunter2") {
+        got.retain(|b| *b != "bughunter1");
+    }
+    BADGES.iter().map(|b| b.id).filter(|id| got.contains(id)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn forged_codes_grant_nothing() {
+        assert!(verify("SNB1.eyJ1IjoiYWJjIiwiYiI6WyJmb3VuZGVyIl19.AAAA", "abc").is_empty());
+        assert!(verify("nonsense", "abc").is_empty());
+        assert_eq!(resolve(&[], "abc"), vec!["alpha"]);
+    }
+}

@@ -1,0 +1,14 @@
+// SUBNET badge emblems, drawn from the same shapes as before.
+export component BadgeIcon inherits Image {
+    in property <string> id;
+    in property <length> size: 20px;
+    width: size;
+    height: size;
+    source: id == "founder" ? @image-url("badges/founder.svg")
+        : id == "moderator" ? @image-url("badges/moderator.svg")
+        : id == "supporter" ? @image-url("badges/supporter.svg")
+        : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
+        : id == "bughunter2" ? @image-url("badges/bughunter2.svg")
+        : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
+        : @image-url("badges/alpha.svg");
+}

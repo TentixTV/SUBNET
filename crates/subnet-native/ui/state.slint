@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -109,6 +109,15 @@ export global Ui {
 
     pure callback user-initials(string) -> string;
     pure callback matches(string, string) -> bool;
+    // ---- badges
+    in-out property <[BadgeItem]> badges;
+    in-out property <[string]> my-badges;
+    in-out property <bool> staff;
+    in-out property <bool> founder;
+    in-out property <string> badge-msg;
+    in-out property <bool> badge-ok;
+    callback redeem-badge(string);
+
     // ---- own status (Status-Studio)
     in-out property <bool> has-design;
     in-out property <image> custom-dot;

@@ -12,6 +12,7 @@ mod links;
 mod sound;
 mod audio;
 mod studio;
+mod badges;
 mod view;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -255,6 +256,16 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_banner(bn.unwrap_or_default());
     g.set_member_since(member_since(me.created_at).into());
     fill_settings(&g, &data.settings);
+    let mine = badges::resolve(&data.profile.badge_codes, &me.id);
+    g.set_badges(model(
+        badges::BADGES
+            .iter()
+            .map(|b| BadgeItem { id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id) })
+            .collect(),
+    ));
+    g.set_staff(mine.contains(&"founder") || mine.contains(&"moderator"));
+    g.set_founder(mine.contains(&"founder"));
+    g.set_my_badges(model(mine.iter().map(|b| SharedString::from(*b)).collect()));
     match &data.status_design {
         Some(d) if !d.frames.is_empty() => {
             app.worn = d.frames.iter().map(|f| studio::frame_image(f)).collect();
@@ -1009,6 +1020,36 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(()) => reset_draft(&ui, &mut app),
             Err(e) => g.set_d_error(e.into()),
         }
+    });
+
+    on!(ui, app, on_redeem_badge, |ui, app, code| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let code = code.trim().to_string();
+        let got = badges::verify(&code, &id);
+        if got.is_empty() {
+            g.set_badge_ok(false);
+            g.set_badge_msg("Dieser Code ist ungültig oder gehört zu einem anderen Konto.".into());
+            return;
+        }
+        let c = code.clone();
+        let r = app.update(move |d, _| {
+            let mut p = d.profile.clone();
+            p.badge_codes.retain(|x| *x != c);
+            p.badge_codes.push(c);
+            userdata::set_profile(d, p)
+        });
+        match r {
+            Ok(()) => {
+                g.set_badge_ok(true);
+                g.set_badge_msg(format!("Freigeschaltet: {}", got.iter().map(|b| badges::info(b).name).collect::<Vec<_>>().join(", ")).into());
+            }
+            Err(e) => {
+                g.set_badge_ok(false);
+                g.set_badge_msg(e.into());
+            }
+        }
+        refresh(&ui, &mut app);
     });
 
     // ------------------------------------------------------------ Status-Studio
