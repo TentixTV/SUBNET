@@ -1,9 +1,21 @@
+<div align="center">
+
+<img src="assets/brand/subnet-mark.png" width="120" alt="SUBNET Logo">
+
 # SUBNET
 
-Local-first chat platform for Windows. Communities, chat and voice without a
-central server. Proprietary software, see [LICENSE](LICENSE).
+**Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-> Status: **v0.1.002** (alpha, no download yet)
+![Version](https://img.shields.io/badge/version-v0.1.002-7c4dff?style=flat-square)
+![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
+![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
+![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
+
+[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v0102) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
+
+</div>
+
+> **Status:** v0.1.002, Alpha. Es gibt noch keinen öffentlichen Download.
 
 ![SUBNET v0.1.002: Freunde mit "Gerade aktiv"](docs/screenshots/30-freunde-aktiv.png)
 
@@ -96,50 +108,60 @@ Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Stat
 | v0.3.x | Sprachkanäle und Anrufe | geplant |
 | v1.0.000 | offizielle Veröffentlichung | wird von Sandro festgelegt |
 
-## Stack
+## Für Entwickler
 
-| Layer | Technology | Why |
+### Technik
+
+| Ebene | Technik | Warum |
 |---|---|---|
-| App shell | Tauri 2 (Rust) | native Windows `.exe`, small (~2.6 MB installer), signed auto-updates |
-| Core logic | Rust crates in `crates/` | no UI dependencies, reusable for iOS/Android later |
-| UI | React 19 + TypeScript + Vite | fast iteration, full control over the design |
-| Installer | NSIS (per-user, German/English) | no admin rights needed |
+| App-Hülle | Tauri 2 (Rust) | echte Windows-`.exe`, kleiner Installer (~3,7 MB), signierte Auto-Updates |
+| Kern-Logik | Rust-Crates in `crates/` | ohne UI-Abhängigkeiten, später auch für iOS und Android nutzbar |
+| Oberfläche | React 19, TypeScript, Vite | schnelle Entwicklung, volle Kontrolle über das Design |
+| Installer | NSIS (pro Benutzer, Deutsch und Englisch) | keine Admin-Rechte nötig |
 
-## Folder layout
+### Ordner
 
 ```
-assets/brand/        logo (subnet-mark.png) and app icon source (app-icon.png)
-crates/subnet-core/  platform-independent core: accounts, user data, media, session, versioning
-src/                 UI (components/, screens/, lib/, styles/)
-src-tauri/           desktop shell: window, commands, updater, bundle config
-scripts/             build helpers (build-alpha.ps1)
-docs/                design system, release + updater guide, screenshots
+assets/brand/        Logo (subnet-mark.png) und App-Icon
+assets/sounds/       eigene UI-Sounds
+crates/subnet-core/  plattformunabhängiger Kern: Konten, Daten, Medien, Sitzung, Versionen
+src/                 Oberfläche (app/, components/, ui/, lib/, styles/)
+src-tauri/           Desktop-Hülle: Fenster, Befehle, Updater, Installer
+scripts/             Build-Helfer und Abzeichen-Codes
+docs/                Designsystem, Release-Anleitung, Screenshots
 ```
 
-## Develop
+### Entwickeln
 
-Requirements: Node 20+, Rust (stable), WebView2 (ships with Windows 11).
+Voraussetzungen: Node 20+, Rust (stable), WebView2 (ist in Windows 11 dabei).
 
 ```powershell
 npm install
-npm run app:dev        # starts the app with hot reload
+npm run app:dev        # startet die App mit Hot Reload
 cargo test -p subnet-core
 npm run typecheck
 ```
 
-`npm run dev` alone opens the UI in a browser with a stand-in backend, only for
-design previews.
+`npm run dev` allein öffnet nur die Oberfläche im Browser mit einem Ersatz-Backend, für Design-Vorschauen.
 
-## Build a signed alpha installer
+### Signierten Alpha-Installer bauen
 
 ```powershell
-.\scripts\build-alpha.ps1
+.scriptsuild-alpha.ps1
 ```
 
-Result: `target\release\bundle\nsis\SUBNET_<version>_x64-setup.exe` plus `.sig`.
-Details on signing keys, channels and update publishing: [docs/RELEASES.md](docs/RELEASES.md).
+Ergebnis: `targeteleaseundle
+sisSUBNET_<version>_x64-setup.exe` samt `.sig`, dazu eine Kopie als `SUBNET_Installer.exe` im Projektordner.
+Schlüssel, Kanäle und Updates: [docs/RELEASES.md](docs/RELEASES.md).
 
-## Versions
+### Versionen
 
-Internal versions are SemVer (`0.0.1`), shown to users as `v0.0.001`.
-`v1.0.000` is the official release and is only set by Sandro.
+Intern SemVer (`0.1.2`), angezeigt als `v0.1.002`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+
+---
+
+<div align="center">
+
+SUBNET ist proprietäre Software, siehe [LICENSE](LICENSE). © SUBNET
+
+</div>
