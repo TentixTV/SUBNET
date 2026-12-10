@@ -1,4 +1,4 @@
-﻿//! Local accounts.
+//! Local accounts.
 //!
 //! SUBNET has no central server: an account lives on this device. The password
 //! is never stored, only an Argon2id hash of it. Later phases attach a
@@ -35,6 +35,10 @@ pub enum AccountError {
     DisplayNameInvalid,
     #[error("password_too_short")]
     PasswordTooShort,
+    #[error("email_invalid")]
+    EmailInvalid,
+    #[error("email_taken")]
+    EmailTaken,
     #[error("invalid_credentials")]
     InvalidCredentials,
     #[error("storage: {0}")]
@@ -49,6 +53,8 @@ impl AccountError {
             Self::UsernameTaken => "username_taken",
             Self::DisplayNameInvalid => "display_name_invalid",
             Self::PasswordTooShort => "password_too_short",
+            Self::EmailInvalid => "email_invalid",
+            Self::EmailTaken => "email_taken",
             Self::InvalidCredentials => "invalid_credentials",
             Self::Storage(_) => "storage",
         }
@@ -63,6 +69,31 @@ pub struct Account {
     pub username: String,
     pub display_name: String,
     pub created_at: u64,
+    /// Contact address. Older accounts have none yet.
+    #[serde(default)]
+    pub email: String,
+}
+
+pub const EMAIL_MAX: usize = 254;
+
+/// Trims and lowercases an e-mail address and checks its shape:
+/// one `@`, something before it, a dot in the domain, no spaces.
+pub fn normalize_email(raw: &str) -> Result<String, AccountError> {
+    let e = raw.trim().to_lowercase();
+    let ok = e.len() <= EMAIL_MAX
+        && !e.chars().any(|c| c.is_whitespace() || c.is_control())
+        && match e.split_once('@') {
+            Some((local, domain)) => {
+                !local.is_empty()
+                    && !domain.contains('@')
+                    && domain.contains('.')
+                    && !domain.starts_with('.')
+                    && !domain.ends_with('.')
+                    && !domain.contains("..")
+            }
+            None => false,
+        };
+    if ok { Ok(e) } else { Err(AccountError::EmailInvalid) }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -94,6 +125,30 @@ impl AccountStore {
     }
 
     pub fn create(&self, username: &str, display_name: &str, password: &str) -> Result<Account, AccountError> {
+        self.create_inner(username, display_name, password, String::new())
+    }
+
+    /// Creates an account with a required e-mail address.
+    pub fn create_with_email(&self, username: &str, display_name: &str, email: &str, password: &str) -> Result<Account, AccountError> {
+        let email = normalize_email(email)?;
+        self.create_inner(username, display_name, password, email)
+    }
+
+    /// Sets or changes the e-mail address of an account.
+    pub fn set_email(&self, id: &str, email: &str) -> Result<Account, AccountError> {
+        let email = normalize_email(email)?;
+        let mut file = self.load()?;
+        if file.accounts.iter().any(|a| a.account.email == email && a.account.id != id) {
+            return Err(AccountError::EmailTaken);
+        }
+        let stored = file.accounts.iter_mut().find(|a| a.account.id == id).ok_or(AccountError::InvalidCredentials)?;
+        stored.account.email = email;
+        let acc = stored.account.clone();
+        self.save(&file)?;
+        Ok(acc)
+    }
+
+    fn create_inner(&self, username: &str, display_name: &str, password: &str, email: String) -> Result<Account, AccountError> {
         let username = normalize_username(username)?;
         let display_name = display_name.trim();
         let display_name = if display_name.is_empty() { username.clone() } else { display_name.to_owned() };
@@ -108,6 +163,9 @@ impl AccountStore {
         if file.accounts.iter().any(|a| a.account.username == username) {
             return Err(AccountError::UsernameTaken);
         }
+        if !email.is_empty() && file.accounts.iter().any(|a| a.account.email == email) {
+            return Err(AccountError::EmailTaken);
+        }
 
         let password_hash = hash(password)?;
 
@@ -116,6 +174,7 @@ impl AccountStore {
             username,
             display_name,
             created_at: now_secs(),
+            email,
         };
         file.accounts.push(StoredAccount { account: account.clone(), password_hash });
         self.save(&file)?;
@@ -270,6 +329,17 @@ mod tests {
         assert!(matches!(s.create("sandro", "", "short"), Err(AccountError::PasswordTooShort)));
         s.create("sandro", "", "supersecret").unwrap();
         assert!(matches!(s.create("Sandro", "", "supersecret"), Err(AccountError::UsernameTaken)));
+    }
+
+    #[test]
+    fn email_is_checked_and_unique() {
+        let (_d, s) = store();
+        assert!(matches!(s.create_with_email("nova", "", "nova", "supersecret"), Err(AccountError::EmailInvalid)));
+        assert!(matches!(s.create_with_email("nova", "", "a@b", "supersecret"), Err(AccountError::EmailInvalid)));
+        assert!(matches!(s.create_with_email("nova", "", "a b@c.de", "supersecret"), Err(AccountError::EmailInvalid)));
+        let acc = s.create_with_email("nova", "", " Nova@Example.de ", "supersecret").unwrap();
+        assert_eq!(acc.email, "nova@example.de");
+        assert!(matches!(s.create_with_email("kai", "", "nova@example.de", "supersecret"), Err(AccountError::EmailTaken)));
     }
 
     #[test]

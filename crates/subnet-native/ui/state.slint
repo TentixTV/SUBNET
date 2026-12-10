@@ -6,6 +6,7 @@ export global Ui {
     // ---- account
     in-out property <string> display-name;
     in-out property <string> username;
+    in-out property <string> email;
     in-out property <string> initials;
     in-out property <string> bio;
     in-out property <string> status-text;
@@ -168,6 +169,7 @@ export global Ui {
     callback test-link(string);
     callback toggle-fullscreen();
     callback change-name(string);
+    callback change-email(string);
     callback change-password(string, string, string);
     callback delete-account(string);
     callback draft-pick(string);

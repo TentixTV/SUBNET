@@ -114,6 +114,8 @@ fn auth_error(code: &str) -> &'static str {
         "display_name_invalid" => "Der Anzeigename darf höchstens 32 Zeichen haben.",
         "password_too_short" => "Das Passwort braucht mindestens 8 Zeichen.",
         "invalid_credentials" => "Benutzername oder Passwort stimmen nicht.",
+        "email_invalid" => "Das sieht nicht nach einer E-Mail-Adresse aus, z. B. du@beispiel.de.",
+        "email_taken" => "Diese E-Mail-Adresse gehört auf diesem PC schon zu einem Konto.",
         _ => "Das hat nicht geklappt. Versuch es noch einmal.",
     }
 }
@@ -240,6 +242,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     ui.set_signed_in(true);
     g.set_display_name(me.display_name.clone().into());
     g.set_username(me.username.clone().into());
+    g.set_email(me.email.clone().into());
     g.set_initials(view::initials(&me.display_name).into());
     g.set_bio(data.profile.bio.clone().into());
     g.set_status_text(data.profile.status_text.clone().into());
@@ -479,10 +482,10 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let (w, a) = (ui.as_weak(), app.clone());
-        ui.on_create_account(move |user, name, pass, remember| {
+        ui.on_create_account(move |user, name, email, pass, remember| {
             let ui = w.unwrap();
             let mut app = a.borrow_mut();
-            match app.accounts.create(user.trim(), name.trim(), &pass) {
+            match app.accounts.create_with_email(user.trim(), name.trim(), email.trim(), &pass) {
                 Ok(acc) => {
                     if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
                     app.me = Some(acc);
@@ -902,6 +905,18 @@ fn main() -> Result<(), slint::PlatformError> {
                 app.me = Some(acc);
                 g.set_account_dialog("".into());
                 reset_draft(&ui, &mut app);
+            }
+            Err(e) => g.set_account_error(auth_error(e.code()).into()),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_change_email, |ui, app, email| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        match app.accounts.set_email(&id, &email) {
+            Ok(acc) => {
+                app.me = Some(acc);
+                g.set_account_dialog("".into());
             }
             Err(e) => g.set_account_error(auth_error(e.code()).into()),
         }

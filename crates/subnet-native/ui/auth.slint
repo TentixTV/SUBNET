@@ -13,7 +13,7 @@ component Reveal inherits Rectangle {
     inner := VerticalLayout {
         y: 0;
         height: self.preferred-height;
-        padding-top: 16px;
+        padding-top: 12px;
         @children
     }
 }
@@ -62,11 +62,12 @@ export component AuthView inherits Rectangle {
     in property <bool> busy;
     in-out property <bool> creating: false;
     callback login(string, string, bool);
-    callback create(string, string, string, bool);
+    callback create(string, string, string, string, bool);
     callback clear-error();
 
     property <string> username;
     property <string> display-name;
+    property <string> email;
     property <string> password;
     property <string> password2;
     property <bool> remember: true;
@@ -114,12 +115,12 @@ export component AuthView inherits Rectangle {
         animate y, opacity { duration: 520ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
 
         col := VerticalLayout {
-            padding: 32px;
+            padding: creating ? 26px : 32px;
             HorizontalLayout {
                 alignment: center;
                 SubnetMark { size: 56px; }
             }
-            Rectangle { height: 16px; }
+            Rectangle { height: creating ? 12px : 16px; }
             Swap {
                 second: creating;
                 a: "Willkommen zurück";
@@ -135,19 +136,23 @@ export component AuthView inherits Rectangle {
                 a: "Melde dich mit deinem SUBNET-Konto auf diesem PC an.";
                 b: "Dein Konto liegt nur auf diesem PC. Kein fremder Server, kein Mitlesen.";
             }
-            Rectangle { height: 16px; }
+            Rectangle { height: creating ? 12px : 16px; }
             Field { label: "Benutzername"; placeholder: "z. B. nova"; text <=> root.username; accepted => { root.submit(); } }
             Reveal {
                 open: creating;
                 Field { label: "Anzeigename"; placeholder: "So sehen dich andere"; text <=> root.display-name; }
             }
-            Rectangle { height: 16px; }
+            Reveal {
+                open: creating;
+                Field { label: "E-Mail-Adresse"; placeholder: "du@beispiel.de"; text <=> root.email; accepted => { root.submit(); } }
+            }
+            Rectangle { height: creating ? 12px : 16px; }
             Field { label: "Passwort"; placeholder: "Mindestens 8 Zeichen"; password: true; text <=> root.password; accepted => { root.submit(); } }
             Reveal {
                 open: creating;
                 Field { label: "Passwort wiederholen"; password: true; text <=> root.password2; accepted => { root.submit(); } }
             }
-            Rectangle { height: 16px; }
+            Rectangle { height: creating ? 12px : 16px; }
 
             HorizontalLayout {
                 spacing: 10px;
@@ -181,7 +186,7 @@ export component AuthView inherits Rectangle {
                     wrap: word-wrap;
                 }
             }
-            Rectangle { height: 16px; }
+            Rectangle { height: creating ? 12px : 16px; }
 
             Btn {
                 height: 44px;
@@ -190,7 +195,7 @@ export component AuthView inherits Rectangle {
                 enabled: !busy && username != "" && password != "";
                 clicked => { root.submit(); }
             }
-            Rectangle { height: 16px; }
+            Rectangle { height: creating ? 12px : 16px; }
             HorizontalLayout {
                 alignment: center;
                 spacing: 6px;
@@ -209,8 +214,9 @@ export component AuthView inherits Rectangle {
     function submit() {
         local-error = "";
         if creating {
+            if email == "" { local-error = "Bitte gib deine E-Mail-Adresse an."; return; }
             if password != password2 { local-error = "Die Passwörter stimmen nicht überein."; return; }
-            root.create(username, display-name == "" ? username : display-name, password, remember);
+            root.create(username, display-name == "" ? username : display-name, email, password, remember);
         } else {
             root.login(username, password, remember);
         }

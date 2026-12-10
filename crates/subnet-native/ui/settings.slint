@@ -227,6 +227,7 @@ component AccountPage inherits VerticalLayout {
                 Card {
                     Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
                     Row { title: "Benutzername"; desc: "@" + Ui.username + " · kann nicht geändert werden"; }
+                    Row { title: "E-Mail-Adresse"; desc: Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: Ui.email != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
                     Row {
                         title: "SUBNET-ID"; desc: Ui.subnet-id; last: true;
                         Btn { kind: "ghost"; text: copied ? "Kopiert" : "Kopieren"; clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; } }
@@ -736,6 +737,26 @@ component NameDialog inherits Rectangle {
     }
 }
 
+component EmailDialog inherits Rectangle {
+    property <string> mail: Ui.email;
+    Modal {
+        title: Ui.email != "" ? "E-Mail-Adresse ändern" : "E-Mail-Adresse hinzufügen";
+        close => { Ui.account-dialog = ""; }
+        Rectangle { height: 16px; }
+        FormLabel { text: "E-Mail-Adresse"; }
+        Rectangle { height: 6px; }
+        Input { placeholder: "du@beispiel.de"; text <=> mail; edited(t) => { mail = t; } accepted => { Ui.change-email(mail); } init => { self.focus(); } }
+        Rectangle { height: 8px; }
+        Text { text: "Sie bleibt auf diesem PC und ist für andere nicht sichtbar."; color: Theme.mist-dim; font-size: 13px; wrap: word-wrap; }
+        if Ui.account-error != "": Rectangle { height: 10px; }
+        if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        DialogFooter {
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.account-dialog = ""; } }
+            Btn { text: "Speichern"; enabled: mail != ""; clicked => { Ui.change-email(mail); } }
+        }
+    }
+}
+
 component PasswordDialog inherits Rectangle {
     property <string> current;
     property <string> next;
@@ -927,6 +948,7 @@ export component Settings inherits Rectangle {
 
     // account dialogs
     if Ui.account-dialog == "name": NameDialog { }
+    if Ui.account-dialog == "email": EmailDialog { }
     if Ui.account-dialog == "password": PasswordDialog { }
     if Ui.account-dialog == "delete": DeleteAccountDialog { }
 }

@@ -40,7 +40,7 @@ export component AppWindow inherits Window {
     in-out property <bool> is-maximized;
 
     callback login(string, string, bool);
-    callback create-account(string, string, string, bool);
+    callback create-account(string, string, string, string, bool);
     callback win-drag();
     callback win-minimize();
     callback win-maximize();
@@ -66,7 +66,7 @@ export component AppWindow inherits Window {
                 error: auth-error;
                 busy: auth-busy;
                 login(u, p, r) => { root.login(u, p, r); }
-                create(u, d, p, r) => { root.create-account(u, d, p, r); }
+                create(u, d, e, p, r) => { root.create-account(u, d, e, p, r); }
                 clear-error => { auth-error = ""; }
             }
             if signed-in: Shell { }
