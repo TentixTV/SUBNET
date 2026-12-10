@@ -140,7 +140,7 @@ fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
 
-fn open_url(url: &str) {
+pub fn open_url(url: &str) {
     if url.starts_with("http://") || url.starts_with("https://") {
         let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
     }

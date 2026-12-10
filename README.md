@@ -82,8 +82,10 @@ Geräte direkt miteinander.
 |---|---|
 | ![Start-Animation](docs/screenshots/53-nativ-start-animation.png) | ![Freund hinzufügen](docs/screenshots/55-nativ-freund-hinzufuegen.png) |
 | **Start:** der Satellit zieht seine Bahn um das Logo | **Freund hinzufügen:** mit der SUBNET-ID |
-| ![Anmelden](docs/screenshots/41-nativ-anmelden.png) | ![Startseite](docs/screenshots/42-nativ-start.png) |
-| **Anmelden:** Konto liegt nur auf deinem PC | **Startseite:** Freunde, Anfragen, Fiber und "Gerade aktiv" |
+| ![Tray-Menü](docs/screenshots/56-nativ-tray-menue.png) | ![Anmelden](docs/screenshots/41-nativ-anmelden.png) |
+| **Tray-Menü:** Rechtsklick unten rechts, mit Update-Suche | **Anmelden:** Konto liegt nur auf deinem PC |
+| ![Startseite](docs/screenshots/42-nativ-start.png) | |
+| **Startseite:** Freunde, Anfragen, Fiber und "Gerade aktiv" | |
 | ![Server-Chat](docs/screenshots/44-nativ-chat.png) | ![Server erstellen](docs/screenshots/43-nativ-server-erstellen.png) |
 | **Server-Chat:** Kanäle, Nachrichten, Sprachkanäle | **Server erstellen:** eigene Icons für jede Vorlage |
 | ![Einstellungen](docs/screenshots/52-nativ-konto-email.png) | ![Datenschutz](docs/screenshots/47-nativ-datenschutz.png) |
