@@ -30,6 +30,7 @@ export function AuthScreen({ info, initialMode, onSignedIn }: Props) {
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const switchMode = (next: Mode) => {
@@ -50,8 +51,8 @@ export function AuthScreen({ info, initialMode, onSignedIn }: Props) {
     try {
       const account =
         mode === "login"
-          ? await api.accountLogin(username, password)
-          : await api.accountCreate(username, displayName, password);
+          ? await api.accountLogin(username, password, remember)
+          : await api.accountCreate(username, displayName, password, remember);
       onSignedIn(account);
     } catch (err) {
       setError(typeof err === "string" && err in ERRORS ? err : "storage");
@@ -140,6 +141,14 @@ export function AuthScreen({ info, initialMode, onSignedIn }: Props) {
               />
             </Field>
           )}
+
+          <label className="remember">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <span className="remember__box" aria-hidden="true">
+              <Icon name="check" size={14} />
+            </span>
+            Angemeldet bleiben
+          </label>
 
           <p className="auth__error" role="alert">
             {error ? ERRORS[error] : ""}

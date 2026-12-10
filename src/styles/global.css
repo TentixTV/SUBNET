@@ -1,6 +1,7 @@
 @import "@fontsource-variable/sora";
 @import "@fontsource-variable/manrope";
 @import "./tokens.css";
+@import "./ui.css";
 
 *,
 *::before,
@@ -47,7 +48,9 @@ body {
 }
 
 input,
-button {
+button,
+textarea,
+select {
   font: inherit;
   color: inherit;
 }
@@ -94,4 +97,27 @@ button {
 input::-ms-reveal,
 input::-ms-clear {
   display: none;
+}
+
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+/* Sign-in -> app: the card rushes forward and dissolves while the window grows. */
+.auth-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-stage--entering {
+  animation: auth-dive 520ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  pointer-events: none;
+}
+
+@keyframes auth-dive {
+  to { opacity: 0; transform: scale(1.35); filter: blur(6px); }
 }

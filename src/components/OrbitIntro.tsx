@@ -6,7 +6,8 @@ import { INTRO } from "./introTimeline";
 import "./OrbitIntro.css";
 
 const DURATION_MS = INTRO.done * 1000;
-const LEAVE_AT_MS = INTRO.leave * 1000;
+const ZOOM_AT_MS = INTRO.zoom * 1000;
+const STARTUP_SOUND_KEY = "subnet.startupSound";
 
 /** Deterministic star field so every start looks the same calm sky. */
 function makeStars(count: number) {
@@ -24,26 +25,36 @@ function makeStars(count: number) {
 /**
  * Startup sequence: stars appear, the SUBNET mark settles in, a satellite
  * draws its orbit once around it and bursts into sparks, the wordmark opens up,
- * then everything steps back to reveal the app, with a synced sound. Click or any key skips it.
+ * waits a breath, then the camera dives into the mark while the window grows
+ * into the app. Synced sound. Click or any key skips it.
  */
-export function OrbitIntro({ onDone }: { onDone: () => void }) {
+export function OrbitIntro({ onDone, onZoom }: { onDone: () => void; onZoom?: () => void }) {
   const stars = useMemo(() => makeStars(70), []);
   const [leaving, setLeaving] = useState(false);
+  const [zooming, setZooming] = useState(false);
+  const zoomed = useRef(false);
+  const zoom = () => {
+    if (zoomed.current) return;
+    zoomed.current = true;
+    setZooming(true);
+    onZoom?.();
+  };
   const [startedAt] = useState(() => performance.now());
   const sound = useRef<StartupSound | null>(null);
 
   const skip = () => {
     sound.current?.stop();
     sound.current = null;
+    zoom();
     setLeaving(true);
-    setTimeout(onDone, 260);
+    setTimeout(onDone, 420);
   };
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) sound.current = playStartupSound();
+    if (!reduced && localStorage.getItem(STARTUP_SOUND_KEY) !== "off") sound.current = playStartupSound();
     let finished = false;
-    const leave = setTimeout(() => setLeaving(true), reduced ? 150 : LEAVE_AT_MS);
+    const leave = setTimeout(zoom, reduced ? 150 : ZOOM_AT_MS);
     const done = setTimeout(() => {
       finished = true; // the chime tail may ring on into the app
       onDone();
@@ -62,7 +73,7 @@ export function OrbitIntro({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className={`intro${leaving ? " intro--leaving" : ""}`}
+      className={`intro${zooming ? " intro--zooming" : ""}${leaving ? " intro--leaving" : ""}`}
       onClick={skip}
       aria-label="SUBNET startet"
       role="img"

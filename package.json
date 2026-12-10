@@ -1,7 +1,7 @@
 {
   "name": "subnet",
   "private": true,
-  "version": "0.0.6",
+  "version": "0.1.0",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
@@ -25,6 +25,7 @@
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/sora": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
     "react": "^19.3.1",

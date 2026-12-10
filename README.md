@@ -3,7 +3,7 @@
 Local-first chat platform for Windows. Communities, chat and voice without a
 central server. Proprietary software, see [LICENSE](LICENSE).
 
-> Status: **v0.0.006** (alpha, no download yet)
+> Status: **v0.1.000** (alpha, no download yet)
 
 ![Konto erstellen](docs/screenshots/03-konto-ausgefuellt.png)
 
@@ -20,7 +20,7 @@ central server. Proprietary software, see [LICENSE](LICENSE).
 
 ```
 assets/brand/        logo (subnet-mark.png) and app icon source (app-icon.png)
-crates/subnet-core/  platform-independent core: accounts, versioning
+crates/subnet-core/  platform-independent core: accounts, user data, media, session, versioning
 src/                 UI (components/, screens/, lib/, styles/)
 src-tauri/           desktop shell: window, commands, updater, bundle config
 scripts/             build helpers (build-alpha.ps1)

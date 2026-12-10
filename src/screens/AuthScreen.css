@@ -232,3 +232,41 @@
   font-size: var(--text-xs);
   color: var(--mist-dim);
 }
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--mist);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.remember input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.remember__box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.remember input:checked + .remember__box {
+  background: var(--orbit);
+  border-color: var(--orbit);
+  color: #fff;
+}
+
+.remember input:focus-visible + .remember__box {
+  outline: 2px solid var(--orbit);
+  outline-offset: 2px;
+}

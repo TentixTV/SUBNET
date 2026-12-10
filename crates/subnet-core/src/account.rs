@@ -109,11 +109,7 @@ impl AccountStore {
             return Err(AccountError::UsernameTaken);
         }
 
-        let salt = SaltString::generate(&mut OsRng);
-        let password_hash = Argon2::default()
-            .hash_password(password.as_bytes(), &salt)
-            .map_err(|e| AccountError::Storage(e.to_string()))?
-            .to_string();
+        let password_hash = hash(password)?;
 
         let account = Account {
             id: new_id(),
@@ -134,11 +130,50 @@ impl AccountStore {
             .into_iter()
             .find(|a| a.account.username == username)
             .ok_or(AccountError::InvalidCredentials)?;
-        let hash = PasswordHash::new(&stored.password_hash).map_err(|e| AccountError::Storage(e.to_string()))?;
-        Argon2::default()
-            .verify_password(password.as_bytes(), &hash)
-            .map_err(|_| AccountError::InvalidCredentials)?;
+        verify(&stored.password_hash, password)?;
         Ok(stored.account)
+    }
+
+    pub fn get(&self, id: &str) -> Result<Account, AccountError> {
+        self.load()?
+            .accounts
+            .into_iter()
+            .find(|a| a.account.id == id)
+            .map(|s| s.account)
+            .ok_or(AccountError::InvalidCredentials)
+    }
+
+    pub fn update_display_name(&self, id: &str, display_name: &str) -> Result<Account, AccountError> {
+        let name = display_name.trim();
+        if name.is_empty() || name.chars().count() > DISPLAY_NAME_MAX || name.chars().any(char::is_control) {
+            return Err(AccountError::DisplayNameInvalid);
+        }
+        let mut file = self.load()?;
+        let stored = file.accounts.iter_mut().find(|a| a.account.id == id).ok_or(AccountError::InvalidCredentials)?;
+        stored.account.display_name = name.to_owned();
+        let account = stored.account.clone();
+        self.save(&file)?;
+        Ok(account)
+    }
+
+    pub fn change_password(&self, id: &str, current: &str, new_password: &str) -> Result<(), AccountError> {
+        if new_password.chars().count() < PASSWORD_MIN {
+            return Err(AccountError::PasswordTooShort);
+        }
+        let mut file = self.load()?;
+        let stored = file.accounts.iter_mut().find(|a| a.account.id == id).ok_or(AccountError::InvalidCredentials)?;
+        verify(&stored.password_hash, current)?;
+        stored.password_hash = hash(new_password)?;
+        self.save(&file)
+    }
+
+    /// Removes the account after checking its password.
+    pub fn delete(&self, id: &str, password: &str) -> Result<(), AccountError> {
+        let mut file = self.load()?;
+        let index = file.accounts.iter().position(|a| a.account.id == id).ok_or(AccountError::InvalidCredentials)?;
+        verify(&file.accounts[index].password_hash, password)?;
+        file.accounts.remove(index);
+        self.save(&file)
     }
 
     fn load(&self) -> Result<StoreFile, AccountError> {
@@ -164,6 +199,21 @@ impl AccountStore {
     }
 }
 
+fn hash(password: &str) -> Result<String, AccountError> {
+    let salt = SaltString::generate(&mut OsRng);
+    Argon2::default()
+        .hash_password(password.as_bytes(), &salt)
+        .map(|h| h.to_string())
+        .map_err(|e| AccountError::Storage(e.to_string()))
+}
+
+fn verify(stored_hash: &str, password: &str) -> Result<(), AccountError> {
+    let parsed = PasswordHash::new(stored_hash).map_err(|e| AccountError::Storage(e.to_string()))?;
+    Argon2::default()
+        .verify_password(password.as_bytes(), &parsed)
+        .map_err(|_| AccountError::InvalidCredentials)
+}
+
 fn normalize_username(raw: &str) -> Result<String, AccountError> {
     let name = raw.trim().to_lowercase();
     let len = name.chars().count();
@@ -174,13 +224,13 @@ fn normalize_username(raw: &str) -> Result<String, AccountError> {
     Ok(name)
 }
 
-fn new_id() -> String {
+pub(crate) fn new_id() -> String {
     let mut bytes = [0u8; 16];
     OsRng.fill_bytes(&mut bytes);
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn now_secs() -> u64 {
+pub(crate) fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
@@ -220,6 +270,19 @@ mod tests {
         assert!(matches!(s.create("sandro", "", "short"), Err(AccountError::PasswordTooShort)));
         s.create("sandro", "", "supersecret").unwrap();
         assert!(matches!(s.create("Sandro", "", "supersecret"), Err(AccountError::UsernameTaken)));
+    }
+
+    #[test]
+    fn change_password_and_delete() {
+        let (_d, s) = store();
+        let acc = s.create("sandro", "", "supersecret").unwrap();
+        assert!(matches!(s.change_password(&acc.id, "wrong-one", "newsecret1"), Err(AccountError::InvalidCredentials)));
+        s.change_password(&acc.id, "supersecret", "newsecret1").unwrap();
+        assert!(s.login("sandro", "supersecret").is_err());
+        s.login("sandro", "newsecret1").unwrap();
+        assert!(s.delete(&acc.id, "supersecret").is_err());
+        s.delete(&acc.id, "newsecret1").unwrap();
+        assert!(s.list().unwrap().is_empty());
     }
 
     #[test]

@@ -12,11 +12,37 @@
   transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out), filter 520ms var(--ease-out);
 }
 
+/* The dive: the mark rushes towards the viewer, stars stream past, then the app is there. */
+.intro--zooming {
+  pointer-events: none;
+  animation: intro-out 800ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.intro--zooming .intro__stage {
+  transition: transform 800ms cubic-bezier(0.7, 0, 0.84, 0), filter 800ms ease-in;
+  transform: scale(9);
+  filter: blur(2px);
+}
+
+.intro--zooming .intro__stars {
+  transition: transform 800ms cubic-bezier(0.6, 0, 0.8, 0.2);
+  transform: scale(2.4);
+}
+
+.intro--zooming .intro__word {
+  transition: opacity 260ms ease-out, transform 600ms ease-in;
+  opacity: 0 !important;
+  transform: translateY(40px) scale(1.4);
+}
+
+@keyframes intro-out {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .intro--leaving {
   opacity: 0;
-  transform: scale(1.06);
-  filter: blur(6px);
-  pointer-events: none;
+  transition: opacity 400ms ease-out;
 }
 
 .intro__stars {

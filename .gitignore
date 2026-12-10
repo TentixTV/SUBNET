@@ -5,6 +5,9 @@ target/
 src-tauri/target/
 src-tauri/gen/
 
+# local installer copy (no public download)
+SUBNET_Installer.exe
+
 # signing keys & secrets: NIEMALS committen
 *.key
 *.key.pub.bak

@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.1.000 (alpha): die Hauptanwendung
+
+The first big update: SUBNET now has a full main app after sign-in.
+
+- **Transition:** after the orbit intro the view zooms in and the window grows smoothly to 1200×850. F11 toggles fullscreen. "Angemeldet bleiben" restores your session on the next start.
+- **Layout:** server rail on the left, sidebar, profile bar at the bottom left (mic, sound and settings, each with its own sound; Strg+Shift+M / Strg+Shift+D).
+- **Servers:** create, edit, delete (confirm by typing the name), picture (PNG, JPG, WEBP or animated GIF), colour, text and voice channels, right-click menu, Strg+K switcher.
+- **Chat:** messages with day separators, edit (Arrow up) and delete, unread badges 1–9+, message sound.
+- **Link protection:** links are checked on your device; fake brand domains, shorteners and bait words get a warning before opening.
+- **Statuses:** Online, Beschäftigt (crescent), Nicht stören (no messages, no sounds) and Offline (thick grey ring) with a duration (30 min up to 7 days, or until you switch back), plus a fifth status you draw yourself in the **Status-Studio** (16×16 pixels, up to 60 frames, onion skin, presets).
+- **Profile:** profile picture and banner (GIFs free for everyone), profile colour, status text, about me.
+- **Friends:** friends page with empty states, Nachrichtenanfragen (received, sent, filtered), add friend with your SUBNET-ID. Sending between devices comes in a later update.
+- **Fiber:** Fiber and Fiber Classic as optional support plans, 4 Uplinks for servers. Not purchasable yet.
+- **Settings:** Mein Konto (name, password, delete account), Profil, Status-Studio, Datenschutz & Sicherheit, Sprache & Video (mic test), Töne & Hinweise, Darstellung, Tastenkürzel, Über SUBNET.
+- `scripts/build-alpha.ps1` now also copies the newest setup to `SUBNET_Installer.exe` in the project folder (not in git).
+
+![Freunde](docs/screenshots/10-freunde.png)
+![Status](docs/screenshots/11-profil-status.png)
+![Server-Chat](docs/screenshots/13-server-chat.png)
+![Status-Studio](docs/screenshots/16-status-studio.png)
+![Fiber](docs/screenshots/17-fiber.png)
+
 ## v0.0.006 (alpha)
 
 - Removed the "Lokal gespeichert" label from the sign-in screen.

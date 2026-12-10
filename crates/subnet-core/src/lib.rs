@@ -4,6 +4,9 @@
 //! it can later be reused by the mobile apps (iOS/Android) unchanged.
 
 pub mod account;
+pub mod media;
+pub mod session;
+pub mod userdata;
 pub mod version;
 
 pub use account::{Account, AccountError, AccountStore};
