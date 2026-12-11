@@ -98,7 +98,7 @@ export component FriendRow inherits Rectangle {
     background: t.has-hover ? Theme.hover : transparent;
     t := TouchArea { mouse-cursor: pointer; clicked => { if f.state == "friend" { Ui.open-dm(f.id); } } }
     Rectangle { x: 10px; y: 0; width: parent.width - 20px; height: 1px; background: t.has-hover ? transparent : Theme.line; }
-    Avatar { x: 12px; y: 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; has-image: f.has-image; image: f.img; }
+    Avatar { x: 12px; y: 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; under: Theme.main; has-image: f.has-image; image: f.img; }
     Text { x: 60px; y: 12px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
     Text { x: 60px + nm.width + 6px; y: 13px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
     nm := Text { x: -1000px; text: f.name; font-size: 15px; font-weight: 700; }
@@ -194,6 +194,77 @@ export component MemberList inherits Rectangle {
                 height: m.presence == g.p ? 44px : 0px;
                 m: m;
             }
+        }
+    }
+}
+
+// Someone's profile card, next to their name or picture in a chat.
+export component UserCard inherits Rectangle {
+    in property <length> area-w;
+    in property <length> area-h;
+    property <FriendItem> f: Ui.card;
+    x: max(8px, min(area-w - self.width - 8px, Ui.card-x));
+    y: max(44px, min(area-h - self.height - 8px, Ui.card-y));
+    width: 340px;
+    height: col.preferred-height;
+    border-radius: 18px;
+    background: Theme.float;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000090;
+    clip: true;
+    opacity: 0;
+    init => { self.opacity = 1; }
+    animate opacity { duration: Theme.calm ? 0ms : 140ms; }
+    TouchArea { }
+    col := VerticalLayout {
+        Rectangle {
+            height: 84px;
+            background: @linear-gradient(160deg, f.accent.brighter(25%) 0%, f.accent.darker(25%) 100%);
+        }
+        Rectangle {
+            height: 54px;
+            Rectangle {
+                x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
+                Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
+            }
+            if f.status != "": Rectangle {
+                property <bool> roll: sh.has-hover && full.preferred-height > 20px;
+                x: 114px; y: 6px; z: 2;
+                width: parent.width - 128px;
+                height: roll ? min(160px, full.preferred-height + 20px) : 38px;
+                border-radius: 14px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line-strong;
+                clip: true;
+                animate height { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
+                sh := TouchArea { }
+                if !roll: Text { x: 12px; width: parent.width - 24px; height: 38px; text: f.status; color: Theme.starlight; font-size: 13px; overflow: elide; vertical-alignment: center; }
+                full := Text { x: 12px; y: 10px; width: parent.width - 24px; text: f.status; color: Theme.starlight; font-size: 13px; wrap: word-wrap; visible: roll; }
+            }
+        }
+        VerticalLayout {
+            padding: 18px;
+            padding-top: 0px;
+            spacing: 4px;
+            Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 20px; wrap: word-wrap; }
+            Text { text: f.username + (f.test ? "  •  Testfreund" : ""); color: Theme.starlight; font-size: 14px; }
+            Rectangle { height: 6px; }
+            Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
+            if f.act-kind != "": Rectangle { height: 8px; }
+            if f.act-kind != "": ActivityCard { compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
+            if !f.me && f.days > 0: Rectangle { height: 8px; }
+            if !f.me && f.days > 0: Rectangle {
+                height: 58px;
+                border-radius: 12px;
+                background: Theme.raised;
+                Text { x: 14px; y: 10px; text: "Befreundet seit"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+                Text { x: 14px; y: 30px; text: f.since + "  (" + f.days + (f.days == 1 ? " Tag)" : " Tage)"); color: Theme.starlight; font-size: 14px; }
+            }
+            if !f.me && !(Ui.view == "dm" && Ui.dm-id == f.id): Rectangle { height: 10px; }
+            if !f.me && !(Ui.view == "dm" && Ui.dm-id == f.id): Btn { icon: Icons.chat; text: "Nachricht schreiben"; clicked => { Ui.card-open = false; Ui.open-dm(f.id); } }
         }
     }
 }
@@ -308,7 +379,7 @@ export component InviteDialog inherits Rectangle {
                     border-radius: 10px;
                     background: rt.has-hover ? Theme.hover : transparent;
                     rt := TouchArea { }
-                    Avatar { x: 8px; y: 10px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: rt.has-hover ? Theme.hover : Theme.float; has-image: f.has-image; image: f.img; }
+                    Avatar { x: 8px; y: 10px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: rt.has-hover ? Theme.hover : Theme.float; under: Theme.float; has-image: f.has-image; image: f.img; }
                     Text { x: 56px; y: 10px; width: parent.width - 170px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; overflow: elide; }
                     Text { x: 56px; y: 30px; width: parent.width - 170px; text: f.username; color: Theme.mist; font-size: 12.5px; overflow: elide; }
                     Btn {

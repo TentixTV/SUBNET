@@ -108,6 +108,7 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
         let time = clock(m.created_at, &data.settings);
         out.push(MessageItem {
             id: m.id.clone().into(),
+            author_id: m.author_id.clone().into(),
             author: name.clone().into(),
             initials: initials(&name).into(),
             accent: color(if mine { &data.profile.accent_color } else { peer.map(|p| p.accent.as_str()).unwrap_or("#8a849e") }),

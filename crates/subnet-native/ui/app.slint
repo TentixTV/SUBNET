@@ -1,4 +1,5 @@
 import { BadgeTip } from "badgerow.slint";
+import { UserCard } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
 import { Theme } from "theme.slint";
@@ -271,6 +272,8 @@ export component AppWindow inherits Window {
         }
         if signed-in && Ui.inbox-open: InboxPanel { x: parent.width - self.width - 150px; y: 40px; }
         if signed-in && Ui.devtools-open: DevPanel { x: parent.width - self.width - 186px; y: 40px; }
+        if signed-in && Ui.card-open: TouchArea { clicked => { Ui.card-open = false; } }
+        if signed-in && Ui.card-open: UserCard { area-w: parent.width; area-h: parent.height; }
         if signed-in: BadgeTip { area-w: parent.width; }
     }
 }

@@ -162,6 +162,8 @@ export component Avatar inherits Rectangle {
     in property <length> size: 38px;
     in property <string> presence: "";
     in property <color> ring: Theme.side;
+    // what lies under a see-through ring (hover and selected rows), so the cut stays clean
+    in property <color> under: Theme.side;
     in property <image> image;
     in property <bool> has-image;
     width: size;
@@ -180,28 +182,30 @@ export component Avatar inherits Rectangle {
             vertical-alignment: center;
         }
     }
+    // the ring painted solid, so a see-through hover colour still cuts cleanly
+    property <color> flat: ring.with-alpha(1).mix(under, ring.to-hsv().alpha);
     if presence != "": Rectangle {
         // big pictures get a small dot, about the size it has on the profile bar
-        property <length> d: size > 48px ? max(14px, size * 0.2) : size * 0.36;
+        property <length> d: size > 48px ? max(14px, size * 0.2) : size * 0.32;
         property <length> rim: size > 48px ? 4px : 2px;
         x: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
         y: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
         width: d + rim * 2;
         height: d + rim * 2;
         border-radius: self.width / 2;
-        background: ring;
+        background: flat;
         Rectangle {
             width: d;
             height: d;
             border-radius: d / 2;
             background: Theme.status-color(presence);
             // Do not disturb: a bar; offline: a hollow ring; busy: a crescent.
-            if presence == "dnd": Rectangle { width: d * 0.55; height: d * 0.2; border-radius: 2px; background: ring; }
-            if presence == "offline": Rectangle { width: d * 0.42; height: d * 0.42; border-radius: d * 0.21; background: ring; }
-            if presence == "busy": Rectangle { x: -d * 0.12; y: -d * 0.12; width: d * 0.62; height: d * 0.62; border-radius: d * 0.31; background: ring; }
+            if presence == "dnd": Rectangle { width: d * 0.55; height: d * 0.2; border-radius: 2px; background: flat; }
+            if presence == "offline": Rectangle { width: d * 0.42; height: d * 0.42; border-radius: d * 0.21; background: flat; }
+            if presence == "busy": Rectangle { x: -d * 0.12; y: -d * 0.12; width: d * 0.62; height: d * 0.62; border-radius: d * 0.31; background: flat; }
             // Own status: the drawn pixel dot, animated by the app.
             if presence == "custom": Rectangle {
-                width: d; height: d; border-radius: d / 2; clip: true; background: ring;
+                width: d; height: d; border-radius: d / 2; clip: true; background: flat;
                 Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
             }
         }

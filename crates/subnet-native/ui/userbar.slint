@@ -218,7 +218,7 @@ export component UserBar inherits Rectangle {
     if menu-open: pmenu := Panel {
         x: 8px;
         y: pm-top;
-        width: 300px;
+        width: 340px;
         height: pcol.preferred-height;
         border-radius: 18px;
         clip: true;
@@ -232,26 +232,29 @@ export component UserBar inherits Rectangle {
                 if Ui.has-banner: Image { width: parent.width; height: parent.height; source: Ui.banner; image-fit: cover; }
             }
             Rectangle {
-                height: 52px;
+                height: 54px;
                 Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
                 }
-                // the status is a speech bubble next to the picture; an emoji in front, click to write
+                // the status is a speech bubble next to the picture, below the banner.
+                // Long text ends in "…"; hovering rolls the rest down smoothly.
                 bub := Rectangle {
+                    property <bool> roll: bh.has-hover && !sti.has-focus && full.preferred-height > 20px;
                     x: 114px;
-                    y: -38px;
-                    width: min(parent.width - 128px, max(124px, sti.preferred-width + 58px));
-                    height: 38px;
+                    y: 6px;
+                    z: 2;
+                    width: parent.width - 128px;
+                    height: roll ? min(160px, full.preferred-height + 20px) : 38px;
                     border-radius: 14px;
                     background: Theme.raised;
                     border-width: 1px;
                     border-color: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong;
                     drop-shadow-blur: 10px;
                     drop-shadow-color: #00000050;
-                    animate width { duration: Theme.fast; }
-                    Rectangle { x: -7px; y: parent.height - 10px; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: parent.border-color; }
-                    Rectangle { x: -14px; y: parent.height - 1px; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: parent.border-color; }
+                    clip: true;
+                    animate height { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
+                    bh := TouchArea { }
                     emb := Rectangle {
                         x: 6px; y: 5px; width: 28px; height: 28px; border-radius: 9px;
                         background: ebt.has-hover || emo-open ? Theme.hover : transparent;
@@ -259,13 +262,16 @@ export component UserBar inherits Rectangle {
                         if Ui.status-emoji != "": Text { text: Ui.status-emoji; font-size: 17px; horizontal-alignment: center; vertical-alignment: center; }
                         ebt := TouchArea { mouse-cursor: pointer; clicked => { fly-open = false; sub-kind = ""; emo-open = !emo-open; } }
                     }
-                    if status-draft == "" && !sti.has-focus: Text { x: 38px; height: parent.height; text: "Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    if status-draft == "" && !sti.has-focus: Text { x: 38px; height: 38px; text: "Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    // shown text: one line with "…", or the whole thing while hovered
+                    if !sti.has-focus && !roll: Text { x: 38px; width: parent.width - 50px; height: 38px; text: status-draft; color: Theme.starlight; font-size: 13px; overflow: elide; vertical-alignment: center; }
+                    full := Text { x: 38px; y: 10px; width: parent.width - 50px; text: status-draft; color: Theme.starlight; font-size: 13px; wrap: word-wrap; visible: roll; }
                     sti := TextInput {
                         x: 38px;
                         width: parent.width - 50px;
-                        height: parent.height;
+                        height: 38px;
                         text <=> status-draft;
-                        color: Theme.starlight;
+                        color: self.has-focus ? Theme.starlight : transparent;
                         font-size: 13px;
                         vertical-alignment: center;
                         single-line: true;
@@ -286,9 +292,10 @@ export component UserBar inherits Rectangle {
                     if Ui.pronouns != "": Text { text: Ui.pronouns; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
                 }
                 Rectangle { height: 4px; }
-                HorizontalLayout { alignment: start; BadgeRow { max-w: 264px; size: 20px; } }
-                if Ui.bio != "": Rectangle { height: 6px; }
+                HorizontalLayout { alignment: start; BadgeRow { max-w: 304px; size: 20px; } }
+                Rectangle { height: 6px; }
                 if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
+                if Ui.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
                 if Ui.act-kind != "": Rectangle { height: 8px; }
                 if Ui.act-kind != "": ActivityCard { compact: true; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; song: Ui.act-song; }
                 // linked accounts that are shown: no gaps for the hidden ones

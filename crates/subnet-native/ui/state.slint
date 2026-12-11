@@ -408,6 +408,14 @@ export global Ui {
     callback add-friend(string);
     callback friend-action(string, string);
     callback open-dm(string);
+    // someone's profile card, opened from a name or picture in the chat
+    in-out property <FriendItem> card;
+    in-out property <bool> card-open;
+    // the friend's profile next to a direct chat: hidden behind a tab until opened
+    in-out property <bool> dm-panel;
+    in-out property <length> card-x;
+    in-out property <length> card-y;
+    callback open-card(string, length, length);
     // members of the open server, grouped by presence
     in-out property <[FriendItem]> members;
     in-out property <int> members-online;

@@ -568,7 +568,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             let p = guild::in_channel(server, &me.id, channel);
             g.set_can_send(p & perm::SEND != 0);
             g.set_send_lock("In diesem Kanal darfst du keine Nachrichten senden.".into());
-            g.set_messages(model(view::messages(server, &channel.id, &me, &data)));
+            g.set_messages(model(faces(app, &me, &data, view::messages(server, &channel.id, &me, &data))));
             attach_gifs(ui);
             let own = server.messages.iter().rev().find(|m| m.channel_id == channel.id && m.author_id == me.id);
             g.set_last_own_id(own.map(|m| m.id.clone()).unwrap_or_default().into());
@@ -605,6 +605,29 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
         .cloned()
         .collect();
     ui.global::<Ui>().set_switch_items(model(app.switch_shown.clone()));
+}
+
+/// Profile pictures next to the messages: yours and, for accounts on this PC, theirs.
+fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -> Vec<MessageItem> {
+    let mut seen: HashMap<String, Option<Image>> = HashMap::new();
+    for m in list.iter_mut() {
+        let id = m.author_id.to_string();
+        let img = seen
+            .entry(id.clone())
+            .or_insert_with(|| {
+                if id == me.id {
+                    app.image(&data.profile.avatar)
+                } else {
+                    app.data.load(&id).ok().and_then(|d| app.image(&d.profile.avatar))
+                }
+            })
+            .clone();
+        if let Some(i) = img {
+            m.has_img = true;
+            m.img = i;
+        }
+    }
+    list
 }
 
 fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
@@ -648,7 +671,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                 g.set_dm(f.clone());
                 g.set_dm_id(f.id.clone());
                 let peer = social::friend(data, &app.dm);
-                g.set_messages(model(view::messages_from(data.dms.iter().filter(|m| m.channel_id == app.dm), me, data, peer)));
+                g.set_messages(model(faces(app, me, data, view::messages_from(data.dms.iter().filter(|m| m.channel_id == app.dm), me, data, peer))));
                 attach_gifs(ui);
                 let own = data.dms.iter().rev().find(|m| m.channel_id == app.dm && m.author_id == me.id);
                 g.set_last_own_id(own.map(|m| m.id.clone()).unwrap_or_default().into());
@@ -2819,6 +2842,23 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         g.set_toast("Konten zusammengeführt. Alles liegt jetzt in deinem Hauptkonto.".into());
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_open_card, |ui, app, id, x, y| {
+        let Some(me) = app.me.clone() else { return };
+        let Some(data) = app.data() else { return };
+        let item = if id.as_str() == me.id {
+            let owner = data.servers.iter().find(|s| s.id == app.server).is_some_and(|s| s.owner_id == me.id);
+            Some(friends::me_item(&app, &me, &data, owner))
+        } else {
+            data.friends.iter().find(|f| f.id == id.as_str()).map(|f| friends::item(&app, f, &data, &[]))
+        };
+        let g = ui.global::<Ui>();
+        if let Some(it) = item {
+            g.set_card(it);
+            g.set_card_x(x);
+            g.set_card_y(y);
+            g.set_card_open(true);
+        }
     });
     on!(ui, app, on_open_dm, |ui, app, id| {
         app.dm = id.to_string();

@@ -3,6 +3,9 @@ export struct ServerItem { id: string, name: string, initials: string, color: co
 export struct ChannelItem { id: string, name: string, voice: bool, unread: int, head: bool, cat: string, private: bool, muted: bool, collapsed: bool, hidden: bool, favorite: bool, pinned: bool, notify: string, mute-label: string }
 export struct MessageItem {
     id: string,
+    author-id: string,
+    has-img: bool,
+    img: image,
     author: string,
     initials: string,
     accent: color,
