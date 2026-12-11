@@ -79,7 +79,19 @@ impl App {
 
     fn update<T>(&self, change: impl FnOnce(&mut UserData, &str) -> Result<T, userdata::DataError>) -> Result<T, String> {
         let me = self.me.as_ref().ok_or("account")?;
-        self.data.update(&me.id, |d| change(d, &me.id)).map_err(|e| data_error(&e.code()).to_string())
+        let r = self.data.update(&me.id, |d| change(d, &me.id)).map_err(|e| data_error(&e.code()).to_string());
+        // main and second account share balance and quests
+        if r.is_ok() {
+            if let Ok(mine) = self.data.load(&me.id) {
+                if let Some(other) = mine.second.clone().or(mine.main.clone()) {
+                    let _ = self.data.update(&other, |o| {
+                        subnet_core::multi::share(&mine, o);
+                        Ok(())
+                    });
+                }
+            }
+        }
+        r
     }
 
     fn read_path(&self) -> Option<PathBuf> {
@@ -448,6 +460,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
 
     fill_friends(ui, app, &me, &data);
     servers::fill(ui, app, &me, &data);
+    fill_accounts(ui, app, &me, &data);
 
     // Ctrl+K targets.
     let mut items = vec![
@@ -943,6 +956,44 @@ fn patch_gifs(ui: &AppWindow, url: &str) {
                 }
             }
         }
+    }
+}
+
+fn fill_accounts(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
+    use subnet_core::multi;
+    let g = ui.global::<Ui>();
+    let main_id = d.main.clone().unwrap_or_else(|| me.id.clone());
+    let main_data = if main_id == me.id { Some(d.clone()) } else { app.data.load(&main_id).ok() };
+    let second_id = main_data.as_ref().and_then(|m| m.second.clone());
+    let locked = main_data.as_ref().map(multi::locked).unwrap_or(false) && second_id.is_some();
+    let mut list = Vec::new();
+    for (id, second) in [(Some(main_id.clone()), false), (second_id.clone(), true)] {
+        let Some(id) = id else { continue };
+        let Ok(acc) = app.accounts.get(&id) else { continue };
+        let accent = app.data.load(&id).map(|x| x.profile.accent_color).unwrap_or_default();
+        list.push(AccItem {
+            id: id.clone().into(),
+            initials: view::initials(&acc.display_name).into(),
+            name: acc.display_name.into(),
+            username: acc.username.into(),
+            accent: view::color(&accent),
+            current: id == me.id,
+            locked: second && locked && id != me.id,
+            second,
+        });
+    }
+    g.set_accounts(model(list));
+    g.set_acc_locked(locked);
+    match main_data.as_ref().map(multi::can_add) {
+        Some(Ok(())) => {
+            g.set_acc_can_add(true);
+            g.set_acc_why("".into());
+        }
+        Some(Err(e)) => {
+            g.set_acc_can_add(false);
+            g.set_acc_why(if second_id.is_some() { "".into() } else { e.into() });
+        }
+        None => g.set_acc_can_add(false),
     }
 }
 
@@ -2231,6 +2282,106 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Ok(())
         });
+        refresh(&ui, &mut app);
+    });
+    // ------------------------------------------------------------ second account
+    on!(ui, app, on_switch_account, |ui, app, id| {
+        let Some(me) = app.me.clone() else { return };
+        let Some(d) = app.data() else { return };
+        // only between the two linked accounts, and not into a locked one
+        let main_id = d.main.clone().unwrap_or_else(|| me.id.clone());
+        let Ok(main) = app.data.load(&main_id) else { return };
+        let linked = id.as_str() == main_id || main.second.as_deref() == Some(id.as_str());
+        if !linked || (id.as_str() != main_id && subnet_core::multi::locked(&main)) {
+            return;
+        }
+        let Ok(acc) = app.accounts.get(&id) else { return };
+        if app.session.get().is_some() {
+            let _ = app.session.set(&acc.id);
+        }
+        app.me = Some(acc);
+        app.server.clear();
+        app.channel.clear();
+        app.dm.clear();
+        app.load_read();
+        let g = ui.global::<Ui>();
+        g.set_overlay("".into());
+        g.set_view("home".into());
+        g.set_toast(format!("Du bist jetzt als {} angemeldet.", app.me.as_ref().map(|m| m.display_name.as_str()).unwrap_or("")).into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_add_second, |ui, app, user, name, pass| {
+        let g = ui.global::<Ui>();
+        let Some(me) = app.me.clone() else { return };
+        let Some(d) = app.data() else { return };
+        if let Err(e) = subnet_core::multi::can_add(&d) {
+            g.set_acc_error(e.into());
+            return;
+        }
+        let user = user.trim().to_string();
+        if user.chars().count() < 3 {
+            g.set_acc_error("Der Benutzername braucht mindestens 3 Zeichen.".into());
+            return;
+        }
+        let display = if name.trim().is_empty() { user.clone() } else { name.trim().to_string() };
+        let acc = match app.accounts.create(&user, &display, &pass) {
+            Ok(a) => a,
+            Err(e) => {
+                g.set_acc_error(auth_error(e.code()).into());
+                return;
+            }
+        };
+        let mut mine = d.clone();
+        let mut second = app.data.load(&acc.id).unwrap_or_default();
+        subnet_core::multi::link(&mut mine, &me.id, &mut second, &acc.id);
+        let _ = app.data.update(&me.id, |x| {
+            x.second = mine.second.clone();
+            Ok(())
+        });
+        let _ = app.data.update(&acc.id, |x| {
+            *x = second.clone();
+            Ok(())
+        });
+        if app.session.get().is_some() {
+            let _ = app.session.set(&acc.id);
+        }
+        app.me = Some(acc);
+        app.server.clear();
+        app.channel.clear();
+        app.dm.clear();
+        app.load_read();
+        g.set_overlay("".into());
+        g.set_view("home".into());
+        g.set_toast("Zweitkonto erstellt. Guthaben und Aufgaben teilt es mit deinem Hauptkonto.".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_merge_second, |ui, app| {
+        let Some(me) = app.me.clone() else { return };
+        let Some(d) = app.data() else { return };
+        let main_id = d.main.clone().unwrap_or_else(|| me.id.clone());
+        let Ok(mut main) = app.data.load(&main_id) else { return };
+        let Some(second_id) = main.second.clone() else { return };
+        let Ok(mut second) = app.data.load(&second_id) else { return };
+        subnet_core::multi::merge(&mut main, &mut second);
+        let _ = app.data.update(&main_id, |x| {
+            *x = main.clone();
+            Ok(())
+        });
+        let _ = app.data.update(&second_id, |x| {
+            *x = second.clone();
+            Ok(())
+        });
+        if me.id != main_id {
+            if let Ok(acc) = app.accounts.get(&main_id) {
+                app.me = Some(acc);
+                if app.session.get().is_some() {
+                    let _ = app.session.set(&main_id);
+                }
+                app.load_read();
+            }
+        }
+        let g = ui.global::<Ui>();
+        g.set_toast("Konten zusammengeführt. Alles liegt jetzt in deinem Hauptkonto.".into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_dm, |ui, app, id| {

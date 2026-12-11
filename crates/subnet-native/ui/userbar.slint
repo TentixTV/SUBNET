@@ -240,6 +240,8 @@ export component UserBar inherits Rectangle {
             Rectangle { height: 1px; background: Theme.line; }
             HorizontalLayout {
                 padding: 6px;
+                spacing: 4px;
+                MenuItem { icon: Icons.user; text: "Konten"; clicked => { close-menu(); Ui.acc-error = ""; Ui.overlay = "accounts"; } }
                 MenuItem { icon: Icons.logout; text: "Abmelden"; danger: true; clicked => { close-menu(); Ui.sign-out(); } }
             }
         }

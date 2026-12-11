@@ -13,6 +13,7 @@ import { GiftDialog } from "gift.slint";
 import { CheckoutDialog } from "checkout.slint";
 import { MemberList, DmProfile, SendCreditDialog, InviteDialog } from "social.slint";
 import { ServerSettings, ChannelSettings, ModDialog, ContextMenu } from "guild.slint";
+import { AccountsDialog } from "accounts.slint";
 
 // The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
 export component Shell inherits Rectangle {
@@ -83,6 +84,7 @@ export component Shell inherits Rectangle {
     if Ui.send-open: SendCreditDialog { }
     if Ui.overlay == "invite": InviteDialog { }
     if Ui.overlay == "server-settings": ServerSettings { }
+    if Ui.overlay == "accounts": AccountsDialog { }
     if Ui.cs-open: ChannelSettings { }
     if Ui.ctx-kind != "": ContextMenu { }
     if Ui.mod-kind != "": ModDialog { }

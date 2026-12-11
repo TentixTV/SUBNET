@@ -1,0 +1,83 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input } from "widgets.slint";
+import { Modal } from "parts.slint";
+import { Ui } from "state.slint";
+import { AccItem } from "types.slint";
+
+component AccRow inherits Rectangle {
+    in property <AccItem> a;
+    height: 64px;
+    border-radius: 12px;
+    background: a.current ? Theme.orbit.with-alpha(0.10) : (t.has-hover && !a.locked ? Theme.hover : Theme.rail);
+    border-width: 1px;
+    border-color: a.current ? Theme.orbit : Theme.line;
+    opacity: a.locked ? 0.55 : 1;
+    t := TouchArea { mouse-cursor: a.current || a.locked ? default : pointer; clicked => { if !a.current && !a.locked { Ui.switch-account(a.id); } } }
+    Avatar { x: 12px; y: 12px; size: 40px; name: a.initials; accent: a.accent; }
+    Text { x: 64px; y: 13px; text: a.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+    Text { x: 64px; y: 34px; text: "@" + a.username + (a.second ? "  •  Zweitkonto" : "  •  Hauptkonto"); color: Theme.mist; font-size: 12.5px; }
+    if a.current: Text { x: parent.width - self.width - 16px; height: parent.height; text: "Angemeldet"; color: Theme.orbit; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+    if !a.current && !a.locked: Text { x: parent.width - self.width - 16px; height: parent.height; text: "Wechseln"; color: t.has-hover ? Theme.starlight : Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+    if a.locked: Text { x: parent.width - self.width - 16px; height: parent.height; text: "Gesperrt ohne Fiber"; color: Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+}
+
+export component AccountsDialog inherits Rectangle {
+    property <string> user;
+    property <string> name;
+    property <string> pass;
+    property <bool> adding;
+    Modal {
+        title: "Konten";
+        lead: "Mit Fiber kannst du ein Zweitkonto haben. Beide teilen sich Guthaben und Aufgaben, du wechselst mit einem Klick.";
+        card-width: 480px;
+        close => { Ui.overlay = ""; }
+        Rectangle { height: 12px; }
+        VerticalLayout {
+            spacing: 8px;
+            for a in Ui.accounts: AccRow { a: a; }
+        }
+        if Ui.acc-locked: Rectangle { height: 10px; }
+        if Ui.acc-locked: Rectangle {
+            height: lk.preferred-height;
+            border-radius: 12px;
+            background: #ffcf5c14;
+            border-width: 1px;
+            border-color: #ffcf5c55;
+            lk := VerticalLayout {
+                padding: 14px;
+                spacing: 8px;
+                Text { text: "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."; color: Theme.starlight; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Btn { kind: "ghost"; text: "Fiber holen"; width: self.min-width; clicked => { Ui.overlay = "settings"; Ui.settings-section = "fiber"; } }
+                    Btn { text: "Zusammenführen"; width: self.min-width; clicked => { Ui.merge-second(); } }
+                }
+            }
+        }
+        Rectangle { height: 14px; }
+        if !adding && Ui.acc-can-add: HorizontalLayout { alignment: start; Btn { icon: Icons.user-plus; text: "Zweitkonto hinzufügen"; clicked => { adding = true; Ui.acc-error = ""; } } }
+        if !adding && !Ui.acc-can-add && Ui.acc-why != "": Text { text: Ui.acc-why; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+        if adding: VerticalLayout {
+            spacing: 8px;
+            Text { text: "Neues Zweitkonto"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+            Input { placeholder: "Benutzername (mindestens 3 Zeichen)"; text <=> user; edited(t) => { user = t; } }
+            Input { placeholder: "Anzeigename"; text <=> name; edited(t) => { name = t; } }
+            Input { placeholder: "Passwort"; password: true; text <=> pass; edited(t) => { pass = t; } accepted => { Ui.add-second(user, name, pass); } }
+            if Ui.acc-error != "": Text { text: Ui.acc-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                Btn { kind: "ghost"; text: "Abbrechen"; clicked => { adding = false; } }
+                Btn { text: "Erstellen und wechseln"; enabled: user.character-count >= 3 && pass != ""; clicked => { Ui.add-second(user, name, pass); } }
+            }
+        }
+        Rectangle { height: 14px; }
+        Rectangle { height: 1px; background: Theme.line; }
+        Rectangle { height: 10px; }
+        Text { text: "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."; color: Theme.mist-dim; font-size: 12px; wrap: word-wrap; }
+        Rectangle { height: 10px; }
+        HorizontalLayout { alignment: start; Btn { kind: "ghost"; icon: Icons.logout; text: "Mit einem anderen Konto anmelden"; clicked => { Ui.overlay = ""; Ui.sign-out(); } } }
+    }
+}

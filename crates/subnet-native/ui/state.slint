@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -438,6 +438,15 @@ export global Ui {
     in-out property <length> ctx-x;
     in-out property <length> ctx-y;
     in-out property <bool> ctx-owner;
+    // accounts
+    in-out property <[AccItem]> accounts;
+    in-out property <bool> acc-can-add;
+    in-out property <string> acc-why;
+    in-out property <bool> acc-locked;
+    in-out property <string> acc-error;
+    callback switch-account(string);
+    callback add-second(string, string, string);
+    callback merge-second();
     in-out property <color> server-color;
     in-out property <string> server-initials;
     in-out property <bool> server-has-icon;

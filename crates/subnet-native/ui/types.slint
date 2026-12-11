@@ -76,3 +76,4 @@ export struct PermRow { bit: int, name: string, desc: string, state: int }
 export struct ModMember { id: string, name: string, initials: string, accent: color, owner: bool, me: bool, roles: string, can-kick: bool, can-ban: bool, role-ids: [string] }
 export struct BanItem { id: string, name: string, reason: string, date: string }
 export struct AuditItem { who: string, what: string, reason: string, date: string, kind: string }
+export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool }

@@ -325,6 +325,10 @@ pub struct UserData {
     pub dms: Vec<Message>,
     pub test_friend_removed: bool,
     pub connections: Vec<crate::social::Connection>,
+    /// Second account linked to this one (set on the main account).
+    pub second: Option<String>,
+    /// Main account this one belongs to (set on the second account).
+    pub main: Option<String>,
 }
 
 /// One running or past subscription period.
@@ -433,6 +437,8 @@ impl Default for UserData {
             dms: Vec::new(),
             test_friend_removed: false,
             connections: Vec::new(),
+            second: None,
+            main: None,
         }
     }
 }
