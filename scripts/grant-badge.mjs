@@ -4,7 +4,7 @@
  *
  *   node scripts/grant-badge.mjs <SUBNET-ID or account id> <badge> [badge...]
  *
- * Badges: founder, moderator, supporter, bughunter1, bughunter2, bughunter3
+ * Badges: founder, moderator, supporter, bughunter1, bughunter2, bughunter3, verified, partner
  * The person pastes the code under Einstellungen > Abzeichen > Code einlösen.
  *
  * The private key never lives in the repository: it is read from
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const KNOWN = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3"];
+const KNOWN = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner"];
 const [id, ...badges] = process.argv.slice(2);
 if (!id || badges.length === 0) {
   console.error("Usage: node scripts/grant-badge.mjs <SUBNET-ID> <badge> [badge...]\nBadges: " + KNOWN.join(", "));

@@ -53,7 +53,7 @@ pub fn svg(id: &str) -> Option<&'static [u8]> {
 /// How a badge moves: 0 still, 1 a shine passes over it, 2 shine and sparkles.
 pub fn fx(id: &str) -> i32 {
     match id {
-        "age-9" | "age-10" | "age-11" | "age-12" | "fiber-5" | "fiber-6" | "fiber-7" | "classic-5" | "classic-6" | "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" | "alpha" => 1,
+        "age-9" | "age-10" | "age-11" | "age-12" | "fiber-5" | "fiber-6" | "fiber-7" | "classic-5" | "classic-6" | "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" | "alpha" | "partner" => 1,
         "age-13" | "age-14" | "age-15" | "age-16" | "fiber-8" | "fiber-9" | "classic-7" | "classic-8" | "uplink-11" | "uplink-12" | "uplink-13" => 2,
         _ => 0,
     }

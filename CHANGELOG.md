@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-15-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-5-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-16-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -17,6 +17,17 @@
 Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu lesen.
 
 <table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.2.000.md"><img src="docs/promo/update.png" alt="v0.2.000"></a>
+
+**[v0.2.000](docs/changelog/v0.2.000.md)**, 11.12.2026<br>
+**Sprachkanäle, Musik und Abzeichen, die mitwachsen**<br>
+<sub>Sprachkanäle mit Soundboard, Spotify-Player, Abzeichen mit Fortschritt, Uplinks in 13 Farben und Status mit Emoji.</sub>
+
+</td>
+<td width="50%"></td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.1.008.md"><img src="docs/promo/server.png" alt="v0.1.008"></a>
@@ -70,7 +81,13 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 
 Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen neuen Sachen. Jede Zeile führt zur eigenen Seite, dort kommst du mit den Pfeilen weiter.
 
-### Phase 2: die Haupt-App (v0.1.x, läuft)
+### Phase 3: SUBNET wird lebendig (v0.2.x, läuft)
+
+| | Version | Datum | Was passiert ist |
+|:---:|---|---|---|
+| **GROSS** | [**v0.2.000**](docs/changelog/v0.2.000.md) | 11.12.2026 | Sprachkanäle, Musik und Abzeichen, die mitwachsen |
+
+### Phase 2: die Haupt-App (v0.1.x, abgeschlossen)
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
@@ -96,6 +113,53 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.000](docs/changelog/v0.2.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
+
+*11.12.2026, Sprachkanäle, Musik und Abzeichen, die mitwachsen*
+
+### Sprache und Musik
+- **Spotify für alle:** was du hörst, siehst nicht nur du. Song, Stelle im Song und Cover gehen alle paar Sekunden an die anderen raus, deine Freunde sehen dich dann auch online. Stehst du auf "Offline" oder hast die Anzeige aus, wird nichts geteilt.
+- **Echte Logos** bei den Verbindungen: Spotify, Steam, Xbox, PlayStation, Twitch, YouTube, GitHub, Battle.net, Epic Games, Riot Games und Reddit. Auch die Spotify-Karte trägt jetzt das echte Logo.
+- **Sprachkanäle zum Beitreten:** ein Klick auf einen Sprachkanal und du bist drin, mit eigenem Klang. Du stehst unter dem Kanal, dein Ring leuchtet grün, wenn du sprichst. Unten links zeigt eine Leiste "Sprachchat verbunden", Kanal und Server, die Zeit, den Rauschfilter und Auflegen, darunter Kamera, Bildschirm teilen, Aktivitäten und ein Soundboard mit sechs Klängen. Die Übertragung an andere kommt mit dem Netzwerk-Update.
+- **Musik-Steuerung:** läuft Spotify, steht über deinem Profil ein kleiner Player mit Cover, Titel, Künstler, Album und Zeitleiste. Zufall, Zurück, Pause, Weiter und Wiederholen steuern Spotify direkt, ein Klick in die Zeitleiste spult.
+
+### Kanäle und Server
+- **Kategorien:** Kanäle sitzen jetzt in eigenen Kategorien, die du einklappen kannst. Eine Kategorie kann privat sein, dann sind alle Kanäle darin auch privat.
+- **Rechtsklick ins Leere** in der Kanalliste: stummgeschaltete Kanäle ausblenden, Kanal erstellen, Kategorie erstellen und zum Server einladen.
+- **Kanal erstellen** ist neu: Text oder Sprache, Name und gleich als privaten Kanal anlegen. Über das Plus an einer Kategorie landet er direkt darin.
+- **Kanäle stummschalten:** sie werden grau, zählen nichts mehr und lassen sich ausblenden.
+- **Neues Kanal-Menü** per Rechtsklick: als gelesen markieren, zu Favoriten (eigene Kategorie ganz oben), in den Kanal einladen, oben anpinnen, Link kopieren, bearbeiten, duplizieren, löschen und die Kanal-ID kopieren.
+- **Stummschalten mit Zeit:** 15 Minuten, 1, 3, 8 oder 24 Stunden oder bis du es wieder einschaltest. Im Menü steht dann, bis wann.
+- **Benachrichtigungen pro Kanal:** alle Nachrichten, nur @Erwähnungen oder nichts.
+- **Verschieben nach** einer anderen Kategorie direkt aus dem Menü. Läuft Spotify, kannst du Leute zum Mithören einladen.
+- **Einladen:** Freunde suchen und einladen, dazu ein Einladungslink zum Kopieren. Ohne Freunde zeigt Pippa, wie du welche findest.
+- Die Kanäle stehen nicht mehr in den Servereinstellungen, die bearbeitest du direkt in der Kanalliste.
+
+### Aussehen
+- **Neue Startanimation:** der Stern sieht jetzt aus wie im App-Icon, fliegt von links gegen den Uhrzeigersinn um den Ring, verschwindet hinter dem Logo und blitzt mit einem Pling dort auf, wo er im Icon sitzt. Dazu ein neuer Startsound. Der Stern wächst aus dem Nichts, und hinter dem Logo leuchtet er wie eine Sonne hinter einem Planeten: das Licht quillt drumherum hervor, Lichtstreifen ziehen durchs Bild. Der neue Startsound läuft genau mit: ein Funkeln beim Erscheinen, Rauschen im Flug, ein Anschwellen hinter dem Logo, ein Pling mit tiefem Schlag und ein letztes Rauschen beim Reinzoomen.
+- **Trennlinie** zwischen der Kanalliste und dem Inhalt, von oben bis unten.
+- Hinweise wie "Du darfst diesem Sprachkanal nicht beitreten" erscheinen jetzt wirklich unten im Fenster.
+
+### Profil unten links
+- Dein Profil unten links hat jetzt eine **eigene Sektion** über die ganze Breite, ohne runden Rahmen. Player und Sprachchat sitzen mit drin.
+- **Status mit Emoji:** vor deinen Status setzt du ein Emoji, mit Suche. Eigene Emojis kommen dazu, sobald Server welche haben.
+- Das Status-Menü klappt wieder zu, wenn du mit der Maus weggehst, und bleibt im Fenster, auch wenn du es klein ziehst.
+- Im Profil-Fenster ist die Lücke unter der Aktivität weg, der Online-Punkt am großen Bild ist kleiner und der Hinweis über einem Abzeichen wird am Rand nicht mehr abgeschnitten.
+- Bei **Mein Konto** stehen jetzt deine echten Abzeichen statt eines Alpha-Schildchens.
+
+### Abzeichen, die mitwachsen
+- Alle Abzeichen stehen oben zusammen. Fährst du über eines, siehst du daneben, wie du es bekommst.
+- Bei den Stufen-Abzeichen (Konto-Alter, Fiber, Fiber Classic, Uplinks) siehst du **deinen Fortschritt** mit Balken bis zur nächsten Stufe, dazu alle Stufen und **wann** du jede freischaltest.
+- Die Jahre 1 bis 10 beim Konto-Alter sind jetzt **echte Zahlen** als Abzeichen, jedes Jahr in eigener Farbe, die 10 mit Krone.
+- Neues Abzeichen **Partner-Server** neben dem verifizierten Server.
+
+### Uplinks
+- Jede der 13 Uplink-Stufen hat jetzt **ihre eigene Farbe**, und je höher die Stufe, desto mehr Pfeile zeigen nach oben.
+- Einen Server boosten heißt jetzt **linken**: ein Server ist dann zum Beispiel "4x gelinkt".
+- Uplinks zahlst du **monatlich**. Mit Fiber sind 4 dabei, jeder weitere kostet 3,49 € im Monat.
+- Das Uplink-Zeichen in den Einstellungen bewegt sich leicht, die Fiber-Vorteile haben leuchtende Kacheln bekommen.
+
 
 ## [v0.1.008](docs/changelog/v0.1.008.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
@@ -124,23 +188,6 @@ Das bisher größte Update. SUBNET fühlt sich jetzt richtig nach einer Communit
 - Und das Wichtigste: **die Rechte greifen auch wirklich.** Wer nicht schreiben darf, sieht eine gesperrte Leiste, versteckte Kanäle bleiben versteckt, Slow Mode bremst.
 - Kick und Bann gehen nur mit Begründung und landen im Audit-Log.
 - Rechtsklick-Menüs auf Kanälen und Mitgliedern. GIF-Serverbilder spielen beim Drüberfahren ab.
-- **Kategorien:** Kanäle sitzen jetzt in eigenen Kategorien, die du einklappen kannst. Eine Kategorie kann privat sein, dann sind alle Kanäle darin auch privat.
-- **Rechtsklick ins Leere** in der Kanalliste: stummgeschaltete Kanäle ausblenden, Kanal erstellen, Kategorie erstellen und zum Server einladen.
-- **Kanal erstellen** ist neu: Text oder Sprache, Name und gleich als privaten Kanal anlegen. Über das Plus an einer Kategorie landet er direkt darin.
-- **Spotify für alle:** was du hörst, siehst nicht nur du. Song, Stelle im Song und Cover gehen alle paar Sekunden an die anderen raus, deine Freunde sehen dich dann auch online. Stehst du auf "Offline" oder hast die Anzeige aus, wird nichts geteilt.
-- **Echte Logos** bei den Verbindungen: Spotify, Steam, Xbox, PlayStation, Twitch, YouTube, GitHub, Battle.net, Epic Games, Riot Games und Reddit. Auch die Spotify-Karte trägt jetzt das echte Logo.
-- **Neue Startanimation:** der Stern sieht jetzt aus wie im App-Icon, fliegt von links gegen den Uhrzeigersinn um den Ring, verschwindet hinter dem Logo und blitzt mit einem Pling dort auf, wo er im Icon sitzt. Dazu ein neuer Startsound. Der Stern wächst aus dem Nichts, und hinter dem Logo leuchtet er wie eine Sonne hinter einem Planeten: das Licht quillt drumherum hervor, Lichtstreifen ziehen durchs Bild. Der neue Startsound läuft genau mit: ein Funkeln beim Erscheinen, Rauschen im Flug, ein Anschwellen hinter dem Logo, ein Pling mit tiefem Schlag und ein letztes Rauschen beim Reinzoomen.
-- **Sprachkanäle zum Beitreten:** ein Klick auf einen Sprachkanal und du bist drin, mit eigenem Klang. Du stehst unter dem Kanal, dein Ring leuchtet grün, wenn du sprichst. Unten links zeigt eine Leiste "Sprachchat verbunden", Kanal und Server, die Zeit, den Rauschfilter und Auflegen, darunter Kamera, Bildschirm teilen, Aktivitäten und ein Soundboard mit sechs Klängen. Die Übertragung an andere kommt mit dem Netzwerk-Update.
-- **Musik-Steuerung:** läuft Spotify, steht über deinem Profil ein kleiner Player mit Cover, Titel, Künstler, Album und Zeitleiste. Zufall, Zurück, Pause, Weiter und Wiederholen steuern Spotify direkt, ein Klick in die Zeitleiste spult.
-- **Trennlinie** zwischen der Kanalliste und dem Inhalt, von oben bis unten.
-- Hinweise wie "Du darfst diesem Sprachkanal nicht beitreten" erscheinen jetzt wirklich unten im Fenster.
-- **Kanäle stummschalten:** sie werden grau, zählen nichts mehr und lassen sich ausblenden.
-- **Neues Kanal-Menü** per Rechtsklick: als gelesen markieren, zu Favoriten (eigene Kategorie ganz oben), in den Kanal einladen, oben anpinnen, Link kopieren, bearbeiten, duplizieren, löschen und die Kanal-ID kopieren.
-- **Stummschalten mit Zeit:** 15 Minuten, 1, 3, 8 oder 24 Stunden oder bis du es wieder einschaltest. Im Menü steht dann, bis wann.
-- **Benachrichtigungen pro Kanal:** alle Nachrichten, nur @Erwähnungen oder nichts.
-- **Verschieben nach** einer anderen Kategorie direkt aus dem Menü. Läuft Spotify, kannst du Leute zum Mithören einladen.
-- **Einladen:** Freunde suchen und einladen, dazu ein Einladungslink zum Kopieren. Ohne Freunde zeigt Pippa, wie du welche findest.
-- Die Kanäle stehen nicht mehr in den Servereinstellungen, die bearbeitest du direkt in der Kanalliste.
 
 ### Profil, Abzeichen und Wallet
 - Der Status sitzt jetzt in einer Sprechblase neben dem Profilbild.

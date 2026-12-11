@@ -93,7 +93,7 @@ export component Rail inherits Rectangle {
 
     list := Flickable {
         y: 88px;
-        height: parent.height - 88px - 76px;
+        height: parent.height - 88px - 58px - Ui.dock-h;
         width: parent.width;
         content-height: col.preferred-height;
         col := VerticalLayout {

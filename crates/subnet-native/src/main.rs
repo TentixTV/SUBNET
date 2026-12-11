@@ -372,6 +372,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_initials(view::initials(&me.display_name).into());
     g.set_bio(data.profile.bio.clone().into());
     g.set_status_text(data.profile.status_text.clone().into());
+    g.set_status_emoji(data.profile.status_emoji.clone().into());
     g.set_accent(view::color(&data.profile.accent_color));
     g.set_subnet_id(view::subnet_id(&me.id).into());
     let kind = view::presence_kind(&data);
@@ -735,16 +736,57 @@ fn tier_image(id: &str) -> Image {
 }
 
 /// Turns a tier ladder into items; `owned` decides per tier.
-fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bool) -> (Vec<TierItem>, TierItem, usize) {
+fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bool, start: Option<u64>) -> (Vec<TierItem>, TierItem, usize) {
     let flags: Vec<bool> = tiers.iter().enumerate().map(|(i, t)| owned(i, t)).collect();
     let top = flags.iter().rposition(|f| *f);
+    // the day a step came or comes: counted from when it started
+    let when = |i: usize, t: &wallet::Tier| match start {
+        Some(s) => {
+            let at = s + t.months as u64 * wallet::MONTH;
+            let day = date_label(at);
+            match (flags[i], at <= wallet::now()) {
+                (true, true) => format!("seit {day}"),
+                (true, false) => "freigeschaltet".to_string(),
+                (false, _) => format!("am {day}"),
+            }
+        }
+        None => String::new(),
+    };
     let items: Vec<TierItem> = tiers
         .iter()
         .enumerate()
-        .map(|(i, t)| TierItem { id: t.id.clone().into(), name: t.name.clone().into(), need: t.need.clone().into(), months: t.months as i32, owned: flags[i], current: top == Some(i), img: tier_image(&t.id), fx: tier_art::fx(&t.id) })
+        .map(|(i, t)| TierItem { id: t.id.clone().into(), name: t.name.clone().into(), need: t.need.clone().into(), when: when(i, t).into(), months: t.months as i32, owned: flags[i], current: top == Some(i), img: tier_image(&t.id), fx: tier_art::fx(&t.id) })
         .collect();
     let cur = items[top.unwrap_or(0)].clone();
     (items, cur, top.map(|t| t + 1).unwrap_or(0))
+}
+
+/// A ladder for the badge page: the step you have, the next one and the way there.
+fn ladder(key: &str, title: &str, tone: &str, items: &[TierItem], reached: usize, months: u32, start_text: &str, since: String) -> LadderInfo {
+    let owned = reached > 0;
+    let cur = items[reached.saturating_sub(1)].clone();
+    let has_next = reached < items.len();
+    let next = items[reached.min(items.len() - 1)].clone();
+    let from = if reached > 0 { items[reached - 1].months as u32 } else { 0 };
+    let (progress, left) = if !has_next {
+        (1.0, "Höchste Stufe erreicht".to_string())
+    } else if months == 0 && !owned {
+        (0.0, start_text.to_string())
+    } else {
+        let to = next.months as u32;
+        let p = if to > from { (months.saturating_sub(from)) as f32 / (to - from) as f32 } else { 1.0 };
+        let rest = to.saturating_sub(months).max(1);
+        let unit = if rest == 1 { "1 weiterer Monat".to_string() } else if rest % 12 == 0 { format!("{} weitere {}", rest / 12, if rest == 12 { "Jahr" } else { "Jahre" }) } else { format!("{rest} weitere Monate") };
+        (p.clamp(0.0, 1.0), unit)
+    };
+    let share = reached as f32 / items.len() as f32;
+    let rarity = if !owned { "" } else if share > 0.85 { "Legendär" } else if share > 0.6 { "Episch" } else if share > 0.3 { "Selten" } else { "Besonders" };
+    let sub = match (owned, since.is_empty()) {
+        (true, false) => format!("{since} · {}", cur.when),
+        (true, true) => cur.when.to_string(),
+        _ => since,
+    };
+    LadderInfo { key: key.into(), title: title.into(), tone: view::color(tone), owned, cur, has_next, next, progress, left: left.into(), sub: sub.trim_matches(|c| c == ' ' || c == '·').into(), rarity: rarity.into() }
 }
 
 fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -> String {
@@ -837,43 +879,53 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     g.set_fiber_months(fib as i32);
     g.set_classic_months(cla as i32);
     g.set_uplink_months(upl as i32);
+    let since_of = |plan: &str| w.subscriptions.iter().filter(|s| s.plan == plan).map(|s| s.since).min();
     let mut mine = Vec::new();
+    let mut ladders = Vec::new();
 
     let t = wallet::age_tiers();
-    let (items, cur, r) = tier_items(&t, |_, x| age >= x.months);
+    let (items, cur, r) = tier_items(&t, |_, x| age >= x.months, Some(me.created_at));
     g.set_age_next(next_text(&t, r, age, "Die erste Stufe gibt es nach einem Monat mit deinem Konto.").into());
     if cur.owned {
         mine.push(cur.clone());
     }
+    ladders.push(ladder("age", "Konto-Alter", "#b08cff", &items, r, age, "Die erste Stufe gibt es nach einem Monat mit deinem Konto.", age_text(age)));
     g.set_age_tiers(model(items));
     g.set_age_cur(cur);
 
     let t = wallet::fiber_tiers();
-    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { fiber.is_some() || fib > 0 } else { fib >= x.months });
+    let fs = since_of("fiber").filter(|_| fiber.is_some() || fib > 0);
+    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { fiber.is_some() || fib > 0 } else { fib >= x.months }, fs);
     g.set_fiber_next(next_text(&t, r, fib, "Mit Fiber bekommst du das erste Abzeichen sofort.").into());
     if cur.owned {
         mine.push(cur.clone());
     }
+    ladders.push(ladder("fiber", "Fiber", "#ff7fd6", &items, r, fib, "Mit Fiber bekommst du das erste Abzeichen sofort.", fs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
     g.set_fiber_tiers(model(items));
     g.set_fiber_cur(cur);
 
     let t = wallet::classic_tiers();
-    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { classic.is_some() || cla > 0 } else { cla >= x.months });
+    let cs = since_of("fiber-classic").filter(|_| classic.is_some() || cla > 0);
+    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { classic.is_some() || cla > 0 } else { cla >= x.months }, cs);
     g.set_classic_next(next_text(&t, r, cla, "Mit Fiber Classic bekommst du das erste Abzeichen sofort.").into());
     if cur.owned {
         mine.push(cur.clone());
     }
+    ladders.push(ladder("classic", "Fiber Classic", "#7fd0ff", &items, r, cla, "Mit Fiber Classic bekommst du das erste Abzeichen sofort.", cs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
     g.set_classic_tiers(model(items));
     g.set_classic_cur(cur);
 
     let t = wallet::uplink_tiers();
-    let (items, cur, r) = tier_items(&t, |_, x| upl >= x.months);
-    g.set_uplink_next(next_text(&t, r, upl, "Stufe einen Server mit einem Uplink hoch: nach einem Monat gibt es die erste Stufe.").into());
+    let us = since_of("uplink").filter(|_| uplink.is_some() || upl > 0);
+    let (items, cur, r) = tier_items(&t, |_, x| upl >= x.months, us);
+    g.set_uplink_next(next_text(&t, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.").into());
     if cur.owned && uplink.is_some() {
         mine.push(cur.clone());
     }
+    ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
     g.set_uplink_tiers(model(items));
     g.set_uplink_cur(cur);
+    g.set_ladders(model(ladders));
     g.set_my_tiers(model(mine));
     let _ = now;
 }
@@ -1869,6 +1921,15 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = app.update(|d, _| {
             let mut p = d.profile.clone();
             p.status_text = text;
+            userdata::set_profile(d, p)
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_status_emoji, |ui, app, emoji| {
+        let emoji: String = emoji.trim().chars().take(16).collect();
+        let _ = app.update(|d, _| {
+            let mut p = d.profile.clone();
+            p.status_emoji = emoji;
             userdata::set_profile(d, p)
         });
         refresh(&ui, &mut app);

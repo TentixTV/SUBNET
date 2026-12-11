@@ -93,9 +93,11 @@ export component BadgeTip inherits Rectangle {
     property <bool> on: Ui.tip-on;
     property <float> pop: on ? 1 : 0;
     animate pop { duration: Theme.calm ? 0ms : 180ms; easing: ease-out; }
+    in property <length> area-w: 2000px;
     width: 190px;
     height: col.preferred-height;
-    x: Ui.tip-x + Ui.tip-size / 2 - self.width / 2;
+    // stays inside the window, also next to the left edge
+    x: max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2));
     y: Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px;
     opacity: pop;
     visible: pop > 0.01;

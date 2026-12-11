@@ -1,3 +1,5 @@
+import { Theme } from "theme.slint";
+
 // The SUBNET app icon, exactly as on the taskbar.
 export component AppIcon inherits Image {
     in property <length> size: 24px;
@@ -54,9 +56,30 @@ export component FiberMark inherits Rectangle {
     }
 }
 
-export component UplinkMark inherits Image {
+export component UplinkMark inherits Rectangle {
     in property <length> size: 20px;
+    // gently alive: the crystal floats and a bright arrow climbs through it
+    in property <bool> live;
+    property <float> clock: live && !Theme.calm ? animation-tick() / 1ms : 0;
+    property <float> ph: Math.mod(clock / 1500, 1);
     width: size;
     height: size;
-    source: @image-url("marks/uplink.svg");
+    Image {
+        y: live ? -size * 0.03 * (0.5 + 0.5 * Math.sin(clock * 0.24deg)) : 0;
+        width: size;
+        height: size;
+        source: @image-url("marks/uplink.svg");
+    }
+    if live && !Theme.calm: Path {
+        x: 0;
+        y: size * (0.62 - 0.5 * ph);
+        width: size;
+        height: size * 0.2;
+        viewbox-width: 24;
+        viewbox-height: 4.8;
+        commands: "M8.2 4.2 L12 0.6 L15.8 4.2";
+        stroke: #ffffff;
+        stroke-width: max(1.2px, size * 0.085);
+        opacity: 0.9 * Math.sin(ph * 180deg);
+    }
 }

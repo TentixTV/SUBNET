@@ -53,6 +53,8 @@ pub struct Profile {
     pub avatar: Option<String>,
     pub banner: Option<String>,
     pub status_text: String,
+    /// One emoji in front of the status text, empty for none.
+    pub status_emoji: String,
     pub pronouns: String,
     /// Signed badge codes from the SUBNET team (verified by the app with the
     /// team's public key, so editing this file grants nothing).
@@ -555,6 +557,9 @@ pub fn set_profile(data: &mut UserData, profile: Profile) -> Result<()> {
         return Err(DataError::Invalid("bio"));
     }
     if profile.status_text.chars().count() > STATUS_TEXT_MAX {
+        return Err(DataError::Invalid("status_text"));
+    }
+    if profile.status_emoji.chars().count() > 16 {
         return Err(DataError::Invalid("status_text"));
     }
     if profile.pronouns.chars().count() > PRONOUNS_MAX {

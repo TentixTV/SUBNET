@@ -684,8 +684,8 @@ export component SubscriptionsPage inherits VerticalLayout {
     }
     Section {
         sid: "a-uplinks"; prev: "a-fiber"; title: "Uplinks";
-        hint: "Uplinks heben einen Server an: mehr Qualität in Sprachkanälen, größere Uploads, eigene Einladungslinks.";
-        PlanCard { plan: "uplink"; name: "Uplink"; price: "3,49 € im Monat pro Server"; active: Ui.uplink-active; until: Ui.uplink-until; a: #0d8aa6; b: #7c4dff; buy => { Ui.subscribe("uplink"); } }
+        hint: "Mit einem Uplink linkst du einen Server: mehr Qualität in Sprachkanälen, größere Uploads, eigene Einladungslinks. Mit Fiber sind 4 Uplinks dabei, jeder weitere kostet einzeln im Monat.";
+        PlanCard { plan: "uplink"; name: "Uplink"; price: "3,49 € im Monat pro Uplink"; active: Ui.uplink-active; until: Ui.uplink-until; a: #0d8aa6; b: #7c4dff; buy => { Ui.subscribe("uplink"); } }
     }
     Section {
         sid: "a-manage"; prev: "a-uplinks"; title: "Verwalten";

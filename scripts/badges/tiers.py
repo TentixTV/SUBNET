@@ -145,6 +145,13 @@ M = {
     "pink":     (("#fff0f8", "#ff6fbf", "#8f2466"), ("#2a0828", "#8a1f78"), "#ff5fc0"),
     "orchid":   (("#fbeaff", "#c86bff", "#5a1d8a"), ("#1c0830", "#7a2bb8"), "#d17bff"),
     "cyan":     (("#eafdff", "#3fd4ff", "#0e5f8a"), ("#03192a", "#0d6a9a"), "#3fd4ff"),
+    "rose":     (("#fff0f4", "#ff7fa6", "#8f1f4a"), ("#2a0616", "#8a1f4c"), "#ff8fb4"),
+    "coral":    (("#fff1ea", "#ff8a5c", "#93361a"), ("#2a0e06", "#8a3417"), "#ff9a6c"),
+    "amber":    (("#fff6e0", "#ffab2e", "#8f5208"), ("#2a1604", "#7a4a0c"), "#ffbe4d"),
+    "lime":     (("#f4ffe0", "#a6e23a", "#3f7a10"), ("#102006", "#3f7a12"), "#b8f05a"),
+    "teal":     (("#e6fffa", "#2fd8c4", "#0b6a64"), ("#03201e", "#0b6a64"), "#4fe8d6"),
+    "azure":    (("#eaf3ff", "#5b9bff", "#1d4aae"), ("#06142e", "#1d4aae"), "#6fa8ff"),
+    "indigo":   (("#efeaff", "#7a6bff", "#3420a8"), ("#0e0838", "#3a2bb8"), "#8a7bff"),
 }
 
 def mat(m):
@@ -241,6 +248,69 @@ def ribbon(text, rim, core):
 
 names = []
 
+# ---------------------------------------------------------------- the years as big numbers
+NUM = {
+    1: (("#f0fffd", "#7fd0c6", "#2c6a66"), "#153a3a", "#7fd6cc"),
+    2: (("#f2ffe8", "#74d65e", "#23742c"), "#103d18", "#7fe36a"),
+    3: (("#e6fff6", "#2fd8a0", "#0e6e58"), "#06392e", "#3ddc97"),
+    4: (("#ecfdff", "#3fd4ff", "#0e6a9a"), "#05304a", "#3fd4ff"),
+    5: (("#eaf2ff", "#5b8cff", "#1d3fae"), "#0c1c5c", "#5b8cff"),
+    6: (("#efebff", "#7f6dff", "#3420a8"), "#170e5a", "#7c6cff"),
+    7: (("#f6ebff", "#b46bff", "#5a1fb0"), "#2a0d5c", "#b46bff"),
+    8: (("#ffebfb", "#ff5fd0", "#9a1f86"), "#4a0a40", "#ff5fc0"),
+    9: (("#ffe9ee", "#ff4d6d", "#8a1430"), "#45081a", "#ff4d6d"),
+    10: (("#fff7da", "#ffc24d", "#a8620e"), "#4f2c05", "#ffbf4d"),
+}
+
+def numeral(name, n):
+    (top, mid, bot), edge, glow = NUM[n]
+    text = str(n)
+    h = 40.0 if n < 10 else 33.0
+    k = h / 8
+    gap = 1.0
+    total = sum(WID.get(c, 5) for c in text) + gap * (len(text) - 1)
+    x0 = 32 - total * k / 2
+    y0 = 31.5 - h / 2
+    sw = 2.15
+    paths = ""
+    x = 0.0
+    for c in text:
+        paths += f'<path transform="translate({x:.2f} 0)" d="{DIG[c]}"/>'
+        x += WID.get(c, 5) + gap
+    def layer(stroke, w, extra="", dx=0.0, dy=0.0):
+        return (f'<g transform="translate({dx:.2f} {dy:.2f})" stroke="{stroke}" stroke-width="{w:.2f}" stroke-linecap="round" '
+                f'stroke-linejoin="round" fill="none" {extra}>{paths}</g>')
+    depth = "".join(layer(edge, sw + 0.5, "", 0.09 * i, 0.15 * i) for i in range(6, 0, -1))
+    body = (layer(glow, sw + 2.2, 'opacity="0.55" filter="url(#nb)"', 0.2, 0.4)
+            + depth
+            + layer("#08040f", sw + 0.62, 'opacity="0.55"')
+            + layer("url(#ng)", sw)
+            + layer("url(#nh)", sw * 0.36, 'opacity="0.75"', -0.16, -0.24))
+    back = ""
+    if n >= 4:
+        back += rays(8 + 2 * (n >= 7) * 2, glow, 0.08 + 0.012 * n)
+    if n == 10:
+        back = orbit("#fff3c4", -16) + back
+    front = ""
+    spk = [(52, 12, 3.6, 0.95), (11, 47, 2.6, 0.85), (53, 46, 2.2, 0.75), (13, 15, 2.0, 0.7)]
+    for (sx, sy, sr, so) in spk[: 1 + (n >= 3) + (n >= 6) + (n >= 9)]:
+        front += sparkle(sx, sy, sr, "#fff", so)
+    if n == 10:
+        front += crown(mid, 1.5)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<linearGradient id="ng" x1="0" y1="0" x2="0" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="{top}"/><stop offset="0.42" stop-color="{mid}"/><stop offset="1" stop-color="{bot}"/></linearGradient>
+<linearGradient id="nh" x1="0" y1="0" x2="0" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.25"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<filter id="nb" filterUnits="userSpaceOnUse" x="-6" y="-6" width="24" height="20"><feGaussianBlur stdDeviation="0.55"/></filter>
+</defs>
+{back}
+<g transform="translate({x0:.2f} {y0:.2f}) scale({k:.3f})">{body}</g>
+{front}
+</svg>'''
+    with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
+        f.write(svg)
+    return name
+
 # ---------------------------------------------------------------- account age, 16 tiers, with the time on a ribbon
 AGE_LABELS = ["1M", "2M", "3M", "6M", "9M", "1J", "1,5J", "2J", "3J", "4J", "5J", "6J", "7J", "8J", "9J", "10J"]
 AGE = [
@@ -270,7 +340,11 @@ for i, (m, outer, inner, glyph, sp) in enumerate(AGE):
     if i >= 13:
         front += crown("url(#rim)")
     front += ribbon(AGE_LABELS[i], rim, core)
-    names.append(badge(f"age-{i+1}", outer, inner, rim, core, glow, glyph(), back, front))
+    years = {5: 1, 7: 2, 8: 3, 9: 4, 10: 5, 11: 6, 12: 7, 13: 8, 14: 9, 15: 10}
+    if i in years:
+        names.append(numeral(f"age-{i+1}", years[i]))
+    else:
+        names.append(badge(f"age-{i+1}", outer, inner, rim, core, glow, glyph(), back, front))
     FX[f"age-{i+1}"] = 0 if i < 8 else (1 if i < 12 else 2)
 
 # ---------------------------------------------------------------- Fiber, 9 badges: one right away, then up to four years
@@ -334,12 +408,19 @@ for i, (m, core, glow) in enumerate(CLA):
     FX[f"classic-{i+1}"] = 0 if i < 4 else (1 if i < 6 else 2)
 
 # ---------------------------------------------------------------- Uplinks, 13 badges: from a quiet outline to everything at once
-UPL = ["pink", "pink", "pink", "orchid", "orchid", "orchid", "violet", "violet", "cyan", "cyan", "aurora", "aurora", "opal"]
+UPL = ["rose", "pink", "coral", "amber", "gold", "lime", "emerald", "teal", "cyan", "azure", "indigo", "violet", "opal"]
+ARROWS = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]
+
+def arrows(n, w):
+    g = 7.0 if n <= 3 else (5.8 if n == 4 else 5.0)
+    hb = (n - 1) * g + 7.5
+    top = 32.5 - hb / 2 + 1.5
+    return chevrons(n, top=top, gap=g, w=w)
 for i, m in enumerate(UPL):
     rim, core, glow = mat(m)
     outer, inner = gem(0.86 + 0.012 * i), gem(0.66 + 0.006 * i)
-    n = 1 if i < 2 else (2 if i < 6 else 3)
-    glyph = chevrons(n, top=30 - 3.5 * (n - 1), w=2.8 + 0.08 * i)
+    n = ARROWS[i]
+    glyph = arrows(n, 3.0 if n <= 3 else 2.6)
     back = ""
     if i >= 4:
         back += rays(6 + 2 * (i // 3), glow, 0.1 + 0.015 * i)
@@ -381,6 +462,14 @@ check = '<path d="M23.5 33 L29.5 39 L41.5 26.5" stroke="#ffffff" stroke-width="4
 badge("verified", star(16, 30, 26.5), circle(21), ("#ffffff", "#5b8cff", "#1f3f9e"), ("#0b2a8a", "#3d7bff"), "#7fb2ff", check,
       "", sparkle(50, 12, 3.2), out=TEAM_OUT)
 FX["verified"] = 0
+
+# ---------------------------------------------------------------- partner server: two links held together
+link = ('<g stroke="#ffffff" stroke-width="3.6" fill="none" stroke-linecap="round">'
+        '<rect x="17.5" y="28" width="17" height="10" rx="5" transform="rotate(-38 26 33)"/>'
+        '<rect x="29.5" y="28" width="17" height="10" rx="5" transform="rotate(-38 38 33)"/></g>')
+badge("partner", star(16, 30, 26.5), circle(21), ("#fff0fb", "#ff6fbf", "#6a2bb8"), ("#2a0838", "#8a2bb8"), "#ff8fd8", link,
+      "", sparkle(50, 12, 3.2) + sparkle(14, 49, 2.2, op=0.8), out=TEAM_OUT)
+FX["partner"] = 1
 
 with open(RS, "w", encoding="utf-8", newline="\n") as f:
     f.write("pub fn svg(id: &str) -> Option<&'static [u8]> {\n    Some(match id {\n")

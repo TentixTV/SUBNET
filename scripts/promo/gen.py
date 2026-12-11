@@ -168,4 +168,22 @@ page("look", False, stars(7) + '<div class="floor"></div>'
      + chip(1180, 60, -5, "Sakura", "eins von zwölf Themen", dot="#ff8fd8")
      + spark(640, 90, 24, 0) + spark(1540, 560, 20, 10, True) + beam(700, 880, 420, -6),
      ((1000, -200), (1100, 560), (-150, 520)))
+
+# 8 update v0.2.000: the badges climb in an arc, the call dock flies out
+nums = [("age-6", 600, 610, 86, -12), ("age-8", 655, 470, 92, -6), ("age-9", 760, 360, 98, 4), ("age-10", 900, 290, 104, 8),
+        ("age-11", 1050, 260, 108, -4), ("age-12", 1200, 270, 112, 6), ("age-13", 1340, 320, 116, -8), ("age-14", 1460, 410, 118, 5)]
+ups = [("uplink-3", 1250, 650, 92, -10), ("uplink-7", 1360, 600, 104, 6), ("uplink-10", 1470, 560, 112, -4)]
+page("update", False, stars(8) + orbit(1100, 520, 620, 170, -12, "o8", front=False) + '<div class="floor"></div>'
+     + copy("Reinhören.<br>Aufsteigen.", "v0.2.000 bringt Sprachkanäle mit Soundboard, einen Spotify-Player unten links, Abzeichen mit Fortschritt, Zahlen für jedes Jahr, Uplinks in 13 Farben und einen Status mit Emoji.",
+            ["Sprachkanäle", "Spotify-Player", "Abzeichen-Fortschritt", "Uplinks", "Status mit Emoji"])
+     + '<div class="stage">' + win("94-nativ-abzeichen-fortschritt.png", 720, 90, "rotateY(-18deg) rotateX(5deg) rotateZ(2deg) scale(.74)", L)
+     + crop("96-nativ-sprachkanal.png", 600, 470, 330, 330, "0px -520px", "rotateY(10deg) rotateZ(-5deg)", 18, 7) + "</div>"
+     + orbit(1100, 520, 620, 170, -12, "o8b", spark_at=95)
+     + "".join(sticker(BD + "tiers/" + n + ".svg", x, y, z, r) for n, x, y, z, r in nums[:2])
+     + "".join(sticker(BD + "tiers/" + n + ".svg", x, y, z, r) for n, x, y, z, r in [("age-15", 1440, 40, 130, 8), ("age-16", 1290, 110, 120, -10)])
+     + "".join(sticker(BD + "tiers/" + n + ".svg", x, y, z, r) for n, x, y, z, r in ups)
+     + sticker(BD + "partner.svg", 640, 120, 96, -8)
+     + chip(1040, 790, -3, "Sprachchat verbunden", "Lounge / Kais Gaming", dot="#3ddc84")
+     + spark(980, 60, 24, 0, True) + spark(1560, 470, 20, 10) + spark(560, 420, 18, 0) + beam(760, 880, 420, -6),
+     ((1000, -200), (1100, 560), (-150, 520)))
 print("ok")

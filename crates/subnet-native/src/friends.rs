@@ -80,7 +80,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.act_song = crate::Song { pos: pos as f32, len: SONG_SECS as f32, stamp: crate::clock(), playing: true, ..Default::default() };
     } else if let Ok(theirs) = app.data.load(&f.id) {
         // Another account on this PC: its picture and status.
-        it.status = theirs.profile.status_text.clone().into();
+        it.status = with_emoji(&theirs.profile).into();
         if !theirs.profile.accent_color.is_empty() {
             it.accent = view::color(&theirs.profile.accent_color);
         }
@@ -123,7 +123,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
         accent: view::color(&d.profile.accent_color),
         presence: code.into(),
         presence_label: view::presence_label(kind, d).into(),
-        status: d.profile.status_text.clone().into(),
+        status: with_emoji(&d.profile).into(),
         state: "friend".into(),
         me: true,
         role: if owner { "owner".into() } else { SharedString::new() },
@@ -166,4 +166,13 @@ pub fn none_image() -> Image {
 
 pub fn is_test(id: &str) -> bool {
     id == social::TEST_ID
+}
+
+/// The status as others see it: the emoji in front of the text.
+fn with_emoji(p: &subnet_core::userdata::Profile) -> String {
+    match (p.status_emoji.is_empty(), p.status_text.is_empty()) {
+        (true, _) => p.status_text.clone(),
+        (false, true) => p.status_emoji.clone(),
+        (false, false) => format!("{}  {}", p.status_emoji, p.status_text),
+    }
 }

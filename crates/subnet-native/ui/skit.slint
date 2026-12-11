@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Panel, MenuRow } from "parts.slint";
 import { Ui } from "state.slint";
+import { BadgeIcon } from "badge.slint";
 
 // Scroll-spy for the settings pages: sections report when they pass the top,
 // and the nav asks a section to bring itself into view.
@@ -133,8 +134,9 @@ export component Chip inherits Rectangle {
 }
 
 export component AlphaPill inherits Rectangle {
-    width: 74px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
-    Text { text: "α  Alpha"; color: #a9c4ff; font-size: 12.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    width: 86px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
+    BadgeIcon { x: 5px; y: 3px; id: "alpha"; size: 18px; }
+    Text { x: 28px; height: parent.height; text: "Alpha"; color: #a9c4ff; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
 }
 
 // One labelled line of a panel, with its control on the right.

@@ -18,7 +18,7 @@
 <path d="M0,0 H64 V30 C44,24 20,24 0,30 Z" fill="url(#shine)"/>
 <circle cx="32" cy="34" r="17" fill="#8a1f78" opacity="0.28" filter="url(#blur)"/>
 </g>
-<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M24.5 36.0 L32 28.5 L39.5 36.0" stroke-width="2.88" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>
-<path d="M24.5 36.0 L32 28.5 L39.5 36.0" stroke-width="2.88" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M24.5 36.25 L32 28.75 L39.5 36.25" stroke-width="3.0" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>
+<path d="M24.5 36.25 L32 28.75 L39.5 36.25" stroke-width="3.0" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 
 </svg>

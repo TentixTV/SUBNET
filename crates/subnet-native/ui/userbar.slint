@@ -7,52 +7,119 @@ import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
 import { MusicPanel, CallPanel, Soundboard } from "dock.slint";
 
-// The Alpha badge everyone carries before v1.0.
-export component AlphaBadge inherits Rectangle {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: Theme.rail;
-    border-width: 1px;
-    border-color: Theme.line;
+// Emoji for the status: the full set, searchable. Own server emojis join
+// here once servers can carry them.
+component StatusEmojiPicker inherits Panel {
+    callback picked(string);
+    property <string> q;
+    width: 8 * 36px + 20px;
+    height: 400px;
+    TouchArea { }
     Rectangle {
-        width: 20px;
-        height: 20px;
-        border-radius: 6px;
-        background: @linear-gradient(135deg, #7fb2ff 0%, #5b8cff 100%);
-        Text { text: "α"; color: white; font-size: 14px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        x: 10px; y: 10px; width: parent.width - 20px; height: 34px;
+        border-radius: 9px;
+        background: Theme.rail;
+        border-width: 1px;
+        border-color: qi.has-focus ? Theme.orbit : Theme.line;
+        Icon { x: 10px; y: 9px; d: Icons.search; size: 16px; tint: Theme.mist; }
+        if q == "": Text { x: 34px; height: parent.height; text: "Emoji suchen"; color: Theme.mist-dim; font-size: 13px; vertical-alignment: center; }
+        qi := TextInput {
+            x: 34px; width: parent.width - 44px; height: parent.height;
+            text <=> q;
+            color: Theme.starlight; font-size: 13px; vertical-alignment: center; single-line: true;
+            edited => { Ui.emoji-search(self.text); }
+        }
+    }
+    Flickable {
+        x: 10px; y: 52px; width: parent.width - 20px; height: parent.height - 52px - 46px;
+        content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height;
+        if q != "": Rectangle {
+            for em[i] in Ui.emoji-results: Rectangle {
+                x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                border-radius: 8px;
+                background: ra.has-hover ? Theme.hover : transparent;
+                Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+                ra := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
+            }
+        }
+        lst := VerticalLayout {
+            visible: q == "";
+            alignment: start;
+            for c in Ui.emoji-cats: VerticalLayout {
+                if c.items.length > 0: Text { height: 26px; text: c.label; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                Rectangle {
+                    height: Math.ceil(c.items.length / 8) * 36px;
+                    for em[i] in c.items: Rectangle {
+                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                        border-radius: 8px;
+                        background: ea.has-hover ? Theme.hover : transparent;
+                        Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+                        ea := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
+                    }
+                }
+            }
+        }
+    }
+    Rectangle { x: 0; y: parent.height - 46px; width: parent.width; height: 1px; background: Theme.line; }
+    Rectangle {
+        x: 10px; y: parent.height - 38px; width: parent.width - 20px; height: 30px;
+        border-radius: 8px;
+        background: na.has-hover ? Theme.hover : transparent;
+        Text { text: "Kein Emoji"; color: Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        na := TouchArea { mouse-cursor: pointer; clicked => { root.picked(""); } }
     }
 }
 
-// Floating profile bar at the bottom left, with the profile menu above it.
+// The profile section at the bottom left, with the profile menu above it.
 export component UserBar inherits Rectangle {
     in property <length> bar-width;
     property <bool> menu-open;
     property <bool> fly-open;
+    property <bool> emo-open;
     property <string> sub-kind;
     property <string> status-draft;
+    // the status flyout stays while the mouse is on its row or on it
+    property <bool> row-hover;
+    property <bool> fly-hover;
+    property <bool> sub-hover;
+    property <bool> fly-hot: row-hover || fly-hover || sub-hover;
+    property <length> pm-h: 560px;
+    property <length> pm-top: max(8px, dock.y - pm-h - 10px);
+    property <length> pm-bottom: pm-top + pm-h;
+    property <length> fly-y: max(8px, pm-bottom - 330px - (Ui.has-design ? 57px : 0px));
+    changed fly-hot => {
+        if fly-hot { closer.running = false; } else if fly-open { closer.running = true; }
+    }
+    closer := Timer {
+        interval: 260ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if !fly-hot { fly-open = false; sub-kind = ""; }
+        }
+    }
 
     function close-menu() {
         if status-draft != Ui.status-text { Ui.set-status-text(status-draft); }
         menu-open = false;
         fly-open = false;
+        emo-open = false;
         sub-kind = "";
+        row-hover = false;
+        fly-hover = false;
+        sub-hover = false;
     }
 
-    // one card holds the player, the call and the profile bar
+    // its own section: player, call and the profile bar, edge to edge
     dock := Rectangle {
-        x: 8px;
-        y: parent.height - 66px - Ui.dock-h;
-        width: bar-width - 16px;
+        x: 0;
+        y: parent.height - 58px - Ui.dock-h;
+        width: bar-width;
         height: 58px + Ui.dock-h;
-        border-radius: 14px;
-        background: Theme.raised;
-        border-width: 1px;
-        border-color: Theme.line;
-        drop-shadow-blur: 24px;
-        drop-shadow-color: #00000080;
+        background: Theme.rail;
         clip: true;
         animate y, height { duration: Theme.calm ? 0ms : 240ms; easing: ease-out; }
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1px; background: Theme.line; }
         if Ui.listening: MusicPanel { x: 0; y: 0; width: parent.width; }
         call := CallPanel { visible: Ui.voice-on; x: 0; y: Ui.listening ? 146px : 0px; width: parent.width; }
     }
@@ -61,11 +128,10 @@ export component UserBar inherits Rectangle {
     if Ui.voice-on && Ui.voice-board: Soundboard { x: bar-width + 6px; y: max(8px, dock.y + (Ui.listening ? 146px : 0px) + 112px - self.height); }
 
     bar := Rectangle {
-        x: 8px;
-        y: parent.height - 66px;
-        width: bar-width - 16px;
+        x: 0;
+        y: parent.height - 58px;
+        width: bar-width;
         height: 58px;
-        border-radius: 14px;
         Rectangle {
             x: 5px;
             y: 5px;
@@ -77,9 +143,9 @@ export component UserBar inherits Rectangle {
         me := TouchArea {
             width: parent.width - 120px;
             mouse-cursor: pointer;
-            clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; menu-open = true; } }
+            clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; pm-h = 560px; menu-open = true; } }
         }
-        Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.raised; }
+        Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
         Text { x: 60px; y: 11px; width: parent.width - 60px - 124px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
         Rectangle {
             x: 60px;
@@ -91,7 +157,7 @@ export component UserBar inherits Rectangle {
             Text {
                 y: up ? -17px : 0px;
                 width: parent.width;
-                text: Ui.status-text != "" ? Ui.status-text : Ui.presence-label;
+                text: Ui.status-text != "" || Ui.status-emoji != "" ? (Ui.status-emoji != "" ? Ui.status-emoji + "  " : "") + Ui.status-text : Ui.presence-label;
                 color: Theme.mist;
                 font-size: 12.5px;
                 overflow: elide;
@@ -120,7 +186,7 @@ export component UserBar inherits Rectangle {
                 y: 7px;
                 off: Ui.mic-muted || Ui.deafened;
                 tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
-                cut: Theme.raised;
+                cut: Theme.rail;
             }
             mt := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
         }
@@ -137,7 +203,7 @@ export component UserBar inherits Rectangle {
                 y: 7px;
                 off: Ui.deafened;
                 tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
-                cut: Theme.raised;
+                cut: Theme.rail;
             }
             ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
         }
@@ -151,11 +217,13 @@ export component UserBar inherits Rectangle {
     if menu-open: TouchArea { clicked => { close-menu(); } }
     if menu-open: pmenu := Panel {
         x: 8px;
-        y: dock.y - self.height - 10px;
+        y: pm-top;
         width: 300px;
         height: pcol.preferred-height;
         border-radius: 18px;
         clip: true;
+        init => { root.pm-h = self.height; }
+        changed height => { root.pm-h = self.height; }
         TouchArea { }
         pcol := VerticalLayout {
             Rectangle {
@@ -169,25 +237,32 @@ export component UserBar inherits Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
                 }
-                // the status is a speech bubble next to the picture; click it to write
+                // the status is a speech bubble next to the picture; an emoji in front, click to write
                 bub := Rectangle {
                     x: 114px;
                     y: -38px;
-                    width: min(parent.width - 128px, max(110px, sti.preferred-width + 26px));
+                    width: min(parent.width - 128px, max(124px, sti.preferred-width + 58px));
                     height: 38px;
                     border-radius: 14px;
                     background: Theme.raised;
                     border-width: 1px;
-                    border-color: sti.has-focus ? Theme.orbit : Theme.line-strong;
+                    border-color: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong;
                     drop-shadow-blur: 10px;
                     drop-shadow-color: #00000050;
                     animate width { duration: Theme.fast; }
                     Rectangle { x: -7px; y: parent.height - 10px; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: parent.border-color; }
                     Rectangle { x: -14px; y: parent.height - 1px; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: parent.border-color; }
-                    if status-draft == "" && !sti.has-focus: Text { x: 13px; height: parent.height; text: "+ Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    emb := Rectangle {
+                        x: 6px; y: 5px; width: 28px; height: 28px; border-radius: 9px;
+                        background: ebt.has-hover || emo-open ? Theme.hover : transparent;
+                        if Ui.status-emoji == "": Icon { x: 6px; y: 6px; d: Icons.smile; size: 16px; tint: ebt.has-hover || emo-open ? Theme.starlight : Theme.mist; }
+                        if Ui.status-emoji != "": Text { text: Ui.status-emoji; font-size: 17px; horizontal-alignment: center; vertical-alignment: center; }
+                        ebt := TouchArea { mouse-cursor: pointer; clicked => { fly-open = false; sub-kind = ""; emo-open = !emo-open; } }
+                    }
+                    if status-draft == "" && !sti.has-focus: Text { x: 38px; height: parent.height; text: "Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                     sti := TextInput {
-                        x: 13px;
-                        width: parent.width - 26px;
+                        x: 38px;
+                        width: parent.width - 50px;
                         height: parent.height;
                         text <=> status-draft;
                         color: Theme.starlight;
@@ -216,16 +291,19 @@ export component UserBar inherits Rectangle {
                 if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
                 if Ui.act-kind != "": Rectangle { height: 8px; }
                 if Ui.act-kind != "": ActivityCard { compact: true; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; song: Ui.act-song; }
-                for c in Ui.connections: HorizontalLayout {
-                    visible: c.linked && c.shown;
-                    height: c.linked && c.shown ? 24px : 0px;
-                    spacing: 6px;
-                    alignment: start;
-                    Text { text: c.label; color: Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
-                    Text { text: c.name; color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
+                // linked accounts that are shown: no gaps for the hidden ones
+                VerticalLayout {
+                    spacing: 0px;
+                    for c in Ui.connections: HorizontalLayout {
+                        visible: c.linked && c.shown;
+                        height: c.linked && c.shown ? 24px : 0px;
+                        spacing: 6px;
+                        alignment: start;
+                        Text { text: c.label; color: Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+                        Text { text: c.name; color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
+                    }
                 }
             }
-            Rectangle { height: 4px; }
             Rectangle { height: 10px; }
             HorizontalLayout {
                 padding-left: 10px;
@@ -244,8 +322,8 @@ export component UserBar inherits Rectangle {
                             text: Ui.presence-label;
                             chevron: true;
                             open: fly-open;
-                            changed hovered => { if self.hovered { fly-open = true; } }
-                            clicked => { fly-open = !fly-open; }
+                            changed hovered => { row-hover = self.hovered; if self.hovered { emo-open = false; fly-open = true; } }
+                            clicked => { emo-open = false; fly-open = true; }
                         }
                         Rectangle { height: 1px; background: Theme.line; }
                         MenuItem { icon: Icons.star; text: "Abzeichen"; clicked => { close-menu(); Ui.settings-section = "badges"; Ui.overlay = "settings"; } }
@@ -263,54 +341,64 @@ export component UserBar inherits Rectangle {
             }
         }
     }
+    if menu-open && emo-open: StatusEmojiPicker {
+        x: min(8px + 300px + 6px, root.width - self.width - 8px);
+        y: max(8px, pm-top + 40px);
+        picked(e) => { Ui.set-status-emoji(e); emo-open = false; }
+    }
     if menu-open && fly-open: Panel {
-        x: 8px + 300px + 6px;
-        y: dock.y - 10px - 330px - (Ui.has-design ? 57px : 0px);
+        x: min(8px + 300px + 6px, root.width - self.width - 8px);
+        y: min(fly-y, root.height - self.height - 8px);
         width: 290px;
         height: fcol.preferred-height;
-        TouchArea { }
-        fcol := VerticalLayout {
-            padding: 6px;
-            MenuItem {
-                dot: "online"; text: "Online"; current: Ui.presence == "online";
-                changed hovered => { if self.hovered { sub-kind = ""; } }
-                clicked => { Ui.set-presence("online", -1); close-menu(); }
-            }
-            Rectangle { height: 1px; background: Theme.line; }
-            MenuItem {
-                dot: "busy"; text: "Beschäftigt"; chevron: true; current: Ui.presence == "busy"; open: sub-kind == "busy";
-                changed hovered => { if self.hovered { sub-kind = "busy"; } }
-                clicked => { sub-kind = "busy"; }
-            }
-            MenuItem {
-                dot: "dnd"; text: "Nicht stören"; hint: "Du bekommst keine Töne und keine Hinweise"; chevron: true; current: Ui.presence == "dnd"; open: sub-kind == "dnd";
-                changed hovered => { if self.hovered { sub-kind = "dnd"; } }
-                clicked => { sub-kind = "dnd"; }
-            }
-            MenuItem {
-                dot: "offline"; text: "Offline"; hint: "Du wirst für andere als offline angezeigt"; chevron: true; current: Ui.presence == "offline"; open: sub-kind == "offline";
-                changed hovered => { if self.hovered { sub-kind = "offline"; } }
-                clicked => { sub-kind = "offline"; }
-            }
-            if Ui.has-design: Rectangle { height: 1px; background: Theme.line; }
-            if Ui.has-design: MenuItem {
-                dot: "custom"; text: Ui.st-name-worn; hint: "Dein selbst gezeichneter Status"; current: Ui.presence == "custom";
-                changed hovered => { if self.hovered { sub-kind = ""; } }
-                clicked => { Ui.set-presence("custom", -1); close-menu(); }
+        TouchArea {
+            changed has-hover => { fly-hover = self.has-hover; }
+            fcol := VerticalLayout {
+                padding: 6px;
+                MenuItem {
+                    dot: "online"; text: "Online"; current: Ui.presence == "online";
+                    changed hovered => { if self.hovered { sub-kind = ""; } }
+                    clicked => { Ui.set-presence("online", -1); close-menu(); }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                MenuItem {
+                    dot: "busy"; text: "Beschäftigt"; chevron: true; current: Ui.presence == "busy"; open: sub-kind == "busy";
+                    changed hovered => { if self.hovered { sub-kind = "busy"; } }
+                    clicked => { sub-kind = "busy"; }
+                }
+                MenuItem {
+                    dot: "dnd"; text: "Nicht stören"; hint: "Du bekommst keine Töne und keine Hinweise"; chevron: true; current: Ui.presence == "dnd"; open: sub-kind == "dnd";
+                    changed hovered => { if self.hovered { sub-kind = "dnd"; } }
+                    clicked => { sub-kind = "dnd"; }
+                }
+                MenuItem {
+                    dot: "offline"; text: "Offline"; hint: "Du wirst für andere als offline angezeigt"; chevron: true; current: Ui.presence == "offline"; open: sub-kind == "offline";
+                    changed hovered => { if self.hovered { sub-kind = "offline"; } }
+                    clicked => { sub-kind = "offline"; }
+                }
+                if Ui.has-design: Rectangle { height: 1px; background: Theme.line; }
+                if Ui.has-design: MenuItem {
+                    dot: "custom"; text: Ui.st-name-worn; hint: "Dein selbst gezeichneter Status"; current: Ui.presence == "custom";
+                    changed hovered => { if self.hovered { sub-kind = ""; } }
+                    clicked => { Ui.set-presence("custom", -1); close-menu(); }
+                }
             }
         }
     }
     if menu-open && fly-open && sub-kind != "": Panel {
-        x: 8px + 300px + 6px + 290px + 6px;
-        y: dock.y - 10px - 330px - (Ui.has-design ? 57px : 0px) + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px);
+        // next to the flyout, or over its edge when the window is narrow
+        x: min(8px + 300px + 6px + 290px + 6px, root.width - self.width - 8px);
+        y: min(root.height - self.height - 8px, fly-y + (sub-kind == "busy" ? 47px : sub-kind == "dnd" ? 87px : 143px));
         width: 190px;
         height: dcol.preferred-height;
-        TouchArea { }
-        dcol := VerticalLayout {
-            padding: 6px;
-            for d in Ui.durations: MenuItem {
-                text: d.label;
-                clicked => { Ui.set-presence(sub-kind, d.secs); close-menu(); }
+        TouchArea {
+            changed has-hover => { sub-hover = self.has-hover; }
+            dcol := VerticalLayout {
+                padding: 6px;
+                for d in Ui.durations: MenuItem {
+                    text: d.label;
+                    clicked => { Ui.set-presence(sub-kind, d.secs); close-menu(); }
+                }
             }
         }
     }

@@ -181,11 +181,13 @@ export component Avatar inherits Rectangle {
         }
     }
     if presence != "": Rectangle {
-        property <length> d: size * 0.36;
-        x: size - d + 2px;
-        y: size - d + 2px;
-        width: d + 4px;
-        height: d + 4px;
+        // big pictures get a small dot, about the size it has on the profile bar
+        property <length> d: size > 48px ? max(14px, size * 0.2) : size * 0.36;
+        property <length> rim: size > 48px ? 4px : 2px;
+        x: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
+        y: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
+        width: d + rim * 2;
+        height: d + rim * 2;
         border-radius: self.width / 2;
         background: ring;
         Rectangle {

@@ -4,8 +4,9 @@ import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widg
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
-import { BadgeItem, TierItem } from "types.slint";
+import { BadgeItem, TierItem, LadderInfo } from "types.slint";
 import { BadgeIcon } from "badge.slint";
+import { BadgeRow } from "badgerow.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
 import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, AlphaPill, StepSlider, Segmented, Chip } from "skit.slint";
@@ -26,7 +27,7 @@ component NavLink inherits VerticalLayout {
         background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
         if on: Rectangle { x: 0; y: (parent.height - 18px) / 2; width: 3px; height: 18px; border-radius: 2px; background: e.tint; }
         if e.id == "fiber": FiberMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; live: true; }
-        if e.id == "uplinks": UplinkMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; }
+        if e.id == "uplinks": UplinkMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; live: true; }
         if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: (parent.height - 18px) / 2; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
         Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
         t := TouchArea {
@@ -76,7 +77,7 @@ component AccountPage inherits VerticalLayout {
                         Avatar { x: 6px; y: 6px; size: 80px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
                     }
                     Text { x: 118px; y: 4px; text: Ui.display-name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-                    AlphaPill { x: 118px; y: 34px; }
+                    BadgeRow { x: 118px; y: 34px; max-w: 400px; size: 22px; }
                 }
                 HorizontalLayout {
                     padding: 16px;
@@ -98,7 +99,7 @@ component AccountPage inherits VerticalLayout {
         sid: "acc-security"; prev: "acc-card"; title: "Passwort & Sicherheit";
         Card {
             Row { title: "Passwort"; desc: "Mit Argon2id geschützt und nur auf diesem Gerät gespeichert."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
-            Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen nur auf diesem PC. Es gibt keinen SUBNET-Server, der mitliest."; last: true; }
+            Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."; last: true; }
         }
     }
     Section {
@@ -111,102 +112,106 @@ component AccountPage inherits VerticalLayout {
 }
 
 
-// One tier ladder: the current badge large on top, every tier below.
-component TierTrack inherits VerticalLayout {
-    in property <[TierItem]> tiers;
-    in property <TierItem> cur;
-    in property <string> next;
-    in property <string> lead;
-    in property <color> tone;
-    property <int> hover: -1;
-    spacing: 14px;
-    Rectangle {
-        height: 150px;
-        border-radius: 20px;
-        clip: true;
-        background: @linear-gradient(115deg, tone.with-alpha(0.28) 0%, Theme.raised 65%);
-        border-width: 1px;
-        border-color: Theme.line-strong;
-        Rectangle {
-            x: 24px; y: 15px; width: 120px; height: 120px;
-            BadgeIcon { size: 104px; has-img: true; img: cur.img; live: cur.owned; fx: cur.owned ? cur.fx : 0; opacity: cur.owned ? 1 : 0.35; }
-        }
-        VerticalLayout {
-            x: 168px;
-            width: parent.width - 190px;
-            alignment: center;
-            spacing: 6px;
-            Text { text: lead; color: tone; font-size: 12.5px; font-weight: 800; }
-            Text { text: cur.owned ? cur.name : "Noch keine Stufe"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
-            Text { text: next; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
-        }
+// One tile in the badge grid. Ladders show how far they are on a thin bar.
+component BadgeTile inherits Rectangle {
+    in property <bool> on;
+    in property <bool> owned;
+    in property <string> bid;
+    in property <bool> has-img;
+    in property <image> img;
+    in property <float> progress: -1;
+    in property <color> tone: #7c4dff;
+    callback pick();
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: on ? tone.with-alpha(0.18) : (t.has-hover ? Theme.hover : Theme.rail);
+    border-width: 1px;
+    border-color: on ? tone.with-alpha(0.6) : Theme.line;
+    animate background, border-color { duration: Theme.fast; }
+    BadgeIcon { y: progress >= 0 ? 10px : 15px; id: bid; has-img: has-img; img: img; size: 36px; opacity: owned ? 1 : 0.4; }
+    if !owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
+    if progress >= 0: Rectangle {
+        x: 12px; y: parent.height - 11px; width: parent.width - 24px; height: 4px; border-radius: 2px; background: #ffffff14;
+        Rectangle { x: 0; width: parent.width * progress; border-radius: 2px; background: tone; }
     }
-    Rectangle {
-        height: max(1, Math.ceil(tiers.length / 8)) * 82px;
-        for t[i] in tiers: Rectangle {
-            x: Math.mod(i, 8) * (parent.width / 8);
-            y: Math.floor(i / 8) * 82px;
-            width: parent.width / 8;
-            height: 78px;
-            border-radius: 12px;
-            background: t.current ? tone.with-alpha(0.16) : (ta.has-hover ? Theme.hover : transparent);
-            BadgeIcon { y: ta.has-hover ? 3px : 6px; size: 44px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.28; animate y { duration: Theme.fast; } }
-            if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
-            Text { y: 54px; width: parent.width; text: t.need; color: t.owned ? Theme.starlight : Theme.mist-dim; font-size: 11px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
-            ta := TouchArea {
-                changed has-hover => {
-                    if self.has-hover {
-                        hover = i;
-                        Ui.tip = { id: t.id, kicker: t.owned ? "Freigeschaltet" : "Gesperrt", name: t.name, sub: t.owned ? "" : "Ab " + t.need, has-img: true, img: t.img, fx: t.fx };
-                        Ui.tip-x = self.absolute-position.x + (self.width - 44px) / 2;
-                        Ui.tip-y = self.absolute-position.y + 6px;
-                        Ui.tip-size = 44px;
-                        Ui.tip-on = true;
-                    } else if hover == i { hover = -1; Ui.tip-on = false; }
-                }
-            }
-        }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => { if self.has-hover { root.pick(); } }
+        clicked => { root.pick(); }
     }
-    if hover >= 0: Text { text: tiers[hover].name + ": " + (tiers[hover].owned ? "freigeschaltet" : "ab " + tiers[hover].need); color: Theme.mist; font-size: 13px; }
+}
+
+component RarityPill inherits Rectangle {
+    in property <string> rarity;
+    property <color> tone: rarity == "Legendär" ? #ffc24d : rarity == "Episch" ? #c9a0ff : rarity == "Selten" ? #7fb2ff : #3ddc97;
+    width: rl.preferred-width + 18px;
+    height: 22px;
+    border-radius: 11px;
+    background: tone.with-alpha(0.14);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.4);
+    rl := Text { text: rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
 }
 
 component BadgesPage inherits VerticalLayout {
-    property <int> sel: 3;
+    property <int> sel: 0;
     property <string> code;
-    property <BadgeItem> info: Ui.badges[sel];
+    property <int> nteam: Ui.badges.length;
+    property <bool> is-ladder: sel >= nteam;
+    property <BadgeItem> info: Ui.badges[min(sel, nteam - 1)];
+    property <LadderInfo> lad: Ui.ladders[max(0, sel - nteam)];
+    property <[TierItem]> steps: lad.key == "age" ? Ui.age-tiers : lad.key == "fiber" ? Ui.fiber-tiers : lad.key == "classic" ? Ui.classic-tiers : Ui.uplink-tiers;
     spacing: 0px;
     Section {
-        sid: "b-team"; first: true; title: "Team-Abzeichen";
+        sid: "b-team"; first: true; title: "Alle Abzeichen";
+        hint: "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt.";
         HorizontalLayout {
             spacing: 18px;
-            Rectangle {
-                width: 236px;
-                height: 236px;
-                border-radius: 18px;
-                background: Theme.raised;
-                border-width: 1px;
-                border-color: Theme.line;
-                for b[i] in Ui.badges: Rectangle {
-                    x: 14px + Math.mod(i, 3) * 72px;
-                    y: 14px + Math.floor(i / 3) * 72px;
-                    width: 64px;
-                    height: 64px;
-                    border-radius: 14px;
-                    background: sel == i ? #7c4dff2e : (bt.has-hover ? Theme.hover : Theme.rail);
+            VerticalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 4 * 72px + 20px;
+                    height: Math.ceil((nteam + Ui.ladders.length) / 4) * 72px + 20px;
+                    border-radius: 18px;
+                    background: Theme.raised;
                     border-width: 1px;
-                    border-color: sel == i ? #7c4dff99 : Theme.line;
-                    BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.4; }
-                    if !b.owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
-                    bt := TouchArea { mouse-cursor: pointer; clicked => { sel = i; } }
+                    border-color: Theme.line;
+                    for b[i] in Ui.badges: BadgeTile {
+                        x: 14px + Math.mod(i, 4) * 72px;
+                        y: 14px + Math.floor(i / 4) * 72px;
+                        on: sel == i;
+                        owned: b.owned;
+                        bid: b.id;
+                        pick => { sel = i; }
+                    }
+                    for l[j] in Ui.ladders: BadgeTile {
+                        x: 14px + Math.mod(nteam + j, 4) * 72px;
+                        y: 14px + Math.floor((nteam + j) / 4) * 72px;
+                        on: sel == nteam + j;
+                        owned: l.owned;
+                        has-img: true;
+                        img: l.owned ? l.cur.img : l.next.img;
+                        progress: l.progress;
+                        tone: l.tone;
+                        pick => { sel = nteam + j; }
+                    }
                 }
             }
+            // ---------------- what the badge is, or the whole ladder
             Rectangle {
                 border-radius: 18px;
                 background: Theme.raised;
                 border-width: 1px;
                 border-color: Theme.line;
-                min-height: max(236px, dl.preferred-height);
+                horizontal-stretch: 1;
+                min-width: 360px;
+                height: is-ladder ? ll.preferred-height : max(dl.preferred-height, 4 * 72px + 20px);
                 dl := VerticalLayout {
+                    visible: !is-ladder;
+                    y: 0;
+                    width: parent.width;
+                    height: self.preferred-height;
                     padding: 22px;
                     spacing: 8px;
                     alignment: start;
@@ -216,16 +221,7 @@ component BadgesPage inherits VerticalLayout {
                         alignment: center;
                         spacing: 10px;
                         Text { text: info.owned ? "Freigeschaltet" : "Noch nicht freigeschaltet"; color: info.owned ? Theme.online : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
-                        Rectangle {
-                            property <color> tone: info.rarity == "Legendär" ? #ffc24d : info.rarity == "Episch" ? #c9a0ff : info.rarity == "Selten" ? #7fb2ff : #3ddc97;
-                            width: rl.preferred-width + 18px;
-                            height: 22px;
-                            border-radius: 11px;
-                            background: tone.with-alpha(0.14);
-                            border-width: 1px;
-                            border-color: tone.with-alpha(0.4);
-                            rl := Text { text: info.rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                        }
+                        RarityPill { rarity: info.rarity; }
                     }
                     Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
                     Rectangle {
@@ -241,31 +237,81 @@ component BadgesPage inherits VerticalLayout {
                         }
                     }
                 }
+                ll := VerticalLayout {
+                    visible: is-ladder;
+                    y: 0;
+                    width: parent.width;
+                    height: self.preferred-height;
+                    padding: 22px;
+                    spacing: 8px;
+                    alignment: start;
+                    HorizontalLayout {
+                        alignment: center;
+                        BadgeIcon { size: 92px; has-img: true; img: lad.owned ? lad.cur.img : lad.next.img; live: lad.owned; fx: lad.owned ? lad.cur.fx : 0; opacity: lad.owned ? 1 : 0.35; }
+                    }
+                    Text { text: lad.title; color: Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
+                    Text { text: lad.owned ? lad.cur.name : "Noch keine Stufe"; font-family: Theme.display; font-size: 22px; font-weight: 800; color: Theme.starlight; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        if lad.sub != "": Text { text: lad.sub; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                        if lad.rarity != "": RarityPill { rarity: lad.rarity; }
+                    }
+                    Rectangle { height: 6px; }
+                    // progress to the next step
+                    Rectangle {
+                        height: pg.preferred-height;
+                        border-radius: 14px;
+                        background: Theme.rail;
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        pg := VerticalLayout {
+                            padding: 14px;
+                            spacing: 10px;
+                            Text { text: "Dein Fortschritt"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                            HorizontalLayout {
+                                spacing: 12px;
+                                BadgeIcon { size: 34px; has-img: true; img: lad.owned ? lad.cur.img : lad.next.img; opacity: lad.owned ? 1 : 0.3; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 7px;
+                                    Text { text: lad.left; color: Theme.starlight; font-size: 13.5px; font-weight: 600; wrap: word-wrap; }
+                                    Rectangle {
+                                        height: 8px; border-radius: 4px; background: #ffffff14;
+                                        Rectangle {
+                                            x: 0; width: parent.width * lad.progress; border-radius: 4px;
+                                            background: @linear-gradient(90deg, lad.tone.darker(20%) 0%, lad.tone 100%);
+                                            animate width { duration: 300ms; easing: ease-out; }
+                                        }
+                                    }
+                                }
+                                if lad.has-next: BadgeIcon { size: 34px; has-img: true; img: lad.next.img; opacity: 0.55; }
+                            }
+                        }
+                    }
+                    Rectangle { height: 8px; }
+                    Text { text: "Alle Stufen"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                    Rectangle {
+                        height: Math.ceil(steps.length / 4) * 96px;
+                        for t[i] in steps: Rectangle {
+                            x: Math.mod(i, 4) * (parent.width / 4);
+                            y: Math.floor(i / 4) * 96px;
+                            width: parent.width / 4;
+                            height: 92px;
+                            border-radius: 12px;
+                            background: t.current ? lad.tone.with-alpha(0.14) : transparent;
+                            BadgeIcon { y: 6px; size: 40px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.3; }
+                            if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
+                            Text { x: 4px; y: 50px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+                            Text { x: 4px; y: 67px; width: parent.width - 8px; text: t.when != "" ? t.when : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                        }
+                    }
+                }
             }
         }
     }
     Section {
-        sid: "b-age"; prev: "b-team"; title: "Konto-Alter";
-        hint: "16 Stufen, die mit deinem Konto mitwachsen, jede mit ihrer Zeit auf dem Band. Die höchste erreichte siehst du auf deinem Profil.";
-        TierTrack { tiers: Ui.age-tiers; cur: Ui.age-cur; next: Ui.age-next; lead: "Dabei seit " + Ui.member-since; tone: #b08cff; }
-    }
-    Section {
-        sid: "b-fiber"; prev: "b-age"; title: "Fiber";
-        hint: "Das erste Abzeichen gibt es sofort mit dem Abo. Danach wächst es mit: von Bronze nach einem Monat bis Opal nach vier Jahren. Ab Platin bewegt es sich.";
-        TierTrack { tiers: Ui.fiber-tiers; cur: Ui.fiber-cur; next: Ui.fiber-next; lead: Ui.fiber-months + " Monate Fiber"; tone: #ff7fd6; }
-    }
-    Section {
-        sid: "b-classic"; prev: "b-fiber"; title: "Fiber Classic";
-        hint: "Das erste Abzeichen gibt es sofort mit dem Abo, dann acht Stufen bis vier Jahre. Ab Polar bewegt es sich.";
-        TierTrack { tiers: Ui.classic-tiers; cur: Ui.classic-cur; next: Ui.classic-next; lead: Ui.classic-months + " Monate Fiber Classic"; tone: #7fd0ff; }
-    }
-    Section {
-        sid: "b-uplink"; prev: "b-classic"; title: "Uplinks";
-        hint: "Für jeden Monat, den du einen Server hochstufst: 13 Stufen bis 48 Monate, von schlicht bis zur Krone.";
-        TierTrack { tiers: Ui.uplink-tiers; cur: Ui.uplink-cur; next: Ui.uplink-next; lead: Ui.uplink-months + " Monate Uplink"; tone: #2ec4d6; }
-    }
-    Section {
-        sid: "b-code"; prev: "b-uplink"; title: "Code einlösen";
+        sid: "b-code"; prev: "b-team"; title: "Code einlösen";
         Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Der Code ist mit dem Team-Schlüssel signiert und gilt nur für deine SUBNET-ID " + Ui.subnet-id + "."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
         Rectangle { height: 12px; }
         HorizontalLayout {
@@ -670,7 +716,7 @@ export component Settings inherits Rectangle {
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
               subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
-              subs: [{ id: "b-team", label: "Team" }, { id: "b-age", label: "Konto-Alter" }, { id: "b-fiber", label: "Fiber" }, { id: "b-classic", label: "Fiber Classic" }, { id: "b-uplink", label: "Uplinks" }, { id: "b-code", label: "Code einlösen" }] },
+              subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-code", label: "Code einlösen" }] },
             { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song",
               subs: [{ id: "c-now", label: "Aktivität" }, { id: "c-links", label: "Verbindungen" }] },
             { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",

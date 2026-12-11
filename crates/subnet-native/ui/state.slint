@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -10,6 +10,7 @@ export global Ui {
     in-out property <string> initials;
     in-out property <string> bio;
     in-out property <string> status-text;
+    in-out property <string> status-emoji;
     in-out property <color> accent: #7c4dff;
     in-out property <string> subnet-id;
     in-out property <string> presence: "online";
@@ -173,6 +174,7 @@ export global Ui {
     in-out property <[TierItem]> classic-tiers;
     in-out property <[TierItem]> uplink-tiers;
     in-out property <[TierItem]> my-tiers;
+    in-out property <[LadderInfo]> ladders;
     in-out property <TierItem> age-cur;
     in-out property <TierItem> fiber-cur;
     in-out property <TierItem> classic-cur;
@@ -337,6 +339,7 @@ export global Ui {
     callback filter-switch(string);
     callback switch-go(int);
     callback set-status-text(string);
+    callback set-status-emoji(string);
     callback check-invite(string);
     pure callback initials-of(string) -> string;
     pure callback slug(string) -> string;

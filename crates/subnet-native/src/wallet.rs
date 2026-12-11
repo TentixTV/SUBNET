@@ -11,7 +11,7 @@ use subnet_core::userdata::{SentGift, UserData, Wallet};
 
 const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
 const DAY: u64 = 24 * 3600;
-const MONTH: u64 = 30 * DAY;
+pub const MONTH: u64 = 30 * DAY;
 
 pub fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
