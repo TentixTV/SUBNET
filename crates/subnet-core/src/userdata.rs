@@ -171,6 +171,9 @@ pub struct Settings {
     pub emoji_recent: Vec<String>,
     /// Others do not see when you type.
     pub silent_typing: bool,
+    /// Show the game you play and the song you hear to friends.
+    pub show_games: bool,
+    pub show_music: bool,
     /// Set once "Weniger Bewegung" was put back to its default (off).
     pub motion_checked: bool,
 }
@@ -220,6 +223,8 @@ impl Default for Settings {
             emoji_favorites: Vec::new(),
             emoji_recent: Vec::new(),
             silent_typing: false,
+            show_games: true,
+            show_music: true,
             motion_checked: true,
         }
     }
@@ -263,6 +268,9 @@ pub struct Server {
     pub channels: Vec<Channel>,
     #[serde(default)]
     pub messages: Vec<Message>,
+    /// Friends who were invited into this server.
+    #[serde(default)]
+    pub members: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -275,6 +283,11 @@ pub struct UserData {
     pub settings: Settings,
     pub servers: Vec<Server>,
     pub wallet: Wallet,
+    pub friends: Vec<crate::social::Friend>,
+    /// Direct messages; `channel_id` is the other person's id.
+    pub dms: Vec<Message>,
+    pub test_friend_removed: bool,
+    pub connections: Vec<crate::social::Connection>,
 }
 
 /// One running or past subscription period.
@@ -379,6 +392,10 @@ impl Default for UserData {
             settings: Settings::default(),
             servers: Vec::new(),
             wallet: Wallet::default(),
+            friends: Vec::new(),
+            dms: Vec::new(),
+            test_friend_removed: false,
+            connections: Vec::new(),
         }
     }
 }
@@ -508,6 +525,7 @@ pub fn create_server(data: &mut UserData, owner_id: &str, name: &str, icon: Opti
             Channel { id: new_id(), name: "Lounge".into(), kind: ChannelKind::Voice },
         ],
         messages: Vec::new(),
+        members: Vec::new(),
     };
     data.servers.push(server.clone());
     Ok(server)

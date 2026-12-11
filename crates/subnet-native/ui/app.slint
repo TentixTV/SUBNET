@@ -7,14 +7,14 @@ import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem } from "types.slint";
 import { Panel } from "parts.slint";
 import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 
 import { TrayMenu } from "traymenu.slint";
 export { TrayMenu }
-export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, Ui, Theme }
+export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, Ui, Theme }
 
 // Small round tool button in the title bar (inbox, developer tools).
 component TitleTool inherits Rectangle {
@@ -205,6 +205,7 @@ export component AppWindow inherits Window {
                 : Ui.overlay == "studio" ? "Status-Studio"
                 : Ui.view == "server" ? Ui.server-name
                 : Ui.view == "discover" ? "Entdecken"
+                : Ui.view == "dm" ? "@" + Ui.dm.name
                 : Ui.home-page == "requests" ? "Nachrichtenanfragen"
                 : Ui.home-page == "fiber" ? "Fiber"
                 : "Freunde";

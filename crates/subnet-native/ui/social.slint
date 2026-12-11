@@ -1,0 +1,336 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input, Tip } from "widgets.slint";
+import { Ui } from "state.slint";
+import { Modal } from "parts.slint";
+import { FriendItem, ConnItem } from "types.slint";
+import { Toggle } from "widgets.slint";
+import { Section, Card, Row } from "skit.slint";
+
+component RoundBtn inherits Rectangle {
+    in property <string> icon;
+    in property <string> tip;
+    in property <bool> danger;
+    in property <bool> good;
+    callback clicked();
+    width: 36px; height: 36px; border-radius: 18px;
+    background: tt.has-hover ? Theme.float : Theme.side;
+    Icon { d: icon; size: 18px; tint: tt.has-hover ? (danger ? Theme.danger : good ? Theme.online : Theme.starlight) : Theme.mist; }
+    tt := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    if tt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -38px; text: tip; }
+}
+
+component Rule inherits Rectangle {
+    in property <bool> good;
+    in property <bool> info;
+    in property <string> text;
+    in property <string> sub;
+    height: max(52px, st.preferred-height + 30px);
+    Rectangle {
+        x: 0; y: 4px; width: 22px; height: 22px; border-radius: 11px;
+        background: info ? Theme.raised : good ? Theme.online.with-alpha(0.18) : Theme.danger.with-alpha(0.16);
+        Icon { d: info ? Icons.info : good ? Icons.check : Icons.close; size: 13px; tint: info ? Theme.mist : good ? Theme.online : Theme.danger; }
+    }
+    Text { x: 34px; y: 4px; text: root.text; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+    st := Text { x: 34px; y: 24px; width: parent.width - 34px; text: sub; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+}
+
+// What someone is doing: a game or the song they hear.
+export component ActivityCard inherits Rectangle {
+    in property <string> kind;
+    in property <string> name;
+    in property <string> detail;
+    in property <string> artist;
+    in property <string> time;
+    in property <float> progress: -1;
+    in property <bool> compact;
+    property <bool> music: kind == "music";
+    height: compact ? 58px : 84px;
+    border-radius: 12px;
+    background: music ? @linear-gradient(120deg, #1db95433 0%, Theme.raised 70%) : @linear-gradient(120deg, Theme.orbit.with-alpha(0.22) 0%, Theme.raised 70%);
+    border-width: 1px;
+    border-color: music ? #1db95455 : Theme.orbit.with-alpha(0.35);
+    Text { x: 12px; y: 9px; text: music ? "Hört " + name : "Spielt"; color: Theme.mist; font-size: 11.5px; font-weight: 800; }
+    Rectangle {
+        x: 12px; y: compact ? 24px : 28px; width: compact ? 26px : 42px; height: self.width; border-radius: 8px;
+        background: music ? #1db954 : Theme.orbit;
+        Icon { d: music ? Icons.music : Icons.gamepad; size: compact ? 15px : 22px; tint: white; }
+    }
+    property <length> tx: compact ? 46px : 64px;
+    Text { x: tx; y: compact ? 24px : 28px; width: parent.width - tx - 12px; text: music ? detail : name; color: Theme.starlight; font-size: compact ? 13px : 14.5px; font-weight: 700; overflow: elide; }
+    Text { x: tx; y: compact ? 40px : 47px; width: parent.width - tx - 12px; text: music ? artist : ("seit " + time); color: Theme.mist; font-size: 12px; overflow: elide; }
+    if music && !compact: Rectangle {
+        x: tx; y: 68px; width: parent.width - tx - 12px; height: 4px; border-radius: 2px; background: #ffffff1a;
+        Rectangle { x: 0; width: parent.width * clamp(progress < 0 ? 0.35 : progress, 0, 1); border-radius: 2px; background: #1db954; }
+    }
+}
+
+// One line in the friend list.
+export component FriendRow inherits Rectangle {
+    in property <FriendItem> f;
+    callback act(string);
+    height: 62px;
+    border-radius: 10px;
+    background: t.has-hover ? Theme.hover : transparent;
+    t := TouchArea { mouse-cursor: pointer; clicked => { if f.state == "friend" { Ui.open-dm(f.id); } } }
+    Rectangle { x: 10px; y: 0; width: parent.width - 20px; height: 1px; background: t.has-hover ? transparent : Theme.line; }
+    Avatar { x: 12px; y: 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; has-image: f.has-image; image: f.img; }
+    Text { x: 60px; y: 12px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+    Text { x: 60px + nm.width + 6px; y: 13px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
+    nm := Text { x: -1000px; text: f.name; font-size: 15px; font-weight: 700; }
+    Text {
+        x: 60px; y: 33px; width: parent.width - 200px;
+        text: f.state == "in" ? "Möchte mit dir befreundet sein" : f.state == "out" ? "Anfrage gesendet" : f.state == "blocked" ? "Blockiert"
+            : f.act-kind == "music" ? "Hört " + f.act-detail + " von " + f.act-artist : f.act-kind == "game" ? "Spielt " + f.act-name
+            : f.status != "" ? f.status : f.presence-label;
+        color: Theme.mist; font-size: 13px; overflow: elide;
+    }
+    HorizontalLayout {
+        x: parent.width - self.preferred-width - 12px; y: 13px; height: 36px;
+        spacing: 8px;
+        if f.state == "friend": RoundBtn { icon: Icons.chat; tip: "Nachricht"; clicked => { Ui.open-dm(f.id); } }
+        if f.state == "friend": RoundBtn { icon: Icons.block; tip: "Blockieren"; danger: true; clicked => { root.act("block"); } }
+        if f.state == "friend": RoundBtn { icon: Icons.trash; tip: "Freund entfernen"; danger: true; clicked => { root.act("remove"); } }
+        if f.state == "in": RoundBtn { icon: Icons.check; tip: "Annehmen"; good: true; clicked => { root.act("accept"); } }
+        if f.state == "in" || f.state == "out": RoundBtn { icon: Icons.close; tip: f.state == "in" ? "Ablehnen" : "Zurückziehen"; danger: true; clicked => { root.act("decline"); } }
+        if f.state == "blocked": RoundBtn { icon: Icons.close; tip: "Nicht mehr blockieren"; clicked => { root.act("unblock"); } }
+    }
+}
+
+// A member line in the server's member list.
+component MemberRow inherits Rectangle {
+    in property <FriendItem> m;
+    height: 44px;
+    border-radius: 8px;
+    background: t.has-hover ? Theme.hover : transparent;
+    opacity: m.presence == "offline" ? 0.5 : 1;
+    t := TouchArea { mouse-cursor: pointer; clicked => { if !m.me && m.state == "friend" { Ui.open-dm(m.id); } } }
+    Avatar { x: 8px; y: 6px; size: 32px; name: m.initials; accent: m.accent; presence: m.presence; ring: t.has-hover ? Theme.hover : Theme.side; has-image: m.has-image; image: m.img; }
+    Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: parent.width - 58px; text: m.name; color: m.role == "owner" ? #ffcf5c : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+    if m.act-kind != "" || m.status != "": Text {
+        x: 50px; y: 23px; width: parent.width - 58px;
+        text: m.act-kind == "music" ? "Hört " + m.act-detail : m.act-kind == "game" ? "Spielt " + m.act-name : m.status;
+        color: Theme.mist; font-size: 12px; overflow: elide;
+    }
+}
+
+// Right column of a server: counts side by side, then everyone by presence.
+export component MemberList inherits Rectangle {
+    background: Theme.side;
+    Rectangle { x: 0; width: 1px; background: Theme.line; }
+    VerticalLayout {
+        padding: 12px;
+        padding-top: 14px;
+        spacing: 2px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 6px;
+            padding-bottom: 8px;
+            for g in [
+                { p: "online", c: Theme.online, l: "Online" },
+                { p: "busy", c: Theme.busy, l: "Beschäftigt" },
+                { p: "dnd", c: Theme.danger, l: "Nicht stören" },
+                { p: "offline", c: Theme.mist-dim, l: "Offline" },
+            ]: Rectangle {
+                property <int> n: g.p == "online" ? Ui.members-online : g.p == "busy" ? Ui.members-busy : g.p == "dnd" ? Ui.members-dnd : Ui.members-offline;
+                height: 26px;
+                border-radius: 13px;
+                background: n > 0 ? g.c.with-alpha(0.14) : Theme.rail;
+                border-width: 1px;
+                border-color: n > 0 ? g.c.with-alpha(0.4) : Theme.line;
+                Rectangle { x: 9px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: g.c; }
+                Text { x: 22px; height: 26px; text: n; color: n > 0 ? Theme.starlight : Theme.mist-dim; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+                tt := TouchArea { }
+                if tt.has-hover: Tip { x: (parent.width - self.width) / 2; y: 32px; text: g.l; }
+            }
+        }
+        for g in [
+            { p: "online", l: "Online" },
+            { p: "busy", l: "Beschäftigt" },
+            { p: "dnd", l: "Nicht stören" },
+            { p: "offline", l: "Offline" },
+        ]: VerticalLayout {
+            property <int> n: g.p == "online" ? Ui.members-online : g.p == "busy" ? Ui.members-busy : g.p == "dnd" ? Ui.members-dnd : Ui.members-offline;
+            if n > 0: Rectangle {
+                height: 30px;
+                Text { x: 8px; y: 12px; text: g.l + " — " + n; color: Theme.mist; font-size: 12px; font-weight: 800; }
+            }
+            for m in Ui.members: MemberRow {
+                visible: m.presence == g.p;
+                height: m.presence == g.p ? 44px : 0px;
+                m: m;
+            }
+        }
+    }
+}
+
+// The friend's profile next to a direct chat.
+export component DmProfile inherits Rectangle {
+    property <FriendItem> f: Ui.dm;
+    background: Theme.side;
+    Rectangle { x: 0; width: 1px; background: Theme.line; }
+    Flickable {
+        x: 1px;
+        width: parent.width - 1px;
+        content-height: col.preferred-height;
+        col := VerticalLayout {
+            spacing: 0px;
+            Rectangle {
+                height: 120px;
+                background: @linear-gradient(135deg, f.accent.brighter(20%) 0%, f.accent.darker(30%) 100%);
+                Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
+            }
+            VerticalLayout {
+                padding: 16px;
+                padding-top: 40px;
+                spacing: 4px;
+                Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 21px; font-weight: 800; wrap: word-wrap; }
+                Text { text: f.username + (f.test ? "  •  Testfreund" : ""); color: Theme.mist; font-size: 13.5px; }
+                if f.status != "": Rectangle { height: 6px; }
+                if f.status != "": Text { text: f.status; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+                Rectangle { height: 12px; }
+                if f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; progress: f.act-progress; }
+                if f.act-kind != "": Rectangle { height: 12px; }
+                Rectangle {
+                    height: 62px;
+                    border-radius: 12px;
+                    background: Theme.raised;
+                    Text { x: 14px; y: 12px; text: "Befreundet seit"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+                    Text { x: 14px; y: 32px; text: f.since + "  (" + f.days + (f.days == 1 ? " Tag)" : " Tage)"); color: Theme.starlight; font-size: 14px; }
+                }
+                Rectangle { height: 12px; }
+                Btn { icon: Icons.wallet; text: "Guthaben senden"; kind: "ghost"; clicked => { Ui.send-error = ""; Ui.send-ok = ""; Ui.send-open = true; } }
+                Rectangle { height: 8px; }
+                Btn { icon: Icons.gift; text: "Fiber schenken"; kind: "fiber"; clicked => { Ui.gif-open = false; Ui.gift-step = 1; Ui.gift-error = ""; Ui.overlay = "gift"; } }
+            }
+        }
+    }
+}
+
+// Sending credit to a friend, with the rules in plain sight.
+export component SendCreditDialog inherits Rectangle {
+    property <int> cents: 500;
+    property <bool> ok90: Ui.dm.days >= 90;
+    Modal {
+        title: "Guthaben an " + Ui.dm.name + " senden";
+        card-width: 500px;
+        close => { Ui.send-open = false; }
+        Rectangle { height: 8px; }
+        Text { text: "Verfügbar: " + Ui.wallet-balance; color: Theme.mist; font-size: 13.5px; }
+        Rectangle { height: 12px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            for v in [100, 500, 1000, 2500]: Rectangle {
+                width: 92px; height: 50px; border-radius: 12px;
+                background: cents == v ? Theme.active : Theme.rail;
+                border-width: cents == v ? 2px : 1px;
+                border-color: cents == v ? Theme.orbit : Theme.line;
+                Text { text: (v / 100) + " €"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                TouchArea { mouse-cursor: pointer; clicked => { cents = v; } }
+            }
+        }
+        Rectangle { height: 16px; }
+        Rule { good: ok90; text: "Seit 90 Tagen befreundet"; sub: "Ihr seid seit " + Ui.dm.days + " Tagen befreundet."; }
+        Rule { good: Ui.id-verified; text: "Altersprüfung bestätigt, ab 18"; sub: Ui.id-verified ? "Bestätigt." : "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."; }
+        Rule { good: true; info: true; text: "Keine Auszahlung"; sub: "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für " + Ui.dm.name + "."; }
+        if Ui.send-error != "": Rectangle { height: 10px; }
+        if Ui.send-error != "": Text { text: Ui.send-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+        if Ui.send-ok != "": Rectangle { height: 10px; }
+        if Ui.send-ok != "": Text { text: Ui.send-ok; color: Theme.online; font-size: 13px; wrap: word-wrap; }
+        Rectangle { height: 16px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.send-open = false; } }
+            Btn { text: (cents / 100) + " € senden"; enabled: ok90 && Ui.id-verified; clicked => { Ui.send-credit(cents); } }
+        }
+    }
+}
+
+// Inviting friends into the open server.
+export component InviteDialog inherits Rectangle {
+    Modal {
+        title: "Freunde zu " + Ui.server-name + " einladen";
+        card-width: 460px;
+        close => { Ui.overlay = ""; }
+        Rectangle { height: 8px; }
+        if Ui.friends.length == 0: Text { text: "Du hast noch keine Freunde. Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+        for f in Ui.friends: Rectangle {
+            visible: f.state == "friend";
+            height: f.state == "friend" ? 54px : 0px;
+            Avatar { x: 0; y: 9px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
+            Text { x: 48px; y: 10px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+            Text { x: 48px; y: 29px; text: f.username; color: Theme.mist; font-size: 12.5px; }
+            Btn {
+                x: parent.width - self.width; y: 10px; width: self.min-width;
+                kind: f.role == "member" ? "ghost" : "primary";
+                text: f.role == "member" ? "Dabei" : "Einladen";
+                enabled: f.role != "member";
+                clicked => { Ui.invite-member(f.id); }
+            }
+        }
+        Rectangle { height: 10px; }
+    }
+}
+
+// One service line: its mark, your name there and whether the profile shows it.
+component ConnRow inherits Rectangle {
+    in property <ConnItem> c;
+    in property <bool> last;
+    property <bool> editing;
+    property <string> draft: c.name;
+    height: editing ? 112px : 64px;
+    animate height { duration: Theme.fast; }
+    Rectangle {
+        x: 0; y: 14px; width: 36px; height: 36px; border-radius: 10px;
+        background: c.service == "spotify" ? #1db954 : c.service == "steam" ? #1b2838 : c.service == "xbox" ? #107c10 : c.service == "playstation" ? #0070d1
+            : c.service == "twitch" ? #9146ff : c.service == "youtube" ? #ff0033 : c.service == "github" ? #24292f : c.service == "battlenet" ? #148eff
+            : c.service == "epic" ? #2a2a2a : c.service == "riot" ? #d13639 : #ff4500;
+        Icon { d: c.service == "spotify" ? Icons.music : c.service == "youtube" || c.service == "twitch" ? Icons.play : c.service == "github" ? Icons.code : Icons.gamepad; size: 18px; tint: white; }
+    }
+    Text { x: 50px; y: c.linked ? 14px : 23px; text: c.label; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+    if c.linked: Text { x: 50px; y: 34px; text: c.name; color: Theme.mist; font-size: 13px; }
+    if c.linked && !editing: HorizontalLayout {
+        x: parent.width - self.preferred-width; y: 14px; height: 36px; spacing: 10px;
+        Rectangle {
+            width: 150px;
+            Text { x: 0; height: 36px; text: "Auf Profil zeigen"; color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
+            Toggle { x: parent.width - self.width; y: 6px; checked: c.shown; toggled(v) => { Ui.set-connection(c.service, c.name, v); } }
+        }
+        Btn { width: self.min-width; kind: "ghost"; text: "Trennen"; clicked => { Ui.set-connection(c.service, "", false); } }
+    }
+    if !c.linked && !editing: Btn { x: parent.width - self.width; y: 14px; width: self.min-width; kind: "ghost"; text: "Verbinden"; clicked => { editing = true; draft = ""; } }
+    if editing: HorizontalLayout {
+        x: 50px; y: 62px; width: parent.width - 50px; height: 38px; spacing: 10px;
+        Input { placeholder: "Dein Name bei " + c.label; text <=> draft; edited(t) => { draft = t; } accepted => { if draft != "" { Ui.set-connection(c.service, draft, true); editing = false; } } }
+        Btn { width: self.min-width; text: "Speichern"; enabled: draft != ""; clicked => { Ui.set-connection(c.service, draft, true); editing = false; } }
+        Btn { width: self.min-width; kind: "ghost"; text: "Abbrechen"; clicked => { editing = false; } }
+    }
+    if !last: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+}
+
+export component ConnectionsPage inherits VerticalLayout {
+    Section {
+        sid: "c-now"; first: true; title: "Gerade aktiv";
+        hint: "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme.";
+        if Ui.act-kind != "": ActivityCard { kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; }
+        if Ui.act-kind == "": Rectangle {
+            height: 64px; border-radius: 12px; background: Theme.raised; border-width: 1px; border-color: Theme.line;
+            Icon { x: 16px; y: 22px; d: Icons.moon; size: 20px; }
+            Text { x: 48px; height: parent.height; text: "Gerade läuft kein Spiel und keine Musik."; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+        }
+        Rectangle { height: 12px; }
+        Card {
+            Row { title: "Spiele anzeigen"; desc: "Freunde sehen, was du spielst und seit wann."; Toggle { checked: Ui.s-show-games; toggled(v) => { Ui.set-flag("show_games", v); } } }
+            Row { title: "Musik von Spotify anzeigen"; desc: "Freunde sehen Song und Künstler, solange Spotify spielt."; last: true; Toggle { checked: Ui.s-show-music; toggled(v) => { Ui.set-flag("show_music", v); } } }
+        }
+    }
+    Section {
+        sid: "c-links"; prev: "c-now"; title: "Verbindungen";
+        hint: "Zeig auf deinem Profil, wo man dich noch findet. Die Anmeldung beim Dienst selbst kommt mit dem Netzwerk-Update; bis dahin trägst du deinen Namen dort ein.";
+        Card {
+            for c[i] in Ui.connections: ConnRow { c: c; last: i == Ui.connections.length - 1; }
+        }
+    }
+}

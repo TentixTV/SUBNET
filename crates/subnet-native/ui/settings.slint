@@ -11,6 +11,7 @@ import { FiberPlans, UplinksPage } from "fiber.slint";
 import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, AlphaPill, StepSlider, Segmented, Chip } from "skit.slint";
 import { ProfilePage } from "profile.slint";
 import { AppearancePage, AccessPage, LanguagePage, SystemPage, AdvancedPage } from "look.slint";
+import { ConnectionsPage } from "social.slint";
 import { WalletPage, GiftsPage, ShopPage, QuestsPage, SubscriptionsPage, LegalPage } from "billing.slint";
 
 struct SubEntry { id: string, label: string }
@@ -670,6 +671,8 @@ export component Settings inherits Rectangle {
               subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: "Team" }, { id: "b-age", label: "Konto-Alter" }, { id: "b-fiber", label: "Fiber" }, { id: "b-classic", label: "Fiber Classic" }, { id: "b-uplink", label: "Uplinks" }, { id: "b-code", label: "Code einlösen" }] },
+            { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song",
+              subs: [{ id: "c-now", label: "Aktivität" }, { id: "c-links", label: "Verbindungen" }] },
             { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",
               subs: [{ id: "pr-links", label: "Link-Schutz" }, { id: "pr-spam", label: "Spamfilter" }, { id: "pr-dms", label: "Direktnachrichten" }, { id: "pr-friends", label: "Freundschaftsanfragen" }] },
         ] },
@@ -712,7 +715,7 @@ export component Settings inherits Rectangle {
     ];
     property <string> title:
         Ui.settings-section == "account" ? "Mein Konto" : Ui.settings-section == "profile" ? "Profil" : Ui.settings-section == "status" ? "Status-Studio"
-        : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
+        : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "connections" ? "Verbindungen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
         : Ui.settings-section == "uplinks" ? "Uplinks" : Ui.settings-section == "voice" ? "Sprache & Video" : Ui.settings-section == "sounds" ? "Töne & Hinweise"
         : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel"
         : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
@@ -852,6 +855,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "badges": BadgesPage { }
                 if Ui.settings-section == "moderation": ModerationPage { }
                 if Ui.settings-section == "privacy": PrivacyPage { }
+                if Ui.settings-section == "connections": ConnectionsPage { }
                 if Ui.settings-section == "fiber": FiberPlans { }
                 if Ui.settings-section == "uplinks": UplinksPage { }
                 if Ui.settings-section == "subscriptions": SubscriptionsPage { }

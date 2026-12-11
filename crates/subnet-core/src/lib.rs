@@ -6,6 +6,7 @@
 pub mod account;
 pub mod media;
 pub mod session;
+pub mod social;
 pub mod userdata;
 pub mod version;
 

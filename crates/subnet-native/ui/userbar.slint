@@ -4,6 +4,7 @@ import { Avatar, IconBtn, Tip } from "widgets.slint";
 import { MenuItem, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { BadgeRow } from "badgerow.slint";
+import { ActivityCard } from "social.slint";
 
 // The Alpha badge everyone carries before v1.0.
 export component AlphaBadge inherits Rectangle {
@@ -196,6 +197,16 @@ export component UserBar inherits Rectangle {
                 HorizontalLayout { alignment: start; BadgeRow { max-w: 264px; size: 20px; } }
                 if Ui.bio != "": Rectangle { height: 6px; }
                 if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
+                if Ui.act-kind != "": Rectangle { height: 8px; }
+                if Ui.act-kind != "": ActivityCard { compact: true; height: 64px; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; }
+                for c in Ui.connections: HorizontalLayout {
+                    visible: c.linked && c.shown;
+                    height: c.linked && c.shown ? 24px : 0px;
+                    spacing: 6px;
+                    alignment: start;
+                    Text { text: c.label; color: Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+                    Text { text: c.name; color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
+                }
             }
             Rectangle { height: 4px; }
             Rectangle { height: 10px; }

@@ -480,6 +480,7 @@ component MessageRow inherits Rectangle {
 
 // A text channel: header, welcome block, messages and composer.
 export component ChannelView inherits Rectangle {
+    property <bool> dm: Ui.view == "dm";
     property <string> draft;
     property <string> editing-id;
     property <string> edit-text;
@@ -493,11 +494,12 @@ export component ChannelView inherits Rectangle {
     Rectangle {
         y: 0;
         height: 50px;
-        Icon { x: 20px; y: 15px; d: Icons.hash; tint: Theme.mist; }
+        if !dm: Icon { x: 20px; y: 15px; d: Icons.hash; tint: Theme.mist; }
+        if dm: Avatar { x: 16px; y: 12px; size: 26px; name: Ui.dm.initials; accent: Ui.dm.accent; presence: Ui.dm.presence; ring: Theme.main; has-image: Ui.dm.has-image; image: Ui.dm.img; }
         name := Text {
-            x: 50px;
+            x: dm ? 54px : 50px;
             height: 50px;
-            text: Ui.channel-name;
+            text: dm ? Ui.dm.name : Ui.channel-name;
             font-family: Theme.display;
             font-size: 16px;
             font-weight: 600;
@@ -537,18 +539,20 @@ export component ChannelView inherits Rectangle {
                 alignment: start;
                 HorizontalLayout {
                     alignment: start;
-                    Rectangle {
+                    if !dm: Rectangle {
                         width: 68px;
                         height: 68px;
                         border-radius: 34px;
                         background: Theme.raised;
                         Icon { d: Icons.hash; size: 38px; tint: Theme.starlight; }
                     }
+                    if dm: Avatar { size: 80px; name: Ui.dm.initials; accent: Ui.dm.accent; has-image: Ui.dm.has-image; image: Ui.dm.img; }
                 }
                 Rectangle { height: 16px; }
-                Text { text: "Willkommen in #" + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
+                Text { text: dm ? Ui.dm.name : "Willkommen in #" + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
+                if dm: Text { text: Ui.dm.username; color: Theme.starlight; font-size: 17px; font-weight: 600; }
                 Rectangle { height: 6px; }
-                Text { text: "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+                Text { text: dm ? "Das ist der Anfang deines Direktchats mit " + Ui.dm.name + ". Ihr seid seit " + Ui.dm.days + " Tagen befreundet." : "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
             }
             for m in Ui.messages: MessageRow {
                 m: m;
@@ -563,6 +567,15 @@ export component ChannelView inherits Rectangle {
     property <int> token: Ui.scroll-token;
     changed token => { jump(); }
 
+    if dm && Ui.dm-typing: Rectangle {
+        property <float> clock: animation-tick() / 1ms;
+        x: 22px; y: parent.height - 94px; height: 18px; width: 300px;
+        for i in 3: Rectangle {
+            x: i * 9px; y: 6px + 2px * Math.sin(clock * 0.5deg + i * 60deg);
+            width: 6px; height: 6px; border-radius: 3px; background: Theme.mist;
+        }
+        Text { x: 34px; height: 18px; text: Ui.dm.name + " schreibt …"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+    }
     Rectangle {
         x: 18px;
         y: parent.height - 74px;
@@ -573,7 +586,7 @@ export component ChannelView inherits Rectangle {
         border-width: 1px;
         border-color: composer.has-focus ? Theme.orbit.with-alpha(0.6) : Theme.line;
         animate border-color { duration: Theme.fast; }
-        if draft == "": Text { x: 16px; height: parent.height; text: "Nachricht an #" + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+        if draft == "": Text { x: 16px; height: parent.height; text: dm ? "Nachricht an @" + Ui.dm.name : "Nachricht an #" + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
         FocusScope {
             capture-key-pressed(e) => {
                 if e.text == Key.UpArrow && draft == "" {

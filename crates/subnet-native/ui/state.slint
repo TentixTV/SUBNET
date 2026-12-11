@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -21,7 +21,7 @@ export global Ui {
     in-out property <string> version;
 
     // ---- navigation
-    in-out property <string> view: "home"; // home | server | discover
+    in-out property <string> view: "home"; // home | server | discover | dm
     in-out property <string> home-page: "friends"; // friends | requests | fiber
     in-out property <[ServerItem]> servers;
     in-out property <[ChannelItem]> channels;
@@ -326,6 +326,8 @@ export global Ui {
     pure callback emoji-is-fav(string, int) -> bool;
     callback sticker-send(string);
     in-out property <bool> s-silent-typing;
+    in-out property <bool> s-show-games;
+    in-out property <bool> s-show-music;
 
     // ---- gifts
     in-out property <int> gift-step: 1;
@@ -346,6 +348,41 @@ export global Ui {
     // sending credit to a friend
     in-out property <bool> id-verified;
     in-out property <string> send-error;
+    in-out property <bool> send-open;
+    in-out property <string> send-ok;
+    callback send-credit(int);
+    // friends and direct messages
+    in-out property <[FriendItem]> friends;
+    in-out property <[FriendItem]> dm-list;
+    in-out property <FriendItem> dm;
+    in-out property <string> dm-id;
+    in-out property <bool> dm-typing;
+    in-out property <string> dm-send-block;
+    in-out property <string> friend-msg;
+    in-out property <bool> friend-ok;
+    in-out property <int> count-online;
+    in-out property <int> count-pending;
+    in-out property <int> count-all;
+    in-out property <int> count-blocked;
+    in-out property <int> count-active;
+    callback add-friend(string);
+    callback friend-action(string, string);
+    callback open-dm(string);
+    // members of the open server, grouped by presence
+    in-out property <[FriendItem]> members;
+    in-out property <int> members-online;
+    in-out property <int> members-busy;
+    in-out property <int> members-dnd;
+    in-out property <int> members-offline;
+    callback invite-member(string);
+    // what you are doing right now
+    in-out property <string> act-kind;
+    in-out property <string> act-name;
+    in-out property <string> act-detail;
+    in-out property <string> act-artist;
+    in-out property <string> act-time;
+    in-out property <[ConnItem]> connections;
+    callback set-connection(string, string, bool);
     callback gift-take-back(string);
     callback gift-keep(string);
 }

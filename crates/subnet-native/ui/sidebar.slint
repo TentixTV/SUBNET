@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
 import { Ui } from "state.slint";
+import { Avatar } from "widgets.slint";
 
 // Home sidebar: search, Freunde / Nachrichtenanfragen / Fiber, DM placeholders.
 export component HomeSidebar inherits Rectangle {
@@ -45,12 +46,25 @@ export component HomeSidebar inherits Rectangle {
             height: 42px;
             Text { x: 10px; y: 18px; text: "Direktnachrichten"; font-size: 12px; font-weight: 700; color: Theme.mist; }
         }
-        for w in [0.62, 0.44, 0.54]: Rectangle {
-            height: 44px;
-            Rectangle { x: 10px; y: 6px; width: 32px; height: 32px; border-radius: 16px; background: Theme.raised; }
-            Rectangle { x: 52px; y: 17px; width: (parent.width - 62px) * w; height: 10px; border-radius: 5px; background: Theme.raised; }
+        for f in Ui.dm-list: Rectangle {
+            property <bool> on: Ui.view == "dm" && Ui.dm-id == f.id;
+            height: 46px;
+            border-radius: Theme.r-sm;
+            background: on ? Theme.active : (dt.has-hover ? Theme.hover : transparent);
+            dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
+            Avatar { x: 8px; y: 7px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: on ? Theme.active : (dt.has-hover ? Theme.hover : Theme.side); has-image: f.has-image; image: f.img; }
+            Text {
+                x: 50px; y: f.act-kind != "" || f.status != "" ? 6px : 14px; width: parent.width - 80px;
+                text: f.name; color: on || f.unread > 0 ? Theme.starlight : Theme.mist; font-size: 14.5px; font-weight: f.unread > 0 ? 800 : 600; overflow: elide;
+            }
+            if f.act-kind != "" || f.status != "": Text {
+                x: 50px; y: 25px; width: parent.width - 80px;
+                text: f.act-kind == "music" ? "Hört " + f.act-detail : f.act-kind == "game" ? "Spielt " + f.act-name : f.status;
+                color: Theme.mist-dim; font-size: 12px; overflow: elide;
+            }
+            if f.unread > 0: UnreadBadge { x: parent.width - self.width - 10px; y: 15px; count: f.unread; }
         }
-        HorizontalLayout { padding-left: 10px; padding-right: 6px; Text {
+        if Ui.dm-list.length == 0: HorizontalLayout { padding-left: 10px; padding-right: 6px; Text {
             text: "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast.";
             color: Theme.mist-dim;
             font-size: 12px;
@@ -170,7 +184,7 @@ export component ServerSidebar inherits Rectangle {
         TouchArea { }
         mrows := VerticalLayout {
             padding: 6px;
-            MenuRow { icon: Icons.friends; text: "Leute einladen"; disabled: true; }
+            MenuRow { icon: Icons.user-plus; text: "Leute einladen"; clicked => { menu-open = false; Ui.overlay = "invite"; } }
             Rectangle { height: 1px; background: Theme.line; }
             MenuRow { icon: Icons.hash; text: "Textkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
             MenuRow { icon: Icons.speaker; text: "Sprachkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }

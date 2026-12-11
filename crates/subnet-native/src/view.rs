@@ -90,22 +90,27 @@ pub fn clock(ts: u64, s: &subnet_core::userdata::Settings) -> String {
 }
 
 pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -> Vec<MessageItem> {
+    messages_from(server.messages.iter().filter(|m| m.channel_id == channel), me, data, None)
+}
+
+/// Message rows for any list of messages; `peer` names the other side of a direct chat.
+pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::Message>, me: &Account, data: &UserData, peer: Option<&subnet_core::social::Friend>) -> Vec<MessageItem> {
     let mut out = Vec::new();
     let mut last_author = String::new();
     let mut last_day = String::new();
     let mut last_ts = 0u64;
-    for m in server.messages.iter().filter(|m| m.channel_id == channel) {
+    for m in list {
         let day = day_label(m.created_at);
         let new_day = day != last_day;
         let head = new_day || m.author_id != last_author || m.created_at.saturating_sub(last_ts) > 7 * 60;
         let mine = m.author_id == me.id;
-        let name = if mine { me.display_name.clone() } else { "Unbekannt".into() };
+        let name = if mine { me.display_name.clone() } else { peer.map(|p| p.display_name.clone()).unwrap_or_else(|| "Unbekannt".into()) };
         let time = clock(m.created_at, &data.settings);
         out.push(MessageItem {
             id: m.id.clone().into(),
             author: name.clone().into(),
             initials: initials(&name).into(),
-            accent: color(if mine { &data.profile.accent_color } else { "#8a849e" }),
+            accent: color(if mine { &data.profile.accent_color } else { peer.map(|p| p.accent.as_str()).unwrap_or("#8a849e") }),
             time: time.into(),
             content: render(&m.content, m.edited_at.is_some(), data.settings.link_protection),
             raw: m.content.clone().into(),

@@ -11,6 +11,7 @@ import { Studio } from "studio.slint";
 import { ServerDialogs, ChannelDialog, Switcher, LinkGuard } from "dialogs.slint";
 import { GiftDialog } from "gift.slint";
 import { CheckoutDialog } from "checkout.slint";
+import { MemberList, DmProfile, SendCreditDialog, InviteDialog } from "social.slint";
 
 // The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
 export component Shell inherits Rectangle {
@@ -57,8 +58,12 @@ export component Shell inherits Rectangle {
         if Ui.view == "home" && Ui.home-page == "requests": RequestsPage { }
         if Ui.view == "home" && Ui.home-page == "fiber": FiberPage { }
         if Ui.view == "discover": DiscoverPage { }
-        if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { }
-        if Ui.view == "server" && Ui.active-channel != "" && Ui.channel-voice: VoiceView { }
+        property <length> side-panel: Ui.view == "dm" ? (self.width > 760px ? 300px : 0px) : Ui.view == "server" ? (self.width > 720px ? 240px : 0px) : 0px;
+        if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { x: 0; width: parent.width - side-panel; }
+        if Ui.view == "server" && Ui.active-channel != "" && Ui.channel-voice: VoiceView { x: 0; width: parent.width - side-panel; }
+        if Ui.view == "server" && side-panel > 0: MemberList { x: parent.width - side-panel; width: side-panel; y: 0; height: parent.height; }
+        if Ui.view == "dm" && Ui.dm-id != "": ChannelView { x: 0; width: parent.width - side-panel; }
+        if Ui.view == "dm" && Ui.dm-id != "" && side-panel > 0: DmProfile { x: parent.width - side-panel; width: side-panel; y: 0; height: parent.height; }
     }
 
     UserBar { bar-width: rail-w + side-w; }
@@ -74,4 +79,6 @@ export component Shell inherits Rectangle {
     if Ui.overlay == "settings": Settings { }
     if Ui.overlay == "studio": Studio { }
     if Ui.checkout-open: CheckoutDialog { }
+    if Ui.send-open: SendCreditDialog { }
+    if Ui.overlay == "invite": InviteDialog { }
 }

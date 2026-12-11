@@ -19,12 +19,15 @@ mod wallet;
 mod tier_art;
 mod gifs;
 mod emoji;
+mod activity;
+mod friends;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
 use slint::{Color, ComponentHandle, Image, Model, ModelRc, SharedString, StyledText, VecModel};
 use subnet_core::{
     media::MediaStore,
+    social,
     userdata::{self, ChannelKind, PresenceKind, UserData},
     Account, AccountStore,
 };
@@ -58,6 +61,13 @@ pub struct App {
     worn_fps: u32,
     worn_shown: usize,
     clock: std::time::Instant,
+    /// The friend whose direct chat is open.
+    dm: String,
+    /// What you are doing right now, from the background check.
+    act: activity::Shared,
+    act_now: Option<activity::Activity>,
+    replies: usize,
+    act_ticks: u32,
 }
 
 impl App {
@@ -190,6 +200,8 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_high_contrast(s.high_contrast);
     g.set_s_dev_mode(s.dev_mode);
     g.set_s_silent_typing(s.silent_typing);
+    g.set_s_show_games(s.show_games);
+    g.set_s_show_music(s.show_music);
     g.set_s_tray(s.minimize_to_tray);
     g.set_s_autostart(s.start_with_windows);
     g.set_s_start_min(s.start_minimized);
@@ -281,6 +293,13 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         ui.set_signed_in(false);
         return;
     };
+    // T3x gets a test friend to try chatting with.
+    if me.username == "t3x" || std::env::var_os("SUBNET_STEPS").is_some() {
+        let _ = app.update(|d, _| {
+            social::ensure_test_friend(d);
+            Ok(())
+        });
+    }
     let Some(data) = app.data() else { return };
     ui.set_signed_in(true);
     g.set_display_name(me.display_name.clone().into());
@@ -424,6 +443,8 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         }
     }
 
+    fill_friends(ui, app, &me, &data);
+
     // Ctrl+K targets.
     let mut items = vec![
         switch_item("Freunde", "Startseite", "friends", "", "", "friends"),
@@ -447,6 +468,113 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
         .cloned()
         .collect();
     ui.global::<Ui>().set_switch_items(model(app.switch_shown.clone()));
+}
+
+fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
+    let g = ui.global::<Ui>();
+    let server = data.servers.iter().find(|s| s.id == app.server);
+    let members: Vec<String> = server.map(|s| s.members.clone()).unwrap_or_default();
+    // reading the open chat marks it read before the counts are made
+    if g.get_view() == "dm" {
+        if let Some(t) = data.dms.iter().filter(|m| m.channel_id == app.dm).map(|m| m.created_at).max() {
+            let key = format!("dm:{}", app.dm);
+            app.mark_read(&key, t);
+        }
+    }
+    let mut items: Vec<FriendItem> = data.friends.iter().map(|f| friends::item(app, f, data, &members)).collect();
+    // friends first (online before offline), then requests, then blocked; names A to Z inside
+    let rank = |f: &FriendItem| match f.state.as_str() {
+        "in" => 0,
+        "friend" if f.presence != "offline" => 1,
+        "friend" => 2,
+        "out" => 3,
+        _ => 4,
+    };
+    items.sort_by(|a, b| rank(a).cmp(&rank(b)).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+    let count = |p: &dyn Fn(&FriendItem) -> bool| items.iter().filter(|f| p(f)).count() as i32;
+    g.set_count_online(count(&|f| f.state == "friend" && f.presence != "offline"));
+    g.set_count_all(count(&|f| f.state == "friend"));
+    g.set_count_pending(count(&|f| f.state == "in" || f.state == "out"));
+    g.set_count_blocked(count(&|f| f.state == "blocked"));
+    g.set_count_active(count(&|f| f.state == "friend" && !f.act_kind.is_empty()));
+
+    // direct chats: newest conversation first
+    let last = |id: &str| data.dms.iter().filter(|m| m.channel_id == id).map(|m| m.created_at).max().unwrap_or(0);
+    let mut dms: Vec<FriendItem> = items.iter().filter(|f| f.state == "friend").cloned().collect();
+    dms.sort_by_key(|f| std::cmp::Reverse(last(&f.id)));
+    g.set_dm_list(model(dms));
+
+    // the open direct chat
+    if g.get_view() == "dm" {
+        match items.iter().find(|f| f.id.as_str() == app.dm && f.state == "friend") {
+            Some(f) => {
+                g.set_dm(f.clone());
+                g.set_dm_id(f.id.clone());
+                let peer = social::friend(data, &app.dm);
+                g.set_messages(model(view::messages_from(data.dms.iter().filter(|m| m.channel_id == app.dm), me, data, peer)));
+                attach_gifs(ui);
+                let own = data.dms.iter().rev().find(|m| m.channel_id == app.dm && m.author_id == me.id);
+                g.set_last_own_id(own.map(|m| m.id.clone()).unwrap_or_default().into());
+                g.set_last_own_text(own.map(|m| m.content.clone()).unwrap_or_default().into());
+                if let Some(t) = data.dms.iter().filter(|m| m.channel_id == app.dm).map(|m| m.created_at).max() {
+                    let key = format!("dm:{}", app.dm);
+                    app.mark_read(&key, t);
+                }
+                g.set_dm_send_block(social::send_block(data, &app.dm, g.get_id_verified()).unwrap_or_default().into());
+            }
+            None => {
+                g.set_dm_id("".into());
+                g.set_view("home".into());
+            }
+        }
+    }
+    g.set_friends(model(items.clone()));
+
+    // members of the open server, by presence
+    if let Some(s) = server {
+        let mut m = vec![friends::me_item(app, me, data, s.owner_id == me.id)];
+        m.extend(items.iter().filter(|f| f.state == "friend" && members.contains(&f.id.to_string())).cloned());
+        let n = |p: &str| m.iter().filter(|x| x.presence == p).count() as i32;
+        g.set_members_online(n("online"));
+        g.set_members_busy(n("busy"));
+        g.set_members_dnd(n("dnd"));
+        g.set_members_offline(n("offline"));
+        g.set_members(model(m));
+    }
+
+    // what you are doing, shown in your profile
+    let a = friends::mine(app, data);
+    g.set_act_kind(a.as_ref().map(|a| a.kind.clone()).unwrap_or_default().into());
+    g.set_act_name(a.as_ref().map(|a| a.name.clone()).unwrap_or_default().into());
+    g.set_act_detail(a.as_ref().map(|a| a.detail.clone()).unwrap_or_default().into());
+    g.set_act_artist(a.as_ref().map(|a| a.artist.clone()).unwrap_or_default().into());
+    g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
+
+    // services on the profile
+    const SERVICES: [(&str, &str); 11] = [
+        ("spotify", "Spotify"), ("steam", "Steam"), ("xbox", "Xbox"), ("playstation", "PlayStation"), ("twitch", "Twitch"), ("youtube", "YouTube"),
+        ("github", "GitHub"), ("battlenet", "Battle.net"), ("epic", "Epic Games"), ("riot", "Riot Games"), ("reddit", "Reddit"),
+    ];
+    let conns: Vec<ConnItem> = SERVICES
+        .iter()
+        .map(|(id, label)| {
+            let c = data.connections.iter().find(|c| c.service == *id);
+            ConnItem { service: (*id).into(), label: (*label).into(), name: c.map(|c| c.name.clone()).unwrap_or_default().into(), linked: c.is_some(), shown: c.map(|c| c.shown).unwrap_or(false) }
+        })
+        .collect();
+    g.set_connections(model(conns));
+}
+
+/// Finds another account on this PC by username or SUBNET-ID.
+fn find_account(app: &App, text: &str) -> Option<Account> {
+    let t = text.trim().trim_start_matches('@');
+    let low = t.to_lowercase();
+    let id = t.to_uppercase();
+    app.accounts.list().ok()?.into_iter().find(|a| a.username == low || view::subnet_id(&a.id) == id)
+}
+
+fn friend_of(acc: &Account, state: &str) -> social::Friend {
+    social::Friend { id: acc.id.clone(), username: acc.username.clone(), display_name: acc.display_name.clone(), state: state.into(), since: subnet_core::account::now_secs(), ..Default::default() }
 }
 
 fn bump_scroll(ui: &AppWindow) {
@@ -997,6 +1125,11 @@ fn main() -> Result<(), slint::PlatformError> {
         worn_fps: 12,
         worn_shown: usize::MAX,
         clock: std::time::Instant::now(),
+        dm: String::new(),
+        act: activity::start(),
+        act_now: None,
+        replies: 0,
+        act_ticks: 0,
     }));
     app.borrow_mut().load_read();
 
@@ -1178,10 +1311,44 @@ fn main() -> Result<(), slint::PlatformError> {
     });
 
     // ------------------------------------------------------------ messages
+    let app_for_reply = app.clone();
     on!(ui, app, on_send, |ui, app, text| {
         let (server, channel) = (app.server.clone(), app.channel.clone());
         let text = text.trim().to_string();
         if text.is_empty() {
+            return;
+        }
+        if ui.global::<Ui>().get_view() == "dm" && !app.dm.is_empty() {
+            let peer = app.dm.clone();
+            let Some(me) = app.me.clone() else { return };
+            let t = text.clone();
+            let _ = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &t)));
+            if friends::is_test(&peer) {
+                // the test friend types for a moment, then answers
+                let g = ui.global::<Ui>();
+                g.set_dm_typing(true);
+                app.replies += 1;
+                let reply = friends::test_reply(&text, app.replies);
+                let wait = 900 + (reply.chars().count() as u64 * 25).min(1800);
+                let (w, a) = (ui.as_weak(), app_for_reply.clone());
+                slint::Timer::single_shot(std::time::Duration::from_millis(wait), move || {
+                    let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
+                    let _ = app.update(|d, _| Ok(social::push_dm(d, social::TEST_ID, social::TEST_ID, &reply)));
+                    ui.global::<Ui>().set_dm_typing(false);
+                    if let Some(s) = app.data().map(|d| d.settings) {
+                        if s.ui_sounds {
+                            app.sound.play("message", s.sound_volume);
+                        }
+                    }
+                    refresh(&ui, &mut app);
+                    bump_scroll(&ui);
+                });
+            } else {
+                // another account on this PC gets it in its own file too
+                let _ = app.data.update(&peer, |d| Ok(social::push_dm(d, &me.id, &me.id, &text)));
+            }
+            refresh(&ui, &mut app);
+            bump_scroll(&ui);
             return;
         }
         if let Err(e) = app.update(|d, me| userdata::send_message(d, &server, &channel, me, &text).map(|_| ())) {
@@ -1191,11 +1358,31 @@ fn main() -> Result<(), slint::PlatformError> {
         bump_scroll(&ui);
     });
     on!(ui, app, on_edit_message, |ui, app, id, text| {
+        if ui.global::<Ui>().get_view() == "dm" {
+            let t = text.trim().to_string();
+            let _ = app.update(|d, me| {
+                if let Some(m) = d.dms.iter_mut().find(|m| m.id == id.as_str() && m.author_id == me) {
+                    m.content = t;
+                    m.edited_at = Some(subnet_core::account::now_secs());
+                }
+                Ok(())
+            });
+            refresh(&ui, &mut app);
+            return;
+        }
         let server = app.server.clone();
         let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_delete_message, |ui, app, id| {
+        if ui.global::<Ui>().get_view() == "dm" {
+            let _ = app.update(|d, me| {
+                d.dms.retain(|m| !(m.id == id.as_str() && m.author_id == me));
+                Ok(())
+            });
+            refresh(&ui, &mut app);
+            return;
+        }
         let server = app.server.clone();
         let _ = app.update(|d, me| userdata::delete_message(d, &server, &id, me));
         refresh(&ui, &mut app);
@@ -1426,6 +1613,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 "high_contrast" => s.high_contrast = v,
                 "dev_mode" => s.dev_mode = v,
                 "silent_typing" => s.silent_typing = v,
+                "show_games" => s.show_games = v,
+                "show_music" => s.show_music = v,
                 "minimize_to_tray" => s.minimize_to_tray = v,
                 "start_with_windows" => {
                     s.start_with_windows = v;
@@ -1817,6 +2006,157 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(Err(e)) => g.set_gift_error(format!("{e} Lade Guthaben auf oder löse einen Code ein.").into()),
             Err(e) => g.set_gift_error(e.into()),
         }
+    });
+    on!(ui, app, on_open_dm, |ui, app, id| {
+        app.dm = id.to_string();
+        let g = ui.global::<Ui>();
+        g.set_dm_typing(false);
+        g.set_view("dm".into());
+        refresh(&ui, &mut app);
+        bump_scroll(&ui);
+    });
+    on!(ui, app, on_add_friend, |ui, app, text| {
+        let g = ui.global::<Ui>();
+        let raw = text.trim().to_string();
+        let say = |ok: bool, m: &str| {
+            g.set_friend_ok(ok);
+            g.set_friend_msg(m.into());
+        };
+        if raw.trim_start_matches('@').chars().count() < 3 {
+            return say(false, "Benutzernamen haben mindestens drei Zeichen.");
+        }
+        let Some(me) = app.me.clone() else { return };
+        let Some(acc) = find_account(&app, &raw) else {
+            let looks_like_id = raw.len() == 19 && raw.split('-').count() == 4;
+            return say(
+                false,
+                &if looks_like_id {
+                    "Diese SUBNET-ID gibt es auf diesem PC nicht. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.".to_string()
+                } else {
+                    format!("Niemand mit dem Benutzernamen „{}“ auf diesem PC. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.", raw.trim_start_matches('@'))
+                },
+            );
+        };
+        if acc.id == me.id {
+            return say(false, "Das bist du selbst.");
+        }
+        let current = app.data().and_then(|d| social::friend(&d, &acc.id).map(|f| f.state.clone()));
+        match current.as_deref() {
+            Some("friend") => return say(false, &format!("Du bist mit {} schon befreundet.", acc.display_name)),
+            Some("out") => return say(false, "Die Anfrage ist schon unterwegs."),
+            Some("blocked") => return say(false, "Du hast diese Person blockiert. Heb die Blockierung zuerst auf."),
+            Some("in") => {
+                let id = acc.id.clone();
+                let _ = app.update(|d, _| Ok(social::set_state(d, &id, "friend")));
+                let mid = me.id.clone();
+                let _ = app.data.update(&acc.id, |d| Ok(social::set_state(d, &mid, "friend")));
+                say(true, &format!("Ihr seid jetzt befreundet: {}.", acc.display_name));
+            }
+            _ => {
+                let mine = friend_of(&acc, "out");
+                let _ = app.update(|d, _| {
+                    social::upsert(d, mine);
+                    Ok(())
+                });
+                let theirs = friend_of(&me, "in");
+                let _ = app.data.update(&acc.id, |d| {
+                    social::upsert(d, theirs);
+                    Ok(())
+                });
+                say(true, &format!("Anfrage an {} gesendet.", acc.display_name));
+            }
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_friend_action, |ui, app, id, action| {
+        let Some(me) = app.me.clone() else { return };
+        let id = id.to_string();
+        let local = !friends::is_test(&id) && app.accounts.get(&id).is_ok();
+        let (mine, theirs): (&str, &str) = match action.as_str() {
+            "accept" => ("friend", "friend"),
+            "block" => ("blocked", "remove"),
+            _ => ("remove", "remove"),
+        };
+        let i2 = id.clone();
+        let _ = app.update(move |d, _| {
+            if mine == "remove" {
+                social::remove(d, &i2);
+            } else {
+                social::set_state(d, &i2, mine);
+            }
+            Ok(())
+        });
+        if local {
+            let mid = me.id.clone();
+            let _ = app.data.update(&id, move |d| {
+                if theirs == "remove" {
+                    d.friends.retain(|f| f.id != mid);
+                } else {
+                    social::set_state(d, &mid, theirs);
+                }
+                Ok(())
+            });
+        }
+        if app.dm == id && mine != "friend" {
+            app.dm.clear();
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_invite_member, |ui, app, id| {
+        let (server, id) = (app.server.clone(), id.to_string());
+        let _ = app.update(|d, _| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == server) {
+                if !s.members.contains(&id) {
+                    s.members.push(id);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_send_credit, |ui, app, cents| {
+        let g = ui.global::<Ui>();
+        let peer = app.dm.clone();
+        let Some(d) = app.data() else { return };
+        if let Some(why) = social::send_block(&d, &peer, g.get_id_verified()) {
+            g.set_send_error(why.into());
+            return;
+        }
+        if friends::is_test(&peer) {
+            g.set_send_error("Der Testfreund kann kein Guthaben annehmen.".into());
+            return;
+        }
+        let cents = cents as i64;
+        if d.wallet.balance_cents < cents {
+            g.set_send_error("Dein SUBNET Guthaben reicht dafür nicht.".into());
+            return;
+        }
+        let Some(me) = app.me.clone() else { return };
+        let name = social::friend(&d, &peer).map(|f| f.display_name.clone()).unwrap_or_default();
+        let _ = app.update(|d, _| {
+            d.wallet.balance_cents -= cents;
+            d.wallet.log("send", &format!("An {name} gesendet"), -cents);
+            Ok(())
+        });
+        let _ = app.data.update(&peer, |d| {
+            d.wallet.balance_cents += cents;
+            d.wallet.log("receive", &format!("Von {} bekommen", me.display_name), cents);
+            Ok(())
+        });
+        g.set_send_error("".into());
+        g.set_send_ok(format!("{},{:02} € an {name} gesendet.", cents / 100, cents % 100).into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_connection, |ui, app, service, name, shown| {
+        let (service, name) = (service.to_string(), name.trim().to_string());
+        let _ = app.update(|d, _| {
+            d.connections.retain(|c| c.service != service);
+            if !name.is_empty() {
+                d.connections.push(social::Connection { service, name: name.chars().take(40).collect(), shown });
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
     });
     on!(ui, app, on_checkout_pay, |ui, app| {
         let g = ui.global::<Ui>();
@@ -2225,6 +2565,23 @@ fn main() -> Result<(), slint::PlatformError> {
         timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(30), move || {
             if let Some(ui) = w.upgrade() {
                 refresh(&ui, &mut a.borrow_mut());
+            }
+        });
+    }
+
+    // Picks up what you play or hear; the test friend's song moves on too.
+    let act_timer = slint::Timer::default();
+    {
+        let (w, a) = (ui.as_weak(), app.clone());
+        act_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(3), move || {
+            let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
+            let now = app.act.lock().ok().and_then(|g| g.clone());
+            let g = ui.global::<Ui>();
+            let watching = g.get_view() == "dm" || (g.get_view() == "home" && g.get_home_page() == "friends") || g.get_view() == "server";
+            app.act_ticks += 1;
+            if now != app.act_now || (watching && app.act_ticks % 5 == 0) {
+                app.act_now = now;
+                refresh(&ui, &mut app);
             }
         });
     }

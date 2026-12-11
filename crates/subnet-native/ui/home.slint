@@ -2,8 +2,10 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
+import { FriendItem } from "types.slint";
 import { FiberPlans } from "fiber.slint";
 import { FiberMark } from "marks.slint";
+import { FriendRow, ActivityCard } from "social.slint";
 
 component Tab inherits Rectangle {
     in property <string> text;
@@ -57,21 +59,32 @@ export component FriendsPage inherits Rectangle {
     property <string> tab: "online";
     property <string> friend-id;
     property <bool> copied;
+    pure function shows(f: FriendItem) -> bool {
+        return tab == "online" ? (f.state == "friend" && f.presence != "offline")
+            : tab == "all" ? f.state == "friend"
+            : tab == "pending" ? (f.state == "in" || f.state == "out")
+            : f.state == "blocked";
+    }
 
     PageHead {
         icon: Icons.friends;
         title: "Freunde";
         Tab { text: "Online"; on: tab == "online"; clicked => { tab = "online"; } }
         Tab { text: "Alle"; on: tab == "all"; clicked => { tab = "all"; } }
-        Tab { text: "Ausstehend"; on: tab == "pending"; clicked => { tab = "pending"; } }
+        Tab { text: Ui.count-pending > 0 ? "Ausstehend  " + Ui.count-pending : "Ausstehend"; on: tab == "pending"; clicked => { tab = "pending"; } }
         Tab { text: "Blockiert"; on: tab == "blocked"; clicked => { tab = "blocked"; } }
         Btn {
             text: "Freund hinzufügen";
             height: 32px;
             pad: 14px;
             kind: tab == "add" ? "ghost" : "primary";
-            clicked => { tab = "add"; }
+            clicked => { tab = "add"; Ui.friend-msg = ""; }
         }
+    }
+
+    property <int> visible-rows: Ui.friends.length >= 0 ? count() : 0;
+    pure function count() -> int {
+        return tab == "online" ? Ui.count-online : tab == "pending" ? Ui.count-pending : tab == "all" ? Ui.count-all : Ui.count-blocked;
     }
 
     main := Rectangle {
@@ -79,13 +92,33 @@ export component FriendsPage inherits Rectangle {
         y: 50px;
         width: parent.width - 360px;
         height: parent.height - 50px;
-        if tab != "add": Empty {
+        if tab != "add" && visible-rows == 0: Empty {
             title: tab == "online" ? "Noch niemand online" : tab == "all" ? "Noch keine Freunde" : tab == "pending" ? "Keine offenen Anfragen" : "Niemand blockiert";
-            body: tab == "online" ? "Sobald du Freunde hast, siehst du hier, wer gerade da ist."
-                : tab == "all" ? "Füge Leute über ihre SUBNET-ID hinzu. Du brauchst dafür keinen Server, nur ihre ID."
+            body: tab == "online" ? "Sobald Freunde online sind, siehst du sie hier."
+                : tab == "all" ? "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
                 : tab == "pending" ? "Anfragen, die du sendest oder bekommst, warten hier."
                 : "Blockierte Personen können dir nicht schreiben und dich nicht anrufen.";
             if tab == "online" || tab == "all": Btn { text: "Freund hinzufügen"; clicked => { tab = "add"; } }
+        }
+        if tab != "add" && visible-rows > 0: Flickable {
+            content-height: list.preferred-height;
+            list := VerticalLayout {
+                padding: 20px;
+                padding-top: 16px;
+                spacing: 0px;
+                alignment: start;
+                Text {
+                    text: (tab == "online" ? "Online" : tab == "all" ? "Alle Freunde" : tab == "pending" ? "Ausstehend" : "Blockiert") + " — " + visible-rows;
+                    color: Theme.mist; font-size: 12px; font-weight: 800;
+                }
+                Rectangle { height: 10px; }
+                for f in Ui.friends: FriendRow {
+                    visible: shows(f);
+                    height: shows(f) ? 62px : 0px;
+                    f: f;
+                    act(a) => { Ui.friend-action(f.id, a); }
+                }
+            }
         }
         if tab == "add": VerticalLayout {
             padding: 28px;
@@ -93,29 +126,33 @@ export component FriendsPage inherits Rectangle {
             alignment: start;
             Text { text: "Freund hinzufügen"; font-family: Theme.display; font-size: 20px; font-weight: 600; color: Theme.starlight; }
             Rectangle { height: 6px; }
-            Text { text: "Gib die SUBNET-ID der Person ein. Die Verbindung läuft direkt von Gerät zu Gerät, ohne Server dazwischen."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+            Text { text: "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
             Rectangle { height: 16px; }
             Rectangle {
                 height: 58px;
                 border-radius: Theme.r-md;
                 background: Theme.rail;
                 border-width: 1px;
-                border-color: fi.focused ? Theme.orbit : Theme.line;
+                border-color: Ui.friend-msg != "" ? (Ui.friend-ok ? Theme.online : Theme.danger) : fi.focused ? Theme.orbit : Theme.line;
                 fi := Input {
                     x: 4px;
                     y: 8px;
                     width: parent.width - 180px;
                     bare: true;
-                    placeholder: "z. B. 4F2A-91C0-77BE-0D13";
+                    placeholder: "Benutzername oder z. B. 4F2A-91C0-77BE-0D13";
                     text <=> friend-id;
+                    edited(t) => { friend-id = t; Ui.friend-msg = ""; }
+                    accepted => { Ui.add-friend(friend-id); }
                 }
-                Btn { x: parent.width - self.width - 9px; y: 9px; width: self.min-width; text: "Anfrage senden"; enabled: false; }
+                Btn { x: parent.width - self.width - 9px; y: 9px; width: self.min-width; text: "Anfrage senden"; enabled: friend-id != ""; clicked => { Ui.add-friend(friend-id); } }
             }
+            if Ui.friend-msg != "": Rectangle { height: 10px; }
+            if Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
             Rectangle { height: 12px; }
             HorizontalLayout {
                 spacing: 8px;
                 Icon { d: Icons.info; size: 16px; y: 2px; }
-                Text { text: "Anfragen zwischen zwei Geräten werden mit dem nächsten Update freigeschaltet. Deine ID steht schon fest."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                Text { text: "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
             }
             Rectangle { height: 22px; }
             Rectangle {
@@ -150,10 +187,23 @@ export component FriendsPage inherits Rectangle {
         VerticalLayout {
             padding: 22px;
             padding-left: 24px;
-            spacing: 16px;
+            spacing: 12px;
             alignment: start;
             Text { text: "Gerade aktiv"; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-            Rectangle {
+            for f in Ui.friends: Rectangle {
+                visible: f.state == "friend" && f.act-kind != "";
+                height: f.state == "friend" && f.act-kind != "" ? 130px : 0px;
+                border-radius: 16px;
+                background: Theme.side;
+                border-width: 1px;
+                border-color: at.has-hover ? Theme.line-strong : Theme.line;
+                at := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
+                Avatar { x: 14px; y: 12px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
+                Text { x: 56px; y: 13px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+                Text { x: 56px; y: 31px; text: f.act-kind == "music" ? "Hört " + f.act-name : "Spielt gerade"; color: Theme.mist; font-size: 12px; }
+                ActivityCard { x: 12px; y: 54px; width: parent.width - 24px; height: 64px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; }
+            }
+            if Ui.count-active == 0: Rectangle {
                 border-radius: 16px;
                 background: Theme.side;
                 border-width: 1px;
