@@ -1069,7 +1069,7 @@ fn gif_item(ui: &AppWindow, url: &str, preview: &str, fav: bool) -> GifItem {
     GifItem { url: url.into(), preview: preview.into(), frames, ms, fav }
 }
 
-/// The Orbi stickers; the order matches ui/stickers.slint.
+/// The Pippa stickers; the order matches ui/stickers.slint.
 pub const STICKERS: [&str; 12] = [
     "orbi-hallo", "orbi-verliebt", "orbi-lol", "orbi-wow", "orbi-traurig", "orbi-muede",
     "orbi-party", "orbi-daumen", "orbi-wuetend", "orbi-cool", "orbi-danke", "orbi-hmm",

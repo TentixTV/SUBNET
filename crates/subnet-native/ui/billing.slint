@@ -50,8 +50,8 @@ component MethodChoice inherits Rectangle {
 
 // ------------------------------------------------------------------ mascot
 
-// Orbi, the SUBNET mascot: a round little planet with a satellite antenna.
-export component Orbi inherits Rectangle {
+// Pippa, the SUBNET mascot: a round little planet with a satellite antenna.
+export component Pippa inherits Rectangle {
     in property <length> size: 120px;
     in property <color> body-a: #b44cf2;
     in property <color> body-b: #6a3dff;
@@ -401,7 +401,7 @@ export component GiftsPage inherits VerticalLayout {
             VerticalLayout {
                 alignment: center;
                 spacing: 10px;
-                HorizontalLayout { alignment: center; Orbi { size: 80px; } }
+                HorizontalLayout { alignment: center; Pippa { size: 80px; } }
                 Text { text: "Noch nichts hier. Schau im Shop vorbei oder erledige eine Aufgabe."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             }
         }
@@ -488,7 +488,7 @@ export component ShopPage inherits VerticalLayout {
                 background: white;
                 opacity: 0.7 * Math.sin(ph * 180deg);
             }
-            Orbi { x: parent.width - 190px; y: 30px; size: 150px; }
+            Pippa { x: parent.width - 190px; y: 30px; size: 150px; }
             VerticalLayout {
                 x: 28px;
                 width: parent.width - 240px;
@@ -550,7 +550,7 @@ export component QuestsPage inherits VerticalLayout {
             background: @linear-gradient(120deg, Theme.orbit.with-alpha(0.45) 0%, Theme.raised 70%);
             border-width: 1px;
             border-color: Theme.line-strong;
-            Orbi { x: parent.width - 150px; y: 18px; size: 120px; body-a: #ffc24d; body-b: #ff7a3d; }
+            Pippa { x: parent.width - 150px; y: 18px; size: 120px; body-a: #ffc24d; body-b: #ff7a3d; }
             VerticalLayout {
                 x: 24px;
                 width: parent.width - 190px;
@@ -653,7 +653,7 @@ export component SubscriptionsPage inherits VerticalLayout {
             border-width: 1px;
             border-color: Theme.line-strong;
             Rectangle { background: @linear-gradient(110deg, Theme.orbit.with-alpha(0.3) 0%, Theme.raised.with-alpha(0) 70%); }
-            Orbi { x: parent.width - 170px; y: 18px; size: 140px; }
+            Pippa { x: parent.width - 170px; y: 18px; size: 140px; }
             VerticalLayout {
                 x: 26px;
                 width: parent.width - 210px;
@@ -661,7 +661,7 @@ export component SubscriptionsPage inherits VerticalLayout {
                 spacing: 6px;
                 Text { text: "Deine Abonnements"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
                 Text {
-                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Orbi freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr Upload, schönere Profile und Rabatt im Shop.";
+                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr Upload, schönere Profile und Rabatt im Shop.";
                     color: Theme.mist; font-size: 14px; wrap: word-wrap;
                 }
                 HorizontalLayout {

@@ -6,7 +6,7 @@
 - **Unsaved changes:** a bar sticks to the bottom; leaving with unsaved changes makes it shake, glow and turn red.
 - **Status Studio** moved under Profile. Tabs fade smoothly, "Bewegung reduzieren" is off by default, and the side menu highlights the right sub-section while scrolling.
 - **Badges:** all 46 badges redrawn, an animated Alpha medal with its own tooltip, Fiber and Fiber Classic badges up to 4 years with the first one right away, Uplink badges from plain to wild with their time on the band, a verified server badge, and owned badges come first.
-- **Wallet:** an animated card with the account number (your SUBNET ID) and owner, the gift code field types as XXXX-XXXX-XXXX-XXXX, and Orbi moves smoothly. Fiber can be bought with credit in a checkout; other payment methods say they are not available yet in this phase and charge nothing.
+- **Wallet:** an animated card with the account number (your SUBNET ID) and owner, the gift code field types as XXXX-XXXX-XXXX-XXXX, and Pippa moves smoothly. Fiber can be bought with credit in a checkout; other payment methods say they are not available yet in this phase and charge nothing.
 - **Sending credit to friends:** from the direct chat, only after three months of friendship and with both accounts verified 18+. Credit is never paid out, and sending to yourself is not allowed. The wallet terms explain the rules.
 - **Friends:** add by SUBNET ID or username (unique, at least 3 characters), with Online, All, Pending and Blocked tabs. Direct chats show the friend's profile on the right with activity, friendship length, "Guthaben senden" and "Fiber schenken". A test friend answers to try everything out.
 - **Members:** grouped by Online, Busy, Do not disturb and Offline with the counts side by side on top.
@@ -33,14 +33,14 @@
 - **Title bar:** the app icon top left, the current place in the middle, inbox, help and (with developer mode) developer tools on the right.
 - **GIFs in chat:** GIF links play animated inside the message, a heart saves them as favourites, and a GIF window next to the message box shows favourites and search.
 - **Message bar:** buttons for silent typing, gifts, GIFs, stickers and emoji, each with a hover hint.
-- **One picker for GIFs, stickers and emoji:** GIF favourites and search, the free Orbi sticker pack (12 stickers), over 500 emoji with German search words, favourites by right-click, "Häufig verwendet" and a preview line. Messages made only of emoji show large. Esc closes the picker.
+- **One picker for GIFs, stickers and emoji:** GIF favourites and search, the free Pippa sticker pack (12 stickers), over 500 emoji with German search words, favourites by right-click, "Häufig verwendet" and a preview line. Messages made only of emoji show large. Esc closes the picker.
 - **Gifts:** "Ein Geschenk senden" with Fiber and Fiber Classic cards, then "Fiber verschenken" with a gift card, an optional note (190 characters), one month or one year, and confetti or a star shower. It is paid from the SUBNET credit and appears as a card in the channel; until someone redeems it, the buyer can take it back for a full refund or keep it.
 - **Chat:** stays at the newest message while pictures load, and the hover colour over messages is subtle again in dark themes.
 - **Chat formatting:** bold, italic, strikethrough and code; text size, compact mode and message spacing under Darstellung.
 - **Profile:** pronouns after the name, a bio of up to 1000 characters with "Mehr anzeigen", status next to the avatar, "Ändern" and a delete button when hovering the avatar, and a colour field that drags smoothly.
 - **Wallet:** SUBNET credit, signed one-time gift codes for credit, Fiber, Fiber Classic, Uplinks and shop items, saved payment kinds (credit card, Visa, Mastercard, PayPal, Stripe, Sofort) and a transaction list. Real payments start with the official launch.
 - **Shop and quests:** profile frames, effects, name colours and bundles with a 20 % Fiber discount, an inventory to equip them, and quests with rewards.
-- **Subscriptions:** one page with cards for Fiber, Fiber Classic and Uplinks, and the mascot Orbi.
+- **Subscriptions:** one page with cards for Fiber, Fiber Classic and Uplinks, and the mascot Pippa.
 - **Badge tiers:** 16 account-age badges, 8 Fiber tenure badges, 2 Fiber Classic badges and 13 Uplink badges up to 48 months, each with the current badge large on top.
 - **Microphone:** a neural noise filter running locally ("Stark" uses two passes and a voice gate), automatic input sensitivity, and a mic test showing the raw and the filtered signal with optional listen-back.
 - **Darker sounds:** mute, unmute, deafen, undeafen and the message sound are now low, minor and muffled.
