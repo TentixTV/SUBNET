@@ -100,3 +100,70 @@ pub fn save_token(dir: &Path, account: &str, token: &str) {
 pub fn forget_token(dir: &Path, account: &str) {
     let _ = fs::remove_file(dir.join("net").join(format!("{account}.token")));
 }
+
+/// What the server knows about the signed-in account.
+pub struct Me {
+    pub admin: bool,
+    pub badges: Vec<String>,
+    /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
+    pub grants: Vec<(String, String, u32)>,
+}
+
+pub fn me(token: &str) -> Result<Me, NetError> {
+    let v = call("GET", "/v1/me", Some(token), None)?;
+    Ok(Me {
+        admin: v["admin"].as_bool().unwrap_or(false),
+        badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
+        grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
+    })
+}
+
+pub fn report_balance(token: &str, cents: i64) {
+    let _ = call("POST", "/v1/me/state", Some(token), Some(json!({ "balance_cents": cents })));
+}
+
+pub struct AdminUser {
+    pub id: String,
+    pub username: String,
+    pub display_name: String,
+    pub email: String,
+    pub created_at: u64,
+    pub last_seen: u64,
+    pub admin: bool,
+    pub banned: bool,
+    pub badges: Vec<String>,
+    pub balance_cents: i64,
+    pub fiber_lifetime: bool,
+    pub fiber_months: u32,
+}
+
+pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
+    let v = call("GET", "/v1/admin/users", Some(token), None)?;
+    Ok(v["users"]
+        .as_array()
+        .map(|l| {
+            l.iter()
+                .filter_map(|u| {
+                    Some(AdminUser {
+                        id: u["id"].as_str()?.to_string(),
+                        username: u["username"].as_str()?.to_string(),
+                        display_name: u["display_name"].as_str().unwrap_or_default().to_string(),
+                        email: u["email"].as_str().unwrap_or_default().to_string(),
+                        created_at: u["created_at"].as_u64().unwrap_or(0),
+                        last_seen: u["last_seen"].as_u64().unwrap_or(0),
+                        admin: u["admin"].as_bool().unwrap_or(false),
+                        banned: u["banned"].as_bool().unwrap_or(false),
+                        badges: u["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
+                        balance_cents: u["balance_cents"].as_i64().unwrap_or(0),
+                        fiber_lifetime: u["fiber_lifetime"].as_bool().unwrap_or(false),
+                        fiber_months: u["fiber_months"].as_u64().unwrap_or(0) as u32,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32) -> Result<(), NetError> {
+    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months }))).map(|_| ())
+}

@@ -58,6 +58,21 @@ export struct TxItem { label: string, date: string, amount: string, positive: bo
 // A song with where it is: pos and len in seconds, stamp = Ui.clock when pos was read.
 export struct Song { pos: float, len: float, stamp: float, playing: bool, has-cover: bool, cover: image }
 
+export struct AdminUser {
+    id: string,
+    sid: string,
+    username: string,
+    name: string,
+    email: string,
+    created: string,
+    seen: string,
+    admin: bool,
+    banned: bool,
+    badges: [string],
+    balance: string,
+    fiber: string,
+}
+
 export struct FriendItem {
     id: string,
     name: string,

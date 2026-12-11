@@ -16,6 +16,8 @@ export component BadgeIcon inherits Rectangle {
         : id == "bughunter1" ? #e09a5a
         : id == "bughunter2" ? #8fe3ff
         : id == "partner" ? #ff6fbf
+        : id == "fiber-lifetime" ? #ffcf6b
+        : id == "schwimmer" ? #ff8fd8
         : has-img ? #b08cff : #45b4ff;
     width: size;
     height: size;
@@ -51,6 +53,8 @@ export component BadgeIcon inherits Rectangle {
             : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
             : id == "verified" ? @image-url("badges/verified.svg")
             : id == "partner" ? @image-url("badges/partner.svg")
+            : id == "fiber-lifetime" ? @image-url("badges/fiber-lifetime.svg")
+            : id == "schwimmer" ? @image-url("badges/schwimmer.png")
             : @image-url("badges/alpha.svg");
     }
     if fx > 0 && !Theme.calm && sweep > -0.3 && sweep < 1.3: Rectangle {

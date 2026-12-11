@@ -22,6 +22,7 @@ mod emojigg;
 mod camera;
 mod updater;
 mod net;
+mod teamcodes;
 use subnet_core::groups;
 mod emoji;
 mod activity;
@@ -421,7 +422,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_banner(bn.unwrap_or_default());
     g.set_member_since(member_since(me.created_at).into());
     fill_settings(&g, &data.settings);
-    let mine = badges::resolve(&data.profile.badge_codes, &me.id);
+    let mine = badges::resolve(&data.profile.badge_codes, &me.id, &data.profile.server_badges);
     let mut all: Vec<BadgeItem> = badges::BADGES
         .iter()
         .map(|b| BadgeItem { id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id) })
@@ -859,6 +860,78 @@ fn friend_of(acc: &Account, state: &str) -> social::Friend {
     social::Friend { id: acc.id.clone(), username: acc.username.clone(), display_name: acc.display_name.clone(), state: state.into(), since: subnet_core::account::now_secs(), ..Default::default() }
 }
 
+thread_local! {
+    static ADMIN_ALL: RefCell<Vec<AdminUser>> = const { RefCell::new(Vec::new()) };
+}
+
+fn admin_filter(ui: &AppWindow) {
+    let g = ui.global::<Ui>();
+    let q = g.get_admin_query().trim().trim_start_matches('@').to_lowercase();
+    let list: Vec<AdminUser> = ADMIN_ALL.with(|a| {
+        a.borrow().iter().filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
+    });
+    g.set_admin_users(model(list));
+}
+
+/// Fetches admin flag, team badges and Fiber gifts from the SUBNET server,
+/// and reports the balance back. A banned account is signed out.
+fn sync_me(ui: &AppWindow, me: &str, token: &str) {
+    let balance = APP.with(|a| a.borrow().as_ref().and_then(|a| a.borrow().data().map(|d| d.wallet.balance_cents))).unwrap_or(0);
+    let (w, me, token) = (ui.as_weak(), me.to_string(), token.to_string());
+    std::thread::spawn(move || {
+        let r = net::me(&token);
+        if r.is_ok() {
+            net::report_balance(&token, balance);
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
+                return;
+            }
+            match r {
+                Ok(info) => {
+                    let g = ui.global::<Ui>();
+                    g.set_is_admin(info.admin);
+                    if info.admin {
+                        g.set_staff(true);
+                    }
+                    let changed = app.update(move |d, _| {
+                        let before = (d.profile.server_badges.clone(), d.wallet.subscriptions.len());
+                        d.profile.server_badges = info.badges.clone();
+                        for (id, kind, months) in &info.grants {
+                            let mark = format!("grant:{id}");
+                            if d.wallet.redeemed.contains(&mark) {
+                                continue;
+                            }
+                            d.wallet.redeemed.push(mark);
+                            if kind == "fiber-lifetime" {
+                                let now = subnet_core::account::now_secs();
+                                d.wallet.subscriptions.push(userdata::Subscription { plan: "fiber".into(), since: now, until: now + 100 * 365 * 86_400, months: 1 });
+                                d.wallet.log("redeem", "Geschenk vom SUBNET-Team: Fiber Lifetime", 0);
+                            } else {
+                                d.wallet.add_months("fiber", *months);
+                                d.wallet.log("redeem", &format!("Geschenk vom SUBNET-Team: Fiber, {months} {}", if *months == 1 { "Monat" } else { "Monate" }), 0);
+                            }
+                        }
+                        Ok(before != (d.profile.server_badges.clone(), d.wallet.subscriptions.len()))
+                    });
+                    if changed.unwrap_or(false) {
+                        refresh(&ui, &mut app);
+                    }
+                }
+                Err(net::NetError::Said(403, msg)) => {
+                    net::forget_token(&app.dir, &me);
+                    drop(app);
+                    ui.global::<Ui>().invoke_sign_out();
+                    ui.set_auth_error(msg.into());
+                }
+                _ => {}
+            }
+        });
+    });
+}
+
 /// Fetches the friend list from the SUBNET server and merges it in.
 fn sync_friends(ui: &AppWindow) {
     let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
@@ -868,6 +941,7 @@ fn sync_friends(ui: &AppWindow) {
         (app.dir.clone(), me.id)
     };
     let Some(token) = net::token(&dir, &me) else { return };
+    sync_me(ui, &me, &token);
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let Ok(list) = net::friends(&token) else { return };
@@ -3891,6 +3965,108 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         g.set_dev_info(dev_info(&ui, &app).into());
     });
+
+    // ------------------------------------------------------------ admin
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_filter(move |_| {
+            if let Some(ui) = w.upgrade() { admin_filter(&ui); }
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_refresh(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let g = ui.global::<Ui>();
+            g.set_admin_busy(true);
+            g.set_admin_can_codes(teamcodes::available());
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::admin_users(&token);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_admin_busy(false);
+                    match r {
+                        Ok(list) => { ADMIN_ALL.with(|a| *a.borrow_mut() = list.into_iter().map(|u| AdminUser {
+                            sid: view::subnet_id(&u.id).into(),
+                            id: u.id.into(),
+                            username: u.username.into(),
+                            name: u.display_name.into(),
+                            email: u.email.into(),
+                            created: date_label(u.created_at).into(),
+                            seen: if u.last_seen == 0 { "".into() } else { date_label(u.last_seen).into() },
+                            admin: u.admin,
+                            banned: u.banned,
+                            badges: model(u.badges.into_iter().map(SharedString::from).collect()),
+                            balance: wallet::euro(u.balance_cents).into(),
+                            fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
+                        }).collect()); admin_filter(&ui); }
+                        Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_act(move |id, action, badge, months| {
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let (id, action, badge, w) = (id.to_string(), action.to_string(), badge.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::admin_act(&token, &id, &action, &badge, months);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    let name = badges::BADGES.iter().find(|b| b.id == badge).map(|b| b.name).unwrap_or("");
+                    match r {
+                        Ok(()) => {
+                            g.set_admin_ok(true);
+                            g.set_admin_msg(match action.as_str() {
+                                "ban" => "Konto gesperrt.".to_string(),
+                                "unban" => "Konto entsperrt.".to_string(),
+                                "badge_add" => format!("Abzeichen vergeben: {name}."),
+                                "badge_remove" => format!("Abzeichen entfernt: {name}."),
+                                _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
+                                _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
+                            }.into());
+                            g.invoke_admin_refresh();
+                            sync_friends(&ui);
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_make_code(move |id, kind, amount| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let limit = if kind == "credit" { 100_000 } else { 12 };
+            if amount < 1 || amount > limit {
+                g.set_admin_ok(false);
+                g.set_admin_msg(if kind == "credit" { "Guthaben-Codes gehen von 0,01 € bis 1000 €." } else { "Codes gehen von 1 bis 12 Monaten." }.into());
+                return;
+            }
+            match teamcodes::gift(&id, &kind, amount as i64) {
+                Some(code) => {
+                    let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(code.clone()));
+                    g.set_admin_code(code.into());
+                    g.set_admin_ok(true);
+                    g.set_admin_msg("Code erstellt und kopiert. Er gilt nur für dieses Konto.".into());
+                }
+                None => {
+                    g.set_admin_ok(false);
+                    g.set_admin_msg("Auf diesem PC fehlt der Team-Schlüssel, darum geht hier kein Code.".into());
+                }
+            }
+        });
+    }
 
     on!(ui, app, on_redeem_badge, |ui, app, code| {
         let g = ui.global::<Ui>();

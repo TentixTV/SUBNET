@@ -1,4 +1,5 @@
 import { EmojisPage } from "emojis.slint";
+import { AdminPage } from "admin.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
@@ -774,6 +775,8 @@ export component Settings inherits Rectangle {
         ] },
         { title: "Team", items: [
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder" },
+            { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
+              subs: [{ id: "ad-users", label: "Alle Konten" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
@@ -801,7 +804,7 @@ export component Settings inherits Rectangle {
         Ui.settings-section == "account" ? "Mein Konto" : Ui.settings-section == "profile" ? "Profil" : Ui.settings-section == "status" ? "Status-Studio"
         : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "connections" ? "Verbindungen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
         : Ui.settings-section == "uplinks" ? "Uplinks" : Ui.settings-section == "voice" ? "Sprache & Video" : Ui.settings-section == "sounds" ? "Töne & Hinweise"
-        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : Ui.settings-section == "emojis" ? "Emojis"
+        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : Ui.settings-section == "emojis" ? "Emojis" : Ui.settings-section == "admin" ? "Admin"
         : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
         : Ui.settings-section == "wallet" ? "Wallet & Guthaben" : Ui.settings-section == "gifts" ? "Geschenkinventar" : Ui.settings-section == "access" ? "Barrierefreiheit"
         : Ui.settings-section == "language" ? "Sprache & Zeit" : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? "Erweitert"
@@ -957,6 +960,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "legal": LegalPage { }
                 if Ui.settings-section == "keys": KeysPage { }
                 if Ui.settings-section == "emojis": EmojisPage { }
+                if Ui.settings-section == "admin" && Ui.is-admin: AdminPage { }
                 if Ui.settings-section == "about": AboutPage { }
             }
         }

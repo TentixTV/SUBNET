@@ -14,7 +14,7 @@ pub struct Badge {
     pub rarity: &'static str,
 }
 
-pub const BADGES: [Badge; 9] = [
+pub const BADGES: [Badge; 11] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
     Badge { id: "moderator", name: "Moderator", desc: "Hält SUBNET sicher und freundlich.", how: "Vom SUBNET-Team vergeben.", rarity: "Episch" },
     Badge { id: "supporter", name: "Early Supporter", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
@@ -24,6 +24,8 @@ pub const BADGES: [Badge; 9] = [
     Badge { id: "verified", name: "Verifizierter Server", desc: "Besitzt einen vom SUBNET-Team verifizierten Community-Server.", how: "Einen Community-Server beim SUBNET-Team verifizieren lassen.", rarity: "Selten" },
     Badge { id: "bughunter3", name: "Bug Hunter Legende", desc: "Hat SUBNET mit vielen Funden stabiler gemacht.", how: "Viele bestätigte Fehler melden.", rarity: "Episch" },
     Badge { id: "partner", name: "Partner-Server", desc: "Besitzt einen Partner-Server von SUBNET.", how: "Mit einem Community-Server Partner von SUBNET werden.", rarity: "Episch" },
+    Badge { id: "fiber-lifetime", name: "Fiber Lifetime", desc: "Hat Fiber für immer.", how: "Vom SUBNET-Team vergeben.", rarity: "Legendär" },
+    Badge { id: "schwimmer", name: "Kleiner Schwimmer", desc: "Schwimmt bei SUBNET von Anfang an mit.", how: "Vom SUBNET-Team vergeben.", rarity: "Selten" },
 ];
 
 pub const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
@@ -55,8 +57,10 @@ pub fn verify(code: &str, account_id: &str) -> Vec<&'static str> {
 }
 
 /// All badges of an account in display order; only the top Bug Hunter tier shows.
-pub fn resolve(codes: &[String], account_id: &str) -> Vec<&'static str> {
+/// Badges from verified codes plus the ones the SUBNET server gave this account.
+pub fn resolve(codes: &[String], account_id: &str, server: &[String]) -> Vec<&'static str> {
     let mut got: Vec<&str> = vec!["alpha"];
+    got.extend(BADGES.iter().map(|b| b.id).filter(|id| server.iter().any(|s| s == id)));
     for c in codes {
         got.extend(verify(c, account_id));
     }

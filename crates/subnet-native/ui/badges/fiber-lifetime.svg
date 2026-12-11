@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<linearGradient id="gd" x1="10" y1="14" x2="54" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#fff6d6"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.55" stop-color="#ff8fd0"/><stop offset="0.8" stop-color="#9d7bff"/><stop offset="1" stop-color="#6fe3ff"/></linearGradient>
+<linearGradient id="inf" x1="12" y1="50" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe9ff"/></linearGradient>
+<filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><feGaussianBlur stdDeviation="2.6"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
+</defs>
+<g filter="url(#glow)" opacity="0.6">
+<path d="M14 42 C24 41.5 32 34 40 13" stroke="#ffcf6b" stroke-width="7" stroke-linecap="round"/>
+<path d="M14 34 C24 34 32 29 45 17" stroke="#ff8fd0" stroke-width="7" stroke-linecap="round"/>
+<path d="M14 26 C22 26.5 32 24 49 20.5" stroke="#9d7bff" stroke-width="7" stroke-linecap="round"/>
+</g>
+<g filter="url(#sh)" opacity="0.5" transform="translate(0 1.5)">
+<path d="M14 42 C24 41.5 32 34 40 13 M14 34 C24 34 32 29 45 17 M14 26 C22 26.5 32 24 49 20.5" stroke="#0b0716" stroke-width="6.4" stroke-linecap="round"/>
+</g>
+<path d="M14 42 C24 41.5 32 34 40 13 M14 34 C24 34 32 29 45 17 M14 26 C22 26.5 32 24 49 20.5" stroke="#3a2a55" stroke-width="6.4" stroke-linecap="round"/>
+<path d="M14 42 C24 41.5 32 34 40 13 M14 34 C24 34 32 29 45 17 M14 26 C22 26.5 32 24 49 20.5" stroke="url(#gd)" stroke-width="4.8" stroke-linecap="round"/>
+<g transform="translate(-0.4 -0.7)"><path d="M14 42 C24 41.5 32 34 40 13 M14 34 C24 34 32 29 45 17 M14 26 C22 26.5 32 24 49 20.5" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.1" stroke-linecap="round"/></g>
+<g filter="url(#glow)" opacity="0.3"><path d="M32 52 C28 47 20 47 20 52 C20 57 28 57 32 52 C36 47 44 47 44 52 C44 57 36 57 32 52 Z" stroke="#ffe08a" stroke-width="4"/></g>
+<path d="M32 52 C28 47 20 47 20 52 C20 57 28 57 32 52 C36 47 44 47 44 52 C44 57 36 57 32 52 Z" stroke="#3a2a55" stroke-width="4.2"/>
+<path d="M32 52 C28 47 20 47 20 52 C20 57 28 57 32 52 C36 47 44 47 44 52 C44 57 36 57 32 52 Z" stroke="url(#inf)" stroke-width="2.6"/>
+<path d="M44.5 9 L45.6 12.9 L49.5 14 L45.6 15.1 L44.5 19 L43.4 15.1 L39.5 14 L43.4 12.9 Z" fill="#ffffff"/>
+<path d="M52 24 L52.6 26.1 L54.7 26.7 L52.6 27.3 L52 29.4 L51.4 27.3 L49.3 26.7 L51.4 26.1 Z" fill="#fff3c4" opacity="0.9"/>
+<path d="M11 15 L11.5 16.6 L13.1 17.1 L11.5 17.6 L11 19.2 L10.5 17.6 L8.9 17.1 L10.5 16.6 Z" fill="#ffffff" opacity="0.75"/>
+</svg>

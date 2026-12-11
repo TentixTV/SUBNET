@@ -59,6 +59,8 @@ pub struct Profile {
     /// Signed badge codes from the SUBNET team (verified by the app with the
     /// team's public key, so editing this file grants nothing).
     pub badge_codes: Vec<String>,
+    /// Badges the SUBNET server gave this account (team badges, Fiber Lifetime).
+    pub server_badges: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]

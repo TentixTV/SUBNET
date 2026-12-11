@@ -1,4 +1,4 @@
-import { PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -166,6 +166,20 @@ export global Ui {
     in-out property <length> tip-size;
     in-out property <bool> staff;
     in-out property <bool> founder;
+    // admin area: only for accounts the SUBNET server marks as admin
+    in-out property <bool> is-admin;
+    in-out property <[AdminUser]> admin-users;
+    in-out property <string> admin-query;
+    in-out property <string> admin-sel;
+    in-out property <string> admin-msg;
+    in-out property <bool> admin-ok;
+    in-out property <bool> admin-busy;
+    in-out property <bool> admin-can-codes;
+    in-out property <string> admin-code;
+    callback admin-refresh();
+    callback admin-filter(string);
+    callback admin-act(string, string, string, int);
+    callback admin-make-code(string, string, int);
     in-out property <string> badge-msg;
     in-out property <bool> badge-ok;
     callback redeem-badge(string);
