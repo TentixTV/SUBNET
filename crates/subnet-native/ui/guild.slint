@@ -121,13 +121,6 @@ export component ServerSettings inherits Rectangle {
             NavItem { text: "Übersicht"; icon: Icons.info; tint: #5b8cff; on: Ui.ss-tab == "overview"; clicked => { Ui.ss-tab = "overview"; } }
             NavItem { text: "Rollen"; icon: Icons.shield; tint: #8b6cff; count: Ui.roles.length; on: Ui.ss-tab == "roles"; clicked => { Ui.ss-tab = "roles"; } }
             NavItem { text: "Rechte erklärt"; icon: Icons.help; tint: #2ec4d6; on: Ui.ss-tab == "help"; clicked => { Ui.ss-tab = "help"; } }
-            NavHead { text: "Kanäle"; }
-            for c in Ui.channels: NavItem {
-                text: c.name;
-                icon: c.voice ? Icons.speaker : Icons.hash;
-                tint: #3ddc97;
-                clicked => { Ui.open-channel-settings(c.id); }
-            }
             NavHead { text: "Leute"; }
             NavItem { text: "Mitglieder"; icon: Icons.friends; tint: #ff8a5c; count: Ui.mod-members.length; on: Ui.ss-tab == "members"; clicked => { Ui.ss-tab = "members"; } }
             NavItem { text: "Bans"; icon: Icons.block; tint: #ff4d6d; count: Ui.bans.length > 0 ? Ui.bans.length : ""; on: Ui.ss-tab == "bans"; clicked => { Ui.ss-tab = "bans"; } }
@@ -717,16 +710,44 @@ export component ContextMenu inherits Rectangle {
     Panel {
         x: min(Ui.ctx-x, root.width - self.width - 8px);
         y: min(Ui.ctx-y, root.height - self.height - 8px);
-        width: 230px;
+        width: Ui.ctx-kind == "channels" ? 290px : 230px;
         height: rows.preferred-height;
         TouchArea { }
         rows := VerticalLayout {
             padding: 6px;
             if Ui.ctx-kind == "channel": MenuRow { icon: Icons.settings; text: "Kanal bearbeiten"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.open-channel-settings(Ui.ctx-id); } }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.bell; text: Ui.ctx-muted ? "Stummschaltung aufheben" : "Kanal stummschalten"; clicked => { Ui.ctx-kind = ""; Ui.mute-channel(Ui.ctx-id); } }
             if Ui.ctx-kind == "channel": MenuRow { icon: Icons.check; text: "Als gelesen markieren"; clicked => { Ui.ctx-kind = ""; Ui.select-channel(Ui.ctx-id); } }
             if Ui.ctx-kind == "channel": MenuRow { icon: Icons.copy; text: "Kanal-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy(Ui.ctx-id); } }
             if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
             if Ui.ctx-kind == "channel": MenuRow { icon: Icons.trash; text: "Kanal löschen"; danger: true; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.cs-id = Ui.ctx-id; Ui.mod-error = ""; Ui.mod-kind = "channel"; Ui.mod-name = Ui.ctx-name; } }
+
+            // empty part of the channel list
+            if Ui.ctx-kind == "channels": Rectangle {
+                height: 40px;
+                border-radius: 6px;
+                background: hm.has-hover ? Theme.hover : transparent;
+                Text { x: 10px; height: parent.height; width: parent.width - 50px; text: "Stummgeschaltete Kanäle ausblenden"; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; wrap: word-wrap; }
+                Rectangle {
+                    x: parent.width - 30px; y: 11px; width: 18px; height: 18px; border-radius: 5px;
+                    background: Ui.hide-muted ? Theme.orbit : transparent;
+                    border-width: 1.5px; border-color: Ui.hide-muted ? Theme.orbit : Theme.line-strong;
+                    animate background { duration: Theme.fast; }
+                    if Ui.hide-muted: Icon { d: Icons.check; size: 12px; tint: white; }
+                }
+                hm := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-hide-muted(!Ui.hide-muted); } }
+            }
+            if Ui.ctx-kind == "channels": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channels": MenuRow { icon: Icons.plus; text: "Kanal erstellen"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.channel-category = ""; Ui.channel-category-name = ""; Ui.overlay = "channel-create"; } }
+            if Ui.ctx-kind == "channels": MenuRow { icon: Icons.layers; text: "Kategorie erstellen"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.overlay = "category-create"; } }
+            if Ui.ctx-kind == "channels": MenuRow { icon: Icons.user-plus; text: "Zu Server einladen"; clicked => { Ui.ctx-kind = ""; Ui.overlay = "invite"; } }
+
+            // a category
+            if Ui.ctx-kind == "category": MenuRow { icon: Icons.plus; text: "Kanal erstellen"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.channel-category = Ui.ctx-id; Ui.channel-category-name = Ui.ctx-name; Ui.overlay = "channel-create"; } }
+            if Ui.ctx-kind == "category": MenuRow { icon: Icons.chevron-down; text: "Ein- oder ausklappen"; clicked => { Ui.ctx-kind = ""; Ui.toggle-category(Ui.ctx-id); } }
+            if Ui.ctx-kind == "category": MenuRow { icon: Icons.user-plus; text: "Zu Server einladen"; clicked => { Ui.ctx-kind = ""; Ui.overlay = "invite"; } }
+            if Ui.ctx-kind == "category": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "category": MenuRow { icon: Icons.trash; text: "Kategorie löschen"; danger: true; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.delete-category(Ui.ctx-id); } }
 
             if Ui.ctx-kind == "member": Text { text: Ui.ctx-name; color: Theme.mist; font-size: 12px; font-weight: 800; height: 26px; vertical-alignment: center; x: 8px; }
             if Ui.ctx-kind == "member" && !Ui.ctx-owner: MenuRow { icon: Icons.chat; text: "Nachricht"; clicked => { Ui.ctx-kind = ""; Ui.open-dm(Ui.ctx-id); } }

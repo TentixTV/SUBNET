@@ -8,7 +8,7 @@ import { FriendsPage, RequestsPage, DiscoverPage, FiberPage } from "home.slint";
 import { UserBar } from "userbar.slint";
 import { Settings } from "settings.slint";
 import { Studio } from "studio.slint";
-import { ServerDialogs, ChannelDialog, Switcher, LinkGuard } from "dialogs.slint";
+import { ServerDialogs, ChannelDialog, CategoryDialog, Switcher, LinkGuard } from "dialogs.slint";
 import { GiftDialog } from "gift.slint";
 import { CheckoutDialog } from "checkout.slint";
 import { MemberList, DmProfile, SendCreditDialog, InviteDialog } from "social.slint";
@@ -75,6 +75,7 @@ export component Shell inherits Rectangle {
 
     if Ui.overlay == "server-create" || Ui.overlay == "server-join" || Ui.overlay == "server-details" || Ui.overlay == "server-edit" || Ui.overlay == "server-delete": ServerDialogs { }
     if Ui.overlay == "channel-create": ChannelDialog { }
+    if Ui.overlay == "category-create": CategoryDialog { }
     if Ui.overlay == "switcher": Switcher { }
     if Ui.overlay == "link-guard": LinkGuard { }
     if Ui.overlay == "gift": GiftDialog { }

@@ -70,6 +70,8 @@ pub struct App {
     act_now: Option<activity::Activity>,
     replies: usize,
     act_ticks: u32,
+    /// Categories folded in the channel list.
+    collapsed: std::collections::HashSet<String>,
 }
 
 impl App {
@@ -343,6 +345,13 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         ui.set_signed_in(false);
         return;
     };
+    // old servers: the fixed text and voice groups become categories
+    if app.data().is_some_and(|d| d.servers.iter().any(|s| !s.categorized)) {
+        let _ = app.update(|d, _| {
+            userdata::ensure_categories(d);
+            Ok(())
+        });
+    }
     // T3x gets a test friend to try chatting with.
     if me.username == "t3x" || std::env::var_os("SUBNET_STEPS").is_some() {
         let _ = app.update(|d, _| {
@@ -479,13 +488,42 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         g.set_can_manage_channels(guild::can(server, &me.id, perm::MANAGE_CHANNELS));
         g.set_can_manage_server(guild::can(server, &me.id, perm::MANAGE_SERVER));
         // channels without "Kanäle ansehen" stay hidden
-        let channels: Vec<ChannelItem> = server
+        let manage = guild::can(server, &me.id, perm::MANAGE_CHANNELS);
+        let seen: Vec<&userdata::Channel> = server
             .channels
             .iter()
             .filter(|c| guild::in_channel(server, &me.id, c) & perm::VIEW != 0)
-            .map(|c| ChannelItem { id: c.id.clone().into(), name: c.name.clone().into(), voice: c.kind == ChannelKind::Voice, unread: unread(server, &c.id) })
+            .filter(|c| !(server.hide_muted && c.muted) || c.id == app.channel)
             .collect();
+        let cat_private = |id: &str| server.categories.iter().any(|k| k.id == id && k.private);
+        let row = |c: &userdata::Channel, hidden: bool| ChannelItem {
+            id: c.id.clone().into(),
+            name: c.name.clone().into(),
+            voice: c.kind == ChannelKind::Voice,
+            unread: unread(server, &c.id),
+            cat: c.category.clone().into(),
+            private: c.private || cat_private(&c.category),
+            muted: c.muted,
+            hidden,
+            ..Default::default()
+        };
+        // channels without a category first, then each category with its own
+        let known = |id: &str| server.categories.iter().any(|k| k.id == id);
+        let mut channels: Vec<ChannelItem> = seen.iter().filter(|c| !known(&c.category)).map(|c| row(c, false)).collect();
+        for k in &server.categories {
+            let inside: Vec<&&userdata::Channel> = seen.iter().filter(|c| c.category == k.id).collect();
+            if inside.is_empty() && !manage {
+                continue;
+            }
+            let folded = app.collapsed.contains(&k.id);
+            channels.push(ChannelItem { id: k.id.clone().into(), name: k.name.clone().into(), head: true, private: k.private, collapsed: folded, ..Default::default() });
+            // a folded category still shows the open channel
+            channels.extend(inside.iter().map(|c| row(c, folded && c.id != app.channel)));
+        }
         g.set_channels(model(channels));
+        g.set_hide_muted(server.hide_muted);
+        g.set_invite_link(userdata::invite_code(server).into());
+        g.set_invite_channel(server.channels.iter().find(|c| c.kind == ChannelKind::Text).map(|c| c.name.clone()).unwrap_or_default().into());
         if let Some(channel) = server.channels.iter().find(|c| c.id == app.channel) {
             g.set_active_channel(channel.id.clone().into());
             g.set_channel_name(channel.name.clone().into());
@@ -591,6 +629,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
         }
     }
     g.set_friends(model(items.clone()));
+    g.set_has_friends(items.iter().any(|f| f.state == "friend"));
 
     // members of the open server, by presence
     if let Some(s) = server {
@@ -1231,6 +1270,7 @@ fn main() -> Result<(), slint::PlatformError> {
         act_now: None,
         replies: 0,
         act_ticks: 0,
+        collapsed: Default::default(),
     }));
     app.borrow_mut().load_read();
 
@@ -1633,10 +1673,63 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = app.update(|d, _| userdata::delete_server(d, &id));
         refresh(&ui, &mut app);
     });
-    on!(ui, app, on_create_channel, |ui, app, server, kind, name| {
+    on!(ui, app, on_create_category, |ui, app, name, private| {
+        let server = app.server.clone();
+        let g = ui.global::<Ui>();
+        match app.update(|d, _| userdata::create_category(d, &server, &name, private)) {
+            Ok(_) => {
+                g.set_overlay("".into());
+                g.set_form_error("".into());
+            }
+            Err(e) => g.set_form_error(e.into()),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_delete_category, |ui, app, id| {
+        let server = app.server.clone();
+        let _ = app.update(|d, _| userdata::delete_category(d, &server, &id));
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_toggle_category, |ui, app, id| {
+        let id = id.to_string();
+        if !app.collapsed.remove(&id) {
+            app.collapsed.insert(id);
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_mute_channel, |ui, app, id| {
+        let server = app.server.clone();
+        let _ = app.update(|d, _| {
+            if let Some(c) = d.servers.iter_mut().find(|s| s.id == server).and_then(|s| s.channels.iter_mut().find(|c| c.id == id.as_str())) {
+                c.muted = !c.muted;
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_hide_muted, |ui, app, on| {
+        let server = app.server.clone();
+        let _ = app.update(|d, _| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == server) {
+                s.hide_muted = on;
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_any_friend_matches(move |q| {
+            let Some(ui) = w.upgrade() else { return true };
+            let q = q.to_lowercase();
+            ui.global::<Ui>().get_friends().iter().any(|f| f.state == "friend" && (f.name.to_lowercase().contains(&q) || f.username.to_lowercase().contains(&q)))
+        });
+    }
+    ui.global::<Ui>().on_text_has(|t, q| t.to_lowercase().contains(&q.to_lowercase()));
+    on!(ui, app, on_create_channel, |ui, app, server, kind, name, category, private| {
         let kind = if kind == "voice" { ChannelKind::Voice } else { ChannelKind::Text };
         let g = ui.global::<Ui>();
-        match app.update(|d, _| userdata::create_channel(d, &server, &name, kind).map(|c| c.id)) {
+        match app.update(|d, _| userdata::create_channel_in(d, &server, &name, kind, &category, private).map(|c| c.id)) {
             Ok(id) => {
                 app.server = server.to_string();
                 app.channel = id;

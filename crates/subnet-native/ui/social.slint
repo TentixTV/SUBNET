@@ -286,27 +286,83 @@ export component SendCreditDialog inherits Rectangle {
 
 // Inviting friends into the open server.
 export component InviteDialog inherits Rectangle {
+    property <string> q;
+    property <bool> copied;
+    pure function hit(f: FriendItem, q: string) -> bool {
+        f.state == "friend" && (q == "" || Ui.text-has(f.name, q) || Ui.text-has(f.username, q))
+    }
     Modal {
         title: "Freunde zu " + Ui.server-name + " einladen";
-        card-width: 460px;
+        lead: Ui.invite-channel != "" ? "Wer kommt, landet in # " + Ui.invite-channel : "";
+        card-width: 480px;
         close => { Ui.overlay = ""; }
-        Rectangle { height: 8px; }
-        if Ui.friends.length == 0: Text { text: "Du hast noch keine Freunde. Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-        for f in Ui.friends: Rectangle {
-            visible: f.state == "friend";
-            height: f.state == "friend" ? 54px : 0px;
-            Avatar { x: 0; y: 9px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
-            Text { x: 48px; y: 10px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
-            Text { x: 48px; y: 29px; text: f.username; color: Theme.mist; font-size: 12.5px; }
-            Btn {
-                x: parent.width - self.width; y: 10px; width: self.min-width;
-                kind: f.role == "member" ? "ghost" : "primary";
-                text: f.role == "member" ? "Dabei" : "Einladen";
-                enabled: f.role != "member";
-                clicked => { Ui.invite-member(f.id); }
+        Rectangle { height: 16px; }
+        if Ui.has-friends: Input { icon: Icons.search; placeholder: "Nach Freunden suchen"; text <=> q; init => { self.focus(); } }
+        if Ui.has-friends: Rectangle { height: 10px; }
+        if Ui.has-friends: Flickable {
+            height: min(list.preferred-height, 330px);
+            content-height: list.preferred-height;
+            list := VerticalLayout {
+                for f in Ui.friends: Rectangle {
+                    property <bool> show: hit(f, q);
+                    visible: show;
+                    height: show ? 56px : 0px;
+                    border-radius: 10px;
+                    background: rt.has-hover ? Theme.hover : transparent;
+                    rt := TouchArea { }
+                    Avatar { x: 8px; y: 10px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: rt.has-hover ? Theme.hover : Theme.float; has-image: f.has-image; image: f.img; }
+                    Text { x: 56px; y: 10px; width: parent.width - 170px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; overflow: elide; }
+                    Text { x: 56px; y: 30px; width: parent.width - 170px; text: f.username; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                    Btn {
+                        x: parent.width - self.width - 8px; y: 11px; width: 104px;
+                        kind: f.role == "member" ? "ghost" : "primary";
+                        text: f.role == "member" ? "Eingeladen" : "Einladen";
+                        enabled: f.role != "member";
+                        clicked => { Ui.invite-member(f.id); }
+                    }
+                }
+                if Ui.has-friends && !Ui.any-friend-matches(q): Text {
+                    height: 60px; text: "Niemand mit \"" + q + "\" gefunden."; color: Theme.mist; font-size: 13.5px;
+                    horizontal-alignment: center; vertical-alignment: center;
+                }
             }
         }
+        // nobody to invite yet
+        if !Ui.has-friends: Rectangle {
+            height: 250px;
+            border-radius: 14px;
+            background: Theme.raised;
+            Image { x: (parent.width - 96px) / 2; y: 20px; width: 96px; height: 96px; source: @image-url("stickers/orbi-traurig.svg"); }
+            Text { y: 126px; width: parent.width; text: "Noch keine Freunde hier"; color: Theme.starlight; font-size: 16px; font-weight: 800; horizontal-alignment: center; }
+            Text {
+                x: 30px; y: 152px; width: parent.width - 60px;
+                text: "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten.";
+                color: Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap;
+            }
+            Btn { x: (parent.width - self.width) / 2; y: 198px; width: 170px; text: "Freunde finden"; clicked => { Ui.overlay = ""; Ui.go-home("friends"); } }
+        }
+        Rectangle { height: 20px; }
+        Rectangle { height: 1px; background: Theme.line; }
+        Rectangle { height: 16px; }
+        Text { text: "Oder schick einen Einladungslink an einen Freund"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
         Rectangle { height: 10px; }
+        Rectangle {
+            height: 46px;
+            border-radius: 10px;
+            background: Theme.rail;
+            border-width: 1px;
+            border-color: Theme.line;
+            Text { x: 14px; width: parent.width - 140px; height: parent.height; text: Ui.invite-link; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
+            Btn {
+                x: parent.width - self.width - 6px; y: 6px; width: 110px; height: 34px;
+                kind: copied ? "ghost" : "primary";
+                text: copied ? "Kopiert" : "Kopieren";
+                clicked => { Ui.copy(Ui.invite-link); copied = true; }
+            }
+        }
+        Rectangle { height: 8px; }
+        Text { text: "Auf anderen PCs funktioniert der Link mit dem Netzwerk-Update."; color: Theme.mist-dim; font-size: 12px; wrap: word-wrap; }
+        Timer { interval: 2s; running: copied; triggered => { copied = false; } }
     }
 }
 

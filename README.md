@@ -94,6 +94,8 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 - **Server erstellen** leer oder mit einer Vorlage: Gaming, Freunde, Lerngruppe, Schulklub, Creator und Community, Musik. Jede Vorlage bringt passende Kanäle mit.
 - **Serverbild** als PNG, JPG, WEBP oder animiertes GIF, das in der Serverleiste beim Drüberfahren abspielt.
 - **Text- und Sprachkanäle**, Rechtsklick-Menüs auf Kanälen und Mitgliedern, ungelesene Nachrichten und Strg+K zum Springen.
+- **Kategorien** zum Einklappen, auch privat. Rechtsklick ins Leere der Kanalliste: Kanal erstellen, Kategorie erstellen, zum Server einladen und stummgeschaltete Kanäle ausblenden.
+- **Einladen** mit Freundessuche und einem Einladungslink zum Kopieren.
 - **Servereinstellungen** mit Übersicht, Rollen, Mitgliedern, Banns und Audit-Log, links eine Navigation mit Servercard, Gruppen, Zählern und allen Kanälen.
 - **Rollen** mit Farbe und Rang, sortierbar. @everyone ist die Grundrolle, Administrator darf alles.
 - **Rechte in fünf Gruppen:** Allgemein, Mitglieder, Textkanäle, Sprachkanäle und Erweitert. Jedes Recht ist in einem ganzen Satz erklärt.
@@ -178,6 +180,10 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 | **Rollen:** Rechte in Gruppen, jedes erklärt | **Rechte erklärt:** wie alles zusammenspielt |
 | ![Kanalrechte](docs/screenshots/86-nativ-kanalrechte-gruppen.png) | ![Audit-Log](docs/screenshots/79-nativ-audit-log.png) |
 | **Kanalrechte:** erlauben, sperren, übernehmen | **Audit-Log:** wer hat was wann gemacht |
+| ![Rechtsklick in die Kanalliste](docs/screenshots/89-nativ-rechtsklick-kanalliste.png) | ![Kanal erstellen](docs/screenshots/90-nativ-kanal-erstellen.png) |
+| **Kanalliste:** Rechtsklick ins Leere | **Kanal erstellen:** Text oder Sprache, gleich privat |
+| ![Kategorie erstellen](docs/screenshots/91-nativ-kategorie-erstellen.png) | ![Einladen](docs/screenshots/92-nativ-einladen.png) |
+| **Kategorien:** auch privat | **Einladen:** Freunde suchen, Link kopieren |
 | ![Servereinstellungen](docs/screenshots/84-nativ-servereinstellungen.png) | ![Rechtsklick auf einen Kanal](docs/screenshots/76-nativ-rechtsklick-kanal.png) |
 | **Servereinstellungen:** alles an einem Ort | **Rechtsklick:** schnell an jede Einstellung |
 | ![Wallet-Karte](docs/screenshots/81-nativ-wallet-karte.png) | ![Konten](docs/screenshots/80-nativ-konten.png) |

@@ -282,7 +282,22 @@ export global Ui {
     callback send(string);
     callback edit-message(string, string);
     callback delete-message(string);
-    callback create-channel(string, string, string); // server, kind, name
+    callback create-channel(string, string, string, string, bool); // server, kind, name, category, private
+    in-out property <string> channel-category;
+    in-out property <string> channel-category-name;
+    callback create-category(string, bool); // name, private
+    callback delete-category(string);
+    callback toggle-category(string);
+    callback mute-channel(string);
+    in-out property <bool> hide-muted;
+    callback set-hide-muted(bool);
+    in-out property <string> invite-link;
+    in-out property <string> invite-channel;
+    // at least one friend to invite
+    in-out property <bool> has-friends;
+    pure callback any-friend-matches(string) -> bool;
+    // text contains query, case ignored
+    pure callback text-has(string, string) -> bool;
     callback delete-channel(string, string); // server, channel
     callback create-server(string, color, string); // name, colour, template
     callback update-server(string, string, color); // id, name, colour
@@ -441,6 +456,7 @@ export global Ui {
     in-out property <length> ctx-x;
     in-out property <length> ctx-y;
     in-out property <bool> ctx-owner;
+    in-out property <bool> ctx-muted;
     // accounts
     in-out property <[AccItem]> accounts;
     in-out property <bool> acc-can-add;

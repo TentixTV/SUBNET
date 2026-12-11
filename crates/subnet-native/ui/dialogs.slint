@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Btn, Input, FormLabel } from "widgets.slint";
+import { Btn, Input, FormLabel, Toggle } from "widgets.slint";
 import { Modal } from "parts.slint";
 import { Ui } from "state.slint";
 
@@ -259,46 +259,61 @@ export component ServerDialogs inherits Rectangle {
     }
 }
 
-component KindOption inherits Rectangle {
+// One channel type with a round radio on the left.
+component TypeOption inherits Rectangle {
     in property <bool> on;
     in property <string> icon;
     in property <string> title;
     in property <string> sub;
     callback clicked();
     height: 62px;
-    border-radius: Theme.r-md;
-    background: on ? #7c4dff1f : (t.has-hover ? Theme.haze : Theme.raised);
-    border-width: 1px;
-    border-color: on ? Theme.orbit : Theme.line;
-    animate background, border-color { duration: Theme.fast; }
-    Icon { x: 16px; y: 20px; d: icon; size: 22px; tint: on ? Theme.starlight : Theme.mist; }
-    Text { x: 52px; y: 12px; text: title; color: Theme.starlight; font-weight: 700; font-size: 15px; }
-    Text { x: 52px; y: 33px; text: sub; color: Theme.mist; font-size: 13px; }
+    border-radius: 10px;
+    background: on ? Theme.orbit.with-alpha(0.10) : (t.has-hover ? Theme.hover : transparent);
+    animate background { duration: Theme.fast; }
     Rectangle {
-        x: parent.width - 36px; y: 21px; width: 20px; height: 20px; border-radius: 10px;
+        x: 10px; y: 12px; width: 20px; height: 20px; border-radius: 10px;
         border-width: 2px; border-color: on ? Theme.orbit : Theme.line-strong;
-        if on: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+        animate border-color { duration: Theme.fast; }
+        Rectangle { width: on ? 10px : 0px; height: self.width; border-radius: 5px; background: Theme.orbit; animate width { duration: Theme.fast; } }
     }
+    Icon { x: 44px; y: 12px; d: icon; size: 18px; tint: on ? Theme.starlight : Theme.mist; }
+    Text { x: 70px; y: 11px; text: title; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+    Text { x: 44px; y: 35px; width: parent.width - 54px; text: sub; color: Theme.mist; font-size: 12.5px; overflow: elide; }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// A switch line with a lock: title, explanation and the toggle on the right.
+component PrivateSwitch inherits Rectangle {
+    in property <string> title;
+    in property <string> sub;
+    in-out property <bool> on;
+    height: tx.preferred-height + 30px;
+    Icon { x: 0; y: 3px; d: Icons.lock; size: 15px; tint: Theme.starlight; }
+    Text { x: 22px; y: 0; text: title; color: Theme.starlight; font-weight: 700; font-size: 14.5px; }
+    tx := Text { x: 0; y: 26px; width: parent.width - 70px; text: sub; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+    Toggle { x: parent.width - self.width; y: 0; checked: on; toggled(v) => { on = v; } }
 }
 
 export component ChannelDialog inherits Rectangle {
     property <string> name;
-    function close() { Ui.overlay = ""; name = ""; Ui.form-error = ""; }
-    function submit() { if name != "" { Ui.create-channel(Ui.overlay-server, Ui.channel-kind, name); name = ""; } }
+    property <bool> private;
+    function close() { Ui.overlay = ""; name = ""; private = false; Ui.form-error = ""; Ui.channel-category = ""; }
+    function submit() { if name != "" { Ui.create-channel(Ui.overlay-server, Ui.channel-kind, name, Ui.channel-category, private); name = ""; private = false; } }
     Modal {
         title: "Kanal erstellen";
+        lead: Ui.channel-category-name != "" ? "in " + Ui.channel-category-name : "";
+        card-width: 480px;
         close => { root.close(); }
-        Rectangle { height: 16px; }
-        FormLabel { text: "Art"; }
+        Rectangle { height: 14px; }
+        FormLabel { text: "Kanaltyp"; }
         Rectangle { height: 8px; }
-        KindOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: "Text"; sub: "Nachrichten, Bilder, Links"; clicked => { Ui.channel-kind = "text"; } }
-        Rectangle { height: 8px; }
-        KindOption { on: Ui.channel-kind == "voice"; icon: Icons.speaker; title: "Sprache"; sub: "Reden, zusammen abhängen"; clicked => { Ui.channel-kind = "voice"; } }
-        Rectangle { height: 16px; }
+        TypeOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: "Text"; sub: "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"; clicked => { Ui.channel-kind = "text"; } }
+        Rectangle { height: 4px; }
+        TypeOption { on: Ui.channel-kind == "voice"; icon: Icons.speaker; title: "Sprache"; sub: "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"; clicked => { Ui.channel-kind = "voice"; } }
+        Rectangle { height: 18px; }
         FormLabel { text: "Kanalname"; }
         Rectangle { height: 6px; }
-        ci := Input {
+        Input {
             icon: Ui.channel-kind == "text" ? Icons.hash : Icons.speaker;
             placeholder: Ui.channel-kind == "text" ? "neuer-kanal" : "Lounge";
             text <=> name;
@@ -306,11 +321,51 @@ export component ChannelDialog inherits Rectangle {
             accepted => { submit(); }
             init => { self.focus(); }
         }
+        Rectangle { height: 20px; }
+        PrivateSwitch {
+            title: "Privater Kanal";
+            sub: "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst.";
+            on <=> private;
+        }
         if Ui.form-error != "": Rectangle { height: 12px; }
         if Ui.form-error != "": Text { text: Ui.form-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         Footer {
             Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
             Btn { text: "Kanal erstellen"; enabled: name != ""; clicked => { submit(); } }
+        }
+    }
+}
+
+export component CategoryDialog inherits Rectangle {
+    property <string> name;
+    property <bool> private;
+    function close() { Ui.overlay = ""; name = ""; private = false; Ui.form-error = ""; }
+    function submit() { if name != "" { Ui.create-category(name, private); name = ""; private = false; } }
+    Modal {
+        title: "Kategorie erstellen";
+        card-width: 480px;
+        close => { root.close(); }
+        Rectangle { height: 14px; }
+        FormLabel { text: "Kategoriename"; }
+        Rectangle { height: 6px; }
+        Input {
+            icon: Icons.layers;
+            placeholder: "Neue Kategorie";
+            text <=> name;
+            accepted => { submit(); }
+            init => { self.focus(); }
+        }
+        Rectangle { height: 20px; }
+        PrivateSwitch {
+            title: "Private Kategorie";
+            sub: "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat.";
+            on <=> private;
+        }
+        if Ui.form-error != "": Rectangle { height: 12px; }
+        if Ui.form-error != "": Text { text: Ui.form-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        Footer {
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
+            Btn { text: "Kategorie erstellen"; enabled: name != ""; clicked => { submit(); } }
         }
     }
 }

@@ -151,7 +151,8 @@ pub fn in_channel(s: &Server, member: &str, ch: &Channel) -> u64 {
     if p == u64::MAX {
         return p;
     }
-    if ch.private {
+    let cat_private = !ch.category.is_empty() && s.categories.iter().any(|c| c.id == ch.category && c.private);
+    if ch.private || cat_private {
         p &= !perm::VIEW;
     }
     let mine = s.member_roles.get(member).cloned().unwrap_or_default();
@@ -327,9 +328,32 @@ pub fn set_override(s: &mut Server, actor: &str, channel: &str, target: &str, bi
 pub fn edit_channel(s: &mut Server, actor: &str, ch: Channel) {
     let Some(c) = s.channels.iter_mut().find(|c| c.id == ch.id) else { return };
     let name = ch.name.trim().chars().take(40).collect::<String>();
-    *c = Channel { name: if name.is_empty() { c.name.clone() } else { name }, overrides: c.overrides.clone(), ..ch };
+    *c = Channel { name: if name.is_empty() { c.name.clone() } else { name }, overrides: c.overrides.clone(), category: c.category.clone(), muted: c.muted, ..ch };
     let n = c.name.clone();
     log(s, actor, "channel-edit", &n, "");
+}
+
+#[cfg(test)]
+mod category_tests {
+    use super::*;
+    use crate::userdata::{self, ChannelKind, UserData};
+
+    #[test]
+    fn private_category_hides_its_channels() {
+        let mut d = UserData::default();
+        let srv = userdata::create_server(&mut d, "owner", "Test", None, "#7c4dff").unwrap();
+        userdata::ensure_categories(&mut d);
+        assert_eq!(d.servers[0].categories.len(), 2);
+        assert!(d.servers[0].channels.iter().all(|c| !c.category.is_empty()));
+        let cat = userdata::create_category(&mut d, &srv.id, "Team", true).unwrap();
+        let ch = userdata::create_channel_in(&mut d, &srv.id, "intern", ChannelKind::Text, &cat.id, false).unwrap();
+        let s = &d.servers[0];
+        let c = s.channels.iter().find(|c| c.id == ch.id).unwrap();
+        assert_eq!(in_channel(s, "someone", c) & perm::VIEW, 0);
+        assert_ne!(in_channel(s, "owner", c) & perm::VIEW, 0);
+        userdata::delete_category(&mut d, &srv.id, &cat.id).unwrap();
+        assert!(d.servers[0].channels.iter().find(|c| c.id == ch.id).unwrap().category.is_empty());
+    }
 }
 
 #[cfg(test)]

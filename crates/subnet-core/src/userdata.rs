@@ -265,11 +265,28 @@ pub struct Channel {
     pub private: bool,
     #[serde(default)]
     pub overrides: Vec<crate::guild::Override>,
+    /// Id of the category it sits in, empty = above all categories.
+    #[serde(default)]
+    pub category: String,
+    /// Muted: no unread counter, shown dimmed, can be hidden.
+    #[serde(default)]
+    pub muted: bool,
+}
+
+/// A group of channels in the channel list.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Category {
+    pub id: String,
+    pub name: String,
+    /// Private: every channel inside is private too.
+    #[serde(default)]
+    pub private: bool,
 }
 
 impl Default for Channel {
     fn default() -> Self {
-        Self { id: String::new(), name: String::new(), kind: ChannelKind::Text, topic: String::new(), slowmode: 0, visibility: "standard".into(), bitrate: 64, video: "auto".into(), user_limit: 0, region: "auto".into(), private: false, overrides: Vec::new() }
+        Self { id: String::new(), name: String::new(), kind: ChannelKind::Text, topic: String::new(), slowmode: 0, visibility: "standard".into(), bitrate: 64, video: "auto".into(), user_limit: 0, region: "auto".into(), private: false, overrides: Vec::new(), category: String::new(), muted: false }
     }
 }
 
@@ -308,6 +325,14 @@ pub struct Server {
     pub audit: Vec<crate::guild::AuditEntry>,
     #[serde(default)]
     pub bans: Vec<crate::guild::Ban>,
+    #[serde(default)]
+    pub categories: Vec<Category>,
+    /// Set once the old fixed text and voice groups became categories.
+    #[serde(default)]
+    pub categorized: bool,
+    /// Hide muted channels in the channel list.
+    #[serde(default)]
+    pub hide_muted: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -574,6 +599,47 @@ pub fn create_server(data: &mut UserData, owner_id: &str, name: &str, icon: Opti
     Ok(server)
 }
 
+/// Turns the old fixed "Textkanäle" and "Sprachkanäle" groups into real categories.
+pub fn ensure_categories(data: &mut UserData) {
+    for s in data.servers.iter_mut().filter(|s| !s.categorized) {
+        s.categorized = true;
+        if !s.categories.is_empty() {
+            continue;
+        }
+        let text = Category { id: new_id(), name: "Textkanäle".into(), private: false };
+        let voice = Category { id: new_id(), name: "Sprachkanäle".into(), private: false };
+        for c in s.channels.iter_mut().filter(|c| c.category.is_empty()) {
+            c.category = if c.kind == ChannelKind::Voice { voice.id.clone() } else { text.id.clone() };
+        }
+        s.categories = vec![text, voice];
+    }
+}
+
+pub fn create_category(data: &mut UserData, server_id: &str, name: &str, private: bool) -> Result<Category> {
+    let server = data.servers.iter_mut().find(|s| s.id == server_id).ok_or(DataError::NotFound)?;
+    let name = clean_name(name, CHANNEL_NAME_MAX).ok_or(DataError::Invalid("name"))?;
+    let c = Category { id: new_id(), name, private };
+    server.categories.push(c.clone());
+    server.categorized = true;
+    Ok(c)
+}
+
+/// Removes a category; its channels move above all categories.
+pub fn delete_category(data: &mut UserData, server_id: &str, id: &str) -> Result<()> {
+    let server = data.servers.iter_mut().find(|s| s.id == server_id).ok_or(DataError::NotFound)?;
+    server.categories.retain(|c| c.id != id);
+    for ch in server.channels.iter_mut().filter(|c| c.category == id) {
+        ch.category.clear();
+    }
+    Ok(())
+}
+
+/// The server's invite code, made once from its id.
+pub fn invite_code(server: &Server) -> String {
+    let code: String = server.id.chars().filter(|c| c.is_ascii_alphanumeric()).take(8).collect();
+    format!("subnet://join/{code}")
+}
+
 pub fn update_server(data: &mut UserData, id: &str, name: &str, icon: Option<String>, color: &str) -> Result<Server> {
     let name = clean_name(name, SERVER_NAME_MAX).ok_or(DataError::Invalid("name"))?;
     let server = data.servers.iter_mut().find(|s| s.id == id).ok_or(DataError::NotFound)?;
@@ -595,12 +661,18 @@ pub fn delete_server(data: &mut UserData, id: &str) -> Result<()> {
 }
 
 pub fn create_channel(data: &mut UserData, server_id: &str, name: &str, kind: ChannelKind) -> Result<Channel> {
+    create_channel_in(data, server_id, name, kind, "", false)
+}
+
+/// A new channel in a category ("" = above all categories), optionally private.
+pub fn create_channel_in(data: &mut UserData, server_id: &str, name: &str, kind: ChannelKind, category: &str, private: bool) -> Result<Channel> {
     let server = data.servers.iter_mut().find(|s| s.id == server_id).ok_or(DataError::NotFound)?;
     let mut name = clean_name(name, CHANNEL_NAME_MAX).ok_or(DataError::Invalid("name"))?;
     if kind == ChannelKind::Text {
         name = name.to_lowercase().replace(' ', "-");
     }
-    let channel = Channel { id: new_id(), name, kind, ..Default::default() };
+    let category = if server.categories.iter().any(|c| c.id == category) { category.to_string() } else { String::new() };
+    let channel = Channel { id: new_id(), name, kind, category, private, ..Default::default() };
     server.channels.push(channel.clone());
     Ok(channel)
 }
