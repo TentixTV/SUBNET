@@ -45,7 +45,7 @@ nur weiter und können nichts mitlesen.
 
 <table>
 <tr>
-<td width="200"><img src="docs/promo/pippa.gif" width="200" alt="Pippa winkt"></td>
+<td width="200"><img src="docs/promo/pippa.png" width="200" alt="Pippa winkt"></td>
 <td>
 
 **Pippa** ist das Maskottchen von SUBNET: ein kleiner runder Planet mit Ring, Antenne und viel guter Laune.

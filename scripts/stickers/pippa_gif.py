@@ -1,9 +1,10 @@
-"""Draws the waving Pippa GIF for the README into docs/promo/pippa.gif.
+"""Draws the waving Pippa for the README: docs/promo/pippa.png, an animated
+PNG with a see-through background, plus pippa-still.png (one frame).
 
     python scripts/stickers/pippa_gif.py
 
-Every frame is an SVG; Chrome renders them all in one shot, then the
-frames are cut apart and saved as a looping GIF.
+Every frame is an SVG; Chrome renders them all in one shot on a transparent
+page, then the frames are cut apart and saved as a looping animated PNG.
 """
 import math
 import subprocess
@@ -16,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from orbi import INK, BLUSH, eyes_open, eyes_closed, smile, sparkle, heart  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs/promo/pippa.gif"
+OUT = ROOT / "docs/promo/pippa.png"
+STILL = ROOT / "docs/promo/pippa-still.png"
 TMP = ROOT / "target/pippa"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 N = 48          # frames
@@ -59,11 +61,8 @@ def frame(i):
 <defs>
   <radialGradient id="b" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#e3a6ff"/><stop offset="0.45" stop-color="#b44cf2"/><stop offset="1" stop-color="#6a3dff"/></radialGradient>
   <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b44cf2" stop-opacity="0.35"/><stop offset="1" stop-color="#b44cf2" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#3a2170"/><stop offset="0.6" stop-color="#1d1240"/><stop offset="1" stop-color="#120a24"/></radialGradient>
 </defs>
-<rect x="-20" y="-20" width="200" height="200" fill="url(#bg)"/>
-<circle cx="-2" cy="4" r="1.2" fill="#fff" opacity=".6"/><circle cx="160" cy="70" r="1" fill="#fff" opacity=".5"/><circle cx="150" cy="168" r="1.3" fill="#fff" opacity=".45"/><circle cx="4" cy="160" r="1" fill="#fff" opacity=".5"/>
-<ellipse cx="80" cy="152" rx="{shadow:.1f}" ry="6" fill="#000" opacity="0.28"/>
+<ellipse cx="80" cy="152" rx="{shadow:.1f}" ry="6" fill="#6a3dff" opacity="0.22"/>
 {sp}{h}{body}
 </svg>"""
 
@@ -72,20 +71,21 @@ def main():
     TMP.mkdir(parents=True, exist_ok=True)
     rows = math.ceil(N / COLS)
     cells = "".join(f'<div>{frame(i)}</div>' for i in range(N))
-    html = (f'<html><body style="margin:0;background:#000"><div style="display:grid;grid-template-columns:repeat({COLS},{SIZE}px);gap:0">'
+    html = (f'<html><body style="margin:0;background:transparent"><div style="display:grid;grid-template-columns:repeat({COLS},{SIZE}px);gap:0">'
             f'{cells}</div><style>div>div{{width:{SIZE}px;height:{SIZE}px}} svg{{display:block}}</style></body></html>')
     page = TMP / "frames.html"
     page.write_text(html, encoding="utf-8")
     shot = TMP / "frames.png"
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--default-background-color=00000000",
                     f"--window-size={COLS*SIZE},{rows*SIZE}", f"--screenshot={shot}", page.as_uri()], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    sheet = Image.open(shot).convert("RGB")
+    sheet = Image.open(shot).convert("RGBA")
     frames = []
     for i in range(N):
         x, y = (i % COLS) * SIZE, (i // COLS) * SIZE
-        frames.append(sheet.crop((x, y, x + SIZE, y + SIZE)).quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG))
-    frames[0].save(OUT, save_all=True, append_images=frames[1:], duration=50, loop=0, disposal=2, optimize=True)
+        frames.append(sheet.crop((x, y, x + SIZE, y + SIZE)))
+    frames[0].save(STILL, optimize=True)
+    frames[0].save(OUT, save_all=True, append_images=frames[1:], duration=50, loop=0, disposal=1, blend=0, optimize=True)
     print(OUT, OUT.stat().st_size // 1024, "KB")
 
 
