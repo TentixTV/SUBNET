@@ -15,7 +15,7 @@
 ![Code](https://img.shields.io/badge/code-~20.000%20Zeilen-ff7fd6?style=flat-square)
 ![Solo](https://img.shields.io/badge/solo-projekt-7c4dff?style=flat-square)
 
-[Die Idee](#die-idee) · [Pippa](#das-ist-pippa) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Bilder](#bilder) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
+[Die Idee](#die-idee) · [Pippa](#das-ist-pippa) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
 
 </div>
 
@@ -170,41 +170,6 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 - **Im Hintergrund:** Schließen lässt SUBNET unten rechts im Tray weiterlaufen, mit eigenem Menü und "Nach Updates suchen".
 - **Installer:** installiert in deinen Programme-Ordner, mit Verknüpfungen und einem Eintrag zum Deinstallieren. Deine Daten bleiben dabei erhalten.
 - **Rechtliches:** Nutzungsbedingungen, Datenschutz, Wallet-, Geschenkcode-, Abo-, Shop- und Aufgabenbedingungen, Community-Regeln, Impressum und Lizenzen, alles in der App lesbar.
-
-## Bilder
-
-| | |
-|---|---|
-| ![Spotify-Karte mit Cover und Zeitleiste](docs/screenshots/87-nativ-spotify-karte.png) | ![Direktchat mit Profil](docs/screenshots/74-nativ-direktnachricht.png) |
-| **Aktivität:** Cover, Song und wie weit er ist | **Direktchat:** Profil, Aktivität und Guthaben senden |
-| ![Rollen und Rechte](docs/screenshots/78-nativ-rollen.png) | ![Rechte erklärt](docs/screenshots/85-nativ-rechte-erklaert.png) |
-| **Rollen:** Rechte in Gruppen, jedes erklärt | **Rechte erklärt:** wie alles zusammenspielt |
-| ![Kanalrechte](docs/screenshots/86-nativ-kanalrechte-gruppen.png) | ![Audit-Log](docs/screenshots/79-nativ-audit-log.png) |
-| **Kanalrechte:** erlauben, sperren, übernehmen | **Audit-Log:** wer hat was wann gemacht |
-| ![Rechtsklick in die Kanalliste](docs/screenshots/89-nativ-rechtsklick-kanalliste.png) | ![Kanal erstellen](docs/screenshots/90-nativ-kanal-erstellen.png) |
-| **Kanalliste:** Rechtsklick ins Leere | **Kanal erstellen:** Text oder Sprache, gleich privat |
-| ![Kategorie erstellen](docs/screenshots/91-nativ-kategorie-erstellen.png) | ![Einladen](docs/screenshots/92-nativ-einladen.png) |
-| **Kategorien:** auch privat | **Einladen:** Freunde suchen, Link kopieren |
-| ![Kanal-Menü](docs/screenshots/93-nativ-kanal-menue.png) | |
-| **Kanal-Menü:** stummschalten auf Zeit | |
-| ![Servereinstellungen](docs/screenshots/84-nativ-servereinstellungen.png) | ![Rechtsklick auf einen Kanal](docs/screenshots/76-nativ-rechtsklick-kanal.png) |
-| **Servereinstellungen:** alles an einem Ort | **Rechtsklick:** schnell an jede Einstellung |
-| ![Wallet-Karte](docs/screenshots/81-nativ-wallet-karte.png) | ![Konten](docs/screenshots/80-nativ-konten.png) |
-| **Wallet:** animierte Karte, Geschenkcodes | **Konten:** Haupt- und Zweitkonto |
-| ![Pippa-Sticker](docs/screenshots/88-nativ-pippa-sticker.png) | ![Emojis](docs/screenshots/68-nativ-emojis.png) |
-| **Sticker:** das Pippa-Paket, für alle gratis | **Emojis:** Suche, Kategorien, Favoriten |
-| ![Fiber verschenken](docs/screenshots/72-nativ-fiber-verschenken.png) | ![Status-Studio](docs/screenshots/51-nativ-status-studio.png) |
-| **Geschenke:** Fiber mit Nachricht verschenken | **Status-Studio:** dein eigener Status-Punkt |
-| ![Abzeichen](docs/screenshots/82-nativ-abzeichen-neu.png) | ![Verbindungen](docs/screenshots/83-nativ-verbindungen.png) |
-| **Abzeichen:** Stufen und Sonderabzeichen | **Verbindungen:** Spotify, Steam und mehr |
-| ![Farbthemen](docs/screenshots/59-nativ-farbthemen.png) | ![Mikrofon](docs/screenshots/64-nativ-mikrofon.png) |
-| **Farbthemen:** 12 Stück, pro Konto | **Mikrofon:** Test und Rauschunterdrückung |
-| ![Shop](docs/screenshots/60-nativ-shop.png) | ![Abonnements](docs/screenshots/62-nativ-abonnements.png) |
-| **Shop:** Rahmen, Effekte, Namensfarben | **Abonnements:** alle Pläne mit Pippa |
-| ![Start-Animation](docs/screenshots/53-nativ-start-animation.png) | ![Tray-Menü](docs/screenshots/56-nativ-tray-menue.png) |
-| **Start:** der Satellit zieht seine Bahn | **Tray:** SUBNET läuft im Hintergrund weiter |
-
-Ältere Bilder liegen in [docs/screenshots](docs/screenshots).
 
 ## Changelog
 

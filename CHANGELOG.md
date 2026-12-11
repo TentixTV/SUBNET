@@ -37,7 +37,7 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="docs/changelog/v0.1.004.md"><img src="docs/screenshots/44-nativ-chat.png" alt="v0.1.004"></a>
+<a href="docs/changelog/v0.1.004.md"><img src="docs/promo/social.png" alt="v0.1.004"></a>
 
 **[v0.1.004](docs/changelog/v0.1.004.md)**, 10.12.2026<br>
 **SUBNET wird eine eigene App**<br>
@@ -45,7 +45,7 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 
 </td>
 <td width="50%" valign="top">
-<a href="docs/changelog/v0.1.000.md"><img src="docs/screenshots/42-nativ-start.png" alt="v0.1.000"></a>
+<a href="docs/changelog/v0.1.000.md"><img src="docs/promo/hero.png" alt="v0.1.000"></a>
 
 **[v0.1.000](docs/changelog/v0.1.000.md)**, 10.12.2026<br>
 **Die Hauptanwendung ist da**<br>
@@ -55,7 +55,7 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="docs/changelog/v0.0.001.md"><img src="docs/screenshots/41-nativ-anmelden.png" alt="v0.0.001"></a>
+<a href="docs/changelog/v0.0.001.md"><img src="docs/promo/local.png" alt="v0.0.001"></a>
 
 **[v0.0.001](docs/changelog/v0.0.001.md)**, 10.12.2026<br>
 **Project Genesis**<br>
