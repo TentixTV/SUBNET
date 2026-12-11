@@ -61,10 +61,7 @@ export component ActivityCard inherits Rectangle {
     border-color: music ? #1db95447 : Theme.orbit.with-alpha(0.32);
     // header
     Text { x: pad; y: pad; height: 18px; text: music ? "Hört " + name + " zu" : "Spielt"; color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
-    if music: Rectangle {
-        x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; border-radius: 7px; background: #1db954;
-        Path { width: 9px; height: 7px; viewbox-width: 9; viewbox-height: 7; commands: "M 0.5 1.5 Q 4.5 0 8.5 1.8 M 1 3.6 Q 4.5 2.6 8 4 M 1.6 5.6 Q 4.5 4.9 7.4 6"; stroke: #0b0b0b; stroke-width: 1.2px; fill: transparent; }
-    }
+    if music: Image { x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; source: @image-url("brands/spotify.svg"); colorize: #1db954; }
     hd := Text { x: -2000px; text: music ? "Hört " + name + " zu" : "Spielt"; font-size: 12.5px; font-weight: 800; }
     // cover or icon
     Rectangle {
@@ -72,7 +69,8 @@ export component ActivityCard inherits Rectangle {
         background: music ? #1db954 : Theme.orbit;
         drop-shadow-blur: 10px;
         drop-shadow-color: #00000066;
-        if !song.has-cover: Icon { d: music ? Icons.music : Icons.gamepad; size: art * 0.42; tint: white; }
+        if !song.has-cover && !music: Icon { d: Icons.gamepad; size: art * 0.42; tint: white; }
+        if !song.has-cover && music: Image { width: art * 0.5; height: art * 0.5; source: @image-url("brands/spotify.svg"); colorize: white; }
         if song.has-cover: Image { width: parent.width; height: parent.height; source: song.cover; image-fit: cover; }
     }
     property <length> tx: pad + art + 14px;
@@ -379,7 +377,16 @@ component ConnRow inherits Rectangle {
         background: c.service == "spotify" ? #1db954 : c.service == "steam" ? #1b2838 : c.service == "xbox" ? #107c10 : c.service == "playstation" ? #0070d1
             : c.service == "twitch" ? #9146ff : c.service == "youtube" ? #ff0033 : c.service == "github" ? #24292f : c.service == "battlenet" ? #148eff
             : c.service == "epic" ? #2a2a2a : c.service == "riot" ? #d13639 : #ff4500;
-        Icon { d: c.service == "spotify" ? Icons.music : c.service == "youtube" || c.service == "twitch" ? Icons.play : c.service == "github" ? Icons.code : Icons.gamepad; size: 18px; tint: white; }
+        Image {
+            width: 20px; height: 20px;
+            colorize: white;
+            source: c.service == "spotify" ? @image-url("brands/spotify.svg") : c.service == "steam" ? @image-url("brands/steam.svg")
+                : c.service == "xbox" ? @image-url("brands/xbox.svg") : c.service == "playstation" ? @image-url("brands/playstation.svg")
+                : c.service == "twitch" ? @image-url("brands/twitch.svg") : c.service == "youtube" ? @image-url("brands/youtube.svg")
+                : c.service == "github" ? @image-url("brands/github.svg") : c.service == "battlenet" ? @image-url("brands/battledotnet.svg")
+                : c.service == "epic" ? @image-url("brands/epicgames.svg") : c.service == "riot" ? @image-url("brands/riotgames.svg")
+                : @image-url("brands/reddit.svg");
+        }
     }
     Text { x: 50px; y: c.linked ? 14px : 23px; text: c.label; color: Theme.starlight; font-size: 15px; font-weight: 700; }
     if c.linked: Text { x: 50px; y: 34px; text: c.name; color: Theme.mist; font-size: 13px; }
