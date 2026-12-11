@@ -153,6 +153,29 @@ pub fn buy_gift(w: &mut Wallet, plan: &str, months: u32, note: &str, effect: &st
     Ok(id)
 }
 
+/// Buys a plan for yourself from the balance.
+pub fn buy_plan(w: &mut Wallet, plan: &str, months: u32) -> Result<String, &'static str> {
+    let (cents, label) = gift_price(plan, months).ok_or("Dieses Abo gibt es nicht.")?;
+    if w.balance_cents < cents {
+        return Err("Dein SUBNET Guthaben reicht dafür nicht. Lade auf oder löse einen Code ein.");
+    }
+    w.balance_cents -= cents;
+    w.add_months(plan, months);
+    w.log("purchase", &format!("{label} gekauft"), -cents);
+    Ok(format!("{label} ist aktiv. Danke, dass du SUBNET unterstützt!"))
+}
+
+/// Puts a short gift code into the XXXX-XXXX-XXXX-XXXX shape while it is typed.
+/// Long signed codes (SNG1.…) stay as they are.
+pub fn format_code(raw: &str) -> String {
+    let t = raw.trim();
+    if t.to_ascii_uppercase().starts_with("SNG") {
+        return t.to_string();
+    }
+    let chars: Vec<char> = t.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).take(16).collect();
+    chars.chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join("-")
+}
+
 /// Takes an unopened gift back: the balance gets the full price again.
 pub fn take_back(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
     let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or("Dieses Geschenk ist schon weg.")?;
@@ -361,6 +384,18 @@ pub fn svg_image(id: &str) -> slint::Image {
 #[cfg(test)]
 mod gift_tests {
     use super::*;
+
+    #[test]
+    fn codes_get_dashes_and_plans_cost() {
+        assert_eq!(format_code("ab12cd34"), "AB12-CD34");
+        assert_eq!(format_code("ab12-cd34-ef56-gh78-zz"), "AB12-CD34-EF56-GH78");
+        assert!(format_code("SNG1.xyz.abc").starts_with("SNG1"));
+        let mut w = Wallet { balance_cents: 800, ..Default::default() };
+        assert!(buy_plan(&mut w, "fiber", 12).is_err());
+        buy_plan(&mut w, "fiber", 1).unwrap();
+        assert_eq!(w.balance_cents, 1);
+        assert!(w.active("fiber").is_some());
+    }
 
     #[test]
     fn gifts_cost_refund_and_keep() {

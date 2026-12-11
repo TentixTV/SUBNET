@@ -2,7 +2,7 @@
 
 # Bedingungen für SUBNET-Guthaben (Wallet)
 
-Stand: 10.12.2026
+Stand: 11.12.2026
 
 Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon: [Telefon]
 
@@ -18,7 +18,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 2.1 Das Guthaben ist ein im Voraus bezahlter Betrag in Euro, den du ausschließlich für Produkte innerhalb von SUBNET verwenden kannst.
 
-2.2 Das Guthaben ist kein Bankguthaben, kein E-Geld und kein Zahlungsmittel außerhalb von SUBNET. Es kann nicht an andere Konten übertragen werden, soweit die App dafür nicht ausdrücklich eine Funktion anbietet (zum Beispiel das Verschenken nach den [Bedingungen für Geschenke und Codes](geschenk-und-code-bedingungen.md)).
+2.2 Das Guthaben ist kein Bankguthaben, kein E-Geld und kein Zahlungsmittel außerhalb von SUBNET. Es kann nicht an andere Konten übertragen werden, soweit die App dafür nicht ausdrücklich eine Funktion anbietet (zum Beispiel das Verschenken nach den [Bedingungen für Geschenke und Codes](geschenk-und-code-bedingungen.md) oder das Senden an Freunde nach Ziffer 11).
 
 ## 3. Aufladen
 
@@ -87,6 +87,30 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 10.4 Bitte beachte: Dein Konto wird lokal auf deinem PC gespeichert. Melde dich vor dem Löschen deiner Daten bei uns, wenn du eine Erstattung möchtest.
 
-## 11. Änderungen
+## 11. Guthaben an Freunde senden
+
+11.1 Du kannst Guthaben an eine andere Person senden, wenn alle folgenden Voraussetzungen erfüllt sind:
+
+- Ihr seid seit mindestens drei Monaten ununterbrochen auf SUBNET befreundet.
+- Ihr habt beide euer Konto mit einer Altersprüfung bestätigt und seid volljährig (mindestens 18 Jahre).
+- Keines der beiden Konten ist gesperrt oder wegen Missbrauchs eingeschränkt.
+
+11.2 Gesendetes Guthaben wird dem anderen Konto sofort gutgeschrieben. Eine Überweisung kann nicht zurückgeholt werden, außer bei einem technischen Fehler oder nach Ziffer 8.
+
+11.3 Auch gesendetes oder empfangenes Guthaben kann nicht ausgezahlt werden (Ziffer 5). Es bleibt Guthaben für SUBNET-Produkte.
+
+11.4 Verboten sind Überweisungen an dich selbst, auch über ein Zweitkonto (Ziffer 12), Überweisungen gegen Bezahlung außerhalb von SUBNET sowie das Sammeln von Guthaben über mehrere Konten.
+
+11.5 Wir können Höchstbeträge pro Überweisung und pro Monat festlegen. Sie werden in der App angezeigt.
+
+## 12. Mehrere Konten
+
+12.1 Mit Fiber kannst du ein Zweitkonto führen, zum Beispiel um anonym aufzutreten. Haupt- und Zweitkonto teilen sich ein gemeinsames Guthaben, die Aufgaben und deren Fortschritt. Sie gelten für diese Bedingungen als ein Konto.
+
+12.2 Endet Fiber, wird das Zweitkonto ausgegraut und kann nicht mehr genutzt werden. Du kannst es mit dem Hauptkonto zusammenführen oder später mit Fiber wieder freischalten. Inhalte gehen dabei nicht verloren.
+
+12.3 Konten dürfen nicht mit anderen Personen geteilt werden.
+
+## 13. Änderungen
 
 Für Änderungen dieser Bedingungen gilt Ziffer 11 der [Nutzungsbedingungen](nutzungsbedingungen.md). Bereits aufgeladenes Guthaben bleibt in seinem Wert erhalten.

@@ -1013,6 +1013,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_slug(|n| view::slug(&n).into());
         g.on_user_initials(|n| view::initials(&n).into());
         g.on_rich(|t| StyledText::from_markdown(&t).unwrap_or_else(|_| StyledText::from_plain_text(&t)));
+        g.on_format_code(|t| wallet::format_code(&t).into());
         g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| ((*k).into(), legal_title(t).into())).collect()));
         g.set_legal_id(LEGAL[0].0.into());
         g.set_legal_text(md_lite(LEGAL[0].1));
@@ -1817,6 +1818,33 @@ fn main() -> Result<(), slint::PlatformError> {
             Err(e) => g.set_gift_error(e.into()),
         }
     });
+    on!(ui, app, on_checkout_pay, |ui, app| {
+        let g = ui.global::<Ui>();
+        let (plan, months, method) = (g.get_checkout_plan().to_string(), g.get_checkout_months().max(1) as u32, g.get_checkout_method().to_string());
+        if method != "credit" {
+            let name = match method.as_str() {
+                "visa" => "Visa",
+                "mastercard" => "Mastercard",
+                "paypal" => "PayPal",
+                "stripe" => "Stripe",
+                "sofort" => "Sofort",
+                _ => "Kreditkarte",
+            };
+            g.set_checkout_error(format!("Bezahlen mit {name} ist in der aktuellen Phase von SUBNET noch nicht verfügbar. Es wurde nichts abgebucht.").into());
+            return;
+        }
+        let r = app.update(move |d, _| Ok(wallet::buy_plan(&mut d.wallet, &plan, months)));
+        match r {
+            Ok(Ok(m)) => {
+                g.set_checkout_error("".into());
+                g.set_checkout_open(false);
+                g.set_toast(m.into());
+                refresh(&ui, &mut app);
+            }
+            Ok(Err(e)) => g.set_checkout_error(e.into()),
+            Err(e) => g.set_checkout_error(e.into()),
+        }
+    });
     on!(ui, app, on_gift_take_back, |ui, app, id| {
         let id = id.to_string();
         let r = app.update(move |d, _| Ok(wallet::take_back(&mut d.wallet, &id)));
@@ -1871,7 +1899,13 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_redeem_gift, |ui, app, code| {
         let g = ui.global::<Ui>();
         let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
-        let code = code.to_string();
+        let code = code.trim().to_string();
+        let short = code.len() == 19 && code.split('-').count() == 4 && code.split('-').all(|p| p.len() == 4);
+        if short {
+            g.set_wallet_ok(false);
+            g.set_wallet_msg("Codes im Format XXXX-XXXX-XXXX-XXXX prüft SUBNET online. Das kommt mit dem Netzwerk-Update. Lange Codes, die mit SNG1 beginnen, kannst du schon einlösen.".into());
+            return;
+        }
         let r = app.update(move |d, _| Ok(wallet::redeem(d, &code, &id)));
         let (ok, msg) = match r {
             Ok(Ok(m)) => (true, m),

@@ -171,6 +171,8 @@ pub struct Settings {
     pub emoji_recent: Vec<String>,
     /// Others do not see when you type.
     pub silent_typing: bool,
+    /// Set once "Weniger Bewegung" was put back to its default (off).
+    pub motion_checked: bool,
 }
 
 impl Default for Settings {
@@ -218,6 +220,7 @@ impl Default for Settings {
             emoji_favorites: Vec::new(),
             emoji_recent: Vec::new(),
             silent_typing: false,
+            motion_checked: true,
         }
     }
 }
@@ -406,6 +409,11 @@ impl UserDataStore {
         };
         if matches!(data.presence.until, Some(until) if until <= now_secs()) {
             data.presence = Presence::default();
+        }
+        // "Weniger Bewegung" is off unless someone turns it on themselves.
+        if !data.settings.motion_checked {
+            data.settings.reduce_motion = false;
+            data.settings.motion_checked = true;
         }
         Ok(data)
     }

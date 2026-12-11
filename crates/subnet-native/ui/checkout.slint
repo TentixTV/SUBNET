@@ -1,0 +1,111 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Btn } from "widgets.slint";
+import { Modal } from "parts.slint";
+import { Ui } from "state.slint";
+import { FiberMark } from "marks.slint";
+import { PayMark } from "billing.slint";
+import { Choice } from "gift.slint";
+
+component PayOption inherits Rectangle {
+    in property <string> kind;
+    in property <string> label;
+    in property <string> sub;
+    in property <bool> on;
+    callback picked();
+    height: 56px;
+    border-radius: 12px;
+    background: on ? Theme.orbit.with-alpha(0.10) : (t.has-hover ? Theme.hover : transparent);
+    border-width: on ? 2px : 1px;
+    border-color: on ? Theme.orbit : Theme.line-strong;
+    animate border-color, background { duration: Theme.fast; }
+    if kind == "credit": Rectangle {
+        x: 12px; y: 13px; width: 40px; height: 30px; border-radius: 6px;
+        background: @linear-gradient(125deg, #2a1660 0%, #6a3dff 55%, #ff5fa2 120%);
+        Icon { d: Icons.wallet; size: 16px; tint: white; }
+    }
+    if kind != "credit": PayMark { x: 12px; y: 13px; kind: kind; }
+    Text { x: 64px; y: 10px; text: label; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+    Text { x: 64px; y: 30px; text: sub; color: Theme.mist; font-size: 12.5px; }
+    Rectangle {
+        x: parent.width - 34px; y: 18px; width: 20px; height: 20px; border-radius: 10px;
+        border-width: 2px; border-color: on ? Theme.orbit : Theme.line-strong;
+        if on: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.picked(); } }
+}
+
+// Buying Fiber or Fiber Classic for yourself: plan, term, how to pay, total.
+export component CheckoutDialog inherits Rectangle {
+    property <bool> classic: Ui.checkout-plan == "fiber-classic";
+    property <string> month-price: classic ? "2,99 €" : "7,99 €";
+    property <string> year-price: classic ? "29,90 €" : "79,90 €";
+    property <string> total: Ui.checkout-months == 12 ? year-price : month-price;
+    Modal {
+        title: classic ? "Fiber Classic holen" : "Fiber holen";
+        card-width: 560px;
+        close => { Ui.checkout-open = false; Ui.checkout-error = ""; }
+        Rectangle { height: 14px; }
+        Rectangle {
+            height: 84px;
+            border-radius: 16px;
+            clip: true;
+            background: classic ? @linear-gradient(120deg, #1d2a4a 0%, #2c3f73 60%, #5b6fa8 120%) : @linear-gradient(120deg, #2a1660 0%, #6a3dff 60%, #ff5fa2 120%);
+            FiberMark { x: 20px; y: 22px; size: 40px; classic: classic; live: true; }
+            Text { x: 76px; y: 18px; text: classic ? "FIBER CLASSIC" : "FIBER"; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; font-italic: true; }
+            Text { x: 76px; y: 48px; text: "Das erste Abzeichen bekommst du sofort."; color: #ffffffcc; font-size: 13px; }
+        }
+        Rectangle { height: 16px; }
+        Text { text: "Laufzeit"; color: Theme.mist; font-size: 12.5px; font-weight: 800; }
+        Rectangle { height: 8px; }
+        Choice { title: "1 Jahr"; sub: "Einmal im Jahr, spart zwei Monate"; price: year-price; chip: "SPARE 17 %"; on: Ui.checkout-months == 12; picked => { Ui.checkout-months = 12; Ui.checkout-error = ""; } }
+        Rectangle { height: 8px; }
+        Choice { title: "1 Monat"; sub: "Monatlich, jederzeit kündbar"; price: month-price; on: Ui.checkout-months == 1; picked => { Ui.checkout-months = 1; Ui.checkout-error = ""; } }
+        Rectangle { height: 16px; }
+        Text { text: "Bezahlen mit"; color: Theme.mist; font-size: 12.5px; font-weight: 800; }
+        Rectangle { height: 8px; }
+        PayOption {
+            kind: "credit"; label: "SUBNET Guthaben"; sub: "Verfügbar: " + Ui.wallet-balance;
+            on: Ui.checkout-method == "credit"; picked => { Ui.checkout-method = "credit"; Ui.checkout-error = ""; }
+        }
+        for m in Ui.pay-methods: VerticalLayout {
+            Rectangle { height: 8px; }
+            PayOption {
+                kind: m;
+                label: m == "visa" ? "Visa" : m == "mastercard" ? "Mastercard" : m == "paypal" ? "PayPal" : m == "stripe" ? "Stripe" : m == "sofort" ? "Sofort" : "Kreditkarte";
+                sub: "Beim Anbieter bezahlen";
+                on: Ui.checkout-method == m; picked => { Ui.checkout-method = m; Ui.checkout-error = ""; }
+            }
+        }
+        Rectangle { height: 10px; }
+        Text {
+            text: "Neue Zahlungsart hinzufügen";
+            color: nt.has-hover ? Theme.starlight : Theme.link; font-size: 13.5px; font-weight: 700;
+            nt := TouchArea { mouse-cursor: pointer; clicked => { Ui.checkout-open = false; Ui.settings-section = "wallet"; Ui.overlay = "settings"; } }
+        }
+        Rectangle { height: 16px; Rectangle { y: 8px; height: 1px; background: Theme.line; } }
+        HorizontalLayout {
+            Text { text: "Heute fällig"; color: Theme.starlight; font-size: 15px; font-weight: 700; vertical-alignment: center; }
+            Text { text: total; color: Theme.starlight; font-family: Theme.display; font-size: 22px; font-weight: 800; horizontal-alignment: right; }
+        }
+        Rectangle { height: 6px; }
+        Text { text: "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."; color: Theme.mist; font-size: 12px; wrap: word-wrap; }
+        if Ui.checkout-error != "": Rectangle { height: 12px; }
+        if Ui.checkout-error != "": Rectangle {
+            height: et.preferred-height + 20px;
+            border-radius: 10px;
+            background: Theme.danger.with-alpha(0.12);
+            border-width: 1px;
+            border-color: Theme.danger.with-alpha(0.5);
+            Icon { x: 12px; y: 11px; d: Icons.info; size: 16px; tint: Theme.danger; }
+            et := Text { x: 38px; y: 10px; width: parent.width - 50px; text: Ui.checkout-error; color: Theme.starlight; font-size: 13px; wrap: word-wrap; }
+        }
+        Rectangle { height: 18px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.checkout-open = false; Ui.checkout-error = ""; } }
+            Btn { kind: classic ? "primary" : "fiber"; text: "Jetzt kaufen, " + total; clicked => { Ui.checkout-pay(); } }
+        }
+    }
+}

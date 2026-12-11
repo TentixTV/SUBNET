@@ -52,7 +52,11 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 4.4 Benutzernamen und Anzeigenamen dürfen keine Rechte Dritter verletzen, nicht beleidigend sein und nicht den Eindruck erwecken, du seist jemand anderes (zum Beispiel ein Teammitglied von SUBNET).
 
-4.5 Dein Konto ist persönlich. Du darfst es nicht verkaufen, vermieten oder an andere weitergeben.
+4.5 Dein Konto ist persönlich. Du darfst es nicht verkaufen, vermieten, mit anderen teilen oder an andere weitergeben.
+
+4.6 Dein Benutzername ist einmalig und hat mindestens drei Zeichen. Er kann nur einmal vergeben werden.
+
+4.7 Mit Fiber darfst du ein Zweitkonto führen. Haupt- und Zweitkonto teilen sich Guthaben und Aufgaben; Einzelheiten stehen in den [Bedingungen für SUBNET-Guthaben](wallet-bedingungen.md), Ziffer 12. Weitere Konten, um Sperren zu umgehen, Abstimmungen oder Belohnungen zu verfälschen oder dir selbst Guthaben zu senden, sind nicht erlaubt.
 
 ## 5. Verhaltensregeln
 

@@ -3,6 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { Btn } from "widgets.slint";
 import { BadgeIcon } from "badge.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
+import { Ui } from "state.slint";
 
 struct Perk { icon: string, text: string, kind: string }
 
@@ -69,7 +70,11 @@ component Plan inherits Rectangle {
             Text { text: p.text; color: Theme.starlight; font-size: 14.5px; wrap: word-wrap; vertical-alignment: center; }
         }
         Rectangle { vertical-stretch: 1; }
-        Btn { kind: classic ? "ghost" : "fiber"; text: "Bald verfügbar"; enabled: false; }
+        Btn {
+            kind: classic ? "ghost" : "fiber";
+            text: (classic ? Ui.classic-active : Ui.fiber-active) ? "Verlängern" : (classic ? "Fiber Classic holen" : "Fiber holen");
+            clicked => { Ui.checkout-plan = classic ? "fiber-classic" : "fiber"; Ui.checkout-months = 12; Ui.checkout-method = "credit"; Ui.checkout-error = ""; Ui.checkout-open = true; }
+        }
     }
 }
 

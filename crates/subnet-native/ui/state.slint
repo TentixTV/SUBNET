@@ -335,6 +335,17 @@ export global Ui {
     in-out property <string> gift-effect: "confetti";
     in-out property <string> gift-error;
     callback gift-buy();
+    // checkout for Fiber and Fiber Classic
+    in-out property <bool> checkout-open;
+    in-out property <string> checkout-plan: "fiber";
+    in-out property <int> checkout-months: 12;
+    in-out property <string> checkout-method: "credit";
+    in-out property <string> checkout-error;
+    callback checkout-pay();
+    pure callback format-code(string) -> string;
+    // sending credit to a friend
+    in-out property <bool> id-verified;
+    in-out property <string> send-error;
     callback gift-take-back(string);
     callback gift-keep(string);
 }

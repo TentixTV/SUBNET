@@ -10,6 +10,7 @@ import { Settings } from "settings.slint";
 import { Studio } from "studio.slint";
 import { ServerDialogs, ChannelDialog, Switcher, LinkGuard } from "dialogs.slint";
 import { GiftDialog } from "gift.slint";
+import { CheckoutDialog } from "checkout.slint";
 
 // The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
 export component Shell inherits Rectangle {
@@ -72,4 +73,5 @@ export component Shell inherits Rectangle {
     if Ui.overlay == "gift": GiftDialog { }
     if Ui.overlay == "settings": Settings { }
     if Ui.overlay == "studio": Studio { }
+    if Ui.checkout-open: CheckoutDialog { }
 }

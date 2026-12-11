@@ -168,6 +168,7 @@ export component AppWindow inherits Window {
             if signed-in && e.modifiers.control && e.text == "," { Ui.settings-section = "account"; Ui.overlay = "settings"; return accept; }
             if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
+            if e.text == Key.Escape && Ui.checkout-open { Ui.checkout-open = false; Ui.checkout-error = ""; return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.settings-section == "profile" && Ui.d-dirty { Ui.nag += 1; return accept; }
             if e.text == Key.Escape && Ui.overlay == "" && Ui.gif-open { Ui.gif-open = false; return accept; }
             if e.text == Key.Escape && Ui.overlay != "" { if Ui.overlay == "settings" { Ui.mic-test(false); } Ui.overlay = ""; return accept; }
