@@ -5,6 +5,8 @@ import { Ui } from "state.slint";
 import { MessageItem, GifItem, EmojiItem, EmojiCat } from "types.slint";
 import { Stickers } from "stickers.slint";
 import { GiftArt } from "gift.slint";
+import { StatusEmojiPicker } from "userbar.slint";
+import { Panel, MenuItem } from "parts.slint";
 
 // Plays decoded GIF frames on its own clock.
 export component GifView inherits Rectangle {
@@ -374,6 +376,14 @@ component MessageRow inherits Rectangle {
             border-radius: Theme.r-sm;
             background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover ? Theme.hover : transparent;
             mh := TouchArea {
+            pointer-event(e) => {
+                if e.button == PointerEventButton.right && e.kind == PointerEventKind.up {
+                    Ui.msg-menu = m;
+                    Ui.msg-menu-x = self.absolute-position.x + self.mouse-x;
+                    Ui.msg-menu-y = self.absolute-position.y + self.mouse-y;
+                    Ui.msg-menu-open = true;
+                }
+            }
             row := HorizontalLayout {
                 padding-top: m.head ? (Theme.compact-messages ? 6px : Theme.group-gap * 1px - 2px) * Theme.dense : 2px * Theme.dense;
                 padding-bottom: 2px;
@@ -424,13 +434,57 @@ component MessageRow inherits Rectangle {
                         source: Stickers.list[m.sticker].img;
                     }
                     if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
-                    if !editing && !m.gif && m.sticker < 0 && !m.gift: StyledText {
+                    if !editing && !m.gif && m.sticker < 0 && !m.gift: Rectangle {
+                      height: stx.preferred-height;
+                      stx := StyledText {
+                        width: parent.width;
                         text: m.content;
                         default-color: Theme.starlight;
                         default-font-size: m.jumbo ? 44px : Theme.chat-size * 1px;
                         link-color: Theme.link;
-                        selectable: true;
                         link-clicked(url) => { Ui.open-link(url); }
+                      }
+                      // text without links: let a right-click through to the message menu
+                      if !Ui.text-has(m.raw, "http") && !Ui.text-has(m.raw, "www."): TouchArea {
+                        pointer-event(e) => {
+                            if e.button == PointerEventButton.right && e.kind == PointerEventKind.up {
+                                Ui.msg-menu = m;
+                                Ui.msg-menu-x = self.absolute-position.x + self.mouse-x;
+                                Ui.msg-menu-y = self.absolute-position.y + self.mouse-y;
+                                Ui.msg-menu-open = true;
+                            }
+                        }
+                      }
+                    }
+                    // reactions: click one to join in or take yours back
+                    if !editing && m.reactions.length > 0: HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        padding-top: 3px;
+                        for r in m.reactions: Rectangle {
+                            width: rl.preferred-width;
+                            height: 28px;
+                            border-radius: 9px;
+                            background: r.mine ? Theme.orbit.with-alpha(0.18) : (rt.has-hover ? Theme.hover : Theme.raised);
+                            border-width: 1px;
+                            border-color: r.mine ? Theme.orbit : (rt.has-hover ? Theme.line-strong : transparent);
+                            animate background, border-color { duration: Theme.fast; }
+                            rl := HorizontalLayout {
+                                padding-left: 9px;
+                                padding-right: 10px;
+                                spacing: 6px;
+                                Text { text: r.emoji; font-size: 15px; vertical-alignment: center; }
+                                Text { text: r.count; color: r.mine ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+                            }
+                            rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(m.id, r.emoji); } }
+                        }
+                        Rectangle {
+                            width: 32px; height: 28px; border-radius: 9px;
+                            background: ra.has-hover ? Theme.hover : Theme.raised;
+                            visible: mh.has-hover;
+                            Icon { x: 8px; y: 6px; d: Icons.smile; size: 16px; tint: ra.has-hover ? Theme.starlight : Theme.mist; }
+                            ra := TouchArea { mouse-cursor: pointer; clicked => { Ui.react-x = self.absolute-position.x; Ui.react-y = self.absolute-position.y; Ui.react-for = m.id; } }
+                        }
                     }
                     if editing: VerticalLayout {
                         spacing: 6px;
@@ -464,23 +518,32 @@ component MessageRow inherits Rectangle {
                     }
                 }
             }
-            if m.mine && mh.has-hover && !editing && !m.gift: tools := Rectangle {
-                property <bool> can-edit: !m.gif && m.sticker < 0;
+            // hover bar: quick reactions, more emojis, and edit or delete for your own
+            if (mh.has-hover || Ui.react-for == m.id) && !editing: tools := Rectangle {
+                property <bool> can-edit: m.mine && !m.gif && m.sticker < 0 && !m.gift;
                 x: parent.width - self.width - 6px;
-                y: -14px;
-                width: can-edit ? 70px : 38px;
-                height: 34px;
+                y: -16px;
+                width: bar.preferred-width;
+                height: 36px;
                 border-radius: Theme.r-sm;
                 background: Theme.float;
                 border-width: 1px;
                 border-color: Theme.line;
                 drop-shadow-blur: 12px;
                 drop-shadow-color: #00000070;
-                HorizontalLayout {
+                bar := HorizontalLayout {
                     padding: 3px;
                     spacing: 2px;
+                    for e in Ui.quick-reacts: Rectangle {
+                        width: 30px; height: 30px; border-radius: 6px;
+                        background: qe.has-hover ? Theme.hover : transparent;
+                        Text { text: e; font-size: qe.has-hover ? 19px : 16px; horizontal-alignment: center; vertical-alignment: center; animate font-size { duration: 140ms; easing: ease-out; } }
+                        qe := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(m.id, e); } }
+                    }
+                    Rectangle { width: 1px; Rectangle { y: 6px; height: parent.height - 12px; background: Theme.line; } }
+                    Action { icon: Icons.smile; clicked => { Ui.react-x = self.absolute-position.x; Ui.react-y = self.absolute-position.y + 30px; Ui.react-for = m.id; } }
                     if tools.can-edit: Action { icon: Icons.edit; clicked => { root.start-edit(); } }
-                    Action { icon: Icons.trash; danger: true; clicked => { Ui.delete-message(m.id); } }
+                    if m.mine: Action { icon: Icons.trash; danger: true; clicked => { Ui.delete-message(m.id); } }
                 }
             }
             }
@@ -576,6 +639,47 @@ export component ChannelView inherits Rectangle {
     }
     property <int> token: Ui.scroll-token;
     changed token => { jump(); }
+
+    // right-click on a message: react, copy, edit or delete
+    if Ui.msg-menu-open: TouchArea { clicked => { Ui.msg-menu-open = false; } }
+    if Ui.msg-menu-open: Panel {
+        property <MessageItem> mm: Ui.msg-menu;
+        x: max(8px, min(root.width - self.width - 8px, Ui.msg-menu-x - root.absolute-position.x));
+        y: max(8px, min(root.height - self.height - 82px, Ui.msg-menu-y - root.absolute-position.y));
+        width: 260px;
+        height: mcol.preferred-height;
+        border-radius: 12px;
+        TouchArea { }
+        mcol := VerticalLayout {
+            padding: 8px;
+            spacing: 2px;
+            HorizontalLayout {
+                spacing: 6px;
+                padding-bottom: 6px;
+                for e in Ui.quick-reacts: Rectangle {
+                    width: 52px; height: 44px; border-radius: 10px;
+                    background: me.has-hover ? Theme.hover : Theme.raised;
+                    Text { text: e; font-size: me.has-hover ? 23px : 20px; horizontal-alignment: center; vertical-alignment: center; animate font-size { duration: 140ms; easing: ease-out; } }
+                    me := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(mm.id, e); Ui.msg-menu-open = false; } }
+                }
+            }
+            MenuItem { icon: Icons.smile; text: "Reaktion hinzufügen"; clicked => { Ui.react-x = Ui.msg-menu-x; Ui.react-y = Ui.msg-menu-y; Ui.react-for = mm.id; Ui.msg-menu-open = false; } }
+            if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift: MenuItem { icon: Icons.edit; text: "Nachricht bearbeiten"; clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.copy; text: "Text kopieren"; clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
+            Rectangle { height: 1px; background: Theme.line; }
+            if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { Ui.delete-message(mm.id); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.key; text: "Nachrichten-ID kopieren"; clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
+        }
+    }
+
+    // the emoji picker for a reaction
+    if Ui.react-for != "": TouchArea { clicked => { Ui.react-for = ""; } }
+    if Ui.react-for != "": StatusEmojiPicker {
+        allow-none: false;
+        x: max(8px, min(root.width - self.width - 8px, Ui.react-x - root.absolute-position.x - self.width + 40px));
+        y: max(8px, min(root.height - self.height - 8px, Ui.react-y - root.absolute-position.y - self.height - 6px));
+        picked(e) => { if e != "" { Ui.react(Ui.react-for, e); } Ui.react-for = ""; }
+    }
 
     if dm && Ui.dm-typing: Rectangle {
         property <float> clock: animation-tick() / 1ms;

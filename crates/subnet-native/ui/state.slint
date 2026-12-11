@@ -284,6 +284,18 @@ export global Ui {
     callback send(string);
     callback edit-message(string, string);
     callback delete-message(string);
+    // toggles your reaction (message id, emoji); react-for is the message whose picker is open
+    callback react(string, string);
+    in-out property <string> react-for;
+    // right-click menu on a message
+    in-out property <MessageItem> msg-menu;
+    in-out property <bool> msg-menu-open;
+    in-out property <length> msg-menu-x;
+    in-out property <length> msg-menu-y;
+    in-out property <length> react-x;
+    in-out property <length> react-y;
+    // the most used reactions, shown first in the hover bar
+    in-out property <[string]> quick-reacts: ["👍", "❤️", "😂", "🔥"];
     callback create-channel(string, string, string, string, bool); // server, kind, name, category, private
     in-out property <string> channel-category;
     in-out property <string> channel-category-name;

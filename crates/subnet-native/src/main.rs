@@ -1676,6 +1676,19 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
         refresh(&ui, &mut app);
     });
+    on!(ui, app, on_react, |ui, app, id, emoji| {
+        let dm = ui.global::<Ui>().get_view() == "dm";
+        let server = app.server.clone();
+        let _ = app.update(|d, me| {
+            let list = if dm { Some(&mut d.dms) } else { d.servers.iter_mut().find(|s| s.id == server).map(|s| &mut s.messages) };
+            if let Some(m) = list.and_then(|l| l.iter_mut().find(|m| m.id == id.as_str())) {
+                userdata::toggle_reaction(m, &emoji, me);
+            }
+            Ok(())
+        });
+        ui.global::<Ui>().set_react_for("".into());
+        refresh(&ui, &mut app);
+    });
     on!(ui, app, on_delete_message, |ui, app, id| {
         if ui.global::<Ui>().get_view() == "dm" {
             let _ = app.update(|d, me| {

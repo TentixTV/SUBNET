@@ -124,6 +124,12 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
             ms: 100,
             fav: data.settings.gif_favorites.iter().any(|f| f == m.content.trim()),
             jumbo: crate::emoji::only_emoji(&m.content),
+            reactions: slint::ModelRc::new(slint::VecModel::from(
+                m.reactions
+                    .iter()
+                    .map(|r| crate::ReactItem { emoji: r.emoji.clone().into(), count: r.users.len() as i32, mine: r.users.iter().any(|u| *u == me.id) })
+                    .collect::<Vec<_>>(),
+            )),
             sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
             ..gift_fields(&m.content, data)
         });

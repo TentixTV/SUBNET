@@ -1,6 +1,7 @@
 export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, has-icon: bool, icon: image, frames: [image], ms: int }
 // One line of the channel list: a category header (head) or a channel.
 export struct ChannelItem { id: string, name: string, voice: bool, unread: int, head: bool, cat: string, private: bool, muted: bool, collapsed: bool, hidden: bool, favorite: bool, pinned: bool, notify: string, mute-label: string }
+export struct ReactItem { emoji: string, count: int, mine: bool }
 export struct MessageItem {
     id: string,
     author-id: string,
@@ -29,6 +30,7 @@ export struct MessageItem {
     gift-plan: string,
     gift-state: string,
     gift-effect: string,
+    reactions: [ReactItem],
 }
 export struct EmojiItem { e: string, name: string }
 export struct EmojiCat { id: string, label: string, icon: string, items: [EmojiItem], top: float }

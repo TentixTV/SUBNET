@@ -80,6 +80,7 @@ pub fn ensure_test_friend(d: &mut UserData) {
         content: "Hey! Ich bin dein Testfreund. Schreib mir etwas, schick mir ein GIF oder ein Geschenk, ich antworte dir.".into(),
         created_at: now_secs(),
         edited_at: None,
+        reactions: Vec::new(),
     });
 }
 
@@ -121,7 +122,7 @@ pub fn push_dm(d: &mut UserData, peer: &str, author: &str, content: &str) -> Opt
     if content.is_empty() || content.chars().count() > crate::userdata::MESSAGE_MAX {
         return None;
     }
-    let m = Message { id: new_id(), channel_id: peer.into(), author_id: author.into(), content: content.into(), created_at: now_secs(), edited_at: None };
+    let m = Message { id: new_id(), channel_id: peer.into(), author_id: author.into(), content: content.into(), created_at: now_secs(), edited_at: None, reactions: Vec::new() };
     d.dms.push(m.clone());
     Some(m)
 }

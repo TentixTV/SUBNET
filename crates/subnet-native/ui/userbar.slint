@@ -9,7 +9,8 @@ import { MusicPanel, CallPanel, Soundboard } from "dock.slint";
 
 // Emoji for the status: the full set, searchable. Own server emojis join
 // here once servers can carry them.
-component StatusEmojiPicker inherits Panel {
+export component StatusEmojiPicker inherits Panel {
+    in property <bool> allow-none: true;
     callback picked(string);
     property <string> q;
     width: 8 * 36px + 20px;
@@ -60,8 +61,8 @@ component StatusEmojiPicker inherits Panel {
             }
         }
     }
-    Rectangle { x: 0; y: parent.height - 46px; width: parent.width; height: 1px; background: Theme.line; }
-    Rectangle {
+    if allow-none: Rectangle { x: 0; y: parent.height - 46px; width: parent.width; height: 1px; background: Theme.line; }
+    if allow-none: Rectangle {
         x: 10px; y: parent.height - 38px; width: parent.width - 20px; height: 30px;
         border-radius: 8px;
         background: na.has-hover ? Theme.hover : transparent;

@@ -320,6 +320,39 @@ pub struct Message {
     pub content: String,
     pub created_at: u64,
     pub edited_at: Option<u64>,
+    /// Emoji reactions under the message, each with who reacted.
+    #[serde(default)]
+    pub reactions: Vec<Reaction>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Reaction {
+    pub emoji: String,
+    pub users: Vec<String>,
+}
+
+/// Adds or takes back `user`'s reaction with `emoji`; an emptied reaction disappears.
+pub fn toggle_reaction(m: &mut Message, emoji: &str, user: &str) {
+    let emoji = emoji.trim();
+    if emoji.is_empty() || emoji.chars().count() > 64 {
+        return;
+    }
+    match m.reactions.iter_mut().position(|r| r.emoji == emoji) {
+        Some(i) => {
+            let r = &mut m.reactions[i];
+            if let Some(j) = r.users.iter().position(|u| u == user) {
+                r.users.remove(j);
+                if r.users.is_empty() {
+                    m.reactions.remove(i);
+                }
+            } else {
+                r.users.push(user.to_owned());
+            }
+        }
+        None if m.reactions.len() < 20 => m.reactions.push(Reaction { emoji: emoji.to_owned(), users: vec![user.to_owned()] }),
+        None => {}
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -728,6 +761,7 @@ pub fn send_message(data: &mut UserData, server_id: &str, channel_id: &str, auth
         content: content.to_owned(),
         created_at: now_secs(),
         edited_at: None,
+        reactions: Vec::new(),
     };
     server.messages.push(message.clone());
     Ok(message)
