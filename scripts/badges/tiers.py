@@ -262,6 +262,29 @@ NUM = {
     10: (("#fff7da", "#ffc24d", "#a8620e"), "#4f2c05", "#ffbf4d"),
 }
 
+def g_num(n, cy=30.0):
+    """A year as a solid, bevelled number that sits in the middle of a badge."""
+    text = str(n)
+    h = 19.0 if n < 10 else 15.5
+    k = h / 8
+    gap = 1.2 if n < 10 else 2.6
+    total = sum(WID.get(c, 5) for c in text) + gap * (len(text) - 1)
+    x0 = 32 - total * k / 2
+    y0 = cy - h / 2
+    paths = ""
+    x = 0.0
+    for c in text:
+        paths += f'<path transform="translate({x:.2f} 0)" d="{DIG[c]}"/>'
+        x += WID.get(c, 5) + gap
+    def layer(stroke, w, extra="", dy=0.0):
+        return (f'<g transform="translate({x0:.2f} {y0 + dy:.2f}) scale({k:.3f})" stroke="{stroke}" stroke-width="{w / k:.2f}" '
+                f'stroke-linecap="round" stroke-linejoin="round" fill="none" {extra}>{paths}</g>')
+    return (layer("#000", 6.4, 'opacity="0.45"', 0.9)
+            + layer("url(#rim)", 6.0)
+            + layer("#ffffff", 6.0, 'stroke-opacity="0.35"', -0.5)
+            + layer("url(#gl)", 4.2))
+
+
 def numeral(name, n):
     (top, mid, bot), edge, glow = NUM[n]
     text = str(n)
@@ -342,7 +365,11 @@ for i, (m, outer, inner, glyph, sp) in enumerate(AGE):
     front += ribbon(AGE_LABELS[i], rim, core)
     years = {5: 1, 7: 2, 8: 3, 9: 4, 10: 5, 11: 6, 12: 7, 13: 8, 14: 9, 15: 10}
     if i in years:
-        names.append(numeral(f"age-{i+1}", years[i]))
+        # full years: the number itself is the emblem, set into the badge like the other stages
+        y = years[i]
+        if y >= 5:
+            back += laurel("#ffd97a" if m != "opal" else "#ffffff")
+        names.append(badge(f"age-{i+1}", outer, inner, rim, core, glow, g_num(y), back, front))
     else:
         names.append(badge(f"age-{i+1}", outer, inner, rim, core, glow, glyph(), back, front))
     FX[f"age-{i+1}"] = 0 if i < 8 else (1 if i < 12 else 2)
