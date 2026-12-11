@@ -1,0 +1,6 @@
+@import url("base.css");
+.wrap{position:absolute;inset:0;padding:80px 90px;display:flex;flex-direction:column;z-index:5}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:46px}
+h2{font-size:54px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:21px;color:#c9bde8;max-width:640px;line-height:1.45;margin-top:14px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;backdrop-filter:blur(8px);box-shadow:0 30px 60px rgba(5,0,20,.45)}

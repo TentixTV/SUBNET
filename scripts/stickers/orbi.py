@@ -1,4 +1,4 @@
-"""Draws the Orbi sticker pack (SVG) into crates/subnet-native/ui/stickers.
+"""Draws the Pippa sticker pack (SVG) into crates/subnet-native/ui/stickers.
 
     python scripts/stickers/orbi.py
 """

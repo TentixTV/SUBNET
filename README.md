@@ -15,7 +15,7 @@
 ![Code](https://img.shields.io/badge/code-~20.000%20Zeilen-ff7fd6?style=flat-square)
 ![Solo](https://img.shields.io/badge/solo-projekt-7c4dff?style=flat-square)
 
-[Die Idee](#die-idee) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Bilder](#bilder) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
+[Die Idee](#die-idee) · [Pippa](#das-ist-pippa) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Bilder](#bilder) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
 
 </div>
 
@@ -36,6 +36,26 @@ Geräte direkt miteinander.
 | **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm, das sofort startet und wenig Speicher braucht. |
 | **Sicher von Anfang an** | Links werden lokal geprüft, Abzeichen und Geschenkcodes sind signiert, Passwörter mit Argon2id gehasht. |
 | **Mehr Persönlichkeit** | Ein fünfter Status, den du selbst zeichnest, 12 Farbthemen, Abzeichen mit Stufen und ein eigenes Maskottchen: Pippa. |
+
+![So bleibt dein Chat bei dir](docs/promo/local.png)
+
+![SUBNET in Zahlen](docs/promo/numbers.png)
+
+## Das ist Pippa
+
+<table>
+<tr>
+<td width="200"><img src="docs/promo/pippa.gif" width="200" alt="Pippa winkt"></td>
+<td>
+
+**Pippa** ist das Maskottchen von SUBNET: ein kleiner runder Planet mit Ring, Antenne und viel guter Laune.
+Pippa wohnt im kostenlosen Stickerpaket, freut sich auf der Abo-Seite über Unterstützung und hüpft durch die Wallet.
+
+12 Sticker gibt es schon: Hallo, Verliebt, LOL, Wow, Traurig, Müde, Party, Daumen hoch, Wütend, Cool, Danke und Hmm.
+
+</td>
+</tr>
+</table>
 
 ## Über das Projekt
 
@@ -83,6 +103,8 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 - **Die Rechte greifen wirklich:** versteckte Kanäle bleiben unsichtbar, ohne Schreibrecht ist die Leiste gesperrt, GIFs und Sticker brauchen "Dateien anhängen", @everyone braucht ein eigenes Recht, Slow Mode lässt dich warten, Sprachkanäle brauchen "Beitreten".
 - **Moderation:** Kick und Bann nur mit Bestätigung und Begründung, alles landet im Audit-Log. Banns lassen sich aufheben. Der Eigentümer kann den Server weitergeben.
 - **Einladungen** (`subnet://join/…`) und **Entdecken** für öffentliche Communitys sind vorbereitet und gehen mit dem Netzwerk-Update live.
+
+![Rechte, die man versteht](docs/promo/rights.png)
 
 ### Chat, GIFs, Sticker und Geschenke
 
