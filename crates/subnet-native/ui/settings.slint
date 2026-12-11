@@ -128,7 +128,7 @@ component TierTrack inherits VerticalLayout {
         border-color: Theme.line-strong;
         Rectangle {
             x: 24px; y: 15px; width: 120px; height: 120px;
-            BadgeIcon { size: 104px; has-img: true; img: cur.img; live: cur.owned; opacity: cur.owned ? 1 : 0.35; }
+            BadgeIcon { size: 104px; has-img: true; img: cur.img; live: cur.owned; fx: cur.owned ? cur.fx : 0; opacity: cur.owned ? 1 : 0.35; }
         }
         VerticalLayout {
             x: 168px;
@@ -149,10 +149,21 @@ component TierTrack inherits VerticalLayout {
             height: 78px;
             border-radius: 12px;
             background: t.current ? tone.with-alpha(0.16) : (ta.has-hover ? Theme.hover : transparent);
-            BadgeIcon { y: 6px; size: 44px; has-img: true; img: t.img; opacity: t.owned ? 1 : 0.28; }
+            BadgeIcon { y: ta.has-hover ? 3px : 6px; size: 44px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.28; animate y { duration: Theme.fast; } }
             if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
             Text { y: 54px; width: parent.width; text: t.need; color: t.owned ? Theme.starlight : Theme.mist-dim; font-size: 11px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
-            ta := TouchArea { changed has-hover => { if self.has-hover { hover = i; } else if hover == i { hover = -1; } } }
+            ta := TouchArea {
+                changed has-hover => {
+                    if self.has-hover {
+                        hover = i;
+                        Ui.tip = { id: t.id, kicker: t.owned ? "Freigeschaltet" : "Gesperrt", name: t.name, sub: t.owned ? "" : "Ab " + t.need, has-img: true, img: t.img, fx: t.fx };
+                        Ui.tip-x = self.absolute-position.x + (self.width - 44px) / 2;
+                        Ui.tip-y = self.absolute-position.y + 6px;
+                        Ui.tip-size = 44px;
+                        Ui.tip-on = true;
+                    } else if hover == i { hover = -1; Ui.tip-on = false; }
+                }
+            }
         }
     }
     if hover >= 0: Text { text: tiers[hover].name + ": " + (tiers[hover].owned ? "freigeschaltet" : "ab " + tiers[hover].need); color: Theme.mist; font-size: 13px; }
@@ -234,22 +245,22 @@ component BadgesPage inherits VerticalLayout {
     }
     Section {
         sid: "b-age"; prev: "b-team"; title: "Konto-Alter";
-        hint: "16 Stufen, die mit deinem Konto mitwachsen. Die höchste erreichte siehst du auf deinem Profil.";
+        hint: "16 Stufen, die mit deinem Konto mitwachsen, jede mit ihrer Zeit auf dem Band. Die höchste erreichte siehst du auf deinem Profil.";
         TierTrack { tiers: Ui.age-tiers; cur: Ui.age-cur; next: Ui.age-next; lead: "Dabei seit " + Ui.member-since; tone: #b08cff; }
     }
     Section {
         sid: "b-fiber"; prev: "b-age"; title: "Fiber";
-        hint: "Wächst, je länger du Fiber hast: von Bronze nach einem Monat bis Opal nach sechs Jahren.";
+        hint: "Das erste Abzeichen gibt es sofort mit dem Abo. Danach wächst es mit: von Bronze nach einem Monat bis Opal nach vier Jahren. Ab Platin bewegt es sich.";
         TierTrack { tiers: Ui.fiber-tiers; cur: Ui.fiber-cur; next: Ui.fiber-next; lead: Ui.fiber-months + " Monate Fiber"; tone: #ff7fd6; }
     }
     Section {
         sid: "b-classic"; prev: "b-fiber"; title: "Fiber Classic";
-        hint: "Zwei Abzeichen: eins, solange Fiber Classic läuft, und eins für ein ganzes Jahr Treue.";
+        hint: "Das erste Abzeichen gibt es sofort mit dem Abo, dann acht Stufen bis vier Jahre. Ab Polar bewegt es sich.";
         TierTrack { tiers: Ui.classic-tiers; cur: Ui.classic-cur; next: Ui.classic-next; lead: Ui.classic-months + " Monate Fiber Classic"; tone: #7fd0ff; }
     }
     Section {
         sid: "b-uplink"; prev: "b-classic"; title: "Uplinks";
-        hint: "Für jeden Monat, den du einen Server hochstufst. 13 Stufen bis 48 Monate.";
+        hint: "Für jeden Monat, den du einen Server hochstufst: 13 Stufen bis 48 Monate, von schlicht bis zur Krone.";
         TierTrack { tiers: Ui.uplink-tiers; cur: Ui.uplink-cur; next: Ui.uplink-next; lead: Ui.uplink-months + " Monate Uplink"; tone: #2ec4d6; }
     }
     Section {

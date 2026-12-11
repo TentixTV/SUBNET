@@ -312,16 +312,22 @@ const AGE_NAMES: [&str; 16] = [
     "Quasar", "Nova", "Supernova", "Galaxie", "Sternhaufen", "Ringplanet", "Ereignishorizont", "Unendlich",
 ];
 const AGE_MONTHS: [u32; 16] = [1, 2, 3, 6, 9, 12, 18, 24, 36, 48, 60, 72, 84, 96, 108, 120];
-const FIBER_NAMES: [&str; 8] = ["Bronze", "Silber", "Gold", "Platin", "Diamant", "Smaragd", "Rubin", "Opal"];
-const FIBER_MONTHS: [u32; 8] = [1, 3, 6, 12, 24, 36, 60, 72];
+const FIBER_NAMES: [&str; 9] = ["Fiber", "Fiber Bronze", "Fiber Silber", "Fiber Gold", "Fiber Platin", "Fiber Diamant", "Fiber Smaragd", "Fiber Rubin", "Fiber Opal"];
+const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
+const CLASSIC_NAMES: [&str; 8] = ["Fiber Classic", "Classic Frost", "Classic Eis", "Classic Kristall", "Classic Polar", "Classic Aurora", "Classic Nordlicht", "Classic Legende"];
+const CLASSIC_MONTHS: [u32; 8] = [0, 1, 3, 6, 12, 24, 36, 48];
 const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 6, 9, 12, 15, 18, 24, 30, 36, 42, 48];
 
 pub fn span(months: u32) -> String {
-    if months >= 12 && months % 12 == 0 {
+    if months == 0 {
+        "Sofort".into()
+    } else if months >= 12 && months % 12 == 0 {
         let y = months / 12;
         format!("{y} {}", if y == 1 { "Jahr" } else { "Jahre" })
-    } else if months >= 12 {
+    } else if months >= 12 && months % 12 == 6 {
         format!("{},5 Jahre", months / 12)
+    } else if months >= 12 {
+        format!("{months} Monate")
     } else {
         format!("{months} {}", if months == 1 { "Monat" } else { "Monate" })
     }
@@ -332,14 +338,11 @@ pub fn age_tiers() -> Vec<Tier> {
 }
 
 pub fn fiber_tiers() -> Vec<Tier> {
-    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: format!("Fiber {n}"), need: span(m), months: m }).collect()
+    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
 }
 
 pub fn classic_tiers() -> Vec<Tier> {
-    vec![
-        Tier { id: "classic-1".into(), name: "Fiber Classic".into(), need: "Fiber Classic abonnieren".into(), months: 1 },
-        Tier { id: "classic-2".into(), name: "Classic Treue".into(), need: span(12), months: 12 },
-    ]
+    CLASSIC_NAMES.iter().zip(CLASSIC_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("classic-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
 }
 
 pub fn uplink_tiers() -> Vec<Tier> {

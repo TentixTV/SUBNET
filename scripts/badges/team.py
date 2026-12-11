@@ -85,10 +85,7 @@ heart = ('<path d="M32 44.5 C24.5 39.8 20.5 35.8 20.5 30.6 A5.6 5.6 0 0 1 32 27.
 badge("supporter", poly(4, 29, -90), poly(4, 22.5, -90), ("#fff0f8", "#ff6fbf", "#8f2466"), ("#2a0828", "#8a1f78"), "#ff5fc0", heart,
       extra_front=sparkle(50, 50, 3.2, op=0.85))
 
-alpha = ('<path d="M40.5 23.5 C38.6 33 35 42.5 27.5 42.5 C22.5 42.5 19.5 38.6 19.5 33.5 C19.5 27.6 23.4 23.2 28.4 23.2 C34.6 23.2 36.4 31.2 39.2 37.2 C40.6 40.2 42.2 42.4 45.2 42.4" '
-         'stroke="url(#gl)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
-badge("alpha", poly(6, 29, -90), poly(6, 22.5, -90), ("#e8fcff", "#5fd0ff", "#2459c9"), ("#06163d", "#1c56b8"), "#45b4ff", alpha,
-      extra_front=sparkle(49, 13, 3.4, op=0.9))
+# The Alpha badge is drawn by tiers.py.
 
 def bug(col):
     legs = "".join(

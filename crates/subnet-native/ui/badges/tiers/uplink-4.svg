@@ -6,19 +6,19 @@
 <linearGradient id="gl" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.55" stop-color="#fbeaff"/><stop offset="1" stop-color="#c86bff"/></linearGradient>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
-<clipPath id="ic"><path d="M43.00,12.95 L54.00,32.00 L43.00,51.05 L21.00,51.05 L10.00,32.00 L21.00,12.95 Z"/></clipPath>
+<clipPath id="ic"><path d="M32.00,13.56 L43.19,24.75 L43.19,38.51 L32.00,50.44 L20.81,38.51 L20.81,24.75 Z"/></clipPath>
 </defs>
-<path d="M46.75,6.45 L61.50,32.00 L46.75,57.55 L17.25,57.55 L2.50,32.00 L17.25,6.45 Z" fill="#d17bff" opacity="0.55" filter="url(#blur)"/>
+<path d="M32.00,7.63 L46.78,22.41 L46.78,40.60 L32.00,56.37 L17.22,40.60 L17.22,22.41 Z" fill="#d17bff" opacity="0.55" filter="url(#blur)"/>
 
-<path d="M46.75,6.45 L61.50,32.00 L46.75,57.55 L17.25,57.55 L2.50,32.00 L17.25,6.45 Z" fill="url(#rim)"/>
-<path d="M46.75,6.45 L61.50,32.00 L46.75,57.55 L17.25,57.55 L2.50,32.00 L17.25,6.45 Z" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
-<path d="M43.00,12.95 L54.00,32.00 L43.00,51.05 L21.00,51.05 L10.00,32.00 L21.00,12.95 Z" fill="url(#core)"/>
-<path d="M43.00,12.95 L54.00,32.00 L43.00,51.05 L21.00,51.05 L10.00,32.00 L21.00,12.95 Z" stroke="#000000" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
+<path d="M32.00,7.63 L46.78,22.41 L46.78,40.60 L32.00,56.37 L17.22,40.60 L17.22,22.41 Z" fill="url(#rim)"/>
+<path d="M32.00,7.63 L46.78,22.41 L46.78,40.60 L32.00,56.37 L17.22,40.60 L17.22,22.41 Z" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
+<path d="M32.00,13.56 L43.19,24.75 L43.19,38.51 L32.00,50.44 L20.81,38.51 L20.81,24.75 Z" fill="url(#core)"/>
+<path d="M32.00,13.56 L43.19,24.75 L43.19,38.51 L32.00,50.44 L20.81,38.51 L20.81,24.75 Z" stroke="#000000" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
 <g clip-path="url(#ic)">
 <path d="M0,0 H64 V30 C44,24 20,24 0,30 Z" fill="url(#shine)"/>
 <circle cx="32" cy="34" r="17" fill="#d17bff" opacity="0.28" filter="url(#blur)"/>
 </g>
-<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M32 18.55 L43.45 31 H36.5 V45 H27.5 V31 H20.55 Z" fill="#000" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M24.5 48.5 H39.5" stroke-width="2.4" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>
-<path d="M32 18.55 L43.45 31 H36.5 V45 H27.5 V31 H20.55 Z" fill="url(#gl)" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M24.5 48.5 H39.5" stroke-width="2.4" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M32.0,52.4 C32.572,54.428 32.572,54.428 34.6,55 C32.572,55.572 32.572,55.572 32.0,57.6 C31.428,55.572 31.428,55.572 29.4,55 C31.428,54.428 31.428,54.428 32.0,52.4 Z" fill="#fbeaff" opacity="0.95"/>
+<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M24.5 32.5 L32 25.0 L39.5 32.5" stroke-width="3.04" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24.5 39.5 L32 32.0 L39.5 39.5" stroke-width="3.04" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>
+<path d="M24.5 32.5 L32 25.0 L39.5 32.5" stroke-width="3.04" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24.5 39.5 L32 32.0 L39.5 39.5" stroke-width="3.04" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M50,9.04 C50.6512,11.3488 50.6512,11.3488 52.96,12 C50.6512,12.6512 50.6512,12.6512 50,14.96 C49.3488,12.6512 49.3488,12.6512 47.04,12 C49.3488,11.3488 49.3488,11.3488 50,9.04 Z" fill="#fff" opacity="0.95"/>
 </svg>

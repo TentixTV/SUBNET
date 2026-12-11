@@ -1,6 +1,6 @@
-"""Draws the tier badges (account age, Fiber, Fiber Classic, Uplinks) as SVG
-into crates/subnet-native/ui/badges/tiers and writes src/tier_art.rs, which
-embeds them in the app.
+"""Draws the tier badges (account age, Fiber, Fiber Classic, Uplinks) plus the
+Alpha and verified-server badges as SVG into crates/subnet-native/ui/badges and
+writes src/tier_art.rs, which embeds them in the app and says which move.
 
     py scripts/badges/tiers.py
 """
@@ -49,7 +49,7 @@ def rays(n, col, op=0.18, r=31, w=4):
         for a in range(0, 360, 360 // n))
 
 
-def badge(name, outer, inner, rim, core, glow, glyph, back="", front=""):
+def badge(name, outer, inner, rim, core, glow, glyph, back="", front="", out=None):
     r0, r1, r2 = rim
     c0, c1 = core
     sh = glyph.replace("url(#gl)", "#000")
@@ -77,7 +77,7 @@ def badge(name, outer, inner, rim, core, glow, glyph, back="", front=""):
 {glyph}
 {front}
 </svg>'''
-    with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out or OUT, name + ".svg"), "w", encoding="utf-8") as f:
         f.write(svg)
     return name
 
@@ -152,67 +152,244 @@ def mat(m):
 
 names = []
 
-# ---------------------------------------------------------------- account age, 16 tiers
+
+# ---------------------------------------------------------------- extra pieces
+TEAM_OUT = os.path.dirname(OUT)
+FX = {}
+
+def gem(k=1.0, cx=32, cy=32):
+    pts = [(32, 4.8), (48.5, 21.3), (48.5, 41.6), (32, 59.2), (15.5, 41.6), (15.5, 21.3)]
+    return "M" + " L".join(f"{cx + (x-32)*k:.2f},{cy + (y-32)*k:.2f}" for x, y in pts) + " Z"
+
+def chevrons(n, top=25, gap=7, w=3.0):
+    out = ""
+    for i in range(n):
+        y = top + i * gap
+        out += f'<path d="M24.5 {y+6} L32 {y-1.5} L39.5 {y+6}" stroke-width="{w}" {S}/>'
+    return out
+
+def wings(col, big=1.0, op=0.95):
+    out = ""
+    for side in (-1, 1):
+        for i in range(4):
+            ang = 200 + i * 24 if side < 0 else -20 - i * 24
+            L = (13 - i * 1.6) * big
+            x0 = 32 + side * 21
+            y0 = 30 + i * 4
+            a = math.radians(ang)
+            x1, y1 = x0 + L * math.cos(a), y0 + L * math.sin(a)
+            out += (f'<path d="M{x0:.2f},{y0:.2f} Q{(x0+x1)/2 + side*2:.2f},{(y0+y1)/2 - 4:.2f} {x1:.2f},{y1:.2f} '
+                    f'Q{(x0+x1)/2 - side*1:.2f},{(y0+y1)/2 + 2:.2f} {x0:.2f},{y0+3:.2f} Z" fill="{col}" opacity="{op - i*0.12:.2f}"/>')
+    return out
+
+def crown(col, y=2.5):
+    return (f'<path d="M23 {y+9} L24.5 {y+1.5} L28.5 {y+5.5} L32 {y} L35.5 {y+5.5} L39.5 {y+1.5} L41 {y+9} Z" fill="{col}" '
+            f'stroke="#fff" stroke-opacity="0.6" stroke-width="0.5" stroke-linejoin="round"/>'
+            f'<circle cx="32" cy="{y+0.4}" r="1.4" fill="#fff"/><circle cx="24.5" cy="{y+1.6}" r="1" fill="#fff"/><circle cx="39.5" cy="{y+1.6}" r="1" fill="#fff"/>')
+
+def orbit(col, tilt=-20):
+    return (f'<ellipse cx="32" cy="33" rx="30" ry="8" transform="rotate({tilt} 32 33)" stroke="{col}" stroke-width="1.3" fill="none" opacity="0.85"/>'
+            f'<circle cx="{32 + 28*math.cos(math.radians(tilt+200)):.2f}" cy="{33 + 28*math.sin(math.radians(tilt+200))*0.6:.2f}" r="2.2" fill="#fff"/>')
+
+def shards(col):
+    out = ""
+    for a in range(0, 360, 45):
+        r = math.radians(a - 90 + 22.5)
+        x, y = 32 + 32 * math.cos(r), 32 + 32 * math.sin(r)
+        bx, by = 32 + 24 * math.cos(r + 0.2), 32 + 24 * math.sin(r + 0.2)
+        cx_, cy_ = 32 + 24 * math.cos(r - 0.2), 32 + 24 * math.sin(r - 0.2)
+        out += f'<path d="M{x:.2f},{y:.2f} L{bx:.2f},{by:.2f} L{cx_:.2f},{cy_:.2f} Z" fill="{col}" opacity="0.8"/>'
+    return out
+
+# stroke font for the numbers on the account age badges (5 wide, 8 high)
+DIG = {
+    "0": "M0,1.6 Q0,0 2.5,0 Q5,0 5,1.6 V6.4 Q5,8 2.5,8 Q0,8 0,6.4 Z",
+    "1": "M1.1,1.7 L3,0 V8",
+    "2": "M0.3,1.7 Q0.8,0 2.6,0 Q4.8,0 4.8,2 Q4.8,3.6 2.8,5 L0.2,8 H5",
+    "3": "M0.4,0.9 Q1.5,0 2.6,0 Q4.7,0 4.7,2 Q4.7,3.8 2.3,3.8 Q4.9,3.8 4.9,5.9 Q4.9,8 2.5,8 Q1,8 0.2,7.1",
+    "4": "M3.8,8 V0 L0,5.6 H5.2",
+    "5": "M4.7,0 H0.9 L0.5,3.6 Q1.4,3 2.6,3 Q5,3 5,5.5 Q5,8 2.5,8 Q1,8 0.2,7.1",
+    "6": "M4.4,0.7 Q3.6,0 2.6,0 Q0,0 0,4.5 V5.3 Q0,8 2.5,8 Q5,8 5,5.4 Q5,3 2.6,3 Q0.6,3 0,4.8",
+    "7": "M0,0 H5 L1.8,8",
+    "8": "M2.5,3.7 Q0.4,3.7 0.4,1.85 Q0.4,0 2.5,0 Q4.6,0 4.6,1.85 Q4.6,3.7 2.5,3.7 Q0,3.7 0,5.85 Q0,8 2.5,8 Q5,8 5,5.85 Q5,3.7 2.5,3.7 Z",
+    "9": "M0.6,7.3 Q1.4,8 2.4,8 Q5,8 5,3.5 V2.7 Q5,0 2.5,0 Q0,0 0,2.6 Q0,5 2.4,5 Q4.4,5 5,3.2",
+    "M": "M0,8 V0 L2.5,4.4 L5,0 V8",
+    "J": "M4,0 V5.8 Q4,8 2,8 Q0.4,8 0,6.7",
+    ",": "M1,7 L0.4,9.2",
+}
+WID = {"1": 3.6, ",": 1.6, "J": 4.4}
+
+def label(text, cy=51.5, h=7.0, col="#fff"):
+    k = h / 8
+    gap = 1.5
+    total = sum(WID.get(c, 5) for c in text) + gap * (len(text) - 1)
+    x = 32 - total * k / 2
+    body = ""
+    for c in text:
+        body += f'<path transform="translate({x:.2f} {cy - h/2:.2f}) scale({k:.3f})" d="{DIG[c]}"/>'
+        x += (WID.get(c, 5) + gap) * k
+    return f'<g stroke="{col}" stroke-width="{1.9/k:.2f}" stroke-linecap="round" stroke-linejoin="round" fill="none">{body}</g>', total * k
+
+def ribbon(text, rim, core):
+    glyphs, w = label(text)
+    half = max(9.0, w / 2 + 4.5)
+    l, r = 32 - half, 32 + half
+    return (f'<path d="M{l-4:.2f},46 L{l:.2f},46 L{l:.2f},57 L{l-4:.2f},57 L{l-1.6:.2f},51.5 Z" fill="{rim[2]}"/>'
+            f'<path d="M{r+4:.2f},46 L{r:.2f},46 L{r:.2f},57 L{r+4:.2f},57 L{r+1.6:.2f},51.5 Z" fill="{rim[2]}"/>'
+            f'<rect x="{l:.2f}" y="45" width="{2*half:.2f}" height="13" rx="3.2" fill="{core[0]}" stroke="{rim[1]}" stroke-width="1.2"/>'
+            + glyphs)
+
+names = []
+
+# ---------------------------------------------------------------- account age, 16 tiers, with the time on a ribbon
+AGE_LABELS = ["1M", "2M", "3M", "6M", "9M", "1J", "1,5J", "2J", "3J", "4J", "5J", "6J", "7J", "8J", "9J", "10J"]
 AGE = [
     ("bronze", circle(27), circle(20.5), g_spark, 0),
     ("bronze", poly(6, 28.5), poly(6, 21.5), g_flame, 0),
     ("bronze", poly(8, 28.5, -90 + 22.5), circle(20.5), g_comet, 0),
     ("silver", circle(27.5), circle(20.5), g_moon, 0),
     ("silver", poly(6, 29), poly(6, 22), g_cloud, 0),
-    ("silver", star(8, 29.5, 26, -90 + 22.5), circle(21), g_star, 0),
-    ("gold", poly(8, 29, -90 + 22.5), circle(21), g_twin, 0),
-    ("gold", star(10, 29.5, 26), circle(21), g_pulsar, 0),
-    ("gold", star(12, 30, 26), circle(21), g_quasar, 1),
-    ("violet", star(8, 30, 25), circle(21), g_nova, 1),
-    ("violet", star(12, 30.5, 25.5), circle(21), g_super, 1),
+    ("silver", star(8, 29.5, 26, -90 + 22.5), circle(21), g_star, 1),
+    ("gold", poly(8, 29, -90 + 22.5), circle(21), g_twin, 1),
+    ("gold", star(10, 29.5, 26), circle(21), g_pulsar, 1),
+    ("gold", star(12, 30, 26), circle(21), g_quasar, 2),
+    ("violet", star(8, 30, 25), circle(21), g_nova, 2),
+    ("violet", star(12, 30.5, 25.5), circle(21), g_super, 2),
     ("violet", star(16, 30.5, 26.5), circle(21.5), g_galaxy, 2),
-    ("aurora", star(12, 30.5, 25.5), circle(21.5), g_cluster, 2),
-    ("aurora", star(16, 31, 26.5), circle(21.5), g_ring, 2),
+    ("aurora", star(12, 30.5, 25.5), circle(21.5), g_cluster, 3),
+    ("aurora", star(16, 31, 26.5), circle(21.5), g_ring, 3),
     ("opal", star(16, 31, 25.5), circle(21.5), g_hole, 3),
     ("opal", star(24, 31, 27), circle(21.5), g_inf, 3),
 ]
 for i, (m, outer, inner, glyph, sp) in enumerate(AGE):
     rim, core, glow = mat(m)
     back = rays(12, glow, 0.16) if i >= 8 else ""
-    front = "".join([sparkle(50, 12, 3.6), sparkle(13, 50, 2.4, op=0.8), sparkle(52, 46, 2.2, op=0.7)][:sp])
+    if i == 15:
+        back = orbit(rim[0]) + back
+    front = "".join([sparkle(50, 12, 3.6), sparkle(13, 50, 2.4, op=0.8), sparkle(52, 40, 2.2, op=0.7)][:sp])
+    if i >= 13:
+        front += crown("url(#rim)")
+    front += ribbon(AGE_LABELS[i], rim, core)
     names.append(badge(f"age-{i+1}", outer, inner, rim, core, glow, glyph(), back, front))
+    FX[f"age-{i+1}"] = 0 if i < 8 else (1 if i < 12 else 2)
 
-# ---------------------------------------------------------------- Fiber tenure, 8 tiers
-FIB = ["bronze", "silver", "gold", "platinum", "diamond", "emerald", "ruby", "opal"]
+# ---------------------------------------------------------------- Fiber, 9 badges: one right away, then up to four years
+FIB = ["violet", "bronze", "silver", "gold", "platinum", "diamond", "emerald", "ruby", "opal"]
 for i, m in enumerate(FIB):
     rim, core, glow = mat(m)
-    outer = poly(4, 29.5) if i < 3 else (star(4, 30.5, 24) if i < 5 else star(8, 30.5, 25.5, -90))
-    inner = poly(4, 22.5) if i < 5 else circle(20.5)
-    back = rays(8, glow, 0.14 + 0.02 * i) if i >= 3 else ""
-    front = sparkle(50, 13, 3.4) + (sparkle(14, 49, 2.4, op=0.8) if i >= 5 else "")
-    names.append(badge(f"fiber-{i+1}", outer, inner, rim, core, glow, g_fiber(), back, front))
+    if i == 0:
+        outer, inner = circle(26), circle(20)
+    elif i < 3:
+        outer, inner = poly(4, 29.5), poly(4, 22.5)
+    elif i < 5:
+        outer, inner = star(4, 30.5, 24), poly(4, 22.5)
+    elif i == 5:
+        outer, inner = star(8, 30.5, 25.5, -90), poly(8, 21.5, -90 + 22.5)
+    else:
+        outer, inner = star(12, 30.5, 26), circle(21)
+    back = ""
+    if i >= 3:
+        back += rays(8 + 4 * (i >= 6), glow, 0.12 + 0.02 * i)
+    if i >= 4:
+        back += laurel("#ffd97a" if m != "opal" else "#ffffff")
+    if i >= 6:
+        back = shards(glow) + back
+    if i == 8:
+        back = orbit("#ffffff", -14) + back
+    front = (sparkle(50, 13, 3.4) if i >= 1 else "") + (sparkle(14, 49, 2.4, op=0.8) if i >= 3 else "") + (sparkle(52, 44, 2.0, op=0.7) if i >= 5 else "")
+    if i >= 7:
+        front += crown("url(#rim)")
+    names.append(badge(f"fiber-{i+1}", outer, inner, rim, core, glow, g_fiber(2.4 + 0.05 * i), back, front))
+    FX[f"fiber-{i+1}"] = 0 if i < 4 else (1 if i < 7 else 2)
 
-# ---------------------------------------------------------------- Fiber Classic, 2 badges
-rim, core, glow = mat("cyan")
-names.append(badge("classic-1", rounded(26.5, 9), rounded(20, 6.5), rim, core, glow, g_fiber(2.3), "", sparkle(50, 13, 3.2)))
-rim, core, glow = mat("silver")
-names.append(badge("classic-2", rounded(26.5, 9), rounded(20, 6.5), rim, ("#06142a", "#1d5c9a"), "#7fd0ff", g_fiber(2.3),
-                   laurel("#ffd97a"), sparkle(50, 12, 3.6) + sparkle(14, 14, 2.4, op=0.85)))
+# ---------------------------------------------------------------- Fiber Classic, 8 badges: one right away, then up to four years
+CLA = [
+    ("cyan", ("#03192a", "#0d6a9a"), "#3fd4ff"),
+    ("cyan", ("#03192a", "#0d6a9a"), "#3fd4ff"),
+    ("silver", ("#06142a", "#1d5c9a"), "#9fdcff"),
+    ("silver", ("#06142a", "#1d5c9a"), "#9fdcff"),
+    ("platinum", ("#06142a", "#2a6fb0"), "#cfefff"),
+    ("aurora", ("#061a2a", "#1d5c8a"), "#59e1d4"),
+    ("aurora", ("#061a2a", "#1d7c9a"), "#7ff4e4"),
+    ("opal", ("#0a1030", "#3d6dff"), "#9fe8ff"),
+]
+for i, (m, core, glow) in enumerate(CLA):
+    rim, _, _ = mat(m)
+    outer = [rounded(24, 8), rounded(26.5, 9), rounded(27, 9), poly(8, 30, -90 + 22.5), star(8, 30.5, 26.5, -90 + 22.5),
+             star(12, 30.5, 26.5), star(16, 31, 27), star(24, 31, 27.5)][i]
+    inner = rounded(19 + 0.2 * i, 6.5)
+    back = ""
+    if i >= 2:
+        back += shards(glow)
+    if i >= 4:
+        back += laurel("#e6fbff")
+    if i >= 5:
+        back = rays(12, glow, 0.16) + back
+    if i == 7:
+        back = orbit("#ffffff", 16) + back
+    front = sparkle(50, 13, 3.2) + (sparkle(14, 14, 2.4, op=0.85) if i >= 3 else "") + (sparkle(51, 48, 2.2, op=0.7) if i >= 5 else "")
+    if i >= 6:
+        front += crown("url(#rim)")
+    names.append(badge(f"classic-{i+1}", outer, inner, rim, core, glow, g_fiber(2.3), back, front))
+    FX[f"classic-{i+1}"] = 0 if i < 4 else (1 if i < 6 else 2)
 
-# ---------------------------------------------------------------- Uplink tenure, 13 tiers (1 to 48 months)
+# ---------------------------------------------------------------- Uplinks, 13 badges: from a quiet outline to everything at once
 UPL = ["pink", "pink", "pink", "orchid", "orchid", "orchid", "violet", "violet", "cyan", "cyan", "aurora", "aurora", "opal"]
 for i, m in enumerate(UPL):
     rim, core, glow = mat(m)
-    if i < 3:
-        outer, inner = poly(6, 28.5), poly(6, 21.5)
-    elif i < 6:
-        outer, inner = poly(6, 29.5, -60), poly(6, 22, -60)
-    elif i < 9:
-        outer, inner = star(6, 30.5, 25, -90), poly(6, 21.5)
+    outer, inner = gem(0.86 + 0.012 * i), gem(0.66 + 0.006 * i)
+    n = 1 if i < 2 else (2 if i < 6 else 3)
+    glyph = chevrons(n, top=30 - 3.5 * (n - 1), w=2.8 + 0.08 * i)
+    back = ""
+    if i >= 4:
+        back += rays(6 + 2 * (i // 3), glow, 0.1 + 0.015 * i)
+    if i >= 6:
+        back = wings(rim[1], 0.8 + 0.05 * (i - 6)) + back
+    if i >= 9:
+        back = shards(glow) + back
+    if i == 12:
+        back = orbit("#ffffff", -24) + back
+    front = ""
+    if i >= 2:
+        front += sparkle(50, 12, 2.6 + 0.12 * i)
+    if i >= 5:
+        front += sparkle(13, 48, 2.3, op=0.8)
+    if i >= 8:
+        front += sparkle(52, 44, 2.1, op=0.7) + sparkle(12, 16, 1.8, op=0.7)
+    if i >= 10:
+        front += crown("url(#rim)", 0.5)
+    if i < 2:
+        # the first steps stay flat and quiet: no glow, thin rim
+        glow_c = core[1]
     else:
-        outer, inner = star(12, 31, 26), circle(21.5)
-    back = rays(12, glow, 0.16) if i >= 9 else ""
-    front = pips(i % 3 + 1 if i < 12 else 3, rim[0]) + (sparkle(50, 12, 3.4) if i >= 6 else "")
-    names.append(badge(f"uplink-{i+1}", outer, inner, rim, core, glow, g_uplink(i * 0.15), back, front))
+        glow_c = glow
+    names.append(badge(f"uplink-{i+1}", outer, inner, rim, core, glow_c, glyph, back, front))
+    FX[f"uplink-{i+1}"] = 0 if i < 6 else (1 if i < 10 else 2)
+
+# ---------------------------------------------------------------- Alpha: a real medal, not a letter in a box
+alpha = ('<path d="M40.5 23.5 C38.6 33 35 42.5 27.5 42.5 C22.5 42.5 19.5 38.6 19.5 33.5 C19.5 27.6 23.4 23.2 28.4 23.2 C34.6 23.2 36.4 31.2 39.2 37.2 C40.6 40.2 42.2 42.4 45.2 42.4" '
+         'stroke="url(#gl)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+rim = ("#e8fcff", "#5fd0ff", "#2459c9")
+core = ("#06163d", "#1c56b8")
+badge("alpha", star(12, 30.5, 27), poly(6, 22, -90), rim, core, "#45b4ff", alpha,
+      rays(12, "#7fd0ff", 0.16) + orbit("#bfe9ff", -18),
+      sparkle(50, 11, 3.6) + sparkle(13, 50, 2.4, op=0.85) + sparkle(53, 45, 2.0, op=0.7), out=TEAM_OUT)
+FX["alpha"] = 1
+
+# ---------------------------------------------------------------- verified community server: blue and white rosette
+check = '<path d="M23.5 33 L29.5 39 L41.5 26.5" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+badge("verified", star(16, 30, 26.5), circle(21), ("#ffffff", "#5b8cff", "#1f3f9e"), ("#0b2a8a", "#3d7bff"), "#7fb2ff", check,
+      "", sparkle(50, 12, 3.2), out=TEAM_OUT)
+FX["verified"] = 0
 
 with open(RS, "w", encoding="utf-8", newline="\n") as f:
     f.write("pub fn svg(id: &str) -> Option<&'static [u8]> {\n    Some(match id {\n")
     for n in names:
         f.write(f'        "{n}" => include_bytes!("../ui/badges/tiers/{n}.svg"),\n')
-    f.write("        _ => return None,\n    })\n}\n")
-print(len(names), "badges")
+    f.write("        _ => return None,\n    })\n}\n\n")
+    f.write("/// How a badge moves: 0 still, 1 a shine passes over it, 2 shine and sparkles.\npub fn fx(id: &str) -> i32 {\n    match id {\n")
+    for k in (1, 2):
+        ids = [n for n, v in FX.items() if v == k]
+        f.write("        " + " | ".join(f'"{n}"' for n in ids) + f" => {k},\n")
+    f.write("        _ => 0,\n    }\n}\n")
+print(len(names), "tier badges")

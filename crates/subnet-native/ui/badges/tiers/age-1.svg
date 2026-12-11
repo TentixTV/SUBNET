@@ -20,5 +20,5 @@
 </g>
 <g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M32,22.5 C34.31,30.69 34.31,30.69 42.5,33 C34.31,35.31 34.31,35.31 32,43.5 C29.69,35.31 29.69,35.31 21.5,33 C29.69,30.69 29.69,30.69 32,22.5 Z" fill="#000" opacity="1"/></g></g>
 <path d="M32,22.5 C34.31,30.69 34.31,30.69 42.5,33 C34.31,35.31 34.31,35.31 32,43.5 C29.69,35.31 29.69,35.31 21.5,33 C29.69,30.69 29.69,30.69 32,22.5 Z" fill="url(#gl)" opacity="1"/>
-
+<path d="M19.00,46 L23.00,46 L23.00,57 L19.00,57 L21.40,51.5 Z" fill="#6e3a14"/><path d="M45.00,46 L41.00,46 L41.00,57 L45.00,57 L42.60,51.5 Z" fill="#6e3a14"/><rect x="23.00" y="45" width="18.00" height="13" rx="3.2" fill="#22100a" stroke="#cf8346" stroke-width="1.2"/><g stroke="#fff" stroke-width="2.17" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(27.58 48.00) scale(0.875)" d="M1.1,1.7 L3,0 V8"/><path transform="translate(32.04 48.00) scale(0.875)" d="M0,8 V0 L2.5,4.4 L5,0 V8"/></g>
 </svg>

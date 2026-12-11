@@ -30,6 +30,7 @@ component RowBadge inherits Rectangle {
         id: b.id;
         has-img: b.has-img;
         img: b.img;
+        fx: b.fx;
         animate y { duration: Theme.fast; easing: ease-out; }
     }
     ta := TouchArea { }
@@ -121,6 +122,7 @@ export component BadgeTip inherits Rectangle {
                     id: Ui.tip.id;
                     has-img: Ui.tip.has-img;
                     img: Ui.tip.img;
+                    fx: Ui.tip.fx;
                 }
             }
         }

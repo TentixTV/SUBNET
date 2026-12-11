@@ -6,14 +6,14 @@
 <linearGradient id="gl" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.55" stop-color="#eafdff"/><stop offset="1" stop-color="#3fd4ff"/></linearGradient>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
-<clipPath id="ic"><path d="M18.5,12 H45.5 Q52,12 52,18.5 V45.5 Q52,52 45.5,52 H18.5 Q12,52 12,45.5 V18.5 Q12,12 18.5,12 Z"/></clipPath>
+<clipPath id="ic"><path d="M19.5,13.0 H44.5 Q51.0,13.0 51.0,19.5 V44.5 Q51.0,51.0 44.5,51.0 H19.5 Q13.0,51.0 13.0,44.5 V19.5 Q13.0,13.0 19.5,13.0 Z"/></clipPath>
 </defs>
-<path d="M14.5,5.5 H49.5 Q58.5,5.5 58.5,14.5 V49.5 Q58.5,58.5 49.5,58.5 H14.5 Q5.5,58.5 5.5,49.5 V14.5 Q5.5,5.5 14.5,5.5 Z" fill="#3fd4ff" opacity="0.55" filter="url(#blur)"/>
+<path d="M16,8 H48 Q56,8 56,16 V48 Q56,56 48,56 H16 Q8,56 8,48 V16 Q8,8 16,8 Z" fill="#3fd4ff" opacity="0.55" filter="url(#blur)"/>
 
-<path d="M14.5,5.5 H49.5 Q58.5,5.5 58.5,14.5 V49.5 Q58.5,58.5 49.5,58.5 H14.5 Q5.5,58.5 5.5,49.5 V14.5 Q5.5,5.5 14.5,5.5 Z" fill="url(#rim)"/>
-<path d="M14.5,5.5 H49.5 Q58.5,5.5 58.5,14.5 V49.5 Q58.5,58.5 49.5,58.5 H14.5 Q5.5,58.5 5.5,49.5 V14.5 Q5.5,5.5 14.5,5.5 Z" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
-<path d="M18.5,12 H45.5 Q52,12 52,18.5 V45.5 Q52,52 45.5,52 H18.5 Q12,52 12,45.5 V18.5 Q12,12 18.5,12 Z" fill="url(#core)"/>
-<path d="M18.5,12 H45.5 Q52,12 52,18.5 V45.5 Q52,52 45.5,52 H18.5 Q12,52 12,45.5 V18.5 Q12,12 18.5,12 Z" stroke="#000000" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
+<path d="M16,8 H48 Q56,8 56,16 V48 Q56,56 48,56 H16 Q8,56 8,48 V16 Q8,8 16,8 Z" fill="url(#rim)"/>
+<path d="M16,8 H48 Q56,8 56,16 V48 Q56,56 48,56 H16 Q8,56 8,48 V16 Q8,8 16,8 Z" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
+<path d="M19.5,13.0 H44.5 Q51.0,13.0 51.0,19.5 V44.5 Q51.0,51.0 44.5,51.0 H19.5 Q13.0,51.0 13.0,44.5 V19.5 Q13.0,13.0 19.5,13.0 Z" fill="url(#core)"/>
+<path d="M19.5,13.0 H44.5 Q51.0,13.0 51.0,19.5 V44.5 Q51.0,51.0 44.5,51.0 H19.5 Q13.0,51.0 13.0,44.5 V19.5 Q13.0,13.0 19.5,13.0 Z" stroke="#000000" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
 <g clip-path="url(#ic)">
 <path d="M0,0 H64 V30 C44,24 20,24 0,30 Z" fill="url(#shine)"/>
 <circle cx="32" cy="34" r="17" fill="#3fd4ff" opacity="0.28" filter="url(#blur)"/>

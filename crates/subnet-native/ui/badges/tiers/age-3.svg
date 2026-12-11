@@ -20,5 +20,5 @@
 </g>
 <g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><circle cx="37.5" cy="27.5" r="5.2" fill="#000" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M33.5 31.5 L19.5 45.5 M35.5 34 L24.5 45 M31 29.5 L20 40.5" stroke-width="2.4" stroke="#000" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>
 <circle cx="37.5" cy="27.5" r="5.2" fill="url(#gl)" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M33.5 31.5 L19.5 45.5 M35.5 34 L24.5 45 M31 29.5 L20 40.5" stroke-width="2.4" stroke="url(#gl)" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-
+<path d="M18.47,46 L22.47,46 L22.47,57 L18.47,57 L20.87,51.5 Z" fill="#6e3a14"/><path d="M45.53,46 L41.53,46 L41.53,57 L45.53,57 L43.13,51.5 Z" fill="#6e3a14"/><rect x="22.47" y="45" width="19.06" height="13" rx="3.2" fill="#22100a" stroke="#cf8346" stroke-width="1.2"/><g stroke="#fff" stroke-width="2.17" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(26.97 48.00) scale(0.875)" d="M0.4,0.9 Q1.5,0 2.6,0 Q4.7,0 4.7,2 Q4.7,3.8 2.3,3.8 Q4.9,3.8 4.9,5.9 Q4.9,8 2.5,8 Q1,8 0.2,7.1"/><path transform="translate(32.66 48.00) scale(0.875)" d="M0,8 V0 L2.5,4.4 L5,0 V8"/></g>
 </svg>
