@@ -4,8 +4,8 @@ import { Theme } from "theme.slint";
 // along the ring like on the app icon, slips behind the mark and vanishes with
 // a glint where the icon's star sits, the wordmark opens up, then the view
 // dives into the mark. The star grows out of nothing when it sets off, and
-// while it is behind the mark the light spills around its edges like a sun
-// behind a planet.
+// while it is behind the mark its light spills out around it like a sun
+// behind a planet, the mark itself stays as it is.
 
 // A four-pointed star with a soft glow, like the one on the app icon.
 component Sparkle inherits Rectangle {
@@ -193,25 +193,12 @@ export component OrbitIntro inherits Rectangle {
             source: @image-url("marks/subnet-mark.png");
             opacity: stage.mark-k;
         }
-        // backlit: the outline glows and the mark washes out a little
-        Image {
-            property <length> s: stage.mark-s * 480 / 360;
-            x: cx - s / 2; y: cy - s / 2; width: s; height: s;
-            source: @image-url("marks/subnet-mark-glow.png");
-            opacity: ecl * 0.95;
-        }
-        Image {
-            x: cx - stage.mark-s / 2; y: cy - stage.mark-s / 2; width: stage.mark-s; height: stage.mark-s;
-            source: @image-url("marks/subnet-mark.png");
-            colorize: #f6f0ff;
-            opacity: ecl * 0.45;
-        }
         // light spilling over the edge, with streaks like through a lens
         Rectangle {
             property <length> rr: stage.mark-s * 0.32;
             x: sxp - rr; y: syp - rr; width: rr * 2; height: rr * 2; border-radius: rr;
             background: @radial-gradient(circle, #ffffff 0%, #ffffffcc 10%, #e9dcff55 35%, #b44cf200 70%);
-            opacity: ecl * 0.6;
+            opacity: ecl * 0.35;
         }
         Rectangle {
             property <length> w: stage.mark-s * (0.9 + 1.1 * ecl);

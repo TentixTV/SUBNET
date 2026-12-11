@@ -7,7 +7,7 @@
  *   into sparks · 2.75s intro fades. Keep in sync with src/components/introTimeline.ts.
  *
  * Usage: node scripts/sound/render-startup.mjs [outDir]
- * Output: startup-comet.wav (used), startup-air.wav, startup-bloom.wav, startup-glass.wav, startup-deep.wav
+ * Output: startup-nova.wav (used), startup-comet.wav, startup-air.wav, startup-bloom.wav, startup-glass.wav, startup-deep.wav
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +18,9 @@ const ORBIT_DUR = 1.35; // satellite completes the orbit and bursts at ARRIVAL
 const ARRIVAL = 2.1;
 
 /** Satellite position along the orbit (0..1) and its pan (left, front-right, back left). */
-const orbitProgress = (t) => easeInOut(clamp((t - ORBIT_START) / ORBIT_DUR, 0, 1));
+// same curve the intro uses: slow start, fast middle, soft landing
+const quint = (r) => (r < 0.5 ? 16 * r ** 5 : 1 - (-2 * r + 2) ** 5 / 2);
+const orbitProgress = (t) => quint(clamp((t - ORBIT_START) / ORBIT_DUR, 0, 1));
 const orbitPan = (t) => -Math.cos(orbitProgress(t) * TAU) * 0.7;
 
 // ---------------------------------------------------------------- variants
@@ -300,9 +302,114 @@ function comet() {
   return dry;
 }
 
+/**
+ * Nova, the one SUBNET plays: the star twinkles into being on the left, rushes
+ * counterclockwise round the ring, and while it hides behind the mark its light
+ * swells like a sun behind a planet. Then the pling with a soft deep hit,
+ * sparks, and a last rush as the view dives in.
+ */
+const ZOOM = 3.05;
+function nova() {
+  const L = 4.6;
+  const dry = new Bus(L);
+  const send = new Bus(L);
+  const angle = (t) => Math.PI - orbitProgress(t) * 1.5 * Math.PI;
+  const pan = (t) => Math.cos(angle(t)) * 0.8;
+  const front = (t) => clamp(0.5 + Math.sin(angle(t)) * 2, 0, 1);
+  const speed = (t) => (orbitProgress(t + 0.01) - orbitProgress(t)) / 0.01 / 2.2; // 0..~1
+  let behindAt = ORBIT_START;
+  while (behindAt < ARRIVAL && Math.sin(angle(behindAt)) >= 0) behindAt += 0.005;
+
+  // 1. Night: a low, open chord that fades in with the mark.
+  for (const [note, p] of [[38, 0], [50, -0.3], [57, 0.3], [64, -0.15], [69, 0.2]]) {
+    const osc = saw(midi(note) * cents(p * 6));
+    const v = lowpass(osc, (t) => 300 + 900 * clamp(t / 2.0, 0, 1) + (t > ARRIVAL ? 1400 * Math.exp(-(t - ARRIVAL) * 2) : 0), 0.8);
+    const amp = (t) => Math.pow(clamp(t / 1.4, 0, 1), 2) * (t > ARRIVAL + 0.3 ? Math.exp(-(t - ARRIVAL - 0.3) * 1.3) : 1);
+    dry.add(0, L, (t) => v(t) * amp(t), p, note < 45 ? 0.05 : 0.012);
+    send.add(0, L, (t) => v(t) * amp(t), p, 0.014);
+  }
+
+  // 2. Twinkle in: a bell played backwards that blooms into a tiny ping.
+  const tw = fmBell(midi(96), { ratio: 2.0, index: 1.0, indexDecay: 0.2, decay: 0.5, attack: 0.001 });
+  const revLen = 0.35;
+  dry.add(ORBIT_START - revLen, revLen, (t) => tw(revLen - t) * Math.pow(t / revLen, 2), -0.75, 0.045);
+  send.add(ORBIT_START - revLen, revLen, (t) => tw(revLen - t) * Math.pow(t / revLen, 2), -0.75, 0.1);
+  for (const [n, d, g] of [[100, 0, 0.035], [107, 0.05, 0.02], [112, 0.1, 0.01]]) {
+    const v = fmBell(midi(n), { ratio: 2.0, index: 0.7, indexDecay: 0.06, decay: 0.5, attack: 0.001 });
+    dry.add(ORBIT_START + d, 0.7, v, -0.7, g);
+    send.add(ORBIT_START + d, 0.7, v, -0.7, g * 2.5);
+  }
+  const flash = bandpass(rng(3), () => 7000, 0.8);
+  dry.add(ORBIT_START - 0.05, 0.4, (t) => flash(t) * env(t, 0.05, 0.3), -0.7, 0.05);
+
+  // 3. Flight: air that follows the star's speed and side, and a faint singing tone.
+  const rush = bandpass(rng(17), (t) => 600 + 3400 * speed(t + ORBIT_START) * (0.5 + 0.5 * front(t + ORBIT_START)), 1.2);
+  const rushLp = lowpass(rush, (t) => 2000 + 4000 * front(t + ORBIT_START), 0.7);
+  dry.add(ORBIT_START, ORBIT_DUR + 0.2, (t) => rushLp(t) * Math.min(1, speed(t + ORBIT_START) * 1.3) * (0.35 + 0.65 * front(t + ORBIT_START)), (t) => pan(t + ORBIT_START), 0.5);
+  let ph = 0;
+  dry.add(ORBIT_START, ORBIT_DUR, (t) => {
+    const a = t + ORBIT_START;
+    ph += (TAU * (880 * (1 + 0.5 * speed(a)) * (1 - 0.06 * (1 - front(a))))) / SR;
+    return Math.sin(ph) * Math.min(1, speed(a)) * front(a);
+  }, (t) => pan(t + ORBIT_START), 0.012);
+  const dust = rng(33);
+  for (let k = 0; k < 22; k++) {
+    const at = ORBIT_START + 0.15 + (behindAt - ORBIT_START - 0.15) * (k / 22) + Math.abs(dust()) * 0.02;
+    const v = fmBell(midi([96, 100, 103, 107, 108, 103, 100, 105][k % 8]), { ratio: 2.0, index: 0.6, indexDecay: 0.04, decay: 0.25, attack: 0.001 });
+    const g = 0.012 * front(at) * (0.5 + speed(at));
+    dry.add(at, 0.35, v, pan(at), g);
+    send.add(at, 0.35, v, pan(at), g * 2.5);
+  }
+
+  // 4. Behind the mark: the light swells, a shimmering chord and rising air.
+  const swellLen = ARRIVAL - behindAt;
+  const swell = (t) => Math.pow(clamp(t / swellLen, 0, 1), 2.4) * (t > swellLen ? Math.exp(-(t - swellLen) * 9) : 1);
+  for (const [note, p, det] of [[74, -0.6, -5], [81, 0.6, 4], [86, -0.3, 3], [88, 0.3, -4], [93, 0, 2]]) {
+    const f = midi(note) * cents(det);
+    const v = (t) => (Math.sin(TAU * f * t) + 0.25 * Math.sin(TAU * f * 2.002 * t)) * swell(t) * (1 + 0.3 * Math.sin(TAU * (6 + p * 2) * t));
+    dry.add(behindAt, swellLen + 0.5, v, p, 0.016);
+    send.add(behindAt, swellLen + 0.5, v, p, 0.04);
+  }
+  const riser = bandpass(rng(57), (t) => 1500 + 7000 * Math.pow(clamp(t / swellLen, 0, 1), 1.5), 1.1);
+  dry.add(behindAt - 0.1, swellLen + 0.3, (t) => riser(t) * swell(t - 0.1), 0, 0.13);
+  send.add(behindAt - 0.1, swellLen + 0.3, (t) => riser(t) * swell(t - 0.1), 0, 0.12);
+  dry.add(behindAt, swellLen + 0.2, (t) => Math.sin(TAU * 55 * t) * swell(t), 0, 0.12);
+
+  // 5. Pling: crystal chord, a soft deep hit under it, sparks flying out.
+  const at = ARRIVAL;
+  for (const [n, d, g, p] of [[98, 0, 0.17, 0.25], [105, 0.012, 0.08, 0.4], [86, 0, 0.09, 0], [110, 0.03, 0.03, 0.5]]) {
+    const v = fmBell(midi(n), { ratio: 3.0, index: 0.9, indexDecay: 0.12, decay: n < 90 ? 2.6 : 1.8, attack: 0.0015 });
+    dry.add(at + d, 2.4, v, p, g);
+    send.add(at + d, 2.4, v, p, g * 1.5);
+  }
+  dry.add(at, 1.4, (t) => Math.sin(TAU * (45 + 70 * Math.exp(-t * 18)) * t) * env(t, 0.004, 1.1), 0, 0.42);
+  const hit = lowpass(rng(71), () => 900, 0.7);
+  dry.add(at, 0.5, (t) => hit(t) * env(t, 0.002, 0.25), 0, 0.12);
+  const sc = rng(5);
+  [103, 107, 100, 110, 105, 108, 102, 112, 104, 109].forEach((n, k) => {
+    const t0 = at + 0.03 + k * 0.035 + Math.abs(sc()) * 0.02;
+    const v = fmBell(midi(n), { ratio: 2.0, index: 0.7, indexDecay: 0.05, decay: 0.4, attack: 0.001 });
+    const p = 0.25 + sc() * 0.7, g = 0.025 * Math.exp(-k * 0.2);
+    dry.add(t0, 0.5, v, p, g);
+    send.add(t0, 0.5, v, p, g * 2.2);
+  });
+  [[0.18, -0.7, 0.05], [0.34, 0.7, 0.03], [0.5, -0.4, 0.015]].forEach(([d, p, g]) => {
+    const v = fmBell(midi(98), { ratio: 3.0, index: 0.9, indexDecay: 0.12, decay: 1.6, attack: 0.0015 });
+    dry.add(at + d, 1.8, v, p, g);
+    send.add(at + d, 1.8, v, p, g * 1.5);
+  });
+
+  // 6. Dive: one last rush that rises as the view flies into the mark.
+  const dive = bandpass(rng(91), (t) => 400 + 3000 * clamp(t / 0.8, 0, 1), 1.0);
+  dry.add(ZOOM - 0.1, 1.0, (t) => dive(t) * Math.pow(clamp(t / 0.9, 0, 1), 2) * (t > 0.9 ? Math.exp(-(t - 0.9) * 20) : 1), 0, 0.22);
+
+  dry.mix(reverb(send, { room: 0.9, damp: 0.22 }), 1);
+  return dry;
+}
+
 const outDir = process.argv[2] ?? "assets/sounds";
 mkdirSync(outDir, { recursive: true });
-for (const [name, fn] of [["comet", comet], ["air", air], ["bloom", bloom], ["glass", glass], ["deep", deep]]) {
+for (const [name, fn] of [["nova", nova], ["comet", comet], ["air", air], ["bloom", bloom], ["glass", glass], ["deep", deep]]) {
   const bus = master(fn());
   report(name, bus);
   writeFileSync(join(outDir, `startup-${name}.wav`), wav(bus));
