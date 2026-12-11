@@ -3393,6 +3393,27 @@ fn main() -> Result<(), slint::PlatformError> {
     // ------------------------------------------------------------ window
     {
         let w = ui.as_weak();
+        ui.on_win_resize(move |dir| {
+            use slint::winit_030::{winit::window::ResizeDirection as R, WinitWindowAccessor};
+            let d = match dir.as_str() {
+                "n" => R::North,
+                "s" => R::South,
+                "e" => R::East,
+                "w" => R::West,
+                "ne" => R::NorthEast,
+                "nw" => R::NorthWest,
+                "se" => R::SouthEast,
+                _ => R::SouthWest,
+            };
+            if let Some(ui) = w.upgrade() {
+                ui.window().with_winit_window(|win| {
+                    let _ = win.drag_resize_window(d);
+                });
+            }
+        });
+    }
+    {
+        let w = ui.as_weak();
         ui.on_win_drag(move || {
             use slint::winit_030::WinitWindowAccessor;
             if let Some(ui) = w.upgrade() {

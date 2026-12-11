@@ -151,6 +151,8 @@ export component AppWindow inherits Window {
     callback login(string, string, bool);
     callback create-account(string, string, string, string, bool);
     callback win-drag();
+    // dragging an edge or corner of the window: n, s, e, w, ne, nw, se, sw
+    callback win-resize(string);
     in-out property <bool> intro: true;
     in-out property <bool> compact: true;
     callback morph(bool);
@@ -275,5 +277,25 @@ export component AppWindow inherits Window {
         if signed-in && Ui.card-open: TouchArea { clicked => { Ui.card-open = false; } }
         if signed-in && Ui.card-open: UserCard { area-w: parent.width; area-h: parent.height; }
         if signed-in: BadgeTip { area-w: parent.width; }
+
+        // the window edges: grab one and pull to make SUBNET bigger or smaller
+        if !root.is-maximized: Rectangle {
+            property <length> e: 5px;
+            property <length> c: 12px;
+            for z in [
+                { d: "n", x: 1, y: 0, w: 0, h: 0 }, { d: "s", x: 1, y: 2, w: 0, h: 0 },
+                { d: "w", x: 0, y: 1, w: 0, h: 0 }, { d: "e", x: 2, y: 1, w: 0, h: 0 },
+                { d: "nw", x: 0, y: 0, w: 1, h: 1 }, { d: "ne", x: 2, y: 0, w: 1, h: 1 },
+                { d: "sw", x: 0, y: 2, w: 1, h: 1 }, { d: "se", x: 2, y: 2, w: 1, h: 1 },
+            ]: TouchArea {
+                property <bool> corner: z.w == 1;
+                x: z.x == 0 ? 0px : z.x == 2 ? parent.width - (corner ? c : e) : c;
+                y: z.y == 0 ? 0px : z.y == 2 ? parent.height - (corner ? c : e) : c;
+                width: corner ? c : (z.x == 1 ? parent.width - 2 * c : e);
+                height: corner ? c : (z.y == 1 ? parent.height - 2 * c : e);
+                mouse-cursor: z.d == "n" || z.d == "s" ? ns-resize : z.d == "e" || z.d == "w" ? ew-resize : z.d == "nw" || z.d == "se" ? nwse-resize : nesw-resize;
+                pointer-event(ev) => { if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left { root.win-resize(z.d); } }
+            }
+        }
     }
 }
