@@ -26,13 +26,6 @@ pub fn svg(id: &str) -> Option<&'static [u8]> {
         "fiber-8" => include_bytes!("../ui/badges/tiers/fiber-8.svg"),
         "fiber-9" => include_bytes!("../ui/badges/tiers/fiber-9.svg"),
         "classic-1" => include_bytes!("../ui/badges/tiers/classic-1.svg"),
-        "classic-2" => include_bytes!("../ui/badges/tiers/classic-2.svg"),
-        "classic-3" => include_bytes!("../ui/badges/tiers/classic-3.svg"),
-        "classic-4" => include_bytes!("../ui/badges/tiers/classic-4.svg"),
-        "classic-5" => include_bytes!("../ui/badges/tiers/classic-5.svg"),
-        "classic-6" => include_bytes!("../ui/badges/tiers/classic-6.svg"),
-        "classic-7" => include_bytes!("../ui/badges/tiers/classic-7.svg"),
-        "classic-8" => include_bytes!("../ui/badges/tiers/classic-8.svg"),
         "uplink-1" => include_bytes!("../ui/badges/tiers/uplink-1.svg"),
         "uplink-2" => include_bytes!("../ui/badges/tiers/uplink-2.svg"),
         "uplink-3" => include_bytes!("../ui/badges/tiers/uplink-3.svg"),
@@ -53,8 +46,8 @@ pub fn svg(id: &str) -> Option<&'static [u8]> {
 /// How a badge moves: 0 still, 1 a shine passes over it, 2 shine and sparkles.
 pub fn fx(id: &str) -> i32 {
     match id {
-        "age-9" | "age-10" | "age-11" | "age-12" | "fiber-5" | "fiber-6" | "fiber-7" | "classic-5" | "classic-6" | "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" | "alpha" | "partner" => 1,
-        "age-13" | "age-14" | "age-15" | "age-16" | "fiber-8" | "fiber-9" | "classic-7" | "classic-8" | "uplink-11" | "uplink-12" | "uplink-13" => 2,
+        "age-9" | "age-10" | "age-11" | "age-12" | "fiber-5" | "fiber-6" | "fiber-7" | "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" | "alpha" | "partner" => 1,
+        "age-13" | "age-14" | "age-15" | "age-16" | "fiber-8" | "fiber-9" | "uplink-11" | "uplink-12" | "uplink-13" => 2,
         _ => 0,
     }
 }

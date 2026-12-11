@@ -403,36 +403,36 @@ for i, m in enumerate(FIB):
     names.append(badge(f"fiber-{i+1}", outer, inner, rim, core, glow, g_fiber(2.4 + 0.05 * i), back, front))
     FX[f"fiber-{i+1}"] = 0 if i < 4 else (1 if i < 7 else 2)
 
-# ---------------------------------------------------------------- Fiber Classic, 8 badges: one right away, then up to four years
-CLA = [
-    ("cyan", ("#03192a", "#0d6a9a"), "#3fd4ff"),
-    ("cyan", ("#03192a", "#0d6a9a"), "#3fd4ff"),
-    ("silver", ("#06142a", "#1d5c9a"), "#9fdcff"),
-    ("silver", ("#06142a", "#1d5c9a"), "#9fdcff"),
-    ("platinum", ("#06142a", "#2a6fb0"), "#cfefff"),
-    ("aurora", ("#061a2a", "#1d5c8a"), "#59e1d4"),
-    ("aurora", ("#061a2a", "#1d7c9a"), "#7ff4e4"),
-    ("opal", ("#0a1030", "#3d6dff"), "#9fe8ff"),
-]
-for i, (m, core, glow) in enumerate(CLA):
-    rim, _, _ = mat(m)
-    outer = [rounded(24, 8), rounded(26.5, 9), rounded(27, 9), poly(8, 30, -90 + 22.5), star(8, 30.5, 26.5, -90 + 22.5),
-             star(12, 30.5, 26.5), star(16, 31, 27), star(24, 31, 27.5)][i]
-    inner = rounded(19 + 0.2 * i, 6.5)
-    back = ""
-    if i >= 2:
-        back += shards(glow)
-    if i >= 4:
-        back += laurel("#e6fbff")
-    if i >= 5:
-        back = rays(12, glow, 0.16) + back
-    if i == 7:
-        back = orbit("#ffffff", 16) + back
-    front = sparkle(50, 13, 3.2) + (sparkle(14, 14, 2.4, op=0.85) if i >= 3 else "") + (sparkle(51, 48, 2.2, op=0.7) if i >= 5 else "")
-    if i >= 6:
-        front += crown("url(#rim)")
-    names.append(badge(f"classic-{i+1}", outer, inner, rim, core, glow, g_fiber(2.3), back, front))
-    FX[f"classic-{i+1}"] = 0 if i < 4 else (1 if i < 6 else 2)
+# ---------------------------------------------------------------- Fiber Classic: one badge, the Fiber mark in silver, free-standing
+def classic():
+    strands = ['M14 50 C24 49.5 33 42 42 20', 'M14 41.5 C24 41.5 33 36.5 46.5 24', 'M14 33 C22 33.5 32 31 50.5 27.5']
+    def lay(stroke, w, extra=""):
+        return "".join(f'<path d="{d}" stroke="{stroke}" stroke-width="{w}" stroke-linecap="round" fill="none" {extra}/>' for d in strands)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<linearGradient id="ag" x1="14" y1="18" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.35" stop-color="#e3e8f2"/><stop offset="0.6" stop-color="#9aa5bb"/><stop offset="0.8" stop-color="#dfe5ef"/><stop offset="1" stop-color="#7d879d"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
+</defs>
+<g filter="url(#glow)" opacity="0.55">{lay("#dfe8ff", 7)}</g>
+<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.6)">{lay("#0b0d16", 6.4)}</g>
+{lay("#3c4256", 6.6)}
+{lay("url(#ag)", 5)}
+<g transform="translate(-0.4 -0.7)">{lay("#ffffff", 1.2, 'stroke-opacity="0.75"')}</g>
+{sparkle(44.5, 18.5, 5.4, "#ffffff")}
+{sparkle(51, 24.5, 3.2, "#eef2fa", 0.9)}
+{sparkle(13, 22, 2.2, "#ffffff", 0.75)}
+</svg>'''
+    with open(os.path.join(OUT, "classic-1.svg"), "w", encoding="utf-8") as f:
+        f.write(svg)
+    names.append("classic-1")
+    FX["classic-1"] = 0
+
+classic()
+for k in range(2, 9):
+    old = os.path.join(OUT, f"classic-{k}.svg")
+    if os.path.exists(old):
+        os.remove(old)
 
 # ---------------------------------------------------------------- Uplinks, 13 badges: from a quiet outline to everything at once
 UPL = ["rose", "pink", "coral", "amber", "gold", "lime", "emerald", "teal", "cyan", "azure", "indigo", "violet", "opal"]

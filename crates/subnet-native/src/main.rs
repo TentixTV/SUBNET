@@ -1026,12 +1026,12 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
 
     let t = wallet::classic_tiers();
     let cs = since_of("fiber-classic").filter(|_| classic.is_some() || cla > 0);
-    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { classic.is_some() || cla > 0 } else { cla >= x.months }, cs);
-    g.set_classic_next(next_text(&t, r, cla, "Mit Fiber Classic bekommst du das erste Abzeichen sofort.").into());
+    let (items, cur, r) = tier_items(&t, |_, _| classic.is_some() && fiber.is_none(), cs);
+    g.set_classic_next(if classic.is_some() && fiber.is_none() { "Du hast das Abzeichen, solange Fiber Classic läuft.".to_string() } else { "Das Abzeichen gibt es, solange du nur Fiber Classic hast. Mit Fiber zeigt dein Profil das Fiber-Abzeichen.".to_string() }.into());
     if cur.owned {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("classic", "Fiber Classic", "#7fd0ff", &items, r, cla, "Mit Fiber Classic bekommst du das erste Abzeichen sofort.", cs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
+    ladders.push(ladder("classic", "Fiber Classic", "#c9d2e3", &items, r, cla, "Gibt es, solange du nur Fiber Classic hast. Es hat keine Stufen.", cs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
     g.set_classic_tiers(model(items));
     g.set_classic_cur(cur);
 
@@ -1091,7 +1091,8 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
     }
     let cla = w.months("fiber-classic");
     let cla_on = w.active("fiber-classic").is_some();
-    if let Some(t) = top(wallet::classic_tiers(), &|i, t| if i == 0 { cla_on || cla > 0 } else { cla >= t.months }) {
+    // only while Classic runs on its own: with Fiber the Fiber badge stands for both
+    if let Some(t) = top(wallet::classic_tiers(), &|_, _| cla_on && !fib_on) {
         let sub = since_of("fiber-classic").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
         out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
     }

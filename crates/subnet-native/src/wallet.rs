@@ -337,8 +337,9 @@ const AGE_NAMES: [&str; 16] = [
 const AGE_MONTHS: [u32; 16] = [1, 2, 3, 6, 9, 12, 18, 24, 36, 48, 60, 72, 84, 96, 108, 120];
 const FIBER_NAMES: [&str; 9] = ["Fiber", "Fiber Bronze", "Fiber Silber", "Fiber Gold", "Fiber Platin", "Fiber Diamant", "Fiber Smaragd", "Fiber Rubin", "Fiber Opal"];
 const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
-const CLASSIC_NAMES: [&str; 8] = ["Fiber Classic", "Classic Frost", "Classic Eis", "Classic Kristall", "Classic Polar", "Classic Aurora", "Classic Nordlicht", "Classic Legende"];
-const CLASSIC_MONTHS: [u32; 8] = [0, 1, 3, 6, 12, 24, 36, 48];
+/// Fiber Classic has one badge and no ladder.
+const CLASSIC_NAMES: [&str; 1] = ["Fiber Classic"];
+const CLASSIC_MONTHS: [u32; 1] = [0];
 const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 21, 24];
 
 pub fn span(months: u32) -> String {
