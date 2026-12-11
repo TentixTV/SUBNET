@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/subnet-core", "crates/subnet-native", "crates/subnet-installer"]
+members = ["crates/subnet-core", "crates/subnet-native", "crates/subnet-installer", "crates/subnet-server"]
 
 [workspace.package]
 version = "0.2.0"
