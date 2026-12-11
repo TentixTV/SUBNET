@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.007-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.008-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
@@ -15,11 +15,11 @@
 
 </div>
 
-> **Status:** v0.1.007, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.008, Alpha. Es gibt noch keinen öffentlichen Download.
 >
-> **Neu in v0.1.007:** 12 Farbthemen, GIFs, Sticker und Emojis in einem Fenster, Geschenke verschicken, eine Wallet mit SUBNET Guthaben und Geschenkcodes, ein Shop, Aufgaben, Abonnements mit Maskottchen Orbi, 39 neue Abzeichen-Stufen, starke Rauschunterdrückung fürs Mikrofon, alle rechtlichen Texte und ein eigener Installer.
+> **Neu in v0.1.008:** Freunde per SUBNET-ID oder Benutzername, Direktchats mit Profil daneben, Servereinstellungen mit Rollen und Rechten, Kanalrechte pro Rolle, Kick und Bann mit Begründung, Audit-Log, Rechtsklick-Menüs, Spiel- und Spotify-Erkennung, eine animierte Wallet-Karte, neu gezeichnete Abzeichen und ein Zweitkonto mit Fiber.
 
-![SUBNET v0.1.007: GIFs im Chat mit Favoriten](docs/screenshots/58-nativ-gif-favoriten.png)
+![SUBNET v0.1.008](docs/promo/hero.png)
 
 ## Was ist SUBNET?
 
@@ -98,7 +98,23 @@ Geräte direkt miteinander.
 - **Rauschunterdrückung:** ein neuronales Netz läuft komplett auf deinem PC und filtert Lüfter, Tastatur und Straßenlärm. "Stark" nutzt zwei Durchgänge und ein Sprach-Gate.
 - Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, tief und gedämpft, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.007)
+## So sieht SUBNET aus (v0.1.008)
+
+![Freunde und Direktchats](docs/promo/social.png)
+
+![Server, Rollen und Rechte](docs/promo/server.png)
+
+![Wallet und Zweitkonto](docs/promo/wallet.png)
+
+| | |
+|---|---|
+| ![Direktchat](docs/screenshots/74-nativ-direktnachricht.png) | ![Profil mit Aktivität](docs/screenshots/73-nativ-profil-aktivitaet.png) |
+| ![Rollen](docs/screenshots/78-nativ-rollen.png) | ![Kanalrechte](docs/screenshots/77-nativ-kanal-rechte.png) |
+| ![Rechtsklick auf einen Kanal](docs/screenshots/76-nativ-rechtsklick-kanal.png) | ![Audit-Log](docs/screenshots/79-nativ-audit-log.png) |
+| ![Wallet-Karte](docs/screenshots/81-nativ-wallet-karte.png) | ![Konten](docs/screenshots/80-nativ-konten.png) |
+| ![Abzeichen](docs/screenshots/82-nativ-abzeichen-neu.png) | ![Verbindungen](docs/screenshots/83-nativ-verbindungen.png) |
+
+### Aus v0.1.007
 
 | | |
 |---|---|
@@ -139,17 +155,14 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
+- **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit kommen Freundschaftsanfragen, Direktnachrichten, Einladungen, Geschenke und gesendetes Guthaben auch auf anderen Geräten an. Auf einem PC laufen sie schon heute zwischen den Konten.
+- **Sprach- und Videokanäle:** Bitrate, Videoqualität, Personenlimit und Region lassen sich schon einstellen. Anrufe direkt zwischen den Geräten kommen mit dem Netzwerk-Update.
 - **Englisch als App-Sprache:** die Einstellung ist schon da, die Übersetzung aller Texte kommt als Nächstes. Danach Japanisch, Russisch, Spanisch und weitere.
-- **GIF-Suche:** Favoriten und GIFs im Chat laufen schon, die Suche wird gerade freigeschaltet.
-- **Geschenke zustellen:** verschickte Geschenke kommen mit dem Netzwerk-Update beim Empfänger an. Bis dahin kannst du sie zurücknehmen oder selbst einlösen.
-- **Echte Zahlungen:** Kreditkarte, PayPal und Co. gehen mit dem offiziellen Start live. Bis dahin gibt es Guthaben über Geschenkcodes.
-- **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
-- **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
-- **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
-- **Moderation:** Meldungen und Nutzer-Prüfung für das Team.
-- **Fiber:** freischalten, sobald alles andere stabil läuft.
+- **Altersprüfung:** nötig fürs Guthaben-Senden an Freunde und für Kanäle ab 18.
+- **Echte Zahlungen:** Kreditkarte, PayPal und Co. gehen mit dem offiziellen Start live. Bis dahin gibt es Guthaben über Geschenkcodes. Fiber lässt sich mit Guthaben schon kaufen.
+- **Moderation fürs Team:** Meldungen und Nutzer-Prüfung.
 
-Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat mit GIFs, Stickern, Emojis, Geschenken und Formatierung, die 5 Status mit Status-Studio, Profile mit Pronomen und Biografie, Abzeichen mit Stufen, 12 Farbthemen, Wallet, Shop, Aufgaben, Rauschunterdrückung, eigene Sounds, Link-Schutz, Einstellungen und ein eigener Installer.
+Fertig ist bisher: lokale Konten mit Zweitkonto, Freunde und Direktchats, Server mit Vorlagen, Rollen, Rechten pro Kanal, Kick, Bann und Audit-Log, Chat mit GIFs, Stickern, Emojis, Geschenken und Formatierung, die 5 Status mit Status-Studio, Profile mit Aktivität, Spiel- und Spotify-Erkennung, Abzeichen mit Stufen, 12 Farbthemen, Wallet, Shop, Aufgaben, Rauschunterdrückung, eigene Sounds, Link-Schutz, Einstellungen und ein eigener Installer.
 
 ## Roadmap
 
@@ -205,7 +218,7 @@ Geschenkcodes für Guthaben, Fiber oder Shop-Artikel erzeugt `node scripts/grant
 
 ### Versionen
 
-Intern SemVer (`0.1.7`), angezeigt als `v0.1.007`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.8`), angezeigt als `v0.1.008`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

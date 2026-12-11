@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.008 (alpha)
+
+- **Profile:** the status sits in a speech bubble next to the avatar, the bio has no box, main badges show on the profile and more badges open from a "+N" chip on hover. The profile scrolls and shows the current activity.
+- **Unsaved changes:** a bar sticks to the bottom; leaving with unsaved changes makes it shake, glow and turn red.
+- **Status Studio** moved under Profile. Tabs fade smoothly, "Bewegung reduzieren" is off by default, and the side menu highlights the right sub-section while scrolling.
+- **Badges:** all 46 badges redrawn, an animated Alpha medal with its own tooltip, Fiber and Fiber Classic badges up to 4 years with the first one right away, Uplink badges from plain to wild with their time on the band, a verified server badge, and owned badges come first.
+- **Wallet:** an animated card with the account number (your SUBNET ID) and owner, the gift code field types as XXXX-XXXX-XXXX-XXXX, and Orbi moves smoothly. Fiber can be bought with credit in a checkout; other payment methods say they are not available yet in this phase and charge nothing.
+- **Sending credit to friends:** from the direct chat, only after three months of friendship and with both accounts verified 18+. Credit is never paid out, and sending to yourself is not allowed. The wallet terms explain the rules.
+- **Friends:** add by SUBNET ID or username (unique, at least 3 characters), with Online, All, Pending and Blocked tabs. Direct chats show the friend's profile on the right with activity, friendship length, "Guthaben senden" and "Fiber schenken". A test friend answers to try everything out.
+- **Members:** grouped by Online, Busy, Do not disturb and Offline with the counts side by side on top.
+- **Activity:** running games and the current Spotify song are detected on the PC and shown on the profile and under "Gerade aktiv", each can be turned off. A new "Verbindungen" page lists connected accounts.
+- **Server settings:** overview, roles, members, bans and audit log. Roles are ranked and sortable, each with its own rights; @everyone is the default role and cannot be deleted; Administrator can do everything. The owner cannot be kicked and can hand the server to someone else.
+- **Channel settings:** name, topic, slow mode, content visibility (Standard, Spoiler, 18+), bitrate 8 to 96 kbps, video quality, user limit and region for voice channels, a private switch, and rights per role with deny, neutral and allow.
+- **Moderation:** kick and ban always ask for confirmation and a reason, which lands in the audit log. Bans can be lifted.
+- **Right-click menus** on channels and members.
+- **GIF server pictures** play when you point at them in the server bar.
+- **Accounts:** switch between accounts from the menu at the bottom left. With Fiber you get a second account that shares credit and quests with the main one; without Fiber it is locked but can be merged into the main account. Sharing accounts is not allowed.
+
+![Direktchat](docs/screenshots/74-nativ-direktnachricht.png)
+![Rollen](docs/screenshots/78-nativ-rollen.png)
+![Kanalrechte](docs/screenshots/77-nativ-kanal-rechte.png)
+![Konten](docs/screenshots/80-nativ-konten.png)
+
 ## v0.1.007 (alpha)
 
 - **Start animation:** always plays after SUBNET was fully closed from the tray, also with "Bewegung reduzieren" on. Starting minimised with Windows skips it.

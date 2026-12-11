@@ -1390,7 +1390,9 @@ fn main() -> Result<(), slint::PlatformError> {
                     let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
                     let _ = app.update(|d, _| Ok(social::push_dm(d, social::TEST_ID, social::TEST_ID, &reply)));
                     ui.global::<Ui>().set_dm_typing(false);
-                    if let Some(s) = app.data().map(|d| d.settings) {
+                    // no sound while this chat is open: you already see the answer
+                    let open = ui.global::<Ui>().get_view() == "dm" && app.dm == social::TEST_ID && ui.global::<Ui>().get_overlay().is_empty();
+                    if let Some(s) = app.data().map(|d| d.settings).filter(|_| !open) {
                         if s.ui_sounds {
                             app.sound.play("message", s.sound_volume);
                         }
