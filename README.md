@@ -167,12 +167,8 @@ Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat mit GIFs, S
 
 | Ebene | Technik | Warum |
 |---|---|---|
-| Native App | Rust + Slint (`crates/subnet-native`) | zeichnet die Oberfläche selbst über die GPU (OpenGL, sonst Software), kein Browser, keine DLL |
+| Native App | Rust (`crates/subnet-native`) | zeichnet die Oberfläche selbst über die GPU (OpenGL, sonst Software), kein Browser, keine DLL |
 | Kern-Logik | Rust-Crates in `crates/` | ohne UI-Abhängigkeiten, später auch für iOS und Android nutzbar |
-
-Die native Oberfläche ist mit [Slint](https://slint.dev) gebaut (Royalty-free License).
-
-[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-dark.svg)](https://slint.dev)
 
 ### Ordner
 
@@ -180,7 +176,7 @@ Die native Oberfläche ist mit [Slint](https://slint.dev) gebaut (Royalty-free L
 assets/brand/        Logo (subnet-mark.png) und App-Icon
 assets/sounds/       eigene UI-Sounds
 crates/subnet-core/  plattformunabhängiger Kern: Konten, Daten, Medien, Sitzung, Versionen
-crates/subnet-native/ die App (Slint-Oberfläche in ui/, Logik in src/)
+crates/subnet-native/ die App (Oberfläche in ui/, Logik in src/)
 crates/subnet-installer/ der Installer, der die App mitbringt
 docs/legal/          alle rechtlichen Texte (auch in der App)
 scripts/             Build-Helfer und Abzeichen-Codes
