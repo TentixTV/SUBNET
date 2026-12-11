@@ -1,0 +1,19 @@
+// The Orbi sticker pack. The order matches STICKERS in src/main.rs.
+export struct StickerDef { id: string, name: string, img: image }
+
+export global Stickers {
+    out property <[StickerDef]> list: [
+        { id: "orbi-hallo", name: "Hallo", img: @image-url("stickers/orbi-hallo.svg") },
+        { id: "orbi-verliebt", name: "Verliebt", img: @image-url("stickers/orbi-verliebt.svg") },
+        { id: "orbi-lol", name: "LOL", img: @image-url("stickers/orbi-lol.svg") },
+        { id: "orbi-wow", name: "Wow", img: @image-url("stickers/orbi-wow.svg") },
+        { id: "orbi-traurig", name: "Traurig", img: @image-url("stickers/orbi-traurig.svg") },
+        { id: "orbi-muede", name: "Müde", img: @image-url("stickers/orbi-muede.svg") },
+        { id: "orbi-party", name: "Party", img: @image-url("stickers/orbi-party.svg") },
+        { id: "orbi-daumen", name: "Daumen hoch", img: @image-url("stickers/orbi-daumen.svg") },
+        { id: "orbi-wuetend", name: "Wütend", img: @image-url("stickers/orbi-wuetend.svg") },
+        { id: "orbi-cool", name: "Cool", img: @image-url("stickers/orbi-cool.svg") },
+        { id: "orbi-danke", name: "Danke", img: @image-url("stickers/orbi-danke.svg") },
+        { id: "orbi-hmm", name: "Hmm", img: @image-url("stickers/orbi-hmm.svg") },
+    ];
+}

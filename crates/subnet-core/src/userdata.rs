@@ -166,6 +166,11 @@ pub struct Settings {
     pub output_volume: f32,
     pub quests_claimed: Vec<String>,
     pub gif_favorites: Vec<String>,
+    pub emoji_favorites: Vec<String>,
+    /// Most recently used emoji first.
+    pub emoji_recent: Vec<String>,
+    /// Others do not see when you type.
+    pub silent_typing: bool,
 }
 
 impl Default for Settings {
@@ -210,6 +215,9 @@ impl Default for Settings {
             output_volume: 1.0,
             quests_claimed: Vec::new(),
             gif_favorites: Vec::new(),
+            emoji_favorites: Vec::new(),
+            emoji_recent: Vec::new(),
+            silent_typing: false,
         }
     }
 }
@@ -290,6 +298,24 @@ pub struct Transaction {
     pub amount_cents: i64,
 }
 
+/// A plan bought as a gift. It waits here until the friend gets it, can be
+/// taken back for a refund, or redeemed by the buyer.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SentGift {
+    pub id: String,
+    /// "fiber" or "fiber-classic".
+    pub plan: String,
+    pub months: u32,
+    pub cents: i64,
+    pub note: String,
+    /// "confetti", "stars" or "".
+    pub effect: String,
+    pub ts: u64,
+    /// "open", "back" (refunded) or "self" (redeemed by the buyer).
+    pub state: String,
+}
+
 /// SUBNET balance, gifts, shop items and subscriptions of one account.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(rename_all = "camelCase", default)]
@@ -307,6 +333,7 @@ pub struct Wallet {
     pub payment_methods: Vec<String>,
     /// Quest progress counters by quest id.
     pub quest_progress: std::collections::BTreeMap<String, u32>,
+    pub sent_gifts: Vec<SentGift>,
 }
 
 impl Wallet {

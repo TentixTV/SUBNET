@@ -18,6 +18,7 @@ mod tray;
 mod wallet;
 mod tier_art;
 mod gifs;
+mod emoji;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -188,6 +189,7 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_underline(s.underline_links);
     g.set_s_high_contrast(s.high_contrast);
     g.set_s_dev_mode(s.dev_mode);
+    g.set_s_silent_typing(s.silent_typing);
     g.set_s_tray(s.minimize_to_tray);
     g.set_s_autostart(s.start_with_windows);
     g.set_s_start_min(s.start_minimized);
@@ -328,6 +330,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
         fill_gif_favs(ui, &data.settings.gif_favorites);
     }
+    fill_emoji(&g, &data.settings);
     apply_theme(&ui.global::<Theme>(), &data.settings);
     g.set_pronouns(data.profile.pronouns.clone().into());
     g.set_mic_muted(data.settings.mic_muted);
@@ -778,6 +781,68 @@ fn gif_item(ui: &AppWindow, url: &str, preview: &str, fav: bool) -> GifItem {
         (ModelRc::default(), 100)
     });
     GifItem { url: url.into(), preview: preview.into(), frames, ms, fav }
+}
+
+/// The Orbi stickers; the order matches ui/stickers.slint.
+pub const STICKERS: [&str; 12] = [
+    "orbi-hallo", "orbi-verliebt", "orbi-lol", "orbi-wow", "orbi-traurig", "orbi-muede",
+    "orbi-party", "orbi-daumen", "orbi-wuetend", "orbi-cool", "orbi-danke", "orbi-hmm",
+];
+
+thread_local! {
+    static EMOJI_KEY: RefCell<(Vec<String>, Vec<String>)> = RefCell::new((vec!["-".into()], Vec::new()));
+}
+
+/// Emoji categories for the picker: favourites, recently used, then the set.
+/// Only rebuilt when favourites or recent ones changed.
+fn fill_emoji(g: &Ui, s: &userdata::Settings) {
+    let key = (s.emoji_favorites.clone(), s.emoji_recent.clone());
+    if EMOJI_KEY.with(|k| *k.borrow() == key) {
+        return;
+    }
+    EMOJI_KEY.with(|k| *k.borrow_mut() = key);
+    let item = |e: &str| EmojiItem { e: e.into(), name: emoji::name_of(e).into() };
+    let ic = |id: &str| -> SharedString {
+        match id {
+            "favs" => "M10 2.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.9l5-.7z",
+            "recent" => "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M10 6v4l2.6 1.6",
+            "smileys" => "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M7 11.8a3.6 3.6 0 006 0M7.6 8.2v.1M12.4 8.2v.1",
+            "people" => "M10 9.5a3.2 3.2 0 1 0 0 -6.4a3.2 3.2 0 1 0 0 6.4zM4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5",
+            "nature" => "M4 16C4 9 8 4 16 4c0 8-5 12-12 12zM4 16l7-7",
+            "food" => "M10 6.6c-1.6-1.4-6-1.6-6 3.4 0 3.7 2.6 6.6 4.3 6.6.8 0 1.1-.4 1.7-.4s.9.4 1.7.4c1.7 0 4.3-2.9 4.3-6.6 0-5-4.4-4.8-6-3.4zM10 6.6c0-2 1-3.2 2.6-3.6",
+            "activity" => "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M10 3c-2.4 2-2.4 12 0 14M3.6 7.5c4 1.3 8.8 1.3 12.8 0M3.6 12.5c4-1.3 8.8-1.3 12.8 0",
+            "travel" => "M3.5 13v-2.5l1.6-4a1.5 1.5 0 0 1 1.4 -1h7a1.5 1.5 0 0 1 1.4 1l1.6 4V13a1 1 0 0 1 -1 1h-11a1 1 0 0 1 -1 -1zM3.5 10.5h13M6 14v1.5M14 14v1.5",
+            "objects" => "M7.5 14.5h5M8 17h4M10 2.8a5 5 0 0 0 -3 9c.6.5 1 1.2 1 2v.7h4v-.7c0-.8.4-1.5 1-2a5 5 0 0 0 -3 -9z",
+            _ => "M5 15L15 5M6.5 4.8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0 -3.2M13.5 12a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0 -3.2",
+        }
+        .into()
+    };
+    let mut cats: Vec<(&str, &str, Vec<EmojiItem>)> = vec![
+        ("favs", "Favoriten", s.emoji_favorites.iter().map(|e| item(e)).collect()),
+        ("recent", "Häufig verwendet", s.emoji_recent.iter().take(18).map(|e| item(e)).collect()),
+    ];
+    for c in emoji::CATS.iter() {
+        let items = emoji::all().filter(|(id, _, _)| *id == c.id).map(|(_, e, w)| EmojiItem { e: e.into(), name: w.split(' ').next().unwrap_or("").into() }).collect();
+        cats.push((c.id, c.label, items));
+    }
+    let mut top = 0.0f32;
+    let out: Vec<EmojiCat> = cats
+        .into_iter()
+        .map(|(id, label, items)| {
+            let n = items.len();
+            let c = EmojiCat { id: id.into(), label: label.into(), icon: ic(id), items: ModelRc::new(VecModel::from(items)), top };
+            let header = if n > 0 || id == "favs" { 32.0 } else { 0.0 };
+            let empty_note = if n == 0 && id == "favs" { 40.0 } else { 0.0 };
+            let rows = (n as f32 / 9.0).ceil() * 40.0 + if n > 0 { 8.0 } else { 0.0 };
+            top += header + empty_note + rows;
+            c
+        })
+        .collect();
+    g.set_emoji_cats(ModelRc::new(VecModel::from(out)));
+    let favs: Vec<SharedString> = s.emoji_favorites.iter().map(|e| e.into()).collect();
+    g.set_emoji_favs(ModelRc::new(VecModel::from(favs)));
+    let list = s.emoji_favorites.clone();
+    g.on_emoji_is_fav(move |e, _| list.iter().any(|f| f.as_str() == e.as_str()));
 }
 
 fn fill_gif_favs(ui: &AppWindow, favs: &[String]) {
@@ -1302,6 +1367,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 "underline_links" => s.underline_links = v,
                 "high_contrast" => s.high_contrast = v,
                 "dev_mode" => s.dev_mode = v,
+                "silent_typing" => s.silent_typing = v,
                 "minimize_to_tray" => s.minimize_to_tray = v,
                 "start_with_windows" => {
                     s.start_with_windows = v;
@@ -1640,6 +1706,81 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
             });
         });
+    });
+    on!(ui, app, on_emoji_search, |ui, app, q| {
+        drop(app);
+        let items: Vec<EmojiItem> = emoji::search(&q).into_iter().map(|(e, n)| EmojiItem { e: e.into(), name: n.into() }).collect();
+        ui.global::<Ui>().set_emoji_results(ModelRc::new(VecModel::from(items)));
+    });
+    on!(ui, app, on_emoji_used, |ui, app, e| {
+        let e = e.to_string();
+        let _ = app.update(move |d, _| {
+            let r = &mut d.settings.emoji_recent;
+            r.retain(|x| *x != e);
+            r.insert(0, e);
+            r.truncate(27);
+            Ok(())
+        });
+    });
+    on!(ui, app, on_emoji_fav, |ui, app, e| {
+        let e = e.to_string();
+        let r = app.update(move |d, _| {
+            let f = &mut d.settings.emoji_favorites;
+            if f.contains(&e) {
+                f.retain(|x| *x != e);
+            } else {
+                f.insert(0, e);
+                f.truncate(36);
+            }
+            Ok(d.settings.clone())
+        });
+        if let Ok(s) = r {
+            fill_emoji(&ui.global::<Ui>(), &s);
+        }
+    });
+    on!(ui, app, on_sticker_send, |ui, app, id| {
+        drop(app);
+        if STICKERS.contains(&id.as_str()) {
+            ui.global::<Ui>().invoke_send(format!("sticker:{id}").into());
+        }
+    });
+    on!(ui, app, on_gift_buy, |ui, app| {
+        let g = ui.global::<Ui>();
+        let (plan, months, note, effect) = (g.get_gift_plan().to_string(), g.get_gift_months().max(1) as u32, g.get_gift_note().to_string(), g.get_gift_effect().to_string());
+        let r = app.update(move |d, _| Ok(wallet::buy_gift(&mut d.wallet, &plan, months, &note, &effect)));
+        match r {
+            Ok(Ok(id)) => {
+                g.set_gift_error("".into());
+                g.set_gift_step(1);
+                g.set_overlay("".into());
+                drop(app);
+                g.invoke_send(format!("gift:{id}").into());
+            }
+            Ok(Err(e)) => g.set_gift_error(format!("{e} Lade Guthaben auf oder löse einen Code ein.").into()),
+            Err(e) => g.set_gift_error(e.into()),
+        }
+    });
+    on!(ui, app, on_gift_take_back, |ui, app, id| {
+        let id = id.to_string();
+        let r = app.update(move |d, _| Ok(wallet::take_back(&mut d.wallet, &id)));
+        let msg = match r {
+            Ok(Ok(m)) => m,
+            Ok(Err(e)) => e.to_string(),
+            Err(e) => e,
+        };
+        ui.global::<Ui>().set_toast(msg.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_gift_keep, |ui, app, id| {
+        let id = id.to_string();
+        let r = app.update(move |d, _| Ok(wallet::keep_gift(&mut d.wallet, &id)));
+        let msg = match r {
+            Ok(Ok(m)) => m,
+            Ok(Err(e)) => e.to_string(),
+            Err(e) => e,
+        };
+        ui.global::<Ui>().set_toast(msg.into());
+        refresh(&ui, &mut app);
     });
     on!(ui, app, on_gif_send, |ui, app, url| {
         drop(app);

@@ -7,7 +7,7 @@
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
-use subnet_core::userdata::{UserData, Wallet};
+use subnet_core::userdata::{SentGift, UserData, Wallet};
 
 const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
 const DAY: u64 = 24 * 3600;
@@ -116,6 +116,60 @@ pub fn subscribe(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
     }
     w.log("purchase", p.name, -p.cents);
     Ok(format!("{} ist aktiv. Danke!", p.name))
+}
+
+// ------------------------------------------------------------------ gifts
+
+/// Price of a gifted plan: (plan, months) -> cents and label.
+pub fn gift_price(plan: &str, months: u32) -> Option<(i64, String)> {
+    let name = match plan {
+        "fiber" => "Fiber",
+        "fiber-classic" => "Fiber Classic",
+        _ => return None,
+    };
+    let cents = match (plan, months) {
+        ("fiber", 1) => 799,
+        ("fiber", 12) => 7990,
+        ("fiber-classic", 1) => 299,
+        ("fiber-classic", 12) => 2990,
+        _ => return None,
+    };
+    let span = if months == 12 { "1 Jahr".to_string() } else { "1 Monat".to_string() };
+    Some((cents, format!("{name}, {span}")))
+}
+
+/// Buys a plan as a gift from the balance. Returns the gift id.
+pub fn buy_gift(w: &mut Wallet, plan: &str, months: u32, note: &str, effect: &str) -> Result<String, &'static str> {
+    let (cents, label) = gift_price(plan, months).ok_or("Dieses Geschenk gibt es nicht.")?;
+    if w.balance_cents < cents {
+        return Err("Dein SUBNET Guthaben reicht dafür nicht.");
+    }
+    w.balance_cents -= cents;
+    let ts = subnet_core::account::now_secs();
+    let id = format!("g{:x}{:03x}", ts, w.sent_gifts.len());
+    let note: String = note.trim().chars().take(190).collect();
+    w.sent_gifts.push(SentGift { id: id.clone(), plan: plan.into(), months, cents, note, effect: effect.into(), ts, state: "open".into() });
+    w.log("gift", &format!("Geschenk: {label}"), -cents);
+    Ok(id)
+}
+
+/// Takes an unopened gift back: the balance gets the full price again.
+pub fn take_back(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
+    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or("Dieses Geschenk ist schon weg.")?;
+    g.state = "back".into();
+    let (cents, label) = (g.cents, gift_price(&g.plan, g.months).map(|p| p.1).unwrap_or_default());
+    w.balance_cents += cents;
+    w.log("refund", &format!("Geschenk zurückgenommen: {label}"), cents);
+    Ok("Zurückgenommen. Das Geld ist wieder auf deinem Guthaben.".into())
+}
+
+/// The buyer keeps the gift for themself.
+pub fn keep_gift(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
+    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or("Dieses Geschenk ist schon weg.")?;
+    g.state = "self".into();
+    let (plan, months) = (g.plan.clone(), g.months);
+    w.add_months(&plan, months);
+    Ok("Eingelöst. Viel Spaß damit!".into())
 }
 
 // ------------------------------------------------------------------ quests
@@ -298,4 +352,26 @@ pub fn months_since(ts: u64) -> u32 {
 
 pub fn svg_image(id: &str) -> slint::Image {
     crate::tier_art::svg(id).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod gift_tests {
+    use super::*;
+
+    #[test]
+    fn gifts_cost_refund_and_keep() {
+        let mut w = Wallet { balance_cents: 1000, ..Default::default() };
+        assert!(buy_gift(&mut w, "fiber", 12, "", "").is_err());
+        let id = buy_gift(&mut w, "fiber", 1, "  hi  ", "confetti").unwrap();
+        assert_eq!(w.balance_cents, 201);
+        assert_eq!(w.sent_gifts[0].note, "hi");
+        take_back(&mut w, &id).unwrap();
+        assert_eq!(w.balance_cents, 1000);
+        assert!(take_back(&mut w, &id).is_err());
+        assert!(keep_gift(&mut w, &id).is_err());
+        let id = buy_gift(&mut w, "fiber-classic", 1, "", "").unwrap();
+        keep_gift(&mut w, &id).unwrap();
+        assert_eq!(w.months("fiber-classic"), 1);
+        assert!(buy_gift(&mut w, "uplink", 1, "", "").is_err());
+    }
 }

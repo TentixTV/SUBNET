@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -302,4 +302,28 @@ export global Ui {
     callback gif-search(string);
     callback gif-send(string);
     callback gif-fav(string, bool);
+
+    // ---- picker (GIFs, stickers, emoji), silent typing
+    in-out property <string> picker-tab: "gifs";
+    in-out property <[EmojiCat]> emoji-cats;
+    in-out property <[EmojiItem]> emoji-results;
+    in-out property <[string]> emoji-favs;
+    callback emoji-search(string);
+    callback emoji-used(string);
+    callback emoji-fav(string);
+    // second argument only makes the binding re-check when favourites change
+    pure callback emoji-is-fav(string, int) -> bool;
+    callback sticker-send(string);
+    in-out property <bool> s-silent-typing;
+
+    // ---- gifts
+    in-out property <int> gift-step: 1;
+    in-out property <string> gift-plan: "fiber";
+    in-out property <int> gift-months: 12;
+    in-out property <string> gift-note: "Du bist großartig. Viel Spaß mit deinem Geschenk!";
+    in-out property <string> gift-effect: "confetti";
+    in-out property <string> gift-error;
+    callback gift-buy();
+    callback gift-take-back(string);
+    callback gift-keep(string);
 }

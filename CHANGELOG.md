@@ -7,6 +7,10 @@
 - **Settings with sections:** every page has sub-sections in the side menu; clicking jumps there, scrolling moves the highlight along.
 - **Title bar:** the app icon top left, the current place in the middle, inbox, help and (with developer mode) developer tools on the right.
 - **GIFs in chat:** GIF links play animated inside the message, a heart saves them as favourites, and a GIF window next to the message box shows favourites and search.
+- **Message bar:** buttons for silent typing, gifts, GIFs, stickers and emoji, each with a hover hint.
+- **One picker for GIFs, stickers and emoji:** GIF favourites and search, the free Orbi sticker pack (12 stickers), over 500 emoji with German search words, favourites by right-click, "Häufig verwendet" and a preview line. Messages made only of emoji show large. Esc closes the picker.
+- **Gifts:** "Ein Geschenk senden" with Fiber and Fiber Classic cards, then "Fiber verschenken" with a gift card, an optional note (190 characters), one month or one year, and confetti or a star shower. It is paid from the SUBNET credit and appears as a card in the channel; until someone redeems it, the buyer can take it back for a full refund or keep it.
+- **Chat:** stays at the newest message while pictures load, and the hover colour over messages is subtle again in dark themes.
 - **Chat formatting:** bold, italic, strikethrough and code; text size, compact mode and message spacing under Darstellung.
 - **Profile:** pronouns after the name, a bio of up to 1000 characters with "Mehr anzeigen", status next to the avatar, "Ändern" and a delete button when hovering the avatar, and a colour field that drags smoothly.
 - **Wallet:** SUBNET credit, signed one-time gift codes for credit, Fiber, Fiber Classic, Uplinks and shop items, saved payment kinds (credit card, Visa, Mastercard, PayPal, Stripe, Sofort) and a transaction list. Real payments start with the official launch.
@@ -20,6 +24,8 @@
 - **Language and time:** German now, English next, more languages marked as coming soon; 12/24-hour and date formats.
 - **Installer:** `SUBNET_Installer.exe` is built next to `SUBNET.exe`, installs to the user's programs folder with shortcuts and an uninstall entry.
 
+![Sticker](docs/screenshots/69-nativ-sticker.png)
+![Fiber verschenken](docs/screenshots/72-nativ-fiber-verschenken.png)
 ![GIFs](docs/screenshots/58-nativ-gif-favoriten.png)
 ![Farbthemen](docs/screenshots/59-nativ-farbthemen.png)
 ![Abonnements](docs/screenshots/62-nativ-abonnements.png)

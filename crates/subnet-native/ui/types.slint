@@ -16,7 +16,18 @@ export struct MessageItem {
     frames: [image],
     ms: int,
     fav: bool,
+    jumbo: bool,
+    sticker: int,
+    gift: bool,
+    gift-id: string,
+    gift-title: string,
+    gift-note: string,
+    gift-plan: string,
+    gift-state: string,
+    gift-effect: string,
 }
+export struct EmojiItem { e: string, name: string }
+export struct EmojiCat { id: string, label: string, icon: string, items: [EmojiItem], top: float }
 export struct GifItem { url: string, preview: string, frames: [image], ms: int, fav: bool }
 export struct TemplateItem { id: string, label: string, channels: string, color: color, glyph: string }
 export struct Duration { label: string, secs: int }

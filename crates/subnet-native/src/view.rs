@@ -117,12 +117,38 @@ pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -
             frames: Default::default(),
             ms: 100,
             fav: data.settings.gif_favorites.iter().any(|f| f == m.content.trim()),
+            jumbo: crate::emoji::only_emoji(&m.content),
+            sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
+            ..gift_fields(&m.content, data)
         });
         last_author = m.author_id.clone();
         last_day = day;
         last_ts = m.created_at;
     }
     out
+}
+
+/// Gift card fields for a "gift:<id>" message, empty for any other.
+fn gift_fields(content: &str, data: &UserData) -> MessageItem {
+    let Some(id) = content.trim().strip_prefix("gift:") else { return MessageItem::default() };
+    let g = data.wallet.sent_gifts.iter().find(|g| g.id == id);
+    let plan = g.map(|g| g.plan.as_str()).unwrap_or("fiber");
+    let name = if plan == "fiber-classic" { "Fiber Classic" } else { "Fiber" };
+    let span = match g.map(|g| g.months) {
+        Some(12) => "1 Jahr",
+        _ => "1 Monat",
+    };
+    MessageItem {
+        gift: true,
+        gift_id: id.into(),
+        gift_title: format!("{name} für {span}").into(),
+        gift_note: g.map(|g| g.note.clone()).unwrap_or_default().into(),
+        gift_plan: plan.into(),
+        gift_state: g.map(|g| g.state.clone()).unwrap_or_default().into(),
+        gift_effect: g.map(|g| g.effect.clone()).unwrap_or_default().into(),
+        sticker: -1,
+        ..Default::default()
+    }
 }
 
 /// Message text as styled text: links become clickable, risky ones are drawn

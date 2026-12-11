@@ -17,7 +17,7 @@
 
 > **Status:** v0.1.007, Alpha. Es gibt noch keinen öffentlichen Download.
 >
-> **Neu in v0.1.007:** 12 Farbthemen, GIFs im Chat, eine Wallet mit SUBNET Guthaben und Geschenkcodes, ein Shop, Aufgaben, Abonnements mit Maskottchen Orbi, 39 neue Abzeichen-Stufen, starke Rauschunterdrückung fürs Mikrofon, alle rechtlichen Texte und ein eigener Installer.
+> **Neu in v0.1.007:** 12 Farbthemen, GIFs, Sticker und Emojis in einem Fenster, Geschenke verschicken, eine Wallet mit SUBNET Guthaben und Geschenkcodes, ein Shop, Aufgaben, Abonnements mit Maskottchen Orbi, 39 neue Abzeichen-Stufen, starke Rauschunterdrückung fürs Mikrofon, alle rechtlichen Texte und ein eigener Installer.
 
 ![SUBNET v0.1.007: GIFs im Chat mit Favoriten](docs/screenshots/58-nativ-gif-favoriten.png)
 
@@ -55,7 +55,9 @@ Geräte direkt miteinander.
 - Einem Server per Einladung beitreten (`subnet://join/…`) oder öffentliche Communitys unter **Entdecken** finden. Beides geht mit dem Netzwerk-Update live.
 - Text- und Sprachkanäle, Rechtsklick-Menüs, ungelesene Nachrichten und Server-Wechsel mit Strg+K.
 - Nachrichten bearbeiten (Pfeil hoch) und löschen, Tagestrenner, eigener Nachrichten-Sound.
-- **GIFs:** animiert direkt im Chat, mit Herz als Favorit speichern, eigenes Auswahlfenster mit Favoriten und Suche.
+- **GIFs, Sticker und Emojis** in einem Fenster neben der Nachrichtenleiste: GIFs mit Favoriten und Suche, das Orbi-Stickerpaket mit 12 Stickern, über 500 Emojis mit deutscher Suche, Favoriten (Rechtsklick) und "Häufig verwendet". Nachrichten nur aus Emojis erscheinen groß.
+- **Geschenke:** Fiber oder Fiber Classic für einen Monat oder ein Jahr verschenken, mit eigener Nachricht und Konfetti oder Sternenregen. Das Geschenk erscheint als Karte im Kanal und lässt sich zurücknehmen, solange es niemand eingelöst hat.
+- **Leise tippen:** andere sehen nicht, dass du gerade schreibst.
 - **Formatierung:** `**fett**`, `*kursiv*`, `~~durchgestrichen~~` und `` `Code` ``.
 - **Link-Schutz:** gefälschte Marken-Domains, Kurz-Links und Lockwörter bekommen eine Warnung, bevor sie sich öffnen.
 
@@ -100,6 +102,12 @@ Geräte direkt miteinander.
 
 | | |
 |---|---|
+| ![Emojis](docs/screenshots/68-nativ-emojis.png) | ![Sticker](docs/screenshots/69-nativ-sticker.png) |
+| **Emojis:** Suche, Kategorien, Favoriten | **Sticker:** das Orbi-Paket, für alle kostenlos |
+| ![Geschenk senden](docs/screenshots/70-nativ-geschenk-senden.png) | ![Fiber verschenken](docs/screenshots/72-nativ-fiber-verschenken.png) |
+| **Geschenk senden:** Fiber oder Fiber Classic | **Fiber verschenken:** Nachricht, Laufzeit, Effekt |
+| ![Geschenk im Chat](docs/screenshots/71-nativ-geschenk-im-chat.png) | |
+| **Geschenk im Chat:** mit Konfetti, zurücknehmbar | |
 | ![GIFs im Chat](docs/screenshots/57-nativ-gif-chat.png) | ![GIF-Favoriten](docs/screenshots/58-nativ-gif-favoriten.png) |
 | **GIFs:** animiert im Chat, Herz für Favoriten | **GIF-Auswahl:** Favoriten und Suche |
 | ![Farbthemen](docs/screenshots/59-nativ-farbthemen.png) | ![Abonnements](docs/screenshots/62-nativ-abonnements.png) |
@@ -133,6 +141,7 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 - **Englisch als App-Sprache:** die Einstellung ist schon da, die Übersetzung aller Texte kommt als Nächstes. Danach Japanisch, Russisch, Spanisch und weitere.
 - **GIF-Suche:** Favoriten und GIFs im Chat laufen schon, die Suche wird gerade freigeschaltet.
+- **Geschenke zustellen:** verschickte Geschenke kommen mit dem Netzwerk-Update beim Empfänger an. Bis dahin kannst du sie zurücknehmen oder selbst einlösen.
 - **Echte Zahlungen:** Kreditkarte, PayPal und Co. gehen mit dem offiziellen Start live. Bis dahin gibt es Guthaben über Geschenkcodes.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
@@ -140,7 +149,7 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 - **Moderation:** Meldungen und Nutzer-Prüfung für das Team.
 - **Fiber:** freischalten, sobald alles andere stabil läuft.
 
-Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat mit GIFs und Formatierung, die 5 Status mit Status-Studio, Profile mit Pronomen und Biografie, Abzeichen mit Stufen, 12 Farbthemen, Wallet, Shop, Aufgaben, Rauschunterdrückung, eigene Sounds, Link-Schutz, Einstellungen und ein eigener Installer.
+Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat mit GIFs, Stickern, Emojis, Geschenken und Formatierung, die 5 Status mit Status-Studio, Profile mit Pronomen und Biografie, Abzeichen mit Stufen, 12 Farbthemen, Wallet, Shop, Aufgaben, Rauschunterdrückung, eigene Sounds, Link-Schutz, Einstellungen und ein eigener Installer.
 
 ## Roadmap
 
