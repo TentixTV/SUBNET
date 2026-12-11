@@ -4,6 +4,7 @@
 //! it can later be reused by the mobile apps (iOS/Android) unchanged.
 
 pub mod account;
+pub mod guild;
 pub mod media;
 pub mod session;
 pub mod social;

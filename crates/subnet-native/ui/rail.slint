@@ -14,6 +14,8 @@ component RailButton inherits Rectangle {
     in property <int> unread;
     in property <bool> has-icon;
     in property <image> icon;
+    in property <[image]> frames;
+    in property <int> ms: 100;
     out property <bool> hovered: t.has-hover;
     callback clicked();
     callback right-clicked(length, length);
@@ -35,7 +37,12 @@ component RailButton inherits Rectangle {
         drop-shadow-color: (add ? Theme.online : tint).with-alpha(0.6);
         animate border-radius, drop-shadow-blur { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
         animate background { duration: Theme.med; }
-        if has-icon: Image { width: parent.width; height: parent.height; source: icon; image-fit: cover; }
+        if has-icon && !(t.has-hover && frames.length > 1 && !Theme.calm): Image { width: parent.width; height: parent.height; source: icon; image-fit: cover; }
+        // a GIF server picture plays while you point at it
+        if has-icon && t.has-hover && frames.length > 1 && !Theme.calm: Image {
+            width: parent.width; height: parent.height; image-fit: cover;
+            source: frames[Math.mod(Math.floor(animation-tick() / (Math.max(20, ms) * 1ms)), frames.length)];
+        }
         if !has-icon && label != "": Text {
             text: label;
             color: Theme.starlight;
@@ -101,6 +108,8 @@ export component Rail inherits Rectangle {
                     tint: s.color;
                     has-icon: s.has-icon;
                     icon: s.icon;
+                    frames: s.frames;
+                    ms: s.ms;
                     unread: s.unread;
                     active: Ui.view == "server" && Ui.active-server == s.id;
                     clicked => { Ui.select-server(s.id); }
@@ -144,6 +153,7 @@ export component Rail inherits Rectangle {
             rows := VerticalLayout {
                 padding: 6px;
                 MenuRow { icon: Icons.plus; text: "Kanal erstellen"; clicked => { Ui.overlay-server = menu-id; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; menu.close(); } }
+                MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { Ui.open-server-settings(menu-id); menu.close(); } }
                 MenuRow { icon: Icons.edit; text: "Server bearbeiten"; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-edit"; menu.close(); } }
                 MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; disabled: !menu-owner; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-delete"; menu.close(); } }
             }

@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -383,6 +383,71 @@ export global Ui {
     in-out property <string> act-time;
     in-out property <[ConnItem]> connections;
     callback set-connection(string, string, bool);
+    // server settings
+    in-out property <string> ss-tab: "overview";
+    in-out property <[RoleItem]> roles;
+    in-out property <string> role-sel;
+    in-out property <RoleItem> role;
+    in-out property <[PermRow]> role-perms;
+    in-out property <[ModMember]> mod-members;
+    in-out property <[BanItem]> bans;
+    in-out property <[AuditItem]> audit;
+    in-out property <bool> can-manage-roles;
+    in-out property <bool> can-audit;
+    callback open-server-settings(string);
+    callback pick-role(string);
+    callback role-create();
+    callback role-save(string, string, string);
+    callback role-perm(string, int, bool);
+    callback role-move(string, int);
+    callback role-delete(string);
+    callback member-role(string, string);
+    callback unban(string);
+    // kick, ban, owner transfer: always confirmed, kick and ban with a reason
+    in-out property <string> mod-kind;
+    in-out property <string> mod-target;
+    in-out property <string> mod-name;
+    in-out property <string> mod-error;
+    callback mod-do(string);
+    // channel settings
+    in-out property <bool> cs-open;
+    in-out property <string> cs-tab: "overview";
+    in-out property <string> cs-id;
+    in-out property <bool> cs-voice;
+    in-out property <string> cs-name;
+    in-out property <string> cs-topic;
+    in-out property <int> cs-slow;
+    in-out property <string> cs-vis: "standard";
+    in-out property <int> cs-bitrate: 64;
+    in-out property <string> cs-video: "auto";
+    in-out property <int> cs-limit;
+    in-out property <string> cs-region: "auto";
+    in-out property <bool> cs-private;
+    in-out property <string> cs-target: "everyone";
+    in-out property <[PermRow]> cs-perms;
+    callback open-channel-settings(string);
+    callback cs-save();
+    callback cs-pick-target(string);
+    callback cs-override(int, int);
+    callback cs-set-private(bool);
+    callback cs-delete();
+    // right-click menus
+    in-out property <string> ctx-kind;
+    in-out property <string> ctx-id;
+    in-out property <string> ctx-name;
+    in-out property <length> ctx-x;
+    in-out property <length> ctx-y;
+    in-out property <bool> ctx-owner;
+    in-out property <color> server-color;
+    in-out property <string> server-initials;
+    in-out property <bool> server-has-icon;
+    in-out property <image> server-icon;
+    in-out property <[image]> server-frames;
+    in-out property <int> server-ms: 100;
+    pure callback hex-color(string) -> color;
+    pure callback contains(string, string) -> bool;
+    pure callback member-has-role(string, string, int) -> bool;
+    pure callback member-can(string, string, int) -> bool;
     callback gift-take-back(string);
     callback gift-keep(string);
 }

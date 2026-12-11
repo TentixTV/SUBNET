@@ -1,4 +1,4 @@
-export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, has-icon: bool, icon: image }
+export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, has-icon: bool, icon: image, frames: [image], ms: int }
 export struct ChannelItem { id: string, name: string, voice: bool, unread: int }
 export struct MessageItem {
     id: string,
@@ -70,3 +70,9 @@ export struct FriendItem {
 }
 
 export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool }
+
+export struct RoleItem { id: string, name: string, color: color, hex: string, count: int, everyone: bool, admin: bool }
+export struct PermRow { bit: int, name: string, desc: string, state: int }
+export struct ModMember { id: string, name: string, initials: string, accent: color, owner: bool, me: bool, roles: string, can-kick: bool, can-ban: bool, role-ids: [string] }
+export struct BanItem { id: string, name: string, reason: string, date: string }
+export struct AuditItem { who: string, what: string, reason: string, date: string, kind: string }

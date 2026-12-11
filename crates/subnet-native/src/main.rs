@@ -21,6 +21,7 @@ mod gifs;
 mod emoji;
 mod activity;
 mod friends;
+mod servers;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -412,6 +413,8 @@ fn refresh(ui: &AppWindow, app: &mut App) {
                 owner: s.owner_id == me.id,
                 has_icon: icon.is_some(),
                 icon: icon.unwrap_or_default(),
+                frames: servers::icon_frames(app, &s.icon).0,
+                ms: servers::icon_frames(app, &s.icon).1,
             }
         })
         .collect();
@@ -444,6 +447,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     }
 
     fill_friends(ui, app, &me, &data);
+    servers::fill(ui, app, &me, &data);
 
     // Ctrl+K targets.
     let mut items = vec![
@@ -2006,6 +2010,228 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(Err(e)) => g.set_gift_error(format!("{e} Lade Guthaben auf oder löse einen Code ein.").into()),
             Err(e) => g.set_gift_error(e.into()),
         }
+    });
+    // ------------------------------------------------------------ server settings
+    {
+        let g = ui.global::<Ui>();
+        g.on_hex_color(|h| view::color(&h));
+        g.on_contains(|a, b| a.to_lowercase().contains(&b.to_lowercase()));
+        g.on_member_has_role(|m, r, _| servers::SNAP.with(|c| c.borrow().0.get(m.as_str()).map(|l| l.iter().any(|x| x == r.as_str())).unwrap_or(false)));
+        g.on_member_can(|m, k, _| servers::SNAP.with(|c| if k == "kick" { c.borrow().1.contains(m.as_str()) } else { c.borrow().2.contains(m.as_str()) }));
+    }
+    on!(ui, app, on_open_server_settings, |ui, app, id| {
+        app.server = id.to_string();
+        let sid = app.server.clone();
+        let _ = app.update(|d, _| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                subnet_core::guild::roles(s);
+            }
+            Ok(())
+        });
+        let g = ui.global::<Ui>();
+        g.set_view("server".into());
+        g.set_ss_tab("overview".into());
+        g.set_role_sel("".into());
+        g.set_overlay("server-settings".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_pick_role, |ui, app, id| {
+        ui.global::<Ui>().set_role_sel(id);
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_create, |ui, app| {
+        let sid = app.server.clone();
+        let id = app.update(|d, me| Ok(d.servers.iter_mut().find(|s| s.id == sid).map(|s| subnet_core::guild::create_role(s, me, "Neue Rolle")))).ok().flatten();
+        if let Some(id) = id {
+            ui.global::<Ui>().set_role_sel(id.into());
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_save, |ui, app, id, name, hex| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                if let Some(mut r) = s.roles.iter().find(|r| r.id == id.as_str()).cloned() {
+                    r.name = name.to_string();
+                    r.color = hex.to_string();
+                    subnet_core::guild::update_role(s, me, r);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_perm, |ui, app, id, bit, on| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                if let Some(mut r) = s.roles.iter().find(|r| r.id == id.as_str()).cloned() {
+                    if on {
+                        r.perms |= bit as u64;
+                    } else {
+                        r.perms &= !(bit as u64);
+                    }
+                    subnet_core::guild::update_role(s, me, r);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_move, |ui, app, id, dir| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, _| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                subnet_core::guild::move_role(s, &id, dir);
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_delete, |ui, app, id| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| Ok(d.servers.iter_mut().find(|s| s.id == sid).map(|s| subnet_core::guild::delete_role(s, me, &id))));
+        ui.global::<Ui>().set_role_sel("".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_member_role, |ui, app, member, role| {
+        let sid = app.server.clone();
+        let Some(me) = app.me.clone() else { return };
+        let _ = app.update(|d, me_id| {
+            let dc = d.clone();
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                let name = servers::name_of(s, &dc, &me, &member);
+                subnet_core::guild::toggle_member_role(s, me_id, &member, &role, &name);
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_unban, |ui, app, id| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                subnet_core::guild::unban(s, me, &id);
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_mod_do, |ui, app, reason| {
+        let g = ui.global::<Ui>();
+        let (kind, target, name) = (g.get_mod_kind().to_string(), g.get_mod_target().to_string(), g.get_mod_name().to_string());
+        let sid = app.server.clone();
+        let r: Result<(), String> = if kind == "channel" {
+            let ch = g.get_cs_id().to_string();
+            let res = app.update(|d, _| userdata::delete_channel(d, &sid, &ch));
+            if app.channel == ch {
+                app.channel.clear();
+            }
+            g.set_cs_open(false);
+            res
+        } else {
+            app.update(|d, me| {
+                let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok(Err("Server nicht gefunden.")) };
+                Ok(match kind.as_str() {
+                    "kick" => subnet_core::guild::kick(s, me, &target, &name, &reason),
+                    "ban" => subnet_core::guild::ban(s, me, &target, &name, &reason),
+                    _ => subnet_core::guild::transfer(s, me, &target, &name),
+                })
+            })
+            .and_then(|r| r.map_err(|e| e.to_string()))
+        };
+        match r {
+            Ok(()) => {
+                g.set_mod_kind("".into());
+                g.set_toast(
+                    match kind.as_str() {
+                        "kick" => format!("{name} wurde gekickt."),
+                        "ban" => format!("{name} wurde gebannt."),
+                        "owner" => format!("{name} ist jetzt Inhaber."),
+                        _ => "Kanal gelöscht.".to_string(),
+                    }
+                    .into(),
+                );
+            }
+            Err(e) => g.set_mod_error(e.into()),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_open_channel_settings, |ui, app, id| {
+        let Some(d) = app.data() else { return };
+        if servers::load_channel(&ui, &d, &app.server, &id) {
+            let g = ui.global::<Ui>();
+            g.set_cs_tab("overview".into());
+            g.set_cs_target("everyone".into());
+            g.set_cs_open(true);
+            refresh(&ui, &mut app);
+        }
+    });
+    on!(ui, app, on_cs_save, |ui, app| {
+        let g = ui.global::<Ui>();
+        let sid = app.server.clone();
+        let id = g.get_cs_id().to_string();
+        let ch = (
+            g.get_cs_name().to_string(),
+            g.get_cs_topic().to_string(),
+            g.get_cs_slow().max(0) as u32,
+            g.get_cs_vis().to_string(),
+            g.get_cs_bitrate().clamp(8, 96) as u32,
+            g.get_cs_video().to_string(),
+            g.get_cs_limit().clamp(0, 99) as u32,
+            g.get_cs_region().to_string(),
+        );
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                if let Some(mut c) = s.channels.iter().find(|c| c.id == id).cloned() {
+                    let mut name = ch.0.clone();
+                    if c.kind == ChannelKind::Text {
+                        name = name.to_lowercase().replace(' ', "-");
+                    }
+                    c.name = name;
+                    c.topic = ch.1.chars().take(200).collect();
+                    c.slowmode = ch.2;
+                    c.visibility = ch.3.clone();
+                    c.bitrate = ch.4;
+                    c.video = ch.5.clone();
+                    c.user_limit = ch.6;
+                    c.region = ch.7.clone();
+                    subnet_core::guild::edit_channel(s, me, c);
+                }
+            }
+            Ok(())
+        });
+        g.set_toast("Kanal gespeichert.".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_cs_pick_target, |ui, app, id| {
+        ui.global::<Ui>().set_cs_target(id);
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_cs_override, |ui, app, bit, state| {
+        let g = ui.global::<Ui>();
+        let (sid, ch, target) = (app.server.clone(), g.get_cs_id().to_string(), g.get_cs_target().to_string());
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                subnet_core::guild::set_override(s, me, &ch, &target, bit as u64, state);
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_cs_set_private, |ui, app, on| {
+        let g = ui.global::<Ui>();
+        let (sid, ch) = (app.server.clone(), g.get_cs_id().to_string());
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                if let Some(mut c) = s.channels.iter().find(|c| c.id == ch).cloned() {
+                    c.private = on;
+                    subnet_core::guild::edit_channel(s, me, c);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_dm, |ui, app, id| {
         app.dm = id.to_string();

@@ -230,9 +230,10 @@ impl Default for Settings {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum ChannelKind {
+    #[default]
     Text,
     Voice,
 }
@@ -243,6 +244,33 @@ pub struct Channel {
     pub id: String,
     pub name: String,
     pub kind: ChannelKind,
+    #[serde(default)]
+    pub topic: String,
+    /// Seconds between two messages of one person, 0 = off.
+    #[serde(default)]
+    pub slowmode: u32,
+    /// "standard", "spoiler" or "age" (18+).
+    #[serde(default)]
+    pub visibility: String,
+    #[serde(default)]
+    pub bitrate: u32,
+    /// "auto" or "720".
+    #[serde(default)]
+    pub video: String,
+    #[serde(default)]
+    pub user_limit: u32,
+    #[serde(default)]
+    pub region: String,
+    #[serde(default)]
+    pub private: bool,
+    #[serde(default)]
+    pub overrides: Vec<crate::guild::Override>,
+}
+
+impl Default for Channel {
+    fn default() -> Self {
+        Self { id: String::new(), name: String::new(), kind: ChannelKind::Text, topic: String::new(), slowmode: 0, visibility: "standard".into(), bitrate: 64, video: "auto".into(), user_limit: 0, region: "auto".into(), private: false, overrides: Vec::new() }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -256,7 +284,7 @@ pub struct Message {
     pub edited_at: Option<u64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Server {
     pub id: String,
@@ -271,6 +299,15 @@ pub struct Server {
     /// Friends who were invited into this server.
     #[serde(default)]
     pub members: Vec<String>,
+    /// Roles top to bottom, @everyone last.
+    #[serde(default)]
+    pub roles: Vec<crate::guild::Role>,
+    #[serde(default)]
+    pub member_roles: std::collections::HashMap<String, Vec<String>>,
+    #[serde(default)]
+    pub audit: Vec<crate::guild::AuditEntry>,
+    #[serde(default)]
+    pub bans: Vec<crate::guild::Ban>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -521,11 +558,11 @@ pub fn create_server(data: &mut UserData, owner_id: &str, name: &str, icon: Opti
         owner_id: owner_id.to_owned(),
         created_at: now_secs(),
         channels: vec![
-            Channel { id: new_id(), name: "allgemein".into(), kind: ChannelKind::Text },
-            Channel { id: new_id(), name: "Lounge".into(), kind: ChannelKind::Voice },
+            Channel { id: new_id(), name: "allgemein".into(), kind: ChannelKind::Text, ..Default::default() },
+            Channel { id: new_id(), name: "Lounge".into(), kind: ChannelKind::Voice, ..Default::default() },
         ],
         messages: Vec::new(),
-        members: Vec::new(),
+        ..Default::default()
     };
     data.servers.push(server.clone());
     Ok(server)
@@ -557,7 +594,7 @@ pub fn create_channel(data: &mut UserData, server_id: &str, name: &str, kind: Ch
     if kind == ChannelKind::Text {
         name = name.to_lowercase().replace(' ', "-");
     }
-    let channel = Channel { id: new_id(), name, kind };
+    let channel = Channel { id: new_id(), name, kind, ..Default::default() };
     server.channels.push(channel.clone());
     Ok(channel)
 }

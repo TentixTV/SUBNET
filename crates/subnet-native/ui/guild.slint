@@ -1,0 +1,609 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input, Toggle, Tip } from "widgets.slint";
+import { Modal, MenuRow, Panel } from "parts.slint";
+import { Ui } from "state.slint";
+import { Segmented, Select, Card, Row } from "skit.slint";
+import { RoleItem, PermRow, ModMember } from "types.slint";
+
+// Left navigation entry of a settings screen.
+component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <bool> danger;
+    callback clicked();
+    height: 34px;
+    border-radius: 6px;
+    background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+    Text { x: 10px; height: parent.height; text: root.text; color: danger ? Theme.danger : on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 14.5px; font-weight: 600; vertical-alignment: center; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component NavHead inherits Text {
+    color: Theme.mist-dim;
+    font-size: 11.5px;
+    font-weight: 800;
+    height: 30px;
+    vertical-alignment: bottom;
+}
+
+component PageTitle inherits Text {
+    font-family: Theme.display;
+    font-size: 22px;
+    font-weight: 700;
+    color: Theme.starlight;
+}
+
+component Label inherits Text {
+    color: Theme.mist;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+// ✗ / neutral / ✓ for one right in one channel.
+component Tri inherits Rectangle {
+    in property <int> state;
+    callback picked(int);
+    width: 108px;
+    height: 32px;
+    border-radius: 8px;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: Theme.line;
+    for o[i] in [{ v: -1, c: Theme.danger }, { v: 0, c: Theme.mist }, { v: 1, c: Theme.online }]: Rectangle {
+        x: 2px + i * 35px; y: 2px; width: 34px; height: 28px; border-radius: 6px;
+        background: state == o.v ? (o.v == 0 ? Theme.raised : o.c) : (ot.has-hover ? Theme.hover : transparent);
+        animate background { duration: Theme.fast; }
+        if o.v == -1: Icon { d: Icons.close; size: 14px; tint: state == -1 ? white : Theme.mist; }
+        if o.v == 0: Text { text: "/"; color: state == 0 ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        if o.v == 1: Icon { d: Icons.check; size: 14px; tint: state == 1 ? white : Theme.mist; }
+        ot := TouchArea { mouse-cursor: pointer; clicked => { root.picked(o.v); } }
+    }
+}
+
+// ------------------------------------------------------------------ server settings
+
+export component ServerSettings inherits Rectangle {
+    property <length> nav-w: max(240px, (self.width - 760px) / 2 + 200px);
+    property <string> role-name: Ui.role.name;
+    property <string> role-hex: Ui.role.hex;
+    property <string> member-q;
+    background: Theme.main;
+    TouchArea { }
+    // navigation
+    Rectangle {
+        width: nav-w;
+        x: 0;
+        background: Theme.side;
+        VerticalLayout {
+            x: nav-w - 220px;
+            width: 200px;
+            padding-top: 50px;
+            spacing: 2px;
+            alignment: start;
+            NavHead { text: Ui.server-name; overflow: elide; }
+            NavItem { text: "Übersicht"; on: Ui.ss-tab == "overview"; clicked => { Ui.ss-tab = "overview"; } }
+            NavItem { text: "Rollen"; on: Ui.ss-tab == "roles"; clicked => { Ui.ss-tab = "roles"; } }
+            NavHead { text: "Leute"; }
+            NavItem { text: "Mitglieder"; on: Ui.ss-tab == "members"; clicked => { Ui.ss-tab = "members"; } }
+            NavItem { text: "Bans"; on: Ui.ss-tab == "bans"; clicked => { Ui.ss-tab = "bans"; } }
+            NavHead { text: "Moderation"; }
+            NavItem { text: "Audit-Log"; on: Ui.ss-tab == "audit"; clicked => { Ui.ss-tab = "audit"; } }
+            Rectangle { height: 12px; }
+            Rectangle { height: 1px; background: Theme.line; }
+            Rectangle { height: 8px; }
+            NavItem { text: "Server löschen"; danger: true; clicked => { Ui.open-server-form(Ui.active-server); Ui.overlay = "server-delete"; } }
+        }
+    }
+    // close
+    Rectangle {
+        x: parent.width - 70px; y: 24px; width: 36px; height: 36px; border-radius: 18px;
+        border-width: 1.5px; border-color: ct.has-hover ? Theme.starlight : Theme.mist-dim;
+        Icon { d: Icons.close; size: 16px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
+        ct := TouchArea { mouse-cursor: pointer; clicked => { Ui.overlay = ""; } }
+        Text { y: 42px; x: -2px; text: "Esc"; color: Theme.mist-dim; font-size: 11px; font-weight: 800; }
+    }
+    Flickable {
+        x: nav-w;
+        width: parent.width - nav-w - 80px;
+        content-height: page.preferred-height + 80px;
+        page := VerticalLayout {
+            x: 40px;
+            y: 50px;
+            width: min(740px, parent.width - 60px);
+            spacing: 0px;
+            alignment: start;
+
+            // ---------------- overview
+            if Ui.ss-tab == "overview": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Übersicht"; }
+                Rectangle { height: 20px; }
+                Rectangle {
+                    height: 164px;
+                    border-radius: 16px;
+                    background: Theme.raised;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    Rectangle {
+                        x: 22px; y: 25px; width: 100px; height: 100px; border-radius: 30px; clip: true;
+                        background: Ui.server-color;
+                        if Ui.server-frames.length > 1: Image {
+                            width: parent.width; height: parent.height; image-fit: cover;
+                            source: Ui.server-frames[Math.mod(Math.floor(animation-tick() / (Math.max(20, Ui.server-ms) * 1ms)), Ui.server-frames.length)];
+                        }
+                        if Ui.server-frames.length <= 1 && Ui.server-has-icon: Image { width: parent.width; height: parent.height; source: Ui.server-icon; image-fit: cover; }
+                        if !Ui.server-has-icon: Text { text: Ui.server-initials; color: white; font-family: Theme.display; font-size: 34px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    }
+                    Text { x: 146px; y: 32px; text: Ui.server-name; color: Theme.starlight; font-family: Theme.display; font-size: 22px; font-weight: 800; }
+                    Text { x: 146px; y: 66px; width: parent.width - 170px; text: "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                    Btn { x: 146px; y: 112px; width: self.min-width; kind: "ghost"; icon: Icons.image; text: "Name und Bild ändern"; enabled: Ui.server-owner; clicked => { Ui.open-server-form(Ui.active-server); Ui.overlay = "server-edit"; } }
+                }
+                Rectangle { height: 22px; }
+                Label { text: "Inhaberschaft"; }
+                Rectangle { height: 8px; }
+                Card {
+                    Row {
+                        title: Ui.server-owner ? "Du bist Inhaber" : "Inhaber";
+                        desc: "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben.";
+                        last: true;
+                    }
+                }
+            }
+
+            // ---------------- roles
+            if Ui.ss-tab == "roles": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Rollen"; }
+                Rectangle { height: 6px; }
+                Text { text: "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Rectangle { height: 16px; }
+                HorizontalLayout {
+                    spacing: 18px;
+                    // list
+                    VerticalLayout {
+                        width: 230px;
+                        spacing: 4px;
+                        alignment: start;
+                        Btn { icon: Icons.plus; text: "Rolle erstellen"; enabled: Ui.can-manage-roles; clicked => { Ui.role-create(); } }
+                        Rectangle { height: 6px; }
+                        for r[i] in Ui.roles: Rectangle {
+                            height: 40px;
+                            border-radius: 8px;
+                            background: Ui.role-sel == r.id ? Theme.active : (rt.has-hover ? Theme.hover : transparent);
+                            rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.pick-role(r.id); } }
+                            Rectangle { x: 10px; y: 14px; width: 12px; height: 12px; border-radius: 6px; background: r.color; }
+                            Text { x: 32px; width: parent.width - 100px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                            if !r.everyone: Text { x: parent.width - 86px; height: parent.height; text: r.count; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+                            if !r.everyone && rt.has-hover && Ui.can-manage-roles: HorizontalLayout {
+                                x: parent.width - 62px; y: 8px; height: 24px; spacing: 4px;
+                                Rectangle {
+                                    width: 24px; border-radius: 6px; background: ut.has-hover ? Theme.float : Theme.raised;
+                                    Path { width: 10px; height: 10px; commands: "M 1 7 L 5 3 L 9 7"; stroke: Theme.starlight; stroke-width: 1.6px; fill: transparent; viewbox-width: 10; viewbox-height: 10; }
+                                    ut := TouchArea { mouse-cursor: pointer; clicked => { Ui.role-move(r.id, -1); } }
+                                }
+                                Rectangle {
+                                    width: 24px; border-radius: 6px; background: dt.has-hover ? Theme.float : Theme.raised;
+                                    Path { width: 10px; height: 10px; commands: "M 1 3 L 5 7 L 9 3"; stroke: Theme.starlight; stroke-width: 1.6px; fill: transparent; viewbox-width: 10; viewbox-height: 10; }
+                                    dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.role-move(r.id, 1); } }
+                                }
+                            }
+                        }
+                    }
+                    // editor
+                    if Ui.role-sel != "": VerticalLayout {
+                        spacing: 0px;
+                        alignment: start;
+                        Label { text: "Name"; }
+                        Rectangle { height: 6px; }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Input { text <=> role-name; edited(t) => { role-name = t; } accepted => { Ui.role-save(Ui.role.id, role-name, role-hex); } }
+                            Btn { width: self.min-width; text: "Speichern"; enabled: !Ui.role.everyone && Ui.can-manage-roles && (role-name != Ui.role.name || role-hex != Ui.role.hex); clicked => { Ui.role-save(Ui.role.id, role-name, role-hex); } }
+                        }
+                        if !Ui.role.everyone: Rectangle { height: 14px; }
+                        if !Ui.role.everyone: Label { text: "Farbe"; }
+                        if !Ui.role.everyone: Rectangle { height: 8px; }
+                        if !Ui.role.everyone: HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            for c in ["#8a7dff", "#5b8cff", "#2ec4d6", "#3ddc97", "#ffc24d", "#ff8a5c", "#ff4d6d", "#ff5fa2", "#c9a0ff", "#99aab5"]: Rectangle {
+                                width: 30px; height: 30px; border-radius: 8px;
+                                background: Ui.hex-color(c);
+                                border-width: role-hex == c ? 2px : 0px;
+                                border-color: white;
+                                TouchArea { mouse-cursor: pointer; clicked => { role-hex = c; Ui.role-save(Ui.role.id, role-name, c); } }
+                            }
+                        }
+                        Rectangle { height: 18px; }
+                        Label { text: "Rechte"; }
+                        Rectangle { height: 8px; }
+                        Card {
+                            for p[i] in Ui.role-perms: Rectangle {
+                                height: 68px;
+                                Text { x: 0; y: 12px; text: p.name; color: p.bit == 32768 ? Theme.danger : Theme.starlight; font-size: 14.5px; font-weight: 700; }
+                                Text { x: 0; y: 33px; width: parent.width - 70px; text: p.desc; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                                Toggle { x: parent.width - self.width; y: 18px; checked: p.state == 1; toggled(v) => { if Ui.can-manage-roles { Ui.role-perm(Ui.role.id, p.bit, v); } } }
+                                if i < Ui.role-perms.length - 1: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                            }
+                        }
+                        if !Ui.role.everyone: Rectangle { height: 14px; }
+                        if !Ui.role.everyone: HorizontalLayout { alignment: start; Btn { kind: "danger-ghost"; icon: Icons.trash; text: "Rolle löschen"; enabled: Ui.can-manage-roles; clicked => { Ui.role-delete(Ui.role.id); } } }
+                    }
+                }
+            }
+
+            // ---------------- members
+            if Ui.ss-tab == "members": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Mitglieder"; }
+                Rectangle { height: 6px; }
+                Text { text: Ui.mod-members.length + " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Rectangle { height: 14px; }
+                Input { placeholder: "Mitglieder suchen"; text <=> member-q; edited(t) => { member-q = t; } }
+                Rectangle { height: 10px; }
+                for m in Ui.mod-members: Rectangle {
+                    property <bool> hit: member-q == "" || Ui.contains(m.name, member-q);
+                    visible: hit;
+                    height: hit ? 66px : 0px;
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                    Avatar { x: 0; y: 13px; size: 40px; name: m.initials; accent: m.accent; }
+                    Text { x: 54px; y: 13px; text: m.name + (m.me ? "  (du)" : ""); color: m.owner ? #ffcf5c : Theme.starlight; font-size: 15px; font-weight: 700; }
+                    Text { x: 54px; y: 35px; width: parent.width - 330px; text: m.owner ? "Inhaber" : m.roles == "" ? "Keine Rolle" : m.roles; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                    HorizontalLayout {
+                        x: parent.width - self.preferred-width; y: 15px; height: 36px; spacing: 8px;
+                        if !m.owner && Ui.can-manage-roles: Btn { kind: "ghost"; text: "Rollen"; width: self.min-width; clicked => { Ui.ctx-kind = "member"; Ui.ctx-id = m.id; Ui.ctx-name = m.name; Ui.ctx-x = self.absolute-position.x; Ui.ctx-y = self.absolute-position.y + 40px; } }
+                        if Ui.server-owner && !m.owner: Btn { kind: "ghost"; text: "Übergeben"; width: self.min-width; clicked => { Ui.mod-error = ""; Ui.mod-kind = "owner"; Ui.mod-target = m.id; Ui.mod-name = m.name; } }
+                        if m.can-kick: Btn { kind: "danger-ghost"; text: "Kicken"; width: self.min-width; clicked => { Ui.mod-error = ""; Ui.mod-kind = "kick"; Ui.mod-target = m.id; Ui.mod-name = m.name; } }
+                        if m.can-ban: Btn { kind: "danger"; text: "Bannen"; width: self.min-width; clicked => { Ui.mod-error = ""; Ui.mod-kind = "ban"; Ui.mod-target = m.id; Ui.mod-name = m.name; } }
+                    }
+                }
+            }
+
+            // ---------------- bans
+            if Ui.ss-tab == "bans": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Bans"; }
+                Rectangle { height: 6px; }
+                Text { text: "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Rectangle { height: 14px; }
+                if Ui.bans.length == 0: Rectangle {
+                    height: 90px; border-radius: 12px; background: Theme.raised;
+                    Text { text: "Niemand ist gebannt."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                for b in Ui.bans: Rectangle {
+                    height: 66px;
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                    Text { x: 0; y: 12px; text: b.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                    Text { x: 0; y: 34px; width: parent.width - 170px; text: b.date + "  •  " + b.reason; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                    Btn { x: parent.width - self.width; y: 15px; width: self.min-width; kind: "ghost"; text: "Bann aufheben"; clicked => { Ui.unban(b.id); } }
+                }
+            }
+
+            // ---------------- audit log
+            if Ui.ss-tab == "audit": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Audit-Log"; }
+                Rectangle { height: 6px; }
+                Text { text: "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Rectangle { height: 14px; }
+                if !Ui.can-audit: Text { text: "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."; color: Theme.danger; font-size: 14px; }
+                if Ui.can-audit && Ui.audit.length == 0: Rectangle {
+                    height: 90px; border-radius: 12px; background: Theme.raised;
+                    Text { text: "Noch keine Einträge."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                if Ui.can-audit: VerticalLayout {
+                    for e in Ui.audit: Rectangle {
+                        height: e.reason != "" ? 70px : 54px;
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                        Rectangle {
+                            x: 0; y: 12px; width: 30px; height: 30px; border-radius: 15px;
+                            background: e.kind == "kick" || e.kind == "ban" ? Theme.danger.with-alpha(0.18) : e.kind == "owner" ? #ffcf5c33 : Theme.orbit.with-alpha(0.16);
+                            Icon { d: e.kind == "kick" || e.kind == "ban" ? Icons.block : e.kind == "owner" ? Icons.key : e.kind == "channel" ? Icons.hash : Icons.shield; size: 15px; tint: e.kind == "kick" || e.kind == "ban" ? Theme.danger : e.kind == "owner" ? #ffcf5c : Theme.orbit; }
+                        }
+                        Text { x: 44px; y: 10px; width: parent.width - 170px; text: e.who + " " + e.what; color: Theme.starlight; font-size: 14px; overflow: elide; }
+                        Text { x: parent.width - self.width; y: 12px; text: e.date; color: Theme.mist-dim; font-size: 12px; }
+                        Text { x: 44px; y: 30px; text: e.reason != "" ? "Begründung: " + e.reason : ""; color: Theme.mist; font-size: 12.5px; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ channel settings
+
+export component ChannelSettings inherits Rectangle {
+    property <length> nav-w: max(240px, (self.width - 760px) / 2 + 200px);
+    property <bool> dirty: false;
+    background: Theme.main;
+    TouchArea { }
+    Rectangle {
+        width: nav-w;
+        x: 0;
+        background: Theme.side;
+        VerticalLayout {
+            x: nav-w - 220px;
+            width: 200px;
+            padding-top: 50px;
+            spacing: 2px;
+            alignment: start;
+            NavHead { text: (Ui.cs-voice ? "" : "# ") + Ui.cs-name; overflow: elide; }
+            NavItem { text: "Übersicht"; on: Ui.cs-tab == "overview"; clicked => { Ui.cs-tab = "overview"; } }
+            NavItem { text: "Berechtigungen"; on: Ui.cs-tab == "perms"; clicked => { Ui.cs-tab = "perms"; } }
+            NavItem { text: "Einladungen"; on: Ui.cs-tab == "invites"; clicked => { Ui.cs-tab = "invites"; } }
+            NavItem { text: "Integrationen"; on: Ui.cs-tab == "integrations"; clicked => { Ui.cs-tab = "integrations"; } }
+            Rectangle { height: 12px; }
+            Rectangle { height: 1px; background: Theme.line; }
+            Rectangle { height: 8px; }
+            NavItem { text: "Kanal löschen"; danger: true; clicked => { Ui.mod-error = ""; Ui.mod-kind = "channel"; Ui.mod-name = Ui.cs-name; } }
+        }
+    }
+    Rectangle {
+        x: parent.width - 70px; y: 24px; width: 36px; height: 36px; border-radius: 18px;
+        border-width: 1.5px; border-color: ct.has-hover ? Theme.starlight : Theme.mist-dim;
+        Icon { d: Icons.close; size: 16px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
+        ct := TouchArea { mouse-cursor: pointer; clicked => { Ui.cs-open = false; } }
+        Text { y: 42px; x: -2px; text: "Esc"; color: Theme.mist-dim; font-size: 11px; font-weight: 800; }
+    }
+    Flickable {
+        x: nav-w;
+        width: parent.width - nav-w - 80px;
+        content-height: page.preferred-height + 140px;
+        page := VerticalLayout {
+            x: 40px;
+            y: 50px;
+            width: min(740px, parent.width - 60px);
+            spacing: 0px;
+            alignment: start;
+            if Ui.cs-tab == "overview": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Übersicht"; }
+                Rectangle { height: 20px; }
+                Label { text: "Kanalname"; }
+                Rectangle { height: 6px; }
+                Input { text <=> Ui.cs-name; edited(t) => { Ui.cs-name = t; dirty = true; } }
+                if !Ui.cs-voice: Rectangle { height: 18px; }
+                if !Ui.cs-voice: Label { text: "Thema"; }
+                if !Ui.cs-voice: Rectangle { height: 6px; }
+                if !Ui.cs-voice: Input { placeholder: "Worum geht es hier?"; text <=> Ui.cs-topic; edited(t) => { Ui.cs-topic = t; dirty = true; } }
+                if !Ui.cs-voice: Rectangle { height: 18px; }
+                if !Ui.cs-voice: Label { text: "Slow-Modus"; }
+                if !Ui.cs-voice: Rectangle { height: 8px; }
+                if !Ui.cs-voice: Segmented {
+                    options: [{ id: "0", label: "Aus" }, { id: "5", label: "5 s" }, { id: "30", label: "30 s" }, { id: "60", label: "1 Min." }, { id: "300", label: "5 Min." }, { id: "3600", label: "1 Std." }];
+                    value: Ui.cs-slow;
+                    picked(v) => { Ui.cs-slow = v.to-float(); dirty = true; }
+                }
+                if !Ui.cs-voice: Text { text: "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                Rectangle { height: 18px; }
+                Label { text: "Sichtbarkeit der Inhalte"; }
+                Rectangle { height: 8px; }
+                for v in [
+                    { id: "standard", t: "Standard", d: "Alles wird ganz normal angezeigt." },
+                    { id: "spoiler", t: "Spoiler", d: "Bilder und GIFs sind verdeckt, bis man draufklickt." },
+                    { id: "age", t: "Ab 18", d: "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis." },
+                ]: Rectangle {
+                    height: 58px;
+                    border-radius: 10px;
+                    background: Ui.cs-vis == v.id ? Theme.orbit.with-alpha(0.10) : (vt.has-hover ? Theme.hover : transparent);
+                    border-width: 1px;
+                    border-color: Ui.cs-vis == v.id ? Theme.orbit : Theme.line;
+                    vt := TouchArea { mouse-cursor: pointer; clicked => { Ui.cs-vis = v.id; dirty = true; } }
+                    Rectangle {
+                        x: 14px; y: 19px; width: 20px; height: 20px; border-radius: 10px;
+                        border-width: 2px; border-color: Ui.cs-vis == v.id ? Theme.orbit : Theme.line-strong;
+                        if Ui.cs-vis == v.id: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+                    }
+                    Text { x: 46px; y: 10px; text: v.t; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+                    Text { x: 46px; y: 31px; width: parent.width - 60px; text: v.d; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                }
+                if Ui.cs-voice: Rectangle { height: 18px; }
+                if Ui.cs-voice: HorizontalLayout {
+                    Label { text: "Bitrate"; }
+                    Text { text: Ui.cs-bitrate + " kbps"; color: Theme.starlight; font-size: 13px; font-weight: 700; horizontal-alignment: right; }
+                }
+                if Ui.cs-voice: Rectangle { height: 8px; }
+                if Ui.cs-voice: Segmented {
+                    options: [{ id: "8", label: "8" }, { id: "32", label: "32" }, { id: "64", label: "64" }, { id: "96", label: "96" }];
+                    value: Ui.cs-bitrate;
+                    picked(v) => { Ui.cs-bitrate = v.to-float(); dirty = true; }
+                }
+                if Ui.cs-voice: Text { text: "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                if Ui.cs-voice: Rectangle { height: 18px; }
+                if Ui.cs-voice: Label { text: "Videoqualität"; }
+                if Ui.cs-voice: Rectangle { height: 8px; }
+                if Ui.cs-voice: Segmented {
+                    options: [{ id: "auto", label: "Automatisch" }, { id: "720", label: "720p" }];
+                    value: Ui.cs-video;
+                    picked(v) => { Ui.cs-video = v; dirty = true; }
+                }
+                if Ui.cs-voice: Rectangle { height: 18px; }
+                if Ui.cs-voice: HorizontalLayout {
+                    Label { text: "Personenlimit"; }
+                    Text { text: Ui.cs-limit == 0 ? "Kein Limit" : Ui.cs-limit + " Personen"; color: Theme.starlight; font-size: 13px; font-weight: 700; horizontal-alignment: right; }
+                }
+                if Ui.cs-voice: Rectangle { height: 8px; }
+                if Ui.cs-voice: Segmented {
+                    options: [{ id: "0", label: "Aus" }, { id: "2", label: "2" }, { id: "5", label: "5" }, { id: "10", label: "10" }, { id: "25", label: "25" }, { id: "99", label: "99" }];
+                    value: Ui.cs-limit;
+                    picked(v) => { Ui.cs-limit = v.to-float(); dirty = true; }
+                }
+                if Ui.cs-voice: Rectangle { height: 18px; }
+                if Ui.cs-voice: Label { text: "Region"; }
+                if Ui.cs-voice: Rectangle { height: 8px; }
+                if Ui.cs-voice: Select {
+                    value: Ui.cs-region == "auto" ? "Automatisch" : Ui.cs-region;
+                    options: ["Automatisch", "Europa", "Nordamerika", "Südamerika", "Asien", "Ozeanien"];
+                    picked(v) => { Ui.cs-region = v == "Automatisch" ? "auto" : v; dirty = true; }
+                }
+            }
+            if Ui.cs-tab == "perms": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "Berechtigungen"; }
+                Rectangle { height: 18px; }
+                Card {
+                    Row {
+                        title: "Privater Kanal";
+                        desc: "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal.";
+                        last: true;
+                        Toggle { checked: Ui.cs-private; toggled(v) => { Ui.cs-set-private(v); } }
+                    }
+                }
+                Rectangle { height: 22px; }
+                Label { text: "Erweiterte Berechtigungen"; }
+                Rectangle { height: 6px; }
+                Text { text: "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                Rectangle { height: 12px; }
+                HorizontalLayout {
+                    spacing: 18px;
+                    VerticalLayout {
+                        width: 200px;
+                        spacing: 2px;
+                        alignment: start;
+                        Label { text: "Rollen"; }
+                        Rectangle { height: 6px; }
+                        for r in Ui.roles: Rectangle {
+                            height: 36px;
+                            border-radius: 8px;
+                            background: Ui.cs-target == r.id ? Theme.active : (rt.has-hover ? Theme.hover : transparent);
+                            rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.cs-pick-target(r.id); } }
+                            Rectangle { x: 10px; y: 12px; width: 12px; height: 12px; border-radius: 6px; background: r.color; }
+                            Text { x: 30px; width: parent.width - 36px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        for p[i] in Ui.cs-perms: Rectangle {
+                            height: 60px;
+                            Text { x: 0; y: 11px; width: parent.width - 124px; text: p.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; overflow: elide; }
+                            Text { x: 0; y: 32px; width: parent.width - 124px; text: p.desc; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                            Tri { x: parent.width - self.width; y: 14px; state: p.state; picked(v) => { Ui.cs-override(p.bit, v); } }
+                            if i < Ui.cs-perms.length - 1: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                        }
+                    }
+                }
+            }
+            if Ui.cs-tab == "invites" || Ui.cs-tab == "integrations": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: Ui.cs-tab == "invites" ? "Einladungen" : "Integrationen"; }
+                Rectangle { height: 14px; }
+                Rectangle {
+                    height: 120px; border-radius: 14px; background: Theme.raised; border-width: 1px; border-color: Theme.line;
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 6px;
+                        alignment: center;
+                        Text { text: Ui.cs-tab == "invites" ? "Noch keine Einladungslinks" : "Noch keine Integrationen"; color: Theme.starlight; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
+                        Text {
+                            text: Ui.cs-tab == "invites" ? "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+                                : "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update.";
+                            color: Theme.mist; font-size: 13px; wrap: word-wrap; horizontal-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // unsaved bar
+    if dirty: Rectangle {
+        x: nav-w + 40px;
+        y: parent.height - 78px;
+        width: min(740px, parent.width - nav-w - 120px);
+        height: 56px;
+        border-radius: 12px;
+        background: Theme.float;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000080;
+        Text { x: 18px; height: parent.height; text: "Du hast ungespeicherte Änderungen."; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+        HorizontalLayout {
+            x: parent.width - self.preferred-width - 12px; y: 10px; height: 36px; spacing: 8px;
+            Btn { kind: "ghost"; text: "Zurücksetzen"; width: self.min-width; clicked => { Ui.open-channel-settings(Ui.cs-id); dirty = false; } }
+            Btn { text: "Speichern"; width: self.min-width; clicked => { Ui.cs-save(); dirty = false; } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ confirmations
+
+export component ModDialog inherits Rectangle {
+    property <string> reason;
+    property <bool> needs-reason: Ui.mod-kind == "kick" || Ui.mod-kind == "ban";
+    Modal {
+        title: Ui.mod-kind == "kick" ? Ui.mod-name + " kicken" : Ui.mod-kind == "ban" ? Ui.mod-name + " bannen" : Ui.mod-kind == "owner" ? "Inhaberschaft übergeben" : "Kanal löschen";
+        tone: "danger";
+        card-width: 460px;
+        close => { Ui.mod-kind = ""; }
+        Rectangle { height: 10px; }
+        Text {
+            text: Ui.mod-kind == "kick" ? Ui.mod-name + " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+                : Ui.mod-kind == "ban" ? Ui.mod-name + " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+                : Ui.mod-kind == "owner" ? Ui.mod-name + " wird Inhaber von " + Ui.server-name + ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+                : "#" + Ui.mod-name + " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen.";
+            color: Theme.mist; font-size: 14px; wrap: word-wrap;
+        }
+        if needs-reason: Rectangle { height: 14px; }
+        if needs-reason: Text { text: "Begründung (steht im Audit-Log)"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+        if needs-reason: Rectangle { height: 6px; }
+        if needs-reason: Input { placeholder: "z. B. Spam in #allgemein"; text <=> reason; edited(t) => { reason = t; Ui.mod-error = ""; } }
+        if Ui.mod-error != "": Rectangle { height: 10px; }
+        if Ui.mod-error != "": Text { text: Ui.mod-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+        Rectangle { height: 18px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.mod-kind = ""; } }
+            Btn {
+                kind: "danger";
+                text: Ui.mod-kind == "kick" ? "Kicken" : Ui.mod-kind == "ban" ? "Bannen" : Ui.mod-kind == "owner" ? "Übergeben" : "Löschen";
+                enabled: !needs-reason || reason.character-count >= 3;
+                clicked => { Ui.mod-do(reason); }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ right-click menu
+
+export component ContextMenu inherits Rectangle {
+    TouchArea { clicked => { Ui.ctx-kind = ""; } }
+    Panel {
+        x: min(Ui.ctx-x, root.width - self.width - 8px);
+        y: min(Ui.ctx-y, root.height - self.height - 8px);
+        width: 230px;
+        height: rows.preferred-height;
+        TouchArea { }
+        rows := VerticalLayout {
+            padding: 6px;
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.settings; text: "Kanal bearbeiten"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.open-channel-settings(Ui.ctx-id); } }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.check; text: "Als gelesen markieren"; clicked => { Ui.ctx-kind = ""; Ui.select-channel(Ui.ctx-id); } }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.copy; text: "Kanal-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy(Ui.ctx-id); } }
+            if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.trash; text: "Kanal löschen"; danger: true; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.cs-id = Ui.ctx-id; Ui.mod-error = ""; Ui.mod-kind = "channel"; Ui.mod-name = Ui.ctx-name; } }
+
+            if Ui.ctx-kind == "member": Text { text: Ui.ctx-name; color: Theme.mist; font-size: 12px; font-weight: 800; height: 26px; vertical-alignment: center; x: 8px; }
+            if Ui.ctx-kind == "member" && !Ui.ctx-owner: MenuRow { icon: Icons.chat; text: "Nachricht"; clicked => { Ui.ctx-kind = ""; Ui.open-dm(Ui.ctx-id); } }
+            if Ui.ctx-kind == "member" && Ui.can-manage-roles: Rectangle { height: 1px; background: Theme.line; }
+            for r in Ui.roles: Rectangle {
+                property <bool> show: Ui.ctx-kind == "member" && Ui.can-manage-roles && !r.everyone;
+                visible: show;
+                height: show ? 32px : 0px;
+                property <bool> has: Ui.member-has-role(Ui.ctx-id, r.id, Ui.mod-members.length);
+                border-radius: 6px;
+                background: rt.has-hover ? Theme.hover : transparent;
+                Rectangle {
+                    x: 8px; y: 8px; width: 16px; height: 16px; border-radius: 4px;
+                    background: has ? r.color : transparent;
+                    border-width: 1.5px; border-color: r.color;
+                    if has: Icon { d: Icons.check; size: 11px; tint: white; }
+                }
+                Text { x: 34px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.member-role(Ui.ctx-id, r.id); } }
+            }
+            if Ui.ctx-kind == "member": MenuRow { icon: Icons.copy; text: "ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy(Ui.ctx-id); } }
+            if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): MenuRow { icon: Icons.logout; text: Ui.ctx-name + " kicken"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "kick"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }
+            if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "ban", Ui.mod-members.length): MenuRow { icon: Icons.block; text: Ui.ctx-name + " bannen"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "ban"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }
+        }
+    }
+}

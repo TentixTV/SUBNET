@@ -1,0 +1,376 @@
+//! Roles, permissions, channel settings and moderation for a server.
+
+use serde::{Deserialize, Serialize};
+
+use crate::account::{new_id, now_secs};
+use crate::userdata::{Channel, Server};
+
+/// The role everyone has. It can't be deleted and always ranks last.
+pub const EVERYONE: &str = "everyone";
+
+pub mod perm {
+    pub const VIEW: u64 = 1 << 0;
+    pub const SEND: u64 = 1 << 1;
+    pub const MANAGE_MESSAGES: u64 = 1 << 2;
+    pub const MENTION_EVERYONE: u64 = 1 << 3;
+    pub const ATTACH: u64 = 1 << 4;
+    pub const CONNECT: u64 = 1 << 5;
+    pub const SPEAK: u64 = 1 << 6;
+    pub const VIDEO: u64 = 1 << 7;
+    pub const MANAGE_CHANNELS: u64 = 1 << 8;
+    pub const MANAGE_ROLES: u64 = 1 << 9;
+    pub const KICK: u64 = 1 << 10;
+    pub const BAN: u64 = 1 << 11;
+    pub const MANAGE_SERVER: u64 = 1 << 12;
+    pub const CREATE_INVITE: u64 = 1 << 13;
+    pub const AUDIT: u64 = 1 << 14;
+    pub const ADMIN: u64 = 1 << 15;
+
+    /// Everything a new @everyone may do.
+    pub const DEFAULT: u64 = VIEW | SEND | ATTACH | CONNECT | SPEAK | VIDEO | CREATE_INVITE;
+
+    /// Bit, name and explanation, in the order the settings show them.
+    pub const ALL: [(u64, &str, &str); 16] = [
+        (VIEW, "Kanäle ansehen", "Kanäle sehen und Nachrichten lesen."),
+        (SEND, "Nachrichten senden", "In Textkanälen schreiben."),
+        (ATTACH, "Dateien anhängen", "Bilder, GIFs und Dateien senden."),
+        (MENTION_EVERYONE, "@everyone erwähnen", "Alle auf einmal anpingen."),
+        (MANAGE_MESSAGES, "Nachrichten verwalten", "Nachrichten anderer löschen und anpinnen."),
+        (CONNECT, "Sprachkanälen beitreten", "Sprachkanäle betreten."),
+        (SPEAK, "Sprechen", "Im Sprachkanal reden."),
+        (VIDEO, "Kamera und Bildschirm", "Kamera einschalten und den Bildschirm teilen."),
+        (CREATE_INVITE, "Einladungen erstellen", "Andere in den Server einladen."),
+        (MANAGE_CHANNELS, "Kanäle verwalten", "Kanäle erstellen, bearbeiten und löschen."),
+        (MANAGE_ROLES, "Rollen verwalten", "Rollen unterhalb der eigenen bearbeiten und vergeben."),
+        (KICK, "Mitglieder kicken", "Mitglieder mit Begründung entfernen."),
+        (BAN, "Mitglieder bannen", "Mitglieder mit Begründung dauerhaft sperren."),
+        (AUDIT, "Audit-Log ansehen", "Sehen, wer was im Server geändert hat."),
+        (MANAGE_SERVER, "Server verwalten", "Name, Bild und Einstellungen ändern."),
+        (ADMIN, "Administrator", "Darf alles und umgeht jede Kanal-Einschränkung. Vorsicht."),
+    ];
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Role {
+    pub id: String,
+    pub name: String,
+    pub color: String,
+    pub perms: u64,
+    /// Shown as its own group in the member list.
+    pub hoist: bool,
+    pub mentionable: bool,
+}
+
+/// A role's or member's change to the base rights in one channel.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Override {
+    /// A role id or a member id.
+    pub target: String,
+    pub allow: u64,
+    pub deny: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AuditEntry {
+    pub ts: u64,
+    pub actor: String,
+    /// "kick", "ban", "unban", "role-create", "role-edit", "role-delete", "channel-edit", "owner", ...
+    pub action: String,
+    pub target: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Ban {
+    pub id: String,
+    pub name: String,
+    pub reason: String,
+    pub ts: u64,
+}
+
+/// Roles top to bottom; @everyone is always there and last.
+pub fn roles(s: &mut Server) -> &mut Vec<Role> {
+    if !s.roles.iter().any(|r| r.id == EVERYONE) {
+        s.roles.push(Role { id: EVERYONE.into(), name: "@everyone".into(), color: "#99aab5".into(), perms: perm::DEFAULT, hoist: false, mentionable: true });
+    }
+    if let Some(i) = s.roles.iter().position(|r| r.id == EVERYONE) {
+        if i != s.roles.len() - 1 {
+            let r = s.roles.remove(i);
+            s.roles.push(r);
+        }
+    }
+    &mut s.roles
+}
+
+fn log(s: &mut Server, actor: &str, action: &str, target: &str, reason: &str) {
+    s.audit.push(AuditEntry { ts: now_secs(), actor: actor.into(), action: action.into(), target: target.into(), reason: reason.into() });
+    if s.audit.len() > 500 {
+        s.audit.remove(0);
+    }
+}
+
+/// Rank of a member: index of their highest role (0 = top). The owner ranks above all.
+pub fn rank(s: &Server, member: &str) -> usize {
+    if member == s.owner_id {
+        return 0;
+    }
+    let mine = s.member_roles.get(member).cloned().unwrap_or_default();
+    s.roles.iter().position(|r| mine.contains(&r.id)).map(|i| i + 1).unwrap_or(usize::MAX)
+}
+
+/// Base rights of a member in the server.
+pub fn base(s: &Server, member: &str) -> u64 {
+    if member == s.owner_id {
+        return u64::MAX;
+    }
+    let mine = s.member_roles.get(member).cloned().unwrap_or_default();
+    let p = s.roles.iter().filter(|r| r.id == EVERYONE || mine.contains(&r.id)).fold(0, |a, r| a | r.perms);
+    if p & perm::ADMIN != 0 { u64::MAX } else { p }
+}
+
+/// Rights of a member in one channel, after @everyone, role and member overrides.
+pub fn in_channel(s: &Server, member: &str, ch: &Channel) -> u64 {
+    let mut p = base(s, member);
+    if p == u64::MAX {
+        return p;
+    }
+    if ch.private {
+        p &= !perm::VIEW;
+    }
+    let mine = s.member_roles.get(member).cloned().unwrap_or_default();
+    if let Some(o) = ch.overrides.iter().find(|o| o.target == EVERYONE) {
+        p = (p & !o.deny) | o.allow;
+    }
+    let (mut allow, mut deny) = (0, 0);
+    for o in ch.overrides.iter().filter(|o| mine.contains(&o.target)) {
+        allow |= o.allow;
+        deny |= o.deny;
+    }
+    p = (p & !deny) | allow;
+    if let Some(o) = ch.overrides.iter().find(|o| o.target == member) {
+        p = (p & !o.deny) | o.allow;
+    }
+    p
+}
+
+pub fn can(s: &Server, member: &str, bit: u64) -> bool {
+    base(s, member) & bit != 0
+}
+
+pub fn create_role(s: &mut Server, actor: &str, name: &str) -> String {
+    let id = new_id();
+    let n = if name.trim().is_empty() { "Neue Rolle".to_string() } else { name.trim().chars().take(32).collect() };
+    let at = roles(s).len() - 1;
+    s.roles.insert(at, Role { id: id.clone(), name: n.clone(), color: "#8a7dff".into(), perms: perm::DEFAULT, hoist: false, mentionable: false });
+    log(s, actor, "role-create", &n, "");
+    id
+}
+
+pub fn update_role(s: &mut Server, actor: &str, role: Role) {
+    roles(s);
+    let Some(r) = s.roles.iter_mut().find(|r| r.id == role.id) else { return };
+    let name = if role.id == EVERYONE { "@everyone".to_string() } else { role.name.trim().chars().take(32).collect() };
+    *r = Role { name: if name.is_empty() { r.name.clone() } else { name }, ..role };
+    let n = r.name.clone();
+    log(s, actor, "role-edit", &n, "");
+}
+
+pub fn delete_role(s: &mut Server, actor: &str, id: &str) -> bool {
+    if id == EVERYONE {
+        return false;
+    }
+    let Some(i) = s.roles.iter().position(|r| r.id == id) else { return false };
+    let r = s.roles.remove(i);
+    for list in s.member_roles.values_mut() {
+        list.retain(|x| x != id);
+    }
+    for ch in &mut s.channels {
+        ch.overrides.retain(|o| o.target != id);
+    }
+    log(s, actor, "role-delete", &r.name, "");
+    true
+}
+
+/// Moves a role one step up (-1) or down (+1). @everyone stays last.
+pub fn move_role(s: &mut Server, id: &str, dir: i32) {
+    let len = roles(s).len();
+    let Some(i) = s.roles.iter().position(|r| r.id == id) else { return };
+    if id == EVERYONE {
+        return;
+    }
+    let j = i as i32 + dir;
+    if j < 0 || j as usize >= len - 1 {
+        return;
+    }
+    s.roles.swap(i, j as usize);
+}
+
+pub fn toggle_member_role(s: &mut Server, actor: &str, member: &str, role: &str, name: &str) {
+    if role == EVERYONE {
+        return;
+    }
+    let list = s.member_roles.entry(member.to_string()).or_default();
+    let had = list.iter().any(|r| r == role);
+    if had {
+        list.retain(|r| r != role);
+    } else {
+        list.push(role.to_string());
+    }
+    let rn = s.roles.iter().find(|r| r.id == role).map(|r| r.name.clone()).unwrap_or_default();
+    log(s, actor, if had { "role-take" } else { "role-give" }, &format!("{name}: {rn}"), "");
+}
+
+/// Why `actor` can't kick or ban `target`, or None.
+pub fn mod_block(s: &Server, actor: &str, target: &str, bit: u64) -> Option<&'static str> {
+    if target == s.owner_id {
+        return Some("Den Inhaber kann niemand kicken oder bannen.");
+    }
+    if target == actor {
+        return Some("Das geht nicht mit dir selbst.");
+    }
+    if !can(s, actor, bit) {
+        return Some("Dafür fehlt dir das Recht.");
+    }
+    if rank(s, actor) >= rank(s, target) && actor != s.owner_id {
+        return Some("Die Person hat eine gleich hohe oder höhere Rolle als du.");
+    }
+    None
+}
+
+pub fn kick(s: &mut Server, actor: &str, target: &str, name: &str, reason: &str) -> Result<(), &'static str> {
+    if reason.trim().len() < 3 {
+        return Err("Bitte schreib eine Begründung.");
+    }
+    if let Some(e) = mod_block(s, actor, target, perm::KICK) {
+        return Err(e);
+    }
+    s.members.retain(|m| m != target);
+    s.member_roles.remove(target);
+    log(s, actor, "kick", name, reason.trim());
+    Ok(())
+}
+
+pub fn ban(s: &mut Server, actor: &str, target: &str, name: &str, reason: &str) -> Result<(), &'static str> {
+    if reason.trim().len() < 3 {
+        return Err("Bitte schreib eine Begründung.");
+    }
+    if let Some(e) = mod_block(s, actor, target, perm::BAN) {
+        return Err(e);
+    }
+    s.members.retain(|m| m != target);
+    s.member_roles.remove(target);
+    s.bans.retain(|b| b.id != target);
+    s.bans.push(Ban { id: target.into(), name: name.into(), reason: reason.trim().into(), ts: now_secs() });
+    log(s, actor, "ban", name, reason.trim());
+    Ok(())
+}
+
+pub fn unban(s: &mut Server, actor: &str, target: &str) {
+    let name = s.bans.iter().find(|b| b.id == target).map(|b| b.name.clone()).unwrap_or_default();
+    s.bans.retain(|b| b.id != target);
+    log(s, actor, "unban", &name, "");
+}
+
+/// Hands the server to another member. Only the owner can.
+pub fn transfer(s: &mut Server, actor: &str, to: &str, name: &str) -> Result<(), &'static str> {
+    if actor != s.owner_id {
+        return Err("Nur der Inhaber kann den Server übergeben.");
+    }
+    if !s.members.iter().any(|m| m == to) {
+        return Err("Die Person ist kein Mitglied.");
+    }
+    let old = s.owner_id.clone();
+    s.owner_id = to.into();
+    s.members.retain(|m| m != to);
+    if !s.members.contains(&old) {
+        s.members.push(old);
+    }
+    log(s, actor, "owner", name, "");
+    Ok(())
+}
+
+pub fn set_override(s: &mut Server, actor: &str, channel: &str, target: &str, bit: u64, state: i32) {
+    let Some(ch) = s.channels.iter_mut().find(|c| c.id == channel) else { return };
+    if !ch.overrides.iter().any(|o| o.target == target) {
+        ch.overrides.push(Override { target: target.into(), allow: 0, deny: 0 });
+    }
+    let o = ch.overrides.iter_mut().find(|o| o.target == target).unwrap();
+    o.allow &= !bit;
+    o.deny &= !bit;
+    match state {
+        1 => o.allow |= bit,
+        -1 => o.deny |= bit,
+        _ => {}
+    }
+    let name = ch.name.clone();
+    ch.overrides.retain(|o| o.allow != 0 || o.deny != 0 || o.target == EVERYONE);
+    log(s, actor, "channel-perms", &name, "");
+}
+
+pub fn edit_channel(s: &mut Server, actor: &str, ch: Channel) {
+    let Some(c) = s.channels.iter_mut().find(|c| c.id == ch.id) else { return };
+    let name = ch.name.trim().chars().take(40).collect::<String>();
+    *c = Channel { name: if name.is_empty() { c.name.clone() } else { name }, overrides: c.overrides.clone(), ..ch };
+    let n = c.name.clone();
+    log(s, actor, "channel-edit", &n, "");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::userdata::ChannelKind;
+
+    fn server() -> Server {
+        Server {
+            id: "s".into(),
+            name: "S".into(),
+            icon: None,
+            color: "#fff".into(),
+            owner_id: "own".into(),
+            created_at: 0,
+            channels: vec![Channel { id: "c".into(), name: "c".into(), kind: ChannelKind::Text, ..Default::default() }],
+            messages: vec![],
+            members: vec!["a".into(), "b".into()],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn roles_rank_and_everyone_stays() {
+        let mut s = server();
+        let mods = create_role(&mut s, "own", "Mods");
+        assert_eq!(s.roles.last().unwrap().id, EVERYONE);
+        assert!(!delete_role(&mut s, "own", EVERYONE));
+        let mut r = s.roles.iter().find(|r| r.id == mods).unwrap().clone();
+        r.perms |= perm::KICK;
+        update_role(&mut s, "own", r);
+        toggle_member_role(&mut s, "own", "a", &mods, "A");
+        assert!(kick(&mut s, "a", "own", "Owner", "weil").is_err());
+        assert!(kick(&mut s, "b", "a", "A", "weil").is_err());
+        assert!(kick(&mut s, "a", "b", "B", "").is_err());
+        kick(&mut s, "a", "b", "B", "Spam").unwrap();
+        assert!(!s.members.contains(&"b".to_string()));
+        assert!(s.audit.iter().any(|e| e.action == "kick" && e.reason == "Spam"));
+    }
+
+    #[test]
+    fn channel_overrides_and_admin() {
+        let mut s = server();
+        roles(&mut s);
+        set_override(&mut s, "own", "c", EVERYONE, perm::SEND, -1);
+        let ch = s.channels[0].clone();
+        assert_eq!(in_channel(&s, "a", &ch) & perm::SEND, 0);
+        let admin = create_role(&mut s, "own", "Admin");
+        let mut r = s.roles.iter().find(|r| r.id == admin).unwrap().clone();
+        r.perms = perm::ADMIN;
+        update_role(&mut s, "own", r);
+        toggle_member_role(&mut s, "own", "a", &admin, "A");
+        assert_eq!(in_channel(&s, "a", &ch), u64::MAX);
+        transfer(&mut s, "own", "a", "A").unwrap();
+        assert_eq!(s.owner_id, "a");
+    }
+}

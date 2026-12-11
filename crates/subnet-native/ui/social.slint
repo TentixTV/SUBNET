@@ -104,7 +104,17 @@ component MemberRow inherits Rectangle {
     border-radius: 8px;
     background: t.has-hover ? Theme.hover : transparent;
     opacity: m.presence == "offline" ? 0.5 : 1;
-    t := TouchArea { mouse-cursor: pointer; clicked => { if !m.me && m.state == "friend" { Ui.open-dm(m.id); } } }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { if !m.me && m.state == "friend" { Ui.open-dm(m.id); } }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                Ui.ctx-id = m.id; Ui.ctx-name = m.name; Ui.ctx-owner = m.me;
+                Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
+                Ui.ctx-kind = "member";
+            }
+        }
+    }
     Avatar { x: 8px; y: 6px; size: 32px; name: m.initials; accent: m.accent; presence: m.presence; ring: t.has-hover ? Theme.hover : Theme.side; has-image: m.has-image; image: m.img; }
     Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: parent.width - 58px; text: m.name; color: m.role == "owner" ? #ffcf5c : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
     if m.act-kind != "" || m.status != "": Text {

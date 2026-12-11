@@ -7,14 +7,14 @@ import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem } from "types.slint";
 import { Panel } from "parts.slint";
 import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 
 import { TrayMenu } from "traymenu.slint";
 export { TrayMenu }
-export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, Ui, Theme }
+export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, Ui, Theme }
 
 // Small round tool button in the title bar (inbox, developer tools).
 component TitleTool inherits Rectangle {
@@ -168,6 +168,10 @@ export component AppWindow inherits Window {
             if signed-in && e.modifiers.control && e.text == "," { Ui.settings-section = "account"; Ui.overlay = "settings"; return accept; }
             if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
+            if e.text == Key.Escape && Ui.ctx-kind != "" { Ui.ctx-kind = ""; return accept; }
+            if e.text == Key.Escape && Ui.mod-kind != "" { Ui.mod-kind = ""; return accept; }
+            if e.text == Key.Escape && Ui.cs-open { Ui.cs-open = false; return accept; }
+            if e.text == Key.Escape && Ui.overlay == "server-settings" { Ui.overlay = ""; return accept; }
             if e.text == Key.Escape && Ui.checkout-open { Ui.checkout-open = false; Ui.checkout-error = ""; return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.settings-section == "profile" && Ui.d-dirty { Ui.nag += 1; return accept; }
             if e.text == Key.Escape && Ui.overlay == "" && Ui.gif-open { Ui.gif-open = false; return accept; }
