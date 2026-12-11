@@ -264,6 +264,22 @@ function comet() {
     send.add(0.45, 3.6, v, p, 0.04);
   }
 
+  // Glow: once the star slips behind the mark the light swells like a sun
+  // behind a planet, a shimmering chord and bright air that grow into the pling.
+  let behindAt = ORBIT_START;
+  while (behindAt < ARRIVAL && Math.sin(angle(behindAt)) >= 0) behindAt += 0.005;
+  const swellLen = ARRIVAL - behindAt;
+  const swell = (t) => Math.pow(clamp(t / swellLen, 0, 1), 2.2) * (t > swellLen ? Math.exp(-(t - swellLen) * 5) : 1);
+  for (const [note, p, det] of [[88, -0.5, -4], [95, 0.5, 3], [100, -0.2, 2], [104, 0.25, -3]]) {
+    const f = midi(note) * cents(det);
+    const v = (t) => (Math.sin(TAU * f * t) + 0.3 * Math.sin(TAU * f * 2.003 * t)) * swell(t) * (1 + 0.25 * Math.sin(TAU * 7 * t));
+    dry.add(behindAt, swellLen + 1.0, v, p, 0.012);
+    send.add(behindAt, swellLen + 1.0, v, p, 0.03);
+  }
+  const air = bandpass(rng(57), (t) => 3500 + 4500 * clamp(t / swellLen, 0, 1), 0.9);
+  dry.add(behindAt, swellLen + 0.6, (t) => air(t) * swell(t), 0, 0.06);
+  send.add(behindAt, swellLen + 0.6, (t) => air(t) * swell(t), 0, 0.08);
+
   // Pling: a clear crystal note with its fifth, echoed left and right.
   const at = ARRIVAL;
   const pling = fmBell(midi(100), { ratio: 3.0, index: 0.9, indexDecay: 0.12, decay: 1.6, attack: 0.0015 });

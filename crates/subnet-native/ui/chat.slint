@@ -683,6 +683,8 @@ export component ChannelView inherits Rectangle {
 
 // A voice channel: your avatar on stage, mic and sound state, join (soon).
 export component VoiceView inherits Rectangle {
+    property <bool> inside: Ui.voice-on && Ui.voice-id == Ui.active-channel;
+    property <bool> talk: inside && Ui.voice-level > 0.02;
     Rectangle {
         y: 0;
         height: 50px;
@@ -698,27 +700,39 @@ export component VoiceView inherits Rectangle {
         padding: 40px;
         HorizontalLayout {
             alignment: center;
+            // your tile: the ring glows green while you speak
             Rectangle {
-                width: 120px;
-                height: 120px;
-                border-radius: 60px;
-                border-width: 2px;
-                border-color: Theme.orbit.with-alpha(0.5);
-                drop-shadow-blur: 40px;
-                drop-shadow-color: #7c4dff55;
-                Avatar { name: Ui.initials; accent: Ui.accent; size: 96px; }
+                width: inside ? 300px : 120px;
+                height: inside ? 190px : 120px;
+                border-radius: inside ? 18px : 60px;
+                background: inside ? @linear-gradient(150deg, Ui.accent.with-alpha(0.35) 0%, Theme.raised 80%) : transparent;
+                border-width: talk ? 3px : 2px;
+                border-color: talk ? Theme.online : Theme.orbit.with-alpha(0.5);
+                drop-shadow-blur: talk ? 30px : 40px;
+                drop-shadow-color: talk ? Theme.online.with-alpha(0.45) : #7c4dff55;
+                animate width, height, border-radius { duration: Theme.calm ? 0ms : 260ms; easing: ease-out; }
+                animate border-color, drop-shadow-color { duration: 120ms; }
+                Avatar { name: Ui.initials; accent: Ui.accent; size: inside ? 84px : 96px; has-image: inside && Ui.has-avatar; image: Ui.avatar; }
+                if inside: Rectangle {
+                    x: 12px; y: parent.height - 38px; height: 26px; width: nm.preferred-width + 20px + (Ui.mic-muted || Ui.deafened ? 22px : 0px);
+                    border-radius: 8px; background: #00000066;
+                    nm := Text { x: 10px; height: parent.height; text: Ui.display-name; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    if Ui.mic-muted || Ui.deafened: Icon { x: parent.width - 26px; y: 5px; d: Icons.mic-off; size: 16px; tint: Theme.danger; }
+                }
             }
         }
         Text { text: Ui.channel-name; font-family: Theme.display; font-size: 24px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
         HorizontalLayout {
             alignment: center;
             Text {
-                text: "Sprachkanäle verbinden euch direkt, Gerät zu Gerät, verschlüsselt. Anrufe werden mit dem Freunde-Update freigeschaltet.";
+                text: inside
+                    ? "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+                    : "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard.";
                 color: Theme.mist;
                 font-size: 15px;
                 wrap: word-wrap;
                 horizontal-alignment: center;
-                max-width: 440px;
+                max-width: 460px;
             }
         }
         HorizontalLayout {
@@ -731,13 +745,18 @@ export component VoiceView inherits Rectangle {
                 height: 32px;
                 width: cl.preferred-width + 44px;
                 border-radius: 16px;
-                background: chip.off ? #ff4d6d1f : Theme.raised;
+                background: chip.off ? #ff4d6d1f : (ct.has-hover ? Theme.hover : Theme.raised);
                 border-width: 1px;
                 border-color: chip.off ? #ff4d6d55 : Theme.line;
                 Icon { x: 12px; y: 8px; d: chip.off ? chip.icon-off : chip.icon-on; size: 16px; tint: chip.off ? Theme.danger : Theme.mist; }
                 cl := Text { x: 34px; height: parent.height; text: chip.off ? chip.off-label : chip.on-label; color: chip.off ? Theme.danger : Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; }
+                ct := TouchArea { mouse-cursor: pointer; clicked => { if i == 0 { Ui.toggle-mic(); } else { Ui.toggle-deafen(); } } }
             }
         }
-        HorizontalLayout { alignment: center; Btn { text: "Beitreten"; enabled: false; } }
+        HorizontalLayout {
+            alignment: center;
+            if !inside: Btn { text: "Beitreten"; clicked => { Ui.voice-join(Ui.active-channel); } }
+            if inside: Btn { kind: "danger"; text: "Verlassen"; clicked => { Ui.voice-leave(); } }
+        }
     }
 }

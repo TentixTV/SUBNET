@@ -58,6 +58,8 @@ pub struct App {
     draft_avatar: Option<String>,
     draft_banner: Option<String>,
     mic: Option<audio::MicTest>,
+    /// The microphone while you sit in a voice channel, for the speaking ring.
+    voice_mic: Option<audio::MicTest>,
     studio: Option<studio::Studio>,
     /// Frames of the status you wear, ready to draw, and their speed.
     worn: Vec<Image>,
@@ -686,6 +688,9 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
     g.set_act_song(a.as_ref().map(song_of).unwrap_or_default());
     g.set_listening(a.as_ref().is_some_and(|a| a.kind == "music"));
+    g.set_act_album(a.as_ref().map(|a| a.album.clone()).unwrap_or_default().into());
+    g.set_np_shuffle(a.as_ref().is_some_and(|a| a.shuffle));
+    g.set_np_repeat(a.as_ref().map(|a| a.repeat as i32).unwrap_or(0));
 
     // services on the profile
     const SERVICES: [(&str, &str); 11] = [
@@ -1302,6 +1307,7 @@ fn main() -> Result<(), slint::PlatformError> {
         clock: std::time::Instant::now(),
         dm: String::new(),
         act: activity::start(),
+        voice_mic: None,
         act_now: None,
         replies: 0,
         act_ticks: 0,
@@ -1440,6 +1446,9 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(me) = &app.me {
             live::leave(&app.dir, &me.id);
         }
+        app.voice_mic = None;
+        ui.global::<Ui>().set_voice_on(false);
+        ui.global::<Ui>().set_voice_id("".into());
         app.session.clear();
         app.me = None;
         app.server.clear();
@@ -1863,6 +1872,107 @@ fn main() -> Result<(), slint::PlatformError> {
             userdata::set_profile(d, p)
         });
         refresh(&ui, &mut app);
+    });
+    // ------------------------------------------------------------ voice and player
+    {
+        let meter = Rc::new(slint::Timer::default());
+        let (w, a, t) = (ui.as_weak(), app.clone(), meter.clone());
+        ui.global::<Ui>().on_voice_join(move |id| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let mut app = a.borrow_mut();
+            let (Some(d), Some(me)) = (app.data(), app.me.clone()) else { return };
+            use subnet_core::guild::{self, perm};
+            let Some(s) = d.servers.iter().find(|s| s.id == app.server) else { return };
+            let Some(c) = s.channels.iter().find(|c| c.id == id.as_str() && c.kind == ChannelKind::Voice) else { return };
+            if guild::in_channel(s, &me.id, c) & perm::CONNECT == 0 {
+                g.set_toast("Du darfst diesem Sprachkanal nicht beitreten.".into());
+                return;
+            }
+            if g.get_voice_on() && g.get_voice_id() == id {
+                return;
+            }
+            g.set_voice_on(true);
+            g.set_voice_id(id.clone());
+            g.set_voice_name(c.name.clone().into());
+            g.set_voice_where(s.name.clone().into());
+            g.set_voice_secs(0);
+            g.set_voice_level(0.0);
+            app.voice_mic = audio::MicTest::start(d.settings.input_device.as_deref(), d.settings.output_device.as_deref(), &d.settings, false).ok();
+            if d.settings.ui_sounds {
+                app.sound.play("join", d.settings.sound_volume);
+            }
+            let (w2, a2) = (w.clone(), a.clone());
+            t.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(60), move || {
+                let (Some(ui), Ok(app)) = (w2.upgrade(), a2.try_borrow()) else { return };
+                let g = ui.global::<Ui>();
+                let quiet = g.get_mic_muted() || g.get_deafened();
+                let level = match &app.voice_mic {
+                    Some(m) if !quiet && m.voice() => m.level(),
+                    _ => 0.0,
+                };
+                g.set_voice_level(level);
+            });
+        });
+        let (w, a, t) = (ui.as_weak(), app.clone(), meter.clone());
+        ui.global::<Ui>().on_voice_leave(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let mut app = a.borrow_mut();
+            t.stop();
+            app.voice_mic = None;
+            if !g.get_voice_on() {
+                return;
+            }
+            g.set_voice_on(false);
+            g.set_voice_id("".into());
+            g.set_voice_level(0.0);
+            g.set_voice_board(false);
+            if let Some(d) = app.data() {
+                if d.settings.ui_sounds {
+                    app.sound.play("leave", d.settings.sound_volume);
+                }
+            }
+        });
+    }
+    on!(ui, app, on_board_play, |ui, app, name| {
+        if ui.global::<Ui>().get_deafened() {
+            return;
+        }
+        let vol = app.data().map(|d| d.settings.sound_volume).unwrap_or(0.8);
+        app.sound.play(&format!("board-{name}"), vol);
+    });
+    on!(ui, app, on_media_cmd, |ui, app, cmd, arg| {
+        let g = ui.global::<Ui>();
+        let clock = g.get_clock();
+        let mut song = g.get_act_song();
+        match cmd.as_str() {
+            "toggle" => {
+                if song.playing {
+                    song.pos += clock - song.stamp;
+                    if song.len > 0.0 {
+                        song.pos = song.pos.min(song.len);
+                    }
+                }
+                song.stamp = clock;
+                song.playing = !song.playing;
+                g.set_act_song(song);
+            }
+            "seek" => {
+                song.pos = arg.max(0.0);
+                song.stamp = clock;
+                g.set_act_song(song);
+            }
+            "shuffle" => g.set_np_shuffle(!g.get_np_shuffle()),
+            "repeat" => g.set_np_repeat((g.get_np_repeat() + 1) % 3),
+            _ => {}
+        }
+        let c = cmd.to_string();
+        std::thread::spawn(move || {
+            crate::media::command(&c, arg);
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            activity::poke();
+        });
     });
     on!(ui, app, on_toggle_mic, |ui, app| {
         let Some(d) = app.data() else { return };
@@ -3225,7 +3335,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let act_timer = slint::Timer::default();
     {
         let (w, a) = (ui.as_weak(), app.clone());
-        act_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(3), move || {
+        act_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
             let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
             let now = app.act.lock().ok().and_then(|g| g.clone());
             let g = ui.global::<Ui>();
@@ -3234,12 +3344,14 @@ fn main() -> Result<(), slint::PlatformError> {
             let changed = now != app.act_now;
             app.act_now = now;
             // tell the others you are here and what you do
+            if app.act_ticks % 3 == 0 {
             if let (Some(me), Some(d)) = (app.me.clone(), app.data()) {
                 let hidden = view::presence_code(view::presence_kind(&d)) == "offline";
                 let mine = if hidden { None } else { friends::mine(&app, &d) };
                 live::publish(&app.dir, &me.id, mine.as_ref());
             }
-            if changed || (watching && app.act_ticks % 2 == 0) {
+            }
+            if changed || (watching && app.act_ticks % 6 == 0) {
                 refresh(&ui, &mut app);
             }
         });

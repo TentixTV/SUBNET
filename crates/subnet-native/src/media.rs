@@ -9,12 +9,62 @@ pub struct Now {
     pub pos_ms: u64,
     pub len_ms: u64,
     pub playing: bool,
+    pub album: String,
+    pub shuffle: bool,
+    /// 0 off, 1 the whole list, 2 this song
+    pub repeat: u8,
     pub cover: Option<Vec<u8>>,
+}
+
+#[cfg(windows)]
+fn session() -> Option<windows::Media::Control::GlobalSystemMediaTransportControlsSession> {
+    use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Manager;
+    let mgr = Manager::RequestAsync().ok()?.join().ok()?;
+    let sessions = mgr.GetSessions().ok()?;
+    for i in 0..sessions.Size().ok()? {
+        let s = sessions.GetAt(i).ok()?;
+        if s.SourceAppUserModelId().map(|id| id.to_string().to_lowercase().contains("spotify")).unwrap_or(false) {
+            return Some(s);
+        }
+    }
+    mgr.GetCurrentSession().ok()
+}
+
+/// Steers the player like its own buttons: toggle, next, prev, shuffle,
+/// repeat, or seek to `arg` seconds. Blocks until the player answered.
+#[cfg(windows)]
+pub fn command(cmd: &str, arg: f32) -> bool {
+    use windows::Media::MediaPlaybackAutoRepeatMode as Rep;
+    let Some(s) = session() else { return false };
+    let info = s.GetPlaybackInfo().ok();
+    let op = match cmd {
+        "toggle" => s.TryTogglePlayPauseAsync(),
+        "next" => s.TrySkipNextAsync(),
+        "prev" => s.TrySkipPreviousAsync(),
+        "shuffle" => {
+            let on = info.as_ref().and_then(|i| i.IsShuffleActive().ok()).and_then(|r| r.Value().ok()).unwrap_or(false);
+            s.TryChangeShuffleActiveAsync(!on)
+        }
+        "repeat" => {
+            let now = info.as_ref().and_then(|i| i.AutoRepeatMode().ok()).and_then(|r| r.Value().ok()).unwrap_or(Rep::None);
+            let next = if now == Rep::None { Rep::List } else if now == Rep::List { Rep::Track } else { Rep::None };
+            s.TryChangeAutoRepeatModeAsync(next)
+        }
+        "seek" => s.TryChangePlaybackPositionAsync((arg.max(0.0) as f64 * 10_000_000.0) as i64),
+        _ => return false,
+    };
+    op.ok().and_then(|o| o.join().ok()).unwrap_or(false)
+}
+
+#[cfg(not(windows))]
+pub fn command(_cmd: &str, _arg: f32) -> bool {
+    false
 }
 
 #[cfg(windows)]
 pub fn now() -> Option<Now> {
     use windows::Media::Control::{GlobalSystemMediaTransportControlsSessionManager as Manager, GlobalSystemMediaTransportControlsSessionPlaybackStatus as Status};
+    use windows::Media::MediaPlaybackAutoRepeatMode as Rep;
     use windows::Storage::Streams::DataReader;
 
     let mgr = Manager::RequestAsync().ok()?.join().ok()?;
@@ -36,7 +86,15 @@ pub fn now() -> Option<Now> {
         return None;
     }
     let artist = props.Artist().map(|h| h.to_string()).unwrap_or_default();
-    let playing = s.GetPlaybackInfo().ok().and_then(|p| p.PlaybackStatus().ok()).map(|st| st == Status::Playing).unwrap_or(false);
+    let album = props.AlbumTitle().map(|h| h.to_string()).unwrap_or_default();
+    let info = s.GetPlaybackInfo().ok();
+    let playing = info.as_ref().and_then(|p| p.PlaybackStatus().ok()).map(|st| st == Status::Playing).unwrap_or(false);
+    let shuffle = info.as_ref().and_then(|i| i.IsShuffleActive().ok()).and_then(|r| r.Value().ok()).unwrap_or(false);
+    let repeat = match info.as_ref().and_then(|i| i.AutoRepeatMode().ok()).and_then(|r| r.Value().ok()) {
+        Some(Rep::List) => 1,
+        Some(Rep::Track) => 2,
+        _ => 0,
+    };
     let (mut pos_ms, mut len_ms) = (0u64, 0u64);
     if let Ok(t) = s.GetTimelineProperties() {
         let ticks = |d: windows::Foundation::TimeSpan| (d.Duration.max(0) as u64) / 10_000;
@@ -70,7 +128,7 @@ pub fn now() -> Option<Now> {
         reader.ReadBytes(&mut buf).ok()?;
         Some(buf)
     })();
-    Some(Now { app, title, artist, pos_ms, len_ms, playing, cover })
+    Some(Now { app, title, artist, pos_ms, len_ms, playing, album, shuffle, repeat, cover })
 }
 
 #[cfg(not(windows))]

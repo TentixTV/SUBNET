@@ -84,6 +84,7 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 
 - SUBNET erkennt über 40 bekannte Spiele, wenn sie auf deinem PC laufen, und zeigt "Spielt" mit der Spielzeit.
 - Dein **Spotify-Song** erscheint mit Cover, Titel, Künstler und einer Zeitleiste wie `1:01 ━━━ 2:21`, die mitläuft.
+- Läuft Spotify, steuerst du es direkt aus SUBNET: Zufall, Zurück, Pause, Weiter, Wiederholen und Spulen.
 - Alles wird nur auf deinem PC gelesen, aus der Windows-Medienanzeige. Nichts geht dafür ins Internet.
 - Spiele und Musik lassen sich einzeln ausschalten. Unter **Verbindungen** stehen deine Konten wie Spotify, Steam, Xbox, PlayStation, Twitch und YouTube.
 
@@ -94,6 +95,7 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 - **Server erstellen** leer oder mit einer Vorlage: Gaming, Freunde, Lerngruppe, Schulklub, Creator und Community, Musik. Jede Vorlage bringt passende Kanäle mit.
 - **Serverbild** als PNG, JPG, WEBP oder animiertes GIF, das in der Serverleiste beim Drüberfahren abspielt.
 - **Text- und Sprachkanäle**, Rechtsklick-Menüs auf Kanälen und Mitgliedern, ungelesene Nachrichten und Strg+K zum Springen.
+- **Sprachkanäle mit einem Klick betreten:** Verbindungsleiste mit Zeit, Rauschfilter, Auflegen und Soundboard, grüner Ring beim Sprechen.
 - **Kategorien** zum Einklappen, auch privat. Rechtsklick ins Leere der Kanalliste: Kanal erstellen, Kategorie erstellen, zum Server einladen und stummgeschaltete Kanäle ausblenden.
 - **Einladen** mit Freundessuche und einem Einladungslink zum Kopieren.
 - **Kanal-Menü** mit Favoriten, Anpinnen, Stummschalten auf Zeit, Benachrichtigungen pro Kanal, Verschieben und Duplizieren.

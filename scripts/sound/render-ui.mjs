@@ -44,6 +44,9 @@ const sounds = {
   unmute: () => run([A3, D4], dark),
   deafen: () => run([F4, D4, A3], { ...dark, cutoff: 900 }),
   undeafen: () => run([A3, D4, F4], { ...dark, cutoff: 900 }),
+  // joining or leaving a voice channel: a little brighter, up or down
+  join: () => run([A3, D4, A3 * 2], { gap: 0.085, decay: 0.12, last: 0.34, cutoff: 1800, room: 0.5, wet: 0.22, length: 1.0, gain: 0.3 }),
+  leave: () => run([A3 * 2, D4, A3], { gap: 0.085, decay: 0.12, last: 0.34, cutoff: 1400, room: 0.5, wet: 0.22, length: 1.0, gain: 0.3 }),
 };
 
 const outDir = process.argv[2] ?? "assets/sounds/ui";

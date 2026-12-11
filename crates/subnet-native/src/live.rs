@@ -98,6 +98,7 @@ pub fn read(dir: &Path, id: &str) -> Option<Option<Activity>> {
         // the position was right at "at", so move the stamp back by the delay
         stamp: crate::clock() - now.saturating_sub(at) as f32 / 1000.0,
         cover,
+        ..Default::default()
     }))
 }
 

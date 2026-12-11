@@ -293,6 +293,24 @@ export global Ui {
     in-out property <ChannelItem> ctx-channel;
     // you are listening to music right now
     in-out property <bool> listening;
+    in-out property <string> act-album;
+    // the player under the channel list: shuffle, repeat (0 off, 1 list, 2 song)
+    in-out property <bool> np-shuffle;
+    in-out property <int> np-repeat;
+    callback media-cmd(string, float);
+    // ---- voice channel you sit in
+    in-out property <bool> voice-on;
+    in-out property <string> voice-id;
+    in-out property <string> voice-name;
+    in-out property <string> voice-where;
+    in-out property <int> voice-secs;
+    in-out property <float> voice-level;
+    in-out property <bool> voice-board;
+    callback voice-join(string);
+    callback voice-leave();
+    callback board-play(string);
+    // height the player and the call bar take above the profile bar
+    out property <length> dock-h: (voice-on ? 112px : 0px) + (listening ? 146px : 0px);
     in-out property <bool> hide-muted;
     callback set-hide-muted(bool);
     in-out property <string> invite-link;

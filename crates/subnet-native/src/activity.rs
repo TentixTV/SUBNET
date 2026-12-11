@@ -19,6 +19,10 @@ pub struct Activity {
     pub playing: bool,
     /// Seconds since SUBNET started when the position was read.
     pub stamp: f32,
+    /// Album, shuffle and repeat (0 off, 1 list, 2 song) of the player.
+    pub album: String,
+    pub shuffle: bool,
+    pub repeat: u8,
     /// Cover picture as PNG or JPEG bytes.
     pub cover: Option<std::sync::Arc<Vec<u8>>>,
 }
@@ -130,6 +134,9 @@ fn look(prev: &Option<Activity>) -> Option<Activity> {
             len_ms: m.len_ms,
             playing: m.playing,
             stamp: crate::clock(),
+            album: m.album,
+            shuffle: m.shuffle,
+            repeat: m.repeat,
             cover,
         });
     }
@@ -142,6 +149,13 @@ fn look(prev: &Option<Activity>) -> Option<Activity> {
     None
 }
 
+static POKE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Makes the background check look again right away.
+pub fn poke() {
+    POKE.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Starts the background check and returns where the latest result lands.
 pub fn start() -> Shared {
     let shared: Shared = Arc::new(Mutex::new(None));
@@ -152,7 +166,13 @@ pub fn start() -> Shared {
         if let Ok(mut g) = out.lock() {
             *g = now;
         }
-        std::thread::sleep(Duration::from_secs(4));
+        // a player button asks for a fresh look sooner
+        for _ in 0..40 {
+            if POKE.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
     });
     shared
 }

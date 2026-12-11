@@ -74,6 +74,25 @@ export component HomeSidebar inherits Rectangle {
     }
 }
 
+// You, under the voice channel you sit in; the ring lights up while you speak.
+component VoiceMember inherits Rectangle {
+    height: 32px;
+    border-radius: Theme.r-sm;
+    background: t.has-hover ? Theme.hover : transparent;
+    property <bool> talk: Ui.voice-level > 0.02;
+    Rectangle {
+        x: 30px; y: 4px; width: 24px; height: 24px; border-radius: 12px;
+        border-width: 2px;
+        border-color: talk ? Theme.online : transparent;
+        animate border-color { duration: 120ms; }
+        Avatar { x: 2px; y: 2px; size: 20px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; }
+    }
+    Text { x: 62px; width: parent.width - 62px - 50px; height: parent.height; text: Ui.display-name; color: talk ? Theme.starlight : Theme.mist; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    if Ui.mic-muted || Ui.deafened: Icon { x: parent.width - (Ui.deafened ? 46px : 26px); y: 8px; d: Icons.mic-off; size: 15px; tint: Theme.danger; }
+    if Ui.deafened: Icon { x: parent.width - 26px; y: 8px; d: Icons.headphones-off; size: 15px; tint: Theme.danger; }
+    t := TouchArea { }
+}
+
 component ChannelRow inherits Rectangle {
     in property <string> id;
     in property <string> name;
@@ -105,7 +124,7 @@ component ChannelRow inherits Rectangle {
     }
     t := TouchArea {
         mouse-cursor: pointer;
-        clicked => { Ui.select-channel(id); }
+        clicked => { Ui.select-channel(id); if voice { Ui.voice-join(id); } }
         pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                 Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels; Ui.ctx-channel = item;
@@ -209,11 +228,12 @@ export component ServerSidebar inherits Rectangle {
             padding-left: 8px;
             padding-right: 8px;
             padding-top: 6px;
-            padding-bottom: 90px;
+            padding-bottom: 90px + Ui.dock-h;
             alignment: start;
             for c in Ui.channels: VerticalLayout {
                 if c.head: CategoryHead { id: c.id; name: c.name; collapsed: c.collapsed; private: c.private; }
                 if !c.head && !c.hidden: ChannelRow { id: c.id; name: c.name; voice: c.voice; unread: c.unread; muted: c.muted; private: c.private; item: c; }
+                if !c.head && !c.hidden && c.voice && Ui.voice-on && Ui.voice-id == c.id: VoiceMember { }
                 if !c.head && !c.hidden: Rectangle { height: 2px; }
             }
         }

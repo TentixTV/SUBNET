@@ -14,6 +14,7 @@ import { CheckoutDialog } from "checkout.slint";
 import { MemberList, DmProfile, SendCreditDialog, InviteDialog } from "social.slint";
 import { ServerSettings, ChannelSettings, ModDialog, ContextMenu } from "guild.slint";
 import { AccountsDialog } from "accounts.slint";
+import { Toast } from "dock.slint";
 
 // The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
 export component Shell inherits Rectangle {
@@ -68,6 +69,9 @@ export component Shell inherits Rectangle {
         if Ui.view == "dm" && Ui.dm-id != "" && side-panel > 0: DmProfile { x: parent.width - side-panel; width: side-panel; y: 0; height: parent.height; }
     }
 
+    // the line from top to bottom between the lists and the content
+    Rectangle { x: rail-w + side-w; y: 0; width: 1px; height: parent.height; background: Theme.line; }
+
     UserBar { bar-width: rail-w + side-w; }
 
     // Rail hover labels sit above the sidebar.
@@ -89,4 +93,5 @@ export component Shell inherits Rectangle {
     if Ui.cs-open: ChannelSettings { }
     if Ui.ctx-kind != "": ContextMenu { }
     if Ui.mod-kind != "": ModDialog { }
+    if Ui.toast != "": Toast { x: rail-w + side-w + (parent.width - rail-w - side-w - self.width) / 2; y: parent.height - 120px; }
 }

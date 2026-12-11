@@ -3,7 +3,9 @@ import { Theme } from "theme.slint";
 // Startup: stars, the mark settles in, a sparkling star flies counterclockwise
 // along the ring like on the app icon, slips behind the mark and vanishes with
 // a glint where the icon's star sits, the wordmark opens up, then the view
-// dives into the mark.
+// dives into the mark. The star grows out of nothing when it sets off, and
+// while it is behind the mark the light spills around its edges like a sun
+// behind a planet.
 
 // A four-pointed star with a soft glow, like the one on the app icon.
 component Sparkle inherits Rectangle {
@@ -54,6 +56,11 @@ export component OrbitIntro inherits Rectangle {
     property <float> sweep: 0.75;
     property <angle> sa: 180deg - p * sweep * 360deg;
     property <bool> behind: Math.sin(sa) < 0;
+    // how strong the light behind the mark is right now
+    property <float> ecl-in: behind ? max(0, min(1, (-Math.sin(sa) - 0.02) / 0.55)) : 0;
+    property <float> ecl: t < burst ? ecl-in * ecl-in * (3 - 2 * ecl-in) : max(0, 1 - (t - burst) / 0.8);
+    property <length> sxp: px(sa);
+    property <length> syp: py(sa);
     // where the app icon has its star: the glint appears there
     property <length> ms: rx * 1.15 * stage.scale;
     property <length> ox: cx + (0.79 - 0.5) * ms;
@@ -97,6 +104,8 @@ export component OrbitIntro inherits Rectangle {
     // stage scales up while diving in
     stage := Rectangle {
         property <float> scale: 1 + zk * zk * 5;
+        property <float> mark-k: 1 - Math.pow(1 - max(0, min(1, t / 0.7)), 3);
+        property <length> mark-s: rx * 1.15 * (0.86 + 0.14 * mark-k) * scale;
         // orbit trail: one solid line drawn behind the satellite
         trail := Rectangle {
             property <float> sc: stage.scale;
@@ -109,7 +118,7 @@ export component OrbitIntro inherits Rectangle {
             property <float> ex: (cx + (e1x * Math.cos(tilt) - e1y * Math.sin(tilt)) * sc) / 1px;
             property <float> ey: (cy + (e1x * Math.sin(tilt) + e1y * Math.cos(tilt)) * sc) / 1px;
             property <string> d: "M \{sx} \{sy} A \{rx * sc / 1px} \{ry * sc / 1px} -21 \{q * sweep > 0.5 ? 1 : 0} 0 \{ex} \{ey}";
-            property <float> fade: t < burst ? 1 : 1 - 0.55 * min(1, (t - burst) / 1.2);
+            property <float> fade: (t < burst ? 1 : 1 - 0.55 * min(1, (t - burst) / 1.2)) * max(0, min(1, (t - orbit-start) / 0.6));
             visible: p > 0.002;
             Path {
                 width: root.width; height: root.height;
@@ -137,6 +146,13 @@ export component OrbitIntro inherits Rectangle {
             spin: t * 160deg;
             glow: 1 - k;
             opacity: t < burst ? 1 - k : 0;
+        }
+        // the light behind the mark: only its edges show around the mark
+        Rectangle {
+            property <length> rr: stage.mark-s * 0.52 * (0.75 + 0.25 * ecl);
+            x: sxp - rr; y: syp - rr; width: rr * 2; height: rr * 2; border-radius: rr;
+            background: @radial-gradient(circle, #ffffff 0%, #f4ecff 14%, #d2abffaa 32%, #8b5cff40 54%, #7c4dff00 72%);
+            opacity: ecl;
         }
         // burst: a soft bloom of light, then sparks drifting out and fading
         Rectangle {
@@ -170,15 +186,57 @@ export component OrbitIntro inherits Rectangle {
         }
         // the mark
         Image {
-            property <float> in-k: max(0, min(1, t / 0.7));
-            property <float> ease: 1 - Math.pow(1 - in-k, 3);
-            property <length> s: rx * 1.15 * (0.86 + 0.14 * ease) * stage.scale;
-            x: cx - s / 2;
-            y: cy - s / 2;
-            width: s;
-            height: s;
+            x: cx - stage.mark-s / 2;
+            y: cy - stage.mark-s / 2;
+            width: stage.mark-s;
+            height: stage.mark-s;
             source: @image-url("marks/subnet-mark.png");
-            opacity: ease;
+            opacity: stage.mark-k;
+        }
+        // backlit: the outline glows and the mark washes out a little
+        Image {
+            property <length> s: stage.mark-s * 480 / 360;
+            x: cx - s / 2; y: cy - s / 2; width: s; height: s;
+            source: @image-url("marks/subnet-mark-glow.png");
+            opacity: ecl * 0.95;
+        }
+        Image {
+            x: cx - stage.mark-s / 2; y: cy - stage.mark-s / 2; width: stage.mark-s; height: stage.mark-s;
+            source: @image-url("marks/subnet-mark.png");
+            colorize: #f6f0ff;
+            opacity: ecl * 0.45;
+        }
+        // light spilling over the edge, with streaks like through a lens
+        Rectangle {
+            property <length> rr: stage.mark-s * 0.32;
+            x: sxp - rr; y: syp - rr; width: rr * 2; height: rr * 2; border-radius: rr;
+            background: @radial-gradient(circle, #ffffff 0%, #ffffffcc 10%, #e9dcff55 35%, #b44cf200 70%);
+            opacity: ecl * 0.6;
+        }
+        Rectangle {
+            property <length> w: stage.mark-s * (0.9 + 1.1 * ecl);
+            x: sxp - w / 2; y: syp - 6px * stage.scale; width: w; height: 12px * stage.scale; border-radius: 6px * stage.scale;
+            background: @linear-gradient(90deg, #c7a8ff00 0%, #c7a8ff 50%, #c7a8ff00 100%);
+            opacity: ecl * 0.3;
+        }
+        Rectangle {
+            property <length> w: stage.mark-s * (0.9 + 1.1 * ecl);
+            x: sxp - w / 2; y: syp - 1px * stage.scale; width: w; height: 2px * stage.scale;
+            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
+            opacity: ecl * 0.9;
+        }
+        Rectangle {
+            property <length> h: stage.mark-s * 0.55 * ecl;
+            x: sxp - 1px * stage.scale; y: syp - h / 2; width: 2px * stage.scale; height: h;
+            background: @linear-gradient(180deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
+            opacity: ecl * 0.7;
+        }
+        for i in 2: Rectangle {
+            property <length> w: stage.mark-s * 0.42 * ecl;
+            x: sxp - w / 2; y: syp - 0.75px * stage.scale; width: w; height: 1.5px * stage.scale;
+            background: @linear-gradient(90deg, #ffffff00 0%, #f3ecff 50%, #ffffff00 100%);
+            transform-rotation: i == 0 ? 45deg : -45deg;
+            opacity: ecl * 0.5;
         }
         // comet tail: fading dots where the star just was
         for i in 10: Rectangle {
@@ -192,13 +250,31 @@ export component OrbitIntro inherits Rectangle {
             opacity: (t < orbit-start ? 0 : t < burst ? min(1, (t - orbit-start) / 0.15) : 0) * (0.75 - i * 0.07) * min(1, p * 12);
         }
         // the star in front of the mark, turning as it flies
+        // it grows out of nothing with a little flash, then sets off
         if !behind: Sparkle {
-            property <float> wake: max(0, min(1, (t - orbit-start) / 0.25));
-            size: 24px * (0.5 + 0.5 * wake) * stage.scale;
+            property <float> wake: max(0, min(1, (t - orbit-start) / 0.55));
+            property <float> pop: 1 + 2.70158 * Math.pow(wake - 1, 3) + 1.70158 * Math.pow(wake - 1, 2);
+            size: 24px * max(0, pop) * stage.scale;
             x: px(sa) - self.width / 2;
             y: py(sa) - self.height / 2;
             spin: t * 160deg;
-            opacity: t < orbit-start ? 0 : wake;
+            opacity: t < orbit-start ? 0 : min(1, wake * 2.5);
+        }
+        Rectangle {
+            property <float> k: max(0, min(1, (t - orbit-start) / 0.7));
+            property <float> f: t < orbit-start ? 0 : Math.sin(k * 180deg);
+            property <length> w: 150px * k * stage.scale;
+            x: px(sa) - w / 2; y: py(sa) - 1px; width: w; height: 2px;
+            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
+            opacity: f * 0.8;
+        }
+        Rectangle {
+            property <float> k: max(0, min(1, (t - orbit-start) / 0.7));
+            property <float> f: t < orbit-start ? 0 : Math.sin(k * 180deg);
+            property <length> rr: 34px * stage.scale;
+            x: px(sa) - rr; y: py(sa) - rr; width: rr * 2; height: rr * 2; border-radius: rr;
+            background: @radial-gradient(circle, #ffffffaa 0%, #d8c6ff55 30%, #7c4dff00 70%);
+            opacity: f * 0.7;
         }
     }
     Text {

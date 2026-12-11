@@ -11,6 +11,14 @@ const SOUNDS: &[(&str, &[u8])] = &[
     ("undeafen", include_bytes!("../../../assets/sounds/ui/undeafen.wav")),
     ("message", include_bytes!("../../../assets/sounds/ui/message.wav")),
     ("startup", include_bytes!("../../../assets/sounds/startup-comet.wav")),
+    ("join", include_bytes!("../../../assets/sounds/ui/join.wav")),
+    ("leave", include_bytes!("../../../assets/sounds/ui/leave.wav")),
+    ("board-pling", include_bytes!("../../../assets/sounds/board/pling.wav")),
+    ("board-tada", include_bytes!("../../../assets/sounds/board/tada.wav")),
+    ("board-trommel", include_bytes!("../../../assets/sounds/board/trommel.wav")),
+    ("board-whoosh", include_bytes!("../../../assets/sounds/board/whoosh.wav")),
+    ("board-boing", include_bytes!("../../../assets/sounds/board/boing.wav")),
+    ("board-applaus", include_bytes!("../../../assets/sounds/board/applaus.wav")),
 ];
 
 pub struct Sounds {
