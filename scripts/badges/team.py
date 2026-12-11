@@ -68,10 +68,58 @@ crown = ('<path d="M19 40.5 L17 25 L25 31.5 L32 20 L39 31.5 L47 25 L45 40.5 Z" f
 founder_rays = "".join(
     f'<path d="M32,32 L{32+31*math.cos(math.radians(a-4)):.2f},{32+31*math.sin(math.radians(a-4)):.2f} L{32+31*math.cos(math.radians(a+4)):.2f},{32+31*math.sin(math.radians(a+4)):.2f} Z" fill="#ffd97a" opacity="0.18"/>'
     for a in range(0, 360, 30))
-badge("founder", star(12, 28.5, 24.5), circle(19.5),
-      ("#fff4cf", "#f2b234", "#8a4c10"), ("#2a1404", "#7a4210"), "#ffb547", crown,
-      extra_back=founder_rays,
-      extra_front=sparkle(50, 12, 4.5) + sparkle(13, 50, 2.6, op=0.8))
+def founder(name="founder"):
+    """The founder: a free-standing white crystal, ringed by the SUBNET orbit. No disc, no crown."""
+    tilt = -18
+    ring = f'<ellipse cx="32" cy="34" rx="27.5" ry="8.2" transform="rotate({tilt} 32 34)"'
+    gem = "M32,3.5 L43.5,15.5 L42,43 L32,60.5 L22,43 L20.5,15.5 Z"
+    left = "M32,3.5 L20.5,15.5 L22,43 L32,60.5 L29.2,31 Z"
+    right = "M32,3.5 L43.5,15.5 L42,43 L32,60.5 L34.8,31 Z"
+    mid = "M32,3.5 L34.8,31 L32,60.5 L29.2,31 Z"
+    top = "M32,3.5 L43.5,15.5 L32,19.5 L20.5,15.5 Z"
+    rays = "".join(
+        f'<path d="M32,30 L{32+30*math.cos(math.radians(a-2.2)):.2f},{30+30*math.sin(math.radians(a-2.2)):.2f} '
+        f'L{32+30*math.cos(math.radians(a+2.2)):.2f},{30+30*math.sin(math.radians(a+2.2)):.2f} Z" fill="url(#ray)"/>'
+        for a in range(-90, 270, 45))
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<radialGradient id="ray" cx="32" cy="30" r="30" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="20" y1="8" x2="32" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.5" stop-color="#e9ecff"/><stop offset="1" stop-color="#b8bfe6"/></linearGradient>
+<linearGradient id="fr" x1="44" y1="8" x2="32" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#f3f1ff"/><stop offset="0.45" stop-color="#c9cdf0"/><stop offset="1" stop-color="#8f96c7"/></linearGradient>
+<linearGradient id="fm" x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.6" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dcf7"/></linearGradient>
+<linearGradient id="iri" x1="20" y1="10" x2="44" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd6f5"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.65" stop-color="#c8f2ff"/><stop offset="1" stop-color="#e2d4ff"/></linearGradient>
+<linearGradient id="rg" x1="4" y1="34" x2="60" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.35"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.8"/></filter>
+<clipPath id="back"><rect x="0" y="0" width="64" height="31"/></clipPath>
+<clipPath id="front"><rect x="0" y="31" width="64" height="33"/></clipPath>
+</defs>
+{rays}
+<path d="{gem}" fill="#ffffff" opacity="0.55" filter="url(#glow)"/>
+<g clip-path="url(#back)">{ring} stroke="url(#rg)" stroke-width="1.6" opacity="0.7"/></g>
+<path d="{gem}" fill="#1a1530" opacity="0.35" transform="translate(0 1.4)" filter="url(#soft)"/>
+<path d="{left}" fill="url(#fl)"/>
+<path d="{right}" fill="url(#fr)"/>
+<path d="{mid}" fill="url(#fm)" opacity="0.9"/>
+<path d="{top}" fill="#ffffff"/>
+<path d="M20.5,15.5 L32,19.5 L43.5,15.5" stroke="#c9cdf0" stroke-width="0.5" fill="none"/>
+<path d="M32,19.5 L32,60.5" stroke="#ffffff" stroke-width="0.5" opacity="0.8"/>
+<path d="{gem}" stroke="#5b548f" stroke-opacity="0.45" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+<path d="{gem}" stroke="url(#iri)" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
+<path d="M22,43 L32,47.5 L42,43 M29.2,31 L32,26 L34.8,31" stroke="#aeb3e0" stroke-width="0.45" fill="none" opacity="0.9"/>
+<circle cx="32" cy="31" r="6.5" fill="#8f7bff" opacity="0.75" filter="url(#glow)"/>
+<path d="M23,18 L23.8,40" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>
+{sparkle(32, 31, 6.2, "#ffffff", 1)}
+<circle cx="32" cy="31" r="1.6" fill="#f0ebff"/>
+<g clip-path="url(#front)">{ring} stroke="#ffffff" stroke-width="2" opacity="0.95"/>{ring} stroke="url(#iri)" stroke-width="0.7" opacity="0.9"/></g>
+<circle cx="{32 + 27.5*math.cos(math.radians(150 + 0)) * math.cos(math.radians(tilt)) - 8.2*math.sin(math.radians(150))*math.sin(math.radians(tilt)):.2f}" cy="{34 + 27.5*math.cos(math.radians(150))*math.sin(math.radians(tilt)) + 8.2*math.sin(math.radians(150))*math.cos(math.radians(tilt)):.2f}" r="2.3" fill="#ffffff"/>
+{sparkle(52, 9, 3.4, "#ffffff", 0.95)}
+{sparkle(10.5, 52, 2.4, "#ffffff", 0.8)}
+{sparkle(55, 50, 1.8, "#e6e0ff", 0.75)}
+</svg>'''
+    open(os.path.join(out, name + ".svg"), "w").write(svg)
+
+founder()
 
 mod = ('<path d="M22.5 33 L29.5 40 L42.5 25" stroke="url(#gl)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
        + sparkle(32, 17.5, 3.4, "#e6ecff"))
