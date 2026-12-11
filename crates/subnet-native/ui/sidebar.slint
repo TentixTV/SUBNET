@@ -3,6 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
 import { Ui } from "state.slint";
 import { Avatar } from "widgets.slint";
+import { ChannelItem } from "types.slint";
 
 // Home sidebar: search, Freunde / Nachrichtenanfragen / Fiber, DM placeholders.
 export component HomeSidebar inherits Rectangle {
@@ -80,6 +81,7 @@ component ChannelRow inherits Rectangle {
     in property <int> unread;
     in property <bool> muted;
     in property <bool> private;
+    in property <ChannelItem> item;
     property <bool> active: Ui.active-channel == id;
     property <color> ink: active || t.has-hover ? Theme.starlight : muted ? Theme.mist-dim : unread > 0 ? Theme.starlight : Theme.mist;
     height: 34px;
@@ -106,7 +108,7 @@ component ChannelRow inherits Rectangle {
         clicked => { Ui.select-channel(id); }
         pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
-                Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels; Ui.ctx-muted = muted;
+                Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels; Ui.ctx-channel = item;
                 Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
                 Ui.ctx-kind = "channel";
             }
@@ -135,7 +137,7 @@ component CategoryHead inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { Ui.toggle-category(id); }
         pointer-event(e) => {
-            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && id != "fav" {
                 Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels;
                 Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
                 Ui.ctx-kind = "category";
@@ -146,7 +148,7 @@ component CategoryHead inherits Rectangle {
     Text { x: 16px; y: 18px; width: parent.width - 60px; text: name; color: ct.has-hover ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; overflow: elide; }
     if private: Icon { x: 16px + nm.width + 5px; y: 19px; d: Icons.lock; size: 11px; tint: Theme.mist; }
     nm := Text { x: -2000px; text: name; font-size: 12px; font-weight: 700; }
-    if Ui.can-manage-channels: Rectangle {
+    if Ui.can-manage-channels && id != "fav": Rectangle {
         x: parent.width - 28px;
         y: 14px;
         width: 22px;
@@ -211,7 +213,7 @@ export component ServerSidebar inherits Rectangle {
             alignment: start;
             for c in Ui.channels: VerticalLayout {
                 if c.head: CategoryHead { id: c.id; name: c.name; collapsed: c.collapsed; private: c.private; }
-                if !c.head && !c.hidden: ChannelRow { id: c.id; name: c.name; voice: c.voice; unread: c.unread; muted: c.muted; private: c.private; }
+                if !c.head && !c.hidden: ChannelRow { id: c.id; name: c.name; voice: c.voice; unread: c.unread; muted: c.muted; private: c.private; item: c; }
                 if !c.head && !c.hidden: Rectangle { height: 2px; }
             }
         }

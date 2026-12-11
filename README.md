@@ -96,6 +96,7 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 - **Text- und Sprachkanäle**, Rechtsklick-Menüs auf Kanälen und Mitgliedern, ungelesene Nachrichten und Strg+K zum Springen.
 - **Kategorien** zum Einklappen, auch privat. Rechtsklick ins Leere der Kanalliste: Kanal erstellen, Kategorie erstellen, zum Server einladen und stummgeschaltete Kanäle ausblenden.
 - **Einladen** mit Freundessuche und einem Einladungslink zum Kopieren.
+- **Kanal-Menü** mit Favoriten, Anpinnen, Stummschalten auf Zeit, Benachrichtigungen pro Kanal, Verschieben und Duplizieren.
 - **Servereinstellungen** mit Übersicht, Rollen, Mitgliedern, Banns und Audit-Log, links eine Navigation mit Servercard, Gruppen, Zählern und allen Kanälen.
 - **Rollen** mit Farbe und Rang, sortierbar. @everyone ist die Grundrolle, Administrator darf alles.
 - **Rechte in fünf Gruppen:** Allgemein, Mitglieder, Textkanäle, Sprachkanäle und Erweitert. Jedes Recht ist in einem ganzen Satz erklärt.
@@ -184,6 +185,8 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 | **Kanalliste:** Rechtsklick ins Leere | **Kanal erstellen:** Text oder Sprache, gleich privat |
 | ![Kategorie erstellen](docs/screenshots/91-nativ-kategorie-erstellen.png) | ![Einladen](docs/screenshots/92-nativ-einladen.png) |
 | **Kategorien:** auch privat | **Einladen:** Freunde suchen, Link kopieren |
+| ![Kanal-Menü](docs/screenshots/93-nativ-kanal-menue.png) | |
+| **Kanal-Menü:** stummschalten auf Zeit | |
 | ![Servereinstellungen](docs/screenshots/84-nativ-servereinstellungen.png) | ![Rechtsklick auf einen Kanal](docs/screenshots/76-nativ-rechtsklick-kanal.png) |
 | **Servereinstellungen:** alles an einem Ort | **Rechtsklick:** schnell an jede Einstellung |
 | ![Wallet-Karte](docs/screenshots/81-nativ-wallet-karte.png) | ![Konten](docs/screenshots/80-nativ-konten.png) |

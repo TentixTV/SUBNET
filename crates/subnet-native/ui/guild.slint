@@ -4,7 +4,7 @@ import { Avatar, Btn, Input, Toggle, Tip } from "widgets.slint";
 import { Modal, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { Segmented, Select, Card, Row } from "skit.slint";
-import { RoleItem, PermRow, ModMember } from "types.slint";
+import { RoleItem, PermRow, ModMember, ChannelItem } from "types.slint";
 
 // Left navigation entry of a settings screen.
 component NavItem inherits Rectangle {
@@ -705,22 +705,75 @@ export component ModDialog inherits Rectangle {
 
 // ------------------------------------------------------------------ right-click menu
 
+// One choice inside a submenu, with a round mark when it is the current one.
+component SubChoice inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <bool> radio;
+    callback clicked();
+    height: 34px;
+    border-radius: 6px;
+    background: t.has-hover ? Theme.hover : transparent;
+    Text { x: 10px; width: parent.width - 44px; height: parent.height; text: root.text; color: Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    if radio: Rectangle {
+        x: parent.width - 28px; y: 9px; width: 16px; height: 16px; border-radius: 8px;
+        border-width: 2px; border-color: on ? Theme.orbit : Theme.line-strong;
+        if on: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.orbit; }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
 export component ContextMenu inherits Rectangle {
+    property <string> sub;
+    property <length> sub-y;
+    property <ChannelItem> ch: Ui.ctx-channel;
     TouchArea { clicked => { Ui.ctx-kind = ""; } }
-    Panel {
+    main := Panel {
         x: min(Ui.ctx-x, root.width - self.width - 8px);
-        y: min(Ui.ctx-y, root.height - self.height - 8px);
-        width: Ui.ctx-kind == "channels" ? 290px : 230px;
+        y: max(8px, min(Ui.ctx-y, root.height - self.height - 8px));
+        width: Ui.ctx-kind == "channels" ? 290px : Ui.ctx-kind == "channel" ? 272px : 230px;
         height: rows.preferred-height;
         TouchArea { }
         rows := VerticalLayout {
             padding: 6px;
-            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.settings; text: "Kanal bearbeiten"; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.open-channel-settings(Ui.ctx-id); } }
-            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.bell; text: Ui.ctx-muted ? "Stummschaltung aufheben" : "Kanal stummschalten"; clicked => { Ui.ctx-kind = ""; Ui.mute-channel(Ui.ctx-id); } }
-            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.check; text: "Als gelesen markieren"; clicked => { Ui.ctx-kind = ""; Ui.select-channel(Ui.ctx-id); } }
-            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.copy; text: "Kanal-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy(Ui.ctx-id); } }
+            if Ui.ctx-kind == "channel": MenuRow { text: "Als gelesen markieren"; disabled: ch.unread == 0; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "read", ""); } }
             if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
-            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.trash; text: "Kanal löschen"; danger: true; disabled: !Ui.ctx-owner; clicked => { Ui.ctx-kind = ""; Ui.cs-id = Ui.ctx-id; Ui.mod-error = ""; Ui.mod-kind = "channel"; Ui.mod-name = Ui.ctx-name; } }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.star; text: ch.favorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "fav", ""); } }
+            if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel": MenuRow { text: "In Kanal einladen"; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.invite-channel = ch.name; Ui.overlay = "invite"; } }
+            if Ui.ctx-kind == "channel": MenuRow { text: ch.pinned ? "Nicht mehr oben anpinnen" : "Kanal oben anpinnen"; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "pin", ""); } }
+            if Ui.ctx-kind == "channel": MenuRow { text: "Link kopieren"; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "link", ""); } }
+            if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel": MenuRow {
+                text: ch.muted ? "Stummschaltung aufheben" : "Kanal stummschalten";
+                sub: ch.mute-label;
+                arrow: !ch.muted;
+                entered => { sub = ch.muted ? "" : "mute"; sub-y = self.y; }
+                clicked => { if ch.muted { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "unmute", ""); } else { sub = "mute"; sub-y = self.y; } }
+            }
+            if Ui.ctx-kind == "channel": MenuRow {
+                text: "Benachrichtigungseinstellungen"; sub: ch.notify; arrow: true;
+                entered => { sub = "notify"; sub-y = self.y; }
+                clicked => { sub = "notify"; sub-y = self.y; }
+            }
+            if Ui.ctx-kind == "channel" && Ui.ctx-owner: Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel" && Ui.ctx-owner: MenuRow {
+                text: "Verschieben nach …"; arrow: true;
+                entered => { sub = "move"; sub-y = self.y; }
+                clicked => { sub = "move"; sub-y = self.y; }
+            }
+            if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel": MenuRow { text: "Kanal bearbeiten"; disabled: !Ui.ctx-owner; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.open-channel-settings(ch.id); } }
+            if Ui.ctx-kind == "channel": MenuRow { text: "Kanal duplizieren"; disabled: !Ui.ctx-owner; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "duplicate", ""); } }
+            if Ui.ctx-kind == "channel": MenuRow {
+                text: ch.voice ? "Sprachkanal erstellen" : "Textkanal erstellen"; disabled: !Ui.ctx-owner; entered => { sub = ""; }
+                clicked => { Ui.ctx-kind = ""; Ui.overlay-server = Ui.active-server; Ui.channel-kind = ch.voice ? "voice" : "text"; Ui.channel-category = ch.cat; Ui.channel-category-name = ""; Ui.overlay = "channel-create"; }
+            }
+            if Ui.ctx-kind == "channel": MenuRow { text: "Kanal löschen"; danger: true; disabled: !Ui.ctx-owner; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.cs-id = ch.id; Ui.mod-error = ""; Ui.mod-kind = "channel"; Ui.mod-name = ch.name; } }
+            if Ui.ctx-kind == "channel" && Ui.listening && !ch.voice: Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel" && Ui.listening && !ch.voice: MenuRow { text: "Zum Mithören einladen"; sub: "Spotify"; icon: Icons.music; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "listen", ""); } }
+            if Ui.ctx-kind == "channel": Rectangle { height: 1px; background: Theme.line; }
+            if Ui.ctx-kind == "channel": MenuRow { icon: Icons.copy; text: "Kanal-ID kopieren"; entered => { sub = ""; } clicked => { Ui.ctx-kind = ""; Ui.copy(ch.id); } }
 
             // empty part of the channel list
             if Ui.ctx-kind == "channels": Rectangle {
@@ -772,6 +825,34 @@ export component ContextMenu inherits Rectangle {
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): Rectangle { height: 1px; background: Theme.line; }
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): MenuRow { icon: Icons.logout; text: Ui.ctx-name + " kicken"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "kick"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "ban", Ui.mod-members.length): MenuRow { icon: Icons.block; text: Ui.ctx-name + " bannen"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "ban"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }
+        }
+    }
+    // flyout next to the channel menu
+    if Ui.ctx-kind == "channel" && sub != "": Panel {
+        x: main.x + main.width + 236px > root.width ? main.x - 236px : main.x + main.width + 4px;
+        y: max(8px, min(main.y + sub-y - 6px, root.height - self.height - 8px));
+        width: 232px;
+        height: subrows.preferred-height;
+        TouchArea { }
+        subrows := VerticalLayout {
+            padding: 6px;
+            if sub == "mute": SubChoice { text: "Für 15 Minuten"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "15"); } }
+            if sub == "mute": SubChoice { text: "Für 1 Stunde"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "60"); } }
+            if sub == "mute": SubChoice { text: "Für 3 Stunden"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "180"); } }
+            if sub == "mute": SubChoice { text: "Für 8 Stunden"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "480"); } }
+            if sub == "mute": SubChoice { text: "Für 24 Stunden"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "1440"); } }
+            if sub == "mute": SubChoice { text: "Bis ich es wieder einschalte"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "mute", "0"); } }
+            if sub == "notify": SubChoice { text: "Alle Nachrichten"; radio: true; on: ch.notify == "Alle Nachrichten"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "notify", "all"); } }
+            if sub == "notify": SubChoice { text: "Nur @Erwähnungen"; radio: true; on: ch.notify == "Nur @Erwähnungen"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "notify", "mentions"); } }
+            if sub == "notify": SubChoice { text: "Nichts"; radio: true; on: ch.notify == "Nichts"; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "notify", "none"); } }
+            if sub == "move": SubChoice { text: "Ohne Kategorie"; radio: true; on: ch.cat == ""; clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "move", ""); } }
+            for k in Ui.channels: SubChoice {
+                property <bool> show: sub == "move" && k.head && k.id != "fav";
+                visible: show;
+                height: show ? 34px : 0px;
+                text: k.name; radio: true; on: ch.cat == k.id;
+                clicked => { Ui.ctx-kind = ""; Ui.channel-action(ch.id, "move", k.id); }
+            }
         }
     }
 }

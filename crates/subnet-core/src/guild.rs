@@ -325,10 +325,22 @@ pub fn set_override(s: &mut Server, actor: &str, channel: &str, target: &str, bi
     log(s, actor, "channel-perms", &name, "");
 }
 
+/// Copies a channel with all its settings right below it; messages stay behind.
+pub fn duplicate_channel(s: &mut Server, actor: &str, id: &str) -> Option<String> {
+    let at = s.channels.iter().position(|c| c.id == id)?;
+    let c = s.channels[at].clone();
+    let name: String = format!("{}-kopie", c.name).chars().take(40).collect();
+    let copy = Channel { id: crate::account::new_id(), name: name.clone(), favorite: false, pinned: false, ..c };
+    let new = copy.id.clone();
+    s.channels.insert(at + 1, copy);
+    log(s, actor, "channel-create", &name, "");
+    Some(new)
+}
+
 pub fn edit_channel(s: &mut Server, actor: &str, ch: Channel) {
     let Some(c) = s.channels.iter_mut().find(|c| c.id == ch.id) else { return };
     let name = ch.name.trim().chars().take(40).collect::<String>();
-    *c = Channel { name: if name.is_empty() { c.name.clone() } else { name }, overrides: c.overrides.clone(), category: c.category.clone(), muted: c.muted, ..ch };
+    *c = Channel { name: if name.is_empty() { c.name.clone() } else { name }, overrides: c.overrides.clone(), category: c.category.clone(), muted: c.muted, muted_until: c.muted_until, favorite: c.favorite, pinned: c.pinned, notify: c.notify.clone(), ..ch };
     let n = c.name.clone();
     log(s, actor, "channel-edit", &n, "");
 }

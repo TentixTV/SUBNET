@@ -65,6 +65,7 @@ fn audit_text(action: &str, t: &str) -> (String, &'static str) {
         "role-give" => (format!("hat eine Rolle vergeben: {t}"), "role"),
         "role-take" => (format!("hat eine Rolle entzogen: {t}"), "role"),
         "channel-edit" => (format!("hat #{t} bearbeitet"), "channel"),
+        "channel-create" => (format!("hat #{t} erstellt"), "channel"),
         "channel-perms" => (format!("hat die Rechte von #{t} geändert"), "channel"),
         "owner" => (format!("hat den Server an {t} übergeben"), "owner"),
         _ => (format!("{action} {t}"), "role"),

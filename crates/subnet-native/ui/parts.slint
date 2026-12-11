@@ -143,7 +143,7 @@ export component MenuRow inherits Rectangle {
     in property <bool> danger;
     in property <bool> disabled;
     callback clicked();
-    height: 36px;
+    height: sub != "" ? 46px : 36px;
     border-radius: 6px;
     opacity: disabled ? 0.4 : 1;
     background: t.has-hover && !disabled ? (danger ? #ff4d6d24 : Theme.hover) : transparent;
@@ -152,16 +152,23 @@ export component MenuRow inherits Rectangle {
         width: parent.width - 44px;
         height: parent.height;
         text: root.text;
+        y: sub != "" ? -7px : 0px;
         color: danger ? Theme.danger : Theme.starlight;
         font-size: 14px;
         font-weight: 600;
         vertical-alignment: center;
     }
-    if icon != "": Icon { x: parent.width - 28px; y: 9px; d: icon; size: 18px; tint: danger ? Theme.danger : Theme.mist; }
+    if sub != "": Text { x: 10px; y: 25px; width: parent.width - 44px; text: sub; color: Theme.mist; font-size: 11.5px; font-weight: 600; overflow: elide; }
+    if arrow: Icon { x: parent.width - 26px; y: (parent.height - 16px) / 2; d: Icons.chevron-right; size: 16px; tint: Theme.mist; }
+    if icon != "" && !arrow: Icon { x: parent.width - 28px; y: (parent.height - 18px) / 2; d: icon; size: 18px; tint: danger ? Theme.danger : Theme.mist; }
+    in property <string> sub;
+    in property <bool> arrow;
+    callback entered();
     t := TouchArea {
         enabled: !disabled;
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+        changed has-hover => { if self.has-hover { root.entered(); } }
     }
 }
 

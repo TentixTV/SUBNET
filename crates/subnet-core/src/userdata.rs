@@ -271,6 +271,25 @@ pub struct Channel {
     /// Muted: no unread counter, shown dimmed, can be hidden.
     #[serde(default)]
     pub muted: bool,
+    /// When the mute ends (seconds), 0 = until switched back on.
+    #[serde(default)]
+    pub muted_until: u64,
+    /// Shown under "Favoriten" at the top of the list.
+    #[serde(default)]
+    pub favorite: bool,
+    /// Pinned to the top of its category.
+    #[serde(default)]
+    pub pinned: bool,
+    /// "all", "mentions" or "none"; empty = all.
+    #[serde(default)]
+    pub notify: String,
+}
+
+impl Channel {
+    /// Muted right now (a timed mute runs out by itself).
+    pub fn is_muted(&self, now: u64) -> bool {
+        self.muted && (self.muted_until == 0 || now < self.muted_until)
+    }
 }
 
 /// A group of channels in the channel list.
@@ -286,7 +305,7 @@ pub struct Category {
 
 impl Default for Channel {
     fn default() -> Self {
-        Self { id: String::new(), name: String::new(), kind: ChannelKind::Text, topic: String::new(), slowmode: 0, visibility: "standard".into(), bitrate: 64, video: "auto".into(), user_limit: 0, region: "auto".into(), private: false, overrides: Vec::new(), category: String::new(), muted: false }
+        Self { id: String::new(), name: String::new(), kind: ChannelKind::Text, topic: String::new(), slowmode: 0, visibility: "standard".into(), bitrate: 64, video: "auto".into(), user_limit: 0, region: "auto".into(), private: false, overrides: Vec::new(), category: String::new(), muted: false, muted_until: 0, favorite: false, pinned: false, notify: String::new() }
     }
 }
 

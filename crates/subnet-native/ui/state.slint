@@ -288,7 +288,11 @@ export global Ui {
     callback create-category(string, bool); // name, private
     callback delete-category(string);
     callback toggle-category(string);
-    callback mute-channel(string);
+    // channel menu: read, fav, pin, link, mute (minutes, 0 = until switched on), unmute, notify, move, duplicate, listen
+    callback channel-action(string, string, string);
+    in-out property <ChannelItem> ctx-channel;
+    // you are listening to music right now
+    in-out property <bool> listening;
     in-out property <bool> hide-muted;
     callback set-hide-muted(bool);
     in-out property <string> invite-link;
@@ -456,7 +460,6 @@ export global Ui {
     in-out property <length> ctx-x;
     in-out property <length> ctx-y;
     in-out property <bool> ctx-owner;
-    in-out property <bool> ctx-muted;
     // accounts
     in-out property <[AccItem]> accounts;
     in-out property <bool> acc-can-add;

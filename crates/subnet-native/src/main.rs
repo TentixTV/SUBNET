@@ -452,9 +452,26 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     }
 
     let read = app.read.clone();
+    let now = subnet_core::account::now_secs();
     let unread = |server: &userdata::Server, channel: &str| -> i32 {
         let mark = read.get(channel).copied().unwrap_or(0);
-        server.messages.iter().filter(|m| m.channel_id == channel && m.author_id != me.id && m.created_at > mark).count() as i32
+        let ch = server.channels.iter().find(|c| c.id == channel);
+        // muted channels and "Nichts" count nothing, "Nur @Erwähnungen" only mentions
+        let mode = match ch {
+            Some(c) if c.is_muted(now) => "none",
+            Some(c) => c.notify.as_str(),
+            None => "",
+        };
+        if mode == "none" {
+            return 0;
+        }
+        let tag = format!("@{}", me.username);
+        server
+            .messages
+            .iter()
+            .filter(|m| m.channel_id == channel && m.author_id != me.id && m.created_at > mark)
+            .filter(|m| mode != "mentions" || m.content.contains("@everyone") || m.content.contains(&tag))
+            .count() as i32
     };
 
     let servers: Vec<ServerItem> = data
@@ -493,7 +510,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             .channels
             .iter()
             .filter(|c| guild::in_channel(server, &me.id, c) & perm::VIEW != 0)
-            .filter(|c| !(server.hide_muted && c.muted) || c.id == app.channel)
+            .filter(|c| !(server.hide_muted && c.is_muted(now)) || c.id == app.channel)
             .collect();
         let cat_private = |id: &str| server.categories.iter().any(|k| k.id == id && k.private);
         let row = |c: &userdata::Channel, hidden: bool| ChannelItem {
@@ -503,15 +520,29 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             unread: unread(server, &c.id),
             cat: c.category.clone().into(),
             private: c.private || cat_private(&c.category),
-            muted: c.muted,
+            muted: c.is_muted(now),
             hidden,
+            favorite: c.favorite,
+            pinned: c.pinned,
+            notify: match c.notify.as_str() { "mentions" => "Nur @Erwähnungen", "none" => "Nichts", _ => "Alle Nachrichten" }.into(),
+            mute_label: if c.is_muted(now) && c.muted_until > 0 { format!("Stumm bis {}", chrono::DateTime::from_timestamp(c.muted_until as i64, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default()) } else if c.is_muted(now) { "Stumm, bis du es wieder einschaltest".into() } else { String::new() }.into(),
             ..Default::default()
         };
         // channels without a category first, then each category with its own
         let known = |id: &str| server.categories.iter().any(|k| k.id == id);
-        let mut channels: Vec<ChannelItem> = seen.iter().filter(|c| !known(&c.category)).map(|c| row(c, false)).collect();
+        // favourites on top, pinned channels first inside their group
+        let mut seen = seen;
+        seen.sort_by_key(|c| !c.pinned);
+        let favs: Vec<&&userdata::Channel> = seen.iter().filter(|c| c.favorite).collect();
+        let mut channels: Vec<ChannelItem> = Vec::new();
+        if !favs.is_empty() {
+            let folded = app.collapsed.contains("fav");
+            channels.push(ChannelItem { id: "fav".into(), name: "Favoriten".into(), head: true, collapsed: folded, ..Default::default() });
+            channels.extend(favs.iter().map(|c| row(c, folded && c.id != app.channel)));
+        }
+        channels.extend(seen.iter().filter(|c| !c.favorite && !known(&c.category)).map(|c| row(c, false)));
         for k in &server.categories {
-            let inside: Vec<&&userdata::Channel> = seen.iter().filter(|c| c.category == k.id).collect();
+            let inside: Vec<&&userdata::Channel> = seen.iter().filter(|c| !c.favorite && c.category == k.id).collect();
             if inside.is_empty() && !manage {
                 continue;
             }
@@ -651,6 +682,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_artist(a.as_ref().map(|a| a.artist.clone()).unwrap_or_default().into());
     g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
     g.set_act_song(a.as_ref().map(song_of).unwrap_or_default());
+    g.set_listening(a.as_ref().is_some_and(|a| a.kind == "music"));
 
     // services on the profile
     const SERVICES: [(&str, &str); 11] = [
@@ -1697,14 +1729,62 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         refresh(&ui, &mut app);
     });
-    on!(ui, app, on_mute_channel, |ui, app, id| {
+    on!(ui, app, on_channel_action, |ui, app, id, action, arg| {
         let server = app.server.clone();
-        let _ = app.update(|d, _| {
-            if let Some(c) = d.servers.iter_mut().find(|s| s.id == server).and_then(|s| s.channels.iter_mut().find(|c| c.id == id.as_str())) {
-                c.muted = !c.muted;
+        let g = ui.global::<Ui>();
+        let now = subnet_core::account::now_secs();
+        match action.as_str() {
+            "read" => {
+                if let Some(t) = app.data().and_then(|d| d.servers.iter().find(|s| s.id == server).and_then(|s| s.messages.iter().filter(|m| m.channel_id == id.as_str()).map(|m| m.created_at).max())) {
+                    app.mark_read(&id, t);
+                }
             }
-            Ok(())
-        });
+            "link" => {
+                let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(format!("subnet://channel/{server}/{id}")));
+                g.set_toast("Link kopiert.".into());
+            }
+            "listen" => {
+                if let (Some(a), Some(me)) = (app.act_now.clone().filter(|a| a.kind == "music"), app.me.clone()) {
+                    let text = format!("Ich höre gerade {} von {} auf Spotify. Hör mit!", a.detail, a.artist);
+                    let _ = app.update(|d, _| userdata::send_message(d, &server, &id, &me.id, &text).map(|_| ()));
+                    app.channel = id.to_string();
+                }
+            }
+            "duplicate" => {
+                let me = app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default();
+                let r = app.update(|d, _| {
+                    let s = d.servers.iter_mut().find(|s| s.id == server).ok_or(userdata::DataError::NotFound)?;
+                    subnet_core::guild::duplicate_channel(s, &me, &id).map(|_| ()).ok_or(userdata::DataError::NotFound)
+                });
+                if let Err(e) = r {
+                    g.set_toast(e.into());
+                }
+            }
+            _ => {
+                let _ = app.update(|d, _| {
+                    let Some(s) = d.servers.iter_mut().find(|s| s.id == server) else { return Ok(()) };
+                    let known = s.categories.iter().any(|k| k.id == arg.as_str());
+                    let Some(c) = s.channels.iter_mut().find(|c| c.id == id.as_str()) else { return Ok(()) };
+                    match action.as_str() {
+                        "fav" => c.favorite = !c.favorite,
+                        "pin" => c.pinned = !c.pinned,
+                        "notify" => c.notify = arg.to_string(),
+                        "unmute" => {
+                            c.muted = false;
+                            c.muted_until = 0;
+                        }
+                        "mute" => {
+                            let mins: u64 = arg.parse().unwrap_or(0);
+                            c.muted = true;
+                            c.muted_until = if mins == 0 { 0 } else { now + mins * 60 };
+                        }
+                        "move" => c.category = if known { arg.to_string() } else { String::new() },
+                        _ => {}
+                    }
+                    Ok(())
+                });
+            }
+        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_set_hide_muted, |ui, app, on| {
