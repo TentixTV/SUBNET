@@ -14,6 +14,8 @@
 - **Server settings:** overview, roles, members, bans and audit log. Roles are ranked and sortable, each with its own rights; @everyone is the default role and cannot be deleted; Administrator can do everything. The owner cannot be kicked and can hand the server to someone else.
 - **Channel settings:** name, topic, slow mode, content visibility (Standard, Spoiler, 18+), bitrate 8 to 96 kbps, video quality, user limit and region for voice channels, a private switch, and rights per role with deny, neutral and allow.
 - **Moderation:** kick and ban always ask for confirmation and a reason, which lands in the audit log. Bans can be lifted.
+- **Rights, clearly laid out:** server settings have a new side menu with a server card, groups with icons and counters, and every channel one click away. Rights are sorted into Allgemein, Mitglieder, Textkanäle, Sprachkanäle and Erweitert, each with a full explanation, and a new page "Rechte erklärt" shows how roles, channel rules, private channels, ranking and the owner work together.
+- **Rights are enforced:** hidden channels stay hidden, the message box locks without "Nachrichten senden", GIFs and stickers need "Dateien anhängen", @everyone needs its own right, slow mode makes you wait, voice channels need "Sprachkanälen beitreten", and creating or editing channels and the server needs the matching right.
 - **Right-click menus** on channels and members.
 - **GIF server pictures** play when you point at them in the server bar.
 - **Accounts:** switch between accounts from the menu at the bottom left. With Fiber you get a second account that shares credit and quests with the main one; without Fiber it is locked but can be merged into the main account. Sharing accounts is not allowed.

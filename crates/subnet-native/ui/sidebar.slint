@@ -117,14 +117,14 @@ component ChannelRow inherits Rectangle {
         clicked => { Ui.select-channel(id); }
         pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
-                Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.server-owner;
+                Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels;
                 Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
                 Ui.ctx-kind = "channel";
             }
         }
     }
     if unread > 0 && !t.has-hover: UnreadBadge { x: parent.width - self.width - 4px; y: 5px; count: unread; cut: active ? Theme.active : Theme.side; }
-    if Ui.server-owner && t.has-hover: Rectangle {
+    if Ui.can-manage-channels && t.has-hover: Rectangle {
         x: parent.width - 30px;
         y: 5px;
         width: 24px;
@@ -172,12 +172,12 @@ export component ServerSidebar inherits Rectangle {
             padding-top: 0px;
             padding-bottom: 90px;
             alignment: start;
-            SectionHead { text: "Textkanäle"; can-add: Ui.server-owner; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
+            SectionHead { text: "Textkanäle"; can-add: Ui.can-manage-channels; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
             for c in Ui.channels: VerticalLayout {
                 if !c.voice: ChannelRow { id: c.id; name: c.name; voice: false; unread: c.unread; }
                 if !c.voice: Rectangle { height: 2px; }
             }
-            SectionHead { text: "Sprachkanäle"; can-add: Ui.server-owner; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
+            SectionHead { text: "Sprachkanäle"; can-add: Ui.can-manage-channels; add => { Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
             for c in Ui.channels: VerticalLayout {
                 if c.voice: ChannelRow { id: c.id; name: c.name; voice: true; }
                 if c.voice: Rectangle { height: 2px; }
@@ -197,9 +197,9 @@ export component ServerSidebar inherits Rectangle {
             MenuRow { icon: Icons.user-plus; text: "Leute einladen"; clicked => { menu-open = false; Ui.overlay = "invite"; } }
             MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { menu-open = false; Ui.open-server-settings(Ui.active-server); } }
             Rectangle { height: 1px; background: Theme.line; }
-            MenuRow { icon: Icons.hash; text: "Textkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
-            MenuRow { icon: Icons.speaker; text: "Sprachkanal erstellen"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
-            MenuRow { icon: Icons.edit; text: "Server bearbeiten"; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.open-server-form(Ui.active-server); Ui.overlay = "server-edit"; } }
+            MenuRow { icon: Icons.hash; text: "Textkanal erstellen"; disabled: !Ui.can-manage-channels; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; } }
+            MenuRow { icon: Icons.speaker; text: "Sprachkanal erstellen"; disabled: !Ui.can-manage-channels; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "voice"; Ui.overlay = "channel-create"; } }
+            MenuRow { icon: Icons.edit; text: "Server bearbeiten"; disabled: !Ui.can-manage-server; clicked => { menu-open = false; Ui.open-server-form(Ui.active-server); Ui.overlay = "server-edit"; } }
             Rectangle { height: 1px; background: Theme.line; }
             MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; disabled: !Ui.server-owner; clicked => { menu-open = false; Ui.open-server-form(Ui.active-server); Ui.overlay = "server-delete"; } }
         }

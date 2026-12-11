@@ -113,6 +113,7 @@ Geräte direkt miteinander.
 | ![Rechtsklick auf einen Kanal](docs/screenshots/76-nativ-rechtsklick-kanal.png) | ![Audit-Log](docs/screenshots/79-nativ-audit-log.png) |
 | ![Wallet-Karte](docs/screenshots/81-nativ-wallet-karte.png) | ![Konten](docs/screenshots/80-nativ-konten.png) |
 | ![Abzeichen](docs/screenshots/82-nativ-abzeichen-neu.png) | ![Verbindungen](docs/screenshots/83-nativ-verbindungen.png) |
+| ![Servereinstellungen](docs/screenshots/84-nativ-servereinstellungen.png) | ![Rechte erklärt](docs/screenshots/85-nativ-rechte-erklaert.png) |
 
 ### Aus v0.1.007
 

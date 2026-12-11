@@ -31,23 +31,36 @@ pub mod perm {
 
     /// Bit, name and explanation, in the order the settings show them.
     pub const ALL: [(u64, &str, &str); 16] = [
-        (VIEW, "Kanäle ansehen", "Kanäle sehen und Nachrichten lesen."),
-        (SEND, "Nachrichten senden", "In Textkanälen schreiben."),
-        (ATTACH, "Dateien anhängen", "Bilder, GIFs und Dateien senden."),
-        (MENTION_EVERYONE, "@everyone erwähnen", "Alle auf einmal anpingen."),
-        (MANAGE_MESSAGES, "Nachrichten verwalten", "Nachrichten anderer löschen und anpinnen."),
-        (CONNECT, "Sprachkanälen beitreten", "Sprachkanäle betreten."),
-        (SPEAK, "Sprechen", "Im Sprachkanal reden."),
-        (VIDEO, "Kamera und Bildschirm", "Kamera einschalten und den Bildschirm teilen."),
-        (CREATE_INVITE, "Einladungen erstellen", "Andere in den Server einladen."),
-        (MANAGE_CHANNELS, "Kanäle verwalten", "Kanäle erstellen, bearbeiten und löschen."),
-        (MANAGE_ROLES, "Rollen verwalten", "Rollen unterhalb der eigenen bearbeiten und vergeben."),
-        (KICK, "Mitglieder kicken", "Mitglieder mit Begründung entfernen."),
-        (BAN, "Mitglieder bannen", "Mitglieder mit Begründung dauerhaft sperren."),
-        (AUDIT, "Audit-Log ansehen", "Sehen, wer was im Server geändert hat."),
-        (MANAGE_SERVER, "Server verwalten", "Name, Bild und Einstellungen ändern."),
-        (ADMIN, "Administrator", "Darf alles und umgeht jede Kanal-Einschränkung. Vorsicht."),
+        (VIEW, "Kanäle ansehen", "Sieht die Kanäle und kann die Nachrichten darin lesen. Ohne dieses Recht ist ein Kanal für die Rolle unsichtbar."),
+        (MANAGE_CHANNELS, "Kanäle verwalten", "Darf Kanäle erstellen, umbenennen, einstellen (Thema, Slow-Modus, Sichtbarkeit, Rechte) und löschen."),
+        (MANAGE_ROLES, "Rollen verwalten", "Darf Rollen erstellen, bearbeiten, sortieren und vergeben, aber nur Rollen, die unter der eigenen höchsten Rolle stehen."),
+        (MANAGE_SERVER, "Server verwalten", "Darf Name und Serverbild ändern. Löschen kann den Server nur der Inhaber."),
+        (AUDIT, "Audit-Log ansehen", "Sieht im Audit-Log, wer wann was geändert hat, mit Begründung bei Kicks und Bans."),
+        (CREATE_INVITE, "Einladungen erstellen", "Darf Freunde über \"Leute einladen\" in den Server holen."),
+        (KICK, "Mitglieder kicken", "Darf Mitglieder mit niedrigerer Rolle aus dem Server werfen. Eine Begründung ist Pflicht und landet im Audit-Log. Gekickte können neu eingeladen werden."),
+        (BAN, "Mitglieder bannen", "Darf Mitglieder mit niedrigerer Rolle dauerhaft sperren. Eine Begründung ist Pflicht. Gebannte kommen erst zurück, wenn der Bann aufgehoben wird."),
+        (SEND, "Nachrichten senden", "Darf in Textkanälen schreiben. Ohne dieses Recht ist das Eingabefeld gesperrt, lesen geht aber weiter."),
+        (ATTACH, "Dateien anhängen", "Darf Bilder, GIFs, Sticker und Dateien schicken. Ohne dieses Recht geht nur Text."),
+        (MENTION_EVERYONE, "@everyone erwähnen", "Darf mit @everyone alle Mitglieder auf einmal anpingen. Ohne dieses Recht wird so eine Nachricht nicht gesendet."),
+        (MANAGE_MESSAGES, "Nachrichten verwalten", "Darf Nachrichten anderer löschen und ist vom Slow-Modus ausgenommen."),
+        (CONNECT, "Sprachkanälen beitreten", "Darf Sprachkanäle betreten. Ohne dieses Recht sieht man den Kanal, kommt aber nicht hinein."),
+        (SPEAK, "Sprechen", "Darf im Sprachkanal reden. Ohne dieses Recht ist das Mikrofon dort stumm geschaltet."),
+        (VIDEO, "Kamera und Bildschirm", "Darf im Sprachkanal die Kamera einschalten und den Bildschirm teilen."),
+        (ADMIN, "Administrator", "Hat jedes Recht und umgeht alle Kanal-Einschränkungen, auch private Kanäle. Nur an Leute vergeben, denen du voll vertraust."),
     ];
+
+    /// The groups the rights are shown in, with what each group is about.
+    pub const CATS: [(&str, &str, &[u64]); 5] = [
+        ("Allgemein", "Was die Rolle am Server selbst darf.", &[VIEW, MANAGE_CHANNELS, MANAGE_ROLES, MANAGE_SERVER, AUDIT, CREATE_INVITE]),
+        ("Mitglieder", "Wie die Rolle mit anderen Mitgliedern umgehen darf.", &[KICK, BAN]),
+        ("Textkanäle", "Was die Rolle beim Schreiben darf.", &[SEND, ATTACH, MENTION_EVERYONE, MANAGE_MESSAGES]),
+        ("Sprachkanäle", "Was die Rolle in Sprachkanälen darf.", &[CONNECT, SPEAK, VIDEO]),
+        ("Erweitert", "Ein Recht, das alle anderen einschließt.", &[ADMIN]),
+    ];
+
+    pub fn info(bit: u64) -> (&'static str, &'static str) {
+        ALL.iter().find(|(b, _, _)| *b == bit).map(|(_, n, d)| (*n, *d)).unwrap_or(("", ""))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -372,5 +385,23 @@ mod tests {
         assert_eq!(in_channel(&s, "a", &ch), u64::MAX);
         transfer(&mut s, "own", "a", "A").unwrap();
         assert_eq!(s.owner_id, "a");
+    }
+
+    #[test]
+    fn channel_rules_decide_what_a_member_can_do() {
+        let mut s = Server { owner_id: "boss".into(), members: vec!["kim".into()], ..Default::default() };
+        roles(&mut s);
+        let mut ch = Channel::default();
+        // by default a member may read and write
+        assert!(in_channel(&s, "kim", &ch) & perm::SEND != 0);
+        // @everyone denied writing in this channel
+        ch.overrides.push(Override { target: EVERYONE.into(), allow: 0, deny: perm::SEND });
+        assert!(in_channel(&s, "kim", &ch) & perm::SEND == 0);
+        assert!(in_channel(&s, "kim", &ch) & perm::VIEW != 0);
+        // private: hidden unless allowed
+        ch.private = true;
+        assert!(in_channel(&s, "kim", &ch) & perm::VIEW == 0);
+        // the owner always passes
+        assert!(in_channel(&s, "boss", &ch) & perm::SEND != 0);
     }
 }

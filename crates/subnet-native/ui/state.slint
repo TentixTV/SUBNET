@@ -447,6 +447,11 @@ export global Ui {
     callback switch-account(string);
     callback add-second(string, string, string);
     callback merge-second();
+    // what I may do in the open server and channel
+    in-out property <bool> can-manage-channels;
+    in-out property <bool> can-manage-server;
+    in-out property <bool> can-send: true;
+    in-out property <string> send-lock;
     in-out property <color> server-color;
     in-out property <string> server-initials;
     in-out property <bool> server-has-icon;

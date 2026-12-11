@@ -659,6 +659,20 @@ export component ChannelView inherits Rectangle {
             snd := TouchArea { mouse-cursor: pointer; clicked => { if draft != "" { Ui.send(draft); draft = ""; } } }
         }
     }
+    // no right to write here: the composer is covered and says why
+    if !dm && !Ui.can-send: Rectangle {
+        x: 18px;
+        y: parent.height - 74px;
+        width: parent.width - 36px;
+        height: 52px;
+        border-radius: Theme.r-md;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        TouchArea { }
+        Icon { x: 16px; y: 16px; d: Icons.lock; size: 20px; tint: Theme.mist; }
+        Text { x: 48px; width: parent.width - 60px; height: parent.height; text: Ui.send-lock; color: Theme.mist; font-size: 14.5px; vertical-alignment: center; overflow: elide; }
+    }
     if Ui.gif-open: Picker {
         x: parent.width - self.width - 18px;
         y: parent.height - 74px - self.height - 8px;

@@ -438,9 +438,14 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     if let Some(server) = server {
         g.set_server_name(server.name.clone().into());
         g.set_server_owner(server.owner_id == me.id);
+        use subnet_core::guild::{self, perm};
+        g.set_can_manage_channels(guild::can(server, &me.id, perm::MANAGE_CHANNELS));
+        g.set_can_manage_server(guild::can(server, &me.id, perm::MANAGE_SERVER));
+        // channels without "Kanäle ansehen" stay hidden
         let channels: Vec<ChannelItem> = server
             .channels
             .iter()
+            .filter(|c| guild::in_channel(server, &me.id, c) & perm::VIEW != 0)
             .map(|c| ChannelItem { id: c.id.clone().into(), name: c.name.clone().into(), voice: c.kind == ChannelKind::Voice, unread: unread(server, &c.id) })
             .collect();
         g.set_channels(model(channels));
@@ -448,6 +453,9 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             g.set_active_channel(channel.id.clone().into());
             g.set_channel_name(channel.name.clone().into());
             g.set_channel_voice(channel.kind == ChannelKind::Voice);
+            let p = guild::in_channel(server, &me.id, channel);
+            g.set_can_send(p & perm::SEND != 0);
+            g.set_send_lock("In diesem Kanal darfst du keine Nachrichten senden.".into());
             g.set_messages(model(view::messages(server, &channel.id, &me, &data)));
             attach_gifs(ui);
             let own = server.messages.iter().rev().find(|m| m.channel_id == channel.id && m.author_id == me.id);
@@ -1333,6 +1341,15 @@ fn main() -> Result<(), slint::PlatformError> {
         bump_scroll(&ui);
     });
     on!(ui, app, on_select_channel, |ui, app, id| {
+        if let (Some(d), Some(me)) = (app.data(), app.me.clone()) {
+            use subnet_core::guild::{self, perm};
+            if let Some((s, c)) = d.servers.iter().find(|s| s.id == app.server).and_then(|s| s.channels.iter().find(|c| c.id == id.as_str()).map(|c| (s, c))) {
+                if c.kind == ChannelKind::Voice && guild::in_channel(s, &me.id, c) & perm::CONNECT == 0 {
+                    ui.global::<Ui>().set_toast("Du darfst diesem Sprachkanal nicht beitreten.".into());
+                    return;
+                }
+            }
+        }
         app.channel = id.to_string();
         refresh(&ui, &mut app);
         bump_scroll(&ui);
@@ -1407,6 +1424,34 @@ fn main() -> Result<(), slint::PlatformError> {
             refresh(&ui, &mut app);
             bump_scroll(&ui);
             return;
+        }
+        if let (Some(d), Some(me)) = (app.data(), app.me.clone()) {
+            use subnet_core::guild::{self, perm};
+            if let Some((s, c)) = d.servers.iter().find(|s| s.id == server).and_then(|s| s.channels.iter().find(|c| c.id == channel).map(|c| (s, c))) {
+                let p = guild::in_channel(s, &me.id, c);
+                let g = ui.global::<Ui>();
+                if p & perm::SEND == 0 {
+                    g.set_toast("In diesem Kanal darfst du keine Nachrichten senden.".into());
+                    return;
+                }
+                if p & perm::ATTACH == 0 && (gifs::is_gif_message(&text) || text.starts_with("sticker:")) {
+                    g.set_toast("In diesem Kanal darfst du keine Bilder, GIFs oder Sticker schicken.".into());
+                    return;
+                }
+                if p & perm::MENTION_EVERYONE == 0 && text.contains("@everyone") {
+                    g.set_toast("Du darfst hier nicht @everyone erwähnen. Die Nachricht wurde nicht gesendet.".into());
+                    return;
+                }
+                if c.slowmode > 0 && p & perm::MANAGE_MESSAGES == 0 {
+                    let now = subnet_core::account::now_secs();
+                    let last = s.messages.iter().rev().find(|m| m.channel_id == channel && m.author_id == me.id).map(|m| m.created_at).unwrap_or(0);
+                    let wait = (last + c.slowmode as u64).saturating_sub(now);
+                    if wait > 0 {
+                        g.set_toast(format!("Slow-Modus: Du kannst in {wait} s wieder schreiben.").into());
+                        return;
+                    }
+                }
+            }
         }
         if let Err(e) = app.update(|d, me| userdata::send_message(d, &server, &channel, me, &text).map(|_| ())) {
             ui.global::<Ui>().set_toast(e.into());

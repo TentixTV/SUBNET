@@ -104,7 +104,10 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
         g.set_role(r.clone());
     }
     let rp = s.roles.iter().find(|r| r.id == sel).map(|r| r.perms).unwrap_or(0);
-    g.set_role_perms(model(perm::ALL.iter().map(|(bit, name, desc)| PermRow { bit: *bit as i32, name: (*name).into(), desc: (*desc).into(), state: (rp & bit != 0) as i32 }).collect()));
+    g.set_role_perms(model(grouped(|_| true, |bit| (rp & bit != 0) as i32, |bits| {
+        let on = bits.iter().filter(|b| rp & **b != 0).count();
+        format!("{on} von {}", bits.len())
+    })));
     g.set_roles(model(roles));
     g.set_can_manage_roles(guild::can(&s, &me.id, perm::MANAGE_ROLES));
     g.set_can_audit(guild::can(&s, &me.id, perm::AUDIT));
@@ -165,23 +168,20 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
             let target = g.get_cs_target().to_string();
             let o = ch.overrides.iter().find(|o| o.target == target);
             let voice = ch.kind == ChannelKind::Voice;
-            let rows: Vec<PermRow> = perm::ALL
-                .iter()
-                .filter(|(bit, _, _)| {
-                    let b = *bit;
-                    b == perm::VIEW || b == perm::MANAGE_CHANNELS || b == perm::CREATE_INVITE
-                        || (!voice && (b == perm::SEND || b == perm::ATTACH || b == perm::MENTION_EVERYONE || b == perm::MANAGE_MESSAGES))
-                        || (voice && (b == perm::CONNECT || b == perm::SPEAK || b == perm::VIDEO))
-                })
-                .map(|(bit, name, desc)| {
-                    let state = match o {
-                        Some(o) if o.allow & bit != 0 => 1,
-                        Some(o) if o.deny & bit != 0 => -1,
-                        _ => 0,
-                    };
-                    PermRow { bit: *bit as i32, name: (*name).into(), desc: (*desc).into(), state }
-                })
-                .collect();
+            let keep = |b: u64| {
+                b == perm::VIEW || b == perm::MANAGE_CHANNELS || b == perm::CREATE_INVITE
+                    || (!voice && (b == perm::SEND || b == perm::ATTACH || b == perm::MENTION_EVERYONE || b == perm::MANAGE_MESSAGES))
+                    || (voice && (b == perm::CONNECT || b == perm::SPEAK || b == perm::VIDEO))
+            };
+            let state = |bit: u64| match o {
+                Some(o) if o.allow & bit != 0 => 1,
+                Some(o) if o.deny & bit != 0 => -1,
+                _ => 0,
+            };
+            let rows = grouped(keep, state, |bits| {
+                let set = bits.iter().filter(|b| state(**b) != 0).count();
+                if set == 0 { "nichts geändert".into() } else { format!("{set} geändert") }
+            });
             g.set_cs_perms(model(rows));
             g.set_cs_private(ch.private);
         }
@@ -204,4 +204,28 @@ pub fn load_channel(ui: &AppWindow, d: &UserData, server: &str, id: &str) -> boo
     g.set_cs_region(if ch.region.is_empty() { "auto".into() } else { ch.region.clone().into() });
     g.set_cs_private(ch.private);
     true
+}
+
+/// Rights in their groups; the first row of each group carries the heading.
+fn grouped(keep: impl Fn(u64) -> bool, state: impl Fn(u64) -> i32, summary: impl Fn(&[u64]) -> String) -> Vec<PermRow> {
+    let mut rows = Vec::new();
+    for (cat, desc, bits) in perm::CATS.iter() {
+        let bits: Vec<u64> = bits.iter().copied().filter(|b| keep(*b)).collect();
+        let sum = summary(&bits);
+        for (i, bit) in bits.iter().enumerate() {
+            let (name, d) = perm::info(*bit);
+            rows.push(PermRow {
+                bit: *bit as i32,
+                name: name.into(),
+                desc: d.into(),
+                state: state(*bit),
+                cat: (*cat).into(),
+                cat_desc: (*desc).into(),
+                head: i == 0,
+                last: i == bits.len() - 1,
+                cat_on: sum.clone().into(),
+            });
+        }
+    }
+    rows
 }
