@@ -148,7 +148,7 @@ pub fn test_reply(text: &str, n: usize) -> String {
     if crate::gifs::is_gif_message(t) {
         return "Haha, gutes GIF.".into();
     }
-    if t.starts_with("sticker:") {
+    if t.starts_with("sticker:") || t.starts_with("emoji:") {
         return "Der ist süß!".into();
     }
     let low = t.to_lowercase();

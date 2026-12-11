@@ -1,3 +1,4 @@
+import { EmojisPage } from "emojis.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
@@ -750,6 +751,8 @@ export component Settings inherits Rectangle {
               subs: [{ id: "v-devices", label: "Geräte" }, { id: "v-test", label: "Mikrofontest" }, { id: "v-noise", label: "Rauschunterdrückung" }, { id: "v-sens", label: "Empfindlichkeit" }] },
             { id: "sounds", label: "Töne & Hinweise", icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm",
               subs: [{ id: "so-main", label: "Töne" }, { id: "so-listen", label: "Anhören" }] },
+            { id: "emojis", label: "Emojis", icon: Icons.smile, tint: #ffc24d, keywords: "emoji eigene emojis emoji.gg sticker hochladen",
+              subs: [{ id: "e-mine", label: "Deine Emojis" }, { id: "e-find", label: "Von emoji.gg holen" }] },
             { id: "keys", label: "Tastenkürzel", icon: Icons.key, tint: #a98bff, keywords: "shortcut taste" },
             { id: "windows", label: "Windows", icon: Icons.monitor, tint: #7fb2ff, keywords: "tray infobereich autostart start minimiert",
               subs: [{ id: "w-tray", label: "Infobereich" }, { id: "w-start", label: "Start" }] },
@@ -763,7 +766,7 @@ export component Settings inherits Rectangle {
         Ui.settings-section == "account" ? "Mein Konto" : Ui.settings-section == "profile" ? "Profil" : Ui.settings-section == "status" ? "Status-Studio"
         : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "connections" ? "Verbindungen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
         : Ui.settings-section == "uplinks" ? "Uplinks" : Ui.settings-section == "voice" ? "Sprache & Video" : Ui.settings-section == "sounds" ? "Töne & Hinweise"
-        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel"
+        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : Ui.settings-section == "emojis" ? "Emojis"
         : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
         : Ui.settings-section == "wallet" ? "Wallet & Guthaben" : Ui.settings-section == "gifts" ? "Geschenkinventar" : Ui.settings-section == "access" ? "Barrierefreiheit"
         : Ui.settings-section == "language" ? "Sprache & Zeit" : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? "Erweitert"
@@ -918,6 +921,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "advanced": AdvancedPage { }
                 if Ui.settings-section == "legal": LegalPage { }
                 if Ui.settings-section == "keys": KeysPage { }
+                if Ui.settings-section == "emojis": EmojisPage { }
                 if Ui.settings-section == "about": AboutPage { }
             }
         }

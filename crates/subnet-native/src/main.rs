@@ -18,6 +18,7 @@ mod tray;
 mod wallet;
 mod tier_art;
 mod gifs;
+mod emojigg;
 mod emoji;
 mod activity;
 mod friends;
@@ -179,6 +180,10 @@ pub fn clock() -> f32 {
 
 thread_local! {
     static COVER: RefCell<Vec<(usize, Image)>> = const { RefCell::new(Vec::new()) };
+    /// The emoji.gg list once it has been loaded.
+    static GG: RefCell<Vec<emojigg::Entry>> = const { RefCell::new(Vec::new()) };
+    /// The app state, for work that finishes on another thread.
+    static APP: RefCell<Option<Rc<RefCell<App>>>> = const { RefCell::new(None) };
 }
 
 /// A song for the activity card, with the cover decoded once.
@@ -372,6 +377,13 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_initials(view::initials(&me.display_name).into());
     g.set_bio(data.profile.bio.clone().into());
     g.set_status_text(data.profile.status_text.clone().into());
+    g.set_emoji_limit(userdata::emoji_limit(&data) as i32);
+    g.set_own_emojis(model(
+        data.custom_emojis
+            .iter()
+            .filter_map(|e| app.image(&Some(e.file.clone())).map(|img| OwnEmoji { name: e.name.clone().into(), slug: e.slug.clone().into(), img, animated: e.animated }))
+            .collect(),
+    ));
     g.set_status_emoji(data.profile.status_emoji.clone().into());
     g.set_accent(view::color(&data.profile.accent_color));
     g.set_subnet_id(view::subnet_id(&me.id).into());
@@ -610,7 +622,23 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
 /// Profile pictures next to the messages: yours and, for accounts on this PC, theirs.
 fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -> Vec<MessageItem> {
     let mut seen: HashMap<String, Option<Image>> = HashMap::new();
+    let mut emo: HashMap<String, Option<Image>> = HashMap::new();
     for m in list.iter_mut() {
+        // a message that is one of someone's own emojis
+        if let Some(slug) = m.raw.trim().strip_prefix("emoji:") {
+            let author = m.author_id.to_string();
+            let img = emo
+                .entry(format!("{author}/{slug}"))
+                .or_insert_with(|| {
+                    let theirs = if author == me.id { Some(data.clone()) } else { app.data.load(&author).ok() };
+                    theirs.and_then(|d| d.custom_emojis.iter().find(|e| e.slug == slug).and_then(|e| app.image(&Some(e.file.clone()))))
+                })
+                .clone();
+            if let Some(i) = img {
+                m.has_cemoji = true;
+                m.cemoji = i;
+            }
+        }
         let id = m.author_id.to_string();
         let img = seen
             .entry(id.clone())
@@ -1388,6 +1416,7 @@ fn main() -> Result<(), slint::PlatformError> {
         act_ticks: 0,
         collapsed: Default::default(),
     }));
+    APP.with(|a| *a.borrow_mut() = Some(app.clone()));
     app.borrow_mut().load_read();
 
     let ui = AppWindow::new()?;
@@ -1634,7 +1663,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     g.set_toast("In diesem Kanal darfst du keine Nachrichten senden.".into());
                     return;
                 }
-                if p & perm::ATTACH == 0 && (gifs::is_gif_message(&text) || text.starts_with("sticker:")) {
+                if p & perm::ATTACH == 0 && (gifs::is_gif_message(&text) || text.starts_with("sticker:") || text.starts_with("emoji:")) {
                     g.set_toast("In diesem Kanal darfst du keine Bilder, GIFs oder Sticker schicken.".into());
                     return;
                 }
@@ -1674,6 +1703,119 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let server = app.server.clone();
         let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
+        refresh(&ui, &mut app);
+    });
+    // ------------------------------------------------------------ own emojis
+    on!(ui, app, on_gg_search, |ui, app, q| {
+        let g = ui.global::<Ui>();
+        g.set_gg_busy(true);
+        g.set_gg_msg("".into());
+        let owned: Vec<String> = app.data().map(|d| d.custom_emojis.iter().map(|e| e.slug.clone()).collect()).unwrap_or_default();
+        let (w, q) = (ui.as_weak(), q.to_string());
+        std::thread::spawn(move || {
+            let found = emojigg::list().map(|all| {
+                let hits = emojigg::search(&all, &q, 40);
+                (all, hits)
+            });
+            let w2 = w.clone();
+            let hits = found.as_ref().map(|(_, h)| h.clone()).unwrap_or_default();
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w2.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                g.set_gg_busy(false);
+                match found {
+                    Err(_) => g.set_gg_msg("emoji.gg ist gerade nicht erreichbar. Versuch es gleich noch mal.".into()),
+                    Ok((all, hits)) => {
+                        GG.with(|c| *c.borrow_mut() = all);
+                        if hits.is_empty() {
+                            g.set_gg_msg("Dazu gibt es nichts. Probier ein anderes Wort oder füge einen Link von emoji.gg ein.".into());
+                        }
+                        g.set_gg_hits(model(
+                            hits.iter()
+                                .map(|e| GgHit { slug: e.slug.clone().into(), title: e.title.clone().into(), img: Image::default(), loaded: false, animated: e.animated(), added: owned.contains(&e.slug) })
+                                .collect(),
+                        ));
+                    }
+                }
+            });
+            // pictures come in one after the other
+            for e in hits {
+                let path = emojigg::image(&e);
+                let w3 = w.clone();
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w3.upgrade() else { return };
+                    let img = path.and_then(|p| Image::load_from_path(&p).ok());
+                    let hits = ui.global::<Ui>().get_gg_hits();
+                    let mut rows: Vec<GgHit> = hits.iter().collect();
+                    match img {
+                        // a picture that does not load is left out
+                        None => rows.retain(|h| h.slug.as_str() != e.slug),
+                        Some(img) => {
+                            for h in rows.iter_mut().filter(|h| h.slug.as_str() == e.slug) {
+                                h.img = img.clone();
+                                h.loaded = true;
+                            }
+                        }
+                    }
+                    ui.global::<Ui>().set_gg_hits(model(rows));
+                });
+            }
+        });
+    });
+    on!(ui, app, on_gg_add, |ui, app, slug| {
+        let g = ui.global::<Ui>();
+        let Some(d) = app.data() else { return };
+        if d.custom_emojis.len() >= userdata::emoji_limit(&d) {
+            g.set_gg_msg(format!("Du hast schon {} von {} Emojis. Mit Fiber Classic sind es 50, mit Fiber 150.", d.custom_emojis.len(), userdata::emoji_limit(&d)).into());
+            return;
+        }
+        let Some(entry) = GG.with(|c| c.borrow().iter().find(|e| e.slug == slug.as_str()).cloned()) else { return };
+        let w = ui.as_weak();
+        std::thread::spawn(move || {
+            let bytes = emojigg::image(&entry).and_then(|p| fs::read(p).ok());
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                let Some(bytes) = bytes else {
+                    g.set_gg_msg("Das Bild ließ sich nicht laden.".into());
+                    return;
+                };
+                let app = APP.with(|a| a.borrow().clone());
+                let Some(app) = app else { return };
+                let mut app = app.borrow_mut();
+                let file = match app.media.save(&bytes) {
+                    Ok(f) => f,
+                    Err(_) => {
+                        g.set_gg_msg("Dieses Bild kann SUBNET nicht speichern.".into());
+                        return;
+                    }
+                };
+                let name: String = entry.title.chars().filter(|c| c.is_alphanumeric() || *c == '_').take(32).collect();
+                let e = userdata::CustomEmoji { name, slug: entry.slug.clone(), file, animated: entry.animated() };
+                match app.update(|d, _| userdata::add_custom_emoji(d, e)) {
+                    Ok(()) => {
+                        let hits = g.get_gg_hits();
+                        for i in 0..hits.row_count() {
+                            if let Some(mut h) = hits.row_data(i) {
+                                if h.slug.as_str() == entry.slug {
+                                    h.added = true;
+                                    hits.set_row_data(i, h);
+                                }
+                            }
+                        }
+                        g.set_gg_msg(format!(":{}: ist jetzt dein Emoji.", entry.title).into());
+                    }
+                    Err(m) => g.set_gg_msg(m.into()),
+                }
+                refresh(&ui, &mut app);
+            });
+        });
+    });
+    on!(ui, app, on_own_emoji_remove, |ui, app, slug| {
+        let _ = app.update(|d, _| {
+            d.custom_emojis.retain(|e| e.slug != slug.as_str());
+            Ok(())
+        });
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_react, |ui, app, id, emoji| {

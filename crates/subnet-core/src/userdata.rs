@@ -408,6 +408,44 @@ pub struct UserData {
     pub second: Option<String>,
     /// Main account this one belongs to (set on the second account).
     pub main: Option<String>,
+    /// Your own emojis, picked from emoji.gg.
+    pub custom_emojis: Vec<CustomEmoji>,
+}
+
+/// An emoji of your own: the picture lies in the media folder.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CustomEmoji {
+    /// Short name, used as :name: and shown on hover.
+    pub name: String,
+    /// The emoji.gg slug it came from, unique per account.
+    pub slug: String,
+    /// File name in the media folder.
+    pub file: String,
+    pub animated: bool,
+}
+
+/// How many own emojis an account may keep: 150 with Fiber, 50 with Fiber Classic, 20 without.
+pub fn emoji_limit(d: &UserData) -> usize {
+    if d.wallet.active("fiber").is_some() {
+        150
+    } else if d.wallet.active("fiber-classic").is_some() {
+        50
+    } else {
+        20
+    }
+}
+
+/// Adds an own emoji unless it is there already or the limit is reached.
+pub fn add_custom_emoji(d: &mut UserData, e: CustomEmoji) -> Result<()> {
+    if d.custom_emojis.iter().any(|x| x.slug == e.slug) {
+        return Ok(());
+    }
+    if d.custom_emojis.len() >= emoji_limit(d) {
+        return Err(DataError::Invalid("emoji_limit"));
+    }
+    d.custom_emojis.push(e);
+    Ok(())
 }
 
 /// One running or past subscription period.
@@ -518,6 +556,7 @@ impl Default for UserData {
             connections: Vec::new(),
             second: None,
             main: None,
+            custom_emojis: Vec::new(),
         }
     }
 }

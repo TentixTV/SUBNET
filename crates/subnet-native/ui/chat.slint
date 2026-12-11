@@ -256,6 +256,29 @@ component Picker inherits Rectangle {
             list := VerticalLayout {
                 visible: eq == "";
                 alignment: start;
+                if Ui.own-emojis.length > 0: Rectangle {
+                    height: 32px;
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        Icon { y: 9px; d: Icons.star; size: 14px; tint: Theme.mist; }
+                        Text { text: "Deine Emojis"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+                    }
+                }
+                if Ui.own-emojis.length > 0: Rectangle {
+                    height: Math.ceil(Ui.own-emojis.length / 9) * 40px + 8px;
+                    for oe[i] in Ui.own-emojis: Rectangle {
+                        x: Math.mod(i, 9) * 40px; y: Math.floor(i / 9) * 40px; width: 40px; height: 40px;
+                        border-radius: 8px;
+                        background: oa.has-hover ? Theme.hover : transparent;
+                        Image { width: oa.has-hover ? 32px : 28px; height: self.width; source: oe.img; image-fit: contain; animate width { duration: Theme.fast; easing: ease-out; } }
+                        oa := TouchArea {
+                            mouse-cursor: pointer;
+                            changed has-hover => { if self.has-hover { hover-e = ""; hover-name = oe.name; } }
+                            clicked => { Ui.send("emoji:" + oe.slug); Ui.gif-open = false; }
+                        }
+                    }
+                }
                 for c in Ui.emoji-cats: VerticalLayout {
                     if c.items.length > 0 || c.id == "favs": Rectangle {
                         height: 32px;
@@ -434,7 +457,11 @@ component MessageRow inherits Rectangle {
                         source: Stickers.list[m.sticker].img;
                     }
                     if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
-                    if !editing && !m.gif && m.sticker < 0 && !m.gift: Rectangle {
+                    if !editing && m.has-cemoji: HorizontalLayout {
+                        alignment: start;
+                        Image { width: 56px; height: 56px; source: m.cemoji; image-fit: contain; }
+                    }
+                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji: Rectangle {
                       height: stx.preferred-height;
                       stx := StyledText {
                         width: parent.width;

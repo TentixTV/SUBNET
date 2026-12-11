@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -286,6 +286,15 @@ export global Ui {
     callback delete-message(string);
     // toggles your reaction (message id, emoji); react-for is the message whose picker is open
     callback react(string, string);
+    // ---- your own emojis from emoji.gg
+    in-out property <[OwnEmoji]> own-emojis;
+    in-out property <int> emoji-limit: 20;
+    in-out property <[GgHit]> gg-hits;
+    in-out property <bool> gg-busy;
+    in-out property <string> gg-msg;
+    callback gg-search(string);
+    callback gg-add(string);
+    callback own-emoji-remove(string);
     in-out property <string> react-for;
     // right-click menu on a message
     in-out property <MessageItem> msg-menu;
