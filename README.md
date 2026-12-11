@@ -12,7 +12,7 @@
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
-![Code](https://img.shields.io/badge/code-~20.000%20Zeilen-ff7fd6?style=flat-square)
+![Code](https://img.shields.io/badge/code-~338.000%20Zeilen-ff7fd6?style=flat-square)
 ![Solo](https://img.shields.io/badge/solo-projekt-7c4dff?style=flat-square)
 
 [Die Idee](#die-idee) · [Pippa](#das-ist-pippa) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
@@ -261,7 +261,7 @@ Versionen laufen intern als SemVer (`0.1.8`) und werden als `v0.1.008` angezeigt
 
 | Angefangen | Versionen | Code (grob) | Sprache |
 |:---:|:---:|:---:|:---:|
-| 9.12.2026 | 15 | ~20.000 Zeilen | Rust |
+| 9.12.2026 | 15 | ~338.000 Zeilen | Rust |
 
 <sub>Gezählt ist nur Programmcode, ohne Texte, Bilder und Sounds.</sub>
 
