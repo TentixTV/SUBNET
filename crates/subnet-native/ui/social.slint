@@ -528,3 +528,53 @@ export component ConnectionsPage inherits VerticalLayout {
         }
     }
 }
+
+// Picking friends for a group chat, or adding them to the open one.
+export component AddToChatDialog inherits Rectangle {
+    property <string> q;
+    Modal {
+        title: "Freunde auswählen";
+        lead: Ui.add-left > 0 ? "Du kannst noch " + Ui.add-left + (Ui.add-left == 1 ? " weitere Person" : " weitere Personen") + " hinzufügen." : "Die Gruppe ist voll: zehn Leute passen hinein.";
+        card-width: 460px;
+        close => { Ui.add-open = false; }
+        Rectangle { height: 6px; }
+        Input { icon: Icons.search; placeholder: "Gib den Benutzernamen eines Freundes ein"; text <=> q; edited(t) => { Ui.add-search(t); } }
+        Rectangle { height: 10px; }
+        if Ui.add-list.length == 0: Text {
+            height: 80px;
+            text: q == "" ? "Du hast noch keine Freunde, die du hinzufügen kannst." : "Niemand passt zu deiner Suche.";
+            color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap;
+        }
+        if Ui.add-list.length > 0: Flickable {
+            height: min(Ui.add-list.length * 52px, 312px);
+            viewport-height: Ui.add-list.length * 52px;
+            for p[i] in Ui.add-list: Rectangle {
+                y: i * 52px; height: 52px;
+                border-radius: 10px;
+                property <bool> blocked: !p.on && Ui.add-left <= 0;
+                background: pt.has-hover && !p.locked && !blocked ? Theme.hover : transparent;
+                opacity: blocked ? 0.45 : 1;
+                Avatar { x: 8px; y: 8px; size: 36px; name: p.initials; accent: p.accent; has-image: p.has-image; image: p.img; under: Theme.float; ring: Theme.float; }
+                Text { x: 56px; y: 9px; width: parent.width - 110px; text: p.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; overflow: elide; }
+                Text { x: 56px; y: 28px; width: parent.width - 110px; text: p.locked ? "Schon im Chat" : p.username; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                Rectangle {
+                    x: parent.width - 36px; y: 15px; width: 22px; height: 22px; border-radius: 6px;
+                    background: p.on ? (p.locked ? Theme.mist-dim : Theme.orbit) : transparent;
+                    border-width: p.on ? 0px : 2px;
+                    border-color: pt.has-hover ? Theme.starlight : Theme.line-strong;
+                    animate background { duration: 120ms; }
+                    if p.on: Icon { x: 3px; y: 3px; d: Icons.check; size: 16px; tint: white; }
+                }
+                pt := TouchArea { mouse-cursor: p.locked || blocked ? default : pointer; clicked => { if !p.locked { Ui.add-toggle(p.id); } } }
+            }
+        }
+        if Ui.add-msg != "": Rectangle { height: 8px; }
+        if Ui.add-msg != "": Text { text: Ui.add-msg; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+        Rectangle { height: 16px; }
+        Btn {
+            text: Ui.add-to-group ? (Ui.add-picked > 0 ? Ui.add-picked + " zur Gruppe hinzufügen" : "Zur Gruppe hinzufügen") : "Gruppennachricht erstellen";
+            enabled: Ui.add-picked > 0;
+            clicked => { Ui.add-confirm(); }
+        }
+    }
+}

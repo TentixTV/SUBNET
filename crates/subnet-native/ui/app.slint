@@ -1,5 +1,5 @@
 import { BadgeTip } from "badgerow.slint";
-import { UserCard } from "social.slint";
+import { UserCard, AddToChatDialog } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
 import { Theme } from "theme.slint";
@@ -177,6 +177,8 @@ export component AppWindow inherits Window {
             if e.text == Key.Escape && Ui.overlay == "server-settings" { Ui.overlay = ""; return accept; }
             if e.text == Key.Escape && Ui.checkout-open { Ui.checkout-open = false; Ui.checkout-error = ""; return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.settings-section == "profile" && Ui.d-dirty { Ui.nag += 1; return accept; }
+            if e.text == Key.Escape && Ui.add-open { Ui.add-open = false; return accept; }
+            if e.text == Key.Escape && Ui.pins-open { Ui.pins-open = false; return accept; }
             if e.text == Key.Escape && Ui.overlay == "" && Ui.gif-open { Ui.gif-open = false; return accept; }
             if e.text == Key.Escape && Ui.overlay != "" { if Ui.overlay == "settings" { Ui.mic-test(false); } Ui.overlay = ""; return accept; }
             return reject;
@@ -276,6 +278,7 @@ export component AppWindow inherits Window {
         if signed-in && Ui.devtools-open: DevPanel { x: parent.width - self.width - 186px; y: 40px; }
         if signed-in && Ui.card-open: TouchArea { clicked => { Ui.card-open = false; } }
         if signed-in && Ui.card-open: UserCard { area-w: parent.width; area-h: parent.height; }
+        if signed-in && Ui.add-open: AddToChatDialog { }
         if signed-in: BadgeTip { area-w: parent.width; }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller

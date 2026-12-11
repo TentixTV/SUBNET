@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Avatar, Btn, IconBtn, Tip } from "widgets.slint";
+import { Avatar, GroupAvatar, Btn, IconBtn, Tip } from "widgets.slint";
 import { Ui } from "state.slint";
 import { MessageItem, GifItem, EmojiItem, EmojiCat } from "types.slint";
 import { Stickers } from "stickers.slint";
@@ -595,7 +595,8 @@ export component ChannelView inherits Rectangle {
         y: 0;
         height: 50px;
         if !dm: Icon { x: 20px; y: 15px; d: Icons.hash; tint: Theme.mist; }
-        if dm: Avatar { x: 16px; y: 12px; size: 26px; name: Ui.dm.initials; accent: Ui.dm.accent; presence: Ui.dm.presence; ring: Theme.main; has-image: Ui.dm.has-image; image: Ui.dm.img; }
+        if dm && !Ui.dm.group: Avatar { x: 16px; y: 12px; size: 26px; name: Ui.dm.initials; accent: Ui.dm.accent; presence: Ui.dm.presence; ring: Theme.main; has-image: Ui.dm.has-image; image: Ui.dm.img; }
+        if dm && Ui.dm.group: GroupAvatar { x: 16px; y: 12px; size: 26px; }
         name := Text {
             x: dm ? 54px : 50px;
             height: 50px;
@@ -608,10 +609,38 @@ export component ChannelView inherits Rectangle {
         }
         Rectangle { x: name.x + name.width + 14px; y: 14px; width: 1px; height: 22px; background: Theme.line-strong; }
         Icon { x: name.x + name.width + 30px; y: 17px; d: Icons.lock; size: 15px; tint: Theme.mist; }
+        // call, video call, pinned messages, add people
+        if dm: HorizontalLayout {
+            width: 4 * 34px + 3 * 4px;
+            x: parent.width - self.width - 14px - (Ui.dm-panel ? 0px : 22px);
+            y: 9px; height: 32px;
+            spacing: 4px;
+            for b in [
+                { id: "call", icon: Icons.phone, tip: "Sprachanruf starten" },
+                { id: "video", icon: Icons.video, tip: "Videoanruf starten" },
+                { id: "pins", icon: Icons.pin, tip: "Angeheftete Nachrichten" },
+                { id: "add", icon: Icons.user-plus, tip: Ui.dm.group ? "Freunde zur Gruppe hinzufügen" : "Freunde zur DM hinzufügen" },
+            ]: Rectangle {
+                width: 34px; height: 32px; border-radius: 8px;
+                property <bool> lit: b.id == "pins" && Ui.pins-open;
+                background: hb.has-hover || lit ? Theme.hover : transparent;
+                Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2 - (hb.has-hover ? 1px : 0px); d: b.icon; size: 20px; tint: hb.has-hover || lit ? Theme.starlight : Theme.mist; animate y { duration: 140ms; easing: ease-out; } }
+                hb := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        if b.id == "call" { Ui.start-call(false); }
+                        if b.id == "video" { Ui.start-call(true); }
+                        if b.id == "pins" { Ui.pins-open = !Ui.pins-open; }
+                        if b.id == "add" { Ui.open-add(false); }
+                    }
+                }
+                if hb.has-hover: Tip { x: parent.width - self.width; y: 38px; text: b.tip; }
+            }
+        }
         Text {
             x: name.x + name.width + 52px;
             height: 50px;
-            text: "Nur auf deinem Gerät gespeichert";
+            text: Ui.dm.group && dm ? Ui.dm.members + " Mitglieder" : "Nur auf deinem Gerät gespeichert";
             color: Theme.mist;
             font-size: 13.5px;
             vertical-alignment: center;
@@ -646,13 +675,14 @@ export component ChannelView inherits Rectangle {
                         background: Theme.raised;
                         Icon { d: Icons.hash; size: 38px; tint: Theme.starlight; }
                     }
-                    if dm: Avatar { size: 80px; name: Ui.dm.initials; accent: Ui.dm.accent; has-image: Ui.dm.has-image; image: Ui.dm.img; }
+                    if dm && Ui.dm.group: GroupAvatar { size: 80px; }
+                    if dm && !Ui.dm.group: Avatar { size: 80px; name: Ui.dm.initials; accent: Ui.dm.accent; has-image: Ui.dm.has-image; image: Ui.dm.img; }
                 }
                 Rectangle { height: 16px; }
                 Text { text: dm ? Ui.dm.name : "Willkommen in #" + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
-                if dm: Text { text: Ui.dm.username; color: Theme.starlight; font-size: 17px; font-weight: 600; }
+                if dm && !Ui.dm.group: Text { text: Ui.dm.username; color: Theme.starlight; font-size: 17px; font-weight: 600; }
                 Rectangle { height: 6px; }
-                Text { text: dm ? "Das ist der Anfang deines Direktchats mit " + Ui.dm.name + ". Ihr seid seit " + Ui.dm.days + " Tagen befreundet." : "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+                Text { text: dm && Ui.dm.group ? "Willkommen in der Gruppe mit " + Ui.dm.name + ". Hier schreibt ihr zu " + Ui.dm.members + ", und mit dem Plus oben holst du weitere Freunde dazu." : dm ? "Das ist der Anfang deines Direktchats mit " + Ui.dm.name + ". Ihr seid seit " + Ui.dm.days + " Tagen befreundet." : "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
             }
             for m in Ui.messages: MessageRow {
                 m: m;
@@ -693,6 +723,7 @@ export component ChannelView inherits Rectangle {
             MenuItem { icon: Icons.smile; text: "Reaktion hinzufügen"; clicked => { Ui.react-x = Ui.msg-menu-x; Ui.react-y = Ui.msg-menu-y; Ui.react-for = mm.id; Ui.msg-menu-open = false; } }
             if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift: MenuItem { icon: Icons.edit; text: "Nachricht bearbeiten"; clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.copy; text: "Text kopieren"; clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
+            if dm: MenuItem { icon: Icons.pin; text: mm.pinned ? "Nicht mehr anheften" : "Nachricht anheften"; clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
             if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { Ui.delete-message(mm.id); Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.key; text: "Nachrichten-ID kopieren"; clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
@@ -701,6 +732,58 @@ export component ChannelView inherits Rectangle {
 
     // the emoji picker for a reaction
     if Ui.react-for != "": TouchArea { clicked => { Ui.react-for = ""; } }
+    if dm && Ui.pins-open: TouchArea { clicked => { Ui.pins-open = false; } }
+    if dm && Ui.pins-open: Panel {
+        x: parent.width - self.width - 20px;
+        y: 50px;
+        width: min(420px, parent.width - 40px);
+        height: min(480px, parent.height - 160px, Ui.pinned.length == 0 ? 240px : 66px + Ui.pinned.length * 68px);
+        TouchArea { }
+        Rectangle {
+            height: 48px; y: 0;
+            Icon { x: 16px; y: 15px; d: Icons.pin; size: 18px; tint: Theme.starlight; }
+            Text { x: 44px; height: parent.height; text: "Angeheftete Nachrichten"; color: Theme.starlight; font-family: Theme.display; font-size: 15.5px; font-weight: 700; vertical-alignment: center; }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+        }
+        if Ui.pinned.length == 0: VerticalLayout {
+            y: 60px; height: parent.height - 80px;
+            alignment: center; spacing: 8px; padding: 24px;
+            Icon { d: Icons.pin; size: 34px; tint: Theme.mist-dim; x: (parent.width - 34px) / 2; }
+            Text { text: "Hier ist noch nichts angeheftet."; color: Theme.starlight; font-size: 14.5px; font-weight: 700; horizontal-alignment: center; }
+            Text { text: "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."; color: Theme.mist; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+        }
+        if Ui.pinned.length > 0: Flickable {
+            y: 52px; height: parent.height - 60px;
+            VerticalLayout {
+                padding: 10px; spacing: 8px; alignment: start;
+                for pm in Ui.pinned: Rectangle {
+                    height: pl.preferred-height;
+                    border-radius: 10px;
+                    background: Theme.raised;
+                    border-width: 1px; border-color: Theme.line;
+                    pl := HorizontalLayout {
+                        padding: 10px; spacing: 10px;
+                        Avatar { width: 30px; height: 30px; size: 30px; name: pm.initials; accent: pm.accent; has-image: pm.has-img; image: pm.img; ring: Theme.raised; }
+                        VerticalLayout {
+                            spacing: 2px;
+                            HorizontalLayout {
+                                spacing: 8px; alignment: start;
+                                Text { text: pm.author; color: Theme.starlight; font-size: 13.5px; font-weight: 800; }
+                                Text { text: pm.time; color: Theme.mist-dim; font-size: 11.5px; vertical-alignment: center; }
+                            }
+                            Text { text: pm.has-cemoji ? "Emoji" : pm.sticker >= 0 ? "Sticker" : pm.gif ? "GIF" : pm.raw; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                        }
+                        Rectangle {
+                            width: 26px; height: 26px; border-radius: 6px;
+                            background: ut.has-hover ? Theme.hover : transparent;
+                            Icon { x: 5px; y: 5px; d: Icons.close; size: 16px; tint: ut.has-hover ? Theme.starlight : Theme.mist; }
+                            ut := TouchArea { mouse-cursor: pointer; clicked => { Ui.pin(pm.id); } }
+                        }
+                    }
+                }
+            }
+        }
+    }
     if Ui.react-for != "": StatusEmojiPicker {
         allow-none: false;
         x: max(8px, min(root.width - self.width - 8px, Ui.react-x - root.absolute-position.x - self.width + 40px));

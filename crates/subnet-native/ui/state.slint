@@ -1,4 +1,4 @@
-import { OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -431,6 +431,25 @@ export global Ui {
     callback add-friend(string);
     callback friend-action(string, string);
     callback open-dm(string);
+    // ---- group chats
+    in-out property <bool> add-open;
+    in-out property <[PickItem]> add-list;
+    in-out property <int> add-picked;
+    in-out property <int> add-left;
+    in-out property <bool> add-to-group;
+    in-out property <string> add-msg;
+    // true: a new group from the list; false: add to the open chat
+    callback open-add(bool);
+    callback add-search(string);
+    callback add-toggle(string);
+    callback add-confirm();
+    callback group-rename(string);
+    callback group-leave();
+    // ---- pinned messages and calls
+    in-out property <bool> pins-open;
+    in-out property <[MessageItem]> pinned;
+    callback pin(string);
+    callback start-call(bool);
     // someone's profile card, opened from a name or picture in the chat
     in-out property <FriendItem> card;
     in-out property <bool> card-open;

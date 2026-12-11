@@ -410,6 +410,10 @@ pub struct UserData {
     pub main: Option<String>,
     /// Your own emojis, picked from emoji.gg.
     pub custom_emojis: Vec<CustomEmoji>,
+    /// Group chats you are in.
+    pub groups: Vec<crate::groups::Group>,
+    /// Ids of pinned messages in direct and group chats.
+    pub pins: Vec<String>,
 }
 
 /// An emoji of your own: the picture lies in the media folder.
@@ -557,6 +561,8 @@ impl Default for UserData {
             second: None,
             main: None,
             custom_emojis: Vec::new(),
+            groups: Vec::new(),
+            pins: Vec::new(),
         }
     }
 }

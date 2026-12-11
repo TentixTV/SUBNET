@@ -19,6 +19,7 @@ mod wallet;
 mod tier_art;
 mod gifs;
 mod emojigg;
+use subnet_core::groups;
 mod emoji;
 mod activity;
 mod friends;
@@ -182,6 +183,10 @@ thread_local! {
     static COVER: RefCell<Vec<(usize, Image)>> = const { RefCell::new(Vec::new()) };
     /// The emoji.gg list once it has been loaded.
     static GG: RefCell<Vec<emojigg::Entry>> = const { RefCell::new(Vec::new()) };
+    /// Friends ticked in the "add to the chat" dialog.
+    static PICKED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// The dialog makes a new group instead of adding to the open chat.
+    static ADD_FRESH: RefCell<bool> = const { RefCell::new(false) };
     /// The app state, for work that finishes on another thread.
     static APP: RefCell<Option<Rc<RefCell<App>>>> = const { RefCell::new(None) };
 }
@@ -658,6 +663,63 @@ fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -
     list
 }
 
+/// A name for someone in a group: you, a friend, or another account on this PC.
+fn name_of(app: &App, me: &Account, data: &UserData, id: &str) -> String {
+    if id == me.id {
+        return me.display_name.clone();
+    }
+    if let Some(f) = data.friends.iter().find(|f| f.id == id) {
+        return f.display_name.clone();
+    }
+    app.accounts.get(id).ok().map(|a| a.display_name.clone()).unwrap_or_else(|| "Unbekannt".into())
+}
+
+/// A group chat as a row in the direct messages.
+fn group_item(app: &App, me: &Account, data: &UserData, gr: &groups::Group) -> FriendItem {
+    let others: Vec<String> = gr.members.iter().filter(|m| **m != me.id).map(|m| name_of(app, me, data, m)).collect();
+    let name = if gr.name.is_empty() { others.join(", ") } else { gr.name.clone() };
+    FriendItem {
+        id: gr.id.clone().into(),
+        name: name.into(),
+        username: SharedString::new(),
+        initials: SharedString::new(),
+        accent: view::color("#7c4dff"),
+        presence: SharedString::new(),
+        status: format!("{} Mitglieder", gr.members.len()).into(),
+        state: "friend".into(),
+        group: true,
+        members: gr.members.len() as i32,
+        ..Default::default()
+    }
+}
+
+/// Everyone you could put into a group, with who is in it already.
+fn fill_pick(ui: &AppWindow, app: &App, query: &str) {
+    let g = ui.global::<Ui>();
+    let (Some(me), Some(data)) = (app.me.clone(), app.data()) else { return };
+    let fresh = ADD_FRESH.with(|f| *f.borrow());
+    let dm = if fresh { String::new() } else { app.dm.clone() };
+    let group = data.groups.iter().find(|x| x.id == dm);
+    let picked = PICKED.with(|p| p.borrow().clone());
+    let q = query.trim().to_lowercase();
+    let list: Vec<PickItem> = data
+        .friends
+        .iter()
+        .filter(|f| f.state == "friend")
+        .filter(|f| q.is_empty() || f.display_name.to_lowercase().contains(&q) || f.username.to_lowercase().contains(&q))
+        .map(|f| {
+            let it = friends::item(app, f, &data, &[]);
+            let locked = group.is_some_and(|gr| gr.members.contains(&f.id)) || (group.is_none() && f.id == dm);
+            PickItem { id: it.id, name: it.name, username: it.username, initials: it.initials, accent: it.accent, has_image: it.has_image, img: it.img, on: locked || picked.contains(&f.id), locked }
+        })
+        .collect();
+    let base = group.map(|gr| gr.members.len()).unwrap_or(if dm.is_empty() || dm == me.id { 1 } else { 2 });
+    g.set_add_picked(picked.len() as i32);
+    g.set_add_left((groups::GROUP_MAX as i32) - (base + picked.len()) as i32);
+    g.set_add_to_group(group.is_some());
+    g.set_add_list(model(list));
+}
+
 fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     let g = ui.global::<Ui>();
     let server = data.servers.iter().find(|s| s.id == app.server);
@@ -689,12 +751,14 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     // direct chats: newest conversation first
     let last = |id: &str| data.dms.iter().filter(|m| m.channel_id == id).map(|m| m.created_at).max().unwrap_or(0);
     let mut dms: Vec<FriendItem> = items.iter().filter(|f| f.state == "friend").cloned().collect();
-    dms.sort_by_key(|f| std::cmp::Reverse(last(&f.id)));
+    dms.extend(data.groups.iter().map(|gr| group_item(app, me, data, gr)));
+    dms.sort_by_key(|f| std::cmp::Reverse(last(&f.id).max(data.groups.iter().find(|x| x.id == f.id.as_str()).map(|x| x.created_at).unwrap_or(0))));
     g.set_dm_list(model(dms));
 
     // the open direct chat
     if g.get_view() == "dm" {
-        match items.iter().find(|f| f.id.as_str() == app.dm && f.state == "friend") {
+        let group = data.groups.iter().find(|x| x.id == app.dm).map(|gr| group_item(app, me, data, gr));
+        match items.iter().find(|f| f.id.as_str() == app.dm && f.state == "friend").cloned().or(group) {
             Some(f) => {
                 g.set_dm(f.clone());
                 g.set_dm_id(f.id.clone());
@@ -709,6 +773,8 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                     app.mark_read(&key, t);
                 }
                 g.set_dm_send_block(social::send_block(data, &app.dm, g.get_id_verified()).unwrap_or_default().into());
+                let pins: Vec<_> = data.dms.iter().filter(|m| m.channel_id == app.dm && data.pins.contains(&m.id)).collect();
+                g.set_pinned(model(faces(app, me, data, view::messages_from(pins.into_iter(), me, data, peer))));
             }
             None => {
                 g.set_dm_id("".into());
@@ -1619,6 +1685,36 @@ fn main() -> Result<(), slint::PlatformError> {
         if text.is_empty() {
             return;
         }
+        if ui.global::<Ui>().get_view() == "dm" && groups::is_group(&app.dm) {
+            let gid = app.dm.clone();
+            let Some(me) = app.me.clone() else { return };
+            let t = text.clone();
+            let _ = app.update(|d, me_id| Ok(social::push_dm(d, &gid, me_id, &t)));
+            let members = app.data().and_then(|d| d.groups.iter().find(|x| x.id == gid).cloned());
+            if let Some(gr) = members {
+                // everyone in it on this PC gets it in their own file too
+                for m in gr.members.iter().filter(|m| **m != me.id && !friends::is_test(m)) {
+                    let _ = app.data.update(m, |d| {
+                        groups::store(d, &gr);
+                        Ok(social::push_dm(d, &gid, &me.id, &text))
+                    });
+                }
+                if gr.members.iter().any(|m| friends::is_test(m)) {
+                    app.replies += 1;
+                    let reply = friends::test_reply(&text, app.replies);
+                    let (w, a, gid) = (ui.as_weak(), app_for_reply.clone(), gid.clone());
+                    slint::Timer::single_shot(std::time::Duration::from_millis(1400), move || {
+                        let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
+                        let _ = app.update(|d, _| Ok(social::push_dm(d, &gid, social::TEST_ID, &reply)));
+                        refresh(&ui, &mut app);
+                        bump_scroll(&ui);
+                    });
+                }
+            }
+            refresh(&ui, &mut app);
+            bump_scroll(&ui);
+            return;
+        }
         if ui.global::<Ui>().get_view() == "dm" && !app.dm.is_empty() {
             let peer = app.dm.clone();
             let Some(me) = app.me.clone() else { return };
@@ -1704,6 +1800,123 @@ fn main() -> Result<(), slint::PlatformError> {
         let server = app.server.clone();
         let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
         refresh(&ui, &mut app);
+    });
+    // ------------------------------------------------------------ group chats
+    on!(ui, app, on_open_add, |ui, app, fresh| {
+        PICKED.with(|p| p.borrow_mut().clear());
+        ADD_FRESH.with(|f| *f.borrow_mut() = fresh || ui.global::<Ui>().get_view() != "dm");
+        let g = ui.global::<Ui>();
+        g.set_add_msg("".into());
+        fill_pick(&ui, &app, "");
+        g.set_add_open(true);
+    });
+    on!(ui, app, on_add_search, |ui, app, q| {
+        fill_pick(&ui, &app, &q);
+    });
+    on!(ui, app, on_add_toggle, |ui, app, id| {
+        let left = ui.global::<Ui>().get_add_left();
+        PICKED.with(|p| {
+            let mut p = p.borrow_mut();
+            if let Some(i) = p.iter().position(|x| *x == id.as_str()) {
+                p.remove(i);
+            } else if left > 0 {
+                p.push(id.to_string());
+            }
+        });
+        fill_pick(&ui, &app, "");
+    });
+    on!(ui, app, on_add_confirm, |ui, app| {
+        let g = ui.global::<Ui>();
+        let picked = PICKED.with(|p| p.borrow().clone());
+        let Some(me) = app.me.clone() else { return };
+        if picked.is_empty() {
+            return;
+        }
+        let fresh = ADD_FRESH.with(|f| *f.borrow());
+        let dm = if fresh { String::new() } else { app.dm.clone() };
+        let current = app.data().and_then(|d| d.groups.iter().find(|x| x.id == dm).cloned());
+        let result = match current {
+            Some(mut gr) => groups::add(&mut gr, &picked).map(|_| gr),
+            None => {
+                let mut others = picked.clone();
+                if !dm.is_empty() && !groups::is_group(&dm) {
+                    others.insert(0, dm.clone());
+                }
+                groups::create(&me.id, &others)
+            }
+        };
+        match result {
+            Err(e) => g.set_add_msg(e.into()),
+            Ok(gr) => {
+                let _ = app.update(|d, _| {
+                    groups::store(d, &gr);
+                    Ok(())
+                });
+                for m in gr.members.iter().filter(|m| **m != me.id && !friends::is_test(m)) {
+                    let _ = app.data.update(m, |d| {
+                        groups::store(d, &gr);
+                        Ok(())
+                    });
+                }
+                PICKED.with(|p| p.borrow_mut().clear());
+                g.set_add_open(false);
+                app.dm = gr.id.clone();
+                g.set_view("dm".into());
+                refresh(&ui, &mut app);
+                bump_scroll(&ui);
+            }
+        }
+    });
+    on!(ui, app, on_group_rename, |ui, app, name| {
+        let gid = app.dm.clone();
+        let Some(mut gr) = app.data().and_then(|d| d.groups.iter().find(|x| x.id == gid).cloned()) else { return };
+        groups::rename(&mut gr, &name);
+        let Some(me) = app.me.clone() else { return };
+        for m in gr.members.iter().filter(|m| !friends::is_test(m)) {
+            if *m == me.id {
+                let _ = app.update(|d, _| {
+                    groups::store(d, &gr);
+                    Ok(())
+                });
+            } else {
+                let _ = app.data.update(m, |d| {
+                    groups::store(d, &gr);
+                    Ok(())
+                });
+            }
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_group_leave, |ui, app| {
+        let gid = app.dm.clone();
+        let Some(me) = app.me.clone() else { return };
+        let gr = app.data().and_then(|d| d.groups.iter().find(|x| x.id == gid).cloned());
+        let _ = app.update(|d, _| {
+            d.groups.retain(|x| x.id != gid);
+            d.dms.retain(|m| m.channel_id != gid);
+            Ok(())
+        });
+        if let Some(mut gr) = gr {
+            gr.members.retain(|m| *m != me.id);
+            for m in gr.members.iter().filter(|m| !friends::is_test(m)) {
+                let _ = app.data.update(m, |d| {
+                    groups::store(d, &gr);
+                    Ok(())
+                });
+            }
+        }
+        app.dm.clear();
+        ui.global::<Ui>().set_view("home".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_pin, |ui, app, id| {
+        let now = app.update(|d, _| Ok(groups::toggle_pin(d, &id))).unwrap_or(false);
+        ui.global::<Ui>().set_toast(if now { "Nachricht angeheftet." } else { "Nachricht losgelöst." }.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_start_call, |ui, app, video| {
+        let what = if video { "Videoanrufe" } else { "Sprachanrufe" };
+        ui.global::<Ui>().set_toast(format!("{what} zwischen zwei PCs kommen mit dem Netzwerk-Update.").into());
     });
     // ------------------------------------------------------------ own emojis
     on!(ui, app, on_gg_search, |ui, app, q| {

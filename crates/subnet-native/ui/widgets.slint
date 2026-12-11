@@ -360,3 +360,13 @@ export component ColorPicker inherits Rectangle {
         }
     }
 }
+
+// A group chat's picture: two heads on the group colour.
+export component GroupAvatar inherits Rectangle {
+    in property <length> size: 32px;
+    width: size;
+    height: size;
+    border-radius: size / 2;
+    background: @linear-gradient(135deg, #8b5cff 0%, #ff5fa2 100%);
+    Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; d: Icons.friends; size: size * 0.56; tint: white; }
+}

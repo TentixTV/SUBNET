@@ -35,6 +35,7 @@ export struct MessageItem {
     reactions: [ReactItem],
     has-cemoji: bool,
     cemoji: image,
+    pinned: bool,
 }
 export struct EmojiItem { e: string, name: string }
 export struct EmojiCat { id: string, label: string, icon: string, items: [EmojiItem], top: float }
@@ -83,7 +84,10 @@ export struct FriendItem {
     unread: int,
     has-image: bool,
     img: image,
+    group: bool,
+    members: int,
 }
+export struct PickItem { id: string, name: string, username: string, initials: string, accent: color, has-image: bool, img: image, on: bool, locked: bool }
 
 export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool }
 

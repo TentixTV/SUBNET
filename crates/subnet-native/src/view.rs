@@ -104,14 +104,16 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
         let new_day = day != last_day;
         let head = new_day || m.author_id != last_author || m.created_at.saturating_sub(last_ts) > 7 * 60;
         let mine = m.author_id == me.id;
-        let name = if mine { me.display_name.clone() } else { peer.map(|p| p.display_name.clone()).unwrap_or_else(|| "Unbekannt".into()) };
+        // in a group the author is looked up among your friends
+        let who = peer.filter(|p| p.id == m.author_id).or_else(|| data.friends.iter().find(|f| f.id == m.author_id));
+        let name = if mine { me.display_name.clone() } else { who.map(|p| p.display_name.clone()).unwrap_or_else(|| "Unbekannt".into()) };
         let time = clock(m.created_at, &data.settings);
         out.push(MessageItem {
             id: m.id.clone().into(),
             author_id: m.author_id.clone().into(),
             author: name.clone().into(),
             initials: initials(&name).into(),
-            accent: color(if mine { &data.profile.accent_color } else { peer.map(|p| p.accent.as_str()).unwrap_or("#8a849e") }),
+            accent: color(if mine { &data.profile.accent_color } else { who.map(|p| p.accent.as_str()).filter(|a| !a.is_empty()).unwrap_or("#8a849e") }),
             time: time.into(),
             content: render(&m.content, m.edited_at.is_some(), data.settings.link_protection),
             raw: m.content.clone().into(),
@@ -130,6 +132,7 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
                     .map(|r| crate::ReactItem { emoji: r.emoji.clone().into(), count: r.users.len() as i32, mine: r.users.iter().any(|u| *u == me.id) })
                     .collect::<Vec<_>>(),
             )),
+            pinned: data.pins.iter().any(|p| *p == m.id),
             sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
             ..gift_fields(&m.content, data)
         });

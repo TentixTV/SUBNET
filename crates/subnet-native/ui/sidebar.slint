@@ -2,7 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
 import { Ui } from "state.slint";
-import { Avatar } from "widgets.slint";
+import { Avatar, GroupAvatar, Tip } from "widgets.slint";
 import { ChannelItem } from "types.slint";
 
 // Home sidebar: search, Freunde / Nachrichtenanfragen / Fiber, DM placeholders.
@@ -46,6 +46,13 @@ export component HomeSidebar inherits Rectangle {
         Rectangle {
             height: 42px;
             Text { x: 10px; y: 18px; text: "Direktnachrichten"; font-size: 12px; font-weight: 700; color: Theme.mist; }
+            Rectangle {
+                x: parent.width - 30px; y: 13px; width: 24px; height: 24px; border-radius: 6px;
+                background: nt.has-hover ? Theme.hover : transparent;
+                Icon { x: 4px; y: 4px; d: Icons.plus; size: 16px; tint: nt.has-hover ? Theme.starlight : Theme.mist; }
+                nt := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-add(true); } }
+            }
+            if nt.has-hover: Tip { x: parent.width - self.width + 4px; y: -20px; text: "Gruppe erstellen"; }
         }
         for f in Ui.dm-list: Rectangle {
             property <bool> on: Ui.view == "dm" && Ui.dm-id == f.id;
@@ -53,7 +60,8 @@ export component HomeSidebar inherits Rectangle {
             border-radius: Theme.r-sm;
             background: on ? Theme.active : (dt.has-hover ? Theme.hover : transparent);
             dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
-            Avatar { x: 8px; y: 7px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: on ? Theme.active : (dt.has-hover ? Theme.hover : Theme.side); has-image: f.has-image; image: f.img; }
+            if !f.group: Avatar { x: 8px; y: 7px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: on ? Theme.active : (dt.has-hover ? Theme.hover : Theme.side); has-image: f.has-image; image: f.img; }
+            if f.group: GroupAvatar { x: 8px; y: 7px; size: 32px; }
             Text {
                 x: 50px; y: f.act-kind != "" || f.status != "" ? 6px : 14px; width: parent.width - 80px;
                 text: f.name; color: on || f.unread > 0 ? Theme.starlight : Theme.mist; font-size: 14.5px; font-weight: f.unread > 0 ? 800 : 600; overflow: elide;

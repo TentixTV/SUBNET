@@ -62,16 +62,16 @@ export component Shell inherits Rectangle {
         if Ui.view == "home" && Ui.home-page == "requests": RequestsPage { }
         if Ui.view == "home" && Ui.home-page == "fiber": FiberPage { }
         if Ui.view == "discover": DiscoverPage { }
-        property <length> side-panel: Ui.view == "dm" ? (self.width > 760px && Ui.dm-panel ? 300px : 0px) : Ui.view == "server" ? (self.width > 720px ? 240px : 0px) : 0px;
+        property <length> side-panel: Ui.view == "dm" ? (self.width > 760px && Ui.dm-panel && !Ui.dm.group ? 300px : 0px) : Ui.view == "server" ? (self.width > 720px ? 240px : 0px) : 0px;
         if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { x: 0; width: parent.width - side-panel; }
         if Ui.view == "server" && Ui.active-channel != "" && Ui.channel-voice: VoiceView { x: 0; width: parent.width - side-panel; }
         if Ui.view == "server" && side-panel > 0: MemberList { x: parent.width - side-panel; width: side-panel; y: 0; height: parent.height; }
-        property <length> dm-w: Ui.view == "dm" && self.width > 760px && Ui.dm-panel ? 300px : 0px;
+        property <length> dm-w: Ui.view == "dm" && !Ui.dm.group && self.width > 760px && Ui.dm-panel ? 300px : 0px;
         animate dm-w { duration: Theme.calm ? 0ms : 260ms; easing: ease-out; }
         if Ui.view == "dm" && Ui.dm-id != "": ChannelView { x: 0; width: parent.width - dm-w; }
         if Ui.view == "dm" && Ui.dm-id != "" && dm-w > 0: DmProfile { x: parent.width - dm-w; width: 300px; y: 0; height: parent.height; }
         // a little tab peeks out on the right; click it and the profile slides in or out
-        if Ui.view == "dm" && Ui.dm-id != "" && self.width > 760px: Rectangle {
+        if Ui.view == "dm" && Ui.dm-id != "" && !Ui.dm.group && self.width > 760px: Rectangle {
             x: parent.width - dm-w - self.width;
             y: 96px;
             width: tt.has-hover ? 28px : 22px;
