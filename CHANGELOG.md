@@ -129,6 +129,7 @@ Das bisher größte Update. SUBNET fühlt sich jetzt richtig nach einer Communit
 - **Kanal erstellen** ist neu: Text oder Sprache, Name und gleich als privaten Kanal anlegen. Über das Plus an einer Kategorie landet er direkt darin.
 - **Spotify für alle:** was du hörst, siehst nicht nur du. Song, Stelle im Song und Cover gehen alle paar Sekunden an die anderen raus, deine Freunde sehen dich dann auch online. Stehst du auf "Offline" oder hast die Anzeige aus, wird nichts geteilt.
 - **Echte Logos** bei den Verbindungen: Spotify, Steam, Xbox, PlayStation, Twitch, YouTube, GitHub, Battle.net, Epic Games, Riot Games und Reddit. Auch die Spotify-Karte trägt jetzt das echte Logo.
+- **Neue Startanimation:** der Stern sieht jetzt aus wie im App-Icon, fliegt von links gegen den Uhrzeigersinn um den Ring, verschwindet hinter dem Logo und blitzt mit einem Pling dort auf, wo er im Icon sitzt. Dazu ein neuer Startsound.
 - **Kanäle stummschalten:** sie werden grau, zählen nichts mehr und lassen sich ausblenden.
 - **Neues Kanal-Menü** per Rechtsklick: als gelesen markieren, zu Favoriten (eigene Kategorie ganz oben), in den Kanal einladen, oben anpinnen, Link kopieren, bearbeiten, duplizieren, löschen und die Kanal-ID kopieren.
 - **Stummschalten mit Zeit:** 15 Minuten, 1, 3, 8 oder 24 Stunden oder bis du es wieder einschaltest. Im Menü steht dann, bis wann.

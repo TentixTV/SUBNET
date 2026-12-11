@@ -7,7 +7,7 @@
  *   into sparks · 2.75s intro fades. Keep in sync with src/components/introTimeline.ts.
  *
  * Usage: node scripts/sound/render-startup.mjs [outDir]
- * Output: startup-air.wav (default), startup-bloom.wav, startup-glass.wav, startup-deep.wav
+ * Output: startup-comet.wav (used), startup-air.wav, startup-bloom.wav, startup-glass.wav, startup-deep.wav
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -220,9 +220,73 @@ function air() {
   return dry;
 }
 
+/** The star as a comet: it sweeps counterclockwise from the left, fades as it
+ *  slips behind the mark, then a clear crystal pling where it disappears. */
+function comet() {
+  const dry = new Bus();
+  const send = new Bus();
+  // star angle: from the left (180deg) counterclockwise to behind the mark (-90deg)
+  const angle = (t) => Math.PI - orbitProgress(t) * 1.5 * Math.PI;
+  const pan = (t) => Math.cos(angle(t)) * 0.85;
+  // in front while sin(angle) > 0, behind afterwards: darker and quieter
+  const front = (t) => clamp(0.5 + Math.sin(angle(t)) * 2, 0, 1);
+
+  // Whoosh: noise through a moving bandpass, brightest when the star passes in front.
+  const whooshRaw = bandpass(rng(21), (t) => {
+    const abs = t + ORBIT_START - 0.1;
+    const p = orbitProgress(abs);
+    return 500 + 2400 * Math.sin(Math.min(1, p * 1.4) * Math.PI) * (0.4 + 0.6 * front(abs));
+  }, 1.4);
+  const whoosh = lowpass(whooshRaw, (t) => 1800 + 3600 * front(t + ORBIT_START - 0.1), 0.6);
+  dry.add(ORBIT_START - 0.1, ORBIT_DUR + 0.4, (t) => {
+    const abs = t + ORBIT_START - 0.1;
+    const p = orbitProgress(abs);
+    const swell = Math.pow(Math.sin(clamp(p * 1.25, 0, 1) * Math.PI * 0.5), 1.5);
+    const gone = p > 0.72 ? Math.exp(-(p - 0.72) * 9) : 1;
+    return whoosh(t) * swell * gone * (0.45 + 0.55 * front(abs));
+  }, (t) => pan(t + ORBIT_START - 0.1), 0.42);
+
+  // Stardust: tiny glass grains trailing the star.
+  const dust = rng(33);
+  for (let k = 0; k < 16; k++) {
+    const at = ORBIT_START + 0.08 + ORBIT_DUR * 0.82 * (k / 16) + Math.abs(dust()) * 0.03;
+    const note = [96, 100, 103, 107, 108, 103, 100, 105][k % 8];
+    const v = fmBell(midi(note), { ratio: 2.0, index: 0.6, indexDecay: 0.04, decay: 0.28, attack: 0.001 });
+    const g = 0.014 * front(at) * (0.6 + 0.4 * Math.sin((k / 15) * Math.PI));
+    dry.add(at, 0.4, v, pan(at), g);
+    send.add(at, 0.4, v, pan(at), g * 2.5);
+  }
+
+  // Bed: a soft open fifth that rises with the flight and stays under the pling.
+  for (const [note, p] of [[52, -0.4], [59, 0.4], [64, 0]]) {
+    const v = (t) => Math.sin(TAU * midi(note) * t) * Math.pow(clamp(t / 1.3, 0, 1), 2) * (t > 1.6 ? Math.exp(-(t - 1.6) * 1.4) : 1);
+    dry.add(0.45, 3.6, v, p, 0.03);
+    send.add(0.45, 3.6, v, p, 0.04);
+  }
+
+  // Pling: a clear crystal note with its fifth, echoed left and right.
+  const at = ARRIVAL;
+  const pling = fmBell(midi(100), { ratio: 3.0, index: 0.9, indexDecay: 0.12, decay: 1.6, attack: 0.0015 });
+  const fifth = fmBell(midi(107), { ratio: 2.0, index: 0.5, indexDecay: 0.1, decay: 1.1, attack: 0.0015 });
+  const body = fmBell(midi(88), { ratio: 1.0, index: 0.6, indexDecay: 0.4, decay: 2.2, attack: 0.003 });
+  dry.add(at, 2.2, pling, 0.15, 0.2);
+  send.add(at, 2.2, pling, 0.15, 0.28);
+  dry.add(at + 0.018, 1.6, fifth, 0.3, 0.07);
+  send.add(at + 0.018, 1.6, fifth, 0.3, 0.12);
+  dry.add(at, 2.4, body, 0, 0.06);
+  send.add(at, 2.4, body, 0, 0.08);
+  [[0.16, -0.75, 0.07], [0.3, 0.75, 0.04], [0.45, -0.5, 0.02]].forEach(([d, p, g]) => {
+    dry.add(at + d, 1.8, pling, p, g);
+    send.add(at + d, 1.8, pling, p, g * 1.5);
+  });
+
+  dry.mix(reverb(send, { room: 0.9, damp: 0.22 }), 1);
+  return dry;
+}
+
 const outDir = process.argv[2] ?? "assets/sounds";
 mkdirSync(outDir, { recursive: true });
-for (const [name, fn] of [["air", air], ["bloom", bloom], ["glass", glass], ["deep", deep]]) {
+for (const [name, fn] of [["comet", comet], ["air", air], ["bloom", bloom], ["glass", glass], ["deep", deep]]) {
   const bus = master(fn());
   report(name, bus);
   writeFileSync(join(outDir, `startup-${name}.wav`), wav(bus));

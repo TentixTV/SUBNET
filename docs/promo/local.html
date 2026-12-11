@@ -9,18 +9,20 @@
 .mid{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
 .line{width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#8b6cff,#ff7fd6,#8b6cff);box-shadow:0 0 18px #c58bff}
 .tag{font-size:17px;font-weight:700;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
-.no{display:flex;flex-direction:column;align-items:center;gap:10px;color:#ff8fb8;font-weight:700;font-size:17px}
-.cloud{width:96px;height:62px;border-radius:30px;border:3px dashed rgba(255,143,184,.7);position:relative}
-.cloud::after{content:"";position:absolute;left:-10px;right:-10px;top:28px;height:3px;background:#ff8fb8;transform:rotate(-24deg)}
+.no{display:flex;flex-direction:column;align-items:center;gap:10px;color:#e6dcff;font-weight:700;font-size:17px;text-align:center}
+.srv{width:86px;height:70px;border-radius:16px;border:3px solid rgba(197,139,255,.8);position:relative;display:flex;align-items:center;justify-content:center;background:rgba(139,108,255,.12)}
+.lock{width:26px;height:20px;border-radius:5px;background:linear-gradient(135deg,#ff7fd6,#8b6cff);position:relative;margin-top:10px;box-shadow:0 0 14px #c58bff}
+.lock::before{content:"";position:absolute;left:4px;top:-13px;width:12px;height:14px;border:3px solid #e6dcff;border-bottom:none;border-radius:9px 9px 0 0}
+.no small{display:block;font-size:14px;color:#b9acdb;font-weight:600}
 .foot{margin-top:34px;font-size:18px;color:#c9bde8}
 </style></head><body>
 <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="grain"></div>
 <div class="wrap">
-<div class="top"><div><div class="brand"><i></i>SUBNET</div><h2 style="margin-top:18px">So bleibt dein Chat bei dir</h2><p class="sub">Kein Rechenzentrum in der Mitte. Dein PC hat alles, später reden die Geräte direkt miteinander.</p></div></div>
+<div class="top"><div><div class="brand"><i></i>SUBNET</div><h2 style="margin-top:18px">So bleibt dein Chat bei dir</h2><p class="sub">Deine Daten liegen auf deinem PC. Was zu deinen Freunden geht, wird vorher verschlüsselt.</p></div></div>
 <div class="row">
 <div class="card pc"><h3>Dein PC</h3><div class="who">alles liegt bei dir</div>
 <div class="it"><i></i>Konto und Passwort-Hash</div><div class="it"><i></i>Server, Kanäle, Rollen</div><div class="it"><i></i>Nachrichten und Bilder</div><div class="it"><i></i>Wallet und Abzeichen</div></div>
-<div class="mid"><div class="no"><div class="cloud"></div>kein zentraler Server</div><div class="line"></div><div class="tag">direkt verbunden, ab v0.2</div></div>
+<div class="mid"><div class="no"><div class="srv"><div class="lock"></div></div>SUBNET-Server<small>reicht nur weiter, liest nicht mit</small></div><div class="line"></div><div class="tag">Ende-zu-Ende verschlüsselt</div></div>
 <div class="card pc"><h3>PC deiner Freunde</h3><div class="who">genauso, nur bei ihnen</div>
 <div class="it"><i></i>ihr Konto</div><div class="it"><i></i>ihre Server</div><div class="it"><i></i>ihre Nachrichten</div><div class="it"><i></i>ihre Wallet</div></div>
 </div>

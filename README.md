@@ -4,7 +4,7 @@
 
 # SUBNET
 
-**Die Chat-App für deine Leute. Läuft auf deinem PC, braucht keinen zentralen Server und kann trotzdem alles.**
+**Die Chat-App für deine Leute. Deine Daten liegen auf deinem PC, alles, was übers Netz geht, ist verschlüsselt, und sie kann trotzdem alles.**
 
 ![Version](https://img.shields.io/badge/version-v0.1.008-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
@@ -25,16 +25,16 @@
 
 ## Die Idee
 
-Bei SUBNET gehört dein Chat dir. Konto, Server und Nachrichten liegen auf deinem Gerät, niemand in der
-Mitte liest mit, und nichts geht verloren, weil irgendwo ein Rechenzentrum ausfällt. Später sprechen die
-Geräte direkt miteinander.
+Bei SUBNET gehört dein Chat dir. Konto, Server und Nachrichten liegen auf deinem Gerät. Für die
+Kommunikation gibt es SUBNET-Server, aber alles läuft Ende-zu-Ende verschlüsselt durch: die Server reichen
+nur weiter und können nichts mitlesen.
 
 | | |
 |---|---|
 | **Lokal zuerst** | Alles läuft auf deinem PC, auch ohne Internet. Deine Daten liegen in deinem eigenen Ordner. |
 | **Das Wichtige ist gratis** | Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein selbst gezeichneter Status kosten nie etwas. |
 | **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm, das sofort startet und wenig Speicher braucht. |
-| **Sicher von Anfang an** | Links werden lokal geprüft, Abzeichen und Geschenkcodes sind signiert, Passwörter mit Argon2id gehasht. |
+| **Sicher von Anfang an** | Nachrichten laufen über unsere Server nur Ende-zu-Ende verschlüsselt, die Server können nichts mitlesen. Links werden lokal geprüft, Abzeichen und Geschenkcodes sind signiert, Passwörter mit Argon2id gehasht. |
 | **Mehr Persönlichkeit** | Ein fünfter Status, den du selbst zeichnest, 12 Farbthemen, Abzeichen mit Stufen und ein eigenes Maskottchen: Pippa. |
 
 ![So bleibt dein Chat bei dir](docs/promo/local.png)
@@ -205,7 +205,7 @@ Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 
 ## Woran ich gerade arbeite
 
-- **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Dann kommen Anfragen, Nachrichten, Einladungen, Geschenke und Guthaben auch auf anderen PCs an. Zwischen Konten auf einem PC klappt das schon.
+- **Netzwerk-Update:** Nachrichten gehen über die SUBNET-Server, aber Ende-zu-Ende verschlüsselt. Die Server reichen nur weiter und können nichts mitlesen. Dann kommen Anfragen, Nachrichten, Einladungen, Geschenke und Guthaben auch auf anderen PCs an. Zwischen Konten auf einem PC klappt das schon.
 - **Sprach- und Videokanäle:** Bitrate, Videoqualität, Personenlimit und Region sind schon einstellbar, die Anrufe kommen mit dem Netzwerk-Update.
 - **Weitere Sprachen:** zuerst Englisch, danach Japanisch, Russisch, Spanisch und mehr.
 - **Altersprüfung:** für Guthaben an Freunde und für Kanäle ab 18.
