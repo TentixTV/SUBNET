@@ -450,6 +450,16 @@ export global Ui {
     in-out property <[MessageItem]> pinned;
     callback pin(string);
     callback start-call(bool);
+    // ---- camera
+    in-out property <bool> cam-on;
+    in-out property <bool> cam-live;
+    in-out property <image> cam-frame;
+    in-out property <[string]> cam-devices;
+    in-out property <string> cam-device;
+    in-out property <string> cam-error;
+    callback cam-refresh();
+    callback cam-pick(string);
+    callback cam-toggle();
     // someone's profile card, opened from a name or picture in the chat
     in-out property <FriendItem> card;
     in-out property <bool> card-open;

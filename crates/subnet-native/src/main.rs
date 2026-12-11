@@ -19,6 +19,7 @@ mod wallet;
 mod tier_art;
 mod gifs;
 mod emojigg;
+mod camera;
 use subnet_core::groups;
 mod emoji;
 mod activity;
@@ -183,6 +184,8 @@ thread_local! {
     static COVER: RefCell<Vec<(usize, Image)>> = const { RefCell::new(Vec::new()) };
     /// The emoji.gg list once it has been loaded.
     static GG: RefCell<Vec<emojigg::Entry>> = const { RefCell::new(Vec::new()) };
+    /// The webcam while it runs.
+    static CAM: RefCell<Option<camera::Stream>> = const { RefCell::new(None) };
     /// Friends ticked in the "add to the chat" dialog.
     static PICKED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     /// The dialog makes a new group instead of adding to the open chat.
@@ -1617,6 +1620,8 @@ fn main() -> Result<(), slint::PlatformError> {
             live::leave(&app.dir, &me.id);
         }
         app.voice_mic = None;
+        CAM.with(|c| *c.borrow_mut() = None);
+        ui.global::<Ui>().set_cam_on(false);
         ui.global::<Ui>().set_voice_on(false);
         ui.global::<Ui>().set_voice_id("".into());
         app.session.clear();
@@ -1801,6 +1806,96 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
         refresh(&ui, &mut app);
     });
+    // ------------------------------------------------------------ camera
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_cam_refresh(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let w2 = ui.as_weak();
+            std::thread::spawn(move || {
+                let list = camera::list();
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w2.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    let cur = g.get_cam_device().to_string();
+                    if !list.iter().any(|c| *c == cur) {
+                        g.set_cam_device(list.first().cloned().unwrap_or_default().into());
+                    }
+                    g.set_cam_devices(model(list.into_iter().map(SharedString::from).collect()));
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_cam_toggle(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            if g.get_cam_on() {
+                CAM.with(|c| *c.borrow_mut() = None);
+                g.set_cam_on(false);
+                g.set_cam_live(false);
+                return;
+            }
+            let name = g.get_cam_device().to_string();
+            let list = camera::list();
+            if list.is_empty() {
+                g.set_cam_error("Keine Kamera gefunden.".into());
+                g.set_toast("Keine Kamera gefunden.".into());
+                return;
+            }
+            let index = list.iter().position(|c| *c == name).unwrap_or(0) as u32;
+            g.set_cam_error("".into());
+            g.set_cam_on(true);
+            g.set_cam_live(false);
+            let (wf, we) = (ui.as_weak(), ui.as_weak());
+            let stream = camera::start(
+                index,
+                move |f| {
+                    let wf = wf.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let Some(ui) = wf.upgrade() else { return };
+                        let g = ui.global::<Ui>();
+                        if !g.get_cam_on() {
+                            return;
+                        }
+                        let buf = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::clone_from_slice(&f.rgb, f.w, f.h);
+                        g.set_cam_frame(Image::from_rgb8(buf));
+                        g.set_cam_live(true);
+                    });
+                },
+                move |e| {
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let Some(ui) = we.upgrade() else { return };
+                        let g = ui.global::<Ui>();
+                        g.set_cam_on(false);
+                        g.set_cam_live(false);
+                        let msg = if e.to_lowercase().contains("access") || e.to_lowercase().contains("zugriff") {
+                            "Windows lässt SUBNET nicht an die Kamera. Erlaube es unter Einstellungen, Datenschutz, Kamera.".to_string()
+                        } else {
+                            "Die Kamera ließ sich nicht starten. Vielleicht nutzt sie gerade ein anderes Programm.".to_string()
+                        };
+                        g.set_cam_error(msg.clone().into());
+                        g.set_toast(msg.into());
+                    });
+                },
+            );
+            CAM.with(|c| *c.borrow_mut() = Some(stream));
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_cam_pick(move |name| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            g.set_cam_device(name);
+            // switch over while it runs
+            if g.get_cam_on() {
+                g.invoke_cam_toggle();
+                g.invoke_cam_toggle();
+            }
+        });
+    }
     // ------------------------------------------------------------ group chats
     on!(ui, app, on_open_add, |ui, app, fresh| {
         PICKED.with(|p| p.borrow_mut().clear());
@@ -2383,6 +2478,12 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_voice_on(false);
             g.set_voice_id("".into());
             g.set_voice_level(0.0);
+            // leaving the channel switches the camera off too
+            if g.get_cam_on() {
+                CAM.with(|c| *c.borrow_mut() = None);
+                g.set_cam_on(false);
+                g.set_cam_live(false);
+            }
             g.set_voice_board(false);
             if let Some(d) = app.data() {
                 if d.settings.ui_sounds {

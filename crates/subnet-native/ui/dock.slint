@@ -171,11 +171,11 @@ export component CallPanel inherits Rectangle {
         ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.voice-leave(); } }
     }
     property <length> bw: (root.width - 24px - 18px) / 4;
-    c1 := CallBtn { x: 12px; y: 64px; width: bw; icon: Icons.video; clicked => { Ui.toast = "Kamera und Bildschirm werden mit dem Netzwerk-Update übertragen."; } }
+    c1 := CallBtn { x: 12px; y: 64px; width: bw; icon: Icons.video; on: Ui.cam-on; clicked => { Ui.cam-toggle(); } }
     c2 := CallBtn { x: 12px + (bw + 6px); y: 64px; width: bw; icon: Icons.share; clicked => { Ui.toast = "Kamera und Bildschirm werden mit dem Netzwerk-Update übertragen."; } }
     c3 := CallBtn { x: 12px + (bw + 6px) * 2; y: 64px; width: bw; icon: Icons.rocket; clicked => { Ui.toast = "Aktivitäten kommen mit dem Netzwerk-Update."; } }
     c4 := CallBtn { x: 12px + (bw + 6px) * 3; y: 64px; width: bw; icon: Icons.board; on: Ui.voice-board; clicked => { Ui.voice-board = !Ui.voice-board; } }
-    tip: nt.has-hover ? (nz.on ? "Rauschunterdrückung aus" : "Rauschunterdrückung an") : ht.has-hover ? "Verbindung trennen" : c1.hovered ? "Kamera" : c2.hovered ? "Bildschirm teilen" : c3.hovered ? "Aktivitäten" : c4.hovered ? "Soundboard" : "";
+    tip: nt.has-hover ? (nz.on ? "Rauschunterdrückung aus" : "Rauschunterdrückung an") : ht.has-hover ? "Verbindung trennen" : c1.hovered ? (Ui.cam-on ? "Kamera aus" : "Kamera an") : c2.hovered ? "Bildschirm teilen" : c3.hovered ? "Aktivitäten" : c4.hovered ? "Soundboard" : "";
     tip-x: nt.has-hover ? nz.x - 40px : ht.has-hover ? hu.x - 50px : c1.hovered ? c1.x : c2.hovered ? c2.x - 10px : c3.hovered ? c3.x - 6px : c4.x - 10px;
     Rectangle { x: 10px; y: parent.height - 1px; width: parent.width - 20px; height: 1px; background: Theme.line; }
 }

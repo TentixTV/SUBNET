@@ -930,8 +930,8 @@ export component VoiceView inherits Rectangle {
             alignment: center;
             // your tile: the ring glows green while you speak
             Rectangle {
-                width: inside ? 300px : 120px;
-                height: inside ? 190px : 120px;
+                width: inside ? (Ui.cam-on ? 480px : 300px) : 120px;
+                height: inside ? (Ui.cam-on ? 270px : 190px) : 120px;
                 border-radius: inside ? 18px : 60px;
                 background: inside ? @linear-gradient(150deg, Ui.accent.with-alpha(0.35) 0%, Theme.raised 80%) : transparent;
                 border-width: talk ? 3px : 2px;
@@ -940,7 +940,9 @@ export component VoiceView inherits Rectangle {
                 drop-shadow-color: talk ? Theme.online.with-alpha(0.45) : #7c4dff55;
                 animate width, height, border-radius { duration: Theme.calm ? 0ms : 260ms; easing: ease-out; }
                 animate border-color, drop-shadow-color { duration: 120ms; }
-                Avatar { name: Ui.initials; accent: Ui.accent; size: inside ? 84px : 96px; has-image: inside && Ui.has-avatar; image: Ui.avatar; }
+                clip: true;
+                if !(inside && Ui.cam-on && Ui.cam-live): Avatar { name: Ui.initials; accent: Ui.accent; size: inside ? 84px : 96px; has-image: inside && Ui.has-avatar; image: Ui.avatar; }
+                if inside && Ui.cam-on && Ui.cam-live: Image { width: parent.width; height: parent.height; source: Ui.cam-frame; image-fit: cover; }
                 if inside: Rectangle {
                     x: 12px; y: parent.height - 38px; height: 26px; width: nm.preferred-width + 20px + (Ui.mic-muted || Ui.deafened ? 22px : 0px);
                     border-radius: 8px; background: #00000066;

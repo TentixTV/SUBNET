@@ -536,6 +536,41 @@ component VoicePage inherits VerticalLayout {
             Row { title: "Automatische Lautstärke"; desc: "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."; last: true; Toggle { checked: Ui.s-agc; toggled(v) => { Ui.set-flag("auto_gain", v); } } }
         }
     }
+    Section {
+        sid: "v-cam"; prev: "v-sens"; title: "Kamera";
+        hint: "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein.";
+        init => { Ui.cam-refresh(); }
+        Card {
+            Row {
+                title: "Kamera"; desc: Ui.cam-devices.length == 0 ? "Keine Kamera gefunden. Steck eine an und schau noch mal nach." : "Diese Kamera nutzt SUBNET.";
+                last: true;
+                Btn { kind: "ghost"; icon: Icons.refresh; text: "Suchen"; clicked => { Ui.cam-refresh(); } }
+                if Ui.cam-devices.length > 0: Select { value: Ui.cam-device; options: Ui.cam-devices; picked(v) => { Ui.cam-pick(v); } }
+            }
+        }
+        Rectangle { height: 14px; }
+        Rectangle {
+            height: self.width * 9 / 16;
+            border-radius: 16px;
+            clip: true;
+            background: #07050c;
+            border-width: 1px;
+            border-color: Ui.cam-on ? Theme.orbit.with-alpha(0.6) : Theme.line;
+            if Ui.cam-on && Ui.cam-live: Image { width: parent.width; height: parent.height; source: Ui.cam-frame; image-fit: cover; }
+            if !Ui.cam-on || !Ui.cam-live: VerticalLayout {
+                alignment: center; spacing: 10px;
+                HorizontalLayout { alignment: center; Icon { d: Icons.camera; size: 40px; tint: Theme.mist-dim; } }
+                Text { text: Ui.cam-on ? "Kamera startet …" : Ui.cam-error != "" ? Ui.cam-error : "Hier siehst du dich, sobald die Kamera läuft."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            }
+            Btn {
+                x: (parent.width - self.width) / 2; y: parent.height - self.height - 16px; width: self.min-width;
+                icon: Icons.camera; kind: Ui.cam-on ? "ghost" : "";
+                text: Ui.cam-on ? "Kamera aus" : "Kamera testen";
+                enabled: Ui.cam-devices.length > 0;
+                clicked => { Ui.cam-toggle(); }
+            }
+        }
+    }
 }
 
 component SoundsPage inherits VerticalLayout {
@@ -747,8 +782,8 @@ export component Settings inherits Rectangle {
               subs: [{ id: "x-preview", label: "Vorschau" }, { id: "x-text", label: "Schrift" }, { id: "x-density", label: "Dichte" }, { id: "x-color", label: "Farbe & Kontrast" }] },
             { id: "language", label: "Sprache & Zeit", icon: Icons.globe, tint: #2ec4d6, keywords: "deutsch englisch language zeitformat uhr 12 24",
               subs: [{ id: "l-lang", label: "Sprache" }, { id: "l-time", label: "Zeitformat" }] },
-            { id: "voice", label: "Sprache & Video", icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test rauschunterdrückung empfindlichkeit",
-              subs: [{ id: "v-devices", label: "Geräte" }, { id: "v-test", label: "Mikrofontest" }, { id: "v-noise", label: "Rauschunterdrückung" }, { id: "v-sens", label: "Empfindlichkeit" }] },
+            { id: "voice", label: "Sprache & Video", icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test rauschunterdrückung empfindlichkeit kamera webcam video",
+              subs: [{ id: "v-devices", label: "Geräte" }, { id: "v-test", label: "Mikrofontest" }, { id: "v-noise", label: "Rauschunterdrückung" }, { id: "v-sens", label: "Empfindlichkeit" }, { id: "v-cam", label: "Kamera" }] },
             { id: "sounds", label: "Töne & Hinweise", icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm",
               subs: [{ id: "so-main", label: "Töne" }, { id: "so-listen", label: "Anhören" }] },
             { id: "emojis", label: "Emojis", icon: Icons.smile, tint: #ffc24d, keywords: "emoji eigene emojis emoji.gg sticker hochladen",
