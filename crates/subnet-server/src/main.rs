@@ -47,6 +47,18 @@ CREATE TABLE IF NOT EXISTS accounts (
     password TEXT NOT NULL,
     created_at BIGINT NOT NULL
 );
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS admin BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS badges TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS balance_cents BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS grants (
+    id TEXT PRIMARY KEY,
+    account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    months INT NOT NULL,
+    created_at BIGINT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -96,6 +108,23 @@ struct Profile {
     created_at: i64,
 }
 
+/// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
+async fn seed_staff(db: &PgPool) {
+    let list: Vec<String> = std::env::var("ADMIN_USERS").unwrap_or_default().split(',').map(|u| u.trim().to_lowercase()).filter(|u| !u.is_empty()).collect();
+    for u in list {
+        let _ = sqlx::query("UPDATE accounts SET admin = TRUE, badges = CASE WHEN 'founder' = ANY(badges) THEN badges ELSE array_append(badges, 'founder') END WHERE username = $1")
+            .bind(u)
+            .execute(db)
+            .await;
+    }
+}
+
+async fn is_banned(db: &PgPool, id: &str) -> bool {
+    sqlx::query("SELECT banned FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false)
+}
+
+const BANNED: &str = "Dieses Konto ist gesperrt.";
+
 async fn new_session(db: &PgPool, account: &str) -> Result<String, (StatusCode, Json<Value>)> {
     let token = random_hex(32);
     sqlx::query("INSERT INTO sessions (token, account, created_at) VALUES ($1, $2, $3)")
@@ -111,7 +140,18 @@ async fn new_session(db: &PgPool, account: &str) -> Result<String, (StatusCode, 
 async fn me(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
     let t = headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or("");
     let row = sqlx::query("SELECT account FROM sessions WHERE token = $1").bind(token_hash(t)).fetch_optional(db).await.ok().flatten();
-    row.map(|r| r.get::<String, _>(0)).ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Bitte melde dich neu an."))
+    let id = row.map(|r| r.get::<String, _>(0)).ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Bitte melde dich neu an."))?;
+    if is_banned(db, &id).await {
+        return Err(err(StatusCode::FORBIDDEN, BANNED));
+    }
+    let _ = sqlx::query("UPDATE accounts SET last_seen = $2 WHERE id = $1").bind(&id).bind(now()).execute(db).await;
+    Ok(id)
+}
+
+async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
+    let id = me(db, headers).await?;
+    let ok = sqlx::query("SELECT admin FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
+    if ok { Ok(id) } else { Err(err(StatusCode::FORBIDDEN, "Nur für Admins.")) }
 }
 
 async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
@@ -148,6 +188,7 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
     if res.is_err() {
         return Err(err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."));
     }
+    seed_staff(&app.db).await;
     let token = new_session(&app.db, &id).await?;
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
 }
@@ -160,6 +201,9 @@ async fn login(State(app): State<App>, Json(l): Json<Login>) -> Res {
     let (id, stored): (String, String) = (row.get(0), row.get(1));
     let parsed = PasswordHash::new(&stored).map_err(|_| wrong())?;
     Argon2::default().verify_password(l.password.as_bytes(), &parsed).map_err(|_| wrong())?;
+    if is_banned(&app.db, &id).await {
+        return Err(err(StatusCode::FORBIDDEN, BANNED));
+    }
     let token = new_session(&app.db, &id).await?;
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
 }
@@ -172,7 +216,94 @@ async fn logout(State(app): State<App>, headers: HeaderMap) -> Res {
 
 async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let id = me(&app.db, &headers).await?;
-    Ok(Json(json!({ "account": profile(&app.db, &id).await })))
+    let r = sqlx::query("SELECT admin, badges FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
+    let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+    let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "badges": r.get::<Vec<String>, _>(1), "grants": grants })))
+}
+
+#[derive(Deserialize)]
+struct StateReport {
+    balance_cents: i64,
+}
+
+/// The app tells the server its balance, so the admin overview can show it.
+async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<StateReport>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let _ = sqlx::query("UPDATE accounts SET balance_cents = $2 WHERE id = $1").bind(&id).bind(s.balance_cents.clamp(0, 100_000_000)).execute(&app.db).await;
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
+    admin(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen FROM accounts ORDER BY created_at DESC LIMIT 500")
+        .fetch_all(&app.db)
+        .await
+        .unwrap_or_default();
+    let mut users = Vec::new();
+    for r in rows {
+        let id: String = r.get(0);
+        let fiber = sqlx::query("SELECT kind, COALESCE(SUM(months), 0)::INT FROM grants WHERE account = $1 AND kind IN ('fiber', 'fiber-lifetime') GROUP BY kind").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+        let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
+        let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
+        users.push(json!({
+            "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
+            "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
+            "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "fiber_lifetime": lifetime, "fiber_months": months,
+        }));
+    }
+    Ok(Json(json!({ "users": users })))
+}
+
+#[derive(Deserialize)]
+struct AdminAction {
+    action: String,
+    #[serde(default)]
+    badge: String,
+    #[serde(default)]
+    months: i32,
+}
+
+const GRANTABLE: [&str; 11] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha"];
+
+async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
+    let by = admin(&app.db, &headers).await?;
+    let db = &app.db;
+    let fail = |_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das hat nicht geklappt.");
+    match a.action.as_str() {
+        "ban" | "unban" => {
+            if id == by {
+                return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst sperren."));
+            }
+            sqlx::query("UPDATE accounts SET banned = $2 WHERE id = $1").bind(&id).bind(a.action == "ban").execute(db).await.map_err(fail)?;
+            if a.action == "ban" {
+                sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
+            }
+        }
+        "badge_add" | "badge_remove" => {
+            if !GRANTABLE.contains(&a.badge.as_str()) {
+                return Err(err(StatusCode::BAD_REQUEST, "Dieses Abzeichen gibt es nicht."));
+            }
+            let q = if a.action == "badge_add" {
+                "UPDATE accounts SET badges = CASE WHEN $2 = ANY(badges) THEN badges ELSE array_append(badges, $2) END WHERE id = $1"
+            } else {
+                "UPDATE accounts SET badges = array_remove(badges, $2) WHERE id = $1"
+            };
+            sqlx::query(q).bind(&id).bind(&a.badge).execute(db).await.map_err(fail)?;
+        }
+        "fiber" => {
+            // 1 to 12 months, or 0 for Fiber Lifetime
+            let (kind, months) = if a.months == 0 { ("fiber-lifetime", 0) } else { ("fiber", a.months.clamp(1, 12)) };
+            sqlx::query("INSERT INTO grants (id, account, kind, months, created_at) VALUES ($1, $2, $3, $4, $5)")
+                .bind(random_hex(8)).bind(&id).bind(kind).bind(months).bind(now())
+                .execute(db).await.map_err(fail)?;
+            if kind == "fiber-lifetime" {
+                sqlx::query("UPDATE accounts SET badges = CASE WHEN 'fiber-lifetime' = ANY(badges) THEN badges ELSE array_append(badges, 'fiber-lifetime') END WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+            }
+        }
+        _ => return Err(err(StatusCode::BAD_REQUEST, "Unbekannte Aktion.")),
+    }
+    Ok(Json(json!({ "ok": true })))
 }
 
 async fn user(State(app): State<App>, Path(username): Path<String>) -> Res {
@@ -261,6 +392,7 @@ async fn main() {
     let url = std::env::var("DATABASE_URL").expect("DATABASE_URL fehlt");
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    seed_staff(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
 
@@ -270,6 +402,9 @@ async fn main() {
         .route("/v1/login", post(login))
         .route("/v1/logout", post(logout))
         .route("/v1/me", get(whoami))
+        .route("/v1/me/state", post(report_state))
+        .route("/v1/admin/users", get(admin_users))
+        .route("/v1/admin/users/{id}", post(admin_act))
         .route("/v1/users/{username}", get(user))
         .route("/v1/friends", get(friends).post(friend_request))
         .route("/v1/friends/{id}/remove", post(friend_remove))
