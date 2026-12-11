@@ -26,13 +26,13 @@ pub const BADGES: [Badge; 9] = [
     Badge { id: "partner", name: "Partner-Server", desc: "Besitzt einen Partner-Server von SUBNET.", how: "Mit einem Community-Server Partner von SUBNET werden.", rarity: "Episch" },
 ];
 
-const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
+pub const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
 
 pub fn info(id: &str) -> &'static Badge {
     BADGES.iter().find(|b| b.id == id).unwrap_or(&BADGES[3])
 }
 
-fn b64(s: &str) -> Option<Vec<u8>> {
+pub fn b64(s: &str) -> Option<Vec<u8>> {
     URL_SAFE_NO_PAD.decode(s.trim_end_matches('=').replace('+', "-").replace('/', "_")).ok()
 }
 

@@ -6,6 +6,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
+import { UpdateScreen } from "update.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
 import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
@@ -154,6 +155,11 @@ export component AppWindow inherits Window {
     // dragging an edge or corner of the window: n, s, e, w, ne, nw, se, sw
     callback win-resize(string);
     in-out property <bool> intro: true;
+    // self update: "" while none runs, else load, restart or error
+    in-out property <string> update-state;
+    in-out property <float> update-progress;
+    in-out property <string> update-version;
+    in-out property <string> update-error;
     in-out property <bool> compact: true;
     callback morph(bool);
     callback intro-started();
@@ -202,6 +208,16 @@ export component AppWindow inherits Window {
             begun => { root.intro-started(); }
             grow => { if signed-in { root.morph(true); } }
             done => { if signed-in { root.morph(true); } root.intro = false; }
+        }
+
+        if update-state != "": UpdateScreen {
+            y: 36px;
+            height: parent.height - 36px;
+            state: update-state;
+            progress: update-progress;
+            version: update-version;
+            error: update-error;
+            skip => { update-state = ""; }
         }
 
         // Own title bar: drag anywhere, double-click to maximise.

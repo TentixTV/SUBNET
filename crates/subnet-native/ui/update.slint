@@ -1,0 +1,89 @@
+import { Theme } from "theme.slint";
+import { AppIcon } from "marks.slint";
+
+// Shown over everything while SUBNET loads a new version of itself.
+export component UpdateScreen inherits Rectangle {
+    in property <string> state; // load, restart, error
+    in property <float> progress;
+    in property <string> version;
+    in property <string> error;
+    callback skip();
+    background: Theme.ink;
+
+    TouchArea { }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 0;
+        HorizontalLayout {
+            alignment: center;
+            icon := AppIcon {
+                size: 84px;
+                property <float> pulse: 0.5 + 0.5 * Math.sin(animation-tick() / 1s * 160deg);
+                opacity: root.state == "error" ? 0.6 : 0.85 + 0.15 * pulse;
+            }
+        }
+        Rectangle { height: 26px; }
+        Text {
+            horizontal-alignment: center;
+            text: root.state == "error" ? "Update fehlgeschlagen" : root.state == "restart" ? "SUBNET startet neu" : "SUBNET wird aktualisiert";
+            font-family: Theme.display;
+            font-size: 22px;
+            font-weight: 700;
+            color: Theme.starlight;
+        }
+        Rectangle { height: 8px; }
+        Text {
+            horizontal-alignment: center;
+            text: root.state == "error" ? root.error : root.version == "" ? "" : "Version " + root.version;
+            font-family: Theme.body;
+            font-size: 14px;
+            color: Theme.mist;
+            wrap: word-wrap;
+        }
+        Rectangle { height: 28px; }
+        HorizontalLayout {
+            alignment: center;
+            if root.state != "error": Rectangle {
+                width: 320px;
+                height: 8px;
+                border-radius: 4px;
+                background: Theme.raised;
+                clip: true;
+                fill := Rectangle {
+                    x: 0;
+                    width: parent.width * (root.state == "restart" ? 1 : max(0.02, root.progress));
+                    height: parent.height;
+                    border-radius: 4px;
+                    background: @linear-gradient(90deg, Theme.nebula 0%, Theme.orbit 100%);
+                    animate width { duration: 180ms; easing: ease-out; }
+                }
+                // a soft light runs along the filled part
+                Rectangle {
+                    property <float> run: Math.mod(animation-tick() / 1ms, 1400) / 1400;
+                    x: fill.width * run - 40px;
+                    width: 40px;
+                    height: parent.height;
+                    background: @linear-gradient(90deg, #ffffff00 0%, #ffffff55 50%, #ffffff00 100%);
+                    visible: fill.width > 60px && root.state != "restart";
+                }
+            }
+            if root.state == "error": Rectangle {
+                width: 180px;
+                height: 38px;
+                border-radius: 10px;
+                background: ta.has-hover ? Theme.hover : Theme.raised;
+                Text { text: "Trotzdem starten"; font-family: Theme.body; font-size: 14px; font-weight: 600; color: Theme.starlight; }
+                ta := TouchArea { mouse-cursor: pointer; clicked => { root.skip(); } }
+            }
+        }
+        Rectangle { height: 10px; }
+        Text {
+            horizontal-alignment: center;
+            text: root.state == "load" ? Math.round(root.progress * 100) + " %" : "";
+            font-family: Theme.body;
+            font-size: 12px;
+            color: Theme.mist-dim;
+        }
+    }
+}

@@ -20,6 +20,7 @@ mod tier_art;
 mod gifs;
 mod emojigg;
 mod camera;
+mod updater;
 use subnet_core::groups;
 mod emoji;
 mod activity;
@@ -1089,7 +1090,6 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
         let sub = since_of("fiber").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
         out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
     }
-    let cla = w.months("fiber-classic");
     let cla_on = w.active("fiber-classic").is_some();
     // only while Classic runs on its own: with Fiber the Fiber badge stands for both
     if let Some(t) = top(wallet::classic_tiers(), &|_, _| cla_on && !fib_on) {
@@ -1451,7 +1451,54 @@ fn center_window(ui: &AppWindow, w: f32, h: f32) {
     }
 }
 
+/// Looks for a newer SUBNET in the background. When one exists the update
+/// screen comes up, loads it with a progress bar and restarts into it.
+fn start_update_check(ui: &AppWindow) {
+    let weak = ui.as_weak();
+    std::thread::spawn(move || {
+        let Some(latest) = updater::check(env!("CARGO_PKG_VERSION")) else { return };
+        let shown = subnet_core::version::display_version(&latest.version);
+        let w = weak.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = w.upgrade() {
+                ui.set_update_version(shown.into());
+                ui.set_update_progress(0.0);
+                ui.set_update_state("load".into());
+            }
+        });
+        let w = weak.clone();
+        let result = updater::install(&latest, move |p| {
+            let w = w.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.set_update_progress(p);
+                }
+            });
+        });
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            match result {
+                Ok(exe) => {
+                    ui.set_update_state("restart".into());
+                    let t = slint::Timer::default();
+                    t.start(slint::TimerMode::SingleShot, std::time::Duration::from_millis(700), move || {
+                        let _ = std::process::Command::new(&exe).spawn();
+                        let _ = slint::quit_event_loop();
+                        std::process::exit(0);
+                    });
+                    std::mem::forget(t);
+                }
+                Err(e) => {
+                    ui.set_update_error(format!("{e} Du kannst SUBNET in dieser Version weiter nutzen.").into());
+                    ui.set_update_state("error".into());
+                }
+            }
+        });
+    });
+}
+
 fn main() -> Result<(), slint::PlatformError> {
+    updater::cleanup();
     let dir = app_dir();
     let accounts = AccountStore::open(&dir);
     let session = subnet_core::session::SessionStore::open(&dir);
@@ -1490,6 +1537,7 @@ fn main() -> Result<(), slint::PlatformError> {
     app.borrow_mut().load_read();
 
     let ui = AppWindow::new()?;
+    start_update_check(&ui);
     let version: SharedString = subnet_core::version::display_version(env!("CARGO_PKG_VERSION")).into();
     ui.set_version(version.clone());
     {
