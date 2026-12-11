@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, ProfileBadge, ShopItem, QuestItem, TxItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -141,6 +141,9 @@ export global Ui {
     in-out property <bool> d-has-banner;
     in-out property <image> d-banner;
     in-out property <bool> d-media-dirty;
+    out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty;
+    // bumps when someone tries to leave the profile with unsaved changes
+    in-out property <int> nag;
     in-out property <string> d-error;
     // account dialogs: "" | name | password | delete
     in-out property <string> account-dialog;
@@ -152,6 +155,14 @@ export global Ui {
     // ---- badges
     in-out property <[BadgeItem]> badges;
     in-out property <[string]> my-badges;
+    // every badge shown on the profile: one per ladder (the highest reached), team badges, Alpha
+    in-out property <[ProfileBadge]> profile-badges;
+    // the floating badge tooltip, drawn above everything
+    in-out property <bool> tip-on;
+    in-out property <ProfileBadge> tip;
+    in-out property <length> tip-x;
+    in-out property <length> tip-y;
+    in-out property <length> tip-size;
     in-out property <bool> staff;
     in-out property <bool> founder;
     in-out property <string> badge-msg;

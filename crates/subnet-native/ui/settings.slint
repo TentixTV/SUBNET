@@ -28,18 +28,23 @@ component NavLink inherits VerticalLayout {
         if e.id == "uplinks": UplinkMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; }
         if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: (parent.height - 18px) / 2; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
         Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
-        t := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = e.id; } }
+        t := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { if Ui.d-dirty && Ui.settings-section == "profile" && e.id != "profile" { Ui.nag += 1; } else { Ui.settings-section = e.id; } }
+        }
     }
     if on && e.subs.length > 0: VerticalLayout {
         padding-left: 22px;
         padding-top: 2px;
         padding-bottom: 6px;
         for sub[i] in e.subs: Rectangle {
-            property <bool> cur: Spy.active == sub.id || (i == 0 && Spy.active == "");
+            property <bool> cur: Spy.pinned != "" ? Spy.pinned == sub.id
+                : Spy.at-end ? i == e.subs.length - 1
+                : Spy.active == sub.id || (i == 0 && Spy.active == "");
             height: 30px * Theme.dense;
             Rectangle { x: 0; width: 2px; background: cur ? e.tint : Theme.line; animate background { duration: Theme.fast; } }
             Text { x: 14px; height: parent.height; text: sub.label; color: cur ? Theme.starlight : (st.has-hover ? Theme.starlight : Theme.mist); font-size: 13.5px; font-weight: cur ? 700 : 500; vertical-alignment: center; animate color { duration: Theme.fast; } }
-            st := TouchArea { mouse-cursor: pointer; clicked => { Spy.target = sub.id; Spy.token += 1; Spy.active = sub.id; } }
+            st := TouchArea { mouse-cursor: pointer; clicked => { Spy.target = sub.id; Spy.token += 1; Spy.active = sub.id; Spy.pinned = sub.id; } }
         }
     }
 }
@@ -100,37 +105,6 @@ component AccountPage inherits VerticalLayout {
         Card {
             tone: "danger";
             Row { title: "Konto löschen"; desc: "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."; last: true; Btn { kind: "danger"; text: "Konto löschen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "delete"; } } }
-        }
-    }
-}
-
-component StatusPage inherits VerticalLayout {
-    Card {
-        HorizontalLayout {
-            padding-top: 16px;
-            padding-bottom: 16px;
-            spacing: 20px;
-            Rectangle {
-                width: 96px; height: 96px; border-radius: 20px; background: Theme.rail; border-width: 1px; border-color: Theme.line;
-                if !Ui.has-design: Rectangle { width: 30px; height: 30px; border-radius: 15px; border-width: 2px; border-color: Theme.line-strong; }
-                if Ui.has-design: Rectangle {
-                    width: 64px; height: 64px; border-radius: 32px; clip: true;
-                    Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
-                }
-            }
-            VerticalLayout {
-                spacing: 8px;
-                alignment: center;
-                Text { text: "Dein fünfter Status"; font-family: Theme.display; font-size: 19px; font-weight: 600; color: Theme.starlight; }
-                Text { text: "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 10px;
-                    Btn { icon: Icons.palette; text: Ui.has-design ? "Im Studio bearbeiten" : "Status-Studio öffnen"; clicked => { Ui.overlay = "studio"; } }
-                    if Ui.has-design && Ui.presence != "custom": Btn { kind: "ghost"; text: "Jetzt tragen"; clicked => { Ui.studio-wear(); } }
-                }
-                Text { text: "Aktuell: " + Ui.presence-label; color: Theme.mist-dim; font-size: 12.5px; }
-            }
         }
     }
 }
@@ -577,7 +551,7 @@ component AboutPage inherits VerticalLayout {
         }
         Row { title: "Lizenz"; desc: "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."; }
         Row { title: "Deine Daten"; desc: "Liegen unter %APPDATA%\\net.subnet.desktop auf diesem PC."; }
-        Row { title: "Gebaut mit Slint"; desc: "Die Oberfläche zeichnet Slint direkt auf die Grafikkarte, ohne Browser und ohne Web-View."; last: true; }
+        Row { title: "Gebaut von T3x"; desc: "Idee, Design und Entwicklung von SUBNET."; last: true; }
     }
 }
 
@@ -681,9 +655,8 @@ export component Settings inherits Rectangle {
         { title: "Konto", items: [
             { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
               subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
-            { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich",
-              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }] },
-            { id: "status", label: "Status-Studio", icon: Icons.palette, tint: #c46bff, keywords: "status punkt animation frames zeichnen" },
+            { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
+              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: "Team" }, { id: "b-age", label: "Konto-Alter" }, { id: "b-fiber", label: "Fiber" }, { id: "b-classic", label: "Fiber Classic" }, { id: "b-uplink", label: "Uplinks" }, { id: "b-code", label: "Code einlösen" }] },
             { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",
@@ -749,10 +722,41 @@ export component Settings inherits Rectangle {
     property <string> dialog: Ui.account-dialog;
     changed dialog => { if dialog == "" { keys.focus(); } }
     property <string> sec: Ui.settings-section;
-    changed sec => { page.content-y = 0; Spy.active = ""; Ui.wallet-msg = ""; }
+    changed sec => {
+        fresh = true;
+        page.content-y = 0;
+        Spy.active = ""; Spy.pinned = ""; Spy.at-end = false;
+        Ui.wallet-msg = "";
+        enter.running = true;
+    }
+    // a new section slides in softly instead of popping
+    property <bool> fresh;
+    enter := Timer { interval: 30ms; running: false; triggered => { fresh = false; self.running = false; } }
     property <int> jump: Spy.goto-token;
     changed jump => {
         page.content-y = -max(0px, min(Spy.goto - 24px, page.content-height - page.height));
+    }
+
+    // leaving the profile with unsaved changes: the window shakes, flashes red,
+    // the bar's text turns red and fades back, the bar keeps glowing until saved or reset
+    property <int> nag: Ui.nag;
+    property <int> shake-step: 10;
+    property <length> shake: shake-step >= 10 ? 0px : (Math.mod(shake-step, 2) == 0 ? 1 : -1) * (14px - shake-step * 1.3px);
+    property <bool> red;
+    property <bool> glow;
+    property <float> flash;
+    changed nag => {
+        shake-step = 0; shaker.running = true;
+        red = true; glow = true; redder.running = false; redder.running = true;
+        flash = 0.22; flasher.running = true;
+    }
+    shaker := Timer { interval: 35ms; running: false; triggered => { shake-step += 1; if shake-step >= 10 { self.running = false; } } }
+    redder := Timer { interval: 2600ms; running: false; triggered => { red = false; self.running = false; } }
+    flasher := Timer { interval: 60ms; running: false; triggered => { flash = 0; self.running = false; } }
+    property <bool> dirty: Ui.settings-section == "profile" && Ui.d-dirty;
+    changed dirty => { if !dirty { glow = false; red = false; } }
+    function try-close() {
+        if dirty { Ui.nag += 1; } else { Ui.mic-test(false); Ui.overlay = ""; }
     }
 
     // left: search and sections
@@ -808,13 +812,20 @@ export component Settings inherits Rectangle {
 
     // right: the open section
     page := Flickable {
-        x: nav-w;
+        x: nav-w + shake;
         width: parent.width - nav-w;
         interactive: false;
         content-height: body.preferred-height;
+        animate content-y { duration: Theme.calm ? 0ms : 320ms; easing: ease-in-out; }
         init => { Spy.top = self.absolute-position.y; }
-        changed content-y => { Spy.offset = self.content-y; }
+        changed content-y => {
+            Spy.offset = self.content-y;
+            Spy.at-end = self.content-height > self.height + 4px && self.content-y <= self.height - self.content-height + 2px;
+        }
+        flicked => { Spy.pinned = ""; }
         body := VerticalLayout {
+            opacity: fresh ? 0 : 1;
+            animate opacity { duration: fresh || Theme.calm ? 0ms : 260ms; easing: ease-out; }
             padding-left: 36px;
             padding-right: 90px;
             padding-top: 30px;
@@ -822,12 +833,11 @@ export component Settings inherits Rectangle {
             spacing: 0px;
             alignment: start;
             Text { text: title; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
-            Rectangle { height: 26px; }
+            Rectangle { height: fresh ? 40px : 26px; animate height { duration: fresh || Theme.calm ? 0ms : 300ms; easing: ease-out; } }
             VerticalLayout {
                 max-width: 820px;
                 if Ui.settings-section == "account": AccountPage { }
                 if Ui.settings-section == "profile": ProfilePage { }
-                if Ui.settings-section == "status": StatusPage { }
                 if Ui.settings-section == "badges": BadgesPage { }
                 if Ui.settings-section == "moderation": ModerationPage { }
                 if Ui.settings-section == "privacy": PrivacyPage { }
@@ -865,8 +875,34 @@ export component Settings inherits Rectangle {
             Icon { d: Icons.close; size: 18px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
         }
         Kbd { y: 44px; text: "Esc"; x: (parent.width - self.width) / 2; }
-        ct := TouchArea { mouse-cursor: pointer; clicked => { Ui.mic-test(false); Ui.overlay = ""; } }
+        ct := TouchArea { mouse-cursor: pointer; clicked => { try-close(); } }
     }
+
+    // unsaved profile changes: pinned to the bottom while the page scrolls
+    if dirty: Rectangle {
+        x: nav-w + 36px + shake;
+        y: parent.height - 78px;
+        width: min(820px, parent.width - nav-w - 126px);
+        height: 58px;
+        border-radius: Theme.r-md;
+        background: Theme.raised;
+        border-width: glow ? 2px : 1px;
+        border-color: glow ? Theme.danger : Theme.line-strong;
+        drop-shadow-blur: glow ? 26px : 20px;
+        drop-shadow-color: glow ? Theme.danger.with-alpha(0.55) : #00000060;
+        animate border-color, drop-shadow-color { duration: 400ms; }
+        Text {
+            x: 18px; height: 58px; text: "Du hast ungespeicherte Änderungen.";
+            color: red ? Theme.danger : Theme.starlight; font-size: 14.5px; font-weight: 600; vertical-alignment: center;
+            animate color { duration: red ? 80ms : 1400ms; }
+        }
+        Text {
+            x: parent.width - 230px; height: 58px; text: "Zurücksetzen"; color: rt.has-hover ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 600; vertical-alignment: center;
+            rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.draft-reset(); } }
+        }
+        Btn { x: parent.width - self.width - 12px; y: 10px; width: 120px; text: "Speichern"; clicked => { Ui.save-profile(); } }
+    }
+    Rectangle { background: Theme.danger; opacity: flash; animate opacity { duration: flash > 0 ? 60ms : 700ms; } }
 
     // account dialogs
     if Ui.account-dialog == "name": NameDialog { }

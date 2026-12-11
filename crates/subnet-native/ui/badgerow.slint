@@ -1,0 +1,132 @@
+import { Theme } from "theme.slint";
+import { Ui } from "state.slint";
+import { ProfileBadge } from "types.slint";
+import { BadgeIcon } from "badge.slint";
+
+// One badge in a profile row. It lifts a little under the mouse and asks
+// for the floating tooltip.
+component RowBadge inherits Rectangle {
+    in property <ProfileBadge> b;
+    in property <length> size;
+    width: size;
+    height: size;
+    property <bool> over: ta.has-hover;
+    changed over => {
+        if over {
+            Ui.tip = b;
+            Ui.tip-x = self.absolute-position.x;
+            Ui.tip-y = self.absolute-position.y;
+            Ui.tip-size = size;
+            Ui.tip-on = true;
+        } else if Ui.tip.id == b.id {
+            Ui.tip-on = false;
+        }
+    }
+    BadgeIcon {
+        y: over ? -2px : 0px;
+        width: size;
+        height: size;
+        size: size;
+        id: b.id;
+        has-img: b.has-img;
+        img: b.img;
+        animate y { duration: Theme.fast; easing: ease-out; }
+    }
+    ta := TouchArea { }
+}
+
+// Badges in one line inside a soft pill. When there are more than fit,
+// "+N" shows; hovering it opens the row so every badge is visible.
+export component BadgeRow inherits Rectangle {
+    in property <[ProfileBadge]> items: Ui.profile-badges;
+    in property <int> shown: 6;
+    in property <length> size: 20px;
+    property <length> step: size + 6px;
+    property <bool> open: plus.has-hover || (open-latch && area.has-hover);
+    property <bool> open-latch;
+    changed open => { if open { open-latch = true; } }
+    property <int> per-row: max(1, floor((self.width - 12px + 6px) / step));
+    property <int> extra: max(0, items.length - shown);
+    property <int> visible-count: open || extra == 0 ? items.length : shown;
+    property <int> slots: visible-count + (extra > 0 && !open ? 1 : 0);
+    property <int> rows: open ? ceil(items.length / per-row) : 1;
+    visible: items.length > 0;
+    width: open ? min(self.max-w, 12px + per-row-open * step - 6px) : 12px + slots * step - 6px + (extra > 0 && !open ? 8px : 0px);
+    in property <length> max-w: 260px;
+    property <int> per-row-open: min(items.length, max(1, floor((max-w - 12px + 6px) / step)));
+    height: items.length == 0 ? 0px : 8px + rows * step - 6px + 0px;
+    border-radius: 8px;
+    background: Theme.rail.with-alpha(0.7);
+    border-width: 1px;
+    border-color: Theme.line;
+    animate width, height { duration: Theme.fast; easing: ease-out; }
+    clip: true;
+    area := TouchArea {
+        changed has-hover => { if !self.has-hover { open-latch = false; } }
+    }
+    for b[i] in items: RowBadge {
+        visible: i < visible-count;
+        b: b;
+        size: root.size;
+        x: 6px + Math.mod(i, open ? per-row-open : 999) * step;
+        y: 4px + (open ? floor(i / per-row-open) : 0) * step;
+    }
+    if extra > 0 && !open: Rectangle {
+        x: 6px + shown * step;
+        y: 4px;
+        width: size + 8px;
+        height: size;
+        border-radius: size / 2;
+        background: Theme.hover;
+        Text { text: "+" + extra; color: Theme.starlight; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    plus := TouchArea {
+        x: 6px + shown * step;
+        width: extra > 0 && !open ? size + 8px : 0px;
+    }
+}
+
+// The floating card above a hovered badge: big art that pops in and keeps
+// sparkling, a small kicker, the name and since when.
+export component BadgeTip inherits Rectangle {
+    property <bool> on: Ui.tip-on;
+    property <float> pop: on ? 1 : 0;
+    animate pop { duration: Theme.calm ? 0ms : 180ms; easing: ease-out; }
+    width: 190px;
+    height: col.preferred-height;
+    x: Ui.tip-x + Ui.tip-size / 2 - self.width / 2;
+    y: Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px;
+    opacity: pop;
+    visible: pop > 0.01;
+    border-radius: 12px;
+    background: #111018;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 22px;
+    drop-shadow-color: #000000a0;
+    col := VerticalLayout {
+        padding: 14px;
+        padding-top: 16px;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 78px;
+                height: 78px;
+                BadgeIcon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    size: 66px * (0.8 + 0.2 * pop);
+                    live: on;
+                    id: Ui.tip.id;
+                    has-img: Ui.tip.has-img;
+                    img: Ui.tip.img;
+                }
+            }
+        }
+        Rectangle { height: 4px; }
+        if Ui.tip.kicker != "": Text { text: Ui.tip.kicker; color: Theme.mist; font-size: 12px; horizontal-alignment: center; }
+        Text { text: Ui.tip.name; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+        if Ui.tip.sub != "": Text { text: Ui.tip.sub; color: Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+    }
+}

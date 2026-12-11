@@ -299,6 +299,7 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
 
 // ------------------------------------------------------------------ tier badges
 
+#[derive(Clone)]
 pub struct Tier {
     pub id: String,
     pub name: String,

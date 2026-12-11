@@ -13,6 +13,8 @@ export global Spy {
     in-out property <int> token;       // bumps when the nav asks
     in-out property <length> goto;     // content y of the requested section
     in-out property <int> goto-token;
+    in-out property <bool> at-end;     // page scrolled to the very bottom
+    in-out property <string> pinned;   // sub-section picked in the nav, until the user scrolls
 }
 
 // A titled block of a settings page that takes part in the scroll-spy.

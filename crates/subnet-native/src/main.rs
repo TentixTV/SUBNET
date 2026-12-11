@@ -327,6 +327,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         }
     }
     fill_wallet(&g, &me, &data);
+    g.set_profile_badges(model(profile_badges(&me, &data, &mine)));
     if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
         fill_gif_favs(ui, &data.settings.gif_favorites);
     }
@@ -604,6 +605,62 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     g.set_uplink_cur(cur);
     g.set_my_tiers(model(mine));
     let _ = now;
+}
+
+/// "8 Jahre, 10 Monate" for an age in months.
+fn age_text(months: u32) -> String {
+    let (y, m) = (months / 12, months % 12);
+    let ys = if y == 1 { "1 Jahr".to_string() } else { format!("{y} Jahre") };
+    let ms = if m == 1 { "1 Monat".to_string() } else { format!("{m} Monate") };
+    match (y, m) {
+        (0, 0) => "Weniger als ein Monat".into(),
+        (0, _) => ms,
+        (_, 0) => ys,
+        _ => format!("{ys}, {ms}"),
+    }
+}
+
+/// The badges a profile shows: Alpha, team badges, then the highest step of
+/// every ladder the account has reached. Never every step of a ladder.
+fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge> {
+    let mut out = Vec::new();
+    let since_of = |plan: &str| d.wallet.subscriptions.iter().filter(|s| s.plan == plan).map(|s| s.since).min();
+    for id in team.iter().filter(|i| **i == "alpha").chain(team.iter().filter(|i| **i != "alpha")) {
+        let b = badges::info(id);
+        let (kicker, sub) = if *id == "alpha" {
+            ("SUBNET".to_string(), format!("Dabei seit {}", date_label(me.created_at)))
+        } else {
+            ("SUBNET-Team".to_string(), b.desc.to_string())
+        };
+        out.push(ProfileBadge { id: SharedString::from(*id), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), has_img: false, img: Image::default() });
+    }
+    let top = |tiers: Vec<wallet::Tier>, have: &dyn Fn(usize, &wallet::Tier) -> bool| tiers.iter().enumerate().filter(|(i, t)| have(*i, t)).map(|(_, t)| t.clone()).last();
+    let w = &d.wallet;
+    let age = wallet::months_since(me.created_at);
+    if let Some(t) = top(wallet::age_tiers(), &|_, t| age >= t.months) {
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id) });
+    }
+    let fib = w.months("fiber");
+    if w.active("fiber").is_some() {
+        if let Some(t) = top(wallet::fiber_tiers(), &|_, t| fib >= t.months) {
+            let sub = since_of("fiber").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id) });
+        }
+    }
+    let cla = w.months("fiber-classic");
+    let cla_on = w.active("fiber-classic").is_some();
+    if let Some(t) = top(wallet::classic_tiers(), &|i, t| if i == 0 { cla_on } else { cla >= t.months }) {
+        let sub = since_of("fiber-classic").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id) });
+    }
+    let upl = w.months("uplink");
+    if w.active("uplink").is_some() {
+        if let Some(t) = top(wallet::uplink_tiers(), &|_, t| upl >= t.months) {
+            let sub = since_of("uplink").map(|s| format!("Uplink seit {}", date_label(s))).unwrap_or_default();
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id) });
+        }
+    }
+    out
 }
 
 const LEGAL: &[(&str, &str)] = &[

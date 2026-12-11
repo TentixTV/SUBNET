@@ -35,6 +35,7 @@ export struct SwitchItem { label: string, sub: string, icon: string, server: str
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
 export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool }
+export struct ProfileBadge { id: string, kicker: string, name: string, sub: string, has-img: bool, img: image }
 export struct TierItem { id: string, name: string, need: string, months: int, owned: bool, current: bool, img: image }
 export struct ShopItem { id: string, name: string, kind: string, desc: string, price: string, a: color, b: color, fiber-only: bool, owned: bool, slot: int }
 export struct QuestItem { id: string, title: string, desc: string, goal: int, progress: int, reward: string, claimed: bool }
