@@ -33,14 +33,17 @@ function run(freqs, { gap = 0.06, decay = 0.13, last = 0.26, cutoff = 2600, room
   return bus;
 }
 
-const A3 = 220, D4 = 293.66, Fs4 = 369.99, A4 = 440, Cs5 = 554.37, E5 = 659.25, G4 = 392, D5 = 587.33;
+// Low and mellow on purpose: D minor, fourths and fifths, heavily muffled,
+// so the cues sit under a conversation instead of chirping over it.
+const A3 = 220, D4 = 293.66, F4 = 349.23;
 
+const dark = { gap: 0.075, decay: 0.12, last: 0.3, cutoff: 1100, room: 0.4, wet: 0.2, length: 0.85, gain: 0.32 };
 const sounds = {
-  message: () => run([G4, D5], { gap: 0.11, decay: 0.16, last: 0.32, cutoff: 2000, room: 0.35, wet: 0.2, length: 0.9 }),
-  mute: () => run([E5, Cs5, A4]),
-  unmute: () => run([A4, Cs5, E5]),
-  deafen: () => run([Fs4, D4, A3], { cutoff: 1800 }),
-  undeafen: () => run([A3, D4, Fs4], { cutoff: 1800 }),
+  message: () => run([D4, A3], { gap: 0.12, decay: 0.18, last: 0.42, cutoff: 1300, room: 0.5, wet: 0.24, length: 1.05 }),
+  mute: () => run([D4, A3], dark),
+  unmute: () => run([A3, D4], dark),
+  deafen: () => run([F4, D4, A3], { ...dark, cutoff: 900 }),
+  undeafen: () => run([A3, D4, F4], { ...dark, cutoff: 900 }),
 };
 
 const outDir = process.argv[2] ?? "assets/sounds/ui";

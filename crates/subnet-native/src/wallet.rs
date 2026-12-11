@@ -1,0 +1,301 @@
+//! SUBNET balance, gift codes, the shop, quests and the tier badges that
+//! grow with account age, Fiber and Uplink time.
+//!
+//! Gift codes are signed with the SUBNET team key like badge codes, bound to
+//! one SUBNET-ID and remembered after use, so a code works once and only for
+//! the account it was made for.
+
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use subnet_core::userdata::{UserData, Wallet};
+
+const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
+const DAY: u64 = 24 * 3600;
+const MONTH: u64 = 30 * DAY;
+
+pub fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+// ------------------------------------------------------------------ money
+
+pub fn euro(cents: i64) -> String {
+    let sign = if cents < 0 { "-" } else { "" };
+    let c = cents.abs();
+    format!("{sign}{},{:02} €", c / 100, c % 100)
+}
+
+// ------------------------------------------------------------------ shop
+
+pub struct Item {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub kind: &'static str,
+    pub desc: &'static str,
+    pub cents: i64,
+    pub a: &'static str,
+    pub b: &'static str,
+    pub fiber_only: bool,
+}
+
+pub const SHOP: [Item; 12] = [
+    Item { id: "ring-aurora", name: "Polarlicht", kind: "Profilrahmen", desc: "Ein Ring aus grünem und violettem Licht um dein Profilbild.", cents: 399, a: "#59e1d4", b: "#8b5cff", fiber_only: false },
+    Item { id: "ring-sakura", name: "Kirschblüte", kind: "Profilrahmen", desc: "Zartrosa Blütenblätter, die langsam um dich kreisen.", cents: 399, a: "#ffb3d6", b: "#ff6fae", fiber_only: false },
+    Item { id: "ring-ember", name: "Glut", kind: "Profilrahmen", desc: "Warmes Orange, das leise flackert.", cents: 349, a: "#ffb48c", b: "#ff5f6d", fiber_only: false },
+    Item { id: "ring-orbit", name: "Umlaufbahn", kind: "Profilrahmen", desc: "Ein Satellit zieht seine Bahn um dein Bild.", cents: 499, a: "#7c4dff", b: "#b44cf2", fiber_only: true },
+    Item { id: "ring-mono", name: "Graphit", kind: "Profilrahmen", desc: "Schlicht, dunkel, mit feinem Glanz.", cents: 249, a: "#8a849e", b: "#2b2838", fiber_only: false },
+    Item { id: "fx-stars", name: "Sternenstaub", kind: "Profileffekt", desc: "Funkelnde Punkte über deiner Profilkarte.", cents: 599, a: "#efeaff", b: "#7fb2ff", fiber_only: false },
+    Item { id: "fx-petals", name: "Blütenregen", kind: "Profileffekt", desc: "Rosa Blätter, die über die Karte fallen.", cents: 599, a: "#ffd1e6", b: "#ff5fa2", fiber_only: false },
+    Item { id: "fx-neon", name: "Neonpuls", kind: "Profileffekt", desc: "Ein Lichtband, das über deinen Banner zieht.", cents: 699, a: "#3fd4ff", b: "#ff4fd8", fiber_only: true },
+    Item { id: "name-candy", name: "Zuckerschrift", kind: "Namensfarbe", desc: "Dein Name in Pink und Weiß.", cents: 299, a: "#ff5fa2", b: "#ffd1e6", fiber_only: false },
+    Item { id: "name-ocean", name: "Tiefseeschrift", kind: "Namensfarbe", desc: "Dein Name in Blau und Türkis.", cents: 299, a: "#3fa7ff", b: "#59e1d4", fiber_only: false },
+    Item { id: "pack-cozy", name: "Gemütliches Paket", kind: "Paket", desc: "Glut-Rahmen, Sternenstaub und Zuckerschrift zusammen.", cents: 999, a: "#ffb48c", b: "#ff5fa2", fiber_only: false },
+    Item { id: "pack-night", name: "Nachtpaket", kind: "Paket", desc: "Umlaufbahn, Neonpuls und Tiefseeschrift zusammen.", cents: 1299, a: "#7c4dff", b: "#3fd4ff", fiber_only: true },
+];
+
+pub fn item(id: &str) -> Option<&'static Item> {
+    SHOP.iter().find(|i| i.id == id)
+}
+
+/// Items a bundle unlocks.
+pub fn bundle(id: &str) -> &'static [&'static str] {
+    match id {
+        "pack-cozy" => &["ring-ember", "fx-stars", "name-candy"],
+        "pack-night" => &["ring-orbit", "fx-neon", "name-ocean"],
+        _ => &[],
+    }
+}
+
+/// Buys an item with SUBNET balance. Returns a message for the shop.
+pub fn buy(w: &mut Wallet, id: &str, fiber: bool) -> Result<String, &'static str> {
+    let it = item(id).ok_or("Diesen Artikel gibt es nicht.")?;
+    if w.inventory.iter().any(|i| i == id) {
+        return Err("Den hast du schon.");
+    }
+    if it.fiber_only && !fiber {
+        return Err("Diesen Artikel gibt es nur mit Fiber.");
+    }
+    let price = if fiber { it.cents * 80 / 100 } else { it.cents };
+    if w.balance_cents < price {
+        return Err("Dein SUBNET-Guthaben reicht dafür nicht.");
+    }
+    w.balance_cents -= price;
+    w.inventory.push(id.into());
+    for extra in bundle(id) {
+        if !w.inventory.iter().any(|i| i == extra) {
+            w.inventory.push((*extra).into());
+        }
+    }
+    w.log("purchase", &format!("Shop: {}", it.name), -price);
+    Ok(format!("{} gehört jetzt dir.", it.name))
+}
+
+pub struct Plan {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub cents: i64,
+}
+
+pub const PLANS: [Plan; 4] = [
+    Plan { id: "fiber", name: "Fiber, 1 Monat", cents: 799 },
+    Plan { id: "fiber-classic", name: "Fiber Classic, 1 Monat", cents: 299 },
+    Plan { id: "uplink", name: "Uplink, 1 Monat", cents: 349 },
+    Plan { id: "fiber-year", name: "Fiber, 1 Jahr", cents: 7990 },
+];
+
+/// Pays a plan from the SUBNET balance.
+pub fn subscribe(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
+    let p = PLANS.iter().find(|p| p.id == id).ok_or("Diesen Plan gibt es nicht.")?;
+    if w.balance_cents < p.cents {
+        return Err("Dein SUBNET-Guthaben reicht dafür nicht.");
+    }
+    w.balance_cents -= p.cents;
+    match id {
+        "fiber-year" => w.add_months("fiber", 12),
+        other => w.add_months(other, 1),
+    }
+    w.log("purchase", p.name, -p.cents);
+    Ok(format!("{} ist aktiv. Danke!", p.name))
+}
+
+// ------------------------------------------------------------------ quests
+
+pub struct Quest {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub desc: &'static str,
+    pub goal: u32,
+    pub reward: &'static str,
+    pub reward_item: Option<&'static str>,
+}
+
+pub const QUESTS: [Quest; 6] = [
+    Quest { id: "avatar", title: "Zeig dich", desc: "Lade ein Profilbild hoch.", goal: 1, reward: "Graphit-Rahmen", reward_item: Some("ring-mono") },
+    Quest { id: "bio", title: "Erzähl was", desc: "Schreib mindestens 40 Zeichen in Über mich.", goal: 1, reward: "Abzeichen-Glanz im Profil", reward_item: None },
+    Quest { id: "server", title: "Eigene Ecke", desc: "Erstelle deinen ersten Server.", goal: 1, reward: "Kirschblüte-Rahmen", reward_item: Some("ring-sakura") },
+    Quest { id: "messages", title: "Gesprächig", desc: "Schreib 25 Nachrichten.", goal: 25, reward: "Sternenstaub-Effekt", reward_item: Some("fx-stars") },
+    Quest { id: "status", title: "Pixelkunst", desc: "Zeichne im Status-Studio deinen eigenen Status.", goal: 1, reward: "Zuckerschrift", reward_item: Some("name-candy") },
+    Quest { id: "theme", title: "Neuer Anstrich", desc: "Probier ein anderes Farbthema aus.", goal: 1, reward: "Polarlicht-Rahmen", reward_item: Some("ring-aurora") },
+];
+
+/// Current progress of every quest, read from the account itself.
+pub fn quest_progress(d: &UserData) -> Vec<u32> {
+    let own_messages: u32 = d.servers.iter().map(|s| s.messages.len() as u32).sum();
+    QUESTS
+        .iter()
+        .map(|q| match q.id {
+            "avatar" => d.profile.avatar.is_some() as u32,
+            "bio" => (d.profile.bio.chars().count() >= 40) as u32,
+            "server" => (!d.servers.is_empty()) as u32,
+            "messages" => own_messages.min(q.goal),
+            "status" => d.status_design.is_some() as u32,
+            "theme" => (d.settings.theme != "night") as u32,
+            _ => 0,
+        })
+        .collect()
+}
+
+pub fn claim(d: &mut UserData, id: &str) -> Result<String, &'static str> {
+    let i = QUESTS.iter().position(|q| q.id == id).ok_or("Diese Aufgabe gibt es nicht.")?;
+    let q = &QUESTS[i];
+    if d.settings.quests_claimed.iter().any(|c| c == id) {
+        return Err("Schon abgeholt.");
+    }
+    if quest_progress(d)[i] < q.goal {
+        return Err("Die Aufgabe ist noch nicht erledigt.");
+    }
+    d.settings.quests_claimed.push(id.into());
+    if let Some(it) = q.reward_item {
+        if !d.wallet.inventory.iter().any(|x| x == it) {
+            d.wallet.inventory.push(it.into());
+        }
+    }
+    d.wallet.log("reward", &format!("Aufgabe: {}", q.title), 0);
+    Ok(format!("Belohnung abgeholt: {}", q.reward))
+}
+
+// ------------------------------------------------------------------ gift codes
+
+fn b64(s: &str) -> Option<Vec<u8>> {
+    URL_SAFE_NO_PAD.decode(s.trim_end_matches('=').replace('+', "-").replace('/', "_")).ok()
+}
+
+/// Redeems a signed gift code (`SNG1.<payload>.<sig>`) for this account.
+pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, &'static str> {
+    let code = code.trim();
+    let mut parts = code.split('.');
+    let (Some("SNG1"), Some(payload), Some(sig_s), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+        return Err("Das ist kein SUBNET-Geschenkcode.");
+    };
+    let key = b64(TEAM_KEY).and_then(|k| <[u8; 32]>::try_from(k).ok()).and_then(|k| VerifyingKey::from_bytes(&k).ok()).ok_or("Der Code konnte nicht geprüft werden.")?;
+    let sig = b64(sig_s).and_then(|s| <[u8; 64]>::try_from(s).ok()).map(|s| Signature::from_bytes(&s)).ok_or("Der Code ist beschädigt.")?;
+    key.verify(payload.as_bytes(), &sig).map_err(|_| "Dieser Code ist nicht echt.")?;
+    let data: serde_json::Value = b64(payload).and_then(|p| serde_json::from_slice(&p).ok()).ok_or("Der Code ist beschädigt.")?;
+    let me: String = account_id.chars().take(16).collect::<String>().to_lowercase();
+    if data["u"].as_str() != Some(me.as_str()) {
+        return Err("Dieser Code gehört zu einem anderen Konto.");
+    }
+    if d.wallet.redeemed.iter().any(|r| r == sig_s) {
+        return Err("Diesen Code hast du schon eingelöst.");
+    }
+    if let Some(exp) = data["x"].as_u64() {
+        if exp < now() {
+            return Err("Dieser Code ist abgelaufen.");
+        }
+    }
+    let kind = data["g"].as_str().unwrap_or("");
+    let months = data["m"].as_u64().unwrap_or(1).clamp(1, 120) as u32;
+    let msg = match kind {
+        "credit" => {
+            let cents = data["c"].as_i64().unwrap_or(0).clamp(1, 100_000);
+            d.wallet.balance_cents += cents;
+            d.wallet.log("redeem", "Guthaben-Code", cents);
+            format!("{} SUBNET-Guthaben gutgeschrieben.", euro(cents))
+        }
+        "fiber" | "fiber-classic" | "uplink" => {
+            d.wallet.add_months(kind, months);
+            let name = match kind {
+                "fiber" => "Fiber",
+                "fiber-classic" => "Fiber Classic",
+                _ => "Uplink",
+            };
+            let label = format!("{name}, {months} {}", if months == 1 { "Monat" } else { "Monate" });
+            d.wallet.log("redeem", &format!("Geschenk: {label}"), 0);
+            format!("{label} ist jetzt aktiv.")
+        }
+        "item" => {
+            let id = data["i"].as_str().unwrap_or("");
+            let it = item(id).ok_or("Diesen Artikel gibt es nicht mehr.")?;
+            if !d.wallet.inventory.iter().any(|x| x == id) {
+                d.wallet.inventory.push(id.into());
+            }
+            for extra in bundle(id) {
+                if !d.wallet.inventory.iter().any(|x| x == extra) {
+                    d.wallet.inventory.push((*extra).into());
+                }
+            }
+            d.wallet.log("redeem", &format!("Geschenk: {}", it.name), 0);
+            format!("{} liegt jetzt in deinem Inventar.", it.name)
+        }
+        _ => return Err("Diesen Geschenktyp kennt SUBNET noch nicht."),
+    };
+    d.wallet.redeemed.push(sig_s.into());
+    Ok(msg)
+}
+
+// ------------------------------------------------------------------ tier badges
+
+pub struct Tier {
+    pub id: String,
+    pub name: String,
+    pub need: String,
+    pub months: u32,
+}
+
+const AGE_NAMES: [&str; 16] = [
+    "Funke", "Glut", "Komet", "Mond", "Nebel", "Stern", "Doppelstern", "Pulsar",
+    "Quasar", "Nova", "Supernova", "Galaxie", "Sternhaufen", "Ringplanet", "Ereignishorizont", "Unendlich",
+];
+const AGE_MONTHS: [u32; 16] = [1, 2, 3, 6, 9, 12, 18, 24, 36, 48, 60, 72, 84, 96, 108, 120];
+const FIBER_NAMES: [&str; 8] = ["Bronze", "Silber", "Gold", "Platin", "Diamant", "Smaragd", "Rubin", "Opal"];
+const FIBER_MONTHS: [u32; 8] = [1, 3, 6, 12, 24, 36, 60, 72];
+const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 6, 9, 12, 15, 18, 24, 30, 36, 42, 48];
+
+pub fn span(months: u32) -> String {
+    if months >= 12 && months % 12 == 0 {
+        let y = months / 12;
+        format!("{y} {}", if y == 1 { "Jahr" } else { "Jahre" })
+    } else if months >= 12 {
+        format!("{},5 Jahre", months / 12)
+    } else {
+        format!("{months} {}", if months == 1 { "Monat" } else { "Monate" })
+    }
+}
+
+pub fn age_tiers() -> Vec<Tier> {
+    AGE_NAMES.iter().zip(AGE_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("age-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
+}
+
+pub fn fiber_tiers() -> Vec<Tier> {
+    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: format!("Fiber {n}"), need: span(m), months: m }).collect()
+}
+
+pub fn classic_tiers() -> Vec<Tier> {
+    vec![
+        Tier { id: "classic-1".into(), name: "Fiber Classic".into(), need: "Fiber Classic abonnieren".into(), months: 1 },
+        Tier { id: "classic-2".into(), name: "Classic Treue".into(), need: span(12), months: 12 },
+    ]
+}
+
+pub fn uplink_tiers() -> Vec<Tier> {
+    UPLINK_MONTHS.iter().enumerate().map(|(i, m)| Tier { id: format!("uplink-{}", i + 1), name: format!("Uplink {}", span(*m)), need: span(*m), months: *m }).collect()
+}
+
+/// Whole months since a timestamp.
+pub fn months_since(ts: u64) -> u32 {
+    (now().saturating_sub(ts) / MONTH) as u32
+}
+
+pub fn svg_image(id: &str) -> slint::Image {
+    crate::tier_art::svg(id).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
+}

@@ -84,7 +84,7 @@ export component UserBar inherits Rectangle {
                 y: 7px;
                 off: Ui.mic-muted || Ui.deafened;
                 tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
-                cut: Ui.mic-muted || Ui.deafened ? #3a1d2f : Theme.raised;
+                cut: Theme.raised;
             }
             mt := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
         }
@@ -101,7 +101,7 @@ export component UserBar inherits Rectangle {
                 y: 7px;
                 off: Ui.deafened;
                 tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
-                cut: Ui.deafened ? #3a1d2f : Theme.raised;
+                cut: Theme.raised;
             }
             ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
         }

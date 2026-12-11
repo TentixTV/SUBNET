@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { UnreadBadge, OrbitRing, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
+import { AppIcon } from "marks.slint";
 
 component RailButton inherits Rectangle {
     in property <string> label;
@@ -26,7 +27,7 @@ component RailButton inherits Rectangle {
         border-radius: hot ? 24px : 16px;
         clip: true;
         background: add ? (hot ? Theme.online : Theme.side)
-            : home ? (hot ? @linear-gradient(140deg, #2a1d58 0%, #4a2a86 100%) : Theme.raised)
+            : home ? (hot ? Theme.orbit.with-alpha(0.35) : Theme.raised)
             : (hot ? tint : tint.mix(Theme.side, 0.26));
         border-width: add && !hot ? 1px : 0px;
         border-color: #3ddc9759;
@@ -79,7 +80,7 @@ export component Rail inherits Rectangle {
         active: Ui.view == "home";
         clicked => { Ui.go-home("friends"); }
         changed hovered => { hover(self.hovered, "Direktnachrichten", self.absolute-position.y + 24px); }
-        SubnetMark { x: 9px; y: 9px; size: 30px; }
+        AppIcon { x: 6px; y: 6px; size: 36px; }
     }
     Rectangle { x: 21px; y: 80px; width: 30px; height: 2px; border-radius: 1px; background: Theme.line-strong; }
 

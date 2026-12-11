@@ -1,4 +1,4 @@
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -93,6 +93,44 @@ export global Ui {
     in-out property <string> test-risk;
     in-out property <string> test-reasons;
     in-out property <string> update-state: "idle";
+    in-out property <string> s-theme: "night";
+    in-out property <string> s-language: "de";
+    in-out property <string> s-time-format: "auto";
+    in-out property <float> s-text-size: 15;
+    in-out property <string> s-density: "standard";
+    in-out property <string> s-msg-display: "standard";
+    in-out property <float> s-group-gap: 16;
+    in-out property <float> s-saturation: 1;
+    in-out property <bool> s-underline;
+    in-out property <bool> s-high-contrast;
+    in-out property <bool> s-dev-mode;
+    in-out property <bool> s-tray: true;
+    in-out property <bool> s-autostart;
+    in-out property <bool> s-start-min;
+    in-out property <string> s-noise: "strong";
+    in-out property <bool> s-echo: true;
+    in-out property <bool> s-agc: true;
+    in-out property <bool> s-auto-sens: true;
+    in-out property <float> s-sens: 0.35;
+    in-out property <float> s-in-vol: 1;
+    in-out property <float> s-out-vol: 1;
+    // live mic test: level after noise suppression, raw level, voice detected
+    in-out property <float> mic-raw;
+    in-out property <bool> mic-voice;
+    in-out property <bool> mic-loopback;
+    in-out property <string> pronouns;
+    in-out property <string> d-pronouns;
+    in-out property <string> clock-preview;
+    // settings scroll-spy: which sub-section to jump to (bumps the token)
+    in-out property <string> settings-anchor;
+    in-out property <int> settings-jump;
+    // dev tools panel
+    in-out property <bool> devtools-open;
+    in-out property <bool> inbox-open;
+    in-out property <string> dev-info;
+    callback set-text(string, string);
+    callback set-number(string, float);
+    callback dev-action(string);
     // profile editor draft
     in-out property <string> d-name;
     in-out property <string> d-bio;
@@ -109,6 +147,7 @@ export global Ui {
     in-out property <string> account-error;
 
     pure callback user-initials(string) -> string;
+    pure callback rich(string) -> styled-text;
     pure callback matches(string, string) -> bool;
     // ---- badges
     in-out property <[BadgeItem]> badges;
@@ -118,6 +157,53 @@ export global Ui {
     in-out property <string> badge-msg;
     in-out property <bool> badge-ok;
     callback redeem-badge(string);
+    in-out property <[TierItem]> age-tiers;
+    in-out property <[TierItem]> fiber-tiers;
+    in-out property <[TierItem]> classic-tiers;
+    in-out property <[TierItem]> uplink-tiers;
+    in-out property <[TierItem]> my-tiers;
+    in-out property <TierItem> age-cur;
+    in-out property <TierItem> fiber-cur;
+    in-out property <TierItem> classic-cur;
+    in-out property <TierItem> uplink-cur;
+    in-out property <string> age-next;
+    in-out property <string> fiber-next;
+    in-out property <string> classic-next;
+    in-out property <string> uplink-next;
+    in-out property <int> age-months;
+    in-out property <int> fiber-months;
+    in-out property <int> classic-months;
+    in-out property <int> uplink-months;
+
+    // ---- wallet, shop, quests, subscriptions
+    in-out property <string> wallet-balance: "0,00 €";
+    in-out property <int> wallet-cents;
+    in-out property <[TxItem]> txs;
+    in-out property <[ShopItem]> shop;
+    in-out property <[QuestItem]> quests;
+    in-out property <[string]> pay-methods;
+    in-out property <bool> fiber-active;
+    in-out property <string> fiber-until;
+    in-out property <bool> classic-active;
+    in-out property <string> classic-until;
+    in-out property <bool> uplink-active;
+    in-out property <string> uplink-until;
+    in-out property <string> equipped;
+    in-out property <int> shop-owned-count;
+    in-out property <string> wallet-msg;
+    in-out property <bool> wallet-ok;
+    callback redeem-gift(string);
+    callback buy-item(string);
+    callback subscribe(string);
+    callback claim-quest(string);
+    callback add-method(string);
+    callback remove-method(string);
+    callback equip(string);
+    // legal documents shown in settings
+    in-out property <[{ id: string, title: string }]> legal-docs;
+    in-out property <string> legal-id;
+    in-out property <styled-text> legal-text;
+    callback open-legal(string);
 
     // ---- own status (Status-Studio)
     in-out property <bool> has-design;
@@ -206,4 +292,14 @@ export global Ui {
     callback check-invite(string);
     pure callback initials-of(string) -> string;
     pure callback slug(string) -> string;
+    // GIFs
+    in-out property <bool> gif-open;
+    in-out property <string> gif-tab: "favs";
+    in-out property <[GifItem]> gif-results;
+    in-out property <[GifItem]> gif-favs;
+    in-out property <string> gif-status;
+    in-out property <bool> gif-loading;
+    callback gif-search(string);
+    callback gif-send(string);
+    callback gif-fav(string, bool);
 }

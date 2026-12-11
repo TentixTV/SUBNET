@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["crates/subnet-core", "crates/subnet-native"]
+members = ["crates/subnet-core", "crates/subnet-native", "crates/subnet-installer"]
 
 [workspace.package]
-version = "0.1.6"
+version = "0.1.7"
 edition = "2021"
 authors = ["Sandro (TentixTV)"]
 license-file = "LICENSE"
@@ -15,3 +15,11 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1

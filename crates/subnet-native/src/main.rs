@@ -15,10 +15,13 @@ mod studio;
 mod badges;
 mod view;
 mod tray;
+mod wallet;
+mod tier_art;
+mod gifs;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
-use slint::{Color, ComponentHandle, Image, ModelRc, SharedString, VecModel};
+use slint::{Color, ComponentHandle, Image, Model, ModelRc, SharedString, StyledText, VecModel};
 use subnet_core::{
     media::MediaStore,
     userdata::{self, ChannelKind, PresenceKind, UserData},
@@ -124,7 +127,8 @@ fn auth_error(code: &str) -> &'static str {
 fn data_error(code: &str) -> &'static str {
     match code {
         "invalid_name" => "Der Name braucht 1 bis 48 Zeichen.",
-        "invalid_bio" => "Die Bio darf höchstens 190 Zeichen haben.",
+        "invalid_bio" => "Die Bio darf höchstens 1000 Zeichen haben.",
+        "invalid_pronouns" => "Pronomen dürfen höchstens 40 Zeichen haben.",
         "invalid_status_text" => "Der Statustext darf höchstens 64 Zeichen haben.",
         "invalid_content" => "Nachrichten dürfen höchstens 4000 Zeichen haben.",
         "not_found" => "Das gibt es nicht mehr.",
@@ -173,6 +177,41 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_volume(s.sound_volume);
     g.set_s_input(s.input_device.clone().unwrap_or_default().into());
     g.set_s_output(s.output_device.clone().unwrap_or_default().into());
+    g.set_s_theme(s.theme.clone().into());
+    g.set_s_language(s.language.clone().into());
+    g.set_s_time_format(s.time_format.clone().into());
+    g.set_s_text_size(s.text_size);
+    g.set_s_density(s.density.clone().into());
+    g.set_s_msg_display(s.message_display.clone().into());
+    g.set_s_group_gap(s.group_gap);
+    g.set_s_saturation(s.saturation);
+    g.set_s_underline(s.underline_links);
+    g.set_s_high_contrast(s.high_contrast);
+    g.set_s_dev_mode(s.dev_mode);
+    g.set_s_tray(s.minimize_to_tray);
+    g.set_s_autostart(s.start_with_windows);
+    g.set_s_start_min(s.start_minimized);
+    g.set_s_noise(s.noise_suppression.clone().into());
+    g.set_s_echo(s.echo_cancellation);
+    g.set_s_agc(s.auto_gain);
+    g.set_s_auto_sens(s.auto_sensitivity);
+    g.set_s_sens(s.input_sensitivity);
+    g.set_s_in_vol(s.input_volume);
+    g.set_s_out_vol(s.output_volume);
+    g.set_clock_preview(view::clock(chrono::Local::now().timestamp() as u64, s).into());
+}
+
+/// Applies the look settings (theme, sizes, density) to a window's Theme global.
+pub fn apply_theme(t: &Theme, s: &userdata::Settings) {
+    t.set_mode(s.theme.clone().into());
+    t.set_chat_size(s.text_size.clamp(12.0, 24.0));
+    t.set_density(s.density.clone().into());
+    t.set_group_gap(s.group_gap.clamp(0.0, 24.0));
+    t.set_saturation(s.saturation.clamp(0.0, 1.0));
+    t.set_underline_links(s.underline_links);
+    t.set_high_contrast(s.high_contrast);
+    t.set_compact_messages(s.message_display == "compact");
+    t.set_calm(s.reduce_motion);
 }
 
 /// Copies the saved profile into the editor's draft.
@@ -182,6 +221,7 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_name(me.display_name.into());
     g.set_d_bio(d.profile.bio.clone().into());
     g.set_d_status(d.profile.status_text.clone().into());
+    g.set_d_pronouns(d.profile.pronouns.clone().into());
     g.set_d_accent(view::color(&d.profile.accent_color));
     app.draft_avatar = d.profile.avatar.clone();
     app.draft_banner = d.profile.banner.clone();
@@ -284,6 +324,12 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             g.set_has_design(false);
         }
     }
+    fill_wallet(&g, &me, &data);
+    if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
+        fill_gif_favs(ui, &data.settings.gif_favorites);
+    }
+    apply_theme(&ui.global::<Theme>(), &data.settings);
+    g.set_pronouns(data.profile.pronouns.clone().into());
     g.set_mic_muted(data.settings.mic_muted);
     g.set_deafened(data.settings.deafened);
     g.set_link_protection(data.settings.link_protection);
@@ -364,6 +410,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             g.set_channel_name(channel.name.clone().into());
             g.set_channel_voice(channel.kind == ChannelKind::Voice);
             g.set_messages(model(view::messages(server, &channel.id, &me, &data)));
+            attach_gifs(ui);
             let own = server.messages.iter().rev().find(|m| m.channel_id == channel.id && m.author_id == me.id);
             g.set_last_own_id(own.map(|m| m.id.clone()).unwrap_or_default().into());
             g.set_last_own_text(own.map(|m| m.content.clone()).unwrap_or_default().into());
@@ -400,6 +447,352 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
 fn bump_scroll(ui: &AppWindow) {
     let g = ui.global::<Ui>();
     g.set_scroll_token(g.get_scroll_token() + 1);
+}
+
+// ------------------------------------------------------------------ wallet, tiers, legal
+
+thread_local! {
+    static TIER_IMAGES: RefCell<HashMap<String, Image>> = RefCell::new(HashMap::new());
+}
+
+fn tier_image(id: &str) -> Image {
+    TIER_IMAGES.with(|c| c.borrow_mut().entry(id.to_string()).or_insert_with(|| wallet::svg_image(id)).clone())
+}
+
+/// Turns a tier ladder into items; `owned` decides per tier.
+fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bool) -> (Vec<TierItem>, TierItem, usize) {
+    let flags: Vec<bool> = tiers.iter().enumerate().map(|(i, t)| owned(i, t)).collect();
+    let top = flags.iter().rposition(|f| *f);
+    let items: Vec<TierItem> = tiers
+        .iter()
+        .enumerate()
+        .map(|(i, t)| TierItem { id: t.id.clone().into(), name: t.name.clone().into(), need: t.need.clone().into(), months: t.months as i32, owned: flags[i], current: top == Some(i), img: tier_image(&t.id) })
+        .collect();
+    let cur = items[top.unwrap_or(0)].clone();
+    (items, cur, top.map(|t| t + 1).unwrap_or(0))
+}
+
+fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -> String {
+    if reached >= tiers.len() {
+        return "Höchste Stufe erreicht. Mehr geht nicht.".into();
+    }
+    let t = &tiers[reached];
+    if reached == 0 && months == 0 {
+        return start.to_string();
+    }
+    let left = t.months.saturating_sub(months).max(1);
+    format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left))
+}
+
+fn date_label(ts: u64) -> String {
+    use chrono::TimeZone;
+    chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| d.format("%d.%m.%Y").to_string()).unwrap_or_default()
+}
+
+fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
+    let w = &d.wallet;
+    let now = wallet::now();
+    g.set_wallet_balance(wallet::euro(w.balance_cents).into());
+    g.set_wallet_cents(w.balance_cents as i32);
+    g.set_txs(model(
+        w.transactions
+            .iter()
+            .map(|t| TxItem {
+                label: t.label.clone().into(),
+                date: date_label(t.ts).into(),
+                amount: if t.amount_cents == 0 { "Geschenk".into() } else if t.amount_cents > 0 { format!("+{}", wallet::euro(t.amount_cents)).into() } else { wallet::euro(t.amount_cents).into() },
+                positive: t.amount_cents > 0,
+                kind: t.kind.clone().into(),
+            })
+            .collect(),
+    ));
+    let fiber = w.active("fiber");
+    let classic = w.active("fiber-classic");
+    let uplink = w.active("uplink");
+    g.set_fiber_active(fiber.is_some());
+    g.set_fiber_until(fiber.map(|s| date_label(s.until)).unwrap_or_default().into());
+    g.set_classic_active(classic.is_some());
+    g.set_classic_until(classic.map(|s| date_label(s.until)).unwrap_or_default().into());
+    g.set_uplink_active(uplink.is_some());
+    g.set_uplink_until(uplink.map(|s| date_label(s.until)).unwrap_or_default().into());
+    let has_fiber = fiber.is_some();
+    g.set_shop(model(
+        wallet::SHOP
+            .iter()
+            .map(|i| ShopItem {
+                id: i.id.into(),
+                name: i.name.into(),
+                kind: i.kind.into(),
+                desc: i.desc.into(),
+                price: if has_fiber { format!("{}  statt {}", wallet::euro(i.cents * 80 / 100), wallet::euro(i.cents)) } else { wallet::euro(i.cents) }.into(),
+                a: view::color(i.a),
+                b: view::color(i.b),
+                fiber_only: i.fiber_only,
+                owned: w.inventory.iter().any(|x| x == i.id),
+                slot: wallet::SHOP.iter().take_while(|x| x.id != i.id).filter(|x| x.kind == i.kind).count() as i32,
+            })
+            .collect(),
+    ));
+    g.set_shop_owned_count(w.inventory.len() as i32);
+    g.set_equipped(w.equipped.clone().unwrap_or_default().into());
+    g.set_pay_methods(model(w.payment_methods.iter().map(|m| SharedString::from(m.as_str())).collect()));
+    let progress = wallet::quest_progress(d);
+    g.set_quests(model(
+        wallet::QUESTS
+            .iter()
+            .enumerate()
+            .map(|(i, q)| QuestItem {
+                id: q.id.into(),
+                title: q.title.into(),
+                desc: q.desc.into(),
+                goal: q.goal as i32,
+                progress: progress[i].min(q.goal) as i32,
+                reward: q.reward.into(),
+                claimed: d.settings.quests_claimed.iter().any(|c| c == q.id),
+            })
+            .collect(),
+    ));
+
+    // tier badges
+    let age = wallet::months_since(me.created_at);
+    let fib = w.months("fiber");
+    let cla = w.months("fiber-classic");
+    let upl = w.months("uplink");
+    g.set_age_months(age as i32);
+    g.set_fiber_months(fib as i32);
+    g.set_classic_months(cla as i32);
+    g.set_uplink_months(upl as i32);
+    let mut mine = Vec::new();
+
+    let t = wallet::age_tiers();
+    let (items, cur, r) = tier_items(&t, |_, x| age >= x.months);
+    g.set_age_next(next_text(&t, r, age, "Die erste Stufe gibt es nach einem Monat mit deinem Konto.").into());
+    if cur.owned {
+        mine.push(cur.clone());
+    }
+    g.set_age_tiers(model(items));
+    g.set_age_cur(cur);
+
+    let t = wallet::fiber_tiers();
+    let (items, cur, r) = tier_items(&t, |_, x| fib >= x.months);
+    g.set_fiber_next(next_text(&t, r, fib, "Hol dir Fiber: nach einem Monat gibt es Bronze.").into());
+    if cur.owned && fiber.is_some() {
+        mine.push(cur.clone());
+    }
+    g.set_fiber_tiers(model(items));
+    g.set_fiber_cur(cur);
+
+    let t = wallet::classic_tiers();
+    let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { classic.is_some() } else { cla >= x.months });
+    g.set_classic_next(next_text(&t, r, cla, "Mit Fiber Classic bekommst du das erste Abzeichen sofort.").into());
+    if cur.owned {
+        mine.push(cur.clone());
+    }
+    g.set_classic_tiers(model(items));
+    g.set_classic_cur(cur);
+
+    let t = wallet::uplink_tiers();
+    let (items, cur, r) = tier_items(&t, |_, x| upl >= x.months);
+    g.set_uplink_next(next_text(&t, r, upl, "Stufe einen Server mit einem Uplink hoch: nach einem Monat gibt es die erste Stufe.").into());
+    if cur.owned && uplink.is_some() {
+        mine.push(cur.clone());
+    }
+    g.set_uplink_tiers(model(items));
+    g.set_uplink_cur(cur);
+    g.set_my_tiers(model(mine));
+    let _ = now;
+}
+
+const LEGAL: &[(&str, &str)] = &[
+    ("nutzungsbedingungen", include_str!("../../../docs/legal/nutzungsbedingungen.md")),
+    ("datenschutzerklaerung", include_str!("../../../docs/legal/datenschutzerklaerung.md")),
+    ("community-richtlinien", include_str!("../../../docs/legal/community-richtlinien.md")),
+    ("abo-bedingungen", include_str!("../../../docs/legal/abo-bedingungen.md")),
+    ("wallet-bedingungen", include_str!("../../../docs/legal/wallet-bedingungen.md")),
+    ("geschenk-und-code-bedingungen", include_str!("../../../docs/legal/geschenk-und-code-bedingungen.md")),
+    ("shop-und-quest-bedingungen", include_str!("../../../docs/legal/shop-und-quest-bedingungen.md")),
+    ("impressum", include_str!("../../../docs/legal/impressum.md")),
+    ("drittanbieter-lizenzen", include_str!("../../../docs/legal/drittanbieter-lizenzen.md")),
+];
+
+fn legal_title(text: &str) -> String {
+    text.lines().find_map(|l| l.strip_prefix("# ")).unwrap_or("Dokument").trim().to_string()
+}
+
+/// Markdown as the styled text widget understands it: headings turn bold,
+/// tables turn into lines.
+fn md_lite(text: &str) -> StyledText {
+    let mut out = String::new();
+    for line in text.lines() {
+        let t = line.trim_end();
+        if let Some(h) = t.strip_prefix("# ") {
+            out.push_str(&format!("**{}**\n\n", h.trim()));
+        } else if let Some(h) = t.trim_start_matches('#').strip_prefix(' ').filter(|_| t.starts_with("##")) {
+            out.push_str(&format!("\n**{}**\n\n", h.trim()));
+        } else if t.starts_with('|') {
+            if t.chars().all(|c| matches!(c, '|' | '-' | ':' | ' ')) {
+                continue;
+            }
+            let cells: Vec<&str> = t.trim_matches('|').split('|').map(|c| c.trim()).collect();
+            out.push_str(&format!("{}\n\n", cells.join(" · ")));
+        } else if t == "---" {
+            out.push('\n');
+        } else {
+            out.push_str(t);
+            out.push('\n');
+        }
+    }
+    StyledText::from_markdown(&out).unwrap_or_else(|_| StyledText::from_plain_text(text))
+}
+
+/// Registers or removes SUBNET under the Windows autostart key.
+fn autostart(on: bool, minimized: bool) {
+    if std::env::var_os("SUBNET_DATA_DIR").is_some() {
+        return;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const NO_WINDOW: u32 = 0x0800_0000;
+        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+        let mut cmd = std::process::Command::new("reg");
+        if on {
+            let Ok(exe) = std::env::current_exe() else { return };
+            let value = format!("\"{}\"{}", exe.display(), if minimized { " --minimized" } else { "" });
+            cmd.args(["add", key, "/v", "SUBNET", "/t", "REG_SZ", "/d", &value, "/f"]);
+        } else {
+            cmd.args(["delete", key, "/v", "SUBNET", "/f"]);
+        }
+        let _ = cmd.creation_flags(NO_WINDOW).status();
+    }
+}
+
+/// The app language. English texts follow; the setting is kept already.
+fn apply_language(_app: &App) {}
+
+fn dev_info(ui: &AppWindow, app: &App) -> String {
+    let sf = ui.window().scale_factor();
+    let size = ui.window().size().to_logical(sf);
+    let d = app.data();
+    let s = d.as_ref().map(|d| d.settings.clone()).unwrap_or_default();
+    format!(
+        "Version {}\nWindows, Slint {}\nFenster {} x {} bei {}% Skalierung\nDaten: {}\nThema {}, Sprache {}, Dichte {}\nServer: {}, Inventar: {}",
+        env!("CARGO_PKG_VERSION"),
+        "1.19",
+        size.width.round(),
+        size.height.round(),
+        (sf * 100.0).round(),
+        app.dir.display(),
+        s.theme,
+        s.language,
+        s.density,
+        d.as_ref().map(|d| d.servers.len()).unwrap_or(0),
+        d.as_ref().map(|d| d.wallet.inventory.len()).unwrap_or(0),
+    )
+}
+
+// ------------------------------------------------------------------ gifs
+
+thread_local! {
+    static GIF_CACHE: RefCell<HashMap<String, (Vec<Image>, i32)>> = RefCell::new(HashMap::new());
+    static GIF_PENDING: RefCell<std::collections::HashSet<String>> = RefCell::new(Default::default());
+}
+
+fn gif_frames(url: &str) -> Option<(ModelRc<Image>, i32)> {
+    GIF_CACHE.with(|c| c.borrow().get(url).map(|(f, ms)| (model(f.clone()), *ms)))
+}
+
+/// Starts loading a GIF unless it is cached or on its way; fills it in everywhere when done.
+fn request_gif(ui: &AppWindow, url: &str) {
+    if url.is_empty() || GIF_CACHE.with(|c| c.borrow().contains_key(url)) || !GIF_PENDING.with(|p| p.borrow_mut().insert(url.to_string())) {
+        return;
+    }
+    let (w, url) = (ui.as_weak(), url.to_string());
+    std::thread::spawn(move || {
+        let decoded = gifs::load(&url);
+        let _ = slint::invoke_from_event_loop(move || {
+            GIF_PENDING.with(|p| p.borrow_mut().remove(&url));
+            let Some(d) = decoded else { return };
+            let frames: Vec<Image> = d.frames.into_iter().map(Image::from_rgba8).collect();
+            GIF_CACHE.with(|c| {
+                let mut c = c.borrow_mut();
+                if c.len() > 120 {
+                    c.clear();
+                }
+                c.insert(url.clone(), (frames, d.frame_ms as i32));
+            });
+            if let Some(ui) = w.upgrade() {
+                patch_gifs(&ui, &url);
+            }
+        });
+    });
+}
+
+fn patch_gifs(ui: &AppWindow, url: &str) {
+    let g = ui.global::<Ui>();
+    let Some((frames, ms)) = gif_frames(url) else { return };
+    let msgs = g.get_messages();
+    for i in 0..msgs.row_count() {
+        if let Some(mut m) = msgs.row_data(i) {
+            if m.gif && m.gif_url == url {
+                m.frames = frames.clone();
+                m.ms = ms;
+                msgs.set_row_data(i, m);
+            }
+        }
+    }
+    for list in [g.get_gif_results(), g.get_gif_favs()] {
+        for i in 0..list.row_count() {
+            if let Some(mut it) = list.row_data(i) {
+                if it.preview == url {
+                    it.frames = frames.clone();
+                    it.ms = ms;
+                    list.set_row_data(i, it);
+                }
+            }
+        }
+    }
+}
+
+fn attach_gifs(ui: &AppWindow) {
+    let msgs = ui.global::<Ui>().get_messages();
+    for i in 0..msgs.row_count() {
+        let Some(mut m) = msgs.row_data(i) else { continue };
+        if !m.gif {
+            continue;
+        }
+        match gif_frames(&m.gif_url) {
+            Some((f, ms)) => {
+                m.frames = f;
+                m.ms = ms;
+                msgs.set_row_data(i, m);
+            }
+            None => request_gif(ui, &m.gif_url),
+        }
+    }
+}
+
+fn gif_item(ui: &AppWindow, url: &str, preview: &str, fav: bool) -> GifItem {
+    let (frames, ms) = gif_frames(preview).unwrap_or_else(|| {
+        request_gif(ui, preview);
+        (ModelRc::default(), 100)
+    });
+    GifItem { url: url.into(), preview: preview.into(), frames, ms, fav }
+}
+
+fn fill_gif_favs(ui: &AppWindow, favs: &[String]) {
+    let items: Vec<GifItem> = favs.iter().map(|u| gif_item(ui, u, u, true)).collect();
+    ui.global::<Ui>().set_gif_favs(model(items));
+    let res = ui.global::<Ui>().get_gif_results();
+    for i in 0..res.row_count() {
+        if let Some(mut it) = res.row_data(i) {
+            let f = favs.iter().any(|u| *u == it.url.as_str());
+            if f != it.fav {
+                it.fav = f;
+                res.set_row_data(i, it);
+            }
+        }
+    }
 }
 
 /// Wires one Ui callback with the window and the app state at hand.
@@ -497,16 +890,19 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_initials_of(|n| view::server_initials(&n).into());
         g.on_slug(|n| view::slug(&n).into());
         g.on_user_initials(|n| view::initials(&n).into());
+        g.on_rich(|t| StyledText::from_markdown(&t).unwrap_or_else(|_| StyledText::from_plain_text(&t)));
+        g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| ((*k).into(), legal_title(t).into())).collect()));
+        g.set_legal_id(LEGAL[0].0.into());
+        g.set_legal_text(md_lite(LEGAL[0].1));
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
     }
     refresh(&ui, &mut app.borrow_mut());
     {
         let a = app.borrow();
         let settings = a.data().map(|d| d.settings);
-        let calm = settings.as_ref().map(|s| s.reduce_motion).unwrap_or(false);
         let sound_on = settings.as_ref().map(|s| s.startup_sound).unwrap_or(true);
         let volume = settings.as_ref().map(|s| s.sound_volume).unwrap_or(0.6);
-        if calm || std::env::var_os("SUBNET_NO_INTRO").is_some() {
+        if std::env::var_os("SUBNET_NO_INTRO").is_some() {
             ui.set_intro(false);
         } else {
             if sound_on && std::env::var_os("SUBNET_STEPS").is_none() {
@@ -903,10 +1299,68 @@ fn main() -> Result<(), slint::PlatformError> {
                 "ui_sounds" => s.ui_sounds = v,
                 "startup_sound" => s.startup_sound = v,
                 "reduce_motion" => s.reduce_motion = v,
+                "underline_links" => s.underline_links = v,
+                "high_contrast" => s.high_contrast = v,
+                "dev_mode" => s.dev_mode = v,
+                "minimize_to_tray" => s.minimize_to_tray = v,
+                "start_with_windows" => {
+                    s.start_with_windows = v;
+                    autostart(v, s.start_minimized);
+                }
+                "start_minimized" => {
+                    s.start_minimized = v;
+                    if s.start_with_windows {
+                        autostart(true, v);
+                    }
+                }
+                "echo_cancellation" => s.echo_cancellation = v,
+                "auto_gain" => s.auto_gain = v,
+                "auto_sensitivity" => s.auto_sensitivity = v,
                 _ => {}
             }
             Ok(())
         });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_text, |ui, app, key, v| {
+        let v = v.to_string();
+        let _ = app.update(|d, _| {
+            let s = &mut d.settings;
+            match key.as_str() {
+                "theme" => s.theme = v,
+                "language" if v == "de" || v == "en" => s.language = v,
+                "time_format" if ["auto", "12", "24"].contains(&v.as_str()) => s.time_format = v,
+                "density" if ["compact", "standard", "spacious"].contains(&v.as_str()) => s.density = v,
+                "message_display" if v == "standard" || v == "compact" => s.message_display = v,
+                "noise_suppression" if ["off", "standard", "strong"].contains(&v.as_str()) => s.noise_suppression = v,
+                _ => {}
+            }
+            Ok(())
+        });
+        if key == "language" {
+            apply_language(&app);
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_number, |ui, app, key, v| {
+        let _ = app.update(|d, _| {
+            let s = &mut d.settings;
+            match key.as_str() {
+                "text_size" => s.text_size = v.clamp(12.0, 24.0).round(),
+                "group_gap" => s.group_gap = v.clamp(0.0, 24.0).round(),
+                "saturation" => s.saturation = v.clamp(0.0, 1.0),
+                "input_sensitivity" => s.input_sensitivity = v.clamp(0.0, 1.0),
+                "input_volume" => s.input_volume = v.clamp(0.0, 2.0),
+                "output_volume" => s.output_volume = v.clamp(0.0, 2.0),
+                _ => {}
+            }
+            Ok(())
+        });
+        if let Some(m) = app.mic.as_ref() {
+            if let Some(d) = app.data() {
+                m.configure(&d.settings);
+            }
+        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_set_volume, |ui, app, v| {
@@ -948,12 +1402,15 @@ fn main() -> Result<(), slint::PlatformError> {
             app.mic = None;
             t.stop();
             g.set_mic_level(0.0);
+            g.set_mic_raw(0.0);
+            g.set_mic_voice(false);
             g.set_mic_testing(false);
             if !on {
                 return;
             }
-            let device = app.data().and_then(|d| d.settings.input_device);
-            match audio::MicTest::start(device.as_deref()) {
+            let settings = app.data().map(|d| d.settings).unwrap_or_default();
+            let listen = g.get_mic_loopback();
+            match audio::MicTest::start(settings.input_device.as_deref(), settings.output_device.as_deref(), &settings, listen) {
                 Ok(test) => {
                     app.mic = Some(test);
                     g.set_mic_testing(true);
@@ -962,7 +1419,10 @@ fn main() -> Result<(), slint::PlatformError> {
                     t.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(50), move || {
                         let (Some(ui), Ok(app)) = (w2.upgrade(), a2.try_borrow()) else { return };
                         if let Some(m) = &app.mic {
-                            ui.global::<Ui>().set_mic_level(m.level());
+                            let g = ui.global::<Ui>();
+                            g.set_mic_level(m.level());
+                            g.set_mic_raw(m.raw());
+                            g.set_mic_voice(m.voice());
                         }
                     });
                 }
@@ -1131,8 +1591,10 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let (avatar, banner) = (app.draft_avatar.clone(), app.draft_banner.clone());
         let (bio, status, accent) = (g.get_d_bio().trim().to_string(), g.get_d_status().trim().to_string(), hex(g.get_d_accent()));
+        let pronouns = g.get_d_pronouns().trim().to_string();
         let r = app.update(|d, _| {
             let mut p = d.profile.clone();
+            p.pronouns = pronouns;
             p.bio = bio;
             p.status_text = status;
             p.accent_color = accent;
@@ -1145,6 +1607,187 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(()) => reset_draft(&ui, &mut app),
             Err(e) => g.set_d_error(e.into()),
         }
+    });
+
+    on!(ui, app, on_gif_search, |ui, app, q| {
+        let g = ui.global::<Ui>();
+        g.set_gif_loading(true);
+        g.set_gif_status("".into());
+        g.set_gif_results(model(vec![]));
+        let customer: String = app.me.as_ref().map(|m| m.id.chars().take(16).collect()).unwrap_or_default();
+        let favs = app.data().map(|d| d.settings.gif_favorites).unwrap_or_default();
+        let (w, q) = (ui.as_weak(), q.to_string());
+        std::thread::spawn(move || {
+            let r = gifs::search(&q, &customer);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                g.set_gif_loading(false);
+                match r {
+                    Ok(hits) if hits.is_empty() => g.set_gif_status("Nichts gefunden. Versuch ein anderes Wort.".into()),
+                    Ok(hits) => {
+                        let items: Vec<GifItem> = hits.iter().map(|h| gif_item(&ui, &h.url, &h.preview, favs.contains(&h.url))).collect();
+                        g.set_gif_results(model(items));
+                    }
+                    Err(e) => g.set_gif_status(
+                        match e.as_str() {
+                            "no_key" => "Die GIF-Suche wird gerade eingerichtet. Deine Favoriten gehen schon.",
+                            "offline" => "Keine Verbindung. Prüf dein Internet und versuch es nochmal.",
+                            _ => "Die Suche hat gerade nicht geklappt. Versuch es gleich nochmal.",
+                        }
+                        .into(),
+                    ),
+                }
+            });
+        });
+    });
+    on!(ui, app, on_gif_send, |ui, app, url| {
+        drop(app);
+        ui.global::<Ui>().invoke_send(url);
+    });
+    on!(ui, app, on_gif_fav, |ui, app, url, on| {
+        let u = url.to_string();
+        let r = app.update(move |d, _| {
+            let f = &mut d.settings.gif_favorites;
+            f.retain(|x| *x != u);
+            if on {
+                f.insert(0, u);
+                f.truncate(60);
+            }
+            Ok(f.clone())
+        });
+        if let Ok(favs) = r {
+            fill_gif_favs(&ui, &favs);
+            let msgs = ui.global::<Ui>().get_messages();
+            for i in 0..msgs.row_count() {
+                if let Some(mut m) = msgs.row_data(i) {
+                    if m.gif && m.gif_url == url && m.fav != on {
+                        m.fav = on;
+                        msgs.set_row_data(i, m);
+                    }
+                }
+            }
+        }
+    });
+
+    on!(ui, app, on_redeem_gift, |ui, app, code| {
+        let g = ui.global::<Ui>();
+        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let code = code.to_string();
+        let r = app.update(move |d, _| Ok(wallet::redeem(d, &code, &id)));
+        let (ok, msg) = match r {
+            Ok(Ok(m)) => (true, m),
+            Ok(Err(e)) => (false, e.to_string()),
+            Err(e) => (false, e),
+        };
+        g.set_wallet_ok(ok);
+        g.set_wallet_msg(msg.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_buy_item, |ui, app, id| {
+        let g = ui.global::<Ui>();
+        let id = id.to_string();
+        let r = app.update(move |d, _| {
+            let fiber = d.wallet.active("fiber").is_some();
+            Ok(wallet::buy(&mut d.wallet, &id, fiber))
+        });
+        let (ok, msg) = match r {
+            Ok(Ok(m)) => (true, m),
+            Ok(Err(e)) => (false, e.to_string()),
+            Err(e) => (false, e),
+        };
+        g.set_wallet_ok(ok);
+        g.set_wallet_msg(msg.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_subscribe, |ui, app, id| {
+        let g = ui.global::<Ui>();
+        let id = id.to_string();
+        let r = app.update(move |d, _| Ok(wallet::subscribe(&mut d.wallet, &id)));
+        let (ok, msg) = match r {
+            Ok(Ok(m)) => (true, m),
+            Ok(Err(e)) => (false, format!("{e} Lade Guthaben auf oder löse einen Code ein.")),
+            Err(e) => (false, e),
+        };
+        g.set_wallet_ok(ok);
+        g.set_wallet_msg(msg.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_claim_quest, |ui, app, id| {
+        let g = ui.global::<Ui>();
+        let id = id.to_string();
+        let r = app.update(move |d, _| Ok(wallet::claim(d, &id)));
+        let (ok, msg) = match r {
+            Ok(Ok(m)) => (true, m),
+            Ok(Err(e)) => (false, e.to_string()),
+            Err(e) => (false, e),
+        };
+        g.set_wallet_ok(ok);
+        g.set_wallet_msg(msg.into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_add_method, |ui, app, kind| {
+        let g = ui.global::<Ui>();
+        if let Some(amount) = kind.strip_prefix("topup:") {
+            // Paying needs the payment provider's checkout, which opens with the shop launch.
+            let cents: i64 = amount.parse().unwrap_or(0);
+            g.set_wallet_ok(false);
+            g.set_wallet_msg(format!("Aufladen von {} startet mit dem offiziellen Start der Zahlungen. Bis dahin wird nichts abgebucht. Guthaben gibt es solange über Geschenkcodes.", wallet::euro(cents)).into());
+            return;
+        }
+        let k = kind.to_string();
+        let _ = app.update(move |d, _| {
+            if !d.wallet.payment_methods.contains(&k) && d.wallet.payment_methods.len() < 8 {
+                d.wallet.payment_methods.push(k);
+            }
+            Ok(())
+        });
+        g.set_wallet_ok(true);
+        g.set_wallet_msg("Hinterlegt. Bei der ersten Zahlung meldest du dich beim Anbieter an. SUBNET speichert keine Kartennummern.".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_remove_method, |ui, app, kind| {
+        let k = kind.to_string();
+        let _ = app.update(move |d, _| {
+            d.wallet.payment_methods.retain(|m| *m != k);
+            Ok(())
+        });
+        ui.global::<Ui>().set_wallet_msg("".into());
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_equip, |ui, app, id| {
+        let id = id.to_string();
+        let _ = app.update(move |d, _| {
+            d.wallet.equipped = if id.is_empty() || !d.wallet.inventory.contains(&id) { None } else { Some(id) };
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_open_legal, |ui, app, id| {
+        let g = ui.global::<Ui>();
+        let (key, text) = LEGAL.iter().find(|(k, _)| *k == id.as_str()).unwrap_or(&LEGAL[0]);
+        g.set_legal_id((*key).into());
+        g.set_legal_text(md_lite(text));
+    });
+    on!(ui, app, on_dev_action, |ui, app, what| {
+        let g = ui.global::<Ui>();
+        match what.as_str() {
+            "open-data" => {
+                let _ = std::process::Command::new("explorer").arg(&app.dir).spawn();
+            }
+            "copy-info" => {
+                let info = dev_info(&ui, &app);
+                g.invoke_copy(info.into());
+            }
+            "intro" => {
+                ui.set_intro(true);
+            }
+            "quit" => {
+                let _ = slint::quit_event_loop();
+            }
+            _ => {}
+        }
+        g.set_dev_info(dev_info(&ui, &app).into());
     });
 
     on!(ui, app, on_redeem_badge, |ui, app, code| {
@@ -1330,7 +1973,13 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let w = ui.as_weak();
+        let a = app.clone();
         ui.on_win_close(move || {
+            let tray = a.borrow().data().map(|d| d.settings.minimize_to_tray).unwrap_or(true);
+            if !tray {
+                let _ = slint::quit_event_loop();
+                return;
+            }
             if let Some(ui) = w.upgrade() {
                 let _ = ui.hide();
             }
@@ -1381,7 +2030,12 @@ fn main() -> Result<(), slint::PlatformError> {
 
     devshot::start(&ui);
     let _tray = tray::start(&ui);
-    ui.show()?;
+    let hidden = _tray.is_some() && std::env::args().any(|a| a == "--minimized");
+    if hidden {
+        ui.set_intro(false);
+    } else {
+        ui.show()?;
+    }
     slint::run_event_loop_until_quit()?;
     std::process::exit(0)
 }

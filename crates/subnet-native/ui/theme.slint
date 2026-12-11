@@ -1,48 +1,145 @@
-// SUBNET design tokens: a warm cabin at night under a violet sky.
+// SUBNET design tokens. Every colour theme fills the same palette, so the
+// screens never need to know which one is active.
+export struct ThemePalette {
+    light: bool,
+    ink: color, rail: color, side: color, main: color, raised: color, float: color,
+    hover: color, active: color, dusk: color, haze: color,
+    line: color, line-strong: color,
+    starlight: color, mist: color, mist-dim: color,
+    orbit: color, nebula: color, link: color,
+}
+
+export struct ThemeInfo { id: string, name: string, swatch-a: color, swatch-b: color, swatch-c: color, light: bool }
+
 export global Theme {
-    out property <color> ink: #0d0b17;
-    out property <color> rail: #0a0812;
-    out property <color> side: #100d1a;
-    out property <color> main: #141120;
-    out property <color> raised: #1b1729;
-    out property <color> float: #1f1a30;
-    out property <color> hover: #cec0ff0f;
-    out property <color> active: #a082ff24;
-    out property <color> dusk: #15121f;
-    out property <color> haze: #201b31;
-    out property <color> ember: #ffb48c;
-    out property <color> ok: #7fe0b8;
-    out property <color> unread-a: #ff4fd8;
-    out property <color> unread-b: #8b5cff;
-    out property <color> link: #7fb2ff;
+    // Set from Rust: the account's theme, text size, density and so on.
+    in-out property <string> mode: "night";
+    in-out property <float> chat-size: 15;
+    in-out property <string> density: "standard";
+    in-out property <float> group-gap: 16;
+    in-out property <float> saturation: 1;
+    in-out property <bool> underline-links;
+    in-out property <bool> high-contrast;
+    in-out property <bool> compact-messages;
+    in-out property <bool> calm;
+
+    out property <[ThemeInfo]> themes: [
+        { id: "night", name: "Mitternacht", swatch-a: #141120, swatch-b: #7c4dff, swatch-c: #b44cf2, light: false },
+        { id: "sakura", name: "Sakura", swatch-a: #1d1218, swatch-b: #ff6fae, swatch-c: #ffb3d6, light: false },
+        { id: "ocean", name: "Tiefsee", swatch-a: #0d1620, swatch-b: #3fa7ff, swatch-c: #59e1d4, light: false },
+        { id: "forest", name: "Wald", swatch-a: #101814, swatch-b: #48c78e, swatch-c: #b4e36b, light: false },
+        { id: "github-dark", name: "Code Dunkel", swatch-a: #0d1117, swatch-b: #2f81f7, swatch-c: #30363d, light: false },
+        { id: "github-dimmed", name: "Code Gedimmt", swatch-a: #22272e, swatch-b: #539bf5, swatch-c: #444c56, light: false },
+        { id: "candy", name: "Zuckerwatte", swatch-a: #ffffff, swatch-b: #ff5fa2, swatch-c: #ffd1e6, light: true },
+        { id: "milk", name: "Erdbeermilch", swatch-a: #fff6f9, swatch-b: #e8578f, swatch-c: #ffffff, light: true },
+        { id: "lavender", name: "Lavendel", swatch-a: #f6f3ff, swatch-b: #8b6cff, swatch-c: #e4dcff, light: true },
+        { id: "mint", name: "Minze", swatch-a: #f1fbf7, swatch-b: #1fa97a, swatch-c: #c9f1e1, light: true },
+        { id: "peach", name: "Pfirsich", swatch-a: #fff6ef, swatch-b: #f07b4f, swatch-c: #ffd9c4, light: true },
+        { id: "github-light", name: "Code Hell", swatch-a: #ffffff, swatch-b: #0969da, swatch-c: #d0d7de, light: true },
+    ];
+
+    property <ThemePalette> p:
+        mode == "sakura" ? {
+            light: false, ink: #120b10, rail: #110a0e, side: #180f15, main: #1d1218, raised: #26171f, float: #2b1a24,
+            hover: #ffc0dc10, active: #ff6fae26, dusk: #1a1016, haze: #2a1922, line: #ffc0dc17, line-strong: #ffc0dc2e,
+            starlight: #fff0f6, mist: #c29bb0, mist-dim: #8a6878, orbit: #ff6fae, nebula: #ffb3d6, link: #ff9fca }
+        : mode == "candy" ? {
+            light: true, ink: #fff4f9, rail: #ffe4f0, side: #fff0f6, main: #ffffff, raised: #fff6fa, float: #ffffff,
+            hover: #ff5fa212, active: #ff5fa224, dusk: #ffeef5, haze: #ffe3ef, line: #ff5fa224, line-strong: #ff5fa240,
+            starlight: #3b1f30, mist: #8c647b, mist-dim: #b893a8, orbit: #ff5fa2, nebula: #ff8fc8, link: #e0457f }
+        : mode == "milk" ? {
+            light: true, ink: #fbeef3, rail: #f7dfe8, side: #fdf1f5, main: #fff8fa, raised: #ffffff, float: #ffffff,
+            hover: #e8578f10, active: #e8578f22, dusk: #fbe9f0, haze: #f6dbe5, line: #b4436c1f, line-strong: #b4436c38,
+            starlight: #3a2129, mist: #85626e, mist-dim: #b2939e, orbit: #e8578f, nebula: #f58bb4, link: #c93f75 }
+        : mode == "lavender" ? {
+            light: true, ink: #efeaff, rail: #e6dfff, side: #f1edff, main: #faf8ff, raised: #ffffff, float: #ffffff,
+            hover: #6b4dff10, active: #6b4dff22, dusk: #ece6ff, haze: #e2daff, line: #5b45b41f, line-strong: #5b45b438,
+            starlight: #241c3d, mist: #6c6489, mist-dim: #9f97ba, orbit: #7c5cff, nebula: #b08cff, link: #5b3fe0 }
+        : mode == "mint" ? {
+            light: true, ink: #e6f7f0, rail: #daf2e8, side: #ecf9f3, main: #f8fdfb, raised: #ffffff, float: #ffffff,
+            hover: #1fa97a10, active: #1fa97a22, dusk: #e3f6ee, haze: #d3efe3, line: #0f6e4f1f, line-strong: #0f6e4f38,
+            starlight: #12302a, mist: #557268, mist-dim: #8aa79c, orbit: #1fa97a, nebula: #4fcfa0, link: #13875f }
+        : mode == "peach" ? {
+            light: true, ink: #fff0e6, rail: #ffe5d6, side: #fff3eb, main: #fffaf6, raised: #ffffff, float: #ffffff,
+            hover: #f07b4f10, active: #f07b4f22, dusk: #ffece0, haze: #ffe0cf, line: #a8502a1f, line-strong: #a8502a38,
+            starlight: #3a2219, mist: #86665a, mist-dim: #b49a8f, orbit: #f07b4f, nebula: #ffa77f, link: #d1592d }
+        : mode == "ocean" ? {
+            light: false, ink: #08111a, rail: #070f17, side: #0b1621, main: #0d1a26, raised: #132433, float: #172a3b,
+            hover: #bfe3ff0f, active: #3fa7ff24, dusk: #0c1721, haze: #16293a, line: #bfe3ff17, line-strong: #bfe3ff2e,
+            starlight: #eaf6ff, mist: #8fa8bd, mist-dim: #5f7890, orbit: #3fa7ff, nebula: #59e1d4, link: #7fc4ff }
+        : mode == "forest" ? {
+            light: false, ink: #0a110d, rail: #08100b, side: #0e1712, main: #111c16, raised: #18261e, float: #1c2c23,
+            hover: #d0f5df0f, active: #48c78e24, dusk: #0f1913, haze: #1a2a21, line: #d0f5df17, line-strong: #d0f5df2e,
+            starlight: #ecfbf2, mist: #93ae9e, mist-dim: #62806e, orbit: #48c78e, nebula: #b4e36b, link: #7fd9ad }
+        : mode == "github-dark" ? {
+            light: false, ink: #010409, rail: #010409, side: #0d1117, main: #0d1117, raised: #161b22, float: #1c2128,
+            hover: #b1bac41a, active: #388bfd26, dusk: #0d1117, haze: #21262d, line: #30363d, line-strong: #484f58,
+            starlight: #e6edf3, mist: #8d96a0, mist-dim: #6e7681, orbit: #2f81f7, nebula: #a371f7, link: #4493f8 }
+        : mode == "github-dimmed" ? {
+            light: false, ink: #1c2128, rail: #1c2128, side: #22272e, main: #22272e, raised: #2d333b, float: #2d333b,
+            hover: #909dab1f, active: #4184e426, dusk: #22272e, haze: #373e47, line: #444c56, line-strong: #545d68,
+            starlight: #adbac7, mist: #768390, mist-dim: #636e7b, orbit: #539bf5, nebula: #b083f0, link: #539bf5 }
+        : mode == "github-light" ? {
+            light: true, ink: #f6f8fa, rail: #eaeef2, side: #f6f8fa, main: #ffffff, raised: #f6f8fa, float: #ffffff,
+            hover: #818b981a, active: #0969da1a, dusk: #f6f8fa, haze: #eaeef2, line: #d0d7de, line-strong: #afb8c1,
+            starlight: #1f2328, mist: #59636e, mist-dim: #818b98, orbit: #0969da, nebula: #8250df, link: #0969da }
+        : {
+            light: false, ink: #0d0b17, rail: #0a0812, side: #100d1a, main: #141120, raised: #1b1729, float: #1f1a30,
+            hover: #cec0ff0f, active: #a082ff24, dusk: #15121f, haze: #201b31, line: #cec0ff17, line-strong: #cec0ff2e,
+            starlight: #efeaff, mist: #9d95b9, mist-dim: #6b6585, orbit: #7c4dff, nebula: #b44cf2, link: #7fb2ff };
+
+    pure function tone(c: color) -> color {
+        if saturation >= 0.999 { return c; }
+        let h = c.to-hsv();
+        return hsv(h.hue, h.saturation * saturation, h.value, h.alpha);
+    }
+
+    out property <bool> light: p.light;
+    out property <color> ink: p.ink;
+    out property <color> rail: p.rail;
+    out property <color> side: p.side;
+    out property <color> main: p.main;
+    out property <color> raised: p.raised;
+    out property <color> float: p.float;
+    out property <color> hover: p.hover;
+    out property <color> active: p.active;
+    out property <color> dusk: p.dusk;
+    out property <color> haze: p.haze;
+    out property <color> ember: tone(#ffb48c);
+    out property <color> ok: tone(#7fe0b8);
+    out property <color> unread-a: tone(p.light ? p.orbit : #ff4fd8);
+    out property <color> unread-b: tone(p.light ? p.nebula : #8b5cff);
+    out property <color> link: tone(p.link);
     out property <length> titlebar: 40px;
     out property <easing> ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    out property <color> line: #cec0ff17;
-    out property <color> line-strong: #cec0ff2e;
-    out property <color> starlight: #efeaff;
-    out property <color> mist: #9d95b9;
-    out property <color> mist-dim: #6b6585;
-    out property <color> orbit: #7c4dff;
-    out property <color> nebula: #b44cf2;
-    out property <color> danger: #ff7a90;
-    out property <color> online: #3ddc97;
-    out property <color> busy: #ffc24d;
-    out property <color> dnd: #ff4d6d;
-    out property <color> offline: #8a849e;
-    out property <color> pink: #ff5fa2;
+    out property <color> line: high-contrast ? p.line-strong : p.line;
+    out property <color> line-strong: high-contrast ? p.starlight.with-alpha(0.45) : p.line-strong;
+    out property <color> starlight: p.starlight;
+    out property <color> mist: high-contrast ? p.starlight.mix(p.mist, 0.4) : p.mist;
+    out property <color> mist-dim: high-contrast ? p.mist : p.mist-dim;
+    out property <color> orbit: tone(p.orbit);
+    out property <color> nebula: tone(p.nebula);
+    out property <color> danger: tone(p.light ? #d93a57 : #ff7a90);
+    out property <color> online: tone(p.light ? #1f9e66 : #3ddc97);
+    out property <color> busy: tone(p.light ? #d99412 : #ffc24d);
+    out property <color> dnd: tone(p.light ? #e0304f : #ff4d6d);
+    out property <color> offline: p.light ? #9a93a8 : #8a849e;
+    out property <color> pink: tone(#ff5fa2);
     out property <length> r-sm: 8px;
     out property <length> r-md: 12px;
     out property <length> r-lg: 20px;
-    out property <duration> fast: 140ms;
-    out property <duration> med: 260ms;
+    out property <duration> fast: calm ? 0ms : 140ms;
+    out property <duration> med: calm ? 0ms : 260ms;
     out property <string> display: "Sora";
     out property <string> body: "Manrope";
+    // Row heights scale with the density setting.
+    out property <float> dense: density == "compact" ? 0.82 : density == "spacious" ? 1.18 : 1;
 
     public pure function status-color(kind: string) -> color {
         if kind == "busy" { return busy; }
         if kind == "dnd" { return dnd; }
         if kind == "offline" { return offline; }
-        if kind == "custom" { return #b44cf2; }
+        if kind == "custom" { return nebula; }
         return online;
     }
 }

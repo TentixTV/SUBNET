@@ -1,0 +1,278 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Toggle, FormLabel } from "widgets.slint";
+import { Ui } from "state.slint";
+import { Section, Card, Row, Segmented, StepSlider, Chip, Select, RadioRow } from "skit.slint";
+import { AppIcon } from "marks.slint";
+
+// A theme tile: a tiny window drawn in the theme's own colours.
+component ThemeTile inherits Rectangle {
+    in property <string> id;
+    in property <string> name;
+    in property <color> a;
+    in property <color> b;
+    in property <color> c;
+    in property <bool> light;
+    property <bool> on: Ui.s-theme == id;
+    width: 132px;
+    height: 112px;
+    VerticalLayout {
+        spacing: 8px;
+        Rectangle {
+            height: 78px;
+            border-radius: 14px;
+            background: a;
+            border-width: on ? 3px : 1px;
+            border-color: on ? Theme.orbit : (t.has-hover ? Theme.line-strong : Theme.line);
+            clip: true;
+            animate border-color { duration: Theme.fast; }
+            // sidebar strip
+            Rectangle { x: 0; width: 30px; background: light ? a.darker(6%) : a.brighter(12%); }
+            Rectangle { x: 8px; y: 12px; width: 14px; height: 14px; border-radius: 7px; background: b; }
+            Rectangle { x: 8px; y: 32px; width: 14px; height: 14px; border-radius: 7px; background: c; }
+            // chat lines
+            Rectangle { x: 40px; y: 14px; width: 60px; height: 8px; border-radius: 4px; background: b; }
+            Rectangle { x: 40px; y: 30px; width: 78px; height: 6px; border-radius: 3px; background: light ? #0000001f : #ffffff26; }
+            Rectangle { x: 40px; y: 42px; width: 52px; height: 6px; border-radius: 3px; background: light ? #0000001f : #ffffff26; }
+            Rectangle { x: 40px; y: 58px; width: 82px; height: 12px; border-radius: 6px; background: c.with-alpha(0.55); }
+            if on: Rectangle {
+                x: parent.width - 26px; y: 6px; width: 20px; height: 20px; border-radius: 10px; background: Theme.orbit;
+                Icon { d: Icons.check; size: 14px; tint: white; }
+            }
+        }
+        Text { text: name; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-text("theme", id); } }
+}
+
+// A sample chat to see text size, spacing and density at once.
+component ChatPreview inherits Rectangle {
+    border-radius: 16px;
+    background: Theme.main;
+    border-width: 1px;
+    border-color: Theme.line;
+    height: col.preferred-height;
+    col := VerticalLayout {
+        padding: 16px;
+        spacing: Theme.group-gap * 1px;
+        for m in [
+            { n: "Mira", c: #ff5fa2, t: "Hast du das neue Farbthema schon ausprobiert?" },
+            { n: "Kai", c: #7c4dff, t: "Ja, Zuckerwatte. Sieht richtig süß aus." },
+        ]: HorizontalLayout {
+            spacing: 12px;
+            if !Theme.compact-messages: Avatar { size: 36px * Theme.dense; name: Ui.user-initials(m.n); accent: m.c; }
+            VerticalLayout {
+                spacing: 2px;
+                alignment: center;
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if Theme.compact-messages: Text { text: Ui.clock-preview; color: Theme.mist-dim; font-size: Theme.chat-size * 0.8px; vertical-alignment: center; }
+                    Text { text: m.n; color: m.c; font-size: Theme.chat-size * 1px; font-weight: 700; }
+                    if !Theme.compact-messages: Text { text: "Heute um " + Ui.clock-preview; color: Theme.mist-dim; font-size: Theme.chat-size * 0.8px; vertical-alignment: center; }
+                    if Theme.compact-messages: Text { text: m.t; color: Theme.starlight; font-size: Theme.chat-size * 1px; wrap: word-wrap; }
+                }
+                if !Theme.compact-messages: Text { text: m.t; color: Theme.starlight; font-size: Theme.chat-size * 1px; wrap: word-wrap; }
+            }
+        }
+        HorizontalLayout {
+            alignment: start;
+            Text {
+                text: "subnet.app/hilfe";
+                color: Theme.link;
+                font-size: Theme.chat-size * 1px;
+                Rectangle { y: parent.height - 2px; height: 1px; background: Theme.link; visible: Theme.underline-links; }
+            }
+        }
+    }
+}
+
+export component AppearancePage inherits VerticalLayout {
+    Section {
+        sid: "a-theme"; first: true; title: "Farbthema";
+        hint: "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema.";
+        Text { text: "Dunkel"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+        Rectangle { height: 10px; }
+        Rectangle {
+            property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
+            height: Math.ceil(6 / cols) * 124px - 12px;
+            for t[i] in Theme.themes: ThemeTile {
+                visible: !t.light;
+                x: Math.mod(i - 0, cols) * 144px;
+                y: Math.floor((i - 0) / cols) * 124px;
+                width: 132px;
+                id: t.id; name: t.name; a: t.swatch-a; b: t.swatch-b; c: t.swatch-c; light: t.light;
+            }
+        }
+        Rectangle { height: 18px; }
+        Text { text: "Hell"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+        Rectangle { height: 10px; }
+        Rectangle {
+            property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
+            height: Math.ceil(6 / cols) * 124px - 12px;
+            for t[i] in Theme.themes: ThemeTile {
+                visible: t.light;
+                x: Math.mod(i - 6, cols) * 144px;
+                y: Math.floor((i - 6) / cols) * 124px;
+                width: 132px;
+                id: t.id; name: t.name; a: t.swatch-a; b: t.swatch-b; c: t.swatch-c; light: t.light;
+            }
+        }
+    }
+    Section {
+        sid: "a-messages"; prev: "a-theme"; title: "Nachrichten";
+        Card {
+            RadioRow { on: Ui.s-msg-display == "standard"; title: "Standard"; desc: "Mit Profilbild und Name über jeder Gruppe."; clicked => { Ui.set-text("message_display", "standard"); } }
+            RadioRow { on: Ui.s-msg-display == "compact"; title: "Kompakt"; desc: "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."; clicked => { Ui.set-text("message_display", "compact"); } }
+        }
+        Rectangle { height: 14px; }
+        ChatPreview { }
+    }
+    Section {
+        sid: "a-motion"; prev: "a-messages"; title: "Bewegung";
+        Card {
+            Row { title: "Weniger Bewegung"; desc: "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."; Toggle { checked: Ui.s-reduce-motion; toggled(v) => { Ui.set-flag("reduce_motion", v); } } }
+            Row { title: "Vollbild"; desc: "F11 schaltet jederzeit um."; last: true; Btn { kind: "ghost"; icon: Icons.fullscreen; text: "Umschalten"; clicked => { Ui.toggle-fullscreen(); } } }
+        }
+    }
+}
+
+export component AccessPage inherits VerticalLayout {
+    Section {
+        sid: "x-preview"; first: true; title: "Vorschau";
+        ChatPreview { }
+    }
+    Section {
+        sid: "x-text"; prev: "x-preview"; title: "Schrift";
+        Card {
+            Rectangle { height: 14px; }
+            HorizontalLayout {
+                Text { text: "Textgröße im Chat"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: Math.round(Ui.s-text-size) + " px"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
+            }
+            Rectangle { height: 12px; }
+            StepSlider { lo: 12; hi: 24; step: 1; value: Ui.s-text-size; ticks: ["12", "14", "15", "16", "18", "20", "24"]; changed-value(v) => { Ui.s-text-size = v; Theme.chat-size = v; } released => { Ui.set-number("text_size", Ui.s-text-size); } }
+            Rectangle { height: 14px; }
+        }
+    }
+    Section {
+        sid: "x-density"; prev: "x-text"; title: "Dichte";
+        hint: "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist.";
+        Card {
+            RadioRow { on: Ui.s-density == "compact"; title: "Kompakt"; desc: "Mehr auf einen Blick."; clicked => { Ui.set-text("density", "compact"); } }
+            RadioRow { on: Ui.s-density == "standard"; title: "Standard"; desc: "Die ausgewogene Mitte."; clicked => { Ui.set-text("density", "standard"); } }
+            RadioRow { on: Ui.s-density == "spacious"; title: "Luftig"; desc: "Größere Abstände, ruhiger fürs Auge."; clicked => { Ui.set-text("density", "spacious"); } }
+            Rectangle { height: 8px; }
+            HorizontalLayout {
+                Text { text: "Abstand zwischen Nachrichtengruppen"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: Math.round(Ui.s-group-gap) + " px"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
+            }
+            Rectangle { height: 12px; }
+            StepSlider { lo: 0; hi: 24; step: 2; value: Ui.s-group-gap; ticks: ["0", "4", "8", "16", "24"]; changed-value(v) => { Ui.s-group-gap = v; Theme.group-gap = v; } released => { Ui.set-number("group_gap", Ui.s-group-gap); } }
+            Rectangle { height: 14px; }
+        }
+    }
+    Section {
+        sid: "x-color"; prev: "x-density"; title: "Farbe & Kontrast";
+        Card {
+            Rectangle { height: 14px; }
+            HorizontalLayout {
+                Text { text: "Sättigung"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: Math.round(Ui.s-saturation * 100) + " %"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
+            }
+            Rectangle { height: 4px; }
+            Text { text: "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            Rectangle { height: 12px; }
+            StepSlider { lo: 0; hi: 1; step: 0.05; value: Ui.s-saturation; ticks: ["0 %", "50 %", "100 %"]; changed-value(v) => { Ui.s-saturation = v; Theme.saturation = v; } released => { Ui.set-number("saturation", Ui.s-saturation); } }
+            Rectangle { height: 10px; }
+            Row { title: "Höherer Kontrast"; desc: "Kräftigere Linien und hellere Zweittexte."; Toggle { checked: Ui.s-high-contrast; toggled(v) => { Ui.set-flag("high_contrast", v); } } }
+            Row { title: "Links immer unterstreichen"; desc: "Damit Links nicht nur an der Farbe zu erkennen sind."; last: true; Toggle { checked: Ui.s-underline; toggled(v) => { Ui.set-flag("underline_links", v); } } }
+        }
+    }
+}
+
+export component LanguagePage inherits VerticalLayout {
+    Section {
+        sid: "l-lang"; first: true; title: "Sprache";
+        hint: "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen.";
+        Card {
+            for l[i] in [
+                { id: "de", name: "Deutsch", native: "Deutsch", ready: true },
+                { id: "en", name: "Englisch", native: "English", ready: false },
+                { id: "ja", name: "Japanisch", native: "日本語", ready: false },
+                { id: "ru", name: "Russisch", native: "Русский", ready: false },
+                { id: "es", name: "Spanisch", native: "Español", ready: false },
+                { id: "fr", name: "Französisch", native: "Français", ready: false },
+                { id: "tr", name: "Türkisch", native: "Türkçe", ready: false },
+                { id: "pl", name: "Polnisch", native: "Polski", ready: false },
+            ]: Rectangle {
+                height: 56px;
+                opacity: l.ready ? 1 : 0.55;
+                Rectangle {
+                    x: 0; y: 18px; width: 20px; height: 20px; border-radius: 10px;
+                    border-width: 2px; border-color: Ui.s-language == l.id ? Theme.orbit : Theme.line-strong;
+                    if Ui.s-language == l.id: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+                }
+                Text { x: 34px; y: 9px; text: l.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { x: 34px; y: 30px; text: l.native; color: Theme.mist; font-size: 13px; }
+                if !l.ready: Chip { x: parent.width - self.width; y: 17px; text: "Kommt bald"; tone: Theme.mist; }
+                if i < 7: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                TouchArea { enabled: l.ready; mouse-cursor: l.ready ? pointer : default; clicked => { Ui.set-text("language", l.id); } }
+            }
+        }
+    }
+    Section {
+        sid: "l-time"; prev: "l-lang"; title: "Zeitformat";
+        Card {
+            Row {
+                title: "Uhrzeit";
+                desc: "Jetzt: " + Ui.clock-preview + (Ui.s-time-format == "auto" ? " (Auto folgt deiner App-Sprache)" : "");
+                last: true;
+                Segmented {
+                    value: Ui.s-time-format;
+                    options: [{ id: "auto", label: "Auto" }, { id: "12", label: "12 Std." }, { id: "24", label: "24 Std." }];
+                    picked(v) => { Ui.set-text("time_format", v); }
+                }
+            }
+        }
+    }
+}
+
+export component SystemPage inherits VerticalLayout {
+    Section {
+        sid: "w-tray"; first: true; title: "Infobereich";
+        Card {
+            Row { title: "Beim Schließen in den Infobereich"; desc: "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."; Toggle { checked: Ui.s-tray; toggled(v) => { Ui.set-flag("minimize_to_tray", v); } } }
+            Row { title: "SUBNET beenden"; desc: "Schließt SUBNET ganz, auch im Infobereich."; last: true; Btn { kind: "ghost"; text: "Jetzt beenden"; clicked => { Ui.dev-action("quit"); } } }
+        }
+    }
+    Section {
+        sid: "w-start"; prev: "w-tray"; title: "Start";
+        Card {
+            Row { title: "Mit Windows starten"; desc: "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."; Toggle { checked: Ui.s-autostart; toggled(v) => { Ui.set-flag("start_with_windows", v); } } }
+            Row { title: "Versteckt starten"; desc: "Beim Windows-Start nur im Infobereich, ohne Fenster."; last: true; Toggle { checked: Ui.s-start-min; toggled(v) => { Ui.set-flag("start_minimized", v); } } }
+        }
+    }
+}
+
+export component AdvancedPage inherits VerticalLayout {
+    Section {
+        sid: "d-dev"; first: true; title: "Entwickler";
+        Card {
+            Row {
+                title: "Entwicklermodus";
+                desc: "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen.";
+                last: true;
+                Toggle { checked: Ui.s-dev-mode; toggled(v) => { Ui.set-flag("dev_mode", v); } }
+            }
+        }
+    }
+    if Ui.s-dev-mode: Section {
+        sid: "d-tools"; prev: "d-dev"; title: "Werkzeuge";
+        Card {
+            Row { title: "Datenordner öffnen"; desc: "Dein Konto, Server und Nachrichten als Dateien."; Btn { kind: "ghost"; text: "Öffnen"; clicked => { Ui.dev-action("open-data"); } } }
+            Row { title: "Start-Animation zeigen"; desc: "Spielt das Intro noch einmal ab."; Btn { kind: "ghost"; text: "Abspielen"; clicked => { Ui.dev-action("intro"); } } }
+            Row { title: "Technische Infos kopieren"; desc: "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."; last: true; Btn { kind: "ghost"; text: "Kopieren"; clicked => { Ui.dev-action("copy-info"); } } }
+        }
+    }
+}

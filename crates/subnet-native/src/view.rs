@@ -77,6 +77,18 @@ fn day_label(ts: u64) -> String {
     }
 }
 
+/// Clock time in the account's format: "24", "12" or "auto" (12 h for English).
+pub fn clock(ts: u64, s: &subnet_core::userdata::Settings) -> String {
+    let twelve = s.time_format == "12" || (s.time_format == "auto" && s.language == "en");
+    let Some(t) = Local.timestamp_opt(ts as i64, 0).single() else { return String::new() };
+    if twelve {
+        let h = t.format("%I").to_string();
+        format!("{}:{} {}", h.trim_start_matches('0'), t.format("%M"), t.format("%p"))
+    } else {
+        t.format("%H:%M").to_string()
+    }
+}
+
 pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -> Vec<MessageItem> {
     let mut out = Vec::new();
     let mut last_author = String::new();
@@ -88,7 +100,7 @@ pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -
         let head = new_day || m.author_id != last_author || m.created_at.saturating_sub(last_ts) > 7 * 60;
         let mine = m.author_id == me.id;
         let name = if mine { me.display_name.clone() } else { "Unbekannt".into() };
-        let time = Local.timestamp_opt(m.created_at as i64, 0).single().map(|t| t.format("%H:%M").to_string()).unwrap_or_default();
+        let time = clock(m.created_at, &data.settings);
         out.push(MessageItem {
             id: m.id.clone().into(),
             author: name.clone().into(),
@@ -100,6 +112,11 @@ pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -
             head,
             day: if new_day { day.clone() } else { String::new() }.into(),
             mine,
+            gif: crate::gifs::is_gif_message(&m.content),
+            gif_url: m.content.trim().into(),
+            frames: Default::default(),
+            ms: 100,
+            fav: data.settings.gif_favorites.iter().any(|f| f == m.content.trim()),
         });
         last_author = m.author_id.clone();
         last_day = day;
@@ -114,7 +131,7 @@ pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
     let mut md = String::new();
     for part in links::split(text) {
         match part {
-            links::Part::Text(t) => md.push_str(&links::escape(t)),
+            links::Part::Text(t) => md.push_str(&links::escape_inline(t)),
             links::Part::Link(l) => {
                 let label = links::escape(&l.url);
                 let target = l.url.replace('>', "%3E").replace(' ', "%20");

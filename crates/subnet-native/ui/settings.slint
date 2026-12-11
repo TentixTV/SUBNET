@@ -4,193 +4,42 @@ import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widg
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
-import { BadgeItem } from "types.slint";
+import { BadgeItem, TierItem } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
+import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, AlphaPill, StepSlider, Segmented, Chip } from "skit.slint";
+import { ProfilePage } from "profile.slint";
+import { AppearancePage, AccessPage, LanguagePage, SystemPage, AdvancedPage } from "look.slint";
+import { WalletPage, GiftsPage, ShopPage, QuestsPage, SubscriptionsPage, LegalPage } from "billing.slint";
 
-component AlphaPill inherits Rectangle {
-    width: 74px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
-    Text { text: "α  Alpha"; color: #a9c4ff; font-size: 12.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-}
+struct SubEntry { id: string, label: string }
+struct NavEntry { id: string, label: string, icon: string, tint: color, keywords: string, subs: [SubEntry] }
 
-struct NavEntry { id: string, label: string, icon: string, tint: color, keywords: string }
-
-component NavLink inherits Rectangle {
+component NavLink inherits VerticalLayout {
     in property <NavEntry> e;
     property <bool> on: Ui.settings-section == e.id;
-    height: 38px;
-    border-radius: Theme.r-sm;
-    background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
-    if on: Rectangle { x: 0; y: 10px; width: 3px; height: 18px; border-radius: 2px; background: e.tint; }
-    if e.id == "fiber": FiberMark { x: 12px; y: 10px; size: 18px; live: true; }
-    if e.id == "uplinks": UplinkMark { x: 12px; y: 10px; size: 18px; }
-    if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: 10px; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
-    Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
-    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = e.id; } }
-}
-
-// One labelled line of a panel, with its control on the right.
-component Row inherits Rectangle {
-    in property <string> title;
-    in property <string> desc;
-    in property <bool> last;
-    height: max(txt.preferred-height + 28px, 64px);
-    txt := VerticalLayout {
-        x: 0;
-        width: parent.width - ctrl.preferred-width - 24px;
-        alignment: center;
-        spacing: 3px;
-        Text { text: title; color: Theme.starlight; font-size: 15px; font-weight: 700; wrap: word-wrap; }
-        if desc != "": Text { text: desc; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
-    }
-    ctrl := HorizontalLayout {
-        x: parent.width - self.preferred-width;
-        y: (parent.height - self.preferred-height) / 2;
-        width: self.preferred-width;
-        height: self.preferred-height;
-        spacing: 10px;
-        @children
-    }
-    if !last: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
-}
-
-component Card inherits Rectangle {
-    in property <string> tone;
-    border-radius: 16px;
-    background: Theme.raised;
-    border-width: 1px;
-    border-color: tone == "danger" ? #ff4d6d40 : Theme.line;
-    height: inner.preferred-height;
-    inner := VerticalLayout {
-        padding-left: 20px;
-        padding-right: 20px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        @children
-    }
-}
-
-component SectionTitle inherits Text {
-    font-family: Theme.display;
-    font-size: 17px;
-    font-weight: 600;
-    color: Theme.starlight;
-}
-
-component Gap inherits Rectangle { height: 22px; }
-
-component RadioRow inherits Rectangle {
-    in property <bool> on;
-    in property <string> title;
-    in property <string> desc;
-    callback clicked();
-    height: 62px;
     Rectangle {
-        x: 0; y: 21px; width: 20px; height: 20px; border-radius: 10px;
-        border-width: 2px; border-color: on ? Theme.orbit : Theme.line-strong;
-        if on: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+        height: 38px * Theme.dense;
+        border-radius: Theme.r-sm;
+        background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+        if on: Rectangle { x: 0; y: (parent.height - 18px) / 2; width: 3px; height: 18px; border-radius: 2px; background: e.tint; }
+        if e.id == "fiber": FiberMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; live: true; }
+        if e.id == "uplinks": UplinkMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; }
+        if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: (parent.height - 18px) / 2; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
+        Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+        t := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = e.id; } }
     }
-    Text { x: 34px; y: 12px; text: title; color: Theme.starlight; font-weight: 700; font-size: 15px; }
-    Text { x: 34px; y: 33px; text: desc; color: Theme.mist; font-size: 13.5px; }
-    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-// Dropdown for devices.
-component Select inherits Rectangle {
-    in property <string> value;
-    in property <[string]> options;
-    callback picked(string);
-    width: 260px;
-    height: 40px;
-    border-radius: Theme.r-sm;
-    background: Theme.rail;
-    border-width: 1px;
-    border-color: t.has-hover ? Theme.line-strong : Theme.line;
-    Text { x: 12px; width: parent.width - 40px; height: parent.height; text: value == "" ? "Standard" : value; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
-    Icon { x: parent.width - 28px; y: 11px; d: Icons.chevron-down; size: 18px; }
-    t := TouchArea { mouse-cursor: pointer; clicked => { pop.show(); } }
-    pop := PopupWindow {
-        y: root.height + 4px;
-        width: root.width;
-        Panel {
-            height: min(rows.preferred-height, 300px);
-            Flickable {
-                content-height: rows.preferred-height;
-                rows := VerticalLayout {
-                    padding: 6px;
-                    MenuRow { text: "Standard"; clicked => { root.picked(""); } }
-                    for o in options: MenuRow { text: o; clicked => { root.picked(o); } }
-                }
-            }
-        }
-    }
-}
-
-component Kbd inherits Rectangle {
-    in property <string> text;
-    width: l.preferred-width + 16px;
-    height: 26px;
-    border-radius: 6px;
-    background: Theme.rail;
-    border-width: 1px;
-    border-color: Theme.line-strong;
-    l := Text { text: root.text; color: Theme.starlight; font-size: 12.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-}
-
-// Banner, avatar, name and badges: the account card and the profile preview.
-component ProfileCard inherits Rectangle {
-    in property <string> name;
-    in property <color> accent;
-    in property <bool> has-avatar;
-    in property <image> avatar;
-    in property <bool> has-banner;
-    in property <image> banner;
-    in property <string> status;
-    in property <string> bio;
-    in property <bool> details: true;
-    border-radius: 18px;
-    background: Theme.rail;
-    border-width: 1px;
-    border-color: Theme.line;
-    clip: true;
-    height: col.preferred-height;
-    col := VerticalLayout {
-        Rectangle {
-            height: 96px;
-            background: @linear-gradient(120deg, accent.brighter(20%) 0%, accent.darker(30%) 100%);
-            if has-banner: Image { width: parent.width; height: parent.height; source: banner; image-fit: cover; }
-        }
-        Rectangle {
-            height: 54px;
-            Rectangle {
-                x: 16px; y: -46px; width: 96px; height: 96px; border-radius: 48px; background: Theme.rail;
-                Avatar { x: 6px; y: 6px; size: 84px; name: Ui.user-initials(name); accent: accent; has-image: has-avatar; image: avatar; presence: Ui.presence; ring: Theme.rail; }
-            }
-        }
-        VerticalLayout {
-            padding: 18px;
-            padding-top: 0px;
-            spacing: 6px;
-            Text { text: name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                Text { text: "@" + Ui.username; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
-                AlphaPill { }
-                for b in Ui.my-badges: BadgeIcon { id: b; size: 20px; visible: b != "alpha"; width: b == "alpha" ? 0px : 20px; }
-            }
-            if details && status != "": Rectangle {
-                height: 36px;
-                border-radius: Theme.r-sm;
-                background: Theme.raised;
-                Icon { x: 10px; y: 9px; d: Icons.smile; size: 18px; }
-                Text { x: 36px; height: 36px; text: status; color: Theme.starlight; font-size: 14px; vertical-alignment: center; }
-            }
-            if details && bio != "": FormLabel { text: "Über mich"; }
-            if details && bio != "": Text { text: bio; color: Theme.starlight; font-size: 14px; wrap: word-wrap; }
-            if details: FormLabel { text: "Dabei seit"; }
-            if details: Text { text: Ui.member-since; color: Theme.starlight; font-size: 14px; }
+    if on && e.subs.length > 0: VerticalLayout {
+        padding-left: 22px;
+        padding-top: 2px;
+        padding-bottom: 6px;
+        for sub[i] in e.subs: Rectangle {
+            property <bool> cur: Spy.active == sub.id || (i == 0 && Spy.active == "");
+            height: 30px * Theme.dense;
+            Rectangle { x: 0; width: 2px; background: cur ? e.tint : Theme.line; animate background { duration: Theme.fast; } }
+            Text { x: 14px; height: parent.height; text: sub.label; color: cur ? Theme.starlight : (st.has-hover ? Theme.starlight : Theme.mist); font-size: 13.5px; font-weight: cur ? 700 : 500; vertical-alignment: center; animate color { duration: Theme.fast; } }
+            st := TouchArea { mouse-cursor: pointer; clicked => { Spy.target = sub.id; Spy.token += 1; Spy.active = sub.id; } }
         }
     }
 }
@@ -198,173 +47,60 @@ component ProfileCard inherits Rectangle {
 component AccountPage inherits VerticalLayout {
     property <bool> copied;
     spacing: 0px;
-    Rectangle {
-        border-radius: 18px;
-        background: Theme.rail;
-        border-width: 1px;
-        border-color: Theme.line;
-        clip: true;
-        height: ac.preferred-height;
-        ac := VerticalLayout {
-            Rectangle {
-                height: 100px;
-                background: @linear-gradient(120deg, Ui.accent.brighter(20%) 0%, Ui.accent.darker(30%) 100%);
-                if Ui.has-banner: Image { width: parent.width; height: parent.height; source: Ui.banner; image-fit: cover; }
-            }
-            Rectangle {
-                height: 66px;
+    ct := Timer { interval: 1500ms; running: false; triggered => { copied = false; self.running = false; } }
+    Section {
+        sid: "acc-card"; first: true;
+        Rectangle {
+            border-radius: 18px;
+            background: Theme.rail;
+            border-width: 1px;
+            border-color: Theme.line;
+            clip: true;
+            height: ac.preferred-height;
+            ac := VerticalLayout {
                 Rectangle {
-                    x: 14px; y: -42px; width: 92px; height: 92px; border-radius: 46px; background: Theme.rail;
-                    Avatar { x: 6px; y: 6px; size: 80px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
+                    height: 100px;
+                    background: @linear-gradient(120deg, Ui.accent.brighter(20%) 0%, Ui.accent.darker(30%) 100%);
+                    if Ui.has-banner: Image { width: parent.width; height: parent.height; source: Ui.banner; image-fit: cover; }
                 }
-                Text { x: 118px; y: 4px; text: Ui.display-name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-                AlphaPill { x: 118px; y: 34px; }
-            }
-            HorizontalLayout {
-                padding: 16px;
-                padding-top: 0px;
-                Card {
-                    Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
-                    Row { title: "Benutzername"; desc: "@" + Ui.username + " · kann nicht geändert werden"; }
-                    Row { title: "E-Mail-Adresse"; desc: Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: Ui.email != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
-                    Row {
-                        title: "SUBNET-ID"; desc: Ui.subnet-id; last: true;
-                        Btn { kind: "ghost"; text: copied ? "Kopiert" : "Kopieren"; clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; } }
+                Rectangle {
+                    height: 66px;
+                    Rectangle {
+                        x: 14px; y: -42px; width: 92px; height: 92px; border-radius: 46px; background: Theme.rail;
+                        Avatar { x: 6px; y: 6px; size: 80px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
+                    }
+                    Text { x: 118px; y: 4px; text: Ui.display-name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
+                    AlphaPill { x: 118px; y: 34px; }
+                }
+                HorizontalLayout {
+                    padding: 16px;
+                    padding-top: 0px;
+                    Card {
+                        Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
+                        Row { title: "Benutzername"; desc: "@" + Ui.username + " · kann nicht geändert werden"; }
+                        Row { title: "E-Mail-Adresse"; desc: Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: Ui.email != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
+                        Row {
+                            title: "SUBNET-ID"; desc: Ui.subnet-id; last: true;
+                            Btn { kind: "ghost"; text: copied ? "Kopiert" : "Kopieren"; clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; } }
+                        }
                     }
                 }
             }
         }
     }
-    ct := Timer { interval: 1500ms; running: false; triggered => { copied = false; self.running = false; } }
-    Gap { }
-    SectionTitle { text: "Passwort & Sicherheit"; }
-    Rectangle { height: 12px; }
-    Card {
-        Row { title: "Passwort"; desc: "Mit Argon2id geschützt und nur auf diesem Gerät gespeichert."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
-        Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen nur auf diesem PC. Es gibt keinen SUBNET-Server, der mitliest."; last: true; }
-    }
-    Gap { }
-    SectionTitle { text: "Konto entfernen"; }
-    Rectangle { height: 12px; }
-    Card {
-        tone: "danger";
-        Row { title: "Konto löschen"; desc: "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."; last: true; Btn { kind: "danger"; text: "Konto löschen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "delete"; } } }
-    }
-}
-
-component ProfilePage inherits Rectangle {
-    property <bool> own-color;
-    property <bool> dirty: Ui.d-name != Ui.display-name || Ui.d-bio != Ui.bio || Ui.d-status != Ui.status-text || Ui.d-accent != Ui.accent || Ui.d-media-dirty;
-    height: max(row.preferred-height, 10px) + (dirty ? 80px : 0px);
-    row := HorizontalLayout {
-        y: 0;
-        height: self.preferred-height;
-        spacing: 28px;
-        alignment: start;
-        VerticalLayout {
-            spacing: 0px;
-            horizontal-stretch: 1;
-            FormLabel { text: "Anzeigename"; }
-            Rectangle { height: 6px; }
-            Input { text <=> Ui.d-name; }
-            Rectangle { height: 16px; }
-            FormLabel { text: "Profilbild"; }
-            Rectangle { height: 8px; }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                Btn { icon: Icons.upload; text: "Bild oder GIF hochladen"; clicked => { Ui.draft-pick("avatar"); } }
-                if Ui.d-has-avatar: Btn { kind: "ghost"; text: "Entfernen"; clicked => { Ui.draft-clear("avatar"); } }
-            }
-            Rectangle { height: 16px; }
-            FormLabel { text: "Banner"; }
-            Rectangle { height: 8px; }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                Btn { kind: "ghost"; icon: Icons.image; text: "Banner wählen"; clicked => { Ui.draft-pick("banner"); } }
-                if Ui.d-has-banner: Btn { kind: "ghost"; text: "Entfernen"; clicked => { Ui.draft-clear("banner"); } }
-            }
-            Rectangle { height: 8px; }
-            Text { text: "PNG, JPG, WEBP oder GIF bis 10 MB. GIFs sind für alle kostenlos."; color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
-            Rectangle { height: 16px; }
-            FormLabel { text: "Profilfarbe"; }
-            Rectangle { height: 8px; }
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-                for c in Palette.colors: Rectangle {
-                    width: 30px; height: 30px; border-radius: 15px; background: c;
-                    border-width: c == Ui.d-accent ? 2px : 0px; border-color: white;
-                    TouchArea { mouse-cursor: pointer; clicked => { Ui.d-accent = c; } }
-                }
-                Rectangle {
-                    width: 30px; height: 30px; border-radius: 15px;
-                    background: @linear-gradient(135deg, #ff5f6d 0%, #ffc371 30%, #47e6a0 55%, #5b8cff 80%, #c65bff 100%);
-                    border-width: own-color ? 2px : 0px; border-color: white;
-                    Icon { x: 7px; y: 7px; d: Icons.plus; size: 16px; tint: white; }
-                    TouchArea { mouse-cursor: pointer; clicked => { own-color = !own-color; if own-color { cp.set-from(Ui.d-accent); } } }
-                }
-            }
-            if own-color: Rectangle { height: 12px; }
-            cp := ColorPicker {
-                visible: own-color;
-                height: own-color ? 182px : 0px;
-                changed(c) => { Ui.d-accent = c; }
-            }
-            Rectangle { height: 16px; }
-            FormLabel { text: "Statustext"; }
-            Rectangle { height: 6px; }
-            Input { placeholder: "Woran arbeitest du gerade?"; text <=> Ui.d-status; }
-            Rectangle { height: 16px; }
-            HorizontalLayout {
-                FormLabel { text: "Über mich"; }
-                Text { text: 190 - Ui.d-bio.character-count; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; }
-            }
-            Rectangle { height: 6px; }
-            Rectangle {
-                height: 110px;
-                border-radius: Theme.r-sm;
-                background: Theme.rail;
-                border-width: 1px;
-                border-color: bio.has-focus ? Theme.orbit : Theme.line;
-                if Ui.d-bio == "": Text { x: 12px; y: 12px; text: "Ein paar Worte über dich"; color: Theme.mist-dim; font-size: 15px; }
-                bio := TextInput {
-                    x: 12px; y: 12px; width: parent.width - 24px; height: parent.height - 24px;
-                    text <=> Ui.d-bio;
-                    color: Theme.starlight; font-size: 15px; wrap: word-wrap;
-                    single-line: false;
-                }
-            }
-            if Ui.d-error != "": Rectangle { height: 10px; }
-            if Ui.d-error != "": Text { text: Ui.d-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
-        }
-        VerticalLayout {
-            width: 300px;
-            spacing: 8px;
-            alignment: start;
-            FormLabel { text: "Vorschau"; }
-            ProfileCard {
-                name: Ui.d-name; accent: Ui.d-accent; has-avatar: Ui.d-has-avatar; avatar: Ui.d-avatar;
-                has-banner: Ui.d-has-banner; banner: Ui.d-banner; status: Ui.d-status; bio: Ui.d-bio;
-            }
+    Section {
+        sid: "acc-security"; prev: "acc-card"; title: "Passwort & Sicherheit";
+        Card {
+            Row { title: "Passwort"; desc: "Mit Argon2id geschützt und nur auf diesem Gerät gespeichert."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
+            Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen nur auf diesem PC. Es gibt keinen SUBNET-Server, der mitliest."; last: true; }
         }
     }
-    if dirty: Rectangle {
-        y: row.preferred-height + 20px;
-        height: 58px;
-        border-radius: Theme.r-md;
-        background: Theme.rail;
-        border-width: 1px;
-        border-color: Theme.line-strong;
-        drop-shadow-blur: 20px;
-        drop-shadow-color: #00000080;
-        Text { x: 18px; height: 58px; text: "Du hast ungespeicherte Änderungen."; color: Theme.starlight; font-size: 14.5px; font-weight: 600; vertical-alignment: center; }
-        Text {
-            x: parent.width - 230px; height: 58px; text: "Zurücksetzen"; color: rt.has-hover ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 600; vertical-alignment: center;
-            rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.draft-reset(); } }
+    Section {
+        sid: "acc-remove"; prev: "acc-security"; title: "Konto entfernen";
+        Card {
+            tone: "danger";
+            Row { title: "Konto löschen"; desc: "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."; last: true; Btn { kind: "danger"; text: "Konto löschen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "delete"; } } }
         }
-        Btn { x: parent.width - self.width - 12px; y: 10px; width: 120px; text: "Speichern"; clicked => { Ui.save-profile(); } }
     }
 }
 
@@ -400,89 +136,160 @@ component StatusPage inherits VerticalLayout {
 }
 
 
+// One tier ladder: the current badge large on top, every tier below.
+component TierTrack inherits VerticalLayout {
+    in property <[TierItem]> tiers;
+    in property <TierItem> cur;
+    in property <string> next;
+    in property <string> lead;
+    in property <color> tone;
+    property <int> hover: -1;
+    spacing: 14px;
+    Rectangle {
+        height: 150px;
+        border-radius: 20px;
+        clip: true;
+        background: @linear-gradient(115deg, tone.with-alpha(0.28) 0%, Theme.raised 65%);
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        Rectangle {
+            x: 24px; y: 15px; width: 120px; height: 120px;
+            BadgeIcon { size: 104px; has-img: true; img: cur.img; live: cur.owned; opacity: cur.owned ? 1 : 0.35; }
+        }
+        VerticalLayout {
+            x: 168px;
+            width: parent.width - 190px;
+            alignment: center;
+            spacing: 6px;
+            Text { text: lead; color: tone; font-size: 12.5px; font-weight: 800; }
+            Text { text: cur.owned ? cur.name : "Noch keine Stufe"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+            Text { text: next; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+        }
+    }
+    Rectangle {
+        height: max(1, Math.ceil(tiers.length / 8)) * 82px;
+        for t[i] in tiers: Rectangle {
+            x: Math.mod(i, 8) * (parent.width / 8);
+            y: Math.floor(i / 8) * 82px;
+            width: parent.width / 8;
+            height: 78px;
+            border-radius: 12px;
+            background: t.current ? tone.with-alpha(0.16) : (ta.has-hover ? Theme.hover : transparent);
+            BadgeIcon { y: 6px; size: 44px; has-img: true; img: t.img; opacity: t.owned ? 1 : 0.28; }
+            if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
+            Text { y: 54px; width: parent.width; text: t.need; color: t.owned ? Theme.starlight : Theme.mist-dim; font-size: 11px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+            ta := TouchArea { changed has-hover => { if self.has-hover { hover = i; } else if hover == i { hover = -1; } } }
+        }
+    }
+    if hover >= 0: Text { text: tiers[hover].name + ": " + (tiers[hover].owned ? "freigeschaltet" : "ab " + tiers[hover].need); color: Theme.mist; font-size: 13px; }
+}
+
 component BadgesPage inherits VerticalLayout {
     property <int> sel: 3;
     property <string> code;
     property <BadgeItem> info: Ui.badges[sel];
     spacing: 0px;
-    HorizontalLayout {
-        spacing: 18px;
-        Rectangle {
-            width: 236px;
-            height: 236px;
-            border-radius: 18px;
-            background: Theme.raised;
-            border-width: 1px;
-            border-color: Theme.line;
-            for b[i] in Ui.badges: Rectangle {
-                x: 14px + Math.mod(i, 3) * 72px;
-                y: 14px + Math.floor(i / 3) * 72px;
-                width: 64px;
-                height: 64px;
-                border-radius: 14px;
-                background: sel == i ? #7c4dff2e : (bt.has-hover ? Theme.hover : Theme.rail);
+    Section {
+        sid: "b-team"; first: true; title: "Team-Abzeichen";
+        HorizontalLayout {
+            spacing: 18px;
+            Rectangle {
+                width: 236px;
+                height: 236px;
+                border-radius: 18px;
+                background: Theme.raised;
                 border-width: 1px;
-                border-color: sel == i ? #7c4dff99 : Theme.line;
-                BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.4; }
-                if !b.owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
-                bt := TouchArea { mouse-cursor: pointer; clicked => { sel = i; } }
-            }
-        }
-        Rectangle {
-            border-radius: 18px;
-            background: Theme.raised;
-            border-width: 1px;
-            border-color: Theme.line;
-            min-height: max(236px, dl.preferred-height);
-            dl := VerticalLayout {
-                padding: 22px;
-                spacing: 8px;
-                alignment: start;
-                HorizontalLayout { alignment: center; BadgeIcon { id: info.id; size: 92px; live: info.owned; opacity: info.owned ? 1 : 0.4; } }
-                Text { text: info.name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-                    Text { text: info.owned ? "Freigeschaltet" : "Noch nicht freigeschaltet"; color: info.owned ? Theme.online : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
-                    Rectangle {
-                        property <color> tone: info.rarity == "Legendär" ? #ffc24d : info.rarity == "Episch" ? #c9a0ff : info.rarity == "Selten" ? #7fb2ff : #3ddc97;
-                        width: rl.preferred-width + 18px;
-                        height: 22px;
-                        border-radius: 11px;
-                        background: tone.with-alpha(0.14);
-                        border-width: 1px;
-                        border-color: tone.with-alpha(0.4);
-                        rl := Text { text: info.rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                    }
+                border-color: Theme.line;
+                for b[i] in Ui.badges: Rectangle {
+                    x: 14px + Math.mod(i, 3) * 72px;
+                    y: 14px + Math.floor(i / 3) * 72px;
+                    width: 64px;
+                    height: 64px;
+                    border-radius: 14px;
+                    background: sel == i ? #7c4dff2e : (bt.has-hover ? Theme.hover : Theme.rail);
+                    border-width: 1px;
+                    border-color: sel == i ? #7c4dff99 : Theme.line;
+                    BadgeIcon { id: b.id; size: 34px; opacity: b.owned ? 1 : 0.4; }
+                    if !b.owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
+                    bt := TouchArea { mouse-cursor: pointer; clicked => { sel = i; } }
                 }
-                Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
-                Rectangle {
-                    height: 40px;
-                    border-radius: Theme.r-sm;
-                    background: Theme.rail;
+            }
+            Rectangle {
+                border-radius: 18px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                min-height: max(236px, dl.preferred-height);
+                dl := VerticalLayout {
+                    padding: 22px;
+                    spacing: 8px;
+                    alignment: start;
+                    HorizontalLayout { alignment: center; BadgeIcon { id: info.id; size: 92px; live: info.owned; opacity: info.owned ? 1 : 0.4; } }
+                    Text { text: info.name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; horizontal-alignment: center; }
                     HorizontalLayout {
-                        padding-left: 12px;
-                        spacing: 8px;
                         alignment: center;
-                        Icon { y: 11px; d: info.owned ? Icons.check : Icons.key; size: 16px; tint: info.owned ? Theme.online : Theme.mist; }
-                        Text { text: info.owned ? "Dieses Abzeichen siehst du auf deinem Profil." : info.how; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                        spacing: 10px;
+                        Text { text: info.owned ? "Freigeschaltet" : "Noch nicht freigeschaltet"; color: info.owned ? Theme.online : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+                        Rectangle {
+                            property <color> tone: info.rarity == "Legendär" ? #ffc24d : info.rarity == "Episch" ? #c9a0ff : info.rarity == "Selten" ? #7fb2ff : #3ddc97;
+                            width: rl.preferred-width + 18px;
+                            height: 22px;
+                            border-radius: 11px;
+                            background: tone.with-alpha(0.14);
+                            border-width: 1px;
+                            border-color: tone.with-alpha(0.4);
+                            rl := Text { text: info.rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                    }
+                    Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
+                    Rectangle {
+                        height: 40px;
+                        border-radius: Theme.r-sm;
+                        background: Theme.rail;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            spacing: 8px;
+                            alignment: center;
+                            Icon { y: 11px; d: info.owned ? Icons.check : Icons.key; size: 16px; tint: info.owned ? Theme.online : Theme.mist; }
+                            Text { text: info.owned ? "Dieses Abzeichen siehst du auf deinem Profil." : info.how; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                        }
                     }
                 }
             }
         }
     }
-    Gap { }
-    SectionTitle { text: "Code einlösen"; }
-    Rectangle { height: 8px; }
-    Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Der Code ist mit dem Team-Schlüssel signiert und gilt nur für deine SUBNET-ID " + Ui.subnet-id + "."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-    Rectangle { height: 12px; }
-    HorizontalLayout {
-        spacing: 10px;
-        Input { placeholder: "SNB1.…"; text <=> code; edited(t) => { code = t; } accepted => { Ui.redeem-badge(self.text); } }
-        Btn { text: "Einlösen"; enabled: code != ""; clicked => { Ui.redeem-badge(code); } }
+    Section {
+        sid: "b-age"; prev: "b-team"; title: "Konto-Alter";
+        hint: "16 Stufen, die mit deinem Konto mitwachsen. Die höchste erreichte siehst du auf deinem Profil.";
+        TierTrack { tiers: Ui.age-tiers; cur: Ui.age-cur; next: Ui.age-next; lead: "Dabei seit " + Ui.member-since; tone: #b08cff; }
     }
-    if Ui.badge-msg != "": Rectangle { height: 10px; }
-    if Ui.badge-msg != "": Text { text: Ui.badge-msg; color: Ui.badge-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+    Section {
+        sid: "b-fiber"; prev: "b-age"; title: "Fiber";
+        hint: "Wächst, je länger du Fiber hast: von Bronze nach einem Monat bis Opal nach sechs Jahren.";
+        TierTrack { tiers: Ui.fiber-tiers; cur: Ui.fiber-cur; next: Ui.fiber-next; lead: Ui.fiber-months + " Monate Fiber"; tone: #ff7fd6; }
+    }
+    Section {
+        sid: "b-classic"; prev: "b-fiber"; title: "Fiber Classic";
+        hint: "Zwei Abzeichen: eins, solange Fiber Classic läuft, und eins für ein ganzes Jahr Treue.";
+        TierTrack { tiers: Ui.classic-tiers; cur: Ui.classic-cur; next: Ui.classic-next; lead: Ui.classic-months + " Monate Fiber Classic"; tone: #7fd0ff; }
+    }
+    Section {
+        sid: "b-uplink"; prev: "b-classic"; title: "Uplinks";
+        hint: "Für jeden Monat, den du einen Server hochstufst. 13 Stufen bis 48 Monate.";
+        TierTrack { tiers: Ui.uplink-tiers; cur: Ui.uplink-cur; next: Ui.uplink-next; lead: Ui.uplink-months + " Monate Uplink"; tone: #2ec4d6; }
+    }
+    Section {
+        sid: "b-code"; prev: "b-uplink"; title: "Code einlösen";
+        Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Der Code ist mit dem Team-Schlüssel signiert und gilt nur für deine SUBNET-ID " + Ui.subnet-id + "."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+        Rectangle { height: 12px; }
+        HorizontalLayout {
+            spacing: 10px;
+            Input { placeholder: "SNB1.…"; text <=> code; edited(t) => { code = t; } accepted => { Ui.redeem-badge(self.text); } }
+            Btn { width: self.min-width; text: "Einlösen"; enabled: code != ""; clicked => { Ui.redeem-badge(code); } }
+        }
+        if Ui.badge-msg != "": Rectangle { height: 10px; }
+        if Ui.badge-msg != "": Text { text: Ui.badge-msg; color: Ui.badge-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+    }
 }
 
 component ModerationPage inherits VerticalLayout {
@@ -535,58 +342,73 @@ component ModerationPage inherits VerticalLayout {
 
 component PrivacyPage inherits VerticalLayout {
     property <string> test;
-    SectionTitle { text: "Link-Schutz"; }
-    Rectangle { height: 12px; }
-    Card {
-        Row {
-            title: "Phishing-Links erkennen";
-            desc: "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen.";
-            Toggle { checked: Ui.link-protection; toggled(v) => { Ui.set-flag("link_protection", v); } }
-        }
-        Rectangle { height: 14px; }
-        Input { placeholder: "Link zum Testen einfügen, z. B. steam-gift.xyz"; text <=> test; edited(t) => { Ui.test-link(t); } }
-        if Ui.test-risk != "": Rectangle { height: 10px; }
-        if Ui.test-risk != "": Rectangle {
-            height: tr.preferred-height;
-            border-radius: Theme.r-sm;
-            background: Ui.test-risk == "danger" ? #ff4d6d1c : Ui.test-risk == "caution" ? #ffc24d1c : #3ddc971c;
-            border-width: 1px;
-            border-color: Ui.test-risk == "danger" ? #ff4d6d55 : Ui.test-risk == "caution" ? #ffc24d55 : #3ddc9755;
-            tr := HorizontalLayout {
-                padding: 12px;
-                spacing: 10px;
-                Icon { d: Icons.shield; size: 18px; tint: Ui.test-risk == "danger" ? Theme.danger : Ui.test-risk == "caution" ? Theme.busy : Theme.online; }
-                VerticalLayout {
-                    spacing: 3px;
-                    Text { text: Ui.test-risk == "ok" ? "Sieht sauber aus" : Ui.test-risk == "caution" ? "Vorsicht" : "Gefährlich"; color: Theme.starlight; font-weight: 700; font-size: 14.5px; }
-                    if Ui.test-reasons != "": Text { text: Ui.test-reasons; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+    Section {
+        sid: "pr-links"; first: true; title: "Link-Schutz";
+        Card {
+            Row {
+                title: "Phishing-Links erkennen";
+                desc: "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen.";
+                Toggle { checked: Ui.link-protection; toggled(v) => { Ui.set-flag("link_protection", v); } }
+            }
+            Rectangle { height: 14px; }
+            Input { placeholder: "Link zum Testen einfügen, z. B. steam-gift.xyz"; text <=> test; edited(t) => { Ui.test-link(t); } }
+            if Ui.test-risk != "": Rectangle { height: 10px; }
+            if Ui.test-risk != "": Rectangle {
+                height: tr.preferred-height;
+                border-radius: Theme.r-sm;
+                background: Ui.test-risk == "danger" ? #ff4d6d1c : Ui.test-risk == "caution" ? #ffc24d1c : #3ddc971c;
+                border-width: 1px;
+                border-color: Ui.test-risk == "danger" ? #ff4d6d55 : Ui.test-risk == "caution" ? #ffc24d55 : #3ddc9755;
+                tr := HorizontalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Icon { d: Icons.shield; size: 18px; tint: Ui.test-risk == "danger" ? Theme.danger : Ui.test-risk == "caution" ? Theme.busy : Theme.online; }
+                    VerticalLayout {
+                        spacing: 3px;
+                        Text { text: Ui.test-risk == "ok" ? "Sieht sauber aus" : Ui.test-risk == "caution" ? "Vorsicht" : "Gefährlich"; color: Theme.starlight; font-weight: 700; font-size: 14.5px; }
+                        if Ui.test-reasons != "": Text { text: Ui.test-reasons; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                    }
                 }
             }
+            Rectangle { height: 16px; }
         }
-        Rectangle { height: 16px; }
     }
-    Gap { }
-    SectionTitle { text: "Spamfilter"; }
-    Rectangle { height: 12px; }
-    Card {
-        RadioRow { on: Ui.s-spam == "all"; title: "Alle Nachrichten filtern"; desc: "Auch Nachrichten von Freunden werden geprüft."; clicked => { Ui.set-spam("all"); } }
-        RadioRow { on: Ui.s-spam == "strangers"; title: "Nachrichten von Fremden filtern"; desc: "Empfohlen. Freunde kommen direkt durch."; clicked => { Ui.set-spam("strangers"); } }
-        RadioRow { on: Ui.s-spam == "off"; title: "Nichts filtern"; desc: "Alles landet ungeprüft bei dir."; clicked => { Ui.set-spam("off"); } }
+    Section {
+        sid: "pr-spam"; prev: "pr-links"; title: "Spamfilter";
+        Card {
+            RadioRow { on: Ui.s-spam == "all"; title: "Alle Nachrichten filtern"; desc: "Auch Nachrichten von Freunden werden geprüft."; clicked => { Ui.set-spam("all"); } }
+            RadioRow { on: Ui.s-spam == "strangers"; title: "Nachrichten von Fremden filtern"; desc: "Empfohlen. Freunde kommen direkt durch."; clicked => { Ui.set-spam("strangers"); } }
+            RadioRow { on: Ui.s-spam == "off"; title: "Nichts filtern"; desc: "Alles landet ungeprüft bei dir."; clicked => { Ui.set-spam("off"); } }
+        }
     }
-    Gap { }
-    SectionTitle { text: "Direktnachrichten"; }
-    Rectangle { height: 12px; }
-    Card {
-        Row { title: "Direktnachrichten von Servermitgliedern"; desc: "Leute, mit denen du einen Server teilst, dürfen dir schreiben."; Toggle { checked: Ui.s-allow-dms; toggled(v) => { Ui.set-flag("allow_dms", v); } } }
-        Row { title: "Nachrichtenanfragen"; desc: "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."; last: true; Toggle { checked: Ui.s-message-requests; toggled(v) => { Ui.set-flag("message_requests", v); } } }
+    Section {
+        sid: "pr-dms"; prev: "pr-spam"; title: "Direktnachrichten";
+        Card {
+            Row { title: "Direktnachrichten von Servermitgliedern"; desc: "Leute, mit denen du einen Server teilst, dürfen dir schreiben."; Toggle { checked: Ui.s-allow-dms; toggled(v) => { Ui.set-flag("allow_dms", v); } } }
+            Row { title: "Nachrichtenanfragen"; desc: "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."; last: true; Toggle { checked: Ui.s-message-requests; toggled(v) => { Ui.set-flag("message_requests", v); } } }
+        }
     }
-    Gap { }
-    SectionTitle { text: "Freundschaftsanfragen von"; }
-    Rectangle { height: 12px; }
-    Card {
-        Row { title: "Jedem"; Toggle { checked: Ui.s-fr-everyone; toggled(v) => { Ui.set-flag("fr_everyone", v); } } }
-        Row { title: "Freunden von Freunden"; Toggle { checked: Ui.s-fr-fof; toggled(v) => { Ui.set-flag("fr_friends_of_friends", v); } } }
-        Row { title: "Servermitgliedern"; last: true; Toggle { checked: Ui.s-fr-members; toggled(v) => { Ui.set-flag("fr_server_members", v); } } }
+    Section {
+        sid: "pr-friends"; prev: "pr-dms"; title: "Freundschaftsanfragen von";
+        Card {
+            Row { title: "Jedem"; Toggle { checked: Ui.s-fr-everyone; toggled(v) => { Ui.set-flag("fr_everyone", v); } } }
+            Row { title: "Freunden von Freunden"; Toggle { checked: Ui.s-fr-fof; toggled(v) => { Ui.set-flag("fr_friends_of_friends", v); } } }
+            Row { title: "Servermitgliedern"; last: true; Toggle { checked: Ui.s-fr-members; toggled(v) => { Ui.set-flag("fr_server_members", v); } } }
+        }
+    }
+}
+
+component Meter inherits HorizontalLayout {
+    in property <float> level;
+    in property <float> mark: -1;
+    in property <bool> dim;
+    spacing: 3px;
+    height: 22px;
+    for i in 40: Rectangle {
+        border-radius: 3px;
+        background: i / 40 < level ? (dim ? Theme.mist-dim : i < 26 ? Theme.online : i < 34 ? Theme.busy : Theme.dnd) : Theme.line;
+        animate background { duration: 70ms; }
+        if mark >= 0 && Math.floor(mark * 40) == i: Rectangle { x: -2px; width: 3px; height: parent.height + 8px; y: -4px; border-radius: 1px; background: Theme.starlight; }
     }
 }
 
@@ -594,83 +416,125 @@ component VoicePage inherits VerticalLayout {
     if Ui.mic-muted: Rectangle {
         height: 60px;
         border-radius: Theme.r-md;
-        background: #ff4d6d14;
+        background: Theme.danger.with-alpha(0.08);
         border-width: 1px;
-        border-color: #ff4d6d40;
+        border-color: Theme.danger.with-alpha(0.25);
         Icon { x: 16px; y: 20px; d: Icons.mic-off; tint: Theme.danger; }
         Text { x: 48px; width: parent.width - 220px; height: 60px; text: "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; vertical-alignment: center; }
         Btn { x: parent.width - self.width - 12px; y: 11px; width: self.min-width; kind: "ghost"; text: "Stumm aufheben"; clicked => { Ui.toggle-mic(); } }
     }
     if Ui.mic-muted: Rectangle { height: 16px; }
-    Card {
-        Row { title: "Eingabegerät"; desc: "Dein Mikrofon für Anrufe und Sprachkanäle."; Select { value: Ui.s-input; options: Ui.input-devices; picked(v) => { Ui.set-device("input", v); } } }
-        Row {
-            title: "Ausgabegerät"; desc: "Kopfhörer oder Lautsprecher."; last: true;
-            Btn { kind: "ghost"; icon: Icons.speaker; text: "Testen"; clicked => { Ui.preview-sound("message"); } }
-            Select { value: Ui.s-output; options: Ui.output-devices; picked(v) => { Ui.set-device("output", v); } }
-        }
-    }
-    Gap { }
-    SectionTitle { text: "Mikrofon testen"; }
-    Rectangle { height: 12px; }
-    Card {
-        Rectangle { height: 12px; }
-        Text { text: "Sag etwas. Der Balken zeigt, wie laut du ankommst. Nichts davon wird aufgenommen oder gesendet."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-        Rectangle { height: 14px; }
-        HorizontalLayout {
-            spacing: 4px;
-            height: 26px;
-            for i in 32: Rectangle {
-                border-radius: 3px;
-                background: i / 32 < Ui.mic-level ? (i < 20 ? Theme.online : i < 27 ? Theme.busy : Theme.dnd) : #ffffff12;
-                animate background { duration: 80ms; }
+    Section {
+        sid: "v-devices"; first: true; title: "Geräte";
+        Card {
+            Row { title: "Eingabegerät"; desc: "Dein Mikrofon für Anrufe und Sprachkanäle."; Select { value: Ui.s-input; options: Ui.input-devices; picked(v) => { Ui.set-device("input", v); } } }
+            Row {
+                title: "Ausgabegerät"; desc: "Kopfhörer oder Lautsprecher."; last: true;
+                Btn { kind: "ghost"; icon: Icons.speaker; text: "Testen"; clicked => { Ui.preview-sound("message"); } }
+                Select { value: Ui.s-output; options: Ui.output-devices; picked(v) => { Ui.set-device("output", v); } }
             }
         }
         Rectangle { height: 14px; }
-        HorizontalLayout {
-            alignment: start;
-            Btn { icon: Ui.mic-testing ? Icons.pause : Icons.mic; text: Ui.mic-testing ? "Test beenden" : "Test starten"; clicked => { Ui.mic-test(!Ui.mic-testing); } }
+        Card {
+            Rectangle { height: 14px; }
+            HorizontalLayout {
+                Text { text: "Eingangslautstärke"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: Math.round(Ui.s-in-vol * 100) + " %"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
+            }
+            Rectangle { height: 10px; }
+            StepSlider { lo: 0; hi: 2; step: 0.05; value: Ui.s-in-vol; changed-value(v) => { Ui.s-in-vol = v; } released => { Ui.set-number("input_volume", Ui.s-in-vol); } }
+            Rectangle { height: 14px; }
+            HorizontalLayout {
+                Text { text: "Ausgangslautstärke"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: Math.round(Ui.s-out-vol * 100) + " %"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
+            }
+            Rectangle { height: 10px; }
+            StepSlider { lo: 0; hi: 2; step: 0.05; value: Ui.s-out-vol; changed-value(v) => { Ui.s-out-vol = v; } released => { Ui.set-number("output_volume", Ui.s-out-vol); } }
+            Rectangle { height: 16px; }
         }
-        if Ui.mic-error != "": Rectangle { height: 10px; }
-        if Ui.mic-error != "": Text { text: Ui.mic-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
-        Rectangle { height: 16px; }
+    }
+    Section {
+        sid: "v-test"; prev: "v-devices"; title: "Mikrofontest";
+        hint: "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet.";
+        Card {
+            Rectangle { height: 16px; }
+            Text { text: "Mikrofon roh"; color: Theme.mist; font-size: 12px; font-weight: 700; }
+            Rectangle { height: 6px; }
+            Meter { level: Ui.mic-raw; dim: true; }
+            Rectangle { height: 14px; }
+            HorizontalLayout {
+                Text { text: "Nach der Rauschunterdrückung"; color: Theme.mist; font-size: 12px; font-weight: 700; }
+                Text { text: Ui.mic-testing ? (Ui.mic-voice ? "Stimme erkannt" : "Still") : ""; color: Ui.mic-voice ? Theme.online : Theme.mist-dim; font-size: 12px; font-weight: 800; horizontal-alignment: right; }
+            }
+            Rectangle { height: 6px; }
+            Meter { level: Ui.mic-level; mark: Ui.s-auto-sens ? -1 : Ui.s-sens; }
+            Rectangle { height: 16px; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 10px;
+                Btn { width: self.min-width; icon: Ui.mic-testing && !Ui.mic-loopback ? Icons.pause : Icons.mic; text: Ui.mic-testing && !Ui.mic-loopback ? "Test beenden" : "Test starten"; clicked => { Ui.mic-loopback = false; Ui.mic-test(!(Ui.mic-testing && !Ui.mic-loopback)); } }
+                Btn { width: self.min-width; kind: "ghost"; icon: Icons.headphones; text: Ui.mic-testing && Ui.mic-loopback ? "Mithören beenden" : "Mithören"; clicked => { if Ui.mic-testing && Ui.mic-loopback { Ui.mic-test(false); Ui.mic-loopback = false; } else { Ui.mic-loopback = true; Ui.mic-test(true); } } }
+            }
+            if Ui.mic-error != "": Rectangle { height: 10px; }
+            if Ui.mic-error != "": Text { text: Ui.mic-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+            Rectangle { height: 16px; }
+        }
+    }
+    Section {
+        sid: "v-noise"; prev: "v-test"; title: "Rauschunterdrückung";
+        hint: "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC.";
+        Card {
+            RadioRow { on: Ui.s-noise == "strong"; title: "Stark"; desc: "Zwei Durchgänge und ein Sprach-Gate. Fast nur noch deine Stimme kommt durch."; clicked => { Ui.set-text("noise_suppression", "strong"); } }
+            RadioRow { on: Ui.s-noise == "standard"; title: "Standard"; desc: "Ein Durchgang. Natürlicher Klang, leises Rauschen bleibt."; clicked => { Ui.set-text("noise_suppression", "standard"); } }
+            RadioRow { on: Ui.s-noise == "off"; title: "Aus"; desc: "Dein Mikrofon so, wie es ist. Gut für Musik."; clicked => { Ui.set-text("noise_suppression", "off"); } }
+        }
+    }
+    Section {
+        sid: "v-sens"; prev: "v-noise"; title: "Eingabeempfindlichkeit";
+        Card {
+            Row { title: "Automatisch einstellen"; desc: "SUBNET erkennt selbst, wann du sprichst."; Toggle { checked: Ui.s-auto-sens; toggled(v) => { Ui.set-flag("auto_sensitivity", v); } } }
+            if !Ui.s-auto-sens: VerticalLayout {
+                padding-top: 12px;
+                padding-bottom: 14px;
+                spacing: 8px;
+                Text { text: "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                StepSlider { lo: 0; hi: 1; step: 0.02; value: Ui.s-sens; changed-value(v) => { Ui.s-sens = v; } released => { Ui.set-number("input_sensitivity", Ui.s-sens); } }
+            }
+            Row { title: "Automatische Lautstärke"; desc: "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."; last: true; Toggle { checked: Ui.s-agc; toggled(v) => { Ui.set-flag("auto_gain", v); } } }
+        }
     }
 }
 
 component SoundsPage inherits VerticalLayout {
-    Card {
-        Row {
-            title: "Lautstärke der Töne"; desc: Math.round(Ui.s-volume * 100) + " %";
-            Slider { value: Ui.s-volume; changed-value(v) => { Ui.s-volume = Math.round(v * 20) / 20; Ui.set-volume(Ui.s-volume); } released => { Ui.preview-sound("message"); } }
-        }
-        Row { title: "Nachrichten-Ton"; desc: "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."; Toggle { checked: Ui.s-message-sounds; toggled(v) => { Ui.set-flag("message_sounds", v); } } }
-        Row { title: "Bedien-Töne"; desc: "Stumm, Ton aus und zurück."; Toggle { checked: Ui.s-ui-sounds; toggled(v) => { Ui.set-flag("ui_sounds", v); } } }
-        Row { title: "Start-Klang"; desc: "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."; last: true; Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
-    }
-    Gap { }
-    SectionTitle { text: "Anhören"; }
-    Rectangle { height: 12px; }
-    HorizontalLayout {
-        spacing: 10px;
-        alignment: start;
-        for snd in [{ id: "message", label: "Neue Nachricht" }, { id: "startup", label: "Start-Klang" }]: Btn {
-            kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
+    Section {
+        sid: "so-main"; first: true; title: "Töne";
+        Card {
+            Row {
+                title: "Lautstärke der Töne"; desc: Math.round(Ui.s-volume * 100) + " %";
+                Slider { value: Ui.s-volume; changed-value(v) => { Ui.s-volume = Math.round(v * 20) / 20; Ui.set-volume(Ui.s-volume); } released => { Ui.preview-sound("message"); } }
+            }
+            Row { title: "Nachrichten-Ton"; desc: "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."; Toggle { checked: Ui.s-message-sounds; toggled(v) => { Ui.set-flag("message_sounds", v); } } }
+            Row { title: "Bedien-Töne"; desc: "Stumm, Ton aus und zurück."; Toggle { checked: Ui.s-ui-sounds; toggled(v) => { Ui.set-flag("ui_sounds", v); } } }
+            Row { title: "Start-Klang"; desc: "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."; last: true; Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
         }
     }
-    Rectangle { height: 10px; }
-    HorizontalLayout {
-        spacing: 10px;
-        alignment: start;
-        for snd in [{ id: "mute", label: "Stumm" }, { id: "unmute", label: "Stumm aus" }, { id: "deafen", label: "Ton aus" }, { id: "undeafen", label: "Ton an" }]: Btn {
-            kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
+    Section {
+        sid: "so-listen"; prev: "so-main"; title: "Anhören";
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            for snd in [{ id: "message", label: "Neue Nachricht" }, { id: "startup", label: "Start-Klang" }]: Btn {
+                kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
+            }
         }
-    }
-}
-
-component AppearancePage inherits VerticalLayout {
-    Card {
-        Row { title: "Weniger Bewegung"; desc: "Schaltet Animationen in SUBNET ab, auch die Start-Animation."; Toggle { checked: Ui.s-reduce-motion; toggled(v) => { Ui.set-flag("reduce_motion", v); } } }
-        Row { title: "Vollbild"; desc: "F11 schaltet jederzeit um."; last: true; Btn { kind: "ghost"; icon: Icons.fullscreen; text: "Umschalten"; clicked => { Ui.toggle-fullscreen(); } } }
+        Rectangle { height: 10px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            for snd in [{ id: "mute", label: "Stumm" }, { id: "unmute", label: "Stumm aus" }, { id: "deafen", label: "Ton aus" }, { id: "undeafen", label: "Ton an" }]: Btn {
+                kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
+            }
+        }
     }
 }
 
@@ -815,24 +679,50 @@ export component Settings inherits Rectangle {
     property <string> q;
     property <[{ title: string, items: [NavEntry] }]> groups: [
         { title: "Konto", items: [
-            { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id" },
-            { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe" },
+            { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
+              subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
+            { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich",
+              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }] },
             { id: "status", label: "Status-Studio", icon: Icons.palette, tint: #c46bff, keywords: "status punkt animation frames zeichnen" },
-            { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen" },
-            { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm" },
+            { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
+              subs: [{ id: "b-team", label: "Team" }, { id: "b-age", label: "Konto-Alter" }, { id: "b-fiber", label: "Fiber" }, { id: "b-classic", label: "Fiber Classic" }, { id: "b-uplink", label: "Uplinks" }, { id: "b-code", label: "Code einlösen" }] },
+            { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",
+              subs: [{ id: "pr-links", label: "Link-Schutz" }, { id: "pr-spam", label: "Spamfilter" }, { id: "pr-dms", label: "Direktnachrichten" }, { id: "pr-friends", label: "Freundschaftsanfragen" }] },
         ] },
-        { title: "Fiber", items: [
+        { title: "Zahlungen", items: [
+            { id: "subscriptions", label: "Abonnements", icon: Icons.sparkles, tint: #ff8fd8, keywords: "abo kündigen laufzeit",
+              subs: [{ id: "a-overview", label: "Übersicht" }, { id: "a-fiber", label: "Fiber" }, { id: "a-uplinks", label: "Uplinks" }, { id: "a-manage", label: "Verwalten" }] },
             { id: "fiber", label: "Fiber", icon: Icons.fiber, tint: #ff7fd6, keywords: "abo unterstützen classic" },
             { id: "uplinks", label: "Uplinks", icon: Icons.download, tint: #2ec4d6, keywords: "server boost" },
+            { id: "shop", label: "Shop", icon: Icons.bag, tint: #ff8a5c, keywords: "kaufen rahmen effekt namensfarbe",
+              subs: [{ id: "s-top", label: "Angebote" }, { id: "s-frames", label: "Profilrahmen" }, { id: "s-effects", label: "Profileffekte" }, { id: "s-names", label: "Namensfarben" }, { id: "s-packs", label: "Pakete" }] },
+            { id: "quests", label: "Aufgaben", icon: Icons.target, tint: #ffc24d, keywords: "quests belohnung",
+              subs: [{ id: "q-top", label: "Übersicht" }, { id: "q-list", label: "Aufgaben" }] },
+            { id: "wallet", label: "Wallet & Guthaben", icon: Icons.wallet, tint: #3ddc97, keywords: "guthaben zahlungsarten kreditkarte visa mastercard paypal stripe sofort transaktionen aufladen",
+              subs: [{ id: "w-balance", label: "Guthaben" }, { id: "w-topup", label: "Aufladen" }, { id: "w-methods", label: "Zahlungsarten" }, { id: "w-history", label: "Transaktionen" }] },
+            { id: "gifts", label: "Geschenkinventar", icon: Icons.gift, tint: #ff5fa2, keywords: "geschenk code einlösen inventar",
+              subs: [{ id: "g-redeem", label: "Code einlösen" }, { id: "g-inventory", label: "Inventar" }] },
         ] },
         { title: "Team", items: [
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder" },
         ] },
         { title: "App", items: [
-            { id: "voice", label: "Sprache & Video", icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test" },
-            { id: "sounds", label: "Töne & Hinweise", icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm" },
-            { id: "appearance", label: "Darstellung", icon: Icons.eye, tint: #ff8a5c, keywords: "animation bewegung" },
+            { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
+              subs: [{ id: "a-theme", label: "Farbthema" }, { id: "a-messages", label: "Nachrichten" }, { id: "a-motion", label: "Bewegung" }] },
+            { id: "access", label: "Barrierefreiheit", icon: Icons.access, tint: #5b8cff, keywords: "textgröße schrift dichte sättigung kontrast links",
+              subs: [{ id: "x-preview", label: "Vorschau" }, { id: "x-text", label: "Schrift" }, { id: "x-density", label: "Dichte" }, { id: "x-color", label: "Farbe & Kontrast" }] },
+            { id: "language", label: "Sprache & Zeit", icon: Icons.globe, tint: #2ec4d6, keywords: "deutsch englisch language zeitformat uhr 12 24",
+              subs: [{ id: "l-lang", label: "Sprache" }, { id: "l-time", label: "Zeitformat" }] },
+            { id: "voice", label: "Sprache & Video", icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test rauschunterdrückung empfindlichkeit",
+              subs: [{ id: "v-devices", label: "Geräte" }, { id: "v-test", label: "Mikrofontest" }, { id: "v-noise", label: "Rauschunterdrückung" }, { id: "v-sens", label: "Empfindlichkeit" }] },
+            { id: "sounds", label: "Töne & Hinweise", icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm",
+              subs: [{ id: "so-main", label: "Töne" }, { id: "so-listen", label: "Anhören" }] },
             { id: "keys", label: "Tastenkürzel", icon: Icons.key, tint: #a98bff, keywords: "shortcut taste" },
+            { id: "windows", label: "Windows", icon: Icons.monitor, tint: #7fb2ff, keywords: "tray infobereich autostart start minimiert",
+              subs: [{ id: "w-tray", label: "Infobereich" }, { id: "w-start", label: "Start" }] },
+            { id: "advanced", label: "Erweitert", icon: Icons.code, tint: #8d96a0, keywords: "entwickler devtools entwicklermodus",
+              subs: [{ id: "d-dev", label: "Entwickler" }] },
+            { id: "legal", label: "Rechtliches", icon: Icons.doc, tint: #9d95b9, keywords: "nutzungsbedingungen datenschutz impressum agb lizenzen wallet" },
             { id: "about", label: "Über SUBNET", icon: Icons.info, tint: #7fb2ff, keywords: "version update lizenz" },
         ] },
     ];
@@ -840,20 +730,30 @@ export component Settings inherits Rectangle {
         Ui.settings-section == "account" ? "Mein Konto" : Ui.settings-section == "profile" ? "Profil" : Ui.settings-section == "status" ? "Status-Studio"
         : Ui.settings-section == "badges" ? "Abzeichen" : Ui.settings-section == "privacy" ? "Datenschutz & Sicherheit" : Ui.settings-section == "fiber" ? "Fiber"
         : Ui.settings-section == "uplinks" ? "Uplinks" : Ui.settings-section == "voice" ? "Sprache & Video" : Ui.settings-section == "sounds" ? "Töne & Hinweise"
-        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel" : "Über SUBNET";
-    property <length> nav-w: max(300px, (self.width - 820px) / 2 + 240px);
+        : Ui.settings-section == "moderation" ? "Moderation" : Ui.settings-section == "appearance" ? "Darstellung" : Ui.settings-section == "keys" ? "Tastenkürzel"
+        : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
+        : Ui.settings-section == "wallet" ? "Wallet & Guthaben" : Ui.settings-section == "gifts" ? "Geschenkinventar" : Ui.settings-section == "access" ? "Barrierefreiheit"
+        : Ui.settings-section == "language" ? "Sprache & Zeit" : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? "Erweitert"
+        : Ui.settings-section == "legal" ? "Rechtliches" : "Über SUBNET";
+    property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
     property <bool> shown;
 
     background: Theme.main;
     opacity: shown ? 1 : 0;
-    animate opacity { duration: 200ms; }
+    animate opacity { duration: Theme.calm ? 0ms : 200ms; }
     Timer { interval: 16ms; running: !shown; triggered => { shown = true; } }
-    init => { Ui.load-settings(); keys.focus(); }
+    init => { Ui.load-settings(); keys.focus(); Spy.active = ""; }
     TouchArea { }
     // Keeps keyboard focus inside settings, so Esc still reaches the window after a dialog closes.
     keys := FocusScope { }
     property <string> dialog: Ui.account-dialog;
     changed dialog => { if dialog == "" { keys.focus(); } }
+    property <string> sec: Ui.settings-section;
+    changed sec => { page.content-y = 0; Spy.active = ""; Ui.wallet-msg = ""; }
+    property <int> jump: Spy.goto-token;
+    changed jump => {
+        page.content-y = -max(0px, min(Spy.goto - 24px, page.content-height - page.height));
+    }
 
     // left: search and sections
     Rectangle {
@@ -861,64 +761,70 @@ export component Settings inherits Rectangle {
         width: nav-w;
         background: Theme.side;
         Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
-        VerticalLayout {
-            x: parent.width - 240px - 20px;
-            width: 240px;
-            y: 24px;
-            height: parent.height - 24px;
-            spacing: 2px;
-            alignment: start;
-            Rectangle {
-                height: 38px;
-                border-radius: Theme.r-sm;
-                background: Theme.rail;
-                border-width: 1px;
-                border-color: si.has-focus ? Theme.orbit : Theme.line;
-                Icon { x: 12px; y: 11px; d: Icons.search; size: 16px; }
-                if q == "": Text { x: 36px; height: 38px; text: "Suche"; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
-                si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited => { q = self.text; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
-            }
-            for g[gi] in groups: VerticalLayout {
-                visible: g.title != "Team" || Ui.staff;
-                height: g.title != "Team" || Ui.staff ? self.preferred-height : 0px;
+        Flickable {
+            interactive: false;
+            content-height: navcol.preferred-height + 48px;
+            navcol := VerticalLayout {
+                x: parent.width - 240px - 20px;
+                width: 240px;
+                y: 24px;
                 spacing: 2px;
+                alignment: start;
                 Rectangle {
-                    height: 36px;
-                    if gi > 0: Rectangle { y: 4px; height: 1px; background: Theme.line; }
-                    Text { x: 10px; y: 16px; text: g.title; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                    height: 38px;
+                    border-radius: Theme.r-sm;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: si.has-focus ? Theme.orbit : Theme.line;
+                    Icon { x: 12px; y: 11px; d: Icons.search; size: 16px; }
+                    if q == "": Text { x: 36px; height: 38px; text: "Suche"; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+                    si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited => { q = self.text; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
                 }
-                for e in g.items: VerticalLayout {
-                    if q == "" || Ui.matches(e.label + " " + e.keywords, q): NavLink { e: e; }
+                for g[gi] in groups: VerticalLayout {
+                    visible: g.title != "Team" || Ui.staff;
+                    height: g.title != "Team" || Ui.staff ? self.preferred-height : 0px;
+                    spacing: 2px;
+                    Rectangle {
+                        height: 36px;
+                        if gi > 0: Rectangle { y: 4px; height: 1px; background: Theme.line; }
+                        Text { x: 10px; y: 16px; text: g.title; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                    }
+                    for e in g.items: VerticalLayout {
+                        if q == "" || Ui.matches(e.label + " " + e.keywords, q): NavLink { e: e; }
+                    }
                 }
-            }
-            Rectangle { height: 12px; Rectangle { y: 6px; height: 1px; background: Theme.line; } }
-            Rectangle {
-                height: 38px;
-                border-radius: Theme.r-sm;
-                background: lo.has-hover ? #ff4d6d18 : transparent;
-                Icon { x: 12px; y: 10px; d: Icons.logout; size: 18px; tint: lo.has-hover ? Theme.danger : Theme.mist; }
-                Text { x: 42px; height: 38px; text: "Abmelden"; color: lo.has-hover ? Theme.danger : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
-                lo := TouchArea { mouse-cursor: pointer; clicked => { Ui.sign-out(); } }
+                Rectangle { height: 12px; Rectangle { y: 6px; height: 1px; background: Theme.line; } }
+                Rectangle {
+                    height: 38px;
+                    border-radius: Theme.r-sm;
+                    background: lo.has-hover ? Theme.dnd.with-alpha(0.1) : transparent;
+                    Icon { x: 12px; y: 10px; d: Icons.logout; size: 18px; tint: lo.has-hover ? Theme.danger : Theme.mist; }
+                    Text { x: 42px; height: 38px; text: "Abmelden"; color: lo.has-hover ? Theme.danger : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+                    lo := TouchArea { mouse-cursor: pointer; clicked => { Ui.sign-out(); } }
+                }
             }
         }
     }
 
     // right: the open section
-    Flickable {
+    page := Flickable {
         x: nav-w;
         width: parent.width - nav-w;
+        interactive: false;
         content-height: body.preferred-height;
+        init => { Spy.top = self.absolute-position.y; }
+        changed content-y => { Spy.offset = self.content-y; }
         body := VerticalLayout {
             padding-left: 36px;
             padding-right: 90px;
             padding-top: 30px;
-            padding-bottom: 60px;
+            padding-bottom: 120px;
             spacing: 0px;
             alignment: start;
             Text { text: title; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
             Rectangle { height: 26px; }
             VerticalLayout {
-                max-width: 760px;
+                max-width: 820px;
                 if Ui.settings-section == "account": AccountPage { }
                 if Ui.settings-section == "profile": ProfilePage { }
                 if Ui.settings-section == "status": StatusPage { }
@@ -927,9 +833,19 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "privacy": PrivacyPage { }
                 if Ui.settings-section == "fiber": FiberPlans { }
                 if Ui.settings-section == "uplinks": UplinksPage { }
+                if Ui.settings-section == "subscriptions": SubscriptionsPage { }
+                if Ui.settings-section == "shop": ShopPage { }
+                if Ui.settings-section == "quests": QuestsPage { }
+                if Ui.settings-section == "wallet": WalletPage { }
+                if Ui.settings-section == "gifts": GiftsPage { }
                 if Ui.settings-section == "voice": VoicePage { }
                 if Ui.settings-section == "sounds": SoundsPage { }
                 if Ui.settings-section == "appearance": AppearancePage { }
+                if Ui.settings-section == "access": AccessPage { }
+                if Ui.settings-section == "language": LanguagePage { }
+                if Ui.settings-section == "windows": SystemPage { }
+                if Ui.settings-section == "advanced": AdvancedPage { }
+                if Ui.settings-section == "legal": LegalPage { }
                 if Ui.settings-section == "keys": KeysPage { }
                 if Ui.settings-section == "about": AboutPage { }
             }
@@ -944,6 +860,7 @@ export component Settings inherits Rectangle {
         height: 64px;
         Rectangle {
             y: 0; width: 38px; height: 38px; border-radius: 19px;
+            background: Theme.main;
             border-width: 2px; border-color: ct.has-hover ? Theme.starlight : Theme.line-strong;
             Icon { d: Icons.close; size: 18px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
         }
@@ -957,4 +874,3 @@ export component Settings inherits Rectangle {
     if Ui.account-dialog == "password": PasswordDialog { }
     if Ui.account-dialog == "delete": DeleteAccountDialog { }
 }
-

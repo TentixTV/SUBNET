@@ -11,10 +11,20 @@ export struct MessageItem {
     head: bool,
     day: string,
     mine: bool,
+    gif: bool,
+    gif-url: string,
+    frames: [image],
+    ms: int,
+    fav: bool,
 }
+export struct GifItem { url: string, preview: string, frames: [image], ms: int, fav: bool }
 export struct TemplateItem { id: string, label: string, channels: string, color: color, glyph: string }
 export struct Duration { label: string, secs: int }
 export struct SwitchItem { label: string, sub: string, icon: string, server: string, channel: string, page: string }
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
 export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool }
+export struct TierItem { id: string, name: string, need: string, months: int, owned: bool, current: bool, img: image }
+export struct ShopItem { id: string, name: string, kind: string, desc: string, price: string, a: color, b: color, fiber-only: bool, owned: bool, slot: int }
+export struct QuestItem { id: string, title: string, desc: string, goal: int, progress: int, reward: string, claimed: bool }
+export struct TxItem { label: string, date: string, amount: string, positive: bool, kind: string }

@@ -53,45 +53,6 @@ component Empty inherits VerticalLayout {
     HorizontalLayout { alignment: center; @children }
 }
 
-component ActivityCard inherits Rectangle {
-    in property <string> kind;
-    in property <string> who;
-    in property <string> line;
-    in property <[string]> faces;
-    in property <float> progress: -1;
-    property <[color]> tints: [#7c4dff, #b44cf2, #3ddc97, #2ec4d6, #ff8a5c];
-    height: progress >= 0 ? 76px : 66px;
-    border-radius: Theme.r-md;
-    background: Theme.dusk;
-    border-width: 1px;
-    border-color: Theme.line;
-    for f[i] in faces: Rectangle {
-        x: 14px + i * 22px;
-        y: (66px - 30px) / 2;
-        width: 30px;
-        height: 30px;
-        border-radius: 15px;
-        background: Theme.dusk;
-        Avatar { x: 2px; y: 2px; size: 26px; name: f; accent: kind == "music" ? #c07a4d : tints[(i + (kind == "voice" ? 2 : 0)).mod(5)]; }
-    }
-    property <length> tx: 14px + faces.length * 22px + 18px;
-    Text { x: tx; y: 14px; width: parent.width - tx - 54px; text: who; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
-    Text { x: tx; y: 36px; width: parent.width - tx - 54px; text: line; color: Theme.mist; font-size: 13px; overflow: elide; }
-    if progress >= 0: Rectangle {
-        x: tx; y: 58px; width: parent.width - tx - 54px; height: 3px; border-radius: 2px; background: Theme.raised;
-        Rectangle { x: 0; width: parent.width * progress; background: Theme.online; border-radius: 2px; }
-    }
-    Rectangle {
-        x: parent.width - 44px;
-        y: (66px - 30px) / 2;
-        width: 30px;
-        height: 30px;
-        border-radius: Theme.r-sm;
-        background: Theme.raised;
-        Icon { d: kind == "game" ? Icons.play : kind == "voice" ? Icons.speaker : Icons.headphones; size: 16px; }
-    }
-}
-
 export component FriendsPage inherits Rectangle {
     property <string> tab: "online";
     property <string> friend-id;
@@ -179,7 +140,7 @@ export component FriendsPage inherits Rectangle {
         }
     }
 
-    // Right column: what friends are doing, then the first-server card.
+    // Right column: what friends are doing.
     Rectangle {
         x: parent.width - 360px;
         y: 50px;
@@ -199,27 +160,17 @@ export component FriendsPage inherits Rectangle {
                 border-color: Theme.line;
                 height: act.preferred-height;
                 act := VerticalLayout {
-                    padding: 18px;
-                    spacing: 10px;
-                    Text { text: "Hier ist es noch ruhig"; font-weight: 700; color: Theme.starlight; font-size: 16px; }
-                    Text { text: "Wenn Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier. So sieht das dann aus:"; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-                    Rectangle { height: 2px; }
-                    for a in Ui.sample-activity: ActivityCard { kind: a.kind; who: a.who; line: a.line; faces: a.initials; progress: a.progress; }
-                }
-            }
-            if Ui.servers.length == 0: Rectangle {
-                border-radius: 16px;
-                background: @linear-gradient(140deg, #2a1d58 0%, #1b1729 100%);
-                border-width: 1px;
-                border-color: Theme.line;
-                height: fs.preferred-height;
-                fs := VerticalLayout {
-                    padding: 18px;
+                    padding: 22px;
                     spacing: 8px;
-                    Text { text: "Dein erster Server"; font-weight: 700; color: Theme.starlight; font-size: 16px; }
-                    Text { text: "Ein Ort für deine Leute, gespeichert auf deinem Gerät."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
-                    Rectangle { height: 4px; }
-                    HorizontalLayout { alignment: start; Btn { text: "Server erstellen"; clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; } } }
+                    HorizontalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 56px; height: 56px; border-radius: 28px; background: Theme.raised;
+                            Icon { d: Icons.moon; size: 26px; tint: Theme.mist; }
+                        }
+                    }
+                    Text { text: "Hier ist es ruhig"; font-weight: 700; color: Theme.starlight; font-size: 16px; horizontal-alignment: center; }
+                    Text { text: "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center; }
                 }
             }
         }

@@ -212,6 +212,23 @@ pub fn escape(s: &str) -> String {
     out
 }
 
+/// Like `escape`, but keeps **bold**, *italic*, ~~strike~~ and `code`
+/// working. Everything that could build links, HTML or headings stays escaped.
+pub fn escape_inline(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if c.is_ascii_punctuation() && !matches!(c, '*' | '~' | '`' | '.' | ',' | '!' | '?' | ':' | ';' | '\'' | '"' | '(' | ')') {
+            out.push('\\');
+        }
+        if c == '\n' {
+            out.push_str("  \n");
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

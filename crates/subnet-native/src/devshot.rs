@@ -5,6 +5,7 @@
 //! Steps, separated by `;`:
 //!   c:x,y  click     h:x,y  hover     t:text  type     k:enter|esc|tab  key
 //!   w:ms   wait      s:path snapshot  q       quit
+//!   m:x,y,dy wheel   g:section open a settings page   d:x1,y1,x2,y2 drag
 
 use std::{cell::RefCell, collections::VecDeque, rc::Rc, time::Duration};
 
@@ -87,6 +88,24 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 win.dispatch_event(WindowEvent::KeyPressed { text: key.clone() });
                 win.dispatch_event(WindowEvent::KeyReleased { text: key });
                 wait = 400;
+            }
+            "d" => {
+                let v: Vec<f32> = arg.split(',').map(|v| v.trim().parse().unwrap_or(0.0)).collect();
+                let (a, b) = (LogicalPosition::new(v[0], v[1]), LogicalPosition::new(v[2], v[3]));
+                win.dispatch_event(WindowEvent::PointerMoved { position: a });
+                win.dispatch_event(WindowEvent::PointerPressed { position: a, button: PointerEventButton::Left });
+                for i in 1..=12 {
+                    let k = i as f32 / 12.0;
+                    win.dispatch_event(WindowEvent::PointerMoved { position: LogicalPosition::new(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k) });
+                }
+                win.dispatch_event(WindowEvent::PointerReleased { position: b, button: PointerEventButton::Left });
+                wait = 450;
+            }
+            "g" => {
+                let g = ui.global::<crate::Ui>();
+                g.set_overlay("settings".into());
+                g.set_settings_section(arg.into());
+                wait = 700;
             }
             "w" => wait = arg.parse().unwrap_or(500),
             "s" => {

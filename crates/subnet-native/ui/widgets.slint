@@ -89,7 +89,7 @@ export component Input inherits Rectangle {
         vertical-alignment: center;
         input-type: root.password ? InputType.password : InputType.text;
         single-line: true;
-        selection-background-color: #7c4dff80;
+        selection-background-color: Theme.orbit.with-alpha(0.45);
         accepted => { root.accepted(); }
         edited => {
             root.edited(self.text);
@@ -140,7 +140,7 @@ export component Field inherits VerticalLayout {
             vertical-alignment: center;
             input-type: root.password && !root.reveal ? InputType.password : InputType.text;
             single-line: true;
-            selection-background-color: #7c4dff80;
+            selection-background-color: Theme.orbit.with-alpha(0.45);
             accepted => { root.accepted(); }
         }
         if root.password: Rectangle {

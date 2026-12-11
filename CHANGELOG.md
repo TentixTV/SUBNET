@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.1.007 (alpha)
+
+- **Start animation:** always plays after SUBNET was fully closed from the tray, also with "Bewegung reduzieren" on. Starting minimised with Windows skips it.
+- **12 colour themes:** six dark and six light ones, including pink and white and GitHub-style themes. The whole app follows, chat included, and the choice is saved per account.
+- **Settings with sections:** every page has sub-sections in the side menu; clicking jumps there, scrolling moves the highlight along.
+- **Title bar:** the app icon top left, the current place in the middle, inbox, help and (with developer mode) developer tools on the right.
+- **GIFs in chat:** GIF links play animated inside the message, a heart saves them as favourites, and a GIF window next to the message box shows favourites and search.
+- **Chat formatting:** bold, italic, strikethrough and code; text size, compact mode and message spacing under Darstellung.
+- **Profile:** pronouns after the name, a bio of up to 1000 characters with "Mehr anzeigen", status next to the avatar, "Ändern" and a delete button when hovering the avatar, and a colour field that drags smoothly.
+- **Wallet:** SUBNET credit, signed one-time gift codes for credit, Fiber, Fiber Classic, Uplinks and shop items, saved payment kinds (credit card, Visa, Mastercard, PayPal, Stripe, Sofort) and a transaction list. Real payments start with the official launch.
+- **Shop and quests:** profile frames, effects, name colours and bundles with a 20 % Fiber discount, an inventory to equip them, and quests with rewards.
+- **Subscriptions:** one page with cards for Fiber, Fiber Classic and Uplinks, and the mascot Orbi.
+- **Badge tiers:** 16 account-age badges, 8 Fiber tenure badges, 2 Fiber Classic badges and 13 Uplink badges up to 48 months, each with the current badge large on top.
+- **Microphone:** a neural noise filter running locally ("Stark" uses two passes and a voice gate), automatic input sensitivity, and a mic test showing the raw and the filtered signal with optional listen-back.
+- **Darker sounds:** mute, unmute, deafen, undeafen and the message sound are now low, minor and muffled.
+- **"Gerade aktiv":** only friends' activity; without any it simply says "Hier ist es ruhig".
+- **Legal:** terms of use, privacy policy, wallet and credit terms, gift code terms, subscription terms, shop and quest terms, community rules, imprint and licences, readable in the app.
+- **Language and time:** German now, English next, more languages marked as coming soon; 12/24-hour and date formats.
+- **Installer:** `SUBNET_Installer.exe` is built next to `SUBNET.exe`, installs to the user's programs folder with shortcuts and an uninstall entry.
+
+![GIFs](docs/screenshots/58-nativ-gif-favoriten.png)
+![Farbthemen](docs/screenshots/59-nativ-farbthemen.png)
+![Abonnements](docs/screenshots/62-nativ-abonnements.png)
+
 ## v0.1.006 (alpha)
 
 - **Start animation is back:** it plays in the 600x800 start window again; sign-in stays in that window, and it grows into the full app once you are signed in (and shrinks back when you sign out). Stars fade in, the SUBNET mark settles, a satellite draws its orbit once around it and bursts into sparks, the wordmark opens up, then the view dives into the app. A click skips it; "Bewegung reduzieren" turns it off.

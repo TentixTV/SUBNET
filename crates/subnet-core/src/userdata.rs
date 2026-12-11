@@ -15,7 +15,8 @@ const VERSION: u32 = 1;
 pub const SERVER_NAME_MAX: usize = 48;
 pub const CHANNEL_NAME_MAX: usize = 32;
 pub const MESSAGE_MAX: usize = 4000;
-pub const BIO_MAX: usize = 190;
+pub const BIO_MAX: usize = 1000;
+pub const PRONOUNS_MAX: usize = 40;
 pub const STATUS_TEXT_MAX: usize = 64;
 pub const STATUS_FRAMES_MAX: usize = 60;
 pub const STATUS_GRID: usize = 16;
@@ -52,6 +53,7 @@ pub struct Profile {
     pub avatar: Option<String>,
     pub banner: Option<String>,
     pub status_text: String,
+    pub pronouns: String,
     /// Signed badge codes from the SUBNET team (verified by the app with the
     /// team's public key, so editing this file grants nothing).
     pub badge_codes: Vec<String>,
@@ -131,6 +133,39 @@ pub struct Settings {
     pub fr_server_members: bool,
     /// "all", "strangers" or "off".
     pub spam_filter: String,
+    /// Colour theme id, e.g. "night", "candy", "sakura", "github-dark".
+    pub theme: String,
+    /// "de" or "en".
+    pub language: String,
+    /// "auto", "12" or "24".
+    pub time_format: String,
+    /// Chat text size in px (12 to 24).
+    pub text_size: f32,
+    /// "compact", "standard" or "spacious".
+    pub density: String,
+    /// "standard" or "compact".
+    pub message_display: String,
+    /// Space between message groups in px (0 to 24).
+    pub group_gap: f32,
+    /// Colour saturation 0.0 to 1.0.
+    pub saturation: f32,
+    pub underline_links: bool,
+    pub high_contrast: bool,
+    pub dev_mode: bool,
+    pub minimize_to_tray: bool,
+    pub start_with_windows: bool,
+    pub start_minimized: bool,
+    /// "off", "standard" or "strong".
+    pub noise_suppression: String,
+    pub echo_cancellation: bool,
+    pub auto_gain: bool,
+    /// Input sensitivity 0.0 to 1.0; voice below it is gated.
+    pub input_sensitivity: f32,
+    pub auto_sensitivity: bool,
+    pub input_volume: f32,
+    pub output_volume: f32,
+    pub quests_claimed: Vec<String>,
+    pub gif_favorites: Vec<String>,
 }
 
 impl Default for Settings {
@@ -152,6 +187,29 @@ impl Default for Settings {
             fr_friends_of_friends: true,
             fr_server_members: true,
             spam_filter: "strangers".into(),
+            theme: "night".into(),
+            language: "de".into(),
+            time_format: "auto".into(),
+            text_size: 15.0,
+            density: "standard".into(),
+            message_display: "standard".into(),
+            group_gap: 16.0,
+            saturation: 1.0,
+            underline_links: false,
+            high_contrast: false,
+            dev_mode: false,
+            minimize_to_tray: true,
+            start_with_windows: false,
+            start_minimized: false,
+            noise_suppression: "strong".into(),
+            echo_cancellation: true,
+            auto_gain: true,
+            input_sensitivity: 0.35,
+            auto_sensitivity: true,
+            input_volume: 1.0,
+            output_volume: 1.0,
+            quests_claimed: Vec::new(),
+            gif_favorites: Vec::new(),
         }
     }
 }
@@ -205,6 +263,80 @@ pub struct UserData {
     pub status_design: Option<StatusDesign>,
     pub settings: Settings,
     pub servers: Vec<Server>,
+    pub wallet: Wallet,
+}
+
+/// One running or past subscription period.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Subscription {
+    /// "fiber", "fiber-classic" or "uplink".
+    pub plan: String,
+    pub since: u64,
+    pub until: u64,
+    /// Months paid in total, used for the tenure badges.
+    pub months: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Transaction {
+    pub id: String,
+    pub ts: u64,
+    /// "redeem", "purchase", "topup" or "refund".
+    pub kind: String,
+    pub label: String,
+    /// Change of the SUBNET balance in cent, 0 for things paid by code.
+    pub amount_cents: i64,
+}
+
+/// SUBNET balance, gifts, shop items and subscriptions of one account.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Wallet {
+    pub balance_cents: i64,
+    /// Gift codes already redeemed (their signatures), so none works twice.
+    pub redeemed: Vec<String>,
+    pub transactions: Vec<Transaction>,
+    /// Shop item ids the account owns.
+    pub inventory: Vec<String>,
+    /// Item shown on the profile, if any.
+    pub equipped: Option<String>,
+    pub subscriptions: Vec<Subscription>,
+    /// Saved payment methods by kind ("visa", "mastercard", "paypal" …), no card numbers.
+    pub payment_methods: Vec<String>,
+    /// Quest progress counters by quest id.
+    pub quest_progress: std::collections::BTreeMap<String, u32>,
+}
+
+impl Wallet {
+    /// Total months of a plan, across all periods.
+    pub fn months(&self, plan: &str) -> u32 {
+        self.subscriptions.iter().filter(|s| s.plan == plan).map(|s| s.months).sum()
+    }
+
+    pub fn active(&self, plan: &str) -> Option<&Subscription> {
+        let now = now_secs();
+        self.subscriptions.iter().filter(|s| s.plan == plan && s.until > now).max_by_key(|s| s.until)
+    }
+
+    /// Adds `months` of a plan; extends the running period if there is one.
+    pub fn add_months(&mut self, plan: &str, months: u32) {
+        const MONTH: u64 = 30 * 24 * 3600;
+        let now = now_secs();
+        if let Some(s) = self.subscriptions.iter_mut().filter(|s| s.plan == plan && s.until > now).max_by_key(|s| s.until) {
+            s.until += months as u64 * MONTH;
+            s.months += months;
+        } else {
+            self.subscriptions.push(Subscription { plan: plan.into(), since: now, until: now + months as u64 * MONTH, months });
+        }
+    }
+
+    pub fn log(&mut self, kind: &str, label: &str, amount_cents: i64) {
+        let id = format!("{:x}{:04x}", now_secs(), self.transactions.len());
+        self.transactions.insert(0, Transaction { id, ts: now_secs(), kind: kind.into(), label: label.into(), amount_cents });
+        self.transactions.truncate(200);
+    }
 }
 
 impl Default for UserData {
@@ -216,6 +348,7 @@ impl Default for UserData {
             status_design: None,
             settings: Settings::default(),
             servers: Vec::new(),
+            wallet: Wallet::default(),
         }
     }
 }
@@ -284,6 +417,9 @@ pub fn set_profile(data: &mut UserData, profile: Profile) -> Result<()> {
     }
     if profile.status_text.chars().count() > STATUS_TEXT_MAX {
         return Err(DataError::Invalid("status_text"));
+    }
+    if profile.pronouns.chars().count() > PRONOUNS_MAX {
+        return Err(DataError::Invalid("pronouns"));
     }
     if !is_hex_color(&profile.accent_color) {
         return Err(DataError::Invalid("color"));
@@ -497,5 +633,29 @@ mod tests {
     fn rejects_path_tricks_in_account_id() {
         let store = UserDataStore::open(".");
         assert!(store.load("../evil").is_err());
+    }
+
+    #[test]
+    fn wallet_months_stack_and_log_is_capped() {
+        let mut w = Wallet::default();
+        assert!(w.active("fiber").is_none());
+        w.add_months("fiber", 2);
+        w.add_months("fiber", 3);
+        assert_eq!(w.subscriptions.len(), 1);
+        assert_eq!(w.months("fiber"), 5);
+        assert!(w.active("fiber").is_some());
+        assert!(w.active("uplink").is_none());
+        for i in 0..250 {
+            w.log("test", "x", i);
+        }
+        assert_eq!(w.transactions.len(), 200);
+        assert_eq!(w.transactions[0].amount_cents, 249);
+    }
+
+    #[test]
+    fn old_profiles_load_with_new_fields() {
+        let d: UserData = serde_json::from_str(r#"{"version":1}"#).expect("old file loads");
+        assert_eq!(d.settings.theme, "night");
+        assert_eq!(d.wallet.balance_cents, 0);
     }
 }

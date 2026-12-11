@@ -6,20 +6,20 @@
 
 **Die Chat-App für deine Leute. Lokal, ohne zentralen Server, mit allem, was man braucht.**
 
-![Version](https://img.shields.io/badge/version-v0.1.006-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.007-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 
-[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01006) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
+[Was ist SUBNET?](#was-ist-subnet) · [Funktionen](#funktionen-im-%C3%BCberblick) · [Screenshots](#so-sieht-subnet-aus-v01007) · [Woran wir arbeiten](#woran-wir-gerade-arbeiten) · [Roadmap](#roadmap) · [Für Entwickler](#f%C3%BCr-entwickler)
 
 </div>
 
-> **Status:** v0.1.006, Alpha. Es gibt noch keinen öffentlichen Download.
+> **Status:** v0.1.007, Alpha. Es gibt noch keinen öffentlichen Download.
 >
-> **Neu:** SUBNET wird gerade zur komplett eigenen App. Die neue `SUBNET.exe` zeichnet ihre Oberfläche selbst, direkt über die Grafikkarte. Kein Browser, kein Edge, kein WebView, keine DLL daneben.
+> **Neu in v0.1.007:** 12 Farbthemen, GIFs im Chat, eine Wallet mit SUBNET Guthaben und Geschenkcodes, ein Shop, Aufgaben, Abonnements mit Maskottchen Orbi, 39 neue Abzeichen-Stufen, starke Rauschunterdrückung fürs Mikrofon, alle rechtlichen Texte und ein eigener Installer.
 
-![SUBNET v0.1.006: die Start-Animation der nativen App](docs/screenshots/53-nativ-start-animation.png)
+![SUBNET v0.1.007: GIFs im Chat mit Favoriten](docs/screenshots/58-nativ-gif-favoriten.png)
 
 ## Was ist SUBNET?
 
@@ -41,6 +41,8 @@ Geräte direkt miteinander.
 ### Konto und Profil
 - Lokale Konten mit Benutzername und Passwort, "Angemeldet bleiben" und mehrere Konten auf einem PC.
 - Profilbild und Banner als PNG, JPG, WEBP oder animiertes GIF, Profilfarbe, Statustext und "Über mich".
+- Pronomen hinter dem Namen, eine Biografie mit bis zu 1000 Zeichen und Formatierung, lange Texte klappen mit "Mehr anzeigen" auf.
+- Beim Drüberfahren über das Profilbild: "Ändern" und ein Mülleimer zum Entfernen.
 - Deine SUBNET-ID (zum Beispiel `1A2B-3C4D-5E6F-7A8B`), mit der dich Freunde finden.
 
 ### Status
@@ -53,14 +55,17 @@ Geräte direkt miteinander.
 - Einem Server per Einladung beitreten (`subnet://join/…`) oder öffentliche Communitys unter **Entdecken** finden. Beides geht mit dem Netzwerk-Update live.
 - Text- und Sprachkanäle, Rechtsklick-Menüs, ungelesene Nachrichten und Server-Wechsel mit Strg+K.
 - Nachrichten bearbeiten (Pfeil hoch) und löschen, Tagestrenner, eigener Nachrichten-Sound.
+- **GIFs:** animiert direkt im Chat, mit Herz als Favorit speichern, eigenes Auswahlfenster mit Favoriten und Suche.
+- **Formatierung:** `**fett**`, `*kursiv*`, `~~durchgestrichen~~` und `` `Code` ``.
 - **Link-Schutz:** gefälschte Marken-Domains, Kurz-Links und Lockwörter bekommen eine Warnung, bevor sie sich öffnen.
 
 ### Freunde
 - Freunde-Seite mit Online, Alle, Ausstehend und Blockiert, dazu Nachrichtenanfragen mit Spam-Filter.
-- **Gerade aktiv:** rechts siehst du, was deine Freunde gerade spielen, hören oder in welchem Sprachkanal sie sind.
+- **Gerade aktiv:** rechts siehst du, was deine Freunde gerade spielen, hören oder in welchem Sprachkanal sie sind. Ist niemand aktiv, steht dort einfach "Hier ist es ruhig".
 
 ### Abzeichen
 - Abzeichen erscheinen als Icons auf dem Profil, der Name beim Drüberfahren. Ab einer gewissen Anzahl zeigt "+N" alle.
+- **Stufen-Abzeichen:** 16 für das Konto-Alter, 8 für die Fiber-Laufzeit, 2 für Fiber Classic und 13 für Uplinks bis 48 Monate. Oben steht immer groß das aktuelle Abzeichen mit dem Weg zur nächsten Stufe.
 - Alpha-Tester, Founder, Moderator, Early Supporter und Bug Hunter in drei Stufen.
 - Team-Abzeichen sind mit einem Ed25519-Schlüssel signiert und gelten nur für eine SUBNET-ID. Eine bearbeitete Datei schaltet nichts frei.
 - Founder und Moderatoren bekommen eine eigene Moderations-Ansicht.
@@ -69,17 +74,44 @@ Geräte direkt miteinander.
 - **Fiber:** Dateien bis 5 GB, 4 Uplinks, Profil-Themes, animierte Profilkante, eigene Emojis.
 - **Fiber Classic:** Dateien bis 500 MB, eigene Emojis, Classic-Rahmen.
 - **Uplinks:** Fiber-Mitglieder geben Servern Uplinks. Ab 2, 7 und 14 Uplinks steigt ein Server eine Stufe: bis 250 Emojis, 384 kbps, 4K-Bildschirm teilen, 500 MB Uploads für alle, Banner, Rollen-Icons und eine eigene Einladung.
-- Wer in der Startphase unterstützt, bekommt "Early Supporter". Noch nicht kaufbar.
+- Wer in der Startphase unterstützt, bekommt "Early Supporter".
+
+### Wallet, Shop und Aufgaben
+- **SUBNET Guthaben:** aufladen per Geschenkcode, damit Fiber, Uplinks und Shop-Artikel holen. Jeder Code ist signiert und funktioniert nur einmal.
+- **Zahlungsarten:** Kreditkarte, Visa, Mastercard, PayPal, Stripe und Sofort. Echte Zahlungen starten mit dem offiziellen Start.
+- **Shop:** Profilrahmen, Effekte, Namensfarben und Pakete, mit 20 % Rabatt für Fiber-Mitglieder. Gekauftes liegt im Inventar und lässt sich anlegen.
+- **Aufgaben:** kleine Ziele, die Guthaben oder Abzeichen bringen.
+- **Abonnements:** alle Pläne als Karten auf einer Seite, mit unserem Maskottchen Orbi.
+- **Rechtliches:** Nutzungsbedingungen, Datenschutz, Wallet- und Guthabenbedingungen, Geschenkcodes, Abos, Shop und Aufgaben, Community-Regeln, Impressum und Lizenzen, alles in der App lesbar.
+
+### Aussehen
+- **12 Farbthemen:** sechs dunkle (Mitternacht, Sakura, Tiefsee, Wald, Code Dunkel, Code Gedimmt) und sechs helle (Zuckerwatte, Erdbeermilch, Lavendel, Minze, Pfirsich, Code Hell). Wird pro Konto gespeichert.
+- Textgröße im Chat, kompakter Modus, Abstände zwischen Nachrichten.
+- Einstellungen mit Unterkategorien: anklicken springt hin, beim Scrollen wandert die Markierung mit.
+- Oben in der Mitte steht immer, wo du gerade bist. Rechts: Posteingang, Hilfe und mit dem Entwicklermodus die Entwickler-Werkzeuge.
 
 ### Sprache und Töne
 - Animierte Knöpfe für Mikrofon und Ton, mit eigenen Schalter-Sounds.
-- Mikrofon und Ausgabegerät wählen, Lautsprecher-Test, Mikrofon-Pegel und "Mich selbst hören".
-- Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, alles mit eigener Lautstärke.
+- Mikrofon und Ausgabegerät wählen, Lautsprecher-Test und ein Mikrofontest, der dein Mikrofon roh und nach der Rauschunterdrückung zeigt, auf Wunsch mit Mithören.
+- **Rauschunterdrückung:** ein neuronales Netz läuft komplett auf deinem PC und filtert Lüfter, Tastatur und Straßenlärm. "Stark" nutzt zwei Durchgänge und ein Sprach-Gate.
+- Eigene UI-Sounds für Stumm, Ton aus, Nachrichten und den Start, tief und gedämpft, alles mit eigener Lautstärke.
 
-## So sieht SUBNET aus (v0.1.006)
+## So sieht SUBNET aus (v0.1.007)
 
 | | |
 |---|---|
+| ![GIFs im Chat](docs/screenshots/57-nativ-gif-chat.png) | ![GIF-Favoriten](docs/screenshots/58-nativ-gif-favoriten.png) |
+| **GIFs:** animiert im Chat, Herz für Favoriten | **GIF-Auswahl:** Favoriten und Suche |
+| ![Farbthemen](docs/screenshots/59-nativ-farbthemen.png) | ![Abonnements](docs/screenshots/62-nativ-abonnements.png) |
+| **Darstellung:** 12 Farbthemen, pro Konto gespeichert | **Abonnements:** alle Pläne mit Orbi |
+| ![Shop](docs/screenshots/60-nativ-shop.png) | ![Wallet](docs/screenshots/61-nativ-wallet.png) |
+| **Shop:** Rahmen, Effekte, Namensfarben, Pakete | **Wallet:** Guthaben, Zahlungsarten, Verlauf |
+| ![Abzeichen-Stufen](docs/screenshots/63-nativ-abzeichen-stufen.png) | ![Mikrofon](docs/screenshots/64-nativ-mikrofon.png) |
+| **Abzeichen-Stufen:** Konto-Alter, Fiber, Uplinks | **Mikrofon:** Test und Rauschunterdrückung |
+| ![Aufgaben](docs/screenshots/66-nativ-aufgaben.png) | ![Geschenke](docs/screenshots/67-nativ-geschenke.png) |
+| **Aufgaben:** kleine Ziele mit Belohnung | **Geschenkinventar:** Codes einlösen |
+| ![Rechtliches](docs/screenshots/65-nativ-rechtliches.png) | |
+| **Rechtliches:** alle Bedingungen in der App | |
 | ![Start-Animation](docs/screenshots/53-nativ-start-animation.png) | ![Freund hinzufügen](docs/screenshots/55-nativ-freund-hinzufuegen.png) |
 | **Start:** der Satellit zieht seine Bahn um das Logo | **Freund hinzufügen:** mit der SUBNET-ID |
 | ![Tray-Menü](docs/screenshots/56-nativ-tray-menue.png) | ![Anmelden](docs/screenshots/41-nativ-anmelden.png) |
@@ -99,14 +131,16 @@ Was sich in jeder Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ## Woran wir gerade arbeiten
 
-- **Native App:** SUBNET ist jetzt komplett eine eigene App in Rust (mit Slint), ohne Browser darunter. Die alte Web-Version ist entfernt. Neu in v0.1.006: die Start-Animation ist zurück, neu gestaltete Abzeichen, ein animiertes Fiber-Zeichen, ruhigere Sounds, und die App beendet sich beim Schließen vollständig.
+- **Englisch als App-Sprache:** die Einstellung ist schon da, die Übersetzung aller Texte kommt als Nächstes. Danach Japanisch, Russisch, Spanisch und weitere.
+- **GIF-Suche:** Favoriten und GIFs im Chat laufen schon, die Suche wird gerade freigeschaltet.
+- **Echte Zahlungen:** Kreditkarte, PayPal und Co. gehen mit dem offiziellen Start live. Bis dahin gibt es Guthaben über Geschenkcodes.
 - **Netzwerk-Update:** Geräte verbinden sich direkt, ohne zentralen Server. Damit gehen Direktnachrichten, Freundschaftsanfragen, Einladungen und "Gerade aktiv" live.
 - **Server mit anderen teilen:** Mitglieder, Rollen und Rechte.
 - **Sprachkanäle:** Anrufe direkt zwischen den Geräten.
 - **Moderation:** Meldungen und Nutzer-Prüfung für das Team.
 - **Fiber:** freischalten, sobald alles andere stabil läuft.
 
-Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat, die 5 Status mit Status-Studio, Profile mit GIFs, Abzeichen, eigene Sounds, Link-Schutz und Einstellungen.
+Fertig ist bisher: lokale Konten, Server mit Vorlagen, Kanäle, Chat mit GIFs und Formatierung, die 5 Status mit Status-Studio, Profile mit Pronomen und Biografie, Abzeichen mit Stufen, 12 Farbthemen, Wallet, Shop, Aufgaben, Rauschunterdrückung, eigene Sounds, Link-Schutz, Einstellungen und ein eigener Installer.
 
 ## Roadmap
 
@@ -138,6 +172,8 @@ assets/brand/        Logo (subnet-mark.png) und App-Icon
 assets/sounds/       eigene UI-Sounds
 crates/subnet-core/  plattformunabhängiger Kern: Konten, Daten, Medien, Sitzung, Versionen
 crates/subnet-native/ die App (Slint-Oberfläche in ui/, Logik in src/)
+crates/subnet-installer/ der Installer, der die App mitbringt
+docs/legal/          alle rechtlichen Texte (auch in der App)
 scripts/             Build-Helfer und Abzeichen-Codes
 docs/                Designsystem, Screenshots
 ```
@@ -158,11 +194,13 @@ node scripts/sound/render-ui.mjs   # UI-Sounds neu erzeugen
 .\scripts\build-native.ps1
 ```
 
-Legt die fertige `SUBNET.exe` (mit App-Icon) direkt in den Projektordner. Daten liegen in `%APPDATA%\net.subnet.desktop`.
+Legt die fertige `SUBNET.exe` (mit App-Icon) und daneben `SUBNET_Installer.exe` direkt in den Projektordner. Der Installer bringt die App mit, legt sie nach `%LOCALAPPDATA%\Programs\SUBNET`, erstellt Verknüpfungen und einen Eintrag unter "Apps", über den sie sich wieder entfernen lässt. Daten liegen in `%APPDATA%\net.subnet.desktop` und bleiben beim Deinstallieren erhalten.
+
+Geschenkcodes für Guthaben, Fiber oder Shop-Artikel erzeugt `node scripts/grant-gift.mjs <SUBNET-ID> credit 10` (braucht den privaten Team-Schlüssel).
 
 ### Versionen
 
-Intern SemVer (`0.1.6`), angezeigt als `v0.1.006`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
+Intern SemVer (`0.1.7`), angezeigt als `v0.1.007`. `v1.0.000` ist die offizielle Veröffentlichung und wird nur von Sandro festgelegt.
 
 ---
 

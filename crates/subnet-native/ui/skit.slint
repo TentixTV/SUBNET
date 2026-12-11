@@ -1,0 +1,245 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Panel, MenuRow } from "parts.slint";
+import { Ui } from "state.slint";
+
+// Scroll-spy for the settings pages: sections report when they pass the top,
+// and the nav asks a section to bring itself into view.
+export global Spy {
+    in-out property <length> top;      // absolute y of the visible page area
+    in-out property <length> offset;   // the page's current viewport-y
+    in-out property <string> active;   // section id under the top edge
+    in-out property <string> target;   // section the nav wants to see
+    in-out property <int> token;       // bumps when the nav asks
+    in-out property <length> goto;     // content y of the requested section
+    in-out property <int> goto-token;
+}
+
+// A titled block of a settings page that takes part in the scroll-spy.
+export component Section inherits VerticalLayout {
+    in property <string> sid;
+    in property <string> prev;
+    in property <string> title;
+    in property <string> hint;
+    in property <bool> first;
+    spacing: 0px;
+    property <length> rel: self.absolute-position.y - Spy.top;
+    property <bool> passed: rel < 150px;
+    changed passed => {
+        if passed { Spy.active = sid; } else if Spy.active == sid { Spy.active = prev; }
+    }
+    property <int> tok: Spy.token;
+    changed tok => {
+        if Spy.target == sid { Spy.goto = rel - Spy.offset; Spy.goto-token += 1; }
+    }
+    if !first: Rectangle { height: 30px; }
+    if title != "": Text { text: title; font-family: Theme.display; font-size: 17px; font-weight: 600; color: Theme.starlight; }
+    if hint != "": Rectangle { height: 4px; }
+    if hint != "": Text { text: hint; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+    if title != "": Rectangle { height: 12px; }
+    @children
+}
+
+// Pill switcher for a few options (Auto / 12 / 24 …).
+export component Segmented inherits Rectangle {
+    in property <[{ id: string, label: string }]> options;
+    in property <string> value;
+    callback picked(string);
+    height: 36px;
+    width: row.preferred-width + 8px;
+    border-radius: 10px;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: Theme.line;
+    row := HorizontalLayout {
+        x: 4px;
+        y: 4px;
+        height: 28px;
+        spacing: 2px;
+        for o in options: Rectangle {
+            property <bool> on: o.id == value;
+            width: max(56px, lb.preferred-width + 24px);
+            border-radius: 7px;
+            background: on ? Theme.orbit : (ta.has-hover ? Theme.hover : transparent);
+            animate background { duration: Theme.fast; }
+            lb := Text { text: o.label; color: on ? white : Theme.starlight; font-size: 13.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            ta := TouchArea { mouse-cursor: pointer; clicked => { root.picked(o.id); } }
+        }
+    }
+}
+
+// Slider with steps and labelled ticks (text size, spacing …).
+export component StepSlider inherits Rectangle {
+    in property <float> lo;
+    in property <float> hi: 1;
+    in property <float> value;
+    in property <float> step: 1;
+    in property <[string]> ticks;
+    callback changed-value(float);
+    callback released();
+    height: ticks.length > 0 ? 46px : 26px;
+    property <float> f: (value - lo) / (hi - lo);
+    Rectangle { y: 11px; height: 4px; border-radius: 2px; background: Theme.line-strong; }
+    Rectangle { x: 0; y: 11px; width: parent.width * f; height: 4px; border-radius: 2px; background: @linear-gradient(90deg, Theme.orbit 0%, Theme.nebula 100%); }
+    for t[i] in ticks: Rectangle {
+        x: parent.width * i / max(1, ticks.length - 1) - 30px;
+        y: 22px;
+        width: 60px;
+        height: 22px;
+        Rectangle { x: 29px; y: 0; width: 2px; height: 6px; border-radius: 1px; background: Theme.line-strong; }
+        Text { y: 8px; text: t; color: Theme.mist; font-size: 11.5px; horizontal-alignment: center; }
+    }
+    Rectangle {
+        x: parent.width * f - 9px;
+        y: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: white;
+        border-width: 3px;
+        border-color: Theme.orbit;
+        drop-shadow-blur: 6px;
+        drop-shadow-color: #00000050;
+    }
+    TouchArea {
+        y: 0;
+        height: 26px;
+        mouse-cursor: pointer;
+        function set(x: length) {
+            let r = Math.clamp(x / root.width, 0, 1) * (root.hi - root.lo) + root.lo;
+            root.changed-value(Math.round(r / root.step) * root.step);
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down { set(self.mouse-x); }
+            if e.kind == PointerEventKind.up { root.released(); }
+        }
+        moved => { if self.pressed { set(self.mouse-x); } }
+    }
+}
+
+// Small rounded tag.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tone: Theme.orbit;
+    width: l.preferred-width + 18px;
+    height: 22px;
+    border-radius: 11px;
+    background: tone.with-alpha(0.15);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.4);
+    l := Text { text: root.text; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+export component AlphaPill inherits Rectangle {
+    width: 74px; height: 24px; border-radius: 12px; background: #5b8cff22; border-width: 1px; border-color: #5b8cff55;
+    Text { text: "α  Alpha"; color: #a9c4ff; font-size: 12.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+// One labelled line of a panel, with its control on the right.
+export component Row inherits Rectangle {
+    in property <string> title;
+    in property <string> desc;
+    in property <bool> last;
+    height: max(txt.preferred-height + 28px, 64px);
+    txt := VerticalLayout {
+        x: 0;
+        width: parent.width - ctrl.preferred-width - 24px;
+        alignment: center;
+        spacing: 3px;
+        Text { text: title; color: Theme.starlight; font-size: 15px; font-weight: 700; wrap: word-wrap; }
+        if desc != "": Text { text: desc; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+    }
+    ctrl := HorizontalLayout {
+        x: parent.width - self.preferred-width;
+        y: (parent.height - self.preferred-height) / 2;
+        width: self.preferred-width;
+        height: self.preferred-height;
+        spacing: 10px;
+        @children
+    }
+    if !last: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+}
+
+export component Card inherits Rectangle {
+    in property <string> tone;
+    border-radius: 16px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: tone == "danger" ? #ff4d6d40 : Theme.line;
+    height: inner.preferred-height;
+    inner := VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        @children
+    }
+}
+
+export component SectionTitle inherits Text {
+    font-family: Theme.display;
+    font-size: 17px;
+    font-weight: 600;
+    color: Theme.starlight;
+}
+
+export component Gap inherits Rectangle { height: 22px; }
+
+export component RadioRow inherits Rectangle {
+    in property <bool> on;
+    in property <string> title;
+    in property <string> desc;
+    callback clicked();
+    height: 62px;
+    Rectangle {
+        x: 0; y: 21px; width: 20px; height: 20px; border-radius: 10px;
+        border-width: 2px; border-color: on ? Theme.orbit : Theme.line-strong;
+        if on: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.orbit; }
+    }
+    Text { x: 34px; y: 12px; text: title; color: Theme.starlight; font-weight: 700; font-size: 15px; }
+    Text { x: 34px; y: 33px; text: desc; color: Theme.mist; font-size: 13.5px; }
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// Dropdown for devices.
+export component Select inherits Rectangle {
+    in property <string> value;
+    in property <[string]> options;
+    callback picked(string);
+    width: 260px;
+    height: 40px;
+    border-radius: Theme.r-sm;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: t.has-hover ? Theme.line-strong : Theme.line;
+    Text { x: 12px; width: parent.width - 40px; height: parent.height; text: value == "" ? "Standard" : value; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    Icon { x: parent.width - 28px; y: 11px; d: Icons.chevron-down; size: 18px; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { pop.show(); } }
+    pop := PopupWindow {
+        y: root.height + 4px;
+        width: root.width;
+        Panel {
+            height: min(rows.preferred-height, 300px);
+            Flickable {
+                content-height: rows.preferred-height;
+                rows := VerticalLayout {
+                    padding: 6px;
+                    MenuRow { text: "Standard"; clicked => { root.picked(""); } }
+                    for o in options: MenuRow { text: o; clicked => { root.picked(o); } }
+                }
+            }
+        }
+    }
+}
+
+export component Kbd inherits Rectangle {
+    in property <string> text;
+    width: l.preferred-width + 16px;
+    height: 26px;
+    border-radius: 6px;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    l := Text { text: root.text; color: Theme.starlight; font-size: 12.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+}
+

@@ -6,12 +6,115 @@ import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
-import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem } from "types.slint";
+import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem } from "types.slint";
+import { Panel } from "parts.slint";
+import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 
 import { TrayMenu } from "traymenu.slint";
 export { TrayMenu }
-export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, Ui }
+export { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, Ui, Theme }
+
+// Small round tool button in the title bar (inbox, developer tools).
+component TitleTool inherits Rectangle {
+    in property <string> icon;
+    in property <bool> on;
+    in property <bool> dot;
+    callback clicked();
+    width: 32px;
+    height: 28px;
+    y: 4px;
+    border-radius: 7px;
+    background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+    Icon { d: icon; size: 17px; tint: on || t.has-hover ? Theme.starlight : Theme.mist; }
+    if dot: Rectangle { x: parent.width - 10px; y: 5px; width: 7px; height: 7px; border-radius: 4px; background: Theme.dnd; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component InboxPanel inherits Rectangle {
+    property <string> tab: "foryou";
+    width: 420px;
+    height: 460px;
+    border-radius: 14px;
+    background: Theme.float;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000070;
+    TouchArea { }
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 10px;
+            Icon { y: 2px; d: Icons.inbox; size: 20px; tint: Theme.starlight; }
+            Text { text: "Posteingang"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for t in [{ id: "foryou", label: "Für dich" }, { id: "unread", label: "Ungelesen" }, { id: "mentions", label: "Erwähnungen" }]: Rectangle {
+                width: tl.preferred-width + 22px;
+                height: 30px;
+                border-radius: 8px;
+                background: tab == t.id ? Theme.active : (ta.has-hover ? Theme.hover : transparent);
+                tl := Text { text: t.label; color: tab == t.id ? Theme.starlight : Theme.mist; font-size: 13.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                ta := TouchArea { mouse-cursor: pointer; clicked => { tab = t.id; } }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+        Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                spacing: 10px;
+                HorizontalLayout { alignment: center; Rectangle { width: 64px; height: 64px; border-radius: 32px; background: Theme.raised; Icon { d: tab == "mentions" ? Icons.bell : Icons.check; size: 28px; tint: Theme.orbit; } } }
+                Text { text: tab == "mentions" ? "Keine Erwähnungen" : "Alles erledigt"; color: Theme.starlight; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
+                Text {
+                    text: tab == "mentions" ? "Wenn dich jemand mit @ erwähnt, landet es hier." : "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier.";
+                    color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+component DevPanel inherits Rectangle {
+    width: 380px;
+    height: col.preferred-height;
+    border-radius: 14px;
+    background: Theme.float;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000070;
+    TouchArea { }
+    col := VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            Icon { y: 2px; d: Icons.code; size: 20px; tint: Theme.starlight; }
+            Text { text: "Entwickler-Werkzeuge"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
+        }
+        Rectangle {
+            height: info.preferred-height + 20px;
+            border-radius: 10px;
+            background: Theme.rail;
+            info := Text { x: 12px; y: 10px; width: parent.width - 24px; text: Ui.dev-info; color: Theme.starlight; font-size: 12.5px; wrap: word-wrap; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Datenordner"; clicked => { Ui.dev-action("open-data"); } }
+            Btn { kind: "ghost"; text: "Kopieren"; clicked => { Ui.dev-action("copy-info"); } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Intro abspielen"; clicked => { Ui.dev-action("intro"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: "Ton testen"; clicked => { Ui.preview-sound("message"); } }
+        }
+    }
+}
 
 component TitleButton inherits Rectangle {
     in property <string> icon;
@@ -93,31 +196,71 @@ export component AppWindow inherits Window {
             y: 0;
             height: 36px;
             background: Theme.rail;
+            property <string> place:
+                Ui.overlay == "settings" ? "Einstellungen"
+                : Ui.overlay == "studio" ? "Status-Studio"
+                : Ui.view == "server" ? Ui.server-name
+                : Ui.view == "discover" ? "Entdecken"
+                : Ui.home-page == "requests" ? "Nachrichtenanfragen"
+                : Ui.home-page == "fiber" ? "Fiber"
+                : "Freunde";
+            property <string> place-icon:
+                Ui.overlay == "settings" ? Icons.settings
+                : Ui.overlay == "studio" ? Icons.palette
+                : Ui.view == "server" ? Icons.hash
+                : Ui.view == "discover" ? Icons.compass
+                : Ui.home-page == "requests" ? Icons.inbox
+                : Ui.home-page == "fiber" ? Icons.fiber
+                : Icons.friends;
             drag := TouchArea {
-                width: parent.width - 3 * 46px;
+                width: parent.width - 3 * 46px - 90px;
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.win-drag(); }
                 }
                 double-clicked => { root.win-maximize(); }
             }
-            AppIcon { x: 11px; y: 5px; size: 24px; }
+            AppIcon { x: 11px; y: 6px; size: 24px; }
             Text {
                 x: 42px;
                 height: parent.height;
                 text: "SUBNET";
                 font-family: Theme.display;
                 font-weight: 700;
-                font-size: 14px;
+                font-size: 13px;
                 letter-spacing: 4px;
-                color: Theme.starlight;
+                color: Theme.mist;
                 vertical-alignment: center;
             }
+            if signed-in && !intro: HorizontalLayout {
+                x: (parent.width - self.preferred-width) / 2;
+                width: self.preferred-width;
+                spacing: 8px;
+                Icon { y: (36px - 16px) / 2; d: place-icon; size: 16px; tint: Theme.mist; }
+                Text { text: place; color: Theme.starlight; font-size: 13.5px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+            }
             HorizontalLayout {
-                x: parent.width - 3 * 46px;
+                x: parent.width - self.preferred-width;
+                width: self.preferred-width;
+                if signed-in && !intro: HorizontalLayout {
+                    spacing: 4px;
+                    padding-right: 10px;
+                    if Ui.s-dev-mode: TitleTool { icon: Icons.code; on: Ui.devtools-open; clicked => { Ui.inbox-open = false; Ui.devtools-open = !Ui.devtools-open; if Ui.devtools-open { Ui.dev-action("refresh"); } } }
+                    TitleTool { icon: Icons.inbox; on: Ui.inbox-open; clicked => { Ui.devtools-open = false; Ui.inbox-open = !Ui.inbox-open; } }
+                    TitleTool { icon: Icons.help; clicked => { Ui.open-url("https://github.com/TentixTV/SUBNET#readme"); } }
+                    Rectangle { width: 1px; Rectangle { y: 9px; height: 18px; background: Theme.line-strong; } }
+                }
                 TitleButton { icon: Icons.minimize; clicked => { root.win-minimize(); } }
                 TitleButton { icon: Icons.maximize; clicked => { root.win-maximize(); } }
                 TitleButton { icon: Icons.close; close: true; clicked => { root.win-close(); } }
             }
         }
+
+        if signed-in && (Ui.inbox-open || Ui.devtools-open): TouchArea {
+            y: 36px;
+            height: parent.height - 36px;
+            clicked => { Ui.inbox-open = false; Ui.devtools-open = false; }
+        }
+        if signed-in && Ui.inbox-open: InboxPanel { x: parent.width - self.width - 150px; y: 40px; }
+        if signed-in && Ui.devtools-open: DevPanel { x: parent.width - self.width - 186px; y: 40px; }
     }
 }

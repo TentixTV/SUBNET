@@ -36,7 +36,7 @@ export component HomeSidebar inherits Rectangle {
         padding-right: 8px;
         spacing: 2px;
         alignment: start;
-        SideLink { icon: Icons.friends; text: "Freunde"; accent: Theme.online; active: Ui.view == "home" && Ui.home-page == "friends"; clicked => { Ui.go-home("friends"); } }
+        SideLink { icon: Icons.friends; text: "Freunde"; accent: Theme.orbit; active: Ui.view == "home" && Ui.home-page == "friends"; clicked => { Ui.go-home("friends"); } }
         SideLink { icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: Theme.busy; active: Ui.view == "home" && Ui.home-page == "requests"; clicked => { Ui.go-home("requests"); } }
         SideLink { icon: Icons.fiber; fiber: true; text: "Fiber"; accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
         Rectangle { height: 10px; }
@@ -99,7 +99,7 @@ component ChannelRow inherits Rectangle {
         overflow: elide;
     }
     t := TouchArea { mouse-cursor: pointer; clicked => { Ui.select-channel(id); } }
-    if unread > 0 && !t.has-hover: UnreadBadge { x: parent.width - self.width - 4px; y: 5px; count: unread; cut: active ? #1f1a33 : Theme.side; }
+    if unread > 0 && !t.has-hover: UnreadBadge { x: parent.width - self.width - 4px; y: 5px; count: unread; cut: active ? Theme.active : Theme.side; }
     if Ui.server-owner && t.has-hover: Rectangle {
         x: parent.width - 30px;
         y: 5px;

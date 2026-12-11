@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<linearGradient id="rim" x1="14" y1="4" x2="50" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4cf"/><stop offset="0.45" stop-color="#f2b234"/><stop offset="0.7" stop-color="#8a4c10"/><stop offset="1" stop-color="#f2b234"/></linearGradient>
+<radialGradient id="core" cx="32" cy="22" r="36" gradientUnits="userSpaceOnUse"><stop stop-color="#7a4210"/><stop offset="1" stop-color="#2a1404"/></radialGradient>
+<linearGradient id="shine" x1="32" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.38"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="gl" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="0.55" stop-color="#fff4cf"/><stop offset="1" stop-color="#f2b234"/></linearGradient>
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
+<clipPath id="ic"><path d="M11,32 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z"/></clipPath>
+</defs>
+<path d="M43.10,5.21 L58.79,20.90 L58.79,43.10 L43.10,58.79 L20.90,58.79 L5.21,43.10 L5.21,20.90 L20.90,5.21 Z" fill="#ffbf4d" opacity="0.55" filter="url(#blur)"/>
+
+<path d="M43.10,5.21 L58.79,20.90 L58.79,43.10 L43.10,58.79 L20.90,58.79 L5.21,43.10 L5.21,20.90 L20.90,5.21 Z" fill="url(#rim)"/>
+<path d="M43.10,5.21 L58.79,20.90 L58.79,43.10 L43.10,58.79 L20.90,58.79 L5.21,43.10 L5.21,20.90 L20.90,5.21 Z" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
+<path d="M11,32 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z" fill="url(#core)"/>
+<path d="M11,32 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z" stroke="#000000" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
+<g clip-path="url(#ic)">
+<path d="M0,0 H64 V30 C44,24 20,24 0,30 Z" fill="url(#shine)"/>
+<circle cx="32" cy="34" r="17" fill="#ffbf4d" opacity="0.28" filter="url(#blur)"/>
+</g>
+<g filter="url(#sh)" opacity="0.55" transform="translate(0 1.2)"><g fill="#000"><path d="M27.00,27.00 L29.23,32.93 L35.56,33.22 L30.61,37.17 L32.29,43.28 L27.00,39.80 L21.71,43.28 L23.39,37.17 L18.44,33.22 L24.77,32.93 Z" fill="#000" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M39.50,20.00 L40.97,23.98 L45.21,24.15 L41.88,26.77 L43.03,30.85 L39.50,28.50 L35.97,30.85 L37.12,26.77 L33.79,24.15 L38.03,23.98 Z" fill="#000" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/></g></g>
+<path d="M27.00,27.00 L29.23,32.93 L35.56,33.22 L30.61,37.17 L32.29,43.28 L27.00,39.80 L21.71,43.28 L23.39,37.17 L18.44,33.22 L24.77,32.93 Z" fill="url(#gl)" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/><path d="M39.50,20.00 L40.97,23.98 L45.21,24.15 L41.88,26.77 L43.03,30.85 L39.50,28.50 L35.97,30.85 L37.12,26.77 L33.79,24.15 L38.03,23.98 Z" fill="url(#gl)" stroke="#fff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/>
+
+</svg>

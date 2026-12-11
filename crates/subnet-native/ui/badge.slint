@@ -2,13 +2,15 @@ export component BadgeIcon inherits Rectangle {
     in property <string> id;
     in property <length> size: 20px;
     in property <bool> live;
+    in property <bool> has-img;
+    in property <image> img;
     property <float> clock: live ? animation-tick() / 1ms : 0;
     property <color> tone: id == "founder" || id == "bughunter3" ? #ffbf4d
         : id == "moderator" ? #7c6cff
         : id == "supporter" ? #ff5fc0
         : id == "bughunter1" ? #e09a5a
         : id == "bughunter2" ? #8fe3ff
-        : #45b4ff;
+        : has-img ? #b08cff : #45b4ff;
     width: size;
     height: size;
     if live: Rectangle {
@@ -35,7 +37,7 @@ export component BadgeIcon inherits Rectangle {
         y: live ? size * 0.025 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
-        source: id == "founder" ? @image-url("badges/founder.svg")
+        source: has-img ? img : id == "founder" ? @image-url("badges/founder.svg")
             : id == "moderator" ? @image-url("badges/moderator.svg")
             : id == "supporter" ? @image-url("badges/supporter.svg")
             : id == "bughunter1" ? @image-url("badges/bughunter1.svg")

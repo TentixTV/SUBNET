@@ -1,0 +1,134 @@
+import "../../subnet-native/ui/fonts/sora.ttf";
+import "../../subnet-native/ui/fonts/manrope.ttf";
+
+component Check inherits Rectangle {
+    in-out property <bool> on: true;
+    in property <string> text;
+    height: 30px;
+    Rectangle {
+        x: 0; y: 5px; width: 20px; height: 20px; border-radius: 6px;
+        background: on ? #7c4dff : transparent;
+        border-width: on ? 0px : 1.5px; border-color: #4a4462;
+        animate background { duration: 140ms; }
+        if on: Path { width: 12px; height: 12px; commands: "M 2 6.5 L 5 9.5 L 10.5 3"; viewbox-width: 12; viewbox-height: 12; stroke: white; stroke-width: 2px; fill: transparent; }
+    }
+    Text { x: 30px; height: parent.height; text: root.text; color: #d8d2ea; font-size: 14px; vertical-alignment: center; }
+    TouchArea { mouse-cursor: pointer; clicked => { on = !on; } }
+}
+
+component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: true;
+    in property <bool> enabled: true;
+    callback clicked();
+    height: 44px;
+    border-radius: 12px;
+    background: !primary ? (t.has-hover ? #2a2440 : #1f1a30) : enabled ? (t.has-hover ? @linear-gradient(120deg, #8d63ff 0%, #c25cf5 100%) : @linear-gradient(120deg, #7c4dff 0%, #b44cf2 100%)) : #3a3352;
+    drop-shadow-blur: primary && enabled ? 18px : 0px;
+    drop-shadow-color: #9664ff60;
+    Text { text: root.text; color: white; font-size: 15px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    t := TouchArea { mouse-cursor: enabled ? pointer : default; clicked => { if enabled { root.clicked(); } } }
+}
+
+export component Installer inherits Window {
+    in property <string> version;
+    in-out property <string> phase: "ready";   // ready, working, done, failed
+    in-out property <float> progress;
+    in-out property <string> status;
+    in-out property <string> folder;
+    in-out property <bool> desktop: true;
+    in-out property <bool> start-menu: true;
+    in-out property <bool> autostart: false;
+    callback install();
+    callback launch();
+    callback quit-app();
+    callback drag();
+
+    title: "SUBNET Installer";
+    width: 560px;
+    height: 400px;
+    no-frame: true;
+    background: #100d1a;
+    default-font-family: "Manrope";
+
+    // drifting stars
+    property <float> clock: animation-tick() / 1ms;
+    for i in 26: Rectangle {
+        x: Math.mod(i * 0.379 + clock * 0.000004 * (1 + Math.mod(i, 3)), 1) * root.width;
+        y: Math.mod(i * 0.611, 1) * root.height;
+        width: 2px + Math.mod(i, 3) * 1px; height: self.width; border-radius: self.width / 2;
+        background: white;
+        opacity: 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(clock * 0.09deg + i * 40deg));
+    }
+    Rectangle {
+        x: -120px; y: -160px; width: 420px; height: 420px; border-radius: 210px;
+        background: @radial-gradient(circle, #7c4dff40 0%, #7c4dff00 70%);
+    }
+
+    TouchArea {
+        height: 44px;
+        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.drag(); } }
+    }
+    Rectangle {
+        x: parent.width - 44px; y: 8px; width: 32px; height: 28px; border-radius: 7px;
+        background: cl.has-hover ? #e81123 : transparent;
+        Path { width: 10px; height: 10px; commands: "M 0 0 L 10 10 M 10 0 L 0 10"; viewbox-width: 10; viewbox-height: 10; stroke: #d8d2ea; stroke-width: 1.4px; }
+        cl := TouchArea { mouse-cursor: pointer; clicked => { root.quit-app(); } }
+    }
+
+    VerticalLayout {
+        padding: 36px;
+        padding-top: 40px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 16px;
+            alignment: start;
+            Image { width: 64px; height: 64px; source: @image-url("../../subnet-native/ui/marks/app-icon.png"); }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text { text: "SUBNET"; font-family: "Sora"; font-size: 28px; font-weight: 700; letter-spacing: 5px; color: white; }
+                Text { text: "Version " + version + ", Vorabversion"; color: #9d95b9; font-size: 13px; }
+            }
+        }
+        Rectangle { height: 4px; }
+        if phase == "ready": VerticalLayout {
+            spacing: 6px;
+            Text { text: "Chatten ohne fremden Server. Alles bleibt auf deinem PC."; color: #d8d2ea; font-size: 15px; wrap: word-wrap; }
+            Text { text: "Ordner: " + folder; color: #7d7698; font-size: 12.5px; overflow: elide; }
+            Rectangle { height: 6px; }
+            Check { text: "Verknüpfung auf dem Desktop"; on <=> desktop; }
+            Check { text: "Im Startmenü anzeigen"; on <=> start-menu; }
+            Check { text: "Mit Windows starten"; on <=> autostart; }
+        }
+        if phase == "working" || phase == "done" || phase == "failed": VerticalLayout {
+            spacing: 12px;
+            alignment: start;
+            Text {
+                text: phase == "done" ? "Fertig. SUBNET ist installiert." : phase == "failed" ? "Das hat nicht geklappt." : "SUBNET wird installiert …";
+                color: white; font-family: "Sora"; font-size: 19px; font-weight: 600;
+            }
+            Rectangle {
+                height: 8px; border-radius: 4px; background: #241e38;
+                Rectangle {
+                    x: 0; width: parent.width * progress; border-radius: 4px;
+                    background: phase == "failed" ? #ff4d6d : @linear-gradient(90deg, #7c4dff 0%, #ff7fd6 100%);
+                    animate width { duration: 260ms; easing: ease-out; }
+                }
+            }
+            Text { text: status; color: phase == "failed" ? #ff8197 : #9d95b9; font-size: 13.5px; wrap: word-wrap; }
+        }
+        Rectangle { vertical-stretch: 1; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+            if phase == "ready": Button { width: 120px; primary: false; text: "Abbrechen"; clicked => { root.quit-app(); } }
+            if phase == "ready": Button { width: 160px; text: "Installieren"; clicked => { root.install(); } }
+            if phase == "working": Button { width: 160px; enabled: false; text: "Bitte warten"; }
+            if phase == "failed": Button { width: 120px; primary: false; text: "Schließen"; clicked => { root.quit-app(); } }
+            if phase == "failed": Button { width: 160px; text: "Nochmal"; clicked => { root.install(); } }
+            if phase == "done": Button { width: 120px; primary: false; text: "Schließen"; clicked => { root.quit-app(); } }
+            if phase == "done": Button { width: 180px; text: "SUBNET starten"; clicked => { root.launch(); } }
+        }
+    }
+}

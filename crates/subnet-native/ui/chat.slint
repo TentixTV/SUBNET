@@ -2,7 +2,114 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, IconBtn, Tip } from "widgets.slint";
 import { Ui } from "state.slint";
-import { MessageItem } from "types.slint";
+import { MessageItem, GifItem } from "types.slint";
+
+// Plays decoded GIF frames on its own clock.
+export component GifView inherits Rectangle {
+    in property <[image]> frames;
+    in property <int> ms: 100;
+    property <int> n: frames.length;
+    property <int> at: n <= 1 || Theme.calm ? 0 : Math.mod(Math.floor(animation-tick() / (Math.max(20, ms) * 1ms)), n);
+    clip: true;
+    background: n == 0 ? Theme.raised : transparent;
+    if n == 0: Icon { d: Icons.gif; size: 26px; tint: Theme.mist-dim; }
+    if n > 0: Image { width: parent.width; height: parent.height; source: frames[at]; image-fit: contain; }
+}
+
+// The GIF window above the message box: favourites and search.
+component GifPicker inherits Rectangle {
+    property <string> q;
+    width: 440px;
+    height: 460px;
+    border-radius: 16px;
+    background: Theme.float;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000066;
+    TouchArea { }
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 6px;
+            for t in [{ id: "favs", label: "Favoriten" }, { id: "search", label: "Suchen" }]: Rectangle {
+                width: tl.preferred-width + 24px;
+                height: 32px;
+                border-radius: 9px;
+                background: Ui.gif-tab == t.id ? Theme.active : (ta.has-hover ? Theme.hover : transparent);
+                tl := Text { text: t.label; color: Ui.gif-tab == t.id ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Ui.gif-tab = t.id; if t.id == "search" && Ui.gif-results.length == 0 { Ui.gif-search(q); } }
+                }
+            }
+            Rectangle { }
+            Rectangle {
+                width: 32px; height: 32px; border-radius: 9px;
+                background: cl.has-hover ? Theme.hover : transparent;
+                Icon { d: Icons.close; size: 16px; tint: Theme.mist; }
+                cl := TouchArea { mouse-cursor: pointer; clicked => { Ui.gif-open = false; } }
+            }
+        }
+        if Ui.gif-tab == "search": Rectangle {
+            height: 40px;
+            border-radius: 10px;
+            background: Theme.rail;
+            border-width: 1px;
+            border-color: si.has-focus ? Theme.orbit : Theme.line;
+            Icon { x: 12px; y: 12px; d: Icons.search; size: 16px; }
+            if q == "": Text { x: 36px; height: 40px; text: "GIFs durchsuchen"; color: Theme.mist-dim; font-size: 14.5px; vertical-alignment: center; }
+            si := TextInput {
+                x: 36px; width: parent.width - 48px; height: 40px;
+                text <=> q;
+                color: Theme.starlight; font-size: 14.5px; vertical-alignment: center; single-line: true;
+                accepted => { Ui.gif-search(q); }
+                init => { self.focus(); }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            property <[GifItem]> list: Ui.gif-tab == "favs" ? Ui.gif-favs : Ui.gif-results;
+            property <length> tw: (self.width - 16px) / 3;
+            if list.length == 0: VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                HorizontalLayout { alignment: center; Icon { d: Ui.gif-tab == "favs" ? Icons.heart : Icons.gif; size: 34px; tint: Theme.mist-dim; } }
+                Text {
+                    text: Ui.gif-loading ? "Lädt …"
+                        : Ui.gif-tab == "favs" ? "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+                        : Ui.gif-status != "" ? Ui.gif-status : "Gib oben ein, wonach du suchst.";
+                    color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center;
+                }
+            }
+            Flickable {
+                content-height: Math.ceil(list.length / 3) * (tw * 0.75 + 8px);
+                interactive: false;
+                for g[i] in list: Rectangle {
+                    x: Math.mod(i, 3) * (tw + 8px);
+                    y: Math.floor(i / 3) * (tw * 0.75 + 8px);
+                    width: tw;
+                    height: tw * 0.75;
+                    border-radius: 10px;
+                    clip: true;
+                    GifView { frames: g.frames; ms: g.ms; }
+                    gt := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { Ui.gif-send(g.url); Ui.gif-open = false; }
+                        if gt.has-hover: Rectangle { background: #00000033; }
+                        if gt.has-hover || g.fav: Rectangle {
+                            x: parent.width - 32px; y: 4px; width: 28px; height: 28px; border-radius: 14px;
+                            background: fb.has-hover ? #000000b0 : #00000080;
+                            Icon { d: Icons.heart; size: 16px; tint: g.fav ? #ff5fa2 : white; }
+                            fb := TouchArea { mouse-cursor: pointer; clicked => { Ui.gif-fav(g.url, !g.fav); } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 component Action inherits Rectangle {
     in property <string> icon;
@@ -37,31 +144,47 @@ component MessageRow inherits Rectangle {
         body := Rectangle {
             height: row.preferred-height;
             border-radius: Theme.r-sm;
-            background: editing ? #7c4dff12 : mh.has-hover ? #cec0ff08 : transparent;
+            background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover ? Theme.hover.with-alpha(Theme.light ? 0.3 : 0.5) : transparent;
             mh := TouchArea {
             row := HorizontalLayout {
-                padding-top: m.head ? 14px : 2px;
+                padding-top: m.head ? (Theme.compact-messages ? 6px : Theme.group-gap * 1px - 2px) * Theme.dense : 2px * Theme.dense;
                 padding-bottom: 2px;
                 padding-left: 4px;
                 padding-right: 90px;
                 spacing: 14px;
-                if m.head: VerticalLayout { alignment: start; Avatar { name: m.initials; accent: m.accent; size: 40px; } }
-                if !m.head: Rectangle {
+                if m.head && !Theme.compact-messages: VerticalLayout { alignment: start; Avatar { name: m.initials; accent: m.accent; size: 40px; } }
+                if !m.head || Theme.compact-messages: Rectangle {
                     width: 40px;
-                    if mh.has-hover: Text { y: 3px; width: 40px; text: m.time; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
+                    if mh.has-hover || (Theme.compact-messages && m.head): Text { y: 3px; width: 40px; text: m.time; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
                 }
                 VerticalLayout {
                     spacing: 3px;
                     if m.head: HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
-                        Text { text: m.author; color: m.accent.brighter(20%); font-weight: 700; font-size: 15.5px; }
+                        Text { text: m.author; color: Theme.light ? m.accent.darker(10%) : m.accent.brighter(20%); font-weight: 700; font-size: Theme.chat-size * 1px; }
                         Text { text: m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
                     }
-                    if !editing: StyledText {
+                    if !editing && m.gif: Rectangle {
+                        property <float> ratio: m.frames.length > 0 ? m.frames[0].width / Math.max(1, m.frames[0].height) : 1.4;
+                        width: Math.min(320px, 220px * ratio);
+                        height: self.width / ratio;
+                        border-radius: 12px;
+                        clip: true;
+                        GifView { frames: m.frames; ms: m.ms; }
+                        gh := TouchArea {
+                            if gh.has-hover || m.fav: Rectangle {
+                                x: parent.width - 36px; y: 6px; width: 30px; height: 30px; border-radius: 15px;
+                                background: hb.has-hover ? #000000b0 : #00000080;
+                                Icon { d: Icons.heart; size: 17px; tint: m.fav ? #ff5fa2 : white; }
+                                hb := TouchArea { mouse-cursor: pointer; clicked => { Ui.gif-fav(m.gif-url, !m.fav); } }
+                            }
+                        }
+                    }
+                    if !editing && !m.gif: StyledText {
                         text: m.content;
-                        default-color: #ece6fb;
-                        default-font-size: 15.5px;
+                        default-color: Theme.starlight;
+                        default-font-size: Theme.chat-size * 1px;
                         link-color: Theme.link;
                         selectable: true;
                         link-clicked(url) => { Ui.open-link(url); }
@@ -88,7 +211,7 @@ component MessageRow inherits Rectangle {
                                     font-size: 15px;
                                     vertical-alignment: center;
                                     single-line: true;
-                                    selection-background-color: #7c4dff80;
+                                    selection-background-color: Theme.orbit.with-alpha(0.45);
                                     accepted => { root.save-edit(); }
                                     init => { self.focus(); self.select-all(); }
                                 }
@@ -227,16 +350,26 @@ export component ChannelView inherits Rectangle {
             }
             composer := TextInput {
                 x: 16px;
-                width: parent.width - 64px;
+                width: parent.width - 104px;
                 height: parent.height;
                 text <=> root.draft;
                 color: Theme.starlight;
                 font-size: 15px;
                 vertical-alignment: center;
                 single-line: true;
-                selection-background-color: #7c4dff80;
+                selection-background-color: Theme.orbit.with-alpha(0.45);
                 accepted => { if draft != "" { Ui.send(draft); draft = ""; } }
             }
+        }
+        Rectangle {
+            x: parent.width - 84px;
+            y: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: Theme.r-sm;
+            background: Ui.gif-open ? Theme.active : (gb.has-hover ? Theme.hover : transparent);
+            Icon { d: Icons.gif; size: 21px; tint: Ui.gif-open || gb.has-hover ? Theme.starlight : Theme.mist; }
+            gb := TouchArea { mouse-cursor: pointer; clicked => { Ui.gif-open = !Ui.gif-open; } }
         }
         Rectangle {
             x: parent.width - 44px;
@@ -249,6 +382,7 @@ export component ChannelView inherits Rectangle {
             snd := TouchArea { mouse-cursor: pointer; clicked => { if draft != "" { Ui.send(draft); draft = ""; } } }
         }
     }
+    if Ui.gif-open: GifPicker { x: parent.width - self.width - 18px; y: parent.height - 74px - self.height - 8px; }
     init => { composer.focus(); }
 }
 
