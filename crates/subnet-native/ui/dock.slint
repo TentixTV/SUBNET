@@ -35,7 +35,8 @@ component PlayerBtn inherits Rectangle {
     property <color> ink: big ? Theme.raised : on ? #1db954 : (t.has-hover ? Theme.starlight : Theme.mist);
     if solid: Glyph { d: icon; tint: ink; size: big ? 18px : 16px; }
     if !solid: Icon { d: icon; tint: ink; size: 17px; }
-    if one: Text { x: parent.width / 2 + 2px; y: 3px; text: "1"; color: #1db954; font-size: 9px; font-weight: 900; }
+    // repeat one song: a small "1" right in the middle of the loop
+    if one: Text { width: parent.width; height: parent.height; text: "1"; color: #1db954; font-size: 8px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
     if on: Rectangle { y: parent.height - 4px; width: 4px; height: 4px; border-radius: 2px; background: #1db954; }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }

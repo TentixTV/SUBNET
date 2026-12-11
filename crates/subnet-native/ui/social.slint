@@ -315,7 +315,16 @@ export component DmProfile inherits Rectangle {
 // Sending credit to a friend, with the rules in plain sight.
 export component SendCreditDialog inherits Rectangle {
     property <int> cents: 500;
+    property <string> own;
+    property <bool> custom: own != "";
+    property <int> amount: custom ? Ui.euro-cents(own) : cents;
+    // at least 4 % fee, rounded up to the cent; one transfer is capped at 1000 €
+    property <int> fee: amount <= 0 ? 0 : max(1, ceil(amount * 4 / 100));
+    property <bool> too-big: amount > 100000;
     property <bool> ok90: Ui.dm.days >= 90;
+    pure function money(c: int) -> string {
+        floor(c / 100) + "," + (mod(c, 100) < 10 ? "0" : "") + mod(c, 100) + " €"
+    }
     Modal {
         title: "Guthaben an " + Ui.dm.name + " senden";
         card-width: 500px;
@@ -327,15 +336,30 @@ export component SendCreditDialog inherits Rectangle {
             spacing: 10px;
             alignment: start;
             for v in [100, 500, 1000, 2500]: Rectangle {
+                property <bool> sel: !custom && cents == v;
                 width: 92px; height: 50px; border-radius: 12px;
-                background: cents == v ? Theme.active : Theme.rail;
-                border-width: cents == v ? 2px : 1px;
-                border-color: cents == v ? Theme.orbit : Theme.line;
+                background: sel ? Theme.active : Theme.rail;
+                border-width: sel ? 2px : 1px;
+                border-color: sel ? Theme.orbit : Theme.line;
                 Text { text: (v / 100) + " €"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                TouchArea { mouse-cursor: pointer; clicked => { cents = v; } }
+                TouchArea { mouse-cursor: pointer; clicked => { cents = v; own = ""; } }
             }
         }
-        Rectangle { height: 16px; }
+        Rectangle { height: 10px; }
+        Input { icon: Icons.wallet; placeholder: "Eigener Betrag, z. B. 12,50"; text <=> own; }
+        Rectangle { height: 8px; }
+        Rectangle {
+            height: 58px;
+            border-radius: 12px;
+            background: Theme.rail;
+            border-width: 1px;
+            border-color: too-big ? Theme.danger : Theme.line;
+            Text { x: 14px; y: 10px; text: "Gebühr (4 %, mindestens 1 Cent)"; color: Theme.mist; font-size: 13px; }
+            Text { x: parent.width - self.width - 14px; y: 10px; text: money(fee); color: Theme.starlight; font-size: 13px; }
+            Text { x: 14px; y: 31px; text: too-big ? "Höchstens 1.000 € pro Überweisung" : "Du zahlst insgesamt"; color: too-big ? Theme.danger : Theme.starlight; font-size: 14px; font-weight: 800; }
+            Text { x: parent.width - self.width - 14px; y: 31px; text: money(amount + fee); color: Theme.starlight; font-size: 14px; font-weight: 800; }
+        }
+        Rectangle { height: 14px; }
         Rule { good: ok90; text: "Seit 90 Tagen befreundet"; sub: "Ihr seid seit " + Ui.dm.days + " Tagen befreundet."; }
         Rule { good: Ui.id-verified; text: "Altersprüfung bestätigt, ab 18"; sub: Ui.id-verified ? "Bestätigt." : "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."; }
         Rule { good: true; info: true; text: "Keine Auszahlung"; sub: "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für " + Ui.dm.name + "."; }
@@ -348,7 +372,7 @@ export component SendCreditDialog inherits Rectangle {
             spacing: 10px;
             alignment: end;
             Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.send-open = false; } }
-            Btn { text: (cents / 100) + " € senden"; enabled: ok90 && Ui.id-verified; clicked => { Ui.send-credit(cents); } }
+            Btn { text: money(amount) + " senden"; enabled: ok90 && Ui.id-verified && amount > 0 && !too-big; clicked => { Ui.send-credit(amount); } }
         }
     }
 }

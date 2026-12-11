@@ -1895,6 +1895,10 @@ fn main() -> Result<(), slint::PlatformError> {
             ui.global::<Ui>().get_friends().iter().any(|f| f.state == "friend" && (f.name.to_lowercase().contains(&q) || f.username.to_lowercase().contains(&q)))
         });
     }
+    ui.global::<Ui>().on_euro_cents(|t| {
+        let t = t.trim().trim_end_matches('€').trim().replace('.', "").replace(',', ".");
+        t.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0 && *v < 1_000_000.0).map(|v| (v * 100.0).round() as i32).unwrap_or(0)
+    });
     ui.global::<Ui>().on_text_has(|t, q| t.to_lowercase().contains(&q.to_lowercase()));
     on!(ui, app, on_create_channel, |ui, app, server, kind, name, category, private| {
         let kind = if kind == "voice" { ChannelKind::Voice } else { ChannelKind::Text };
@@ -2980,15 +2984,22 @@ fn main() -> Result<(), slint::PlatformError> {
             return;
         }
         let cents = cents as i64;
-        if d.wallet.balance_cents < cents {
-            g.set_send_error("Dein SUBNET Guthaben reicht dafür nicht.".into());
+        if cents <= 0 || cents > 100_000 {
+            g.set_send_error("Du kannst zwischen 0,01 € und 1.000 € senden.".into());
+            return;
+        }
+        // at least 4 % fee, rounded up, paid by the sender
+        let fee = ((cents * 4 + 99) / 100).max(1);
+        if d.wallet.balance_cents < cents + fee {
+            g.set_send_error("Dein SUBNET Guthaben reicht dafür nicht, die Gebühr eingerechnet.".into());
             return;
         }
         let Some(me) = app.me.clone() else { return };
         let name = social::friend(&d, &peer).map(|f| f.display_name.clone()).unwrap_or_default();
         let _ = app.update(|d, _| {
-            d.wallet.balance_cents -= cents;
+            d.wallet.balance_cents -= cents + fee;
             d.wallet.log("send", &format!("An {name} gesendet"), -cents);
+            d.wallet.log("fee", "Gebühr fürs Senden", -fee);
             Ok(())
         });
         let _ = app.data.update(&peer, |d| {

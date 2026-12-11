@@ -33,13 +33,38 @@ function run(freqs, { gap = 0.06, decay = 0.13, last = 0.26, cutoff = 2600, room
   return bus;
 }
 
+/** A short rounded knock: the pitch drops fast, so it reads as a tap, not a note. */
+function knock(from, to, { decay = 0.05, sweep = 0.022 } = {}) {
+  let p = 0;
+  return (t) => {
+    const f = to + (from - to) * Math.exp(-t / sweep);
+    p += (TAU * f) / SR;
+    const on = t < 0.003 ? t / 0.003 : 1;
+    return (Math.sin(p) + 0.18 * Math.sin(2 * p) * Math.exp(-t / 0.015)) * on * Math.exp(-t / decay);
+  };
+}
+
+/** Two quick taps, the second a little softer: rhythm instead of a melody. */
+function taps() {
+  const length = 0.45;
+  const bus = new Bus(length);
+  const send = new Bus(length);
+  [[0, 1], [0.065, 0.72]].forEach(([at, g]) => {
+    const v = lowpass(knock(560, 330), () => 2400, 0.7);
+    bus.add(at, length - at, v, 0, 0.42 * g);
+    send.add(at, length - at, v, 0, 0.42 * g * 0.12);
+  });
+  bus.mix(reverb(send, { room: 0.3, damp: 0.75 }), 1);
+  return bus;
+}
+
 // Low and mellow on purpose: D minor, fourths and fifths, heavily muffled,
 // so the cues sit under a conversation instead of chirping over it.
 const A3 = 220, D4 = 293.66, F4 = 349.23;
 
 const dark = { gap: 0.075, decay: 0.12, last: 0.3, cutoff: 1100, room: 0.4, wet: 0.2, length: 0.85, gain: 0.32 };
 const sounds = {
-  message: () => run([D4, A3], { gap: 0.12, decay: 0.18, last: 0.42, cutoff: 1300, room: 0.5, wet: 0.24, length: 1.05 }),
+  message: () => taps(),
   mute: () => run([D4, A3], dark),
   unmute: () => run([A3, D4], dark),
   deafen: () => run([F4, D4, A3], { ...dark, cutoff: 900 }),
@@ -52,7 +77,7 @@ const sounds = {
 const outDir = process.argv[2] ?? "assets/sounds/ui";
 mkdirSync(outDir, { recursive: true });
 for (const [name, make] of Object.entries(sounds)) {
-  const bus = master(make(), { fade: 0.12, peakDb: name === "message" ? -13 : -10 });
+  const bus = master(make(), { fade: 0.12, peakDb: name === "message" ? -9 : -10 });
   report(name, bus);
   writeFileSync(join(outDir, `${name}.wav`), wav(bus));
 }
