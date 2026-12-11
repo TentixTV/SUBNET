@@ -234,6 +234,24 @@ async fn friends(State(app): State<App>, headers: HeaderMap) -> Res {
     Ok(Json(json!({ "friends": list })))
 }
 
+/// Puts a new SUBNET.exe or latest.json into the update folder. Needs the
+/// ADMIN_TOKEN that only the team has.
+async fn upload_update(Path(file): Path<String>, headers: HeaderMap, body: axum::body::Bytes) -> Res {
+    let admin = std::env::var("ADMIN_TOKEN").unwrap_or_default();
+    let given = headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or("");
+    if admin.len() < 24 || token_hash(given) != token_hash(&admin) {
+        return Err(err(StatusCode::UNAUTHORIZED, "Kein Zugriff."));
+    }
+    if file != "SUBNET.exe" && file != "latest.json" {
+        return Err(err(StatusCode::BAD_REQUEST, "Nur SUBNET.exe und latest.json."));
+    }
+    let dir = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
+    let tmp = format!("{dir}/.{file}.part");
+    tokio::fs::write(&tmp, &body).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    tokio::fs::rename(&tmp, format!("{dir}/{file}")).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    Ok(Json(json!({ "ok": true, "size": body.len() })))
+}
+
 async fn health() -> &'static str {
     "ok"
 }
@@ -257,6 +275,7 @@ async fn main() {
         .route("/v1/friends/{id}/remove", post(friend_remove))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db })
+        .route("/v1/admin/updates/{file}", axum::routing::put(upload_update).layer(axum::extract::DefaultBodyLimit::max(300 * 1024 * 1024)))
         .nest_service("/updates", ServeDir::new(updates));
 
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8080);

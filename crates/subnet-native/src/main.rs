@@ -153,6 +153,10 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
     ui.set_auth_error("".into());
     ui.global::<Ui>().set_view("home".into());
     refresh(ui, app);
+    let w = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(50), move || {
+        if let Some(ui) = w.upgrade() { sync_friends(&ui); }
+    });
 }
 
 fn auth_error(code: &str) -> &'static str {
@@ -847,8 +851,56 @@ fn find_account(app: &App, text: &str) -> Option<Account> {
     app.accounts.list().ok()?.into_iter().find(|a| a.username == low || view::subnet_id(&a.id) == id)
 }
 
+fn me_id_of(app: &App) -> String {
+    app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default()
+}
+
 fn friend_of(acc: &Account, state: &str) -> social::Friend {
     social::Friend { id: acc.id.clone(), username: acc.username.clone(), display_name: acc.display_name.clone(), state: state.into(), since: subnet_core::account::now_secs(), ..Default::default() }
+}
+
+/// Fetches the friend list from the SUBNET server and merges it in.
+fn sync_friends(ui: &AppWindow) {
+    let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+    let (dir, me) = {
+        let app = a.borrow();
+        let Some(me) = app.me.clone() else { return };
+        (app.dir.clone(), me.id)
+    };
+    let Some(token) = net::token(&dir, &me) else { return };
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let Ok(list) = net::friends(&token) else { return };
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
+                return;
+            }
+            let ids: Vec<String> = list.iter().map(|(acc, _)| acc.id.clone()).collect();
+            let changed = app.update(move |d, _| {
+                let before = d.friends.clone();
+                for (acc, state) in &list {
+                    let state = match state.as_str() { "friends" => "friend", "outgoing" => "out", _ => "in" };
+                    let f = friend_of(acc, state);
+                    match d.friends.iter_mut().find(|x| x.id == f.id) {
+                        Some(x) if state == "friend" && x.state != "friend" && x.state != "blocked" => { x.state = "friend".into(); x.since = f.since; }
+                        Some(_) => social::upsert(d, f),
+                        None => d.friends.push(f),
+                    }
+                }
+                // someone the server knew before and that is gone there: the request or friendship ended
+                d.friends.retain(|x| x.test || x.state == "blocked" || ids.contains(&x.id) || !x.from_server);
+                for x in d.friends.iter_mut() {
+                    if ids.contains(&x.id) { x.from_server = true; }
+                }
+                Ok(d.friends != before)
+            });
+            if changed.unwrap_or(false) {
+                refresh(&ui, &mut app);
+            }
+        });
+    });
 }
 
 fn bump_scroll(ui: &AppWindow) {
@@ -1548,6 +1600,13 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let ui = AppWindow::new()?;
     start_update_check(&ui);
+    let friend_sync = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        friend_sync.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(20), move || {
+            if let Some(ui) = w.upgrade() { sync_friends(&ui); }
+        });
+    }
     let version: SharedString = subnet_core::version::display_version(env!("CARGO_PKG_VERSION")).into();
     ui.set_version(version.clone());
     {
@@ -3460,6 +3519,29 @@ fn main() -> Result<(), slint::PlatformError> {
             return say(false, "Benutzernamen haben mindestens drei Zeichen.");
         }
         let Some(me) = app.me.clone() else { return };
+        let token = net::token(&app.dir, &me_id_of(&app));
+        if let (None, Some(token)) = (find_account(&app, &raw), token) {
+            let name = raw.trim_start_matches('@').to_lowercase();
+            say(true, "Anfrage wird gesendet …");
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = net::add_friend(&token, &name);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(state) => {
+                            g.set_friend_ok(true);
+                            g.set_friend_msg(if state == "friends" { format!("Ihr seid jetzt befreundet: @{name}.") } else { format!("Anfrage an @{name} gesendet.") }.into());
+                            sync_friends(&ui);
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_friend_ok(false); g.set_friend_msg(m.into()); }
+                        Err(net::NetError::Offline) => { g.set_friend_ok(false); g.set_friend_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+            return;
+        }
         let Some(acc) = find_account(&app, &raw) else {
             let looks_like_id = raw.len() == 19 && raw.split('-').count() == 4;
             return say(
@@ -3506,6 +3588,13 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(me) = app.me.clone() else { return };
         let id = id.to_string();
         let local = !friends::is_test(&id) && app.accounts.get(&id).is_ok();
+        if let Some(token) = net::token(&app.dir, &me.id).filter(|_| !friends::is_test(&id)) {
+            let uname = app.data().and_then(|d| social::friend(&d, &id).map(|f| f.username.clone())).unwrap_or_default();
+            let (act, fid) = (action.to_string(), id.clone());
+            std::thread::spawn(move || {
+                let _ = if act == "accept" { net::add_friend(&token, &uname).map(|_| ()) } else { net::remove_friend(&token, &fid) };
+            });
+        }
         let (mine, theirs): (&str, &str) = match action.as_str() {
             "accept" => ("friend", "friend"),
             "block" => ("blocked", "remove"),

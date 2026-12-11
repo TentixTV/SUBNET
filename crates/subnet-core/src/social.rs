@@ -26,6 +26,8 @@ pub struct Friend {
     pub since: u64,
     /// The built-in test friend.
     pub test: bool,
+    /// Known from the SUBNET server, so it follows the server's list.
+    pub from_server: bool,
 }
 
 impl Friend {
@@ -72,6 +74,7 @@ pub fn ensure_test_friend(d: &mut UserData) {
         state: "friend".into(),
         since: now_secs().saturating_sub(124 * 86_400),
         test: true,
+        from_server: false,
     });
     d.dms.push(Message {
         id: new_id(),

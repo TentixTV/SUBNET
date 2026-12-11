@@ -137,8 +137,8 @@ export component AuthView inherits Rectangle {
             Rectangle { height: 12px; }
             Swap {
                 second: creating;
-                a: "Melde dich mit deinem SUBNET-Konto auf diesem PC an.";
-                b: "Dein Konto liegt nur auf diesem PC. Kein fremder Server, kein Mitlesen.";
+                a: "Melde dich mit deinem SUBNET-Konto an.";
+                b: "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash.";
             }
             Rectangle { height: creating ? 12px : 16px; }
             Field { label: "Benutzername"; placeholder: "z. B. nova"; text <=> root.username; accepted => { root.submit(); } }
