@@ -490,12 +490,39 @@ badge("verified", star(16, 30, 26.5), circle(21), ("#ffffff", "#5b8cff", "#1f3f9
       "", sparkle(50, 12, 3.2), out=TEAM_OUT)
 FX["verified"] = 0
 
-# ---------------------------------------------------------------- partner server: two links held together
-link = ('<g stroke="#ffffff" stroke-width="3.6" fill="none" stroke-linecap="round">'
-        '<rect x="17.5" y="28" width="17" height="10" rx="5" transform="rotate(-38 26 33)"/>'
-        '<rect x="29.5" y="28" width="17" height="10" rx="5" transform="rotate(-38 38 33)"/></g>')
-badge("partner", star(16, 30, 26.5), circle(21), ("#fff0fb", "#ff6fbf", "#6a2bb8"), ("#2a0838", "#8a2bb8"), "#ff8fd8", link,
-      "", sparkle(50, 12, 3.2) + sparkle(14, 49, 2.2, op=0.8), out=TEAM_OUT)
+# ---------------------------------------------------------------- partner server: two links held together, free-standing
+def partner():
+    a = '<rect x="9" y="25" width="30" height="16" rx="8" transform="rotate(-38 24 33)"'
+    b = '<rect x="25" y="25" width="30" height="16" rx="8" transform="rotate(-38 40 33)"'
+    # the right link passes over the left one at the lower crossing and under it at the upper one
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+<defs>
+<linearGradient id="la" x1="8" y1="20" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0fb"/><stop offset="0.45" stop-color="#ff6fbf"/><stop offset="1" stop-color="#b03a9a"/></linearGradient>
+<linearGradient id="lb" x1="24" y1="18" x2="58" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#f4e8ff"/><stop offset="0.45" stop-color="#a86bff"/><stop offset="1" stop-color="#5a2bb8"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
+<clipPath id="up"><circle cx="36.8" cy="25.3" r="5.5"/></clipPath>
+</defs>
+<g filter="url(#glow)" opacity="0.6">{a} stroke="#ff7fd0" stroke-width="7" fill="none"/>{b} stroke="#9d6bff" stroke-width="7" fill="none"/></g>
+<g filter="url(#sh)" opacity="0.5" transform="translate(0 1.6)">{a} stroke="#14051f" stroke-width="6" fill="none"/>{b} stroke="#14051f" stroke-width="6" fill="none"/></g>
+{a} stroke="url(#la)" stroke-width="5.2" fill="none"/>
+<g transform="translate(-0.6 -0.8)">{a} stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.1" fill="none"/></g>
+{b} stroke="#2a0838" stroke-opacity="0.45" stroke-width="7" fill="none"/>
+{b} stroke="url(#lb)" stroke-width="5.2" fill="none"/>
+<g transform="translate(-0.6 -0.8)">{b} stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.1" fill="none"/></g>
+<g clip-path="url(#up)">
+{a} stroke="#2a0838" stroke-opacity="0.45" stroke-width="7" fill="none"/>
+{a} stroke="url(#la)" stroke-width="5.2" fill="none"/>
+<g transform="translate(-0.6 -0.8)">{a} stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.1" fill="none"/></g>
+</g>
+{sparkle(50, 13, 3.4)}
+{sparkle(13, 50, 2.4, op=0.85)}
+{sparkle(55, 44, 1.7, op=0.7)}
+</svg>'''
+    with open(os.path.join(TEAM_OUT, "partner.svg"), "w", encoding="utf-8") as f:
+        f.write(svg)
+
+partner()
 FX["partner"] = 1
 
 with open(RS, "w", encoding="utf-8", newline="\n") as f:
