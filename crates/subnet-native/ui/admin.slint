@@ -28,16 +28,17 @@ component UserRow inherits Rectangle {
         Rectangle {
             width: 34px; height: 34px; y: (parent.height - 34px) / 2; border-radius: 17px;
             background: u.banned ? Theme.danger.with-alpha(0.25) : @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
-            Text { text: u.name == "" ? "?" : u.name; font-size: 15px; font-weight: 700; color: white; width: 12px; overflow: clip; horizontal-alignment: center; }
+            Text { text: u.initial; font-size: 15px; font-weight: 700; color: white; horizontal-alignment: center; vertical-alignment: center; }
         }
         VerticalLayout {
             alignment: center;
             spacing: 2px;
             HorizontalLayout {
                 spacing: 8px;
+                alignment: start;
                 Text { text: u.name; color: u.banned ? Theme.mist : Theme.starlight; font-size: 14px; font-weight: 600; overflow: elide; }
-                if u.admin: Chip { text: "Admin"; }
-                if u.banned: Chip { text: "Gesperrt"; }
+                if u.admin: Chip { text: "Admin"; tone: #ffcf6b; }
+                if u.banned: Chip { text: "Gesperrt"; tone: Theme.danger; }
             }
             Text { text: "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
         }
@@ -68,7 +69,7 @@ export component AdminPage inherits VerticalLayout {
     pure function months(pick: string) -> int {
         pick == "Lifetime" ? 0 : pick == "12 Monate" ? 12 : pick == "6 Monate" ? 6 : pick == "3 Monate" ? 3 : 1
     }
-    init => { Ui.admin-refresh(); }
+    init => { if Ui.admin-users.length == 0 { Ui.admin-refresh(); } }
     spacing: 0;
 
     Section {

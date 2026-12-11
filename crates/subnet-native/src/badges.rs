@@ -81,6 +81,6 @@ mod tests {
     fn forged_codes_grant_nothing() {
         assert!(verify("SNB1.eyJ1IjoiYWJjIiwiYiI6WyJmb3VuZGVyIl19.AAAA", "abc").is_empty());
         assert!(verify("nonsense", "abc").is_empty());
-        assert_eq!(resolve(&[], "abc"), vec!["alpha"]);
+        assert_eq!(resolve(&[], "abc", &[]), vec!["alpha"]);
     }
 }

@@ -3991,6 +3991,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     match r {
                         Ok(list) => { ADMIN_ALL.with(|a| *a.borrow_mut() = list.into_iter().map(|u| AdminUser {
                             sid: view::subnet_id(&u.id).into(),
+                            initial: u.display_name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "?".into()).into(),
                             id: u.id.into(),
                             username: u.username.into(),
                             name: u.display_name.into(),
