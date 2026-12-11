@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
-import { Avatar, IconBtn, Tip } from "widgets.slint";
+import { Avatar, IconBtn, Tip, Slider } from "widgets.slint";
 import { MenuItem, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { BadgeRow } from "badgerow.slint";
@@ -76,6 +76,8 @@ export component UserBar inherits Rectangle {
     property <bool> menu-open;
     property <bool> fly-open;
     property <bool> emo-open;
+    property <string> dev-menu;
+    property <bool> dev-list;
     property <string> sub-kind;
     property <string> status-draft;
     // the status flyout stays while the mouse is on its row or on it
@@ -135,22 +137,22 @@ export component UserBar inherits Rectangle {
         Rectangle {
             x: 5px;
             y: 5px;
-            width: parent.width - 124px;
+            width: parent.width - 162px;
             height: 48px;
             border-radius: 10px;
             background: me.has-hover || menu-open ? Theme.hover : transparent;
         }
         me := TouchArea {
-            width: parent.width - 120px;
+            width: parent.width - 158px;
             mouse-cursor: pointer;
             clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; pm-h = 560px; menu-open = true; } }
         }
         Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
-        Text { x: 60px; y: 11px; width: parent.width - 60px - 124px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
+        Text { x: 60px; y: 11px; width: parent.width - 60px - 162px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
         Rectangle {
             x: 60px;
             y: 30px;
-            width: parent.width - 60px - 124px;
+            width: parent.width - 60px - 162px;
             height: 17px;
             clip: true;
             property <bool> up: me.has-hover;
@@ -173,45 +175,148 @@ export component UserBar inherits Rectangle {
                 animate y { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
             }
         }
+        // microphone and sound: a bigger button plus a little arrow for the device menu
         mic := Rectangle {
-            x: parent.width - 116px;
-            y: 12px;
-            width: 36px;
-            height: 34px;
-            border-radius: 9px;
-            background: Ui.mic-muted || Ui.deafened ? (mt.has-hover ? #ff4d6d45 : #ff4d6d28) : (mt.has-hover ? Theme.hover : transparent);
+            x: parent.width - 154px;
+            y: 11px;
+            width: 54px;
+            height: 36px;
+            border-radius: 10px;
+            background: Ui.mic-muted || Ui.deafened ? (mt.has-hover || mc.has-hover ? #ff4d6d45 : #ff4d6d28) : (mt.has-hover || mc.has-hover || dev-menu == "input" ? Theme.hover : transparent);
             animate background { duration: Theme.fast; }
             MicIcon {
-                x: 8px;
-                y: 7px;
+                x: mt.has-hover ? 6px : 7px;
+                y: mt.has-hover ? 6px : 7px;
+                size: mt.has-hover ? 24px : 22px;
                 off: Ui.mic-muted || Ui.deafened;
                 tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
                 cut: Theme.rail;
+                animate x, y, size { duration: 180ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
             }
-            mt := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
+            mt := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
+            Icon {
+                x: 36px; y: dev-menu == "input" ? 10px : (mc.has-hover ? 13px : 11px); size: 14px;
+                d: dev-menu == "input" ? Icons.chevron-down : Icons.chevron-down;
+                tint: mc.has-hover || dev-menu == "input" ? Theme.starlight : Theme.mist;
+                animate y { duration: 180ms; easing: ease-out; }
+            }
+            mc := TouchArea { x: 34px; width: 20px; mouse-cursor: pointer; clicked => { Ui.load-settings(); dev-menu = dev-menu == "input" ? "" : "input"; } }
         }
         hp := Rectangle {
-            x: parent.width - 78px;
-            y: 12px;
-            width: 36px;
-            height: 34px;
-            border-radius: 9px;
-            background: Ui.deafened ? (ht.has-hover ? #ff4d6d45 : #ff4d6d28) : (ht.has-hover ? Theme.hover : transparent);
+            x: parent.width - 98px;
+            y: 11px;
+            width: 54px;
+            height: 36px;
+            border-radius: 10px;
+            background: Ui.deafened ? (ht.has-hover || hc.has-hover ? #ff4d6d45 : #ff4d6d28) : (ht.has-hover || hc.has-hover || dev-menu == "output" ? Theme.hover : transparent);
             animate background { duration: Theme.fast; }
             HeadphoneIcon {
-                x: 8px;
-                y: 7px;
+                x: ht.has-hover ? 6px : 7px;
+                y: ht.has-hover ? 6px : 7px;
+                size: ht.has-hover ? 24px : 22px;
                 off: Ui.deafened;
                 tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
                 cut: Theme.rail;
+                animate x, y, size { duration: 180ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
             }
-            ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
+            ht := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
+            Icon {
+                x: 36px; y: dev-menu == "output" ? 10px : (hc.has-hover ? 13px : 11px); size: 14px;
+                d: Icons.chevron-down;
+                tint: hc.has-hover || dev-menu == "output" ? Theme.starlight : Theme.mist;
+                animate y { duration: 180ms; easing: ease-out; }
+            }
+            hc := TouchArea { x: 34px; width: 20px; mouse-cursor: pointer; clicked => { Ui.load-settings(); dev-menu = dev-menu == "output" ? "" : "output"; } }
         }
-        st := IconBtn { x: parent.width - 40px; y: 12px; icon: Icons.settings; clicked => { Ui.settings-section = "account"; Ui.overlay = "settings"; } }
+        // the gear turns a little while hovered
+        st := Rectangle {
+            x: parent.width - 42px;
+            y: 11px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: stt.has-hover ? Theme.hover : transparent;
+            animate background { duration: Theme.fast; }
+            out property <bool> hovered: stt.has-hover;
+            property <float> ph: stt.has-hover && !Theme.calm ? animation-tick() / 1ms : 0;
+            Image {
+                x: 7px; y: 7px; width: 22px; height: 22px;
+                source: @image-url("marks/gear.svg");
+                colorize: stt.has-hover ? Theme.starlight : Theme.mist;
+                transform-rotation: ph * 0.12deg;
+            }
+            stt := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = "account"; Ui.overlay = "settings"; } }
+        }
     }
     if mt.has-hover: Tip { x: bar.x + mic.x - 60px; y: bar.y - 36px; text: Ui.mic-muted || Ui.deafened ? "Stummschaltung aufheben (Strg+Shift+M)" : "Stummschalten (Strg+Shift+M)"; }
+    if mc.has-hover && dev-menu == "": Tip { x: bar.x + mic.x - 10px; y: bar.y - 36px; text: "Eingabeoptionen"; }
     if ht.has-hover: Tip { x: bar.x + hp.x - 40px; y: bar.y - 36px; text: Ui.deafened ? "Ton an (Strg+Shift+D)" : "Ton aus (Strg+Shift+D)"; }
-    if st.hovered: Tip { x: bar.x + st.x - 40px; y: bar.y - 36px; text: "Einstellungen (Strg+,)"; }
+    if hc.has-hover && dev-menu == "": Tip { x: bar.x + hp.x - 10px; y: bar.y - 36px; text: "Ausgabeoptionen"; }
+    if st.hovered: Tip { x: bar.x + st.x - 60px; y: bar.y - 36px; text: "Einstellungen (Strg+,)"; }
+
+    // ---------------------------------------------------------- device menus
+    if dev-menu != "": TouchArea { clicked => { dev-menu = ""; dev-list = false; } }
+    if dev-menu != "": Panel {
+        property <bool> input: dev-menu == "input";
+        x: min(root.width - self.width - 8px, bar.x + (input ? mic.x : hp.x) - 40px);
+        y: bar.y - self.height - 8px;
+        width: 280px;
+        height: devcol.preferred-height;
+        border-radius: 14px;
+        TouchArea { }
+        devcol := VerticalLayout {
+            padding: 8px;
+            spacing: 2px;
+            Rectangle {
+                height: 54px;
+                border-radius: 9px;
+                background: dl.has-hover || dev-list ? Theme.hover : transparent;
+                Text { x: 12px; y: 9px; text: input ? "Eingabegerät" : "Ausgabegerät"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                Text { x: 12px; y: 29px; width: parent.width - 44px; text: input ? (Ui.s-input == "" ? "Standard" : Ui.s-input) : (Ui.s-output == "" ? "Standard" : Ui.s-output); color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                Icon { x: parent.width - 28px; y: 19px; d: dev-list ? Icons.chevron-down : Icons.chevron-right; size: 16px; tint: Theme.mist; }
+                dl := TouchArea { mouse-cursor: pointer; clicked => { dev-list = !dev-list; } }
+            }
+            if dev-list: VerticalLayout {
+                padding-left: 6px;
+                for d in (input ? Ui.input-devices : Ui.output-devices): Rectangle {
+                    property <bool> sel: d == (input ? Ui.s-input : Ui.s-output) || (d == "Standard" && (input ? Ui.s-input : Ui.s-output) == "");
+                    height: 34px;
+                    border-radius: 8px;
+                    background: it.has-hover ? Theme.hover : transparent;
+                    Text { x: 10px; width: parent.width - 40px; height: parent.height; text: d; color: sel ? Theme.starlight : Theme.mist; font-size: 13px; overflow: elide; vertical-alignment: center; }
+                    if sel: Icon { x: parent.width - 26px; y: 9px; d: Icons.check; size: 16px; tint: Theme.orbit; }
+                    it := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-device(input ? "input" : "output", d); dev-list = false; } }
+                }
+            }
+            Rectangle { height: 1px; background: Theme.line; }
+            if !input: VerticalLayout {
+                padding: 12px;
+                padding-bottom: 8px;
+                spacing: 10px;
+                Text { text: "Ausgabelautstärke"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                Slider { width: 240px; value: Ui.s-volume; changed-value(v) => { Ui.s-volume = Math.round(v * 20) / 20; Ui.set-volume(Ui.s-volume); } released => { Ui.preview-sound("message"); } }
+            }
+            if input: VerticalLayout {
+                padding: 12px;
+                padding-bottom: 8px;
+                spacing: 8px;
+                Text { text: "Pegel"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                Rectangle {
+                    height: 6px; border-radius: 3px; background: #ffffff14;
+                    Rectangle { x: 0; width: parent.width * min(1, Ui.voice-on ? Ui.voice-level : Ui.mic-level); border-radius: 3px; background: Theme.online; animate width { duration: 90ms; } }
+                }
+            }
+            if !input: Rectangle { height: 1px; background: Theme.line; }
+            Rectangle {
+                height: 40px;
+                border-radius: 9px;
+                background: vs.has-hover ? Theme.hover : transparent;
+                Icon { x: 12px; y: 10px; d: Icons.settings; size: 19px; tint: vs.has-hover ? Theme.starlight : Theme.mist; }
+                Text { x: 42px; height: parent.height; text: "Spracheinstellungen"; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                vs := TouchArea { mouse-cursor: pointer; clicked => { dev-menu = ""; dev-list = false; Ui.settings-section = "voice"; Ui.overlay = "settings"; } }
+            }
+        }
+    }
 
     // ---------------------------------------------------------- profile menu
     if menu-open: TouchArea { clicked => { close-menu(); } }

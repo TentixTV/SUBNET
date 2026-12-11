@@ -636,7 +636,11 @@ export component ChannelView inherits Rectangle {
             border-radius: Theme.r-sm;
             background: b.on ? Theme.active : (bt.has-hover ? Theme.hover : transparent);
             animate background { duration: Theme.fast; }
-            Icon { d: b.icon; size: 20px; tint: b.on || bt.has-hover ? Theme.starlight : Theme.mist; }
+            // while the mouse is on it, the icon plays a small loop: hop, wiggle or tap
+            property <float> ph: bt.has-hover && !Theme.calm ? animation-tick() / 1ms : 0;
+            property <length> hop: b.id == "gift" ? 0px : abs(Math.sin(ph * 0.45deg)) * 3px;
+            property <length> sway: b.id == "gift" || b.id == "silent" ? Math.sin(ph * (b.id == "silent" ? 1.4deg : 0.9deg)) * 1.6px : 0px;
+            Icon { x: 6px + sway; y: 6px - hop; d: b.icon; size: 20px; tint: b.on || bt.has-hover ? Theme.starlight : Theme.mist; }
             bt := TouchArea {
                 mouse-cursor: pointer;
                 clicked => {
