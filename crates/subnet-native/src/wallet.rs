@@ -339,7 +339,7 @@ const FIBER_NAMES: [&str; 9] = ["Fiber", "Fiber Bronze", "Fiber Silber", "Fiber 
 const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
 const CLASSIC_NAMES: [&str; 8] = ["Fiber Classic", "Classic Frost", "Classic Eis", "Classic Kristall", "Classic Polar", "Classic Aurora", "Classic Nordlicht", "Classic Legende"];
 const CLASSIC_MONTHS: [u32; 8] = [0, 1, 3, 6, 12, 24, 36, 48];
-const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 6, 9, 12, 15, 18, 24, 30, 36, 42, 48];
+const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 21, 24];
 
 pub fn span(months: u32) -> String {
     if months == 0 {
