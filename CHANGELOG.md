@@ -6,33 +6,98 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-[Zurück zur README](README.md)
+![Versionen](https://img.shields.io/badge/versionen-15-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-5-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+
+[Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
 </div>
 
-| Version | Datum | Worum es geht |
-|---|---|---|
-| [**v0.1.008**](docs/changelog/v0.1.008.md) | 11.12.2026 | Freunde, Rollen, Rechte und dein Zweitkonto |
-| [**v0.1.007**](docs/changelog/v0.1.007.md) | 11.12.2026 | Farben, GIFs, Geschenke und eine Wallet |
-| [**v0.1.006**](docs/changelog/v0.1.006.md) | 10.12.2026 | Die Start-Animation ist zurück |
-| [**v0.1.005**](docs/changelog/v0.1.005.md) | 10.12.2026 | Die neue App kann jetzt alles |
-| [**v0.1.004**](docs/changelog/v0.1.004.md) | 10.12.2026 | SUBNET wird eine eigene App |
-| [**v0.1.003**](docs/changelog/v0.1.003.md) | 10.12.2026 | Knöpfe, die sich bewegen |
-| [**v0.1.002**](docs/changelog/v0.1.002.md) | 10.12.2026 | Status, Abzeichen und Server-Vorlagen |
-| [**v0.1.001**](docs/changelog/v0.1.001.md) | 10.12.2026 | Ein bisschen Glanz |
-| [**v0.1.000**](docs/changelog/v0.1.000.md) | 10.12.2026 | Die Hauptanwendung ist da |
-| [**v0.0.006**](docs/changelog/v0.0.006.md) | 10.12.2026 | Aufgeräumt |
-| [**v0.0.005**](docs/changelog/v0.0.005.md) | 10.12.2026 | Der Orbit wird flüssig |
-| [**v0.0.004**](docs/changelog/v0.0.004.md) | 10.12.2026 | Ein Sound wie Luft |
-| [**v0.0.003**](docs/changelog/v0.0.003.md) | 10.12.2026 | Bloom |
-| [**v0.0.002**](docs/changelog/v0.0.002.md) | 10.12.2026 | SUBNET macht Geräusche |
-| [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
+## Die großen Updates
 
-Jede Version hat auch eine eigene Seite. Dort kommst du mit den Pfeilen zur nächsten oder vorherigen.
+Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu lesen.
 
----
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.1.008.md"><img src="docs/promo/server.png" alt="v0.1.008"></a>
 
-## [v0.1.008](docs/changelog/v0.1.008.md)
+**[v0.1.008](docs/changelog/v0.1.008.md)**, 11.12.2026<br>
+**Freunde, Rollen, Rechte und dein Zweitkonto**<br>
+<sub>Das bisher größte Update: Freunde, Direktchats, Rollen, Rechte, die richtig greifen, und ein Zweitkonto.</sub>
+
+</td>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.1.007.md"><img src="docs/promo/chat.png" alt="v0.1.007"></a>
+
+**[v0.1.007](docs/changelog/v0.1.007.md)**, 11.12.2026<br>
+**Farben, GIFs, Geschenke und eine Wallet**<br>
+<sub>12 Farbthemen, GIFs, Sticker, Geschenke, Wallet, Shop, Aufgaben und Rauschunterdrückung.</sub>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.1.004.md"><img src="docs/screenshots/44-nativ-chat.png" alt="v0.1.004"></a>
+
+**[v0.1.004](docs/changelog/v0.1.004.md)**, 10.12.2026<br>
+**SUBNET wird eine eigene App**<br>
+<sub>SUBNET wird eine eigene App, ohne Browser, ohne Web-View, schneller und leichter.</sub>
+
+</td>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.1.000.md"><img src="docs/screenshots/42-nativ-start.png" alt="v0.1.000"></a>
+
+**[v0.1.000](docs/changelog/v0.1.000.md)**, 10.12.2026<br>
+**Die Hauptanwendung ist da**<br>
+<sub>Nach dem Anmelden gibt es zum ersten Mal eine richtige App mit Servern, Chat und Status-Studio.</sub>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/changelog/v0.0.001.md"><img src="docs/screenshots/41-nativ-anmelden.png" alt="v0.0.001"></a>
+
+**[v0.0.001](docs/changelog/v0.0.001.md)**, 10.12.2026<br>
+**Project Genesis**<br>
+<sub>Der Anfang: Fenster, Start-Animation, lokale Konten und das erste Design.</sub>
+
+</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+## Zeitstrahl
+
+Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen neuen Sachen. Jede Zeile führt zur eigenen Seite, dort kommst du mit den Pfeilen weiter.
+
+### Phase 2: die Haupt-App (v0.1.x, läuft)
+
+| | Version | Datum | Was passiert ist |
+|:---:|---|---|---|
+| **GROSS** | [**v0.1.008**](docs/changelog/v0.1.008.md) | 11.12.2026 | Freunde, Rollen, Rechte und dein Zweitkonto |
+| **GROSS** | [**v0.1.007**](docs/changelog/v0.1.007.md) | 11.12.2026 | Farben, GIFs, Geschenke und eine Wallet |
+| klein | [**v0.1.006**](docs/changelog/v0.1.006.md) | 10.12.2026 | Die Start-Animation ist zurück |
+| klein | [**v0.1.005**](docs/changelog/v0.1.005.md) | 10.12.2026 | Die neue App kann jetzt alles |
+| **GROSS** | [**v0.1.004**](docs/changelog/v0.1.004.md) | 10.12.2026 | SUBNET wird eine eigene App |
+| klein | [**v0.1.003**](docs/changelog/v0.1.003.md) | 10.12.2026 | Knöpfe, die sich bewegen |
+| klein | [**v0.1.002**](docs/changelog/v0.1.002.md) | 10.12.2026 | Status, Abzeichen und Server-Vorlagen |
+| klein | [**v0.1.001**](docs/changelog/v0.1.001.md) | 10.12.2026 | Ein bisschen Glanz |
+| **GROSS** | [**v0.1.000**](docs/changelog/v0.1.000.md) | 10.12.2026 | Die Hauptanwendung ist da |
+
+### Phase 1: das Fundament (v0.0.x, fertig)
+
+| | Version | Datum | Was passiert ist |
+|:---:|---|---|---|
+| klein | [**v0.0.006**](docs/changelog/v0.0.006.md) | 10.12.2026 | Aufgeräumt |
+| klein | [**v0.0.005**](docs/changelog/v0.0.005.md) | 10.12.2026 | Der Orbit wird flüssig |
+| klein | [**v0.0.004**](docs/changelog/v0.0.004.md) | 10.12.2026 | Ein Sound wie Luft |
+| klein | [**v0.0.003**](docs/changelog/v0.0.003.md) | 10.12.2026 | Bloom |
+| klein | [**v0.0.002**](docs/changelog/v0.0.002.md) | 10.12.2026 | SUBNET macht Geräusche |
+| **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
+
+## Alles im Detail
+
+## [v0.1.008](docs/changelog/v0.1.008.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
 *11.12.2026, Freunde, Rollen, Rechte und dein Zweitkonto*
 
@@ -76,9 +141,9 @@ Das bisher größte Update. SUBNET fühlt sich jetzt richtig nach einer Communit
 - Unser Maskottchen hat endlich seinen richtigen Namen: **Pippa**.
 - Die README ist komplett neu.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.007](docs/changelog/v0.1.007.md)
+## [v0.1.007](docs/changelog/v0.1.007.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
 *11.12.2026, Farben, GIFs, Geschenke und eine Wallet*
 
@@ -101,9 +166,9 @@ Hier ist richtig viel passiert. SUBNET ist bunter, lauter (aber leiser) und hat 
 - **Rechtliches:** alle Bedingungen, Datenschutz und Impressum direkt in der App.
 - **Installer:** `SUBNET_Installer.exe` installiert SUBNET richtig, mit Verknüpfung und Deinstallieren.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.006](docs/changelog/v0.1.006.md)
+## [v0.1.006](docs/changelog/v0.1.006.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Die Start-Animation ist zurück*
 
@@ -116,9 +181,9 @@ Hier ist richtig viel passiert. SUBNET ist bunter, lauter (aber leiser) und hat 
 - "Freund hinzufügen" überlappt nicht mehr.
 - Die alte Web-Version ist komplett rausgeflogen.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.005](docs/changelog/v0.1.005.md)
+## [v0.1.005](docs/changelog/v0.1.005.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Die neue App kann jetzt alles*
 
@@ -133,9 +198,9 @@ Die neue, eigene App hat jetzt alles, was die alte hatte, und mehr.
 - **Anmelden** sieht schöner aus: Sternenhimmel, echtes App-Icon, Auge zum Passwort anzeigen.
 - Neuer **Start-Sound** und runde, weiche Sounds für Stumm und Ton aus.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.004](docs/changelog/v0.1.004.md)
+## [v0.1.004](docs/changelog/v0.1.004.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
 *10.12.2026, SUBNET wird eine eigene App*
 
@@ -146,9 +211,9 @@ Der große Umbau. SUBNET ist jetzt eine eigene App in Rust und zeichnet alles se
 - Deine Konten, Server und Nachrichten von vorher sind alle noch da.
 - `SUBNET.exe` landet direkt im Projektordner.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.003](docs/changelog/v0.1.003.md)
+## [v0.1.003](docs/changelog/v0.1.003.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Knöpfe, die sich bewegen*
 
@@ -157,9 +222,9 @@ Der große Umbau. SUBNET ist jetzt eine eigene App in Rust und zeichnet alles se
 - **Eigene Icons** für die Server-Vorlagen statt Emojis.
 - **Uplinks im Detail:** wie sie funktionieren und was jede Stufe bringt.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.002](docs/changelog/v0.1.002.md)
+## [v0.1.002](docs/changelog/v0.1.002.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Status, Abzeichen und Server-Vorlagen*
 
@@ -173,9 +238,9 @@ Der große Umbau. SUBNET ist jetzt eine eigene App in Rust und zeichnet alles se
 - **Mikrofon** geht jetzt ohne Browser-Nachfrage, mit Lautsprecher-Test und Mithören.
 - **App-Icon** ohne Hintergrund, füllt jetzt das ganze Icon.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.001](docs/changelog/v0.1.001.md)
+## [v0.1.001](docs/changelog/v0.1.001.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Ein bisschen Glanz*
 
@@ -183,9 +248,9 @@ Der große Umbau. SUBNET ist jetzt eine eigene App in Rust und zeichnet alles se
 - Jede Kategorie hat jetzt **ihre eigene Farbe**, der offene Tab leuchtet darin.
 - **Neues Uplink-Icon:** ein Kristall mit Lichtpfeilen, animiert beim Drüberfahren.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.1.000](docs/changelog/v0.1.000.md)
+## [v0.1.000](docs/changelog/v0.1.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
 *10.12.2026, Die Hauptanwendung ist da*
 
@@ -202,18 +267,18 @@ Das erste große Update. Nach dem Anmelden gibt es jetzt eine richtige App.
 - **Fiber** und Fiber Classic als freiwillige Unterstützung, mit 4 Uplinks.
 - **Einstellungen** für Konto, Profil, Datenschutz, Sprache, Töne, Darstellung und Tastenkürzel.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.006](docs/changelog/v0.0.006.md)
+## [v0.0.006](docs/changelog/v0.0.006.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Aufgeräumt*
 
 - Der Hinweis "Lokal gespeichert" auf der Anmeldeseite ist weg.
 - Das Alpha-Badge in der Titelleiste ist weg.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.005](docs/changelog/v0.0.005.md)
+## [v0.0.005](docs/changelog/v0.0.005.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Der Orbit wird flüssig*
 
@@ -221,35 +286,35 @@ Das erste große Update. Nach dem Anmelden gibt es jetzt eine richtige App.
 - Der Satellit zerplatzt am Ende in saubere Funken, mit Lichtblitz.
 - Der Start-Sound "Glass" passt jetzt genau dazu und ist viel leiser.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.004](docs/changelog/v0.0.004.md)
+## [v0.0.004](docs/changelog/v0.0.004.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Ein Sound wie Luft*
 
 - Neuer Start-Sound **"Air"**: ein weicher Atem, der mit dem Satelliten mitfliegt, und eine helle Glocke, wenn sich der Kreis schließt.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.003](docs/changelog/v0.0.003.md)
+## [v0.0.003](docs/changelog/v0.0.003.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, Bloom*
 
 - Neuer Start-Sound **"Bloom"**: ein warmer Akkord, der mit dem Orbit aufgeht.
 - Zwei weitere Varianten, "Glass" und "Deep", zum Vergleichen.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.002](docs/changelog/v0.0.002.md)
+## [v0.0.002](docs/changelog/v0.0.002.md) ![Update](https://img.shields.io/badge/-Update-4a3f6b?style=flat-square)
 
 *10.12.2026, SUBNET macht Geräusche*
 
 - Der **erste Start-Sound**: ein Rauschen, das mit dem Satelliten von links nach rechts wandert, und ein klarer Ton am Ende.
 - Klick überspringt das Intro, dann ist auch der Sound sofort still.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>
 
-## [v0.0.001](docs/changelog/v0.0.001.md)
+## [v0.0.001](docs/changelog/v0.0.001.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
 *10.12.2026, Project Genesis*
 
@@ -262,4 +327,4 @@ Der Anfang von allem.
 - Das erste **Designsystem** mit Farben, Schrift und Icons.
 - Grundlage für **Updates** und einen Installer.
 
-<sub>[nach oben](#changelog)</sub>
+<sub>[nach oben](#changelog) · [Zeitstrahl](#zeitstrahl)</sub>

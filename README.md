@@ -177,15 +177,15 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 
 ## Changelog
 
-Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicken. Oben das Neueste, unten das Älteste.
+Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicken. Oben das Neueste, unten das Älteste. **GROSS** markiert die großen Updates. Die Meilensteine mit Bildern und den ganzen Zeitstrahl gibt es im [Changelog](CHANGELOG.md).
 
 | Version | Datum | Worum es geht |
 |---|---|---|
-| [**v0.1.008**](docs/changelog/v0.1.008.md) | 11.12.2026 | Freunde, Rollen, Rechte und dein Zweitkonto |
-| [**v0.1.007**](docs/changelog/v0.1.007.md) | 11.12.2026 | Farben, GIFs, Geschenke und eine Wallet |
+| [**v0.1.008**](docs/changelog/v0.1.008.md) **GROSS** | 11.12.2026 | Freunde, Rollen, Rechte und dein Zweitkonto |
+| [**v0.1.007**](docs/changelog/v0.1.007.md) **GROSS** | 11.12.2026 | Farben, GIFs, Geschenke und eine Wallet |
 | [**v0.1.006**](docs/changelog/v0.1.006.md) | 10.12.2026 | Die Start-Animation ist zurück |
 | [**v0.1.005**](docs/changelog/v0.1.005.md) | 10.12.2026 | Die neue App kann jetzt alles |
-| [**v0.1.004**](docs/changelog/v0.1.004.md) | 10.12.2026 | SUBNET wird eine eigene App |
+| [**v0.1.004**](docs/changelog/v0.1.004.md) **GROSS** | 10.12.2026 | SUBNET wird eine eigene App |
 
 <details>
 <summary><b>Ältere Versionen anzeigen</b></summary>
@@ -195,13 +195,13 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 | [**v0.1.003**](docs/changelog/v0.1.003.md) | 10.12.2026 | Knöpfe, die sich bewegen |
 | [**v0.1.002**](docs/changelog/v0.1.002.md) | 10.12.2026 | Status, Abzeichen und Server-Vorlagen |
 | [**v0.1.001**](docs/changelog/v0.1.001.md) | 10.12.2026 | Ein bisschen Glanz |
-| [**v0.1.000**](docs/changelog/v0.1.000.md) | 10.12.2026 | Die Hauptanwendung ist da |
+| [**v0.1.000**](docs/changelog/v0.1.000.md) **GROSS** | 10.12.2026 | Die Hauptanwendung ist da |
 | [**v0.0.006**](docs/changelog/v0.0.006.md) | 10.12.2026 | Aufgeräumt |
 | [**v0.0.005**](docs/changelog/v0.0.005.md) | 10.12.2026 | Der Orbit wird flüssig |
 | [**v0.0.004**](docs/changelog/v0.0.004.md) | 10.12.2026 | Ein Sound wie Luft |
 | [**v0.0.003**](docs/changelog/v0.0.003.md) | 10.12.2026 | Bloom |
 | [**v0.0.002**](docs/changelog/v0.0.002.md) | 10.12.2026 | SUBNET macht Geräusche |
-| [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
+| [**v0.0.001**](docs/changelog/v0.0.001.md) **GROSS** | 10.12.2026 | Project Genesis |
 
 </details>
 
