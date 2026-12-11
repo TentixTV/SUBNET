@@ -67,11 +67,14 @@ struct App {
 }
 
 fn valid_username(u: &str) -> bool {
-    (3..=24).contains(&u.len()) && u.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.')
+    (3..=24).contains(&u.len()) && u.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.' || c == '-')
 }
 
 #[derive(Deserialize)]
 struct Register {
+    /// The id the app already uses for this account, so its local data stays attached.
+    #[serde(default)]
+    id: String,
     username: String,
     display_name: String,
     #[serde(default)]
@@ -132,7 +135,7 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
         .hash_password(r.password.as_bytes(), &SaltString::generate(&mut OsRng))
         .map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Passwort konnte nicht gesichert werden."))?
         .to_string();
-    let id = random_hex(16);
+    let id = if r.id.len() == 32 && r.id.chars().all(|c| c.is_ascii_hexdigit()) { r.id.to_lowercase() } else { random_hex(16) };
     let res = sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
         .bind(&id)
         .bind(&username)

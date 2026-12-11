@@ -21,6 +21,7 @@ mod gifs;
 mod emojigg;
 mod camera;
 mod updater;
+mod net;
 use subnet_core::groups;
 mod emoji;
 mod activity;
@@ -143,6 +144,15 @@ fn app_dir() -> PathBuf {
     }
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
     base.join("net.subnet.desktop")
+}
+
+fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
+    if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
+    app.me = Some(acc);
+    app.load_read();
+    ui.set_auth_error("".into());
+    ui.global::<Ui>().set_view("home".into());
+    refresh(ui, app);
 }
 
 fn auth_error(code: &str) -> &'static str {
@@ -1628,40 +1638,89 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     // ------------------------------------------------------------ accounts
+    // Sign-in goes to the SUBNET server first. Without a connection the
+    // accounts on this PC still work, and an account that only lives here
+    // is moved to the server the next time it signs in online.
     {
-        let (w, a) = (ui.as_weak(), app.clone());
+        let w = ui.as_weak();
         ui.on_login(move |user, pass, remember| {
-            let ui = w.unwrap();
-            let mut app = a.borrow_mut();
-            match app.accounts.login(user.trim(), &pass) {
-                Ok(acc) => {
-                    if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
-                    app.me = Some(acc);
-                    app.load_read();
-                    ui.set_auth_error("".into());
-                    ui.global::<Ui>().set_view("home".into());
-                    refresh(&ui, &mut app);
-                }
-                Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
-            }
+            let Some(ui) = w.upgrade() else { return };
+            ui.set_auth_busy(true);
+            let (user, pass, w) = (user.trim().to_string(), pass.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::login(&user, &pass);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    ui.set_auth_busy(false);
+                    let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+                    let mut app = a.borrow_mut();
+                    match r {
+                        Ok((acc, tok)) => {
+                            let email = app.accounts.get(&acc.id).map(|l| l.email).unwrap_or_default();
+                            let full = Account { email, ..acc };
+                            let acc = app.accounts.mirror(&full, &pass).unwrap_or(full);
+                            net::save_token(&app.dir, &acc.id, &tok);
+                            sign_in(&ui, &mut app, acc, remember);
+                        }
+                        Err(net::NetError::Said(code, msg)) => match app.accounts.login(&user, &pass) {
+                            // only on this PC so far: move it to the server
+                            Ok(acc) if code == 401 => {
+                                let (dir, mv) = (app.dir.clone(), acc.clone());
+                                let p = pass.clone();
+                                std::thread::spawn(move || {
+                                    if let Ok((_, tok)) = net::register(&mv.id, &mv.username, &mv.display_name, &mv.email, &p) {
+                                        net::save_token(&dir, &mv.id, &tok);
+                                    }
+                                });
+                                sign_in(&ui, &mut app, acc, remember);
+                            }
+                            _ => ui.set_auth_error(msg.into()),
+                        },
+                        Err(net::NetError::Offline) => match app.accounts.login(&user, &pass) {
+                            Ok(acc) => sign_in(&ui, &mut app, acc, remember),
+                            Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
+                        },
+                    }
+                });
+            });
         });
     }
     {
-        let (w, a) = (ui.as_weak(), app.clone());
+        let w = ui.as_weak();
         ui.on_create_account(move |user, name, email, pass, remember| {
-            let ui = w.unwrap();
-            let mut app = a.borrow_mut();
-            match app.accounts.create_with_email(user.trim(), name.trim(), email.trim(), &pass) {
-                Ok(acc) => {
-                    if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
-                    app.me = Some(acc);
-                    app.load_read();
-                    ui.set_auth_error("".into());
-                    ui.global::<Ui>().set_view("home".into());
-                    refresh(&ui, &mut app);
-                }
-                Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
-            }
+            let Some(ui) = w.upgrade() else { return };
+            let email = match subnet_core::account::normalize_email(&email) {
+                Ok(e) => e,
+                Err(_) if email.trim().is_empty() => String::new(),
+                Err(e) => return ui.set_auth_error(auth_error(e.code()).into()),
+            };
+            ui.set_auth_busy(true);
+            let (user, name, pass, w) = (user.trim().to_lowercase(), name.trim().to_string(), pass.to_string(), w.clone());
+            let id = subnet_core::account::new_id();
+            std::thread::spawn(move || {
+                let r = net::register(&id, &user, if name.is_empty() { &user } else { &name }, &email, &pass);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    ui.set_auth_busy(false);
+                    let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+                    let mut app = a.borrow_mut();
+                    match r {
+                        Ok((acc, tok)) => match app.accounts.mirror(&Account { email: email.clone(), ..acc }, &pass) {
+                            Ok(acc) => {
+                                net::save_token(&app.dir, &acc.id, &tok);
+                                sign_in(&ui, &mut app, acc, remember);
+                            }
+                            Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
+                        },
+                        Err(net::NetError::Said(_, msg)) => ui.set_auth_error(msg.into()),
+                        // no connection: the account starts on this PC and moves to the server later
+                        Err(net::NetError::Offline) => match app.accounts.create_with_email(&user, &name, &email, &pass) {
+                            Ok(acc) => sign_in(&ui, &mut app, acc, remember),
+                            Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
+                        },
+                    }
+                });
+            });
         });
     }
     on!(ui, app, on_sign_out, |ui, app| {

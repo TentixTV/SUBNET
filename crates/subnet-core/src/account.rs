@@ -181,6 +181,25 @@ impl AccountStore {
         Ok(account)
     }
 
+    /// Stores an account the SUBNET server confirmed, with the password that was
+    /// just checked there, so this PC can sign in even while offline.
+    pub fn mirror(&self, account: &Account, password: &str) -> Result<Account, AccountError> {
+        let password_hash = hash(password)?;
+        let mut file = self.load()?;
+        file.accounts.retain(|a| a.account.id == account.id || a.account.username != account.username);
+        if let Some(s) = file.accounts.iter_mut().find(|a| a.account.id == account.id) {
+            s.account.username = account.username.clone();
+            s.account.display_name = account.display_name.clone();
+            s.password_hash = password_hash;
+            let acc = s.account.clone();
+            self.save(&file)?;
+            return Ok(acc);
+        }
+        file.accounts.push(StoredAccount { account: account.clone(), password_hash });
+        self.save(&file)?;
+        Ok(account.clone())
+    }
+
     pub fn login(&self, username: &str, password: &str) -> Result<Account, AccountError> {
         let username = username.trim().to_lowercase();
         let file = self.load()?;
@@ -283,7 +302,7 @@ fn normalize_username(raw: &str) -> Result<String, AccountError> {
     Ok(name)
 }
 
-pub(crate) fn new_id() -> String {
+pub fn new_id() -> String {
     let mut bytes = [0u8; 16];
     OsRng.fill_bytes(&mut bytes);
     bytes.iter().map(|b| format!("{b:02x}")).collect()
