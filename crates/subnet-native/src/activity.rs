@@ -1,5 +1,5 @@
 //! Finds out what you are doing right now: a known game that runs, or the
-//! song Spotify plays. Runs in the background every 15 seconds and only
+//! song Spotify plays. Runs in the background every few seconds and only
 //! looks at process names and the Spotify window title on this PC.
 
 use std::sync::{Arc, Mutex};
@@ -13,6 +13,14 @@ pub struct Activity {
     pub detail: String,
     pub artist: String,
     pub since: u64,
+    /// Song position and length in ms (0 when unknown), and whether it plays.
+    pub pos_ms: u64,
+    pub len_ms: u64,
+    pub playing: bool,
+    /// Seconds since SUBNET started when the position was read.
+    pub stamp: f32,
+    /// Cover picture as PNG or JPEG bytes.
+    pub cover: Option<std::sync::Arc<Vec<u8>>>,
 }
 
 /// Process names of games and how SUBNET shows them.
@@ -103,13 +111,32 @@ fn look(prev: &Option<Activity>) -> Option<Activity> {
     for line in run(&["/fo", "csv", "/nh"]).lines() {
         let f = csv_fields(line);
         if let Some(name) = f.first().and_then(|p| game_for(p)) {
-            return Some(Activity { kind: "game".into(), name: name.into(), detail: String::new(), artist: String::new(), since: keep_since("game", name, "") });
+            return Some(Activity { kind: "game".into(), name: name.into(), since: keep_since("game", name, ""), ..Default::default() });
         }
+    }
+    // the Windows media overlay knows position, length and cover
+    if let Some(m) = crate::media::now().filter(|m| m.app.to_lowercase().contains("spotify") && (m.playing || m.pos_ms > 0)) {
+        let cover = match prev {
+            Some(p) if p.detail == m.title && p.cover.is_some() => p.cover.clone(),
+            _ => m.cover.map(std::sync::Arc::new),
+        };
+        return Some(Activity {
+            kind: "music".into(),
+            name: "Spotify".into(),
+            since: keep_since("music", "Spotify", &m.title),
+            detail: m.title,
+            artist: m.artist,
+            pos_ms: m.pos_ms,
+            len_ms: m.len_ms,
+            playing: m.playing,
+            stamp: crate::clock(),
+            cover,
+        });
     }
     for line in run(&["/v", "/fo", "csv", "/nh", "/fi", "imagename eq Spotify.exe"]).lines() {
         let f = csv_fields(line);
         if let Some((artist, song)) = f.last().and_then(|t| parse_spotify(t)) {
-            return Some(Activity { kind: "music".into(), name: "Spotify".into(), since: keep_since("music", "Spotify", &song), detail: song, artist });
+            return Some(Activity { kind: "music".into(), name: "Spotify".into(), since: keep_since("music", "Spotify", &song), detail: song, artist, playing: true, stamp: crate::clock(), ..Default::default() });
         }
     }
     None
@@ -125,7 +152,7 @@ pub fn start() -> Shared {
         if let Ok(mut g) = out.lock() {
             *g = now;
         }
-        std::thread::sleep(Duration::from_secs(15));
+        std::thread::sleep(Duration::from_secs(4));
     });
     shared
 }

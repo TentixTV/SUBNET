@@ -42,6 +42,9 @@ export struct QuestItem { id: string, title: string, desc: string, goal: int, pr
 export struct TxItem { label: string, date: string, amount: string, positive: bool, kind: string }
 
 // A friend, a request, a blocked person or a server member.
+// A song with where it is: pos and len in seconds, stamp = Ui.clock when pos was read.
+export struct Song { pos: float, len: float, stamp: float, playing: bool, has-cover: bool, cover: image }
+
 export struct FriendItem {
     id: string,
     name: string,
@@ -63,6 +66,7 @@ export struct FriendItem {
     act-artist: string,
     act-time: string,
     act-progress: float,
+    act-song: Song,
     last: string,
     unread: int,
     has-image: bool,

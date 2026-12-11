@@ -21,6 +21,7 @@ mod gifs;
 mod emoji;
 mod activity;
 mod friends;
+mod media;
 mod servers;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -162,6 +163,42 @@ fn data_error(code: &str) -> &'static str {
 
 fn hex(c: Color) -> String {
     format!("#{:02x}{:02x}{:02x}", c.red(), c.green(), c.blue())
+}
+
+static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+
+/// Seconds since SUBNET started; the UI counts song times from it.
+pub fn clock() -> f32 {
+    START.get_or_init(std::time::Instant::now).elapsed().as_secs_f32()
+}
+
+thread_local! {
+    static COVER: RefCell<Option<(usize, Image)>> = const { RefCell::new(None) };
+}
+
+/// A song for the activity card, with the cover decoded once.
+pub fn song_of(a: &activity::Activity) -> Song {
+    let mut song = Song { pos: a.pos_ms as f32 / 1000.0, len: a.len_ms as f32 / 1000.0, stamp: a.stamp, playing: a.playing, ..Default::default() };
+    if let Some(bytes) = &a.cover {
+        let key = std::sync::Arc::as_ptr(bytes) as usize;
+        let img = COVER.with(|c| {
+            if let Some((k, i)) = c.borrow().as_ref() {
+                if *k == key {
+                    return Some(i.clone());
+                }
+            }
+            let rgba = image::load_from_memory(bytes).ok()?.thumbnail(160, 160).to_rgba8();
+            let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+            let i = Image::from_rgba8(buf);
+            *c.borrow_mut() = Some((key, i.clone()));
+            Some(i)
+        });
+        if let Some(i) = img {
+            song.has_cover = true;
+            song.cover = i;
+        }
+    }
+    song
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -574,6 +611,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_detail(a.as_ref().map(|a| a.detail.clone()).unwrap_or_default().into());
     g.set_act_artist(a.as_ref().map(|a| a.artist.clone()).unwrap_or_default().into());
     g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
+    g.set_act_song(a.as_ref().map(song_of).unwrap_or_default());
 
     // services on the profile
     const SERVICES: [(&str, &str); 11] = [
@@ -2994,6 +3032,16 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     // Picks up what you play or hear; the test friend's song moves on too.
+    clock();
+    let clock_timer = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        clock_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(500), move || {
+            if let Some(ui) = w.upgrade() {
+                ui.global::<Ui>().set_clock(clock());
+            }
+        });
+    }
     let act_timer = slint::Timer::default();
     {
         let (w, a) = (ui.as_weak(), app.clone());

@@ -5515,6 +5515,7 @@ dependencies = [
  "ed25519-dalek",
  "embed-resource",
  "gif 0.13.3",
+ "image",
  "nnnoiseless",
  "png 0.17.16",
  "rfd",
@@ -5525,6 +5526,7 @@ dependencies = [
  "subnet-core",
  "tray-icon",
  "ureq",
+ "windows",
 ]
 
 [[package]]

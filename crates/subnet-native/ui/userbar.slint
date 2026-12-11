@@ -198,7 +198,7 @@ export component UserBar inherits Rectangle {
                 if Ui.bio != "": Rectangle { height: 6px; }
                 if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
                 if Ui.act-kind != "": Rectangle { height: 8px; }
-                if Ui.act-kind != "": ActivityCard { compact: true; height: 64px; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; }
+                if Ui.act-kind != "": ActivityCard { compact: true; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; song: Ui.act-song; }
                 for c in Ui.connections: HorizontalLayout {
                     visible: c.linked && c.shown;
                     height: c.linked && c.shown ? 24px : 0px;

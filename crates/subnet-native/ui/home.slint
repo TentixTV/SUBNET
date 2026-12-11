@@ -192,16 +192,16 @@ export component FriendsPage inherits Rectangle {
             Text { text: "Gerade aktiv"; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
             for f in Ui.friends: Rectangle {
                 visible: f.state == "friend" && f.act-kind != "";
-                height: f.state == "friend" && f.act-kind != "" ? 130px : 0px;
+                height: f.state == "friend" && f.act-kind != "" ? 186px : 0px;
                 border-radius: 16px;
                 background: Theme.side;
                 border-width: 1px;
                 border-color: at.has-hover ? Theme.line-strong : Theme.line;
                 at := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
-                Avatar { x: 14px; y: 12px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
-                Text { x: 56px; y: 13px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
-                Text { x: 56px; y: 31px; text: f.act-kind == "music" ? "Hört " + f.act-name : "Spielt gerade"; color: Theme.mist; font-size: 12px; }
-                ActivityCard { x: 12px; y: 54px; width: parent.width - 24px; height: 64px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; }
+                Avatar { x: 14px; y: 14px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
+                Text { x: 62px; y: 14px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { x: 62px; y: 35px; text: f.act-kind == "music" ? "Hört " + f.act-name : "Spielt gerade"; color: Theme.mist; font-size: 12.5px; }
+                ActivityCard { x: 12px; y: 62px; width: parent.width - 24px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
             }
             if Ui.count-active == 0: Rectangle {
                 border-radius: 16px;

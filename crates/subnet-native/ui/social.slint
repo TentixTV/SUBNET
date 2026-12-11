@@ -3,7 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Modal } from "parts.slint";
-import { FriendItem, ConnItem } from "types.slint";
+import { FriendItem, ConnItem, Song } from "types.slint";
 import { Toggle } from "widgets.slint";
 import { Section, Card, Row } from "skit.slint";
 
@@ -43,25 +43,51 @@ export component ActivityCard inherits Rectangle {
     in property <string> artist;
     in property <string> time;
     in property <float> progress: -1;
+    in property <Song> song;
     in property <bool> compact;
     property <bool> music: kind == "music";
-    height: compact ? 58px : 84px;
-    border-radius: 12px;
-    background: music ? @linear-gradient(120deg, #1db95433 0%, Theme.raised 70%) : @linear-gradient(120deg, Theme.orbit.with-alpha(0.22) 0%, Theme.raised 70%);
-    border-width: 1px;
-    border-color: music ? #1db95455 : Theme.orbit.with-alpha(0.35);
-    Text { x: 12px; y: 9px; text: music ? "Hört " + name : "Spielt"; color: Theme.mist; font-size: 11.5px; font-weight: 800; }
-    Rectangle {
-        x: 12px; y: compact ? 24px : 28px; width: compact ? 26px : 42px; height: self.width; border-radius: 8px;
-        background: music ? #1db954 : Theme.orbit;
-        Icon { d: music ? Icons.music : Icons.gamepad; size: compact ? 15px : 22px; tint: white; }
+    // where the song is right now
+    property <float> at: song.len > 0 ? min(song.len, max(0, song.pos + (song.playing ? Ui.clock - song.stamp : 0))) : 0;
+    property <bool> timed: music && song.len > 0;
+    property <length> art: compact ? 60px : 68px;
+    property <length> pad: compact ? 12px : 14px;
+    pure function mmss(t: float) -> string {
+        floor(t / 60) + ":" + (mod(floor(t), 60) < 10 ? "0" : "") + mod(floor(t), 60)
     }
-    property <length> tx: compact ? 46px : 64px;
-    Text { x: tx; y: compact ? 24px : 28px; width: parent.width - tx - 12px; text: music ? detail : name; color: Theme.starlight; font-size: compact ? 13px : 14.5px; font-weight: 700; overflow: elide; }
-    Text { x: tx; y: compact ? 40px : 47px; width: parent.width - tx - 12px; text: music ? artist : ("seit " + time); color: Theme.mist; font-size: 12px; overflow: elide; }
-    if music && !compact: Rectangle {
-        x: tx; y: 68px; width: parent.width - tx - 12px; height: 4px; border-radius: 2px; background: #ffffff1a;
-        Rectangle { x: 0; width: parent.width * clamp(progress < 0 ? 0.35 : progress, 0, 1); border-radius: 2px; background: #1db954; }
+    height: pad + 18px + 10px + art + pad;
+    border-radius: 12px;
+    background: music ? @linear-gradient(120deg, #1db95426 0%, Theme.raised 65%) : @linear-gradient(120deg, Theme.orbit.with-alpha(0.20) 0%, Theme.raised 65%);
+    border-width: 1px;
+    border-color: music ? #1db95447 : Theme.orbit.with-alpha(0.32);
+    // header
+    Text { x: pad; y: pad; height: 18px; text: music ? "Hört " + name + " zu" : "Spielt"; color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+    if music: Rectangle {
+        x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; border-radius: 7px; background: #1db954;
+        Path { width: 9px; height: 7px; viewbox-width: 9; viewbox-height: 7; commands: "M 0.5 1.5 Q 4.5 0 8.5 1.8 M 1 3.6 Q 4.5 2.6 8 4 M 1.6 5.6 Q 4.5 4.9 7.4 6"; stroke: #0b0b0b; stroke-width: 1.2px; fill: transparent; }
+    }
+    hd := Text { x: -2000px; text: music ? "Hört " + name + " zu" : "Spielt"; font-size: 12.5px; font-weight: 800; }
+    // cover or icon
+    Rectangle {
+        x: pad; y: pad + 28px; width: art; height: art; border-radius: 10px; clip: true;
+        background: music ? #1db954 : Theme.orbit;
+        drop-shadow-blur: 10px;
+        drop-shadow-color: #00000066;
+        if !song.has-cover: Icon { d: music ? Icons.music : Icons.gamepad; size: art * 0.42; tint: white; }
+        if song.has-cover: Image { width: parent.width; height: parent.height; source: song.cover; image-fit: cover; }
+    }
+    property <length> tx: pad + art + 14px;
+    property <length> tw: root.width - tx - pad;
+    Text { x: tx; y: pad + 28px + (timed ? 2px : (art - 40px) / 2); width: tw; text: music ? detail : name; color: Theme.starlight; font-size: compact ? 14px : 15px; font-weight: 800; overflow: elide; }
+    Text { x: tx; y: pad + 28px + (timed ? 23px : (art - 40px) / 2 + 22px); width: tw; text: music ? artist : ("seit " + time); color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    // time line: 0:25 ━━━━━━ 2:00
+    if timed: Rectangle {
+        x: tx; y: pad + 28px + art - 16px; width: tw; height: 16px;
+        Text { x: 0; width: 36px; height: parent.height; text: mmss(at); color: Theme.starlight; font-size: 11.5px; font-weight: 700; vertical-alignment: center; }
+        Rectangle {
+            x: 40px; y: 6px; width: parent.width - 80px; height: 4px; border-radius: 2px; background: #ffffff24;
+            Rectangle { x: 0; width: parent.width * clamp(at / max(1, song.len), 0, 1); border-radius: 2px; background: Theme.starlight; }
+        }
+        Text { x: parent.width - 36px; width: 36px; height: parent.height; text: mmss(song.len); color: Theme.mist; font-size: 11.5px; font-weight: 700; horizontal-alignment: right; vertical-alignment: center; }
     }
 }
 
@@ -199,7 +225,7 @@ export component DmProfile inherits Rectangle {
                 if f.status != "": Rectangle { height: 6px; }
                 if f.status != "": Text { text: f.status; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
                 Rectangle { height: 12px; }
-                if f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; progress: f.act-progress; }
+                if f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
                 if f.act-kind != "": Rectangle { height: 12px; }
                 Rectangle {
                     height: 62px;
@@ -324,7 +350,7 @@ export component ConnectionsPage inherits VerticalLayout {
     Section {
         sid: "c-now"; first: true; title: "Gerade aktiv";
         hint: "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme.";
-        if Ui.act-kind != "": ActivityCard { kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; }
+        if Ui.act-kind != "": ActivityCard { kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; song: Ui.act-song; }
         if Ui.act-kind == "": Rectangle {
             height: 64px; border-radius: 12px; background: Theme.raised; border-width: 1px; border-color: Theme.line;
             Icon { x: 16px; y: 22px; d: Icons.moon; size: 20px; }

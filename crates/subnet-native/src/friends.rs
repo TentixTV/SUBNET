@@ -35,6 +35,7 @@ fn put_activity(it: &mut FriendItem, a: &Activity) {
     it.act_artist = a.artist.clone().into();
     it.act_time = if a.kind == "music" { mmss(subnet_core::account::now_secs().saturating_sub(a.since)) } else { elapsed(a.since) }.into();
     it.act_progress = -1.0;
+    it.act_song = crate::song_of(a);
 }
 
 /// Your own activity, filtered by the settings.
@@ -76,6 +77,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.act_artist = artist.into();
         it.act_time = format!("{} / {}", mmss(pos), mmss(SONG_SECS)).into();
         it.act_progress = pos as f32 / SONG_SECS as f32;
+        it.act_song = crate::Song { pos: pos as f32, len: SONG_SECS as f32, stamp: crate::clock(), playing: true, ..Default::default() };
     } else if let Ok(theirs) = app.data.load(&f.id) {
         // Another account on this PC: its picture and status.
         it.status = theirs.profile.status_text.clone().into();
