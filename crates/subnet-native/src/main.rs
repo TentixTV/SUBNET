@@ -22,6 +22,7 @@ mod emoji;
 mod activity;
 mod friends;
 mod media;
+mod live;
 mod servers;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -175,7 +176,7 @@ pub fn clock() -> f32 {
 }
 
 thread_local! {
-    static COVER: RefCell<Option<(usize, Image)>> = const { RefCell::new(None) };
+    static COVER: RefCell<Vec<(usize, Image)>> = const { RefCell::new(Vec::new()) };
 }
 
 /// A song for the activity card, with the cover decoded once.
@@ -184,15 +185,17 @@ pub fn song_of(a: &activity::Activity) -> Song {
     if let Some(bytes) = &a.cover {
         let key = std::sync::Arc::as_ptr(bytes) as usize;
         let img = COVER.with(|c| {
-            if let Some((k, i)) = c.borrow().as_ref() {
-                if *k == key {
-                    return Some(i.clone());
-                }
+            if let Some((_, i)) = c.borrow().iter().find(|(k, _)| *k == key) {
+                return Some(i.clone());
             }
             let rgba = image::load_from_memory(bytes).ok()?.thumbnail(160, 160).to_rgba8();
             let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
             let i = Image::from_rgba8(buf);
-            *c.borrow_mut() = Some((key, i.clone()));
+            let mut c = c.borrow_mut();
+            if c.len() >= 12 {
+                c.remove(0);
+            }
+            c.push((key, i.clone()));
             Some(i)
         });
         if let Some(i) = img {
@@ -1434,6 +1437,9 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     on!(ui, app, on_sign_out, |ui, app| {
+        if let Some(me) = &app.me {
+            live::leave(&app.dir, &me.id);
+        }
         app.session.clear();
         app.me = None;
         app.server.clear();
@@ -2148,6 +2154,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 if let Some(p) = app.read_path() {
                     let _ = fs::remove_file(p);
                 }
+                live::leave(&app.dir, &id);
                 app.session.clear();
                 app.me = None;
                 app.server.clear();
@@ -3224,8 +3231,15 @@ fn main() -> Result<(), slint::PlatformError> {
             let g = ui.global::<Ui>();
             let watching = g.get_view() == "dm" || (g.get_view() == "home" && g.get_home_page() == "friends") || g.get_view() == "server";
             app.act_ticks += 1;
-            if now != app.act_now || (watching && app.act_ticks % 5 == 0) {
-                app.act_now = now;
+            let changed = now != app.act_now;
+            app.act_now = now;
+            // tell the others you are here and what you do
+            if let (Some(me), Some(d)) = (app.me.clone(), app.data()) {
+                let hidden = view::presence_code(view::presence_kind(&d)) == "offline";
+                let mine = if hidden { None } else { friends::mine(&app, &d) };
+                live::publish(&app.dir, &me.id, mine.as_ref());
+            }
+            if changed || (watching && app.act_ticks % 2 == 0) {
                 refresh(&ui, &mut app);
             }
         });
@@ -3271,5 +3285,10 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.show()?;
     }
     slint::run_event_loop_until_quit()?;
+    if let Ok(a) = app.try_borrow() {
+        if let Some(me) = &a.me {
+            live::leave(&a.dir, &me.id);
+        }
+    }
     std::process::exit(0)
 }

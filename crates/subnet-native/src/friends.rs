@@ -88,6 +88,19 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
             it.has_image = true;
             it.img = img;
         }
+        // their SUBNET is open: how they set themselves and what they do
+        if let Some(act) = crate::live::read(&app.dir, &f.id) {
+            let kind = view::presence_kind(&theirs);
+            it.presence = match view::presence_code(kind) {
+                "custom" => "online",
+                c => c,
+            }
+            .into();
+            it.presence_label = view::presence_label(kind, &theirs).into();
+            if let Some(a) = act {
+                put_activity(&mut it, &a);
+            }
+        }
     }
     // unread direct messages and the newest line
     let mark = app.read.get(&format!("dm:{}", f.id)).copied().unwrap_or(0);

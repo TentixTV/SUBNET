@@ -127,6 +127,7 @@ Das bisher größte Update. SUBNET fühlt sich jetzt richtig nach einer Communit
 - **Kategorien:** Kanäle sitzen jetzt in eigenen Kategorien, die du einklappen kannst. Eine Kategorie kann privat sein, dann sind alle Kanäle darin auch privat.
 - **Rechtsklick ins Leere** in der Kanalliste: stummgeschaltete Kanäle ausblenden, Kanal erstellen, Kategorie erstellen und zum Server einladen.
 - **Kanal erstellen** ist neu: Text oder Sprache, Name und gleich als privaten Kanal anlegen. Über das Plus an einer Kategorie landet er direkt darin.
+- **Spotify für alle:** was du hörst, siehst nicht nur du. Song, Stelle im Song und Cover gehen alle paar Sekunden an die anderen raus, deine Freunde sehen dich dann auch online. Stehst du auf "Offline" oder hast die Anzeige aus, wird nichts geteilt.
 - **Kanäle stummschalten:** sie werden grau, zählen nichts mehr und lassen sich ausblenden.
 - **Neues Kanal-Menü** per Rechtsklick: als gelesen markieren, zu Favoriten (eigene Kategorie ganz oben), in den Kanal einladen, oben anpinnen, Link kopieren, bearbeiten, duplizieren, löschen und die Kanal-ID kopieren.
 - **Stummschalten mit Zeit:** 15 Minuten, 1, 3, 8 oder 24 Stunden oder bis du es wieder einschaltest. Im Menü steht dann, bis wann.
