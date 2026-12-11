@@ -11,8 +11,11 @@
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
+![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Code](https://img.shields.io/badge/code-~20.000%20Zeilen-ff7fd6?style=flat-square)
+![Solo](https://img.shields.io/badge/solo-projekt-7c4dff?style=flat-square)
 
-[Die Idee](#die-idee) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Bilder](#bilder) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
+[Die Idee](#die-idee) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Bilder](#bilder) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
 
 </div>
 
@@ -170,7 +173,39 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 | ![Start-Animation](docs/screenshots/53-nativ-start-animation.png) | ![Tray-Menü](docs/screenshots/56-nativ-tray-menue.png) |
 | **Start:** der Satellit zieht seine Bahn | **Tray:** SUBNET läuft im Hintergrund weiter |
 
-Ältere Bilder liegen in [docs/screenshots](docs/screenshots). Was sich in jeder Version geändert hat, steht im [CHANGELOG](CHANGELOG.md).
+Ältere Bilder liegen in [docs/screenshots](docs/screenshots).
+
+## Changelog
+
+Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicken. Oben das Neueste, unten das Älteste.
+
+| Version | Datum | Worum es geht |
+|---|---|---|
+| [**v0.1.008**](docs/changelog/v0.1.008.md) | 11.12.2026 | Freunde, Rollen, Rechte und dein Zweitkonto |
+| [**v0.1.007**](docs/changelog/v0.1.007.md) | 11.12.2026 | Farben, GIFs, Geschenke und eine Wallet |
+| [**v0.1.006**](docs/changelog/v0.1.006.md) | 10.12.2026 | Die Start-Animation ist zurück |
+| [**v0.1.005**](docs/changelog/v0.1.005.md) | 10.12.2026 | Die neue App kann jetzt alles |
+| [**v0.1.004**](docs/changelog/v0.1.004.md) | 10.12.2026 | SUBNET wird eine eigene App |
+
+<details>
+<summary><b>Ältere Versionen anzeigen</b></summary>
+
+| Version | Datum | Worum es geht |
+|---|---|---|
+| [**v0.1.003**](docs/changelog/v0.1.003.md) | 10.12.2026 | Knöpfe, die sich bewegen |
+| [**v0.1.002**](docs/changelog/v0.1.002.md) | 10.12.2026 | Status, Abzeichen und Server-Vorlagen |
+| [**v0.1.001**](docs/changelog/v0.1.001.md) | 10.12.2026 | Ein bisschen Glanz |
+| [**v0.1.000**](docs/changelog/v0.1.000.md) | 10.12.2026 | Die Hauptanwendung ist da |
+| [**v0.0.006**](docs/changelog/v0.0.006.md) | 10.12.2026 | Aufgeräumt |
+| [**v0.0.005**](docs/changelog/v0.0.005.md) | 10.12.2026 | Der Orbit wird flüssig |
+| [**v0.0.004**](docs/changelog/v0.0.004.md) | 10.12.2026 | Ein Sound wie Luft |
+| [**v0.0.003**](docs/changelog/v0.0.003.md) | 10.12.2026 | Bloom |
+| [**v0.0.002**](docs/changelog/v0.0.002.md) | 10.12.2026 | SUBNET macht Geräusche |
+| [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
+
+</details>
+
+Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 
 ## Woran ich gerade arbeite
 
@@ -221,6 +256,20 @@ Versionen laufen intern als SemVer (`0.1.8`) und werden als `v0.1.008` angezeigt
 ---
 
 <div align="center">
+
+<img src="assets/brand/subnet-mark.png" width="64" alt="SUBNET">
+
+### Gemacht von Sandro
+
+**SUBNET ist mein Solo-Projekt.**
+
+| Angefangen | Versionen | Code (grob) | Sprache |
+|:---:|:---:|:---:|:---:|
+| 9.12.2026 | 15 | ~20.000 Zeilen | Rust |
+
+<sub>Gezählt ist nur Programmcode, ohne Texte, Bilder und Sounds.</sub>
+
+<br>
 
 SUBNET ist proprietäre Software, siehe [LICENSE](LICENSE). © SUBNET
 
