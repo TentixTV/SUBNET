@@ -430,7 +430,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     // the ones you have come first, top left; the rest keep their order
     all.sort_by_key(|b| !b.owned);
     g.set_badges(model(all));
-    g.set_staff(mine.contains(&"founder") || mine.contains(&"moderator"));
+    g.set_staff(mine.contains(&"founder") || mine.contains(&"moderator") || g.get_is_admin() || g.get_is_mod());
     g.set_founder(mine.contains(&"founder"));
     g.set_my_badges(model(mine.iter().map(|b| SharedString::from(*b)).collect()));
     match &data.status_design {
@@ -852,6 +852,10 @@ fn find_account(app: &App, text: &str) -> Option<Account> {
     app.accounts.list().ok()?.into_iter().find(|a| a.username == low || view::subnet_id(&a.id) == id)
 }
 
+fn my_token() -> Option<String> {
+    APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) }))
+}
+
 fn me_id_of(app: &App) -> String {
     app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default()
 }
@@ -893,7 +897,8 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                 Ok(info) => {
                     let g = ui.global::<Ui>();
                     g.set_is_admin(info.admin);
-                    if info.admin {
+                    g.set_is_mod(info.moderator || info.admin);
+                    if info.admin || info.moderator {
                         g.set_staff(true);
                     }
                     let changed = app.update(move |d, _| {
@@ -1674,6 +1679,17 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let ui = AppWindow::new()?;
     start_update_check(&ui);
+    {
+        // signed in from an older version: sign in once more so the account moves to the server
+        let mut a = app.borrow_mut();
+        if let Some(me) = a.me.clone() {
+            if net::token(&a.dir, &me.id).is_none() {
+                a.session.clear();
+                a.me = None;
+                ui.set_auth_error(format!("Melde dich bitte einmal neu als @{} an. Dabei zieht dein Konto auf den SUBNET-Server um, deine Daten bleiben.", me.username).into());
+            }
+        }
+    }
     let friend_sync = slint::Timer::default();
     {
         let w = ui.as_weak();
@@ -1862,6 +1878,8 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         app.voice_mic = None;
         CAM.with(|c| *c.borrow_mut() = None);
+        ui.global::<Ui>().set_is_admin(false);
+        ui.global::<Ui>().set_is_mod(false);
         ui.global::<Ui>().set_cam_on(false);
         ui.global::<Ui>().set_voice_on(false);
         ui.global::<Ui>().set_voice_id("".into());
@@ -3966,6 +3984,61 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_dev_info(dev_info(&ui, &app).into());
     });
 
+    // ------------------------------------------------------------ moderation
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_reports_refresh(move || {
+            let Some(token) = my_token() else { return };
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::reports(&token);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    if let Ok(list) = r {
+                        ui.global::<Ui>().set_reports(model(list.into_iter().map(|r| ReportItem {
+                            id: r.id.into(), reason: r.reason.into(), excerpt: r.excerpt.into(), open: r.open,
+                            when: date_label(r.created_at).into(), target: r.target.into(), target_username: r.target_username.into(),
+                            target_name: r.target_name.into(), reporter: r.reporter.into(), target_banned: r.target_banned,
+                        }).collect()));
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_report_close(move |id| {
+            let Some(token) = my_token() else { return };
+            let (id, w) = (id.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let _ = net::close_report(&token, &id);
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = w.upgrade() { ui.global::<Ui>().invoke_reports_refresh(); }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_report_message(move |author, text| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let Some(token) = my_token() else { g.set_toast("Melden geht, sobald du mit dem SUBNET-Server verbunden bist.".into()); return };
+            if friends::is_test(&author) {
+                g.set_toast("Das ist dein Testfreund, den kannst du nicht melden.".into());
+                return;
+            }
+            let (author, text, w) = (author.to_string(), text.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::report(&token, &author, "Gemeldete Nachricht", &text);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    ui.global::<Ui>().set_toast(match r { Ok(()) => "Danke, die Nachricht ist gemeldet. Das SUBNET-Team schaut sie sich an.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Der SUBNET-Server ist gerade nicht erreichbar.".into() });
+                });
+            });
+        });
+    }
+
     // ------------------------------------------------------------ admin
     {
         let w = ui.as_weak();
@@ -3999,6 +4072,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             created: date_label(u.created_at).into(),
                             seen: if u.last_seen == 0 { "".into() } else { date_label(u.last_seen).into() },
                             admin: u.admin,
+                            moderator: u.moderator,
                             banned: u.banned,
                             badges: model(u.badges.into_iter().map(SharedString::from).collect()),
                             balance: wallet::euro(u.balance_cents).into(),

@@ -104,6 +104,7 @@ pub fn forget_token(dir: &Path, account: &str) {
 /// What the server knows about the signed-in account.
 pub struct Me {
     pub admin: bool,
+    pub moderator: bool,
     pub badges: Vec<String>,
     /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
     pub grants: Vec<(String, String, u32)>,
@@ -113,6 +114,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
     let v = call("GET", "/v1/me", Some(token), None)?;
     Ok(Me {
         admin: v["admin"].as_bool().unwrap_or(false),
+        moderator: v["moderator"].as_bool().unwrap_or(false),
         badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
     })
@@ -130,6 +132,7 @@ pub struct AdminUser {
     pub created_at: u64,
     pub last_seen: u64,
     pub admin: bool,
+    pub moderator: bool,
     pub banned: bool,
     pub badges: Vec<String>,
     pub balance_cents: i64,
@@ -152,6 +155,7 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         created_at: u["created_at"].as_u64().unwrap_or(0),
                         last_seen: u["last_seen"].as_u64().unwrap_or(0),
                         admin: u["admin"].as_bool().unwrap_or(false),
+                        moderator: u["moderator"].as_bool().unwrap_or(false),
                         banned: u["banned"].as_bool().unwrap_or(false),
                         badges: u["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
                         balance_cents: u["balance_cents"].as_i64().unwrap_or(0),
@@ -166,4 +170,35 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
 
 pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32) -> Result<(), NetError> {
     call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months }))).map(|_| ())
+}
+
+pub fn report(token: &str, target: &str, reason: &str, excerpt: &str) -> Result<(), NetError> {
+    call("POST", "/v1/reports", Some(token), Some(json!({ "target": target, "reason": reason, "excerpt": excerpt }))).map(|_| ())
+}
+
+pub struct Report {
+    pub id: String,
+    pub reason: String,
+    pub excerpt: String,
+    pub open: bool,
+    pub created_at: u64,
+    pub target: String,
+    pub target_username: String,
+    pub target_name: String,
+    pub reporter: String,
+    pub target_banned: bool,
+}
+
+pub fn reports(token: &str) -> Result<Vec<Report>, NetError> {
+    let v = call("GET", "/v1/mod/reports", Some(token), None)?;
+    let s = |r: &Value, k: &str| r[k].as_str().unwrap_or_default().to_string();
+    Ok(v["reports"].as_array().map(|l| l.iter().map(|r| Report {
+        id: s(r, "id"), reason: s(r, "reason"), excerpt: s(r, "excerpt"), open: r["state"].as_str() == Some("open"),
+        created_at: r["created_at"].as_u64().unwrap_or(0), target: s(r, "target"), target_username: s(r, "target_username"),
+        target_name: s(r, "target_name"), reporter: s(r, "reporter"), target_banned: r["target_banned"].as_bool().unwrap_or(false),
+    }).collect()).unwrap_or_default())
+}
+
+pub fn close_report(token: &str, id: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/mod/reports/{id}/close"), Some(token), None).map(|_| ())
 }

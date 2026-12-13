@@ -52,6 +52,17 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned BOOLEAN NOT NULL DEFAULT FA
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS badges TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS balance_cents BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS reports (
+    id TEXT PRIMARY KEY,
+    reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    target TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL,
+    excerpt TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT 'open',
+    created_at BIGINT NOT NULL,
+    closed_by TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS grants (
     id TEXT PRIMARY KEY,
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -148,6 +159,17 @@ async fn me(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Jso
     Ok(id)
 }
 
+/// Admins and moderators: they can look people up, ban and handle reports.
+async fn staff(db: &PgPool, headers: &HeaderMap) -> Result<(String, bool), (StatusCode, Json<Value>)> {
+    let id = me(db, headers).await?;
+    let r = sqlx::query("SELECT admin, moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten();
+    match r.map(|r| (r.get::<bool, _>(0), r.get::<bool, _>(1))) {
+        Some((true, _)) => Ok((id, true)),
+        Some((false, true)) => Ok((id, false)),
+        _ => Err(err(StatusCode::FORBIDDEN, "Nur für das SUBNET-Team.")),
+    }
+}
+
 async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
     let id = me(db, headers).await?;
     let ok = sqlx::query("SELECT admin FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
@@ -216,10 +238,10 @@ async fn logout(State(app): State<App>, headers: HeaderMap) -> Res {
 
 async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let id = me(&app.db, &headers).await?;
-    let r = sqlx::query("SELECT admin, badges FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
+    let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "badges": r.get::<Vec<String>, _>(1), "grants": grants })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants })))
 }
 
 #[derive(Deserialize)]
@@ -235,8 +257,8 @@ async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<
 }
 
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
-    admin(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen FROM accounts ORDER BY created_at DESC LIMIT 500")
+    staff(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator FROM accounts ORDER BY created_at DESC LIMIT 1000")
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
@@ -249,7 +271,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         users.push(json!({
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
-            "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "fiber_lifetime": lifetime, "fiber_months": months,
+            "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -267,8 +289,17 @@ struct AdminAction {
 const GRANTABLE: [&str; 11] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha"];
 
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
-    let by = admin(&app.db, &headers).await?;
+    let (by, is_admin) = staff(&app.db, &headers).await?;
     let db = &app.db;
+    if !is_admin && a.action != "ban" && a.action != "unban" {
+        return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
+    }
+    if !is_admin {
+        let target_staff = sqlx::query("SELECT admin OR moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
+        if target_staff {
+            return Err(err(StatusCode::FORBIDDEN, "Moderatoren können kein Team-Konto sperren."));
+        }
+    }
     let fail = |_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das hat nicht geklappt.");
     match a.action.as_str() {
         "ban" | "unban" => {
@@ -301,8 +332,64 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
                 sqlx::query("UPDATE accounts SET badges = CASE WHEN 'fiber-lifetime' = ANY(badges) THEN badges ELSE array_append(badges, 'fiber-lifetime') END WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
             }
         }
+        "role" => {
+            if id == by {
+                return Err(err(StatusCode::BAD_REQUEST, "Deinen eigenen Rang kannst du nicht ändern."));
+            }
+            let (adm, m) = match a.badge.as_str() { "admin" => (true, true), "moderator" => (false, true), _ => (false, false) };
+            sqlx::query("UPDATE accounts SET admin = $2, moderator = $3 WHERE id = $1").bind(&id).bind(adm).bind(m).execute(db).await.map_err(fail)?;
+            let q = if m {
+                "UPDATE accounts SET badges = CASE WHEN 'moderator' = ANY(badges) THEN badges ELSE array_append(badges, 'moderator') END WHERE id = $1"
+            } else {
+                "UPDATE accounts SET badges = array_remove(badges, 'moderator') WHERE id = $1"
+            };
+            sqlx::query(q).bind(&id).execute(db).await.map_err(fail)?;
+        }
         _ => return Err(err(StatusCode::BAD_REQUEST, "Unbekannte Aktion.")),
     }
+    Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct NewReport {
+    target: String,
+    reason: String,
+    #[serde(default)]
+    excerpt: String,
+}
+
+/// Anyone can report an account or a message. The team sees it under Moderation.
+async fn report(State(app): State<App>, headers: HeaderMap, Json(r): Json<NewReport>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let reason: String = r.reason.trim().chars().take(500).collect();
+    if reason.is_empty() {
+        return Err(err(StatusCode::BAD_REQUEST, "Schreib kurz, was los ist."));
+    }
+    sqlx::query("INSERT INTO reports (id, reporter, target, reason, excerpt, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+        .bind(random_hex(8)).bind(&me_id).bind(&r.target).bind(reason).bind(r.excerpt.chars().take(2000).collect::<String>()).bind(now())
+        .execute(&app.db).await.map_err(|_| err(StatusCode::BAD_REQUEST, "Dieses Konto gibt es nicht."))?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn reports(State(app): State<App>, headers: HeaderMap) -> Res {
+    staff(&app.db, &headers).await?;
+    let rows = sqlx::query(
+        "SELECT r.id, r.reason, r.excerpt, r.state, r.created_at, a.id, a.username, a.display_name, b.username, a.banned          FROM reports r JOIN accounts a ON a.id = r.target JOIN accounts b ON b.id = r.reporter ORDER BY (r.state = 'open') DESC, r.created_at DESC LIMIT 300",
+    )
+    .fetch_all(&app.db)
+    .await
+    .unwrap_or_default();
+    let list: Vec<Value> = rows.iter().map(|r| json!({
+        "id": r.get::<String, _>(0), "reason": r.get::<String, _>(1), "excerpt": r.get::<String, _>(2), "state": r.get::<String, _>(3),
+        "created_at": r.get::<i64, _>(4), "target": r.get::<String, _>(5), "target_username": r.get::<String, _>(6), "target_name": r.get::<String, _>(7),
+        "reporter": r.get::<String, _>(8), "target_banned": r.get::<bool, _>(9),
+    })).collect();
+    Ok(Json(json!({ "reports": list })))
+}
+
+async fn close_report(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
+    let (by, _) = staff(&app.db, &headers).await?;
+    sqlx::query("UPDATE reports SET state = 'closed', closed_by = $2 WHERE id = $1").bind(&id).bind(&by).execute(&app.db).await.ok();
     Ok(Json(json!({ "ok": true })))
 }
 
@@ -404,6 +491,9 @@ async fn main() {
         .route("/v1/me", get(whoami))
         .route("/v1/me/state", post(report_state))
         .route("/v1/admin/users", get(admin_users))
+        .route("/v1/reports", post(report))
+        .route("/v1/mod/reports", get(reports))
+        .route("/v1/mod/reports/{id}/close", post(close_report))
         .route("/v1/admin/users/{id}", post(admin_act))
         .route("/v1/users/{username}", get(user))
         .route("/v1/friends", get(friends).post(friend_request))

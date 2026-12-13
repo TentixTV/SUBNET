@@ -1,4 +1,4 @@
-import { AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -168,6 +168,11 @@ export global Ui {
     in-out property <bool> founder;
     // admin area: only for accounts the SUBNET server marks as admin
     in-out property <bool> is-admin;
+    in-out property <bool> is-mod;
+    in-out property <[ReportItem]> reports;
+    callback reports-refresh();
+    callback report-close(string);
+    callback report-message(string, string);
     in-out property <[AdminUser]> admin-users;
     in-out property <string> admin-query;
     in-out property <string> admin-sel;

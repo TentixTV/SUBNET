@@ -724,6 +724,7 @@ export component ChannelView inherits Rectangle {
             if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift: MenuItem { icon: Icons.edit; text: "Nachricht bearbeiten"; clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.copy; text: "Text kopieren"; clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
             if dm: MenuItem { icon: Icons.pin; text: mm.pinned ? "Nicht mehr anheften" : "Nachricht anheften"; clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
+            if !mm.mine: MenuItem { icon: Icons.shield; danger: true; text: "Nachricht melden"; clicked => { Ui.report-message(mm.author-id, mm.raw); Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
             if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { Ui.delete-message(mm.id); Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.key; text: "Nachrichten-ID kopieren"; clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
