@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-16-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-17-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.002**](docs/changelog/v0.2.002.md) | 13.12.2026 | Online mit Konto, Uplinks zum Linken und Abzeichen, die leben |
 | **GROSS** | [**v0.2.000**](docs/changelog/v0.2.000.md) | 11.12.2026 | Sprachkanäle, Musik und Abzeichen, die mitwachsen |
 
 ### Phase 2: die Haupt-App (v0.1.x, abgeschlossen)
@@ -113,6 +114,34 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.002](docs/changelog/v0.2.002.md)
+
+Seit v0.2.000 ist viel passiert: dein Konto liegt jetzt auf dem SUBNET-Server, Nachrichten an Freunde laufen Ende-zu-Ende verschlüsselt über das Netz, und die Abzeichen haben jeder ihre eigene Bewegung bekommen. Dieses Update enthält auch alles aus v0.2.001.
+
+### Konto und Profil
+- **Profilbild, Banner und Über mich** gehen jetzt über den Server an deine Freunde. Auf anderen PCs sehen sie dich so, wie du dich eingestellt hast.
+- Das Banner in der Profilkarte im Chat war schwarz. Jetzt steht dort dein echtes Banner.
+- **E-Mail-Adresse und Telefonnummer** sind Pflicht, beim Registrieren und in "Mein Konto".
+- **Passwort ändern** geht nur mit deinem bisherigen Passwort und gilt jetzt auch auf dem Server.
+- **Rechtsklick** auf dich unten links oder auf jemanden im Chat: Profil ansehen, Nachricht schreiben und **SUBNET-ID kopieren**.
+
+### Uplinks
+- Deine Uplinks stehen unter Einstellungen, Uplinks. Du **linkst** einen Server, nach **14 Tagen** kannst du ihn wieder lösen.
+- Du kannst einen Uplink an jemanden **übertragen** und ihn später **zurückziehen**.
+
+### Abzeichen
+- Die Zahlen beim **Konto-Alter** sind neu, aus der SUBNET-Schrift. Die Stufe mit 18 Monaten gibt es nicht mehr, und wie lange du dabei bist, steht klein und grau beim Namen.
+- **Jedes Abzeichen bewegt sich anders:** Founder mit goldenen Strahlen, Moderator mit Ringen, Early Supporter mit Herzen, Bug Hunter mit kreisenden Lichtern, Fiber mit Licht auf den Fasern, Uplinks mit Pfeilen nach oben und viele mehr.
+- **Kleiner Schwimmer** gibt es nur ein einziges Mal. Fährst du darüber, öffnet sich eine eigene Karte mit Wasser und Blasen, LIFETIME und wem er gehört.
+- **Fiber Lifetime** für 295,95 € ist da, ohne den Diamanten in der Ecke.
+
+### Team
+- Admins legen Konten mit Passwort, Profilbild und Banner an, vergeben Lifetime-Uplinks und nehmen sie wieder weg, entziehen Fiber Lifetime und kopieren erstellte Codes mit einem Klick.
+- Moderatoren sehen Meldungen und können Konten sperren.
+
+### Vorerst weg
+- Shop, Aufgaben und Profil-Extras wie Rahmen und Namensfarben kommen kurz nach dem Release zurück.
 
 ## [v0.2.000](docs/changelog/v0.2.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 
