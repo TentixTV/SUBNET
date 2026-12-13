@@ -300,10 +300,11 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
-    let contact = sqlx::query("SELECT email, phone FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
-    let (email, phone): (String, String) = contact.map(|c| (c.get(0), c.get(1))).unwrap_or_default();
+    let contact = sqlx::query("SELECT email, phone, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
+    let (email, phone, renamed): (String, String, i64) = contact.map(|c| (c.get(0), c.get(1), c.get(2))).unwrap_or_default();
+    let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone, "username_next": username_next, "now": now() })))
 }
 
 #[derive(Deserialize)]
