@@ -640,7 +640,7 @@ export component ChannelView inherits Rectangle {
         Text {
             x: name.x + name.width + 52px;
             height: 50px;
-            text: Ui.dm.group && dm ? Ui.dm.members + " Mitglieder" : "Nur auf deinem Gerät gespeichert";
+            text: Ui.dm.group && dm ? Ui.dm.members + " Mitglieder" : dm && Ui.dm.remote ? "Ende-zu-Ende verschlüsselt" : "Nur auf deinem Gerät gespeichert";
             color: Theme.mist;
             font-size: 13.5px;
             vertical-alignment: center;

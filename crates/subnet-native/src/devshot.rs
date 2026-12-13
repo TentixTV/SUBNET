@@ -107,6 +107,12 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 g.set_settings_section(arg.into());
                 wait = 700;
             }
+            "dm" => {
+                let g = ui.global::<crate::Ui>();
+                g.set_overlay("".into());
+                g.invoke_open_dm(arg.into());
+                wait = 700;
+            }
             "w" => wait = arg.parse().unwrap_or(500),
             "s" => {
                 if let Ok(buf) = win.take_snapshot() {
