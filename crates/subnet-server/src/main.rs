@@ -62,6 +62,13 @@ CREATE TABLE IF NOT EXISTS mail (
     created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS mail_recipient ON mail (recipient, created_at);
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar BYTEA;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar_v BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner BYTEA;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner_v BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS accent TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
     reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -111,7 +118,20 @@ struct Register {
     display_name: String,
     #[serde(default)]
     email: String,
+    #[serde(default)]
+    phone: String,
     password: String,
+}
+
+fn valid_email(e: &str) -> bool {
+    let e = e.trim();
+    e.len() <= 120 && e.split_once('@').map(|(a, b)| !a.is_empty() && b.contains('.') && !b.starts_with('.') && !b.ends_with('.')).unwrap_or(false) && !e.contains(char::is_whitespace)
+}
+
+fn clean_phone(p: &str) -> Option<String> {
+    let t: String = p.chars().filter(|c| !c.is_whitespace() && *c != '-' && *c != '/' && *c != '(' && *c != ')').collect();
+    let digits = t.trim_start_matches('+');
+    (digits.len() >= 6 && digits.len() <= 16 && digits.chars().all(|c| c.is_ascii_digit()) && (t.starts_with('+') || t.starts_with('0'))).then_some(t)
 }
 
 #[derive(Deserialize)]
@@ -126,6 +146,10 @@ struct Profile {
     username: String,
     display_name: String,
     created_at: i64,
+    avatar_v: i64,
+    banner_v: i64,
+    accent: String,
+    bio: String,
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -186,8 +210,8 @@ async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, 
 }
 
 async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
-    let r = sqlx::query("SELECT id, username, display_name, created_at FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3) })
+    let r = sqlx::query("SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok()??;
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7) })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -202,18 +226,28 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
     if r.password.chars().count() < 8 {
         return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
     }
+    // new accounts need both; accounts moving over from an older app version fill them in later
+    let moving = !r.id.is_empty();
+    if !moving && !valid_email(&r.email) {
+        return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige E-Mail-Adresse an."));
+    }
+    let phone = clean_phone(&r.phone);
+    if !moving && phone.is_none() {
+        return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige Telefonnummer an, zum Beispiel +49 170 1234567."));
+    }
     let hash = Argon2::default()
         .hash_password(r.password.as_bytes(), &SaltString::generate(&mut OsRng))
         .map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Passwort konnte nicht gesichert werden."))?
         .to_string();
     let id = if r.id.len() == 32 && r.id.chars().all(|c| c.is_ascii_hexdigit()) { r.id.to_lowercase() } else { random_hex(16) };
-    let res = sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+    let res = sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at, phone) VALUES ($1, $2, $3, $4, $5, $6, $7)")
         .bind(&id)
         .bind(&username)
         .bind(display)
         .bind(r.email.trim().to_lowercase())
         .bind(hash)
         .bind(now())
+        .bind(phone.unwrap_or_default())
         .execute(&app.db)
         .await;
     if res.is_err() {
@@ -249,8 +283,12 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let id = me(&app.db, &headers).await?;
     let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+    let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
+    let lifetime_uplinks: i32 = grants.iter().filter(|g| g.get::<String, _>(1) == "uplink-lifetime").map(|g| g.get::<i32, _>(2)).sum();
+    let contact = sqlx::query("SELECT email, phone FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
+    let (email, phone): (String, String) = contact.map(|c| (c.get(0), c.get(1))).unwrap_or_default();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone })))
 }
 
 #[derive(Deserialize)]
@@ -267,7 +305,7 @@ async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<
 
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     staff(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator FROM accounts ORDER BY created_at DESC LIMIT 1000")
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone FROM accounts ORDER BY created_at DESC LIMIT 1000")
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
@@ -277,10 +315,11 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let fiber = sqlx::query("SELECT kind, COALESCE(SUM(months), 0)::INT FROM grants WHERE account = $1 AND kind IN ('fiber', 'fiber-lifetime') GROUP BY kind").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
         let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
+        let uplinks: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "uplink-lifetime").map(|f| f.get::<i32, _>(1)).sum();
         users.push(json!({
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
-            "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months,
+            "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -324,6 +363,19 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if !GRANTABLE.contains(&a.badge.as_str()) {
                 return Err(err(StatusCode::BAD_REQUEST, "Dieses Abzeichen gibt es nicht."));
             }
+            if a.badge == "schwimmer" {
+                if a.action == "badge_add" {
+                    let holder = sqlx::query("SELECT username FROM accounts WHERE 'schwimmer' = ANY(badges) AND id <> $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<String, _>(0));
+                    if let Some(h) = holder {
+                        return Err(err(StatusCode::CONFLICT, &format!("Kleiner Schwimmer gibt es nur einmal. @{h} hat ihn schon.")));
+                    }
+                } else if !is_founder(db, &by).await {
+                    return Err(err(StatusCode::FORBIDDEN, "Kleiner Schwimmer kann nur der Founder entfernen."));
+                }
+            }
+            if a.badge == "founder" && !is_founder(db, &by).await {
+                return Err(err(StatusCode::FORBIDDEN, "Founder vergibt nur der Founder."));
+            }
             let q = if a.action == "badge_add" {
                 "UPDATE accounts SET badges = CASE WHEN $2 = ANY(badges) THEN badges ELSE array_append(badges, $2) END WHERE id = $1"
             } else {
@@ -340,6 +392,19 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if kind == "fiber-lifetime" {
                 sqlx::query("UPDATE accounts SET badges = CASE WHEN 'fiber-lifetime' = ANY(badges) THEN badges ELSE array_append(badges, 'fiber-lifetime') END WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
             }
+        }
+        "fiber_revoke" => {
+            sqlx::query("DELETE FROM grants WHERE account = $1 AND kind = 'fiber-lifetime'").bind(&id).execute(db).await.map_err(fail)?;
+            sqlx::query("UPDATE accounts SET badges = array_remove(badges, 'fiber-lifetime') WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+        }
+        "uplinks" => {
+            // lifetime uplinks, 1 to 20 at a time
+            sqlx::query("INSERT INTO grants (id, account, kind, months, created_at) VALUES ($1, $2, 'uplink-lifetime', $3, $4)")
+                .bind(random_hex(8)).bind(&id).bind(a.months.clamp(1, 20)).bind(now())
+                .execute(db).await.map_err(fail)?;
+        }
+        "uplinks_revoke" => {
+            sqlx::query("DELETE FROM grants WHERE account = $1 AND kind = 'uplink-lifetime'").bind(&id).execute(db).await.map_err(fail)?;
         }
         "role" => {
             if id == by {
@@ -493,6 +558,12 @@ async fn main() {
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
 
+    // pictures are bigger than everything else, so they get their own limit
+    let pictures = Router::new()
+        .route("/v1/me/picture/{kind}", axum::routing::put(put_picture))
+        .route("/v1/admin/users/{id}/picture/{kind}", axum::routing::put(admin_picture))
+        .layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024))
+        .with_state(App { db: db.clone() });
     let app = Router::new()
         .route("/health", get(health))
         .route("/v1/register", post(register))
@@ -504,6 +575,11 @@ async fn main() {
         .route("/v1/reports", post(report))
         .route("/v1/gifs", get(gifs))
         .route("/v1/me/key", post(set_key))
+        .route("/v1/me/password", post(change_password))
+        .route("/v1/me/contact", post(set_contact))
+        .route("/v1/me/profile", post(set_profile))
+        .route("/v1/admin/accounts", post(admin_create))
+        .route("/v1/media/{id}/{kind}", get(get_picture))
         .route("/v1/keys/{id}", get(get_key))
         .route("/v1/mail", get(fetch_mail).post(send_mail))
         .route("/v1/mail/ack", post(ack_mail))
@@ -515,6 +591,7 @@ async fn main() {
         .route("/v1/friends/{id}/remove", post(friend_remove))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db })
+        .merge(pictures)
         .route("/v1/admin/updates/{file}", axum::routing::put(upload_update).layer(axum::extract::DefaultBodyLimit::max(300 * 1024 * 1024)))
         .nest_service("/updates", ServeDir::new(updates));
 
@@ -627,4 +704,167 @@ async fn ack_mail(State(app): State<App>, headers: HeaderMap, Json(a): Json<Ack>
 
 fn db_fail<E>(_: E) -> (StatusCode, Json<Value>) {
     err(StatusCode::INTERNAL_SERVER_ERROR, "Der Server hat gerade ein Problem. Versuch es gleich noch mal.")
+}
+
+async fn is_founder(db: &PgPool, id: &str) -> bool {
+    sqlx::query("SELECT 'founder' = ANY(badges) FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false)
+}
+
+#[derive(Deserialize)]
+struct NewAccount {
+    username: String,
+    display_name: String,
+    email: String,
+    phone: String,
+    password: String,
+    #[serde(default)]
+    bio: String,
+    #[serde(default)]
+    accent: String,
+}
+
+/// The founder creates an account for someone, password included.
+async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<NewAccount>) -> Res {
+    let by = me(&app.db, &headers).await?;
+    if !is_founder(&app.db, &by).await {
+        return Err(err(StatusCode::FORBIDDEN, "Konten anlegen kann nur der Founder."));
+    }
+    let username = n.username.trim().to_lowercase();
+    if !valid_username(&username) {
+        return Err(err(StatusCode::BAD_REQUEST, "Der Benutzername braucht 3 bis 24 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich."));
+    }
+    let display = n.display_name.trim();
+    if display.is_empty() || display.chars().count() > 32 {
+        return Err(err(StatusCode::BAD_REQUEST, "Der Anzeigename braucht 1 bis 32 Zeichen."));
+    }
+    if n.password.chars().count() < 8 {
+        return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
+    }
+    if !valid_email(&n.email) {
+        return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige E-Mail-Adresse an."));
+    }
+    let phone = clean_phone(&n.phone).ok_or_else(|| err(StatusCode::BAD_REQUEST, "Gib eine gültige Telefonnummer an, zum Beispiel +49 170 1234567."))?;
+    let hash = Argon2::default()
+        .hash_password(n.password.as_bytes(), &SaltString::generate(&mut OsRng))
+        .map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Passwort konnte nicht gesichert werden."))?
+        .to_string();
+    let id = random_hex(16);
+    let accent = if n.accent.len() == 7 && n.accent.starts_with('#') { n.accent.clone() } else { String::new() };
+    sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at, phone, bio, accent) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)")
+        .bind(&id).bind(&username).bind(display).bind(n.email.trim().to_lowercase()).bind(hash).bind(now()).bind(phone)
+        .bind(n.bio.chars().take(190).collect::<String>()).bind(accent)
+        .execute(&app.db).await
+        .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
+    Ok(Json(json!({ "ok": true, "id": id })))
+}
+
+#[derive(Deserialize)]
+struct PasswordChange {
+    old: String,
+    new: String,
+}
+
+/// Changing the password needs the old one. Other sessions are signed out.
+async fn change_password(State(app): State<App>, headers: HeaderMap, Json(p): Json<PasswordChange>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let stored: String = sqlx::query("SELECT password FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get(0)).map_err(db_fail)?;
+    let parsed = PasswordHash::new(&stored).map_err(db_fail)?;
+    Argon2::default().verify_password(p.old.as_bytes(), &parsed).map_err(|_| err(StatusCode::UNAUTHORIZED, "Dein bisheriges Passwort stimmt nicht."))?;
+    if p.new.chars().count() < 8 {
+        return Err(err(StatusCode::BAD_REQUEST, "Das neue Passwort braucht mindestens 8 Zeichen."));
+    }
+    let hash = Argon2::default().hash_password(p.new.as_bytes(), &SaltString::generate(&mut OsRng)).map_err(db_fail)?.to_string();
+    sqlx::query("UPDATE accounts SET password = $2 WHERE id = $1").bind(&id).bind(hash).execute(&app.db).await.map_err(db_fail)?;
+    let mine = token_hash(headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or(""));
+    let _ = sqlx::query("DELETE FROM sessions WHERE account = $1 AND token <> $2").bind(&id).bind(mine).execute(&app.db).await;
+    Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct Contact {
+    email: String,
+    phone: String,
+}
+
+async fn set_contact(State(app): State<App>, headers: HeaderMap, Json(c): Json<Contact>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    if !valid_email(&c.email) {
+        return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige E-Mail-Adresse an."));
+    }
+    let phone = clean_phone(&c.phone).ok_or_else(|| err(StatusCode::BAD_REQUEST, "Gib eine gültige Telefonnummer an, zum Beispiel +49 170 1234567."))?;
+    sqlx::query("UPDATE accounts SET email = $2, phone = $3 WHERE id = $1").bind(&id).bind(c.email.trim().to_lowercase()).bind(phone).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct ProfileText {
+    #[serde(default)]
+    display_name: String,
+    #[serde(default)]
+    bio: String,
+    #[serde(default)]
+    accent: String,
+}
+
+async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<ProfileText>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let display = p.display_name.trim();
+    if !display.is_empty() && display.chars().count() <= 32 {
+        sqlx::query("UPDATE accounts SET display_name = $2 WHERE id = $1").bind(&id).bind(display).execute(&app.db).await.map_err(db_fail)?;
+    }
+    let accent = if p.accent.len() == 7 && p.accent.starts_with('#') { p.accent.clone() } else { String::new() };
+    sqlx::query("UPDATE accounts SET bio = $2, accent = $3 WHERE id = $1").bind(&id).bind(p.bio.chars().take(190).collect::<String>()).bind(accent).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+fn image_ok(b: &[u8]) -> bool {
+    b.starts_with(&[0x89, b'P', b'N', b'G']) || b.starts_with(&[0xFF, 0xD8, 0xFF]) || b.starts_with(b"GIF8")
+}
+
+async fn store_picture(db: &PgPool, id: &str, kind: &str, body: &[u8]) -> Res {
+    if body.is_empty() {
+        let q = if kind == "avatar" { "UPDATE accounts SET avatar = NULL, avatar_v = $2 WHERE id = $1" } else { "UPDATE accounts SET banner = NULL, banner_v = $2 WHERE id = $1" };
+        sqlx::query(q).bind(id).bind(0i64).execute(db).await.map_err(db_fail)?;
+        return Ok(Json(json!({ "ok": true })));
+    }
+    if !image_ok(body) {
+        return Err(err(StatusCode::BAD_REQUEST, "Nur PNG, JPG oder GIF."));
+    }
+    let q = if kind == "avatar" { "UPDATE accounts SET avatar = $2, avatar_v = $3 WHERE id = $1" } else { "UPDATE accounts SET banner = $2, banner_v = $3 WHERE id = $1" };
+    let v = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(1);
+    sqlx::query(q).bind(id).bind(body).bind(v).execute(db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true, "v": v })))
+}
+
+async fn put_picture(State(app): State<App>, headers: HeaderMap, Path(kind): Path<String>, body: axum::body::Bytes) -> Res {
+    let id = me(&app.db, &headers).await?;
+    if kind != "avatar" && kind != "banner" {
+        return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht."));
+    }
+    store_picture(&app.db, &id, &kind, &body).await
+}
+
+/// The founder sets the picture of an account they made.
+async fn admin_picture(State(app): State<App>, headers: HeaderMap, Path((id, kind)): Path<(String, String)>, body: axum::body::Bytes) -> Res {
+    let by = me(&app.db, &headers).await?;
+    if !is_founder(&app.db, &by).await {
+        return Err(err(StatusCode::FORBIDDEN, "Nur der Founder."));
+    }
+    if kind != "avatar" && kind != "banner" {
+        return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht."));
+    }
+    store_picture(&app.db, &id, &kind, &body).await
+}
+
+async fn get_picture(State(app): State<App>, Path((id, kind)): Path<(String, String)>) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let q = match kind.as_str() { "avatar" => "SELECT avatar FROM accounts WHERE id = $1", "banner" => "SELECT banner FROM accounts WHERE id = $1", _ => return StatusCode::NOT_FOUND.into_response() };
+    let bytes: Option<Vec<u8>> = sqlx::query(q).bind(&id).fetch_optional(&app.db).await.ok().flatten().and_then(|r| r.get::<Option<Vec<u8>>, _>(0));
+    match bytes {
+        Some(b) => {
+            let ct = if b.starts_with(&[0x89, b'P']) { "image/png" } else if b.starts_with(b"GIF8") { "image/gif" } else { "image/jpeg" };
+            ([(axum::http::header::CONTENT_TYPE, ct), (axum::http::header::CACHE_CONTROL, "public, max-age=31536000")], b).into_response()
+        }
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }

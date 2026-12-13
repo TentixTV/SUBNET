@@ -68,11 +68,11 @@ def frame(pos):
          ]
     if pos is not None:
         s.append(strands("url(#sw)", 5.2))
-    s += [gem(46, 15.5, 1.0), star(13, 22, 2.2, 0.8), star(53, 28.5, 1.7, 0.85)]
+    s += [star(44.5, 15.5, 3.2, 0.95), star(13, 22, 2.2, 0.8), star(53, 28.5, 1.7, 0.85)]
     if pos is not None:
         g = max(0.0, 1 - abs(pos - 0.85) * 5)
         if g > 0:
-            s.append(star(46, 13.2, 5.5 * g + 0.1, round(g, 2)))
+            s.append(star(44.5, 15.5, 5.5 * g + 0.1, round(g, 2)))
     s.append("</svg>")
     return "".join(s)
 
