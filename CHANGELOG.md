@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-17-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-18-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.003**](docs/changelog/v0.2.003.md) | 14.12.2026 | Kontostatus, Moderation und ein neuer Admin-Bereich |
 | | [**v0.2.002**](docs/changelog/v0.2.002.md) | 13.12.2026 | Online mit Konto, Uplinks zum Linken und Abzeichen, die leben |
 | **GROSS** | [**v0.2.000**](docs/changelog/v0.2.000.md) | 11.12.2026 | Sprachkanäle, Musik und Abzeichen, die mitwachsen |
 
@@ -114,6 +115,33 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.003](docs/changelog/v0.2.003.md)
+
+### Kontostatus
+- Jedes Konto hat jetzt einen **Kontostatus in fünf Stufen**: Alles in Ordnung, Eingeschränkt, Sehr eingeschränkt, Gefährdet und Gesperrt.
+- Unter Mein Konto siehst du deinen Status als Leiste und jede Verwarnung mit Grund und Datum.
+
+### Moderation
+- Moderatoren **verwarnen** mit Grund, leicht oder schwer. Verwarnungen lassen sich wieder aufheben.
+- **Stummschalten** für eine Stunde bis sieben Tage. Wer stumm ist, kann keine Nachrichten senden.
+- **Notizen** zu jedem Konto, die nur das Team sieht.
+
+### Admin-Bereich
+- Neue **Übersicht** mit Zahlen: Konten, gerade online, neu, aktiv, offene Meldungen, gesperrt, stumm und Uplinks.
+- **Team-Protokoll**: wer was bei wem gemacht hat.
+- Jedes Konto klappt mit Tabs auf: Moderation, Notizen, Belohnungen und Konto.
+- Neu: Benutzername ohne Wartezeit ändern, Passwort setzen, überall abmelden und einzelne Lifetime-Uplinks entfernen.
+- Konten anlegen geht jetzt auch ohne E-Mail und Telefonnummer.
+- Benutzername selbst ändern geht einmal alle 360 Tage, mit Countdown daneben.
+
+### Regeln & Rechtliches
+- Die Seite ist neu: die Community-Richtlinien als Karten, der Kontostatus erklärt und alle Dokumente auf einen Blick.
+- Impressum, Datenschutz und die Bedingungen sind als **Bald** markiert und kommen mit einem der nächsten Updates.
+
+### Abzeichen
+- **Bug Hunter** ist jetzt ein Schmetterling in drei Stufen, mit eigener Stufenleiste auf der Abzeichen-Seite.
+- Um Bug Hunter flattern kleine Schmetterlinge, beim Founder steigen Funken auf, und alle lebenden Abzeichen atmen sanft.
 
 ## [v0.2.002](docs/changelog/v0.2.002.md)
 
