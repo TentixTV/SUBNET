@@ -86,7 +86,16 @@ component AccountPage inherits VerticalLayout {
                     padding-top: 0px;
                     Card {
                         Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
-                        Row { title: "Benutzername"; desc: "@" + Ui.username + " · kann nicht geändert werden"; }
+                        Row {
+                            title: "Benutzername"; desc: "@" + Ui.username + "  (einmal alle 360 Tage änderbar)";
+                            if Ui.username-wait == "": Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "username"; } }
+                            if Ui.username-wait != "": VerticalLayout {
+                                alignment: center;
+                                spacing: 2px;
+                                Text { text: "Wieder änderbar in"; color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: right; }
+                                Text { text: Ui.username-wait; color: Theme.starlight; font-size: 13.5px; font-weight: 700; horizontal-alignment: right; }
+                            }
+                        }
                         Row { title: "E-Mail-Adresse"; desc: Ui.c-email != "" ? Ui.c-email : Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
                         Row { title: "Telefonnummer"; desc: Ui.c-phone != "" ? Ui.c-phone : "Noch keine angegeben, bitte nachtragen"; Btn { kind: "ghost"; text: Ui.c-phone != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
                         Row {
@@ -634,6 +643,31 @@ component NameDialog inherits Rectangle {
     }
 }
 
+component UsernameDialog inherits Rectangle {
+    property <string> user: Ui.username;
+    property <string> pass;
+    Modal {
+        title: "Benutzername ändern";
+        close => { Ui.account-dialog = ""; }
+        Rectangle { height: 16px; }
+        FormLabel { text: "Neuer Benutzername"; }
+        Rectangle { height: 6px; }
+        Input { text <=> user; edited(t) => { user = t; } init => { self.focus(); } }
+        Rectangle { height: 14px; }
+        FormLabel { text: "Passwort"; }
+        Rectangle { height: 6px; }
+        Input { password: true; text <=> pass; edited(t) => { pass = t; } accepted => { Ui.change-username(user, pass); } }
+        Rectangle { height: 8px; }
+        Text { text: "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."; color: Theme.mist-dim; font-size: 13px; wrap: word-wrap; }
+        if Ui.account-error != "": Rectangle { height: 10px; }
+        if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        DialogFooter {
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.account-dialog = ""; } }
+            Btn { text: "Ändern"; enabled: user != "" && pass != "" && user != Ui.username; clicked => { Ui.change-username(user, pass); } }
+        }
+    }
+}
+
 component EmailDialog inherits Rectangle {
     property <string> mail: Ui.c-email != "" ? Ui.c-email : Ui.email;
     property <string> phone: Ui.c-phone;
@@ -974,6 +1008,7 @@ export component Settings inherits Rectangle {
     // account dialogs
     if Ui.account-dialog == "name": NameDialog { }
     if Ui.account-dialog == "email": EmailDialog { }
+    if Ui.account-dialog == "username": UsernameDialog { }
     if Ui.account-dialog == "password": PasswordDialog { }
     if Ui.account-dialog == "delete": DeleteAccountDialog { }
 }

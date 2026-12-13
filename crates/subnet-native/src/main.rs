@@ -912,6 +912,10 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     g.set_lifetime_uplinks(info.lifetime_uplinks as i32);
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
+                    // count on our own clock, moved by how far it is off the server's
+                    let skew = info.now as i64 - subnet_core::account::now_secs() as i64;
+                    USERNAME_NEXT.with(|n| n.set(if info.username_next > 0 { (info.username_next as i64 - skew).max(0) as u64 } else { 0 }));
+                    update_username_wait(&ui);
                     g.set_is_admin(info.admin);
                     g.set_is_mod(info.moderator || info.admin);
                     if info.admin || info.moderator {
@@ -1117,6 +1121,24 @@ thread_local! {
     static MAIL_BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+thread_local! {
+    /// When the username may change again, on this PC's clock (0: now).
+    static USERNAME_NEXT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// "359 Tage, 4 Std." until the username may change, or empty when it may now.
+fn update_username_wait(ui: &AppWindow) {
+    let next = USERNAME_NEXT.with(|n| n.get());
+    let left = next.saturating_sub(subnet_core::account::now_secs());
+    let text = if left == 0 {
+        String::new()
+    } else {
+        let (d, h, m, s) = (left / 86_400, (left % 86_400) / 3600, (left % 3600) / 60, left % 60);
+        if d > 0 { format!("{d} {}, {h} Std.", if d == 1 { "Tag" } else { "Tage" }) } else { format!("{h:02}:{m:02}:{s:02}") }
+    };
+    ui.global::<Ui>().set_username_wait(text.into());
+}
+
 pub fn is_online(id: &str) -> bool {
     ONLINE.with(|o| o.borrow().iter().any(|x| x == id))
 }
@@ -1283,6 +1305,8 @@ fn sync_friends(ui: &AppWindow) {
                 for (acc, _, _, l) in &list {
                     if let Some(x) = d.friends.iter_mut().find(|x| x.id == acc.id) {
                         x.bio = l.bio.clone();
+                        x.username = acc.username.clone();
+                        x.display_name = acc.display_name.clone();
                         if !l.accent.is_empty() { x.accent = l.accent.clone(); }
                         if l.avatar_v == 0 { x.avatar = None; x.avatar_v = 0; }
                         if l.banner_v == 0 { x.banner = None; x.banner_v = 0; }
@@ -2028,6 +2052,13 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui) = w.upgrade() { poll_mail(&ui); }
         });
     }
+    let name_tick = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        name_tick.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
+            if let Some(ui) = w.upgrade() { update_username_wait(&ui); }
+        });
+    }
     let friend_sync = slint::Timer::default();
     {
         let w = ui.as_weak();
@@ -2217,6 +2248,8 @@ fn main() -> Result<(), slint::PlatformError> {
         app.voice_mic = None;
         CAM.with(|c| *c.borrow_mut() = None);
         ui.global::<Ui>().set_is_admin(false);
+        USERNAME_NEXT.with(|n| n.set(0));
+        ui.global::<Ui>().set_is_founder(false);
         ui.global::<Ui>().set_is_mod(false);
         ui.global::<Ui>().set_cam_on(false);
         ui.global::<Ui>().set_voice_on(false);
@@ -3399,6 +3432,38 @@ fn main() -> Result<(), slint::PlatformError> {
             Err(e) => g.set_account_error(auth_error(e.code()).into()),
         }
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_change_username, |ui, app, user, pass| {
+        let g = ui.global::<Ui>();
+        let Some(me) = app.me.clone() else { return };
+        let Some(token) = net::token(&app.dir, &me.id) else {
+            g.set_account_error("Melde dich einmal neu an, dann geht das.".into());
+            return;
+        };
+        let (w, user, pass) = (ui.as_weak(), user.to_string(), pass.to_string());
+        std::thread::spawn(move || {
+            let r = net::change_username(&token, &user, &pass);
+            let _ = slint::invoke_from_event_loop(move || {
+                let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                let mut app = a.borrow_mut();
+                let g = ui.global::<Ui>();
+                match r {
+                    Ok(name) => {
+                        USERNAME_NEXT.with(|n| n.set(subnet_core::account::now_secs() + 360 * 86_400));
+                        update_username_wait(&ui);
+                        let acc = Account { username: name.clone(), ..me.clone() };
+                        if let Ok(acc) = app.accounts.mirror(&acc, &pass) {
+                            app.me = Some(acc);
+                        }
+                        g.set_account_dialog("".into());
+                        g.set_toast(format!("Du heißt jetzt @{name}").into());
+                    }
+                    Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
+                    Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                }
+                refresh(&ui, &mut app);
+            });
+        });
     });
     on!(ui, app, on_change_email, |ui, app, email, phone| {
         let g = ui.global::<Ui>();

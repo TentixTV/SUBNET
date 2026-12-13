@@ -300,6 +300,9 @@ export global Ui {
     callback test-link(string);
     callback toggle-fullscreen();
     callback change-name(string);
+    callback change-username(string, string);
+    // empty when the username may change now, else how long until it may
+    in-out property <string> username-wait;
     callback change-email(string, string);
     callback change-password(string, string, string);
     callback delete-account(string);

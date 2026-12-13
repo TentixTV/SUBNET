@@ -172,6 +172,11 @@ pub fn uplink_act(token: &str, id: &str, action: &str, server_id: &str, server_n
     call("POST", &format!("/v1/uplinks/{id}/{action}"), Some(token), Some(json!({ "server_id": server_id, "server_name": server_name, "username": username }))).map(|_| ())
 }
 
+pub fn change_username(token: &str, username: &str, password: &str) -> Result<String, NetError> {
+    let v = call("POST", "/v1/me/username", Some(token), Some(json!({ "username": username, "password": password })))?;
+    Ok(v["username"].as_str().unwrap_or_default().to_string())
+}
+
 pub fn change_password(token: &str, old: &str, new: &str) -> Result<(), NetError> {
     call("POST", "/v1/me/password", Some(token), Some(json!({ "old": old, "new": new }))).map(|_| ())
 }
@@ -225,6 +230,9 @@ pub struct Me {
     pub email: String,
     pub phone: String,
     pub looks: Looks,
+    /// When the username may change again (0: any time), and the server's clock.
+    pub username_next: u64,
+    pub now: u64,
 }
 
 pub fn me(token: &str) -> Result<Me, NetError> {
@@ -238,6 +246,8 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         email: v["email"].as_str().unwrap_or_default().to_string(),
         phone: v["phone"].as_str().unwrap_or_default().to_string(),
         looks: looks(&v),
+        username_next: v["username_next"].as_u64().unwrap_or(0),
+        now: v["now"].as_u64().unwrap_or(0),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
     })
 }
