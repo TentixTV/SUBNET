@@ -64,6 +64,33 @@ CREATE TABLE IF NOT EXISTS mail (
 CREATE INDEX IF NOT EXISTS mail_recipient ON mail (recipient, created_at);
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS username_changed_at BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS standing INT NOT NULL DEFAULT 5;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS muted_until BIGINT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS strikes (
+    id TEXT PRIMARY KEY,
+    account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    by_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    weight INT NOT NULL,
+    created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS strikes_account ON strikes (account);
+CREATE TABLE IF NOT EXISTS staff_notes (
+    id TEXT PRIMARY KEY,
+    account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    by_id TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS staff_log (
+    id TEXT PRIMARY KEY,
+    by_id TEXT NOT NULL,
+    target TEXT NOT NULL,
+    action TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS staff_log_time ON staff_log (created_at DESC);
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar BYTEA;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar_v BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner BYTEA;
@@ -303,8 +330,12 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let contact = sqlx::query("SELECT email, phone, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (email, phone, renamed): (String, String, i64) = contact.map(|c| (c.get(0), c.get(1), c.get(2))).unwrap_or_default();
     let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
+    let st = sqlx::query("SELECT standing, muted_until FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+    let (standing, muted_until): (i32, i64) = st.map(|r| (r.get(0), r.get(1))).unwrap_or((5, 0));
+    let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+    let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone, "username_next": username_next, "now": now() })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
 }
 
 #[derive(Deserialize)]
@@ -321,7 +352,7 @@ async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<
 
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     staff(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone FROM accounts ORDER BY created_at DESC LIMIT 1000")
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until FROM accounts ORDER BY created_at DESC LIMIT 1000")
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
@@ -332,10 +363,15 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
         let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
+        let strikes = sqlx::query("SELECT id, reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+        let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3) })).collect();
+        let notes = sqlx::query("SELECT n.text, n.created_at, COALESCE(a.username, '') FROM staff_notes n LEFT JOIN accounts a ON a.id = n.by_id WHERE n.account = $1 ORDER BY n.created_at DESC LIMIT 20").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+        let notes: Vec<Value> = notes.iter().map(|n| json!({ "text": n.get::<String, _>(0), "at": n.get::<i64, _>(1), "by": n.get::<String, _>(2) })).collect();
         users.push(json!({
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
+            "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "strikes": strikes, "notes": notes,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -348,6 +384,20 @@ struct AdminAction {
     badge: String,
     #[serde(default)]
     months: i32,
+    /// reason, note, new password or new username, depending on the action
+    #[serde(default)]
+    text: String,
+}
+
+/// What moderators may do; everything else is for admins.
+const MOD_ACTIONS: [&str; 7] = ["ban", "unban", "warn", "pardon", "mute", "unmute", "note"];
+
+/// Recomputes the account standing from its strikes: 5 all good, 1 banned.
+async fn restand(db: &PgPool, id: &str) {
+    let w: i64 = sqlx::query("SELECT COALESCE(SUM(weight), 0)::BIGINT FROM strikes WHERE account = $1").bind(id).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
+    let banned = is_banned(db, id).await;
+    let standing = if banned { 1 } else { (5 - w).clamp(2, 5) as i32 };
+    let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
 
 const GRANTABLE: [&str; 11] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha"];
@@ -355,9 +405,16 @@ const GRANTABLE: [&str; 11] = ["founder", "moderator", "supporter", "bughunter1"
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;
     let db = &app.db;
-    if !is_admin && a.action != "ban" && a.action != "unban" {
+    if !is_admin && !MOD_ACTIONS.contains(&a.action.as_str()) {
         return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
     }
+    if a.text.chars().count() > 500 {
+        return Err(err(StatusCode::BAD_REQUEST, "Der Text ist zu lang."));
+    }
+    let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+        .bind(random_hex(8)).bind(&by).bind(&id).bind(&a.action)
+        .bind(if a.action == "set_password" { String::new() } else { format!("{} {} {}", a.badge, if a.months != 0 { a.months.to_string() } else { String::new() }, a.text).trim().to_string() })
+        .bind(now()).execute(db).await;
     if !is_admin {
         let target_staff = sqlx::query("SELECT admin OR moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
         if target_staff {
@@ -374,6 +431,73 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if a.action == "ban" {
                 sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
             }
+            restand(db, &id).await;
+        }
+        "warn" => {
+            if id == by {
+                return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst verwarnen."));
+            }
+            if a.text.trim().is_empty() {
+                return Err(err(StatusCode::BAD_REQUEST, "Schreib einen Grund für die Verwarnung."));
+            }
+            sqlx::query("INSERT INTO strikes (id, account, by_id, reason, weight, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+                .bind(random_hex(8)).bind(&id).bind(&by).bind(a.text.trim()).bind(a.months.clamp(1, 2)).bind(now())
+                .execute(db).await.map_err(fail)?;
+            restand(db, &id).await;
+        }
+        "pardon" => {
+            // the newest strike, or the one named in text
+            if a.text.is_empty() {
+                sqlx::query("DELETE FROM strikes WHERE id = (SELECT id FROM strikes WHERE account = $1 ORDER BY created_at DESC LIMIT 1)").bind(&id).execute(db).await.map_err(fail)?;
+            } else {
+                sqlx::query("DELETE FROM strikes WHERE account = $1 AND id = $2").bind(&id).bind(&a.text).execute(db).await.map_err(fail)?;
+            }
+            restand(db, &id).await;
+        }
+        "mute" => {
+            if id == by {
+                return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst stummschalten."));
+            }
+            let hours = a.months.clamp(1, 24 * 28) as i64;
+            sqlx::query("UPDATE accounts SET muted_until = $2 WHERE id = $1").bind(&id).bind(now() + hours * 3600).execute(db).await.map_err(fail)?;
+        }
+        "unmute" => {
+            sqlx::query("UPDATE accounts SET muted_until = 0 WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+        }
+        "note" => {
+            if a.text.trim().is_empty() {
+                return Err(err(StatusCode::BAD_REQUEST, "Die Notiz ist leer."));
+            }
+            sqlx::query("INSERT INTO staff_notes (id, account, by_id, text, created_at) VALUES ($1, $2, $3, $4, $5)")
+                .bind(random_hex(8)).bind(&id).bind(&by).bind(a.text.trim()).bind(now())
+                .execute(db).await.map_err(fail)?;
+        }
+        "logout_all" => {
+            sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
+        }
+        "set_password" => {
+            if a.text.chars().count() < 8 {
+                return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
+            }
+            if is_founder(db, &id).await && id != by {
+                return Err(err(StatusCode::FORBIDDEN, "Das Passwort des Founders ändert nur der Founder."));
+            }
+            let hash = Argon2::default().hash_password(a.text.as_bytes(), &SaltString::generate(&mut OsRng)).map_err(db_fail)?.to_string();
+            sqlx::query("UPDATE accounts SET password = $2 WHERE id = $1").bind(&id).bind(hash).execute(db).await.map_err(fail)?;
+            sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
+        }
+        "rename" => {
+            let username = a.text.trim().trim_start_matches('@').to_lowercase();
+            if !valid_username(&username) {
+                return Err(err(StatusCode::BAD_REQUEST, "Der Benutzername braucht 3 bis 24 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich."));
+            }
+            sqlx::query("UPDATE accounts SET username = $2 WHERE id = $1").bind(&id).bind(&username).execute(db).await
+                .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
+        }
+        "uplinks_remove" => {
+            // the given number, free ones first
+            sqlx::query("DELETE FROM uplinks WHERE id IN (SELECT id FROM uplinks WHERE owner = $1 ORDER BY (server_id <> ''), created_at DESC LIMIT $2)")
+                .bind(&id).bind(a.months.clamp(1, 100) as i64).execute(db).await.map_err(fail)?;
         }
         "badge_add" | "badge_remove" => {
             if !GRANTABLE.contains(&a.badge.as_str()) {
@@ -598,6 +722,8 @@ async fn main() {
         .route("/v1/me/username", post(change_username))
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/admin/accounts", post(admin_create))
+        .route("/v1/admin/stats", get(admin_stats))
+        .route("/v1/admin/log", get(admin_log))
         .route("/v1/uplinks", get(my_uplinks))
         .route("/v1/uplinks/{id}/{action}", post(uplink_act))
         .route("/v1/servers/{id}/uplinks", get(server_uplinks))
@@ -692,6 +818,10 @@ async fn send_mail(State(app): State<App>, headers: HeaderMap, Json(m): Json<Mai
     if m.payload.len() > 64_000 {
         return Err(err(StatusCode::PAYLOAD_TOO_LARGE, "Die Nachricht ist zu groß."));
     }
+    let muted: i64 = sqlx::query("SELECT muted_until FROM accounts WHERE id = $1").bind(&me_id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+    if muted > now() {
+        return Err(err(StatusCode::FORBIDDEN, "Du bist gerade stummgeschaltet und kannst keine Nachrichten senden."));
+    }
     let ok = sqlx::query("SELECT 1 FROM friends WHERE ((a = $1 AND b = $2) OR (a = $2 AND b = $1)) AND state = 'friends'").bind(&me_id).bind(&m.to).fetch_optional(&app.db).await.ok().flatten().is_some();
     if !ok {
         return Err(err(StatusCode::FORBIDDEN, "Ihr seid nicht befreundet."));
@@ -736,7 +866,9 @@ async fn is_founder(db: &PgPool, id: &str) -> bool {
 struct NewAccount {
     username: String,
     display_name: String,
+    #[serde(default)]
     email: String,
+    #[serde(default)]
     phone: String,
     password: String,
     #[serde(default)]
@@ -762,10 +894,13 @@ async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<
     if n.password.chars().count() < 8 {
         return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
     }
-    if !valid_email(&n.email) {
-        return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige E-Mail-Adresse an."));
+    // the founder may leave e-mail and phone empty; given ones must be valid
+    if !n.email.trim().is_empty() && !valid_email(&n.email) {
+        return Err(err(StatusCode::BAD_REQUEST, "Die E-Mail-Adresse stimmt nicht. Lass das Feld leer oder gib eine gültige an."));
     }
-    let phone = clean_phone(&n.phone).ok_or_else(|| err(StatusCode::BAD_REQUEST, "Gib eine gültige Telefonnummer an, zum Beispiel +49 170 1234567."))?;
+    let phone = if n.phone.trim().is_empty() { String::new() } else {
+        clean_phone(&n.phone).ok_or_else(|| err(StatusCode::BAD_REQUEST, "Die Telefonnummer stimmt nicht. Lass das Feld leer oder gib eine gültige an."))?
+    };
     let hash = Argon2::default()
         .hash_password(n.password.as_bytes(), &SaltString::generate(&mut OsRng))
         .map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Passwort konnte nicht gesichert werden."))?
@@ -1033,4 +1168,38 @@ async fn change_username(State(app): State<App>, headers: HeaderMap, Json(u): Js
         .execute(&app.db).await
         .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
     Ok(Json(json!({ "ok": true, "username": username, "next": now() + GAP })))
+}
+
+/// Numbers for the team's overview.
+async fn admin_stats(State(app): State<App>, headers: HeaderMap) -> Res {
+    staff(&app.db, &headers).await?;
+    let one = |q: &'static str| {
+        let db = app.db.clone();
+        async move { sqlx::query(q).bind(now()).fetch_one(&db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0) }
+    };
+    Ok(Json(json!({
+        "accounts": one("SELECT COUNT(*) FROM accounts WHERE $1 > 0").await,
+        "online": one("SELECT COUNT(*) FROM accounts WHERE last_seen > $1 - 40").await,
+        "today": one("SELECT COUNT(*) FROM accounts WHERE created_at > $1 - 86400").await,
+        "week": one("SELECT COUNT(*) FROM accounts WHERE last_seen > $1 - 604800").await,
+        "banned": one("SELECT COUNT(*) FROM accounts WHERE banned AND $1 > 0").await,
+        "muted": one("SELECT COUNT(*) FROM accounts WHERE muted_until > $1").await,
+        "reports": one("SELECT COUNT(*) FROM reports WHERE state = 'open' AND $1 > 0").await,
+        "mail": one("SELECT COUNT(*) FROM mail WHERE $1 > 0").await,
+        "uplinks": one("SELECT COUNT(*) FROM uplinks WHERE $1 > 0").await,
+    })))
+}
+
+/// The newest team actions, who did what to whom.
+async fn admin_log(State(app): State<App>, headers: HeaderMap) -> Res {
+    staff(&app.db, &headers).await?;
+    let rows = sqlx::query(
+        "SELECT l.action, l.detail, l.created_at, COALESCE(b.username, ''), COALESCE(t.username, '') FROM staff_log l \
+         LEFT JOIN accounts b ON b.id = l.by_id LEFT JOIN accounts t ON t.id = l.target ORDER BY l.created_at DESC LIMIT 100",
+    )
+    .fetch_all(&app.db)
+    .await
+    .map_err(db_fail)?;
+    let list: Vec<Value> = rows.iter().map(|r| json!({ "action": r.get::<String, _>(0), "detail": r.get::<String, _>(1), "at": r.get::<i64, _>(2), "by": r.get::<String, _>(3), "target": r.get::<String, _>(4) })).collect();
+    Ok(Json(json!({ "log": list })))
 }
