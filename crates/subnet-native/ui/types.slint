@@ -1,6 +1,8 @@
 export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, has-icon: bool, icon: image, frames: [image], ms: int }
 // One line of the channel list: a category header (head) or a channel.
 export struct ChannelItem { id: string, name: string, voice: bool, unread: int, head: bool, cat: string, private: bool, muted: bool, collapsed: bool, hidden: bool, favorite: bool, pinned: bool, notify: string, mute-label: string }
+// One uplink: where it is linked, who holds it, when it can move again.
+export struct UplinkItem { id: string, server: string, linked: bool, since: string, free: string, can-move: bool, mine: bool, held: bool, who: string }
 export struct ReactItem { emoji: string, count: int, mine: bool }
 export struct OwnEmoji { name: string, slug: string, img: image, animated: bool }
 export struct GgHit { slug: string, title: string, img: image, loaded: bool, animated: bool, added: bool }

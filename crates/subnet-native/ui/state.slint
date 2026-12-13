@@ -1,4 +1,4 @@
-import { ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -13,6 +13,7 @@ export global Ui {
     in-out property <string> status-emoji;
     in-out property <color> accent: #7c4dff;
     in-out property <string> subnet-id;
+    in-out property <string> my-id;
     in-out property <string> presence: "online";
     in-out property <string> presence-label: "Online";
     in-out property <bool> mic-muted;
@@ -570,6 +571,14 @@ export global Ui {
     in-out property <length> ctx-x;
     in-out property <length> ctx-y;
     in-out property <bool> ctx-owner;
+    // copies someone's SUBNET-ID (worked out from the account id)
+    callback copy-subnet-id(string);
+    in-out property <[UplinkItem]> uplinks;
+    in-out property <[string]> uplink-servers;
+    in-out property <string> uplink-msg;
+    in-out property <bool> uplink-ok;
+    callback uplinks-refresh();
+    callback uplink-act(string, string, string);
     // accounts
     in-out property <[AccItem]> accounts;
     in-out property <bool> acc-can-add;

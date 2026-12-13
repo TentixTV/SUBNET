@@ -10,7 +10,7 @@ import { UpdateScreen } from "update.slint";
 import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
 import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
-import { Panel } from "parts.slint";
+import { Panel, MenuRow } from "parts.slint";
 import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 
@@ -296,6 +296,24 @@ export component AppWindow inherits Window {
         if signed-in && Ui.card-open: UserCard { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.add-open: AddToChatDialog { }
         if signed-in: BadgeTip { area-w: parent.width; }
+        if signed-in && Ui.ctx-kind == "user": TouchArea {
+            pointer-event(e) => { if e.kind == PointerEventKind.down { Ui.ctx-kind = ""; } }
+        }
+        if signed-in && Ui.ctx-kind == "user": Panel {
+            x: max(8px, min(parent.width - self.width - 8px, Ui.ctx-x));
+            y: max(8px, min(parent.height - self.height - 8px, Ui.ctx-y));
+            width: 220px;
+            height: um.preferred-height;
+            TouchArea { }
+            um := VerticalLayout {
+                padding: 6px;
+                Text { text: Ui.ctx-name; color: Theme.mist; font-size: 12px; font-weight: 800; height: 26px; vertical-alignment: center; x: 8px; }
+                MenuRow { icon: Icons.user; text: "Profil ansehen"; clicked => { Ui.ctx-kind = ""; Ui.open-card(Ui.ctx-id, Ui.ctx-x, Ui.ctx-y - 200px); } }
+                if !Ui.ctx-owner: MenuRow { icon: Icons.chat; text: "Nachricht schreiben"; clicked => { Ui.ctx-kind = ""; Ui.open-dm(Ui.ctx-id); } }
+                Rectangle { height: 1px; background: Theme.line; }
+                MenuRow { icon: Icons.copy; text: "SUBNET-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy-subnet-id(Ui.ctx-id); } }
+            }
+        }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
         if !root.is-maximized: Rectangle {

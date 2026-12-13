@@ -130,6 +130,48 @@ fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
     Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()))
 }
 
+pub struct Uplink {
+    pub id: String,
+    pub mine: bool,
+    pub held: bool,
+    pub server_id: String,
+    pub server_name: String,
+    pub linked_at: u64,
+    pub free_at: u64,
+    pub owner: String,
+    pub holder: String,
+}
+
+/// Your uplinks and the ones you handed to someone, plus the server's clock.
+pub fn uplinks(token: &str) -> Result<(Vec<Uplink>, u64), NetError> {
+    let v = call("GET", "/v1/uplinks", Some(token), None)?;
+    let list = v["uplinks"]
+        .as_array()
+        .map(|l| {
+            l.iter()
+                .filter_map(|u| {
+                    Some(Uplink {
+                        id: u["id"].as_str()?.to_string(),
+                        mine: u["mine"].as_bool().unwrap_or(false),
+                        held: u["held"].as_bool().unwrap_or(false),
+                        server_id: u["server_id"].as_str().unwrap_or_default().to_string(),
+                        server_name: u["server_name"].as_str().unwrap_or_default().to_string(),
+                        linked_at: u["linked_at"].as_u64().unwrap_or(0),
+                        free_at: u["free_at"].as_u64().unwrap_or(0),
+                        owner: u["owner"].as_str().unwrap_or_default().to_string(),
+                        holder: u["holder"].as_str().unwrap_or_default().to_string(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok((list, v["now"].as_u64().unwrap_or(0)))
+}
+
+pub fn uplink_act(token: &str, id: &str, action: &str, server_id: &str, server_name: &str, username: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/uplinks/{id}/{action}"), Some(token), Some(json!({ "server_id": server_id, "server_name": server_name, "username": username }))).map(|_| ())
+}
+
 pub fn change_password(token: &str, old: &str, new: &str) -> Result<(), NetError> {
     call("POST", "/v1/me/password", Some(token), Some(json!({ "old": old, "new": new }))).map(|_| ())
 }

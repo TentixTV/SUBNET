@@ -86,6 +86,17 @@ CREATE TABLE IF NOT EXISTS grants (
     months INT NOT NULL,
     created_at BIGINT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS uplinks (
+    id TEXT PRIMARY KEY,
+    owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    holder TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    server_id TEXT NOT NULL DEFAULT '',
+    server_name TEXT NOT NULL DEFAULT '',
+    linked_at BIGINT NOT NULL DEFAULT 0,
+    created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS uplinks_holder ON uplinks (holder);
+CREATE INDEX IF NOT EXISTS uplinks_server ON uplinks (server_id);
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -287,7 +298,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
-    let lifetime_uplinks: i32 = grants.iter().filter(|g| g.get::<String, _>(1) == "uplink-lifetime").map(|g| g.get::<i32, _>(2)).sum();
+    let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
     let contact = sqlx::query("SELECT email, phone FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (email, phone): (String, String) = contact.map(|c| (c.get(0), c.get(1))).unwrap_or_default();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
@@ -318,7 +329,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let fiber = sqlx::query("SELECT kind, COALESCE(SUM(months), 0)::INT FROM grants WHERE account = $1 AND kind IN ('fiber', 'fiber-lifetime') GROUP BY kind").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
         let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
-        let uplinks: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "uplink-lifetime").map(|f| f.get::<i32, _>(1)).sum();
+        let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
         users.push(json!({
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
@@ -402,12 +413,14 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
         }
         "uplinks" => {
             // lifetime uplinks, 1 to 20 at a time
-            sqlx::query("INSERT INTO grants (id, account, kind, months, created_at) VALUES ($1, $2, 'uplink-lifetime', $3, $4)")
-                .bind(random_hex(8)).bind(&id).bind(a.months.clamp(1, 20)).bind(now())
-                .execute(db).await.map_err(fail)?;
+            for _ in 0..a.months.clamp(1, 20) {
+                sqlx::query("INSERT INTO uplinks (id, owner, holder, created_at) VALUES ($1, $2, $2, $3)")
+                    .bind(random_hex(8)).bind(&id).bind(now())
+                    .execute(db).await.map_err(fail)?;
+            }
         }
         "uplinks_revoke" => {
-            sqlx::query("DELETE FROM grants WHERE account = $1 AND kind = 'uplink-lifetime'").bind(&id).execute(db).await.map_err(fail)?;
+            sqlx::query("DELETE FROM uplinks WHERE owner = $1").bind(&id).execute(db).await.map_err(fail)?;
         }
         "role" => {
             if id == by {
@@ -582,6 +595,9 @@ async fn main() {
         .route("/v1/me/contact", post(set_contact))
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/admin/accounts", post(admin_create))
+        .route("/v1/uplinks", get(my_uplinks))
+        .route("/v1/uplinks/{id}/{action}", post(uplink_act))
+        .route("/v1/servers/{id}/uplinks", get(server_uplinks))
         .route("/v1/media/{id}/{kind}", get(get_picture))
         .route("/v1/keys/{id}", get(get_key))
         .route("/v1/mail", get(fetch_mail).post(send_mail))
@@ -870,4 +886,116 @@ async fn get_picture(State(app): State<App>, Path((id, kind)): Path<(String, Str
         }
         None => StatusCode::NOT_FOUND.into_response(),
     }
+}
+
+/// A linked uplink can move again after 14 days.
+const UPLINK_LOCK: i64 = 14 * 86_400;
+
+async fn my_uplinks(State(app): State<App>, headers: HeaderMap) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let rows = sqlx::query(
+        "SELECT u.id, u.owner, u.holder, u.server_id, u.server_name, u.linked_at, o.username, h.username FROM uplinks u \
+         JOIN accounts o ON o.id = u.owner JOIN accounts h ON h.id = u.holder WHERE u.holder = $1 OR u.owner = $1 ORDER BY u.created_at",
+    )
+    .bind(&id)
+    .fetch_all(&app.db)
+    .await
+    .map_err(db_fail)?;
+    let list: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            let linked: i64 = r.get(5);
+            json!({
+                "id": r.get::<String, _>(0),
+                "mine": r.get::<String, _>(1) == id,
+                "held": r.get::<String, _>(2) == id,
+                "server_id": r.get::<String, _>(3),
+                "server_name": r.get::<String, _>(4),
+                "linked_at": linked,
+                "free_at": if linked == 0 { 0 } else { linked + UPLINK_LOCK },
+                "owner": r.get::<String, _>(6),
+                "holder": r.get::<String, _>(7),
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "uplinks": list, "now": now() })))
+}
+
+#[derive(Deserialize, Default)]
+struct UplinkAct {
+    #[serde(default)]
+    server_id: String,
+    #[serde(default)]
+    server_name: String,
+    #[serde(default)]
+    username: String,
+}
+
+async fn uplink_act(State(app): State<App>, headers: HeaderMap, Path((uid, action)): Path<(String, String)>, body: Option<Json<UplinkAct>>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let b = body.map(|b| b.0).unwrap_or_default();
+    let db = &app.db;
+    let row = sqlx::query("SELECT owner, holder, server_id, linked_at FROM uplinks WHERE id = $1").bind(&uid).fetch_optional(db).await.map_err(db_fail)?
+        .ok_or_else(|| err(StatusCode::NOT_FOUND, "Diesen Uplink gibt es nicht mehr."))?;
+    let (owner, holder, server, linked): (String, String, String, i64) = (row.get(0), row.get(1), row.get(2), row.get(3));
+    let locked = linked > 0 && now() < linked + UPLINK_LOCK;
+    let lock_msg = || err(StatusCode::CONFLICT, "Ein gelinkter Uplink bleibt 14 Tage auf seinem Server. Danach kannst du ihn lösen.");
+    match action.as_str() {
+        "link" => {
+            if holder != me_id {
+                return Err(err(StatusCode::FORBIDDEN, "Dieser Uplink gehört gerade jemand anderem."));
+            }
+            if !server.is_empty() {
+                return Err(err(StatusCode::CONFLICT, "Dieser Uplink ist schon gelinkt. Löse ihn zuerst."));
+            }
+            let sid = b.server_id.trim();
+            if sid.is_empty() || sid.len() > 64 {
+                return Err(err(StatusCode::BAD_REQUEST, "Wähl einen Server aus."));
+            }
+            sqlx::query("UPDATE uplinks SET server_id = $2, server_name = $3, linked_at = $4 WHERE id = $1")
+                .bind(&uid).bind(sid).bind(b.server_name.chars().take(64).collect::<String>()).bind(now())
+                .execute(db).await.map_err(db_fail)?;
+        }
+        "unlink" => {
+            if holder != me_id {
+                return Err(err(StatusCode::FORBIDDEN, "Dieser Uplink gehört gerade jemand anderem."));
+            }
+            if locked {
+                return Err(lock_msg());
+            }
+            sqlx::query("UPDATE uplinks SET server_id = '', server_name = '', linked_at = 0 WHERE id = $1").bind(&uid).execute(db).await.map_err(db_fail)?;
+        }
+        "transfer" => {
+            if owner != me_id || holder != me_id {
+                return Err(err(StatusCode::FORBIDDEN, "Übertragen kannst du nur deine eigenen Uplinks."));
+            }
+            if !server.is_empty() {
+                return Err(err(StatusCode::CONFLICT, "Löse den Uplink zuerst von seinem Server."));
+            }
+            let user = b.username.trim().trim_start_matches('@').to_lowercase();
+            let to: String = sqlx::query("SELECT id FROM accounts WHERE username = $1").bind(&user).fetch_optional(db).await.map_err(db_fail)?
+                .map(|r| r.get(0)).ok_or_else(|| err(StatusCode::NOT_FOUND, "Diesen Benutzernamen gibt es nicht."))?;
+            if to == me_id {
+                return Err(err(StatusCode::BAD_REQUEST, "Der Uplink gehört dir schon."));
+            }
+            sqlx::query("UPDATE uplinks SET holder = $2 WHERE id = $1").bind(&uid).bind(&to).execute(db).await.map_err(db_fail)?;
+        }
+        "withdraw" => {
+            if owner != me_id || holder == me_id {
+                return Err(err(StatusCode::BAD_REQUEST, "Dieser Uplink ist bei dir."));
+            }
+            if locked {
+                return Err(lock_msg());
+            }
+            sqlx::query("UPDATE uplinks SET holder = owner, server_id = '', server_name = '', linked_at = 0 WHERE id = $1").bind(&uid).execute(db).await.map_err(db_fail)?;
+        }
+        _ => return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht.")),
+    }
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// How often a server is linked, for its level.
+async fn server_uplinks(State(app): State<App>, Path(sid): Path<String>) -> Res {
+    let n: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE server_id = $1").bind(&sid).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+    Ok(Json(json!({ "count": n })))
 }

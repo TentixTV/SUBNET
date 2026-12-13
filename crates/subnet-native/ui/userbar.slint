@@ -147,6 +147,14 @@ export component UserBar inherits Rectangle {
             width: parent.width - 158px;
             mouse-cursor: pointer;
             clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; pm-h = 560px; menu-open = true; } }
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                    close-menu();
+                    Ui.ctx-id = Ui.my-id; Ui.ctx-name = Ui.display-name; Ui.ctx-owner = true;
+                    Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
+                    Ui.ctx-kind = "user";
+                }
+            }
         }
         Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
         Text { x: 60px; y: 11px; width: parent.width - 60px - 162px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }

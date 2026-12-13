@@ -821,7 +821,7 @@ export component ContextMenu inherits Rectangle {
                 Text { x: 34px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
                 rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.member-role(Ui.ctx-id, r.id); } }
             }
-            if Ui.ctx-kind == "member": MenuRow { icon: Icons.copy; text: "ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy(Ui.ctx-id); } }
+            if Ui.ctx-kind == "member": MenuRow { icon: Icons.copy; text: "SUBNET-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy-subnet-id(Ui.ctx-id); } }
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): Rectangle { height: 1px; background: Theme.line; }
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "kick", Ui.mod-members.length): MenuRow { icon: Icons.logout; text: Ui.ctx-name + " kicken"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "kick"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }
             if Ui.ctx-kind == "member" && Ui.member-can(Ui.ctx-id, "ban", Ui.mod-members.length): MenuRow { icon: Icons.block; text: Ui.ctx-name + " bannen"; danger: true; clicked => { Ui.ctx-kind = ""; Ui.mod-error = ""; Ui.mod-kind = "ban"; Ui.mod-target = Ui.ctx-id; Ui.mod-name = Ui.ctx-name; } }

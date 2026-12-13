@@ -412,6 +412,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_status_emoji(data.profile.status_emoji.clone().into());
     g.set_accent(view::color(&data.profile.accent_color));
     g.set_subnet_id(view::subnet_id(&me.id).into());
+    g.set_my_id(me.id.clone().into());
     let kind = view::presence_kind(&data);
     g.set_presence(view::presence_code(kind).into());
     g.set_presence_label(view::presence_label(kind, &data).into());
@@ -542,6 +543,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         })
         .collect();
     g.set_servers(model(servers));
+    g.set_uplink_servers(model(data.servers.iter().map(|s| SharedString::from(s.name.as_str())).collect()));
 
     let server = data.servers.iter().find(|s| s.id == app.server);
     g.set_active_server(server.map(|s| s.id.clone()).unwrap_or_default().into());
@@ -1002,6 +1004,40 @@ fn sync_looks(ui: &AppWindow, app: &mut App, me: &str, token: &str, server: net:
                 Ok(())
             });
             refresh(&ui, &mut app);
+        });
+    });
+}
+
+/// Fetches your uplinks from the SUBNET server for the Uplinks page.
+fn load_uplinks(ui: &AppWindow) {
+    let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let r = net::uplinks(&token);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            match r {
+                Ok((list, now)) => {
+                    let items: Vec<UplinkItem> = list
+                        .into_iter()
+                        .map(|u| UplinkItem {
+                            linked: !u.server_id.is_empty(),
+                            since: if u.linked_at > 0 { date_label(u.linked_at).into() } else { SharedString::new() },
+                            free: if u.free_at > 0 { date_label(u.free_at).into() } else { SharedString::new() },
+                            can_move: u.free_at == 0 || now >= u.free_at,
+                            who: if !u.held { u.holder.into() } else if !u.mine { u.owner.into() } else { SharedString::new() },
+                            server: u.server_name.into(),
+                            mine: u.mine,
+                            held: u.held,
+                            id: u.id.into(),
+                        })
+                        .collect();
+                    g.set_uplinks(model(items));
+                }
+                Err(net::NetError::Said(_, m)) => { g.set_uplink_ok(false); g.set_uplink_msg(m.into()); }
+                Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+            }
         });
     });
 }
@@ -2747,6 +2783,16 @@ fn main() -> Result<(), slint::PlatformError> {
             let _ = c.set_text(text.to_string());
         }
     });
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_copy_subnet_id(move |id| {
+            let Some(ui) = w.upgrade() else { return };
+            if let Ok(mut c) = arboard::Clipboard::new() {
+                let _ = c.set_text(view::subnet_id(&id));
+            }
+            ui.global::<Ui>().set_toast("SUBNET-ID kopiert".into());
+        });
+    }
 
     // ------------------------------------------------------------ servers + channels
     on!(ui, app, on_open_server_form, |ui, app, id| {
@@ -4510,6 +4556,52 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_uplinks_refresh(move || {
+            let Some(ui) = w.upgrade() else { return };
+            load_uplinks(&ui);
+        });
+    }
+    on!(ui, app, on_uplink_act, |ui, app, id, action, arg| {
+        let g = ui.global::<Ui>();
+        let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let Some(token) = net::token(&app.dir, &me) else { return };
+        let (mut sid, mut sname, mut user) = (String::new(), String::new(), String::new());
+        if action == "link" {
+            let Some(s) = app.data().and_then(|d| d.servers.iter().find(|s| s.name == arg.as_str()).map(|s| (s.id.clone(), s.name.clone()))) else {
+                g.set_uplink_ok(false);
+                g.set_uplink_msg("Diesen Server gibt es nicht mehr.".into());
+                return;
+            };
+            (sid, sname) = s;
+        } else if action == "transfer" {
+            user = arg.to_string();
+        }
+        drop(app);
+        let (w, id, action) = (ui.as_weak(), id.to_string(), action.to_string());
+        std::thread::spawn(move || {
+            let r = net::uplink_act(&token, &id, &action, &sid, &sname, &user);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                match r {
+                    Ok(()) => {
+                        g.set_uplink_ok(true);
+                        g.set_uplink_msg(match action.as_str() {
+                            "link" => format!("Uplink auf {sname} gelinkt."),
+                            "unlink" => "Uplink gelöst.".to_string(),
+                            "transfer" => format!("Uplink an @{} übertragen.", user.trim().trim_start_matches('@')),
+                            _ => "Uplink zurückgeholt.".to_string(),
+                        }.into());
+                    }
+                    Err(net::NetError::Said(_, m)) => { g.set_uplink_ok(false); g.set_uplink_msg(m.into()); }
+                    Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                }
+                load_uplinks(&ui);
+            });
+        });
+    });
     on!(ui, app, on_admin_pick, |ui, app, which| {
         drop(app);
         let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
