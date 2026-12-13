@@ -459,7 +459,7 @@ for f_ in os.listdir(OUT):
         os.remove(os.path.join(OUT, f_))
 for i, (text, grad, edge, glow, orn) in enumerate(AGE):
     names.append(age_badge(f"age-{i+1}", text, grad, edge, glow, orn))
-    FX[f"age-{i+1}"] = 0
+    FX[f"age-{i+1}"] = 0 if i < 5 else (1 if i < 10 else 2)
 
 # ---------------------------------------------------------------- Fiber, 9 badges: one right away, then up to four years
 FIB = ["violet", "bronze", "silver", "gold", "platinum", "diamond", "emerald", "ruby", "opal"]
@@ -617,9 +617,14 @@ with open(RS, "w", encoding="utf-8", newline="\n") as f:
     for n in names:
         f.write(f'        "{n}" => include_bytes!("../ui/badges/tiers/{n}.svg"),\n')
     f.write("        _ => return None,\n    })\n}\n\n")
-    f.write("/// How a badge moves: 0 still, 1 a shine passes over it, 2 shine and sparkles.\npub fn fx(id: &str) -> i32 {\n    match id {\n")
-    for k in (1, 2):
-        ids = [n for n, v in FX.items() if v == k]
-        f.write("        " + " | ".join(f'"{n}"' for n in ids) + f" => {k},\n")
+    # tens: which animation family the badge has, ones: how lively it is (0 to 2)
+    FAMILY = {"age": 1, "fiber": 2, "classic": 3, "uplink": 4, "alpha": 5, "verified": 6, "partner": 7}
+    f.write("/// How a badge moves. Tens pick the animation family (1 age, 2 Fiber, 3 Classic,\n/// 4 Uplink, 5 Alpha, 6 verified, 7 partner), ones how lively it is (0 to 2).\npub fn fx(id: &str) -> i32 {\n    match id {\n")
+    groups = {}
+    for n, v in FX.items():
+        fam = FAMILY[n.split("-")[0]]
+        groups.setdefault(fam * 10 + v, []).append(n)
+    for k in sorted(groups):
+        f.write("        " + " | ".join(f'"{n}"' for n in groups[k]) + f" => {k},\n")
     f.write("        _ => 0,\n    }\n}\n")
 print(len(names), "tier badges")

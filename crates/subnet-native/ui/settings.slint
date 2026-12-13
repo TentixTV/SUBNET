@@ -101,7 +101,7 @@ component AccountPage inherits VerticalLayout {
     Section {
         sid: "acc-security"; prev: "acc-card"; title: "Passwort & Sicherheit";
         Card {
-            Row { title: "Passwort"; desc: "Mit Argon2id geschützt und nur auf diesem Gerät gespeichert."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
+            Row { title: "Passwort"; desc: "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
             Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."; last: true; }
         }
     }
@@ -253,7 +253,12 @@ component BadgesPage inherits VerticalLayout {
                         BadgeIcon { size: 92px; has-img: true; img: lad.owned ? lad.cur.img : lad.next.img; live: lad.owned; fx: lad.owned ? lad.cur.fx : 0; opacity: lad.owned ? 1 : 0.35; }
                     }
                     Text { text: lad.title; color: Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
-                    Text { text: lad.owned ? lad.cur.name : "Noch keine Stufe"; font-family: Theme.display; font-size: 22px; font-weight: 800; color: Theme.starlight; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 8px;
+                        Text { text: lad.owned ? lad.cur.name : "Noch keine Stufe"; font-family: Theme.display; font-size: 22px; font-weight: 800; color: Theme.starlight; vertical-alignment: center; }
+                        if lad.owned && lad.key == "age": Text { text: "(" + lad.cur.need + ")"; color: Theme.mist-dim; font-size: 13px; vertical-alignment: center; }
+                    }
                     HorizontalLayout {
                         alignment: center;
                         spacing: 10px;
@@ -305,8 +310,9 @@ component BadgesPage inherits VerticalLayout {
                             background: t.current ? lad.tone.with-alpha(0.14) : transparent;
                             BadgeIcon { y: 6px; size: 40px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.3; }
                             if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
-                            Text { x: 4px; y: 50px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
-                            Text { x: 4px; y: 67px; width: parent.width - 8px; text: t.when != "" ? t.when : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                            Text { x: 4px; y: 48px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+                            if lad.key == "age": Text { x: 4px; y: 63px; width: parent.width - 8px; text: "(" + t.need + ")"; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: center; overflow: elide; }
+                            Text { x: 4px; y: lad.key == "age" ? 76px : 65px; width: parent.width - 8px; text: t.when != "" ? t.when : lad.key == "age" ? "" : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
                         }
                     }
                 }

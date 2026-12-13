@@ -19,7 +19,16 @@ component RowBadge inherits Rectangle {
             Ui.tip-size = size;
             Ui.tip-on = true;
         } else if Ui.tip.id == b.id {
-            Ui.tip-on = false;
+            leave.running = true;
+        }
+    }
+    // a moment to reach the tooltip before it closes
+    leave := Timer {
+        interval: 220ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if !over && !Ui.tip-hold && Ui.tip.id == b.id { Ui.tip-on = false; }
         }
     }
     BadgeIcon {
@@ -87,27 +96,122 @@ export component BadgeRow inherits Rectangle {
     }
 }
 
+// Kleiner Schwimmer exists once. Its card is a little aquarium: water light,
+// bubbles, the badge, and who it belongs to.
+component SwimmerTip inherits Rectangle {
+    in property <float> pop;
+    property <float> clock: Theme.calm ? 0 : animation-tick() / 1ms;
+    width: 250px;
+    border-radius: 16px;
+    clip: true;
+    background: @linear-gradient(170deg, #123a57 0%, #1b2450 55%, #3b1d4d 100%);
+    border-width: 1px;
+    border-color: #ff8fd870;
+    drop-shadow-blur: 26px;
+    drop-shadow-color: #000000b0;
+    // light from the surface, moving slowly
+    for i in 3: Rectangle {
+        property <float> ph: Math.mod(clock / (5200 + i * 900) + i * 0.33, 1);
+        x: parent.width * (ph * 1.4 - 0.4) - self.width / 2;
+        y: -40px;
+        width: 70px;
+        height: 260px;
+        opacity: 0.12;
+        background: @linear-gradient(180deg, #bff3ff 0%, #bff3ff00 100%);
+    }
+    for i in 9: Rectangle {
+        property <float> ph: Math.mod(clock / (3200 + 500 * Math.mod(i, 4)) + i * 0.13, 1);
+        property <length> r: 2px + 1.5px * Math.mod(i, 3);
+        x: (14px + i * 26px) + 6px * Math.sin(ph * 540deg + i * 40deg) - r;
+        y: parent.height * (1.05 - 1.1 * ph) - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        border-width: 1px;
+        border-color: #ffffffa0;
+        background: #9fe8ff28;
+        opacity: Math.sin(ph * 180deg);
+    }
+    col := VerticalLayout {
+        padding: 16px;
+        padding-top: 14px;
+        spacing: 4px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 104px;
+                height: 104px;
+                BadgeIcon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    size: 86px * (0.8 + 0.2 * pop);
+                    live: true;
+                    id: "schwimmer";
+                }
+            }
+        }
+        Text { text: "LIFETIME"; color: #ffd27a; font-size: 11px; font-weight: 800; letter-spacing: 3px; horizontal-alignment: center; }
+        Text { text: "Kleiner Schwimmer"; color: white; font-family: Theme.display; font-size: 18px; font-weight: 800; horizontal-alignment: center; }
+        Text { text: "Legendär · nur einmal vergeben"; color: #ffb8e6; font-size: 12px; horizontal-alignment: center; }
+        Rectangle { height: 8px; }
+        Rectangle { height: 1px; background: #ffffff22; }
+        Rectangle { height: 6px; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 6px;
+            Text { text: "Gehört"; color: #d4e6ff; font-size: 13px; vertical-alignment: center; }
+            Rectangle {
+                width: on.preferred-width + 14px;
+                height: 24px;
+                border-radius: 12px;
+                background: who.has-hover ? #ffffff30 : #ffffff18;
+                on := Text { x: 7px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                who := TouchArea {
+                    mouse-cursor: pointer;
+                    changed has-hover => {
+                        if self.has-hover && Ui.tip.owner-id != "" {
+                            Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px);
+                        }
+                    }
+                    clicked => { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px); } }
+                }
+            }
+        }
+        Rectangle { height: 2px; }
+    }
+}
+
 // The floating card above a hovered badge: big art that pops in and keeps
-// sparkling, a small kicker, the name and since when.
+// moving, a small kicker, the name and since when.
 export component BadgeTip inherits Rectangle {
     property <bool> on: Ui.tip-on;
     property <float> pop: on ? 1 : 0;
     animate pop { duration: Theme.calm ? 0ms : 180ms; easing: ease-out; }
     in property <length> area-w: 2000px;
-    width: 190px;
-    height: col.preferred-height;
+    property <bool> swimmer: Ui.tip.id == "schwimmer";
+    width: swimmer ? 250px : 190px;
+    height: swimmer ? 268px : col.preferred-height;
     // stays inside the window, also next to the left edge
     x: max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2));
     y: Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px;
     opacity: pop;
     visible: pop > 0.01;
     border-radius: 12px;
-    background: #111018;
-    border-width: 1px;
+    background: swimmer ? transparent : #111018;
+    border-width: swimmer ? 0px : 1px;
     border-color: Theme.line-strong;
-    drop-shadow-blur: 22px;
+    drop-shadow-blur: swimmer ? 0px : 22px;
     drop-shadow-color: #000000a0;
+    // the mouse may rest on the card; it closes once it leaves
+    hold := TouchArea {
+        changed has-hover => {
+            Ui.tip-hold = self.has-hover;
+            if !self.has-hover { Ui.tip-on = false; }
+        }
+        if swimmer: SwimmerTip { pop: pop; height: parent.height; }
+    }
     col := VerticalLayout {
+        visible: !swimmer;
         padding: 14px;
         padding-top: 16px;
         spacing: 3px;
@@ -130,7 +234,12 @@ export component BadgeTip inherits Rectangle {
         }
         Rectangle { height: 4px; }
         if Ui.tip.kicker != "": Text { text: Ui.tip.kicker; color: Theme.mist; font-size: 12px; horizontal-alignment: center; }
-        Text { text: Ui.tip.name; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 6px;
+            Text { text: Ui.tip.name; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+            if Ui.tip.dur != "": Text { text: "(" + Ui.tip.dur + ")"; color: Theme.mist-dim; font-size: 11.5px; vertical-alignment: center; }
+        }
         if Ui.tip.sub != "": Text { text: Ui.tip.sub; color: Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
     }
 }

@@ -42,11 +42,23 @@ pub fn svg(id: &str) -> Option<&'static [u8]> {
     })
 }
 
-/// How a badge moves: 0 still, 1 a shine passes over it, 2 shine and sparkles.
+/// How a badge moves. Tens pick the animation family (1 age, 2 Fiber, 3 Classic,
+/// 4 Uplink, 5 Alpha, 6 verified, 7 partner), ones how lively it is (0 to 2).
 pub fn fx(id: &str) -> i32 {
     match id {
-        "fiber-5" | "fiber-6" | "fiber-7" | "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" | "alpha" | "partner" => 1,
-        "fiber-8" | "fiber-9" | "uplink-11" | "uplink-12" | "uplink-13" => 2,
+        "age-1" | "age-2" | "age-3" | "age-4" | "age-5" => 10,
+        "age-6" | "age-7" | "age-8" | "age-9" | "age-10" => 11,
+        "age-11" | "age-12" | "age-13" | "age-14" | "age-15" => 12,
+        "fiber-1" | "fiber-2" | "fiber-3" | "fiber-4" => 20,
+        "fiber-5" | "fiber-6" | "fiber-7" => 21,
+        "fiber-8" | "fiber-9" => 22,
+        "classic-1" => 30,
+        "uplink-1" | "uplink-2" | "uplink-3" | "uplink-4" | "uplink-5" | "uplink-6" => 40,
+        "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" => 41,
+        "uplink-11" | "uplink-12" | "uplink-13" => 42,
+        "alpha" => 51,
+        "verified" => 60,
+        "partner" => 71,
         _ => 0,
     }
 }

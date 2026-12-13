@@ -1548,31 +1548,31 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
         } else {
             ("SUBNET-Team".to_string(), b.desc.to_string())
         };
-        out.push(ProfileBadge { id: SharedString::from(*id), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), has_img: false, img: Image::default(), fx: tier_art::fx(id) });
+        out.push(ProfileBadge { id: SharedString::from(*id), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), has_img: false, img: Image::default(), fx: tier_art::fx(id), owner: me.display_name.clone().into(), owner_id: me.id.clone().into(), ..Default::default() });
     }
     let top = |tiers: Vec<wallet::Tier>, have: &dyn Fn(usize, &wallet::Tier) -> bool| tiers.iter().enumerate().filter(|(i, t)| have(*i, t)).map(|(_, t)| t.clone()).last();
     let w = &d.wallet;
     let age = wallet::months_since(me.created_at);
     if let Some(t) = top(wallet::age_tiers(), &|_, t| age >= t.months) {
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
     }
     let fib = w.months("fiber");
     let fib_on = w.active("fiber").is_some();
     if let Some(t) = top(wallet::fiber_tiers(), &|i, t| if i == 0 { fib_on || fib > 0 } else { fib >= t.months }) {
         let sub = since_of("fiber").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
     }
     let cla_on = w.active("fiber-classic").is_some();
     // only while Classic runs on its own: with Fiber the Fiber badge stands for both
     if let Some(t) = top(wallet::classic_tiers(), &|_, _| cla_on && !fib_on) {
         let sub = since_of("fiber-classic").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
     }
     let upl = w.months("uplink");
     if w.active("uplink").is_some() {
         if let Some(t) = top(wallet::uplink_tiers(), &|_, t| upl >= t.months) {
             let sub = since_of("uplink").map(|s| format!("Uplink seit {}", date_label(s))).unwrap_or_default();
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id) });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
         }
     }
     out

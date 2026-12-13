@@ -6,50 +6,238 @@ export component BadgeIcon inherits Rectangle {
     in property <bool> live;
     in property <bool> has-img;
     in property <image> img;
-    // 0 still, 1 a shine sweeps over it now and then, 2 shine plus sparkles
+    // tens: animation family of a tier badge, ones: how lively (see tier_art.rs)
     in property <int> fx;
     // these two always move a little, wherever they are shown
     property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime") && !has-img && !Theme.calm;
-    property <float> clock: live || alive || (fx > 0 && !Theme.calm) ? animation-tick() / 1ms : 0;
+    property <bool> show: live && !Theme.calm;
+    property <float> clock: show || alive ? animation-tick() / 1ms : 0;
     // blink twice every few seconds
     property <float> bt: Math.mod(clock, 4200);
     property <bool> blink: alive && (bt < 130 || (bt > 260 && bt < 380));
     // the diamond light runs over the strands for 1.3 s, then rests
     property <int> lf: alive ? Math.floor(Math.mod(clock, 3800) / 80) : 99;
-    property <float> sweep: Math.mod(clock, 3600) / 1100 - 0.4;
+    property <int> lvl: Math.mod(fx, 10);
+    // which background animation fits this badge
+    property <string> fam: fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
+        : id == "founder" ? "rays" : id == "moderator" ? "pulse" : id == "supporter" ? "hearts"
+        : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
+        : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
+        : has-img ? "stars" : "radar";
+    property <int> bugs: id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
     property <color> tone: id == "founder" || id == "bughunter3" ? #ffbf4d
         : id == "moderator" ? #7c6cff
         : id == "supporter" ? #ff5fc0
         : id == "bughunter1" ? #e09a5a
         : id == "bughunter2" ? #8fe3ff
-        : id == "partner" ? #ff6fbf
+        : id == "partner" || fam == "partner" ? #ff6fbf
         : id == "fiber-lifetime" ? #ffcf6b
         : id == "schwimmer" ? #ff8fd8
-        : has-img ? #b08cff : #45b4ff;
+        : fam == "fiber" ? #ff7fd6
+        : fam == "silver" ? #dfe6f2
+        : fam == "uplink" ? #2ec4d6
+        : fam == "verify" ? #45e0ff
+        : fam == "stars" ? #ffe7a8
+        : #45b4ff;
     width: size;
     height: size;
-    if live: Rectangle {
-        property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.18deg);
-        width: size * (1.25 + 0.12 * k);
+
+    // a soft light behind every live badge, in its own colour
+    if show && fam != "aurora": Rectangle {
+        property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.12deg);
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.3;
         height: self.width;
         border-radius: self.width / 2;
-        background: @radial-gradient(circle, tone.with-alpha(0.32 + 0.18 * k) 0%, tone.with-alpha(0) 70%);
+        background: @radial-gradient(circle, tone.with-alpha(0.22 + 0.1 * k) 0%, tone.with-alpha(0) 70%);
     }
-    for i in (live || (fx >= 2 && !Theme.calm) ? 4 : 0): Rectangle {
-        property <float> ph: Math.mod(clock / 2600 + i * 0.25, 1);
-        property <angle> a: i * 97deg + ph * 40deg;
-        property <length> d: size * (0.5 + 0.12 * ph);
-        property <length> r: size * 0.035 * Math.sin(ph * 180deg) + 0.5px;
-        x: size / 2 + d * Math.cos(a) - r;
-        y: size / 2 + d * Math.sin(a) - r;
+    // Founder: slow golden rays
+    if show && fam == "rays": Image {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.6;
+        height: self.width;
+        source: @image-url("badges/fx/rays.svg");
+        colorize: #ffcf6b;
+        rotation-angle: clock * 0.012deg;
+        opacity: 0.45 + 0.2 * Math.sin(clock * 0.1deg);
+    }
+    // Moderator: rings that go out like a shield pulse
+    for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / 2400 + i / 3, 1);
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * (0.7 + 0.8 * ph);
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: max(1px, size * 0.025);
+        border-color: tone.with-alpha(0.7 * (1 - ph));
+    }
+    // Early Supporter: little hearts float up
+    for i in (show && fam == "hearts" ? 5 : 0): Path {
+        property <float> ph: Math.mod(clock / 2800 + i * 0.2, 1);
+        property <length> s: size * (0.12 + 0.04 * Math.mod(i, 2));
+        x: size * (0.1 + 0.2 * i) + size * 0.05 * Math.sin(ph * 360deg + i * 70deg) - s / 2;
+        y: size * (0.95 - 0.9 * ph) - s / 2;
+        width: s;
+        height: s;
+        viewbox-x: -1.3; viewbox-y: -1.1; viewbox-width: 2.6; viewbox-height: 2.2;
+        commands: "M 0 0.9 C -1.3 0 -0.7 -1.1 0 -0.35 C 0.7 -1.1 1.3 0 0 0.9 Z";
+        fill: tone;
+        stroke: transparent;
+        opacity: Math.sin(ph * 180deg) * 0.85;
+    }
+    // Bug Hunter: tiny lights circling like bugs around a lamp
+    for i in (show && fam == "bugs" ? bugs : 0): Rectangle {
+        property <angle> a: clock * (0.11 + 0.03 * i) * 1deg + i * 120deg;
+        property <length> r: size * 0.05;
+        x: size / 2 + size * 0.62 * Math.cos(a) - r;
+        y: size / 2 + size * 0.36 * Math.sin(a) - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        background: @radial-gradient(circle, #ffffff 0%, tone 55%, tone.with-alpha(0) 100%);
+        drop-shadow-blur: r * 2;
+        drop-shadow-color: tone;
+    }
+    // Alpha: a radar sweep
+    if show && fam == "radar": Rectangle {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.36;
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: max(1px, size * 0.015);
+        border-color: tone.with-alpha(0.35);
+        Image { width: parent.width; height: parent.height; source: @image-url("badges/fx/wedge.svg"); colorize: tone; rotation-angle: clock * 0.15deg; opacity: 0.55; }
+    }
+    // verified: a calm ripple
+    for i in (show && fam == "verify" ? 2 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / 3000 + i * 0.5, 1);
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * (0.9 + 0.55 * ph);
+        height: self.width;
+        border-radius: self.width / 2;
+        background: tone.with-alpha(0.16 * (1 - ph));
+        border-width: max(1px, size * 0.02);
+        border-color: tone.with-alpha(0.6 * (1 - ph));
+    }
+    // partner: two orbits turning against each other
+    for i in (show && fam == "partner" ? 2 : 0): Image {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.45;
+        height: self.width;
+        source: @image-url("badges/fx/ring.svg");
+        colorize: i == 0 ? tone : #b9a6ff;
+        rotation-angle: (i == 0 ? 1 : -1) * clock * 0.05deg + i * 60deg;
+        opacity: 0.75;
+    }
+    // Fiber Lifetime: a slow aurora that changes colour
+    if show && fam == "aurora": Rectangle {
+        property <float> h: Math.mod(clock / 6000, 1);
+        property <color> c1: h < 0.33 ? #ffcf6b : h < 0.66 ? #ff8fd8 : #8fe3ff;
+        property <color> c2: h < 0.33 ? #ff8fd8 : h < 0.66 ? #8fe3ff : #ffcf6b;
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.5;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: @radial-gradient(circle, c1.with-alpha(0.4) 0%, c2.with-alpha(0.18) 45%, c2.with-alpha(0) 70%);
+        animate background { duration: 1800ms; }
+    }
+    if show && fam == "aurora": Image {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.5;
+        height: self.width;
+        source: @image-url("badges/fx/rays.svg");
+        colorize: #fff3d6;
+        rotation-angle: -clock * 0.008deg;
+        opacity: 0.28;
+    }
+    // Kleiner Schwimmer: bubbles rise past it
+    for i in (show && fam == "water" ? 6 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / (2600 + 400 * Math.mod(i, 3)) + i * 0.17, 1);
+        property <length> r: size * (0.035 + 0.02 * Math.mod(i, 3));
+        x: size * (0.08 + 0.17 * i) + size * 0.04 * Math.sin(ph * 540deg + i * 50deg) - r;
+        y: size * (1.05 - 1.1 * ph) - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        border-width: max(1px, r * 0.25);
+        border-color: #ffffffb0;
+        background: #9fe8ff30;
+        opacity: Math.sin(ph * 180deg);
+    }
+    // account age: a quiet field of stars, more of them the older the account
+    for i in (show && fam == "stars" ? 4 + 2 * lvl : 0): Path {
+        property <float> ph: Math.mod(clock / (1800 + 300 * Math.mod(i, 4)) + i * 0.37, 1);
+        property <angle> a: i * 137.5deg;
+        property <length> d: size * (0.52 + 0.1 * Math.mod(i, 3));
+        property <length> s: size * (0.08 + 0.03 * Math.mod(i, 2)) * (0.4 + 0.6 * Math.sin(ph * 180deg));
+        x: size / 2 + d * Math.cos(a) - s / 2;
+        y: size / 2 + d * Math.sin(a) - s / 2;
+        width: s;
+        height: s;
+        viewbox-x: -1; viewbox-y: -1; viewbox-width: 2; viewbox-height: 2;
+        commands: "M 0 -1 L 0.22 -0.22 L 1 0 L 0.22 0.22 L 0 1 L -0.22 0.22 L -1 0 L -0.22 -0.22 Z";
+        fill: i == 0 ? #ffffff : tone;
+        stroke: transparent;
+        opacity: Math.sin(ph * 180deg);
+    }
+    // Fiber steps: light runs along the strands around the badge
+    for i in (show && fam == "fiber" ? 2 + lvl : 0): Rectangle {
+        property <angle> a: clock * 0.09deg + i * 360deg / (2 + lvl);
+        property <length> r: size * 0.045;
+        x: size / 2 + size * 0.6 * Math.cos(a) - r;
+        y: size / 2 + size * 0.6 * Math.sin(a) - r;
         width: r * 2;
         height: r * 2;
         border-radius: r;
         background: #ffffff;
+        drop-shadow-blur: r * 3;
+        drop-shadow-color: tone;
+    }
+    if show && fam == "fiber": Rectangle {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.2;
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: max(1px, size * 0.012);
+        border-color: tone.with-alpha(0.35);
+    }
+    // Fiber Classic: a silver gleam turning slowly
+    if show && fam == "silver": Image {
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.35;
+        height: self.width;
+        source: @image-url("badges/fx/wedge.svg");
+        colorize: #f4f7ff;
+        rotation-angle: clock * 0.06deg;
+        opacity: 0.4;
+    }
+    // Uplink steps: signal arrows going up
+    for i in (show && fam == "uplink" ? 3 + lvl : 0): Path {
+        property <float> ph: Math.mod(clock / 1900 + i / (3 + lvl), 1);
+        property <length> w: size * 0.22;
+        x: (Math.mod(i, 2) == 0 ? -0.1 : 0.88) * size + (Math.mod(i, 4) < 2 ? 0 : size * 0.05);
+        y: size * (1 - ph) - w / 2;
+        width: w;
+        height: w * 0.6;
+        viewbox-x: -1.2; viewbox-y: -0.8; viewbox-width: 2.4; viewbox-height: 1.6;
+        commands: "M -1 0.5 L 0 -0.5 L 1 0.5";
+        fill: transparent;
+        stroke: tone;
+        stroke-width: max(1.2px, size * 0.03);
         opacity: Math.sin(ph * 180deg);
     }
     Image {
-        y: live ? size * 0.025 * Math.sin(clock * 0.12deg) : id == "schwimmer" && alive ? size * 0.03 * Math.sin(clock * 0.09deg) : 0;
+        y: show ? size * 0.02 * Math.sin(clock * 0.12deg) : id == "schwimmer" && alive ? size * 0.03 * Math.sin(clock * 0.09deg) : 0;
         width: size;
         height: size;
         source: has-img ? img : id == "founder" ? @image-url("badges/founder.svg")
@@ -80,14 +268,5 @@ export component BadgeIcon inherits Rectangle {
             : id == "schwimmer" && blink ? @image-url("badges/schwimmer-blink.png")
             : id == "schwimmer" ? @image-url("badges/schwimmer.png")
             : @image-url("badges/alpha.svg");
-    }
-    if fx > 0 && !Theme.calm && sweep > -0.3 && sweep < 1.3: Rectangle {
-        x: size * 0.12;
-        y: size * 0.12;
-        width: size * 0.76;
-        height: size * 0.76;
-        border-radius: self.width / 2;
-        clip: true;
-        background: @linear-gradient(115deg, #ffffff00 0%, #ffffff00 max(0%, (sweep - 0.18) * 100%), #ffffff70 max(0%, sweep * 100%), #ffffff00 max(0%, (sweep + 0.18) * 100%), #ffffff00 100%);
     }
 }

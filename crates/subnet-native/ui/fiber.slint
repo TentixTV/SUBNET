@@ -287,7 +287,7 @@ export component UplinksPage inherits VerticalLayout {
             HorizontalLayout {
                 spacing: 10px;
                 Text { text: Ui.uplinks.length == 0 ? "Noch keine Uplinks" : Ui.uplinks.length == 1 ? "1 Uplink" : Ui.uplinks.length + " Uplinks"; color: Theme.starlight; font-size: 16px; font-weight: 700; vertical-alignment: center; }
-                Btn { text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.uplinks-refresh(); } }
+                Btn { width: self.min-width; text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.uplinks-refresh(); } }
             }
             if Ui.uplinks.length == 0: Text { text: "Uplinks vom SUBNET-Team erscheinen hier. Du kannst sie auf einen Server linken, nach 14 Tagen wieder lösen oder an jemanden übertragen."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
             if Ui.uplink-msg != "": Text { text: Ui.uplink-msg; color: Ui.uplink-ok ? Theme.online : Theme.danger; font-size: 13px; wrap: word-wrap; }
