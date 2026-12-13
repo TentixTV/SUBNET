@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS mail (
 );
 CREATE INDEX IF NOT EXISTS mail_recipient ON mail (recipient, created_at);
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS username_changed_at BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar BYTEA;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar_v BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner BYTEA;
@@ -593,6 +594,7 @@ async fn main() {
         .route("/v1/me/key", post(set_key))
         .route("/v1/me/password", post(change_password))
         .route("/v1/me/contact", post(set_contact))
+        .route("/v1/me/username", post(change_username))
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/admin/accounts", post(admin_create))
         .route("/v1/uplinks", get(my_uplinks))
@@ -998,4 +1000,36 @@ async fn uplink_act(State(app): State<App>, headers: HeaderMap, Path((uid, actio
 async fn server_uplinks(State(app): State<App>, Path(sid): Path<String>) -> Res {
     let n: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE server_id = $1").bind(&sid).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
     Ok(Json(json!({ "count": n })))
+}
+
+#[derive(Deserialize)]
+struct UsernameChange {
+    username: String,
+    password: String,
+}
+
+/// A new username, at most once every 360 days. Needs the password.
+async fn change_username(State(app): State<App>, headers: HeaderMap, Json(u): Json<UsernameChange>) -> Res {
+    const GAP: i64 = 360 * 86_400;
+    let id = me(&app.db, &headers).await?;
+    let row = sqlx::query("SELECT password, username, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(db_fail)?;
+    let (stored, old, last): (String, String, i64) = (row.get(0), row.get(1), row.get(2));
+    let parsed = PasswordHash::new(&stored).map_err(db_fail)?;
+    Argon2::default().verify_password(u.password.as_bytes(), &parsed).map_err(|_| err(StatusCode::UNAUTHORIZED, "Das Passwort stimmt nicht."))?;
+    let username = u.username.trim().trim_start_matches('@').to_lowercase();
+    if username == old {
+        return Err(err(StatusCode::BAD_REQUEST, "Das ist schon dein Benutzername."));
+    }
+    if !valid_username(&username) {
+        return Err(err(StatusCode::BAD_REQUEST, "Der Benutzername braucht 3 bis 24 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich."));
+    }
+    if last > 0 && now() < last + GAP {
+        let days = (last + GAP - now() + 86_399) / 86_400;
+        return Err(err(StatusCode::CONFLICT, &format!("Deinen Benutzernamen kannst du nur einmal alle 360 Tage ändern. Wieder möglich in {days} Tagen.")));
+    }
+    sqlx::query("UPDATE accounts SET username = $2, username_changed_at = $3 WHERE id = $1")
+        .bind(&id).bind(&username).bind(now())
+        .execute(&app.db).await
+        .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
+    Ok(Json(json!({ "ok": true, "username": username, "next": now() + GAP })))
 }
