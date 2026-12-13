@@ -492,6 +492,7 @@ async fn main() {
         .route("/v1/me/state", post(report_state))
         .route("/v1/admin/users", get(admin_users))
         .route("/v1/reports", post(report))
+        .route("/v1/gifs", get(gifs))
         .route("/v1/mod/reports", get(reports))
         .route("/v1/mod/reports/{id}/close", post(close_report))
         .route("/v1/admin/users/{id}", post(admin_act))
@@ -507,4 +508,40 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))).await.expect("Port belegt");
     println!("SUBNET-Server läuft auf Port {port}");
     axum::serve(listener, app).with_graceful_shutdown(async { let _ = tokio::signal::ctrl_c().await; }).await.unwrap();
+}
+
+#[derive(Deserialize)]
+struct GifQuery {
+    #[serde(default)]
+    q: String,
+    #[serde(default)]
+    c: String,
+}
+
+/// GIF search for the app. The search key stays on the server, so it never ships inside the app.
+async fn gifs(axum::extract::Query(g): axum::extract::Query<GifQuery>) -> Res {
+    let Some(key) = std::env::var("GIF_KEY").ok().filter(|k| !k.trim().is_empty()) else {
+        return Err(err(StatusCode::SERVICE_UNAVAILABLE, "no_key"));
+    };
+    let body = tokio::task::spawn_blocking(move || -> Option<String> {
+        let q: String = g.q.trim().chars().take(100).collect();
+        let c: String = g.c.chars().filter(|c| c.is_ascii_alphanumeric()).take(40).collect();
+        let what = if q.is_empty() { "trending" } else { "search" };
+        let mut req = ureq::get(&format!("https://api.klipy.com/api/v1/{}/gifs/{what}", key.trim()))
+            .query("per_page", "24")
+            .query("customer_id", if c.is_empty() { "subnet" } else { &c })
+            .query("content_filter", "medium")
+            .query("locale", "de");
+        if !q.is_empty() {
+            req = req.query("q", &q);
+        }
+        let mut res = req.call().ok()?;
+        res.body_mut().read_to_string().ok()
+    })
+    .await
+    .ok()
+    .flatten()
+    .ok_or_else(|| err(StatusCode::BAD_GATEWAY, "Die GIF-Suche ist gerade nicht erreichbar."))?;
+    let v: Value = serde_json::from_str(&body).map_err(|_| err(StatusCode::BAD_GATEWAY, "Die GIF-Suche ist gerade nicht erreichbar."))?;
+    Ok(Json(v))
 }

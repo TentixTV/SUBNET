@@ -69,8 +69,25 @@ fn cache_dir() -> PathBuf {
 
 /// Searches GIFs. An empty query shows what is popular right now.
 pub fn search(query: &str, customer: &str) -> Result<Vec<Hit>, String> {
-    let key = key().ok_or("no_key")?;
     let q = query.trim();
+    let Some(key) = key() else {
+        // no own key: the SUBNET server searches for us
+        let mut req = agent().get(&format!("{}/v1/gifs", crate::net::base())).query("c", customer);
+        if !q.is_empty() {
+            req = req.query("q", q);
+        }
+        let mut res = req.header("User-Agent", "SUBNET").call().map_err(|_| "offline")?;
+        if res.status().as_u16() == 503 {
+            return Err("no_key".into());
+        }
+        if !res.status().is_success() {
+            return Err("failed".into());
+        }
+        let body = res.body_mut().read_to_string().map_err(|_| "failed")?;
+        let json: serde_json::Value = serde_json::from_str(&body).map_err(|_| "failed")?;
+        let items = json["data"]["data"].as_array().or_else(|| json["data"].as_array()).or_else(|| json["results"].as_array()).cloned().unwrap_or_default();
+        return Ok(items.iter().filter_map(hit).collect());
+    };
     let url = if q.is_empty() {
         format!("https://api.klipy.com/api/v1/{key}/gifs/trending")
     } else {
