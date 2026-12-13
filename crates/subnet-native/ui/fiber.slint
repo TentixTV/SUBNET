@@ -125,6 +125,37 @@ export component FiberPlans inherits VerticalLayout {
             ];
         }
     }
+    // once and for good
+    Rectangle {
+        border-radius: 18px;
+        clip: true;
+        background: @linear-gradient(115deg, #141a2e 0%, #1f1a3a 50%, #2d1a35 100%);
+        border-width: 1px;
+        border-color: #b9a8ff55;
+        height: lt.preferred-height;
+        lt := HorizontalLayout {
+            padding: 20px;
+            spacing: 18px;
+            BadgeIcon { id: "fiber-lifetime"; size: 64px; }
+            VerticalLayout {
+                spacing: 4px;
+                alignment: center;
+                Text { text: "Fiber Lifetime"; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 800; }
+                Text { text: Ui.fiber-lifetime ? "Gehört dir, für immer. Alles aus Fiber, ohne je zu verlängern, und das Diamant-Abzeichen dazu." : "Einmal zahlen und Fiber gehört dir für immer. Alles aus Fiber, ohne je zu verlängern, und dazu das Diamant-Abzeichen, das nur Lifetime hat."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                Text { text: "295,95 €"; color: Theme.starlight; font-size: 20px; font-weight: 800; horizontal-alignment: right; }
+                Btn {
+                    kind: "fiber";
+                    text: Ui.fiber-lifetime ? "Aktiv" : "Lifetime holen";
+                    enabled: !Ui.fiber-lifetime;
+                    clicked => { Ui.checkout-plan = "fiber"; Ui.checkout-months = 0; Ui.checkout-method = "credit"; Ui.checkout-error = ""; Ui.checkout-open = true; }
+                }
+            }
+        }
+    }
     Rectangle {
         border-radius: 18px;
         background: Theme.raised;

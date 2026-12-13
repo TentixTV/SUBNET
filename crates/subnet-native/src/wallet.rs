@@ -120,6 +120,24 @@ pub fn subscribe(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
 
 // ------------------------------------------------------------------ gifts
 
+/// Fiber for good, paid once.
+pub const LIFETIME_CENTS: i64 = 29_595;
+/// Marks a wallet that owns Fiber Lifetime, bought or gifted.
+pub const LIFETIME_MARK: &str = "fiber-lifetime";
+
+pub fn has_lifetime(w: &Wallet) -> bool {
+    w.redeemed.iter().any(|r| r == LIFETIME_MARK)
+}
+
+/// Fiber that runs for a hundred years.
+pub fn grant_lifetime(w: &mut Wallet) {
+    if !has_lifetime(w) {
+        let now = subnet_core::account::now_secs();
+        w.subscriptions.push(subnet_core::userdata::Subscription { plan: "fiber".into(), since: now, until: now + 100 * 365 * 86_400, months: 1 });
+        w.redeemed.push(LIFETIME_MARK.into());
+    }
+}
+
 /// Price of a gifted plan: (plan, months) -> cents and label.
 pub fn gift_price(plan: &str, months: u32) -> Option<(i64, String)> {
     let name = match plan {
@@ -127,6 +145,9 @@ pub fn gift_price(plan: &str, months: u32) -> Option<(i64, String)> {
         "fiber-classic" => "Fiber Classic",
         _ => return None,
     };
+    if plan == "fiber" && months == 0 {
+        return Some((LIFETIME_CENTS, "Fiber Lifetime".to_string()));
+    }
     let cents = match (plan, months) {
         ("fiber", 1) => 799,
         ("fiber", 12) => 7990,
@@ -156,10 +177,18 @@ pub fn buy_gift(w: &mut Wallet, plan: &str, months: u32, note: &str, effect: &st
 /// Buys a plan for yourself from the balance.
 pub fn buy_plan(w: &mut Wallet, plan: &str, months: u32) -> Result<String, &'static str> {
     let (cents, label) = gift_price(plan, months).ok_or("Dieses Abo gibt es nicht.")?;
+    if months == 0 && has_lifetime(w) {
+        return Err("Du hast Fiber Lifetime schon.");
+    }
     if w.balance_cents < cents {
         return Err("Dein SUBNET Guthaben reicht dafür nicht. Lade auf oder löse einen Code ein.");
     }
     w.balance_cents -= cents;
+    if months == 0 {
+        grant_lifetime(w);
+        w.log("purchase", "Fiber Lifetime gekauft", -cents);
+        return Ok("Fiber Lifetime gehört jetzt dir, für immer. Danke!".into());
+    }
     w.add_months(plan, months);
     w.log("purchase", &format!("{label} gekauft"), -cents);
     Ok(format!("{label} ist aktiv. Danke, dass du SUBNET unterstützt!"))

@@ -40,9 +40,10 @@ export component CheckoutDialog inherits Rectangle {
     property <bool> classic: Ui.checkout-plan == "fiber-classic";
     property <string> month-price: classic ? "2,99 €" : "7,99 €";
     property <string> year-price: classic ? "29,90 €" : "79,90 €";
-    property <string> total: Ui.checkout-months == 12 ? year-price : month-price;
+    property <bool> life: Ui.checkout-months == 0 && !classic;
+    property <string> total: life ? "295,95 €" : Ui.checkout-months == 12 ? year-price : month-price;
     Modal {
-        title: classic ? "Fiber Classic holen" : "Fiber holen";
+        title: classic ? "Fiber Classic holen" : life ? "Fiber Lifetime holen" : "Fiber holen";
         card-width: 560px;
         close => { Ui.checkout-open = false; Ui.checkout-error = ""; }
         Rectangle { height: 14px; }
@@ -52,13 +53,15 @@ export component CheckoutDialog inherits Rectangle {
             clip: true;
             background: classic ? @linear-gradient(120deg, #1d2a4a 0%, #2c3f73 60%, #5b6fa8 120%) : @linear-gradient(120deg, #2a1660 0%, #6a3dff 60%, #ff5fa2 120%);
             FiberMark { x: 20px; y: 22px; size: 40px; classic: classic; live: true; }
-            Text { x: 76px; y: 18px; text: classic ? "FIBER CLASSIC" : "FIBER"; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; font-italic: true; }
-            Text { x: 76px; y: 48px; text: "Das erste Abzeichen bekommst du sofort."; color: #ffffffcc; font-size: 13px; }
+            Text { x: 76px; y: 18px; text: classic ? "FIBER CLASSIC" : life ? "FIBER LIFETIME" : "FIBER"; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; font-italic: true; }
+            Text { x: 76px; y: 48px; text: life ? "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen." : "Das erste Abzeichen bekommst du sofort."; color: #ffffffcc; font-size: 13px; }
         }
         Rectangle { height: 16px; }
         Text { text: "Laufzeit"; color: Theme.mist; font-size: 12.5px; font-weight: 800; }
         Rectangle { height: 8px; }
         Choice { title: "1 Jahr"; sub: "Einmal im Jahr, spart zwei Monate"; price: year-price; chip: "SPARE 17 %"; on: Ui.checkout-months == 12; picked => { Ui.checkout-months = 12; Ui.checkout-error = ""; } }
+        if !classic: Rectangle { height: 8px; }
+        if !classic: Choice { title: "Lifetime"; sub: "Einmal zahlen, nie wieder verlängern. Mit Diamant-Abzeichen."; price: "295,95 €"; chip: "FÜR IMMER"; on: Ui.checkout-months == 0; picked => { Ui.checkout-months = 0; Ui.checkout-error = ""; } }
         Rectangle { height: 8px; }
         Choice { title: "1 Monat"; sub: "Monatlich, jederzeit kündbar"; price: month-price; on: Ui.checkout-months == 1; picked => { Ui.checkout-months = 1; Ui.checkout-error = ""; } }
         Rectangle { height: 16px; }

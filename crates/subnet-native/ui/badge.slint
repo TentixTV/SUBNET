@@ -8,7 +8,14 @@ export component BadgeIcon inherits Rectangle {
     in property <image> img;
     // 0 still, 1 a shine sweeps over it now and then, 2 shine plus sparkles
     in property <int> fx;
-    property <float> clock: live || (fx > 0 && !Theme.calm) ? animation-tick() / 1ms : 0;
+    // these two always move a little, wherever they are shown
+    property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime") && !has-img && !Theme.calm;
+    property <float> clock: live || alive || (fx > 0 && !Theme.calm) ? animation-tick() / 1ms : 0;
+    // blink twice every few seconds
+    property <float> bt: Math.mod(clock, 4200);
+    property <bool> blink: alive && (bt < 130 || (bt > 260 && bt < 380));
+    // the diamond light runs over the strands for 1.3 s, then rests
+    property <int> lf: alive ? Math.floor(Math.mod(clock, 3800) / 80) : 99;
     property <float> sweep: Math.mod(clock, 3600) / 1100 - 0.4;
     property <color> tone: id == "founder" || id == "bughunter3" ? #ffbf4d
         : id == "moderator" ? #7c6cff
@@ -42,7 +49,7 @@ export component BadgeIcon inherits Rectangle {
         opacity: Math.sin(ph * 180deg);
     }
     Image {
-        y: live ? size * 0.025 * Math.sin(clock * 0.12deg) : 0;
+        y: live ? size * 0.025 * Math.sin(clock * 0.12deg) : id == "schwimmer" && alive ? size * 0.03 * Math.sin(clock * 0.09deg) : 0;
         width: size;
         height: size;
         source: has-img ? img : id == "founder" ? @image-url("badges/founder.svg")
@@ -53,7 +60,24 @@ export component BadgeIcon inherits Rectangle {
             : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
             : id == "verified" ? @image-url("badges/verified.svg")
             : id == "partner" ? @image-url("badges/partner.svg")
+            : id == "fiber-lifetime" && lf == 0 ? @image-url("badges/lifetime/fl-0.svg")
+            : id == "fiber-lifetime" && lf == 1 ? @image-url("badges/lifetime/fl-1.svg")
+            : id == "fiber-lifetime" && lf == 2 ? @image-url("badges/lifetime/fl-2.svg")
+            : id == "fiber-lifetime" && lf == 3 ? @image-url("badges/lifetime/fl-3.svg")
+            : id == "fiber-lifetime" && lf == 4 ? @image-url("badges/lifetime/fl-4.svg")
+            : id == "fiber-lifetime" && lf == 5 ? @image-url("badges/lifetime/fl-5.svg")
+            : id == "fiber-lifetime" && lf == 6 ? @image-url("badges/lifetime/fl-6.svg")
+            : id == "fiber-lifetime" && lf == 7 ? @image-url("badges/lifetime/fl-7.svg")
+            : id == "fiber-lifetime" && lf == 8 ? @image-url("badges/lifetime/fl-8.svg")
+            : id == "fiber-lifetime" && lf == 9 ? @image-url("badges/lifetime/fl-9.svg")
+            : id == "fiber-lifetime" && lf == 10 ? @image-url("badges/lifetime/fl-10.svg")
+            : id == "fiber-lifetime" && lf == 11 ? @image-url("badges/lifetime/fl-11.svg")
+            : id == "fiber-lifetime" && lf == 12 ? @image-url("badges/lifetime/fl-12.svg")
+            : id == "fiber-lifetime" && lf == 13 ? @image-url("badges/lifetime/fl-13.svg")
+            : id == "fiber-lifetime" && lf == 14 ? @image-url("badges/lifetime/fl-14.svg")
+            : id == "fiber-lifetime" && lf == 15 ? @image-url("badges/lifetime/fl-15.svg")
             : id == "fiber-lifetime" ? @image-url("badges/fiber-lifetime.svg")
+            : id == "schwimmer" && blink ? @image-url("badges/schwimmer-blink.png")
             : id == "schwimmer" ? @image-url("badges/schwimmer.png")
             : @image-url("badges/alpha.svg");
     }

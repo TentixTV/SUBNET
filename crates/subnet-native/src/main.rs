@@ -422,7 +422,12 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_banner(bn.unwrap_or_default());
     g.set_member_since(member_since(me.created_at).into());
     fill_settings(&g, &data.settings);
-    let mine = badges::resolve(&data.profile.badge_codes, &me.id, &data.profile.server_badges);
+    let mut server = data.profile.server_badges.clone();
+    if wallet::has_lifetime(&data.wallet) {
+        server.push("fiber-lifetime".into());
+    }
+    let mine = badges::resolve(&data.profile.badge_codes, &me.id, &server);
+    g.set_fiber_lifetime(wallet::has_lifetime(&data.wallet));
     let mut all: Vec<BadgeItem> = badges::BADGES
         .iter()
         .map(|b| BadgeItem { id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id) })
@@ -911,8 +916,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                             }
                             d.wallet.redeemed.push(mark);
                             if kind == "fiber-lifetime" {
-                                let now = subnet_core::account::now_secs();
-                                d.wallet.subscriptions.push(userdata::Subscription { plan: "fiber".into(), since: now, until: now + 100 * 365 * 86_400, months: 1 });
+                                wallet::grant_lifetime(&mut d.wallet);
                                 d.wallet.log("redeem", "Geschenk vom SUBNET-Team: Fiber Lifetime", 0);
                             } else {
                                 d.wallet.add_months("fiber", *months);
@@ -3782,7 +3786,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_checkout_pay, |ui, app| {
         let g = ui.global::<Ui>();
-        let (plan, months, method) = (g.get_checkout_plan().to_string(), g.get_checkout_months().max(1) as u32, g.get_checkout_method().to_string());
+        let (plan, months, method) = (g.get_checkout_plan().to_string(), g.get_checkout_months().max(0) as u32, g.get_checkout_method().to_string());
         if method != "credit" {
             let name = match method.as_str() {
                 "visa" => "Visa",
