@@ -65,6 +65,10 @@ export global Ui {
     in-out property <string> toast;
 
     // ---- profile pictures
+    in-out property <bool> is-founder;
+    in-out property <int> lifetime-uplinks;
+    in-out property <string> c-email;
+    in-out property <string> c-phone;
     in-out property <bool> has-avatar;
     in-out property <image> avatar;
     in-out property <bool> has-banner;
@@ -185,6 +189,11 @@ export global Ui {
     callback admin-filter(string);
     callback admin-act(string, string, string, int);
     callback admin-make-code(string, string, int);
+    in-out property <string> na-avatar;
+    in-out property <string> na-banner;
+    in-out property <bool> na-busy;
+    callback admin-pick(string);
+    callback admin-create(string, string, string, string, string, string);
     in-out property <string> badge-msg;
     in-out property <bool> badge-ok;
     callback redeem-badge(string);
@@ -288,7 +297,7 @@ export global Ui {
     callback test-link(string);
     callback toggle-fullscreen();
     callback change-name(string);
-    callback change-email(string);
+    callback change-email(string, string);
     callback change-password(string, string, string);
     callback delete-account(string);
     callback draft-pick(string);

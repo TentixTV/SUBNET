@@ -54,7 +54,8 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         name: f.display_name.clone().into(),
         username: f.username.clone().into(),
         initials: view::initials(&f.display_name).into(),
-        accent: view::color(if f.accent.is_empty() { "#8a849e" } else { &f.accent }),
+        accent: view::color(if f.accent.is_empty() { "#6f63d9" } else { &f.accent }),
+        bio: f.bio.clone().into(),
         presence: "offline".into(),
         presence_label: "Offline".into(),
         state: f.state.clone().into(),
@@ -65,6 +66,14 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         ..Default::default()
     };
     it.remote = f.from_server && !f.test && app.accounts.get(&f.id).is_err();
+    if let Some(img) = app.image(&f.avatar) {
+        it.has_image = true;
+        it.img = img;
+    }
+    if let Some(img) = app.image(&f.banner) {
+        it.has_banner = true;
+        it.banner = img;
+    }
     if !f.test && crate::is_online(&f.id) {
         it.presence = "online".into();
         it.presence_label = "Online".into();
@@ -93,6 +102,11 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
             it.has_image = true;
             it.img = img;
         }
+        if let Some(img) = app.image(&theirs.profile.banner) {
+            it.has_banner = true;
+            it.banner = img;
+        }
+        it.bio = theirs.profile.bio.clone().into();
         // their SUBNET is open: how they set themselves and what they do
         if let Some(act) = crate::live::read(&app.dir, &f.id) {
             let kind = view::presence_kind(&theirs);
@@ -125,7 +139,8 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
         name: me.display_name.clone().into(),
         username: me.username.clone().into(),
         initials: view::initials(&me.display_name).into(),
-        accent: view::color(&d.profile.accent_color),
+        accent: view::color(if d.profile.accent_color.is_empty() { "#6f63d9" } else { &d.profile.accent_color }),
+        bio: d.profile.bio.clone().into(),
         presence: code.into(),
         presence_label: view::presence_label(kind, d).into(),
         status: with_emoji(&d.profile).into(),
@@ -137,6 +152,10 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
     if let Some(img) = app.image(&d.profile.avatar) {
         it.has_image = true;
         it.img = img;
+    }
+    if let Some(img) = app.image(&d.profile.banner) {
+        it.has_banner = true;
+        it.banner = img;
     }
     if let Some(a) = mine(app, d) {
         put_activity(&mut it, &a);

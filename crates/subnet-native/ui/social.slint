@@ -220,8 +220,9 @@ export component UserCard inherits Rectangle {
     TouchArea { }
     col := VerticalLayout {
         Rectangle {
-            height: 84px;
+            height: 108px;
             background: @linear-gradient(160deg, f.accent.brighter(25%) 0%, f.accent.darker(25%) 100%);
+            if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
         }
         Rectangle {
             height: 54px;
@@ -252,7 +253,8 @@ export component UserCard inherits Rectangle {
             Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 20px; wrap: word-wrap; }
             Text { text: f.username + (f.test ? "  •  Testfreund" : ""); color: Theme.starlight; font-size: 14px; }
             Rectangle { height: 6px; }
-            Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
+            if f.bio != "": Text { text: f.bio; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+            if f.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
             if f.act-kind != "": Rectangle { height: 8px; }
             if f.act-kind != "": ActivityCard { compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
             if !f.me && f.days > 0: Rectangle { height: 8px; }
@@ -283,6 +285,7 @@ export component DmProfile inherits Rectangle {
             Rectangle {
                 height: 120px;
                 background: @linear-gradient(135deg, f.accent.brighter(20%) 0%, f.accent.darker(30%) 100%);
+                if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
                 Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
             }
             VerticalLayout {

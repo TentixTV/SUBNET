@@ -61,12 +61,16 @@ export component AccountsSection inherits VerticalLayout {
     property <string> fiber-pick: "1 Monat";
     property <string> code-kind: "Guthaben";
     property <string> code-amount: "5";
+    property <string> uplink-pick: "1 Lifetime-Uplink";
     property <[string]> badge-names: ["Founder", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime"];
     property <[string]> badge-ids: ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime"];
     pure function badge-id(name: string) -> string {
         name == "Founder" ? "founder" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
         : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : "schwimmer"
+    }
+    pure function uplink-count(pick: string) -> int {
+        pick == "10 Lifetime-Uplinks" ? 10 : pick == "5 Lifetime-Uplinks" ? 5 : pick == "3 Lifetime-Uplinks" ? 3 : pick == "2 Lifetime-Uplinks" ? 2 : 1
     }
     pure function months(pick: string) -> int {
         pick == "Lifetime" ? 0 : pick == "12 Monate" ? 12 : pick == "6 Monate" ? 6 : pick == "3 Monate" ? 3 : 1
@@ -106,6 +110,7 @@ export component AccountsSection inherits VerticalLayout {
                     HorizontalLayout {
                         spacing: 18px;
                         Fact { label: "E-Mail"; value: u.email; }
+                        Fact { label: "Telefon"; value: u.phone; }
                         Fact { label: "Erstellt"; value: u.created; }
                         Fact { label: "Zuletzt online"; value: u.seen; }
                         Fact { label: "Guthaben"; value: u.balance; }
@@ -126,6 +131,16 @@ export component AccountsSection inherits VerticalLayout {
                         Text { text: "Fiber"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
                         Select { width: 220px; value: fiber-pick; options: ["1 Monat", "3 Monate", "6 Monate", "12 Monate", "Lifetime"]; picked(v) => { fiber-pick = v == "" ? "1 Monat" : v; } }
                         Btn { text: "Schenken"; kind: "fiber"; clicked => { Ui.admin-act(u.id, "fiber", "", months(fiber-pick)); } }
+                        if u.lifetime: Btn { text: "Lifetime entziehen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "fiber_revoke", "", 0); } }
+                    }
+                    if Ui.is-admin: HorizontalLayout {
+                        spacing: 10px;
+                        alignment: start;
+                        Text { text: "Uplinks"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
+                        Select { width: 220px; value: uplink-pick; options: ["1 Lifetime-Uplink", "2 Lifetime-Uplinks", "3 Lifetime-Uplinks", "5 Lifetime-Uplinks", "10 Lifetime-Uplinks"]; picked(v) => { uplink-pick = v == "" ? "1 Lifetime-Uplink" : v; } }
+                        Btn { text: "Vergeben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "uplinks", "", uplink-count(uplink-pick)); } }
+                        if u.uplinks > 0: Btn { text: "Alle entziehen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_revoke", "", 0); } }
+                        Text { text: u.uplinks == 0 ? "Keine" : u.uplinks + " vergeben"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
                     }
                     if Ui.is-admin: HorizontalLayout {
                         spacing: 10px;
@@ -146,11 +161,18 @@ export component AccountsSection inherits VerticalLayout {
                             Ui.admin-make-code(u.id, code-kind == "Guthaben" ? "credit" : code-kind == "Fiber" ? "fiber" : code-kind == "Fiber Classic" ? "fiber-classic" : "uplink", code-amount.to-float() * (code-kind == "Guthaben" ? 100 : 1));
                         } }
                     }
-                    if Ui.admin-code != "": Rectangle {
-                        border-radius: 8px;
-                        background: Theme.rail;
-                        height: code-text.preferred-height + 20px;
-                        code-text := Text { x: 12px; width: parent.width - 24px; text: Ui.admin-code; color: Theme.starlight; font-size: 12px; wrap: char-wrap; }
+                    if Ui.admin-code != "": HorizontalLayout {
+                        spacing: 10px;
+                        Rectangle {
+                            border-radius: 8px;
+                            background: Theme.rail;
+                            height: code-text.preferred-height + 20px;
+                            code-text := TextInput { x: 12px; y: 10px; width: parent.width - 24px; text: Ui.admin-code; color: Theme.starlight; font-size: 12px; wrap: char-wrap; read-only: true; single-line: false; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Btn { text: "Kopieren"; icon: Icons.copy; kind: "ghost"; clicked => { Ui.copy(Ui.admin-code); Ui.admin-ok = true; Ui.admin-msg = "Code kopiert."; } }
+                        }
                     }
                     HorizontalLayout {
                         alignment: start;
@@ -165,8 +187,51 @@ export component AccountsSection inherits VerticalLayout {
     }
 }
 
+component NewAccount inherits Section {
+    property <string> username;
+    property <string> display;
+    property <string> email;
+    property <string> phone;
+    property <string> password;
+    property <string> bio;
+    sid: "ad-new"; prev: "ad-users"; title: "Konto anlegen";
+    hint: "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter.";
+    VerticalLayout {
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            Input { placeholder: "Benutzername"; text <=> root.username; }
+            Input { placeholder: "Anzeigename"; text <=> root.display; }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Input { placeholder: "E-Mail-Adresse"; text <=> root.email; }
+            Input { placeholder: "Telefonnummer, z. B. +49 170 1234567"; text <=> root.phone; }
+        }
+        Input { placeholder: "Passwort, mindestens 8 Zeichen"; password: true; text <=> root.password; }
+        Input { placeholder: "Über mich (optional)"; text <=> root.bio; max: 190; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Btn { text: Ui.na-avatar == "" ? "Profilbild wählen" : "Profilbild: " + Ui.na-avatar; icon: Icons.image; kind: "ghost"; clicked => { Ui.admin-pick("avatar"); } }
+            Btn { text: Ui.na-banner == "" ? "Banner wählen" : "Banner: " + Ui.na-banner; icon: Icons.image; kind: "ghost"; clicked => { Ui.admin-pick("banner"); } }
+        }
+        HorizontalLayout {
+            alignment: start;
+            Btn {
+                text: Ui.na-busy ? "Wird angelegt …" : "Konto anlegen";
+                enabled: !Ui.na-busy && root.username != "" && root.email != "" && root.phone != "" && root.password != "";
+                clicked => {
+                    Ui.admin-create(root.username, root.display, root.email, root.phone, root.password, root.bio);
+                }
+            }
+        }
+    }
+}
+
 export component AdminPage inherits VerticalLayout {
     AccountsSection { sid: "ad-users"; }
+    if Ui.is-founder: NewAccount { }
 }
 
 component ReportRow inherits Rectangle {

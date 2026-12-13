@@ -150,7 +150,7 @@ export component AppWindow inherits Window {
     in-out property <bool> is-maximized;
 
     callback login(string, string, bool);
-    callback create-account(string, string, string, string, bool);
+    callback create-account(string, string, string, string, string, bool);
     callback win-drag();
     // dragging an edge or corner of the window: n, s, e, w, ne, nw, se, sw
     callback win-resize(string);
@@ -197,7 +197,7 @@ export component AppWindow inherits Window {
                 error: auth-error;
                 busy: auth-busy;
                 login(u, p, r) => { root.login(u, p, r); }
-                create(u, d, e, p, r) => { root.create-account(u, d, e, p, r); }
+                create(u, d, e, ph, p, r) => { root.create-account(u, d, e, ph, p, r); }
                 clear-error => { auth-error = ""; }
             }
             if signed-in: Shell { }

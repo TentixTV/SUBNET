@@ -66,16 +66,85 @@ pub fn login(username: &str, password: &str) -> Result<(Account, String), NetErr
     Ok((acc, v["token"].as_str().unwrap_or_default().to_string()))
 }
 
-pub fn register(id: &str, username: &str, display_name: &str, email: &str, password: &str) -> Result<(Account, String), NetError> {
-    let v = call("POST", "/v1/register", None, Some(json!({ "id": id, "username": username, "display_name": display_name, "email": email, "password": password })))?;
+pub fn register(id: &str, username: &str, display_name: &str, email: &str, phone: &str, password: &str, fresh: bool) -> Result<(Account, String), NetError> {
+    let v = call("POST", "/v1/register", None, Some(json!({ "id": id, "username": username, "display_name": display_name, "email": email, "phone": phone, "password": password, "fresh": fresh })))?;
     let acc = account(&v, email).ok_or(NetError::Offline)?;
     Ok((acc, v["token"].as_str().unwrap_or_default().to_string()))
 }
 
-/// Friends with their state; the bool says whether they are online right now.
-pub fn friends(token: &str) -> Result<Vec<(Account, String, bool)>, NetError> {
+/// What the server shows of someone's profile besides the name.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Looks {
+    pub avatar_v: i64,
+    pub banner_v: i64,
+    pub accent: String,
+    pub bio: String,
+}
+
+fn looks(v: &Value) -> Looks {
+    let a = &v["account"];
+    Looks {
+        avatar_v: a["avatar_v"].as_i64().unwrap_or(0),
+        banner_v: a["banner_v"].as_i64().unwrap_or(0),
+        accent: a["accent"].as_str().unwrap_or_default().to_string(),
+        bio: a["bio"].as_str().unwrap_or_default().to_string(),
+    }
+}
+
+/// Friends with their state, whether they are online right now, and their looks.
+pub fn friends(token: &str) -> Result<Vec<(Account, String, bool, Looks)>, NetError> {
     let v = call("GET", "/v1/friends", Some(token), None)?;
-    Ok(v["friends"].as_array().map(|l| l.iter().filter_map(|f| Some((account(f, "")?, f["state"].as_str()?.to_string(), f["online"].as_bool().unwrap_or(false)))).collect()).unwrap_or_default())
+    Ok(v["friends"].as_array().map(|l| l.iter().filter_map(|f| Some((account(f, "")?, f["state"].as_str()?.to_string(), f["online"].as_bool().unwrap_or(false), looks(f)))).collect()).unwrap_or_default())
+}
+
+/// Downloads someone's profile picture or banner.
+pub fn picture(id: &str, kind: &str) -> Option<Vec<u8>> {
+    let mut res = agent().get(&format!("{}/v1/media/{id}/{kind}", base())).call().ok()?;
+    if !res.status().is_success() {
+        return None;
+    }
+    res.body_mut().with_config().limit(8 * 1024 * 1024).read_to_vec().ok()
+}
+
+/// Uploads your own picture or banner; empty bytes remove it.
+pub fn put_picture(token: &str, kind: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
+    upload(token, &format!("/v1/me/picture/{kind}"), bytes)
+}
+
+pub fn admin_picture(token: &str, id: &str, kind: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
+    upload(token, &format!("/v1/admin/users/{id}/picture/{kind}"), bytes)
+}
+
+fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
+    let mut res = agent()
+        .put(&format!("{}{path}", base()))
+        .header("Authorization", &format!("Bearer {token}"))
+        .header("Content-Type", "application/octet-stream")
+        .send(&bytes[..])
+        .map_err(|_| NetError::Offline)?;
+    let ok = res.status().is_success();
+    let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+    if ok {
+        return Ok(v["v"].as_i64().unwrap_or(0));
+    }
+    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()))
+}
+
+pub fn change_password(token: &str, old: &str, new: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/password", Some(token), Some(json!({ "old": old, "new": new }))).map(|_| ())
+}
+
+pub fn set_contact(token: &str, email: &str, phone: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/contact", Some(token), Some(json!({ "email": email, "phone": phone }))).map(|_| ())
+}
+
+pub fn set_profile(token: &str, display_name: &str, bio: &str, accent: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/profile", Some(token), Some(json!({ "display_name": display_name, "bio": bio, "accent": accent }))).map(|_| ())
+}
+
+pub fn admin_create(token: &str, username: &str, display_name: &str, email: &str, phone: &str, password: &str, bio: &str) -> Result<String, NetError> {
+    let v = call("POST", "/v1/admin/accounts", Some(token), Some(json!({ "username": username, "display_name": display_name, "email": email, "phone": phone, "password": password, "bio": bio })))?;
+    Ok(v["id"].as_str().unwrap_or_default().to_string())
 }
 
 pub fn add_friend(token: &str, username: &str) -> Result<String, NetError> {
@@ -109,6 +178,11 @@ pub struct Me {
     pub badges: Vec<String>,
     /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
     pub grants: Vec<(String, String, u32)>,
+    pub lifetime_fiber: bool,
+    pub lifetime_uplinks: u32,
+    pub email: String,
+    pub phone: String,
+    pub looks: Looks,
 }
 
 pub fn me(token: &str) -> Result<Me, NetError> {
@@ -117,6 +191,11 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         admin: v["admin"].as_bool().unwrap_or(false),
         moderator: v["moderator"].as_bool().unwrap_or(false),
         badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
+        lifetime_fiber: v["lifetime_fiber"].as_bool().unwrap_or(false),
+        lifetime_uplinks: v["lifetime_uplinks"].as_u64().unwrap_or(0) as u32,
+        email: v["email"].as_str().unwrap_or_default().to_string(),
+        phone: v["phone"].as_str().unwrap_or_default().to_string(),
+        looks: looks(&v),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
     })
 }
@@ -139,6 +218,8 @@ pub struct AdminUser {
     pub balance_cents: i64,
     pub fiber_lifetime: bool,
     pub fiber_months: u32,
+    pub uplinks_lifetime: u32,
+    pub phone: String,
 }
 
 pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
@@ -162,6 +243,8 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         balance_cents: u["balance_cents"].as_i64().unwrap_or(0),
                         fiber_lifetime: u["fiber_lifetime"].as_bool().unwrap_or(false),
                         fiber_months: u["fiber_months"].as_u64().unwrap_or(0) as u32,
+                        uplinks_lifetime: u["uplinks_lifetime"].as_u64().unwrap_or(0) as u32,
+                        phone: u["phone"].as_str().unwrap_or_default().to_string(),
                     })
                 })
                 .collect()

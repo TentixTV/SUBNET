@@ -121,6 +121,9 @@ struct Register {
     #[serde(default)]
     phone: String,
     password: String,
+    /// A brand new account, not one moving over from an older app version.
+    #[serde(default)]
+    fresh: bool,
 }
 
 fn valid_email(e: &str) -> bool {
@@ -227,7 +230,7 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
         return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
     }
     // new accounts need both; accounts moving over from an older app version fill them in later
-    let moving = !r.id.is_empty();
+    let moving = !r.fresh;
     if !moving && !valid_email(&r.email) {
         return Err(err(StatusCode::BAD_REQUEST, "Gib eine gültige E-Mail-Adresse an."));
     }
@@ -818,7 +821,7 @@ async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<P
 }
 
 fn image_ok(b: &[u8]) -> bool {
-    b.starts_with(&[0x89, b'P', b'N', b'G']) || b.starts_with(&[0xFF, 0xD8, 0xFF]) || b.starts_with(b"GIF8")
+    b.starts_with(&[0x89, b'P', b'N', b'G']) || b.starts_with(&[0xFF, 0xD8, 0xFF]) || b.starts_with(b"GIF8") || (b.len() > 12 && &b[0..4] == b"RIFF" && &b[8..12] == b"WEBP")
 }
 
 async fn store_picture(db: &PgPool, id: &str, kind: &str, body: &[u8]) -> Res {
@@ -828,7 +831,7 @@ async fn store_picture(db: &PgPool, id: &str, kind: &str, body: &[u8]) -> Res {
         return Ok(Json(json!({ "ok": true })));
     }
     if !image_ok(body) {
-        return Err(err(StatusCode::BAD_REQUEST, "Nur PNG, JPG oder GIF."));
+        return Err(err(StatusCode::BAD_REQUEST, "Nur PNG, JPG, WebP oder GIF."));
     }
     let q = if kind == "avatar" { "UPDATE accounts SET avatar = $2, avatar_v = $3 WHERE id = $1" } else { "UPDATE accounts SET banner = $2, banner_v = $3 WHERE id = $1" };
     let v = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(1);
@@ -862,7 +865,7 @@ async fn get_picture(State(app): State<App>, Path((id, kind)): Path<(String, Str
     let bytes: Option<Vec<u8>> = sqlx::query(q).bind(&id).fetch_optional(&app.db).await.ok().flatten().and_then(|r| r.get::<Option<Vec<u8>>, _>(0));
     match bytes {
         Some(b) => {
-            let ct = if b.starts_with(&[0x89, b'P']) { "image/png" } else if b.starts_with(b"GIF8") { "image/gif" } else { "image/jpeg" };
+            let ct = if b.starts_with(&[0x89, b'P']) { "image/png" } else if b.starts_with(b"GIF8") { "image/gif" } else if b.starts_with(b"RIFF") { "image/webp" } else { "image/jpeg" };
             ([(axum::http::header::CONTENT_TYPE, ct), (axum::http::header::CACHE_CONTROL, "public, max-age=31536000")], b).into_response()
         }
         None => StatusCode::NOT_FOUND.into_response(),

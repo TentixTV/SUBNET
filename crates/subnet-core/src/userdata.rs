@@ -61,6 +61,9 @@ pub struct Profile {
     pub badge_codes: Vec<String>,
     /// Badges the SUBNET server gave this account (team badges, Fiber Lifetime).
     pub server_badges: Vec<String>,
+    /// Which picture and banner the SUBNET server holds for this profile (0: none yet).
+    pub avatar_v: i64,
+    pub banner_v: i64,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]

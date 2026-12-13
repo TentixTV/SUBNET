@@ -63,12 +63,13 @@ export component AuthView inherits Rectangle {
     in property <bool> busy;
     in-out property <bool> creating: false;
     callback login(string, string, bool);
-    callback create(string, string, string, string, bool);
+    callback create(string, string, string, string, string, bool);
     callback clear-error();
 
     property <string> username;
     property <string> display-name;
     property <string> email;
+    property <string> phone;
     property <string> password;
     property <string> password2;
     property <bool> remember: true;
@@ -150,6 +151,10 @@ export component AuthView inherits Rectangle {
                 open: creating;
                 Field { label: "E-Mail-Adresse"; placeholder: "du@beispiel.de"; text <=> root.email; accepted => { root.submit(); } }
             }
+            Reveal {
+                open: creating;
+                Field { label: "Telefonnummer"; placeholder: "+49 170 1234567"; text <=> root.phone; accepted => { root.submit(); } }
+            }
             Rectangle { height: creating ? 12px : 16px; }
             Field { label: "Passwort"; placeholder: "Mindestens 8 Zeichen"; password: true; text <=> root.password; accepted => { root.submit(); } }
             Reveal {
@@ -219,8 +224,9 @@ export component AuthView inherits Rectangle {
         local-error = "";
         if creating {
             if email == "" { local-error = "Bitte gib deine E-Mail-Adresse an."; return; }
+            if phone == "" { local-error = "Bitte gib deine Telefonnummer an."; return; }
             if password != password2 { local-error = "Die Passwörter stimmen nicht überein."; return; }
-            root.create(username, display-name == "" ? username : display-name, email, password, remember);
+            root.create(username, display-name == "" ? username : display-name, email, phone, password, remember);
         } else {
             root.login(username, password, remember);
         }

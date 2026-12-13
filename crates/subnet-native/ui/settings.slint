@@ -87,7 +87,8 @@ component AccountPage inherits VerticalLayout {
                     Card {
                         Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
                         Row { title: "Benutzername"; desc: "@" + Ui.username + " · kann nicht geändert werden"; }
-                        Row { title: "E-Mail-Adresse"; desc: Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: Ui.email != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
+                        Row { title: "E-Mail-Adresse"; desc: Ui.c-email != "" ? Ui.c-email : Ui.email != "" ? Ui.email : "Noch keine angegeben"; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
+                        Row { title: "Telefonnummer"; desc: Ui.c-phone != "" ? Ui.c-phone : "Noch keine angegeben, bitte nachtragen"; Btn { kind: "ghost"; text: Ui.c-phone != "" ? "Ändern" : "Hinzufügen"; clicked => { Ui.account-error = ""; Ui.account-dialog = "email"; } } }
                         Row {
                             title: "SUBNET-ID"; desc: Ui.subnet-id; last: true;
                             Btn { kind: "ghost"; text: copied ? "Kopiert" : "Kopieren"; clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; } }
@@ -628,21 +629,26 @@ component NameDialog inherits Rectangle {
 }
 
 component EmailDialog inherits Rectangle {
-    property <string> mail: Ui.email;
+    property <string> mail: Ui.c-email != "" ? Ui.c-email : Ui.email;
+    property <string> phone: Ui.c-phone;
     Modal {
-        title: Ui.email != "" ? "E-Mail-Adresse ändern" : "E-Mail-Adresse hinzufügen";
+        title: "Kontaktdaten";
         close => { Ui.account-dialog = ""; }
         Rectangle { height: 16px; }
         FormLabel { text: "E-Mail-Adresse"; }
         Rectangle { height: 6px; }
-        Input { placeholder: "du@beispiel.de"; text <=> mail; edited(t) => { mail = t; } accepted => { Ui.change-email(mail); } init => { self.focus(); } }
+        Input { placeholder: "du@beispiel.de"; text <=> mail; edited(t) => { mail = t; } init => { self.focus(); } }
+        Rectangle { height: 14px; }
+        FormLabel { text: "Telefonnummer"; }
+        Rectangle { height: 6px; }
+        Input { placeholder: "+49 170 1234567"; text <=> phone; edited(t) => { phone = t; } accepted => { Ui.change-email(mail, phone); } }
         Rectangle { height: 8px; }
-        Text { text: "Sie bleibt auf diesem PC und ist für andere nicht sichtbar."; color: Theme.mist-dim; font-size: 13px; wrap: word-wrap; }
+        Text { text: "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."; color: Theme.mist-dim; font-size: 13px; wrap: word-wrap; }
         if Ui.account-error != "": Rectangle { height: 10px; }
         if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         DialogFooter {
             Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.account-dialog = ""; } }
-            Btn { text: "Speichern"; enabled: mail != ""; clicked => { Ui.change-email(mail); } }
+            Btn { text: "Speichern"; enabled: mail != "" && phone != ""; clicked => { Ui.change-email(mail, phone); } }
         }
     }
 }
@@ -725,7 +731,7 @@ export component Settings inherits Rectangle {
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-users", label: "Alle Konten" }] },
+              subs: [{ id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",

@@ -28,6 +28,12 @@ pub struct Friend {
     pub test: bool,
     /// Known from the SUBNET server, so it follows the server's list.
     pub from_server: bool,
+    /// Their picture and banner as the server last showed them (files in the media folder).
+    pub avatar: Option<String>,
+    pub banner: Option<String>,
+    pub avatar_v: i64,
+    pub banner_v: i64,
+    pub bio: String,
 }
 
 impl Friend {
@@ -75,6 +81,7 @@ pub fn ensure_test_friend(d: &mut UserData) {
         since: now_secs().saturating_sub(124 * 86_400),
         test: true,
         from_server: false,
+        ..Default::default()
     });
     d.dms.push(Message {
         id: new_id(),

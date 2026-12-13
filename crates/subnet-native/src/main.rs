@@ -872,6 +872,8 @@ fn friend_of(acc: &Account, state: &str) -> social::Friend {
 
 thread_local! {
     static ADMIN_ALL: RefCell<Vec<AdminUser>> = const { RefCell::new(Vec::new()) };
+    /// Picture and banner picked for an account the founder is about to create.
+    static NEW_PICS: RefCell<(Option<PathBuf>, Option<PathBuf>)> = const { RefCell::new((None, None)) };
 }
 
 fn admin_filter(ui: &AppWindow) {
@@ -888,6 +890,7 @@ fn admin_filter(ui: &AppWindow) {
 fn sync_me(ui: &AppWindow, me: &str, token: &str) {
     let balance = APP.with(|a| a.borrow().as_ref().and_then(|a| a.borrow().data().map(|d| d.wallet.balance_cents))).unwrap_or(0);
     let (w, me, token) = (ui.as_weak(), me.to_string(), token.to_string());
+    let tok2 = token.clone();
     std::thread::spawn(move || {
         let r = net::me(&token);
         if r.is_ok() {
@@ -902,6 +905,11 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
             match r {
                 Ok(info) => {
                     let g = ui.global::<Ui>();
+                    let server_looks = info.looks.clone();
+                    g.set_is_founder(info.badges.iter().any(|b| b == "founder"));
+                    g.set_lifetime_uplinks(info.lifetime_uplinks as i32);
+                    g.set_c_email(info.email.clone().into());
+                    g.set_c_phone(info.phone.clone().into());
                     g.set_is_admin(info.admin);
                     g.set_is_mod(info.moderator || info.admin);
                     if info.admin || info.moderator {
@@ -929,6 +937,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     if changed.unwrap_or(false) {
                         refresh(&ui, &mut app);
                     }
+                    sync_looks(&ui, &mut app, &me, &tok2, server_looks);
                 }
                 Err(net::NetError::Said(403, msg)) => {
                     net::forget_token(&app.dir, &me);
@@ -938,6 +947,125 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                 }
                 _ => {}
             }
+        });
+    });
+}
+
+/// Keeps your picture and banner the same here and on the SUBNET server:
+/// a newer one there comes down, one that only lives here goes up.
+fn sync_looks(ui: &AppWindow, app: &mut App, me: &str, token: &str, server: net::Looks) {
+    let Some(d) = app.data() else { return };
+    let p = d.profile.clone();
+    let mut down: Vec<(String, &'static str, i64)> = Vec::new();
+    let mut up: Vec<(&'static str, Vec<u8>)> = Vec::new();
+    for (kind, file, local_v, server_v) in [("avatar", &p.avatar, p.avatar_v, server.avatar_v), ("banner", &p.banner, p.banner_v, server.banner_v)] {
+        if server_v > 0 && server_v != local_v {
+            down.push((me.to_string(), kind, server_v));
+        } else if server_v == 0 && local_v == 0 {
+            if let Some(bytes) = file.as_ref().and_then(|f| fs::read(app.media.dir().join(f)).ok()) {
+                up.push((kind, bytes));
+            }
+        }
+    }
+    let text_differs = server.bio != p.bio || (!p.accent_color.is_empty() && server.accent != p.accent_color);
+    if down.is_empty() && up.is_empty() && !text_differs {
+        return;
+    }
+    let display = app.me.as_ref().map(|m| m.display_name.clone()).unwrap_or_default();
+    let (w, me, token) = (ui.as_weak(), me.to_string(), token.to_string());
+    std::thread::spawn(move || {
+        if text_differs {
+            let _ = net::set_profile(&token, &display, &p.bio, &p.accent_color);
+        }
+        let ups: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
+        let downs: Vec<(&'static str, i64, Vec<u8>)> = down.into_iter().filter_map(|(id, k, v)| net::picture(&id, k).map(|b| (k, v, b))).collect();
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
+                return;
+            }
+            let saved: Vec<(&'static str, i64, String)> = downs.iter().filter_map(|(k, v, b)| app.media.save(b).ok().map(|n| (*k, *v, n))).collect();
+            let _ = app.update(move |d, _| {
+                for (k, v) in &ups {
+                    if *k == "avatar" { d.profile.avatar_v = *v } else { d.profile.banner_v = *v }
+                }
+                for (k, v, name) in &saved {
+                    if *k == "avatar" {
+                        d.profile.avatar = Some(name.clone());
+                        d.profile.avatar_v = *v;
+                    } else {
+                        d.profile.banner = Some(name.clone());
+                        d.profile.banner_v = *v;
+                    }
+                }
+                Ok(())
+            });
+            refresh(&ui, &mut app);
+        });
+    });
+}
+
+/// Sends a saved profile to the SUBNET server, so friends on other PCs see it.
+fn push_looks(ui: &AppWindow, app: &mut App, before: (Option<String>, Option<String>)) {
+    let Some(me) = app.me.clone() else { return };
+    let Some(token) = net::token(&app.dir, &me.id) else { return };
+    let Some(d) = app.data() else { return };
+    let p = d.profile.clone();
+    let read = |f: &Option<String>| f.as_ref().and_then(|f| fs::read(app.media.dir().join(f)).ok()).unwrap_or_default();
+    let mut up: Vec<(&'static str, Vec<u8>)> = Vec::new();
+    if p.avatar != before.0 { up.push(("avatar", read(&p.avatar))); }
+    if p.banner != before.1 { up.push(("banner", read(&p.banner))); }
+    let (w, id) = (ui.as_weak(), me.id.clone());
+    std::thread::spawn(move || {
+        let _ = net::set_profile(&token, &me.display_name, &p.bio, &p.accent_color);
+        let done: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(_ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != id).unwrap_or(true) {
+                return;
+            }
+            let _ = app.update(move |d, _| {
+                for (k, v) in &done {
+                    if *k == "avatar" { d.profile.avatar_v = *v } else { d.profile.banner_v = *v }
+                }
+                Ok(())
+            });
+        });
+    });
+}
+
+/// Brings down the pictures of friends that changed on the server.
+fn fetch_friend_pictures(ui: &AppWindow, me: &str, jobs: Vec<(String, &'static str, i64)>) {
+    if jobs.is_empty() {
+        return;
+    }
+    let (w, me) = (ui.as_weak(), me.to_string());
+    std::thread::spawn(move || {
+        let got: Vec<(String, &'static str, i64, Vec<u8>)> = jobs.into_iter().filter_map(|(id, k, v)| net::picture(&id, k).map(|b| (id, k, v, b))).collect();
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
+                return;
+            }
+            let saved: Vec<(String, &'static str, i64, String)> = got.iter().filter_map(|(id, k, v, b)| app.media.save(b).ok().map(|n| (id.clone(), *k, *v, n))).collect();
+            let _ = app.update(move |d, _| {
+                for (id, k, v, name) in &saved {
+                    if let Some(f) = d.friends.iter_mut().find(|f| &f.id == id) {
+                        if *k == "avatar" {
+                            f.avatar = Some(name.clone());
+                            f.avatar_v = *v;
+                        } else {
+                            f.banner = Some(name.clone());
+                            f.banner_v = *v;
+                        }
+                    }
+                }
+                Ok(())
+            });
+            refresh(&ui, &mut app);
         });
     });
 }
@@ -1098,17 +1226,33 @@ fn sync_friends(ui: &AppWindow) {
             if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
                 return;
             }
-            let ids: Vec<String> = list.iter().map(|(acc, _, _)| acc.id.clone()).collect();
-            let online: Vec<String> = list.iter().filter(|(_, _, on)| *on).map(|(acc, _, _)| acc.id.clone()).collect();
+            let ids: Vec<String> = list.iter().map(|(acc, _, _, _)| acc.id.clone()).collect();
+            let online: Vec<String> = list.iter().filter(|(_, _, on, _)| *on).map(|(acc, _, _, _)| acc.id.clone()).collect();
             let online_changed = ONLINE.with(|o| {
                 let mut o = o.borrow_mut();
                 let changed = *o != online;
                 *o = online;
                 changed
             });
+            let mut jobs: Vec<(String, &'static str, i64)> = Vec::new();
+            if let Some(d) = app.data() {
+                for (acc, _, _, l) in &list {
+                    let old = d.friends.iter().find(|f| f.id == acc.id);
+                    if l.avatar_v > 0 && old.map(|f| f.avatar_v) != Some(l.avatar_v) { jobs.push((acc.id.clone(), "avatar", l.avatar_v)); }
+                    if l.banner_v > 0 && old.map(|f| f.banner_v) != Some(l.banner_v) { jobs.push((acc.id.clone(), "banner", l.banner_v)); }
+                }
+            }
             let changed = app.update(move |d, _| {
                 let before = d.friends.clone();
-                for (acc, state, _) in &list {
+                for (acc, _, _, l) in &list {
+                    if let Some(x) = d.friends.iter_mut().find(|x| x.id == acc.id) {
+                        x.bio = l.bio.clone();
+                        if !l.accent.is_empty() { x.accent = l.accent.clone(); }
+                        if l.avatar_v == 0 { x.avatar = None; x.avatar_v = 0; }
+                        if l.banner_v == 0 { x.banner = None; x.banner_v = 0; }
+                    }
+                }
+                for (acc, state, _, _) in &list {
                     let state = match state.as_str() { "friends" => "friend", "outgoing" => "out", _ => "in" };
                     let f = friend_of(acc, state);
                     match d.friends.iter_mut().find(|x| x.id == f.id) {
@@ -1127,6 +1271,8 @@ fn sync_friends(ui: &AppWindow) {
             if changed.unwrap_or(false) || online_changed {
                 refresh(&ui, &mut app);
             }
+            drop(app);
+            fetch_friend_pictures(&ui, &me, jobs);
         });
     });
 }
@@ -1973,7 +2119,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 let (dir, mv) = (app.dir.clone(), acc.clone());
                                 let p = pass.clone();
                                 std::thread::spawn(move || {
-                                    if let Ok((_, tok)) = net::register(&mv.id, &mv.username, &mv.display_name, &mv.email, &p) {
+                                    if let Ok((_, tok)) = net::register(&mv.id, &mv.username, &mv.display_name, &mv.email, "", &p, false) {
                                         net::save_token(&dir, &mv.id, &tok);
                                     }
                                 });
@@ -1992,7 +2138,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let w = ui.as_weak();
-        ui.on_create_account(move |user, name, email, pass, remember| {
+        ui.on_create_account(move |user, name, email, phone, pass, remember| {
             let Some(ui) = w.upgrade() else { return };
             let email = match subnet_core::account::normalize_email(&email) {
                 Ok(e) => e,
@@ -2000,10 +2146,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 Err(e) => return ui.set_auth_error(auth_error(e.code()).into()),
             };
             ui.set_auth_busy(true);
-            let (user, name, pass, w) = (user.trim().to_lowercase(), name.trim().to_string(), pass.to_string(), w.clone());
+            let (user, name, pass, phone, w) = (user.trim().to_lowercase(), name.trim().to_string(), pass.to_string(), phone.to_string(), w.clone());
             let id = subnet_core::account::new_id();
             std::thread::spawn(move || {
-                let r = net::register(&id, &user, if name.is_empty() { &user } else { &name }, &email, &pass);
+                let r = net::register(&id, &user, if name.is_empty() { &user } else { &name }, &email, &phone, &pass, true);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     ui.set_auth_busy(false);
@@ -3208,17 +3354,36 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         refresh(&ui, &mut app);
     });
-    on!(ui, app, on_change_email, |ui, app, email| {
+    on!(ui, app, on_change_email, |ui, app, email, phone| {
         let g = ui.global::<Ui>();
         let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
-        match app.accounts.set_email(&id, &email) {
-            Ok(acc) => {
-                app.me = Some(acc);
-                g.set_account_dialog("".into());
-            }
-            Err(e) => g.set_account_error(auth_error(e.code()).into()),
-        }
-        refresh(&ui, &mut app);
+        let Some(token) = net::token(&app.dir, &id) else {
+            g.set_account_error("Melde dich einmal neu an, dann geht das.".into());
+            return;
+        };
+        let (w, email, phone) = (ui.as_weak(), email.trim().to_string(), phone.trim().to_string());
+        std::thread::spawn(move || {
+            let r = net::set_contact(&token, &email, &phone);
+            let _ = slint::invoke_from_event_loop(move || {
+                let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                let mut app = a.borrow_mut();
+                let g = ui.global::<Ui>();
+                match r {
+                    Ok(()) => {
+                        if let Ok(acc) = app.accounts.set_email(&id, &email) {
+                            app.me = Some(acc);
+                        }
+                        g.set_c_email(email.into());
+                        g.set_c_phone(phone.into());
+                        g.set_account_dialog("".into());
+                        g.set_toast("Kontaktdaten gespeichert".into());
+                    }
+                    Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
+                    Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                }
+                refresh(&ui, &mut app);
+            });
+        });
     });
     on!(ui, app, on_change_password, |ui, app, current, next, confirm| {
         let g = ui.global::<Ui>();
@@ -3226,7 +3391,29 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_account_error("Die neuen Passwörter stimmen nicht überein.".into());
             return;
         }
-        let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let Some(me) = app.me.clone() else { return };
+        let id = me.id.clone();
+        if let Some(token) = net::token(&app.dir, &id) {
+            let (w, current, next) = (ui.as_weak(), current.to_string(), next.to_string());
+            std::thread::spawn(move || {
+                let r = net::change_password(&token, &current, &next);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                    let app = a.borrow_mut();
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(()) => {
+                            let _ = app.accounts.mirror(&me, &next);
+                            g.set_account_dialog("".into());
+                            g.set_toast("Passwort geändert".into());
+                        }
+                        Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
+                        Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar. Dein Passwort bleibt wie es ist.".into()),
+                    }
+                });
+            });
+            return;
+        }
         match app.accounts.change_password(&id, &current, &next) {
             Ok(()) => {
                 g.set_account_dialog("".into());
@@ -3319,6 +3506,7 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         }
         let (avatar, banner) = (app.draft_avatar.clone(), app.draft_banner.clone());
+        let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
         let (bio, status, accent) = (g.get_d_bio().trim().to_string(), g.get_d_status().trim().to_string(), hex(g.get_d_accent()));
         let pronouns = g.get_d_pronouns().trim().to_string();
         let r = app.update(|d, _| {
@@ -3333,7 +3521,10 @@ fn main() -> Result<(), slint::PlatformError> {
         });
         refresh(&ui, &mut app);
         match r {
-            Ok(()) => reset_draft(&ui, &mut app),
+            Ok(()) => {
+                push_looks(&ui, &mut app, before);
+                reset_draft(&ui, &mut app);
+            }
             Err(e) => g.set_d_error(e.into()),
         }
     });
@@ -4247,6 +4438,9 @@ fn main() -> Result<(), slint::PlatformError> {
                             badges: model(u.badges.into_iter().map(SharedString::from).collect()),
                             balance: wallet::euro(u.balance_cents).into(),
                             fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
+                            lifetime: u.fiber_lifetime,
+                            uplinks: u.uplinks_lifetime as i32,
+                            phone: u.phone.into(),
                         }).collect()); admin_filter(&ui); }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
                         Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
@@ -4274,6 +4468,9 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "unban" => "Konto entsperrt.".to_string(),
                                 "badge_add" => format!("Abzeichen vergeben: {name}."),
                                 "badge_remove" => format!("Abzeichen entfernt: {name}."),
+                                "fiber_revoke" => "Fiber Lifetime entzogen.".to_string(),
+                                "uplinks" => format!("{months} Lifetime-{} vergeben.", if months == 1 { "Uplink" } else { "Uplinks" }),
+                                "uplinks_revoke" => "Alle Lifetime-Uplinks entzogen.".to_string(),
                                 _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
                                 _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
                             }.into());
@@ -4310,6 +4507,65 @@ fn main() -> Result<(), slint::PlatformError> {
                     g.set_admin_msg("Auf diesem PC fehlt der Team-Schlüssel, darum geht hier kein Code.".into());
                 }
             }
+        });
+    }
+
+    on!(ui, app, on_admin_pick, |ui, app, which| {
+        drop(app);
+        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        let Some(file) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() else { return };
+        let name: String = file.file_name().map(|n| n.to_string_lossy().chars().take(24).collect()).unwrap_or_default();
+        let g = ui.global::<Ui>();
+        if which == "avatar" {
+            NEW_PICS.with(|p| p.borrow_mut().0 = Some(file));
+            g.set_na_avatar(name.into());
+        } else {
+            NEW_PICS.with(|p| p.borrow_mut().1 = Some(file));
+            g.set_na_banner(name.into());
+        }
+    });
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_create(move |user, name, email, phone, pass, bio| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let (avatar, banner) = NEW_PICS.with(|p| p.borrow().clone());
+            let read = |f: Option<std::path::PathBuf>| f.and_then(|f| fs::read(f).ok());
+            let (avatar, banner) = (read(avatar), read(banner));
+            if avatar.as_ref().map(|b| b.len() > 6 * 1024 * 1024).unwrap_or(false) || banner.as_ref().map(|b| b.len() > 6 * 1024 * 1024).unwrap_or(false) {
+                g.set_admin_ok(false);
+                g.set_admin_msg("Bilder dürfen höchstens 6 MB groß sein.".into());
+                return;
+            }
+            g.set_na_busy(true);
+            let user = user.trim().to_lowercase();
+            let name = if name.trim().is_empty() { user.clone() } else { name.trim().to_string() };
+            let (email, phone, pass, bio, w) = (email.trim().to_string(), phone.to_string(), pass.to_string(), bio.trim().to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::admin_create(&token, &user, &name, &email, &phone, &pass, &bio).and_then(|id| {
+                    if let Some(b) = avatar { net::admin_picture(&token, &id, "avatar", b)?; }
+                    if let Some(b) = banner { net::admin_picture(&token, &id, "banner", b)?; }
+                    Ok(id)
+                });
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_na_busy(false);
+                    match r {
+                        Ok(_) => {
+                            NEW_PICS.with(|p| *p.borrow_mut() = (None, None));
+                            g.set_na_avatar("".into());
+                            g.set_na_banner("".into());
+                            g.set_admin_ok(true);
+                            g.set_admin_msg(format!("Konto @{user} angelegt. Es kann sich jetzt mit seinem Passwort anmelden.").into());
+                            g.invoke_admin_refresh();
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
         });
     }
 

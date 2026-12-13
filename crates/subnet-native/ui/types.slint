@@ -86,6 +86,9 @@ export struct AdminUser {
     badges: [string],
     balance: string,
     fiber: string,
+    lifetime: bool,
+    uplinks: int,
+    phone: string,
 }
 
 export struct FriendItem {
@@ -115,6 +118,9 @@ export struct FriendItem {
     unread: int,
     has-image: bool,
     img: image,
+    has-banner: bool,
+    banner: image,
+    bio: string,
     group: bool,
     members: int,
 }
