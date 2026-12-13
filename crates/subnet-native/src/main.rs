@@ -22,6 +22,7 @@ mod emojigg;
 mod camera;
 mod updater;
 mod net;
+mod mail;
 mod teamcodes;
 use subnet_core::groups;
 mod emoji;
@@ -942,6 +943,139 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
 }
 
 /// Fetches the friend list from the SUBNET server and merges it in.
+thread_local! {
+    /// Friends the server says are online right now.
+    static ONLINE: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// Whose key was handed to the server in this run.
+    static KEY_SENT: RefCell<String> = const { RefCell::new(String::new()) };
+    /// Chat events that could not go out yet; tried again on the next round.
+    static OUTBOX: RefCell<Vec<(String, serde_json::Value)>> = const { RefCell::new(Vec::new()) };
+    static MAIL_BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn is_online(id: &str) -> bool {
+    ONLINE.with(|o| o.borrow().iter().any(|x| x == id))
+}
+
+/// True when this chat partner lives on another PC and gets messages over the network.
+fn remote_peer(app: &App, peer: &str) -> bool {
+    !friends::is_test(peer) && app.accounts.get(peer).is_err() && app.data().map(|d| d.friends.iter().any(|f| f.id == peer && f.from_server && f.is_friend())).unwrap_or(false)
+}
+
+/// Sends one chat event to a friend on another PC, in the background.
+fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
+    if !remote_peer(app, peer) {
+        return;
+    }
+    let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+    let Some(token) = net::token(&app.dir, &me) else { return };
+    let (dir, peer, w) = (app.dir.clone(), peer.to_string(), ui.as_weak());
+    std::thread::spawn(move || {
+        let r = mail::send(&dir, &me, &token, &peer, body.clone());
+        let _ = slint::invoke_from_event_loop(move || match r {
+            Ok(()) => {}
+            Err(net::NetError::Offline) => OUTBOX.with(|o| o.borrow_mut().push((peer, body))),
+            Err(net::NetError::Said(_, m)) => {
+                OUTBOX.with(|o| o.borrow_mut().push((peer, body)));
+                if let Some(ui) = w.upgrade() { ui.global::<Ui>().set_toast(m.into()); }
+            }
+        });
+    });
+}
+
+/// Picks up new messages, edits, deletes and reactions from friends on other PCs.
+fn poll_mail(ui: &AppWindow) {
+    if MAIL_BUSY.with(|b| b.get()) {
+        return;
+    }
+    let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+    let (dir, me) = {
+        let app = a.borrow();
+        let Some(me) = app.me.clone() else { return };
+        (app.dir.clone(), me.id)
+    };
+    let Some(token) = net::token(&dir, &me) else { return };
+    let waiting: Vec<(String, serde_json::Value)> = OUTBOX.with(|o| std::mem::take(&mut *o.borrow_mut()));
+    MAIL_BUSY.with(|b| b.set(true));
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let mut still = Vec::new();
+        for (to, body) in waiting {
+            if mail::send(&dir, &me, &token, &to, body.clone()).is_err() {
+                still.push((to, body));
+            }
+        }
+        let got = mail::fetch(&dir, &me, &token).unwrap_or_default();
+        let _ = slint::invoke_from_event_loop(move || {
+            MAIL_BUSY.with(|b| b.set(false));
+            OUTBOX.with(|o| o.borrow_mut().extend(still));
+            if got.is_empty() {
+                return;
+            }
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let mut app = a.borrow_mut();
+            if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
+                return;
+            }
+            let mut fresh_from: Vec<String> = Vec::new();
+            let _ = app.update(|d, _| {
+                for e in &got {
+                    // only friends can write; everything else is dropped
+                    if !d.friends.iter().any(|f| f.id == e.from && f.is_friend()) {
+                        continue;
+                    }
+                    let b = &e.body;
+                    let id = b["id"].as_str().unwrap_or_default();
+                    if id.is_empty() || id.len() > 64 {
+                        continue;
+                    }
+                    match b["k"].as_str().unwrap_or_default() {
+                        "msg" => {
+                            let text: String = b["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect();
+                            if text.trim().is_empty() || d.dms.iter().any(|m| m.id == id) {
+                                continue;
+                            }
+                            let now = subnet_core::account::now_secs();
+                            let at = b["ts"].as_u64().unwrap_or(now).min(now);
+                            d.dms.push(subnet_core::userdata::Message { id: id.into(), channel_id: e.from.clone(), author_id: e.from.clone(), content: text, created_at: at, edited_at: None, reactions: Vec::new() });
+                            fresh_from.push(e.from.clone());
+                        }
+                        "edit" => {
+                            if let Some(m) = d.dms.iter_mut().find(|m| m.id == id && m.author_id == e.from) {
+                                m.content = b["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect();
+                                m.edited_at = Some(subnet_core::account::now_secs());
+                            }
+                        }
+                        "del" => d.dms.retain(|m| !(m.id == id && m.author_id == e.from)),
+                        "react" => {
+                            let emoji: String = b["e"].as_str().unwrap_or_default().chars().take(64).collect();
+                            if let Some(m) = d.dms.iter_mut().find(|m| m.id == id && (m.channel_id == e.from || m.author_id == e.from)) {
+                                if !emoji.is_empty() { userdata::toggle_reaction(m, &emoji, &e.from); }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                d.dms.sort_by_key(|m| m.created_at);
+                Ok(())
+            });
+            if !fresh_from.is_empty() {
+                let g = ui.global::<Ui>();
+                let open = g.get_view() == "dm" && fresh_from.iter().all(|f| *f == app.dm) && g.get_overlay().is_empty();
+                if let Some(s) = app.data().map(|d| d.settings).filter(|_| !open) {
+                    if s.ui_sounds {
+                        app.sound.play("message", s.sound_volume);
+                    }
+                }
+            }
+            refresh(&ui, &mut app);
+            if !fresh_from.is_empty() {
+                bump_scroll(&ui);
+            }
+        });
+    });
+}
+
 fn sync_friends(ui: &AppWindow) {
     let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
     let (dir, me) = {
@@ -951,6 +1085,10 @@ fn sync_friends(ui: &AppWindow) {
     };
     let Some(token) = net::token(&dir, &me) else { return };
     sync_me(ui, &me, &token);
+    if KEY_SENT.with(|k| k.replace(me.clone())) != me {
+        let (dir, me, token) = (dir.clone(), me.clone(), token.clone());
+        std::thread::spawn(move || mail::publish(&dir, &me, &token));
+    }
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let Ok(list) = net::friends(&token) else { return };
@@ -960,10 +1098,17 @@ fn sync_friends(ui: &AppWindow) {
             if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
                 return;
             }
-            let ids: Vec<String> = list.iter().map(|(acc, _)| acc.id.clone()).collect();
+            let ids: Vec<String> = list.iter().map(|(acc, _, _)| acc.id.clone()).collect();
+            let online: Vec<String> = list.iter().filter(|(_, _, on)| *on).map(|(acc, _, _)| acc.id.clone()).collect();
+            let online_changed = ONLINE.with(|o| {
+                let mut o = o.borrow_mut();
+                let changed = *o != online;
+                *o = online;
+                changed
+            });
             let changed = app.update(move |d, _| {
                 let before = d.friends.clone();
-                for (acc, state) in &list {
+                for (acc, state, _) in &list {
                     let state = match state.as_str() { "friends" => "friend", "outgoing" => "out", _ => "in" };
                     let f = friend_of(acc, state);
                     match d.friends.iter_mut().find(|x| x.id == f.id) {
@@ -979,7 +1124,7 @@ fn sync_friends(ui: &AppWindow) {
                 }
                 Ok(d.friends != before)
             });
-            if changed.unwrap_or(false) {
+            if changed.unwrap_or(false) || online_changed {
                 refresh(&ui, &mut app);
             }
         });
@@ -1694,10 +1839,17 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         }
     }
+    let mail_poll = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        mail_poll.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(2500), move || {
+            if let Some(ui) = w.upgrade() { poll_mail(&ui); }
+        });
+    }
     let friend_sync = slint::Timer::default();
     {
         let w = ui.as_weak();
-        friend_sync.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(20), move || {
+        friend_sync.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(10), move || {
             if let Some(ui) = w.upgrade() { sync_friends(&ui); }
         });
     }
@@ -1987,7 +2139,10 @@ fn main() -> Result<(), slint::PlatformError> {
             let peer = app.dm.clone();
             let Some(me) = app.me.clone() else { return };
             let t = text.clone();
-            let _ = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &t)));
+            let sent = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &t)));
+            if let Ok(Some(m)) = sent {
+                send_event(&ui, &app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at }));
+            }
             if friends::is_test(&peer) {
                 // the test friend types for a moment, then answers
                 let g = ui.global::<Ui>();
@@ -2055,13 +2210,17 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_edit_message, |ui, app, id, text| {
         if ui.global::<Ui>().get_view() == "dm" {
             let t = text.trim().to_string();
-            let _ = app.update(|d, me| {
-                if let Some(m) = d.dms.iter_mut().find(|m| m.id == id.as_str() && m.author_id == me) {
-                    m.content = t;
+            let t2 = t.clone();
+            let peer = app.update(|d, me| {
+                Ok(d.dms.iter_mut().find(|m| m.id == id.as_str() && m.author_id == me).map(|m| {
+                    m.content = t2;
                     m.edited_at = Some(subnet_core::account::now_secs());
-                }
-                Ok(())
+                    m.channel_id.clone()
+                }))
             });
+            if let Ok(Some(peer)) = peer {
+                send_event(&ui, &app, &peer, serde_json::json!({ "k": "edit", "id": id.to_string(), "t": t }));
+            }
             refresh(&ui, &mut app);
             return;
         }
@@ -2392,22 +2551,29 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_react, |ui, app, id, emoji| {
         let dm = ui.global::<Ui>().get_view() == "dm";
         let server = app.server.clone();
-        let _ = app.update(|d, me| {
+        let peer = app.update(|d, me| {
             let list = if dm { Some(&mut d.dms) } else { d.servers.iter_mut().find(|s| s.id == server).map(|s| &mut s.messages) };
-            if let Some(m) = list.and_then(|l| l.iter_mut().find(|m| m.id == id.as_str())) {
+            Ok(list.and_then(|l| l.iter_mut().find(|m| m.id == id.as_str())).map(|m| {
                 userdata::toggle_reaction(m, &emoji, me);
-            }
-            Ok(())
+                m.channel_id.clone()
+            }))
         });
+        if let (true, Ok(Some(peer))) = (dm, peer) {
+            send_event(&ui, &app, &peer, serde_json::json!({ "k": "react", "id": id.to_string(), "e": emoji.to_string() }));
+        }
         ui.global::<Ui>().set_react_for("".into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_delete_message, |ui, app, id| {
         if ui.global::<Ui>().get_view() == "dm" {
-            let _ = app.update(|d, me| {
+            let peer = app.update(|d, me| {
+                let peer = d.dms.iter().find(|m| m.id == id.as_str() && m.author_id == me).map(|m| m.channel_id.clone());
                 d.dms.retain(|m| !(m.id == id.as_str() && m.author_id == me));
-                Ok(())
+                Ok(peer)
             });
+            if let Ok(Some(peer)) = peer {
+                send_event(&ui, &app, &peer, serde_json::json!({ "k": "del", "id": id.to_string() }));
+            }
             refresh(&ui, &mut app);
             return;
         }

@@ -53,6 +53,15 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS badges TEXT[] NOT NULL DEFAULT '{}
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS balance_cents BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS e2e_key TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS mail (
+    id TEXT PRIMARY KEY,
+    sender TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    recipient TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL,
+    created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mail_recipient ON mail (recipient, created_at);
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
     reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -446,7 +455,8 @@ async fn friends(State(app): State<App>, headers: HeaderMap) -> Res {
             _ => "incoming",
         };
         if let Some(p) = profile(&app.db, other).await {
-            list.push(json!({ "account": p, "state": state }));
+            let seen = sqlx::query("SELECT last_seen FROM accounts WHERE id = $1").bind(other).fetch_optional(&app.db).await.ok().flatten().map(|r| r.get::<i64, _>(0)).unwrap_or(0);
+            list.push(json!({ "account": p, "state": state, "online": now() - seen < 40 }));
         }
     }
     Ok(Json(json!({ "friends": list })))
@@ -493,6 +503,10 @@ async fn main() {
         .route("/v1/admin/users", get(admin_users))
         .route("/v1/reports", post(report))
         .route("/v1/gifs", get(gifs))
+        .route("/v1/me/key", post(set_key))
+        .route("/v1/keys/{id}", get(get_key))
+        .route("/v1/mail", get(fetch_mail).post(send_mail))
+        .route("/v1/mail/ack", post(ack_mail))
         .route("/v1/mod/reports", get(reports))
         .route("/v1/mod/reports/{id}/close", post(close_report))
         .route("/v1/admin/users/{id}", post(admin_act))
@@ -544,4 +558,73 @@ async fn gifs(axum::extract::Query(g): axum::extract::Query<GifQuery>) -> Res {
     .ok_or_else(|| err(StatusCode::BAD_GATEWAY, "Die GIF-Suche ist gerade nicht erreichbar."))?;
     let v: Value = serde_json::from_str(&body).map_err(|_| err(StatusCode::BAD_GATEWAY, "Die GIF-Suche ist gerade nicht erreichbar."))?;
     Ok(Json(v))
+}
+
+#[derive(Deserialize)]
+struct KeyBody {
+    key: String,
+}
+
+/// The public half of the key messages to you are locked with. The private half never leaves your PC.
+async fn set_key(State(app): State<App>, headers: HeaderMap, Json(k): Json<KeyBody>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    if k.key.len() != 64 || !k.key.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(err(StatusCode::BAD_REQUEST, "Ungültiger Schlüssel."));
+    }
+    sqlx::query("UPDATE accounts SET e2e_key = $2 WHERE id = $1").bind(&me_id).bind(k.key.to_lowercase()).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn get_key(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
+    me(&app.db, &headers).await?;
+    let key = sqlx::query("SELECT e2e_key FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten().map(|r| r.get::<String, _>(0)).unwrap_or_default();
+    Ok(Json(json!({ "key": key })))
+}
+
+#[derive(Deserialize)]
+struct MailBody {
+    to: String,
+    payload: String,
+}
+
+/// Hands a locked message to the server. It waits there until the other PC picks it up.
+async fn send_mail(State(app): State<App>, headers: HeaderMap, Json(m): Json<MailBody>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    if m.payload.len() > 64_000 {
+        return Err(err(StatusCode::PAYLOAD_TOO_LARGE, "Die Nachricht ist zu groß."));
+    }
+    let ok = sqlx::query("SELECT 1 FROM friends WHERE ((a = $1 AND b = $2) OR (a = $2 AND b = $1)) AND state = 'friends'").bind(&me_id).bind(&m.to).fetch_optional(&app.db).await.ok().flatten().is_some();
+    if !ok {
+        return Err(err(StatusCode::FORBIDDEN, "Ihr seid nicht befreundet."));
+    }
+    let pending: i64 = sqlx::query("SELECT COUNT(*) FROM mail WHERE recipient = $1").bind(&m.to).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+    if pending > 5000 {
+        return Err(err(StatusCode::TOO_MANY_REQUESTS, "Der Posteingang ist gerade voll."));
+    }
+    sqlx::query("INSERT INTO mail (id, sender, recipient, payload, created_at) VALUES ($1, $2, $3, $4, $5)")
+        .bind(random_hex(12)).bind(&me_id).bind(&m.to).bind(&m.payload).bind(now())
+        .execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn fetch_mail(State(app): State<App>, headers: HeaderMap) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT id, sender, payload, created_at FROM mail WHERE recipient = $1 ORDER BY created_at LIMIT 300").bind(&me_id).fetch_all(&app.db).await.unwrap_or_default();
+    let list: Vec<Value> = rows.iter().map(|r| json!({ "id": r.get::<String, _>(0), "from": r.get::<String, _>(1), "payload": r.get::<String, _>(2), "at": r.get::<i64, _>(3) })).collect();
+    Ok(Json(json!({ "mail": list })))
+}
+
+#[derive(Deserialize)]
+struct Ack {
+    ids: Vec<String>,
+}
+
+async fn ack_mail(State(app): State<App>, headers: HeaderMap, Json(a): Json<Ack>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    sqlx::query("DELETE FROM mail WHERE recipient = $1 AND id = ANY($2)").bind(&me_id).bind(&a.ids).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+fn db_fail<E>(_: E) -> (StatusCode, Json<Value>) {
+    err(StatusCode::INTERNAL_SERVER_ERROR, "Der Server hat gerade ein Problem. Versuch es gleich noch mal.")
 }

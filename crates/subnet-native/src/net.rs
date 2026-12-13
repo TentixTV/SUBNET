@@ -23,7 +23,7 @@ fn agent() -> ureq::Agent {
     ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(8))).http_status_as_error(false).build().into()
 }
 
-fn call(method: &str, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Value, NetError> {
+pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Value, NetError> {
     let url = format!("{}{}", base(), path);
     let a = agent();
     let auth = token.map(|t| format!("Bearer {t}"));
@@ -72,9 +72,10 @@ pub fn register(id: &str, username: &str, display_name: &str, email: &str, passw
     Ok((acc, v["token"].as_str().unwrap_or_default().to_string()))
 }
 
-pub fn friends(token: &str) -> Result<Vec<(Account, String)>, NetError> {
+/// Friends with their state; the bool says whether they are online right now.
+pub fn friends(token: &str) -> Result<Vec<(Account, String, bool)>, NetError> {
     let v = call("GET", "/v1/friends", Some(token), None)?;
-    Ok(v["friends"].as_array().map(|l| l.iter().filter_map(|f| Some((account(f, "")?, f["state"].as_str()?.to_string()))).collect()).unwrap_or_default())
+    Ok(v["friends"].as_array().map(|l| l.iter().filter_map(|f| Some((account(f, "")?, f["state"].as_str()?.to_string(), f["online"].as_bool().unwrap_or(false)))).collect()).unwrap_or_default())
 }
 
 pub fn add_friend(token: &str, username: &str) -> Result<String, NetError> {

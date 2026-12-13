@@ -64,6 +64,10 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         role: if server_members.contains(&f.id) { "member".into() } else { SharedString::new() },
         ..Default::default()
     };
+    if !f.test && crate::is_online(&f.id) {
+        it.presence = "online".into();
+        it.presence_label = "Online".into();
+    }
     if f.test {
         it.presence = "online".into();
         it.presence_label = "Online".into();
