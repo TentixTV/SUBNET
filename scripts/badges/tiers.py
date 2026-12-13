@@ -334,27 +334,43 @@ def numeral(name, n):
         f.write(svg)
     return name
 
-# ---------------------------------------------------------------- account age, 16 tiers: the number is the badge
-# Every stage is its own number in its own material. No disc behind it; what grows
-# around the number (sparkles, rays, laurel, wings, orbit) shows how far along it is.
+# ---------------------------------------------------------------- account age, 15 tiers: the number is the badge
+# Every stage is its own number, cut from the app's display face, in its own
+# material. No disc behind it; what grows around it shows how far along it is.
+def _glyphs():
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+    from fontTools.pens.svgPathPen import SVGPathPen
+    font = TTFont(os.path.join(ROOT, "crates", "subnet-native", "ui", "fonts", "sora.ttf"))
+    font = instantiateVariableFont(font, {"wght": 800})
+    gs, cmap = font.getGlyphSet(), font.getBestCmap()
+    out = {}
+    for ch in "0123456789":
+        name = cmap[ord(ch)]
+        pen = SVGPathPen(gs)
+        gs[name].draw(pen)
+        out[ch] = (pen.getCommands(), gs[name].width)
+    return out
+
+GLYPHS = _glyphs()
+
 AGE = [
-    # text, unit, (top, mid, bottom), edge, glow, ornaments
-    ("1", "M", ("#fff1e2", "#e0955a", "#7a3e14"), "#3a1a08", "#e09a5a", ["s1"]),
-    ("2", "M", ("#fff0ea", "#ff8a5c", "#93361a"), "#40150a", "#ff9a6c", ["s2"]),
-    ("3", "M", ("#fff6e0", "#ffab2e", "#8f5208"), "#3d2204", "#ffbe4d", ["s2", "dots"]),
-    ("6", "M", ("#ffffff", "#b4c2da", "#5e6a86"), "#1d2638", "#b8d2ff", ["s3", "dots"]),
-    ("9", "M", ("#e6fffa", "#2fd8c4", "#0b6a64"), "#062e2b", "#4fe8d6", ["s3", "rays8"]),
-    ("1", "J", ("#fff7da", "#ffc24d", "#a8620e"), "#4f2c05", "#ffbf4d", ["s3", "laurel"]),
-    ("18", "M", ("#e6fff3", "#3ddc97", "#0f6b47"), "#052e1f", "#3ddc97", ["s3", "wings"]),
-    ("2", "J", ("#f2feff", "#8fe3ff", "#2f7fb3"), "#0a2c45", "#8fe3ff", ["s4", "laurel", "rays8"]),
-    ("3", "J", ("#eaf3ff", "#5b9bff", "#1d4aae"), "#0c1c5c", "#6fa8ff", ["s4", "wings", "rays8"]),
-    ("4", "J", ("#efeaff", "#7a6bff", "#3420a8"), "#170e5a", "#8a7bff", ["s4", "wings", "laurel"]),
-    ("5", "J", ("#f6ebff", "#b46bff", "#5a1fb0"), "#2a0d5c", "#c38bff", ["s4", "wings", "laurel", "rays12"]),
-    ("6", "J", ("#ffebfb", "#ff5fd0", "#9a1f86"), "#4a0a40", "#ff5fc0", ["s4", "shards", "laurel"]),
-    ("7", "J", ("#ffe9ee", "#ff4d6d", "#8a1430"), "#45081a", "#ff4d6d", ["s4", "orbit", "wings", "rays12"]),
-    ("8", "J", ("#eafff8", "#59e1d4", "#6a3dff"), "#10204a", "#59e1d4", ["s4", "wings", "laurel", "rays16"]),
-    ("9", "J", ("#ffffff", "#c9b6ff", "#5fd0ff"), "#221048", "#ff8fd8", ["s4", "orbit", "shards", "wings"]),
-    ("10", "J", ("#fffbe6", "#ffd25e", "#ff6fbf"), "#3c1430", "#ffd25e", ["s4", "orbit", "wings", "laurel", "rays16"]),
+    # number, (top, mid, bottom), edge, glow, ornaments
+    ("1", ("#fff1e2", "#e0955a", "#7a3e14"), "#3a1a08", "#e09a5a", ["s1"]),
+    ("2", ("#fff0ea", "#ff8a5c", "#93361a"), "#40150a", "#ff9a6c", ["s2"]),
+    ("3", ("#fff6e0", "#ffab2e", "#8f5208"), "#3d2204", "#ffbe4d", ["s2", "dots"]),
+    ("6", ("#ffffff", "#b4c2da", "#5e6a86"), "#1d2638", "#b8d2ff", ["s3", "dots"]),
+    ("9", ("#e6fffa", "#2fd8c4", "#0b6a64"), "#062e2b", "#4fe8d6", ["s3", "rays8"]),
+    ("1", ("#fff7da", "#ffc24d", "#a8620e"), "#4f2c05", "#ffbf4d", ["s3", "laurel"]),
+    ("2", ("#f2feff", "#8fe3ff", "#2f7fb3"), "#0a2c45", "#8fe3ff", ["s4", "laurel", "rays8"]),
+    ("3", ("#eaf3ff", "#5b9bff", "#1d4aae"), "#0c1c5c", "#6fa8ff", ["s4", "wings", "rays8"]),
+    ("4", ("#efeaff", "#7a6bff", "#3420a8"), "#170e5a", "#8a7bff", ["s4", "wings", "laurel"]),
+    ("5", ("#f6ebff", "#b46bff", "#5a1fb0"), "#2a0d5c", "#c38bff", ["s4", "wings", "laurel", "rays12"]),
+    ("6", ("#ffebfb", "#ff5fd0", "#9a1f86"), "#4a0a40", "#ff5fc0", ["s4", "shards", "laurel"]),
+    ("7", ("#ffe9ee", "#ff4d6d", "#8a1430"), "#45081a", "#ff4d6d", ["s4", "orbit", "wings", "rays12"]),
+    ("8", ("#eafff8", "#59e1d4", "#6a3dff"), "#10204a", "#59e1d4", ["s4", "wings", "laurel", "rays16"]),
+    ("9", ("#ffffff", "#c9b6ff", "#5fd0ff"), "#221048", "#ff8fd8", ["s4", "orbit", "shards", "wings"]),
+    ("10", ("#fffbe6", "#ffd25e", "#ff6fbf"), "#3c1430", "#ffd25e", ["s4", "orbit", "wings", "laurel", "rays16"]),
 ]
 
 
@@ -364,10 +380,9 @@ def branches(col, edge):
     for side in (-1, 1):
         pts = []
         for t in [i / 7 for i in range(8)]:
-            a = math.radians(118 + t * 100)  # from under the number up the side
+            a = math.radians(118 + t * 100)
             x = 32 + 24 * math.cos(a)
-            pts.append((x if side < 0 else 64 - x, 30.5 + 24 * math.sin(a)))
-        # simple stem along an arc
+            pts.append((x if side < 0 else 64 - x, 31.5 + 24 * math.sin(a)))
         d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts)
         out += f'<path d="{d}" stroke="{edge}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.9"/>'
         for i, (x, y) in enumerate(pts[1:], 1):
@@ -382,31 +397,31 @@ def branches(col, edge):
     return out
 
 
-def age_badge(name, text, unit, grad, edge, glow, orn):
+def age_badge(name, text, grad, edge, glow, orn):
     top, mid, bot = grad
-    h = 34.0 if len(text) == 1 else 27.0
-    k = h / 8
-    gap = 1.0
-    total = sum(WID.get(c, 5) for c in text) + gap * (len(text) - 1)
-    x0 = 32 - total * k / 2
-    y0 = 29.5 - h / 2
-    sw = 2.2
+    # glyph outlines in font units (y up); cap height of Sora digits is about 700
+    adv = sum(GLYPHS[c][1] for c in text) - 30 * (len(text) - 1)
+    h = 38.0 if len(text) == 1 else 33.0
+    k = h / 700
+    x0 = 32 - adv * k / 2
+    base = 31.5 + h / 2
     paths = ""
     x = 0.0
     for c in text:
-        paths += f'<path transform="translate({x:.2f} 0)" d="{DIG[c]}"/>'
-        x += WID.get(c, 5) + gap
-
-    def layer(stroke, w, extra="", dx=0.0, dy=0.0):
-        return (f'<g transform="translate({dx:.2f} {dy:.2f})" stroke="{stroke}" stroke-width="{w:.2f}" stroke-linecap="round" '
-                f'stroke-linejoin="round" fill="none" {extra}>{paths}</g>')
-
-    depth = "".join(layer(edge, sw + 0.5, "", 0.08 * i, 0.14 * i) for i in range(6, 0, -1))
-    body = (layer(glow, sw + 2.4, 'opacity="0.5" filter="url(#nb)"', 0.2, 0.4)
+        d, w = GLYPHS[c]
+        paths += f'<path transform="translate({x:.1f} 0)" d="{d}"/>'
+        x += w - 30
+    tf = f'translate({x0:.2f} {base:.2f}) scale({k:.5f} {-k:.5f})'
+    def layer(fill, extra="", dx=0.0, dy=0.0):
+        return f'<g transform="translate({dx:.2f} {dy:.2f}) {tf}" fill="{fill}" {extra}>{paths}</g>'
+    depth = "".join(layer(edge, "", 0.12 * i, 0.22 * i) for i in range(7, 0, -1))
+    sw = 1.1 / k
+    body = (layer(glow, f'opacity="0.55" filter="url(#nb)"', 0.3, 0.6)
             + depth
-            + layer("#08040f", sw + 0.62, 'opacity="0.55"')
-            + layer("url(#ng)", sw)
-            + layer("url(#nh)", sw * 0.36, 'opacity="0.8"', -0.16, -0.24))
+            + layer("none", f'stroke="#08040f" stroke-opacity="0.55" stroke-width="{sw*1.4:.1f}" stroke-linejoin="round"')
+            + layer("url(#ng)")
+            + f'<g clip-path="url(#nc)"><g transform="translate(-0.55 -0.75)"><g transform="{tf}" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="{sw:.1f}">{paths}</g></g></g>'
+            + layer("url(#nh)", 'opacity="0.55"'))
     back = ""
     if "rays8" in orn: back += rays(8, glow, 0.13)
     if "rays12" in orn: back += rays(12, glow, 0.15)
@@ -416,34 +431,34 @@ def age_badge(name, text, unit, grad, edge, glow, orn):
     if "wings" in orn: back += wings(mid, 0.95, 0.9)
     if "laurel" in orn: back += branches(mid, edge)
     if "dots" in orn:
-        back += "".join(f'<circle cx="{32 + 26*math.cos(math.radians(a)):.2f}" cy="{30 + 26*math.sin(math.radians(a)):.2f}" r="1.3" fill="{glow}" opacity="0.8"/>' for a in range(-150, 151, 60) if abs(a) != 90)
+        back += "".join(f'<circle cx="{32 + 26*math.cos(math.radians(a)):.2f}" cy="{32 + 26*math.sin(math.radians(a)):.2f}" r="1.3" fill="{glow}" opacity="0.8"/>' for a in range(-150, 151, 60) if abs(a) != 90)
     front = ""
-    spk = [(52, 11, 3.6, 0.95), (11, 44, 2.6, 0.85), (54, 42, 2.2, 0.75), (12, 13, 2.0, 0.7)]
+    spk = [(52, 11, 3.6, 0.95), (11, 47, 2.6, 0.85), (54, 46, 2.2, 0.75), (12, 13, 2.0, 0.7)]
     n = next((int(o[1]) for o in orn if o.startswith("s")), 0)
     for (sx, sy, sr, so) in spk[:n]:
         front += sparkle(sx, sy, sr, "#fff", so)
-    # the unit, small, under the number: M for months, J for years
-    tag, w = label(unit, cy=56.2, h=6.2, col=top)
-    half = w / 2 + 3.6
-    front += (f'<rect x="{32-half:.2f}" y="51.4" width="{2*half:.2f}" height="9.6" rx="4.8" fill="{edge}" stroke="{mid}" stroke-width="0.9"/>' + tag)
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+    top_y, bot_y = base - h, base
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
 <defs>
-<linearGradient id="ng" x1="0" y1="0" x2="0" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="{top}"/><stop offset="0.42" stop-color="{mid}"/><stop offset="1" stop-color="{bot}"/></linearGradient>
-<linearGradient id="nh" x1="0" y1="0" x2="0" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.25"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-<filter id="nb" filterUnits="userSpaceOnUse" x="-6" y="-6" width="24" height="20"><feGaussianBlur stdDeviation="0.55"/></filter>
+<linearGradient id="ng" x1="0" y1="720" x2="0" y2="-10" gradientUnits="userSpaceOnUse"><stop stop-color="{top}"/><stop offset="0.45" stop-color="{mid}"/><stop offset="1" stop-color="{bot}"/></linearGradient>
+<linearGradient id="nh" x1="0" y1="720" x2="0" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff" stop-opacity="0.7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<filter id="nb" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><feGaussianBlur stdDeviation="1.6"/></filter>
+<clipPath id="nc"><g transform="{tf}">{paths}</g></clipPath>
 </defs>
 {back}
-<g transform="translate({x0:.2f} {y0:.2f}) scale({k:.3f})">{body}</g>
+{body}
 {front}
-</svg>'''
+</svg>"""
     with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
         f.write(svg)
     return name
 
 
-for i, (text, unit, grad, edge, glow, orn) in enumerate(AGE):
-    names.append(age_badge(f"age-{i+1}", text, unit, grad, edge, glow, orn))
-    # no shine sweep here: it is drawn as a round patch and these badges have no disc
+for f_ in os.listdir(OUT):
+    if f_.startswith("age-"):
+        os.remove(os.path.join(OUT, f_))
+for i, (text, grad, edge, glow, orn) in enumerate(AGE):
+    names.append(age_badge(f"age-{i+1}", text, grad, edge, glow, orn))
     FX[f"age-{i+1}"] = 0
 
 # ---------------------------------------------------------------- Fiber, 9 badges: one right away, then up to four years

@@ -15,7 +15,6 @@ pub fn svg(id: &str) -> Option<&'static [u8]> {
         "age-13" => include_bytes!("../ui/badges/tiers/age-13.svg"),
         "age-14" => include_bytes!("../ui/badges/tiers/age-14.svg"),
         "age-15" => include_bytes!("../ui/badges/tiers/age-15.svg"),
-        "age-16" => include_bytes!("../ui/badges/tiers/age-16.svg"),
         "fiber-1" => include_bytes!("../ui/badges/tiers/fiber-1.svg"),
         "fiber-2" => include_bytes!("../ui/badges/tiers/fiber-2.svg"),
         "fiber-3" => include_bytes!("../ui/badges/tiers/fiber-3.svg"),

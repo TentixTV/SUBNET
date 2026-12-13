@@ -15,7 +15,7 @@ import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, Alph
 import { ProfilePage } from "profile.slint";
 import { AppearancePage, AccessPage, LanguagePage, SystemPage, AdvancedPage } from "look.slint";
 import { ConnectionsPage } from "social.slint";
-import { WalletPage, GiftsPage, ShopPage, QuestsPage, SubscriptionsPage, LegalPage } from "billing.slint";
+import { WalletPage, GiftsPage, SubscriptionsPage, LegalPage } from "billing.slint";
 
 struct SubEntry { id: string, label: string }
 struct NavEntry { id: string, label: string, icon: string, tint: color, keywords: string, subs: [SubEntry] }
@@ -716,14 +716,10 @@ export component Settings inherits Rectangle {
               subs: [{ id: "a-overview", label: "Übersicht" }, { id: "a-fiber", label: "Fiber" }, { id: "a-uplinks", label: "Uplinks" }, { id: "a-manage", label: "Verwalten" }] },
             { id: "fiber", label: "Fiber", icon: Icons.fiber, tint: #ff7fd6, keywords: "abo unterstützen classic" },
             { id: "uplinks", label: "Uplinks", icon: Icons.download, tint: #2ec4d6, keywords: "server boost" },
-            { id: "shop", label: "Shop", icon: Icons.bag, tint: #ff8a5c, keywords: "kaufen rahmen effekt namensfarbe",
-              subs: [{ id: "s-top", label: "Angebote" }, { id: "s-frames", label: "Profilrahmen" }, { id: "s-effects", label: "Profileffekte" }, { id: "s-names", label: "Namensfarben" }, { id: "s-packs", label: "Pakete" }] },
-            { id: "quests", label: "Aufgaben", icon: Icons.target, tint: #ffc24d, keywords: "quests belohnung",
-              subs: [{ id: "q-top", label: "Übersicht" }, { id: "q-list", label: "Aufgaben" }] },
             { id: "wallet", label: "Wallet & Guthaben", icon: Icons.wallet, tint: #3ddc97, keywords: "guthaben zahlungsarten kreditkarte visa mastercard paypal stripe sofort transaktionen aufladen",
               subs: [{ id: "w-balance", label: "Guthaben" }, { id: "w-send", label: "An Freunde senden" }, { id: "w-topup", label: "Aufladen" }, { id: "w-methods", label: "Zahlungsarten" }, { id: "w-history", label: "Transaktionen" }] },
             { id: "gifts", label: "Geschenkinventar", icon: Icons.gift, tint: #ff5fa2, keywords: "geschenk code einlösen inventar",
-              subs: [{ id: "g-redeem", label: "Code einlösen" }, { id: "g-inventory", label: "Inventar" }] },
+              subs: [{ id: "g-redeem", label: "Code einlösen" }] },
         ] },
         { title: "Team", items: [
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
@@ -903,8 +899,6 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "fiber": FiberPlans { }
                 if Ui.settings-section == "uplinks": UplinksPage { }
                 if Ui.settings-section == "subscriptions": SubscriptionsPage { }
-                if Ui.settings-section == "shop": ShopPage { }
-                if Ui.settings-section == "quests": QuestsPage { }
                 if Ui.settings-section == "wallet": WalletPage { }
                 if Ui.settings-section == "gifts": GiftsPage { }
                 if Ui.settings-section == "voice": VoicePage { }

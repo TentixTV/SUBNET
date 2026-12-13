@@ -211,10 +211,10 @@ export component WalletPage inherits VerticalLayout {
             spacing: 10px;
             alignment: start;
             Btn { width: self.min-width; icon: Icons.gift; text: "Code einlösen"; clicked => { Ui.settings-section = "gifts"; } }
-            Btn { width: self.min-width; kind: "ghost"; icon: Icons.bag; text: "Zum Shop"; clicked => { Ui.settings-section = "shop"; } }
+            Btn { width: self.min-width; kind: "ghost"; icon: Icons.fiber; text: "Zu Fiber"; clicked => { Ui.settings-section = "fiber"; } }
         }
         Rectangle { height: 10px; }
-        Text { text: "Mit Guthaben bezahlst du Fiber, Uplinks und Artikel im Shop. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+        Text { text: "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
     }
     Section {
         sid: "w-send"; prev: "w-balance"; title: "An Freunde senden";
@@ -388,43 +388,6 @@ export component GiftsPage inherits VerticalLayout {
         }
         if Ui.wallet-msg != "": Rectangle { height: 10px; }
         if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
-    }
-    Section {
-        sid: "g-inventory"; prev: "g-redeem"; title: "Inventar";
-        hint: "Alles, was du gekauft, geschenkt bekommen oder bei Aufgaben verdient hast.";
-        property <int> owned: Ui.shop-owned-count;
-        if owned == 0: Rectangle {
-            height: 180px;
-            border-radius: 16px;
-            border-width: 1px;
-            border-color: Theme.line;
-            VerticalLayout {
-                alignment: center;
-                spacing: 10px;
-                HorizontalLayout { alignment: center; Pippa { size: 80px; } }
-                Text { text: "Noch nichts hier. Schau im Shop vorbei oder erledige eine Aufgabe."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
-            }
-        }
-        if owned > 0: VerticalLayout {
-            spacing: 10px;
-            for it in Ui.shop: Rectangle {
-                visible: it.owned;
-                height: it.owned ? 76px : 0px;
-                border-radius: 14px;
-                background: Theme.raised;
-                border-width: 1px;
-                border-color: Ui.equipped == it.id ? Theme.orbit : Theme.line;
-                ItemPreview { x: 10px; y: 8px; width: 90px; height: 60px; it: it; }
-                Text { x: 114px; y: 16px; text: it.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-                Text { x: 114px; y: 38px; text: it.kind; color: Theme.mist; font-size: 12.5px; }
-                if it.kind != "Paket": Btn {
-                    x: parent.width - self.width - 14px; y: 18px; width: self.min-width;
-                    kind: Ui.equipped == it.id ? "ghost" : "primary";
-                    text: Ui.equipped == it.id ? "Ablegen" : "Anlegen";
-                    clicked => { Ui.equip(Ui.equipped == it.id ? "" : it.id); }
-                }
-            }
-        }
     }
 }
 
@@ -661,7 +624,7 @@ export component SubscriptionsPage inherits VerticalLayout {
                 spacing: 6px;
                 Text { text: "Deine Abonnements"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
                 Text {
-                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr Upload, schönere Profile und Rabatt im Shop.";
+                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr Upload, schönere Profile und eigene Emojis überall.";
                     color: Theme.mist; font-size: 14px; wrap: word-wrap;
                 }
                 HorizontalLayout {
