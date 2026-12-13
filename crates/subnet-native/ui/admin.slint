@@ -4,7 +4,8 @@ import { Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Select, Chip } from "skit.slint";
 import { BadgeIcon } from "badge.slint";
-import { AdminUser, ReportItem } from "types.slint";
+import { AdminUser, ReportItem, StatItem } from "types.slint";
+import { Standing, StandingTrack } from "standing.slint";
 
 component Fact inherits VerticalLayout {
     in property <string> label;
@@ -17,8 +18,8 @@ component Fact inherits VerticalLayout {
 component UserRow inherits Rectangle {
     in property <AdminUser> u;
     in property <bool> open;
-    height: 56px;
-    border-radius: 10px;
+    height: 58px;
+    border-radius: 12px;
     background: open ? Theme.active : t.has-hover ? Theme.hover : transparent;
     animate background { duration: Theme.fast; }
     HorizontalLayout {
@@ -26,9 +27,14 @@ component UserRow inherits Rectangle {
         padding-right: 12px;
         spacing: 12px;
         Rectangle {
-            width: 34px; height: 34px; y: (parent.height - 34px) / 2; border-radius: 17px;
+            width: 36px; height: 36px; y: (parent.height - 36px) / 2; border-radius: 18px;
             background: u.banned ? Theme.danger.with-alpha(0.25) : @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
             Text { text: u.initial; font-size: 15px; font-weight: 700; color: white; horizontal-alignment: center; vertical-alignment: center; }
+            // the account standing as a dot on the avatar
+            Rectangle {
+                x: parent.width - 11px; y: parent.height - 11px; width: 12px; height: 12px; border-radius: 6px;
+                background: Standing.tone(u.standing); border-width: 2px; border-color: Theme.float;
+            }
         }
         VerticalLayout {
             alignment: center;
@@ -40,30 +46,71 @@ component UserRow inherits Rectangle {
                 if u.admin: Chip { text: "Admin"; tone: #ffcf6b; }
                 if !u.admin && u.moderator: Chip { text: "Moderator"; tone: #7c6cff; }
                 if u.banned: Chip { text: "Gesperrt"; tone: Theme.danger; }
+                if !u.banned && u.muted != "": Chip { text: "Stumm"; tone: #ffa24d; }
+                if !u.banned && u.strikes.length > 0: Chip { text: u.strikes.length == 1 ? "1 Verwarnung" : u.strikes.length + " Verwarnungen"; tone: Standing.tone(u.standing); }
             }
             Text { text: "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
         }
-        Text { text: u.balance; color: Theme.starlight; font-size: 13px; vertical-alignment: center; horizontal-alignment: right; width: 90px; }
         Text { text: u.fiber; color: u.fiber == "" ? Theme.mist-dim : #ff8fd8; font-size: 12.5px; vertical-alignment: center; width: 110px; overflow: elide; }
         HorizontalLayout {
             width: 100px;
             alignment: end;
             spacing: 2px;
-            for b[i] in u.badges: BadgeIcon { id: b; size: 20px; y: (56px - 20px) / 2; visible: i < 4; width: i < 4 ? 20px : 0px; }
+            for b[i] in u.badges: BadgeIcon { id: b; size: 20px; y: (58px - 20px) / 2; visible: i < 4; width: i < 4 ? 20px : 0px; }
         }
+        Icon { y: (parent.height - 16px) / 2; d: Icons.chevron-down; size: 16px; tint: Theme.mist-dim; transform-rotation: open ? 180deg : 0deg; animate transform-rotation { duration: Theme.fast; } }
     }
     t := TouchArea { mouse-cursor: pointer; clicked => { Ui.admin-sel = open ? "" : u.id; Ui.admin-code = ""; Ui.admin-msg = ""; } }
 }
 
-export component AccountsSection inherits VerticalLayout {
-    in property <string> sid: "ad-users";
+// One labelled line of tools in the detail panel.
+component Tool inherits HorizontalLayout {
+    in property <string> label;
+    spacing: 10px;
+    alignment: start;
+    Text { text: label; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 110px; }
+    @children
+}
+
+// A tab in the detail panel.
+component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <int> count: -1;
+    callback pick();
+    height: 34px;
+    width: row.preferred-width + 24px;
+    border-radius: 9px;
+    background: on ? Theme.active : ta.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.fast; }
+    row := HorizontalLayout {
+        x: 12px;
+        spacing: 6px;
+        Text { text: root.text; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+        if count > 0: Rectangle {
+            y: (34px - 18px) / 2; height: 18px; width: max(18px, cn.preferred-width + 10px); border-radius: 9px; background: Theme.danger;
+            cn := Text { text: count; color: white; font-size: 11px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+    Rectangle { y: parent.height - 2px; x: 10px; width: parent.width - 20px; height: 2px; border-radius: 1px; background: on ? Theme.orbit : transparent; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.pick(); } }
+}
+
+component UserDetail inherits Rectangle {
+    in property <AdminUser> u;
+    property <string> tab: "mod";
     property <string> badge-pick: "Kleiner Schwimmer";
     property <string> fiber-pick: "1 Monat";
     property <string> code-kind: "Guthaben";
     property <string> code-amount: "5";
     property <string> uplink-pick: "1 Lifetime-Uplink";
+    property <string> warn-pick: "Leicht, eine Stufe";
+    property <string> mute-pick: "1 Stunde";
+    property <string> reason;
+    property <string> note;
+    property <string> new-pass;
+    property <string> new-name;
     property <[string]> badge-names: ["Founder", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime"];
-    property <[string]> badge-ids: ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime"];
     pure function badge-id(name: string) -> string {
         name == "Founder" ? "founder" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
@@ -75,114 +122,282 @@ export component AccountsSection inherits VerticalLayout {
     pure function months(pick: string) -> int {
         pick == "Lifetime" ? 0 : pick == "12 Monate" ? 12 : pick == "6 Monate" ? 6 : pick == "3 Monate" ? 3 : 1
     }
+    pure function hours(pick: string) -> int {
+        pick == "7 Tage" ? 168 : pick == "24 Stunden" ? 24 : pick == "6 Stunden" ? 6 : 1
+    }
+    border-radius: 16px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: Theme.line;
+    clip: true;
+    VerticalLayout {
+        // header: who it is and how they stand
+        Rectangle {
+            height: hd.preferred-height;
+            background: @linear-gradient(120deg, Standing.tone(u.standing).with-alpha(0.16) 0%, Theme.raised 70%);
+            hd := VerticalLayout {
+                padding: 18px;
+                spacing: 16px;
+                HorizontalLayout {
+                    spacing: 18px;
+                    Fact { label: "SUBNET-ID"; value: u.sid; }
+                    Fact { label: "E-Mail"; value: u.email; }
+                    Fact { label: "Telefon"; value: u.phone; }
+                    Fact { label: "Erstellt"; value: u.created; }
+                    Fact { label: "Zuletzt online"; value: u.seen; }
+                    Fact { label: "Guthaben"; value: u.balance; }
+                }
+                VerticalLayout {
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: "Kontostatus:"; color: Theme.mist; font-size: 13px; }
+                        Text { text: Standing.label(u.standing); color: Standing.tone(u.standing); font-size: 13px; font-weight: 700; }
+                        if u.muted != "": Text { text: "· stumm " + u.muted; color: #ffa24d; font-size: 13px; }
+                        Rectangle { }
+                    }
+                    StandingTrack { standing: u.standing; }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-top: 8px;
+            spacing: 4px;
+            alignment: start;
+            Tab { text: "Moderation"; on: tab == "mod"; count: u.strikes.length; pick => { tab = "mod"; } }
+            Tab { text: "Notizen"; on: tab == "notes"; count: u.notes.length; pick => { tab = "notes"; } }
+            if Ui.is-admin: Tab { text: "Belohnungen"; on: tab == "gifts"; pick => { tab = "gifts"; } }
+            if Ui.is-admin: Tab { text: "Konto"; on: tab == "account"; pick => { tab = "account"; } }
+        }
+        VerticalLayout {
+            padding: 18px;
+            spacing: 14px;
+            if Ui.admin-msg != "": Rectangle {
+                height: am.preferred-height + 16px;
+                border-radius: 10px;
+                background: (Ui.admin-ok ? Theme.online : Theme.danger).with-alpha(0.12);
+                am := Text { x: 12px; width: parent.width - 24px; text: Ui.admin-msg; color: Ui.admin-ok ? Theme.online : Theme.danger; font-size: 13px; wrap: word-wrap; vertical-alignment: center; }
+            }
+
+            // ---------------- moderation
+            if tab == "mod": VerticalLayout {
+                spacing: 12px;
+                Tool {
+                    label: "Verwarnen";
+                    Input { placeholder: "Grund, den die Person sieht"; text <=> reason; }
+                    Select { width: 190px; value: warn-pick; options: ["Leicht, eine Stufe", "Schwer, zwei Stufen"]; picked(v) => { warn-pick = v == "" ? "Leicht, eine Stufe" : v; } }
+                    Btn { text: "Verwarnen"; kind: "danger-ghost"; enabled: reason != ""; clicked => { Ui.admin-act(u.id, "warn", "", warn-pick == "Schwer, zwei Stufen" ? 2 : 1, reason); reason = ""; } }
+                }
+                Tool {
+                    label: "Stummschalten";
+                    Select { width: 190px; value: mute-pick; options: ["1 Stunde", "6 Stunden", "24 Stunden", "7 Tage"]; picked(v) => { mute-pick = v == "" ? "1 Stunde" : v; } }
+                    Btn { text: "Stummschalten"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "mute", "", hours(mute-pick), ""); } }
+                    if u.muted != "": Btn { text: "Aufheben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "unmute", "", 0, ""); } }
+                }
+                Tool {
+                    label: "Sperre";
+                    if !u.banned: Btn { text: "Konto sperren"; kind: "danger"; clicked => { Ui.admin-act(u.id, "ban", "", 0, ""); } }
+                    if u.banned: Btn { text: "Entsperren"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "unban", "", 0, ""); } }
+                    Text { text: u.banned ? "Das Konto kann sich nicht anmelden." : "Meldet das Konto überall ab und sperrt es."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                Text { text: u.strikes.length == 0 ? "Keine Verwarnungen. Alles sauber." : "Verwarnungen"; color: u.strikes.length == 0 ? Theme.mist : Theme.starlight; font-size: 13.5px; font-weight: 600; }
+                for k in u.strikes: Rectangle {
+                    height: 48px;
+                    border-radius: 10px;
+                    background: Theme.rail;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 8px;
+                        spacing: 10px;
+                        Rectangle { width: 4px; height: 26px; y: 11px; border-radius: 2px; background: k.weight >= 2 ? #ff6b5e : #ffd25e; }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: k.reason; color: Theme.starlight; font-size: 13px; overflow: elide; }
+                            Text { text: k.when + (k.weight >= 2 ? " · schwer" : " · leicht"); color: Theme.mist-dim; font-size: 11.5px; }
+                        }
+                        Btn { y: 5px; height: 38px; text: "Aufheben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "pardon", "", 0, k.id); } }
+                    }
+                }
+            }
+
+            // ---------------- notes only the team sees
+            if tab == "notes": VerticalLayout {
+                spacing: 10px;
+                Text { text: "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Input { placeholder: "Neue Notiz"; text <=> note; max: 500; accepted => { if note != "" { Ui.admin-act(u.id, "note", "", 0, note); note = ""; } } }
+                    Btn { text: "Speichern"; kind: "ghost"; enabled: note != ""; clicked => { Ui.admin-act(u.id, "note", "", 0, note); note = ""; } }
+                }
+                for n in u.notes: Rectangle {
+                    height: nt.preferred-height + 38px;
+                    border-radius: 10px;
+                    background: Theme.rail;
+                    nt := Text { x: 12px; y: 10px; width: parent.width - 24px; text: n.text; color: Theme.starlight; font-size: 13px; wrap: word-wrap; }
+                    Text { x: 12px; y: parent.height - 22px; text: "@" + n.by + " · " + n.when; color: Theme.mist-dim; font-size: 11.5px; }
+                }
+            }
+
+            // ---------------- rewards
+            if tab == "gifts": VerticalLayout {
+                spacing: 12px;
+                Tool {
+                    label: "Abzeichen";
+                    Select { width: 220px; value: badge-pick; options: badge-names; picked(v) => { badge-pick = v == "" ? "Kleiner Schwimmer" : v; } }
+                    Btn { text: "Vergeben"; clicked => { Ui.admin-act(u.id, "badge_add", badge-id(badge-pick), 0, ""); } }
+                    Btn { text: "Entfernen"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "badge_remove", badge-id(badge-pick), 0, ""); } }
+                }
+                Tool {
+                    label: "Fiber";
+                    Select { width: 220px; value: fiber-pick; options: ["1 Monat", "3 Monate", "6 Monate", "12 Monate", "Lifetime"]; picked(v) => { fiber-pick = v == "" ? "1 Monat" : v; } }
+                    Btn { text: "Schenken"; kind: "fiber"; clicked => { Ui.admin-act(u.id, "fiber", "", months(fiber-pick), ""); } }
+                    if u.lifetime: Btn { text: "Lifetime entziehen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "fiber_revoke", "", 0, ""); } }
+                }
+                Tool {
+                    label: "Uplinks";
+                    Select { width: 220px; value: uplink-pick; options: ["1 Lifetime-Uplink", "2 Lifetime-Uplinks", "3 Lifetime-Uplinks", "5 Lifetime-Uplinks", "10 Lifetime-Uplinks"]; picked(v) => { uplink-pick = v == "" ? "1 Lifetime-Uplink" : v; } }
+                    Btn { text: "Vergeben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "uplinks", "", uplink-count(uplink-pick), ""); } }
+                    if u.uplinks > 0: Btn { text: "Entfernen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_remove", "", uplink-count(uplink-pick), ""); } }
+                    if u.uplinks > 0: Btn { text: "Alle"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_revoke", "", 0, ""); } }
+                    Text { text: u.uplinks == 0 ? "Keine" : u.uplinks + " vergeben"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                }
+                if Ui.admin-can-codes: Tool {
+                    label: "Code";
+                    Select { width: 140px; value: code-kind; options: ["Guthaben", "Fiber", "Fiber Classic", "Uplink"]; picked(v) => { code-kind = v == "" ? "Guthaben" : v; } }
+                    Input { width: 90px; text <=> code-amount; placeholder: code-kind == "Guthaben" ? "Euro" : "Monate"; }
+                    Text { text: code-kind == "Guthaben" ? "€" : "Monate"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                    Btn { text: "Code erstellen"; kind: "ghost"; clicked => {
+                        Ui.admin-make-code(u.id, code-kind == "Guthaben" ? "credit" : code-kind == "Fiber" ? "fiber" : code-kind == "Fiber Classic" ? "fiber-classic" : "uplink", code-amount.to-float() * (code-kind == "Guthaben" ? 100 : 1));
+                    } }
+                }
+                if Ui.admin-code != "": HorizontalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        border-radius: 8px;
+                        background: Theme.rail;
+                        height: code-text.preferred-height + 20px;
+                        code-text := TextInput { x: 12px; y: 10px; width: parent.width - 24px; text: Ui.admin-code; color: Theme.starlight; font-size: 12px; wrap: char-wrap; read-only: true; single-line: false; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Btn { text: "Kopieren"; icon: Icons.copy; kind: "ghost"; clicked => { Ui.copy(Ui.admin-code); Ui.admin-ok = true; Ui.admin-msg = "Code kopiert."; } }
+                    }
+                }
+            }
+
+            // ---------------- account tools
+            if tab == "account": VerticalLayout {
+                spacing: 12px;
+                Tool {
+                    label: "Rang";
+                    Btn { text: "Admin"; kind: u.admin ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "admin", 0, ""); } }
+                    Btn { text: "Moderator"; kind: !u.admin && u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "moderator", 0, ""); } }
+                    Btn { text: "Kein Rang"; kind: !u.admin && !u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "none", 0, ""); } }
+                }
+                Tool {
+                    label: "Benutzername";
+                    Input { width: 240px; placeholder: "@" + u.username; text <=> new-name; }
+                    Btn { text: "Umbenennen"; kind: "ghost"; enabled: new-name != ""; clicked => { Ui.admin-act(u.id, "rename", "", 0, new-name); new-name = ""; } }
+                    Text { text: "Ohne Wartezeit."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                }
+                Tool {
+                    label: "Passwort";
+                    Input { width: 240px; password: true; placeholder: "Neues Passwort"; text <=> new-pass; }
+                    Btn { text: "Setzen"; kind: "ghost"; enabled: new-pass != ""; clicked => { Ui.admin-act(u.id, "set_password", "", 0, new-pass); new-pass = ""; } }
+                    Text { text: "Meldet das Konto überall ab."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                }
+                Tool {
+                    label: "Sitzungen";
+                    Btn { text: "Überall abmelden"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "logout_all", "", 0, ""); } }
+                    Btn { text: "ID kopieren"; icon: Icons.copy; kind: "ghost"; clicked => { Ui.copy(u.id); Ui.admin-ok = true; Ui.admin-msg = "Konto-ID kopiert."; } }
+                }
+            }
+        }
+    }
+}
+
+export component AccountsSection inherits VerticalLayout {
+    in property <string> sid: "ad-users";
     init => { if Ui.admin-users.length == 0 { Ui.admin-refresh(); } }
     spacing: 0;
 
     Section {
         sid: root.sid; first: true; title: Ui.is-admin ? "Alle Konten" : "Nutzer prüfen";
-        hint: Ui.is-admin ? "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Details und Aktionen. Das Guthaben meldet die App des Kontos selbst." : "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Als Moderator kannst du Konten sperren und entsperren.";
+        hint: Ui.is-admin ? "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge." : "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben.";
         HorizontalLayout {
             spacing: 10px;
             Input { placeholder: "Name, @Benutzername oder ID suchen"; text <=> Ui.admin-query; edited(t) => { Ui.admin-filter(t); } }
             Btn { text: Ui.admin-busy ? "Lädt …" : "Aktualisieren"; kind: "ghost"; enabled: !Ui.admin-busy; clicked => { Ui.admin-refresh(); } }
         }
         Rectangle { height: 10px; }
-        if Ui.admin-msg != "": Text { text: Ui.admin-msg; color: Ui.admin-ok ? Theme.online : Theme.danger; font-size: 13px; wrap: word-wrap; }
-        if Ui.admin-msg != "": Rectangle { height: 8px; }
         Text { text: Ui.admin-users.length + " Konten"; color: Theme.mist-dim; font-size: 12px; }
         Rectangle { height: 6px; }
         for u in Ui.admin-users: VerticalLayout {
             property <bool> open: Ui.admin-sel == u.id;
             UserRow { u: u; open: open; }
-            if open: Rectangle {
-                border-radius: 12px;
-                background: Theme.raised;
-                border-width: 1px;
-                border-color: Theme.line;
-                VerticalLayout {
-                    padding: 16px;
-                    spacing: 14px;
-                    HorizontalLayout {
-                        spacing: 18px;
-                        Fact { label: "Konto-ID"; value: u.id; }
-                        Fact { label: "SUBNET-ID"; value: u.sid; }
-                    }
-                    HorizontalLayout {
-                        spacing: 18px;
-                        Fact { label: "E-Mail"; value: u.email; }
-                        Fact { label: "Telefon"; value: u.phone; }
-                        Fact { label: "Erstellt"; value: u.created; }
-                        Fact { label: "Zuletzt online"; value: u.seen; }
-                        Fact { label: "Guthaben"; value: u.balance; }
-                        Fact { label: "Fiber"; value: u.fiber; }
-                    }
-                    Rectangle { height: 1px; background: Theme.line; }
-                    if Ui.is-admin: HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-                        Text { text: "Abzeichen"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
-                        Select { width: 220px; value: badge-pick; options: badge-names; picked(v) => { badge-pick = v == "" ? "Kleiner Schwimmer" : v; } }
-                        Btn { text: "Vergeben"; clicked => { Ui.admin-act(u.id, "badge_add", badge-id(badge-pick), 0); } }
-                        Btn { text: "Entfernen"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "badge_remove", badge-id(badge-pick), 0); } }
-                    }
-                    if Ui.is-admin: HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-                        Text { text: "Fiber"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
-                        Select { width: 220px; value: fiber-pick; options: ["1 Monat", "3 Monate", "6 Monate", "12 Monate", "Lifetime"]; picked(v) => { fiber-pick = v == "" ? "1 Monat" : v; } }
-                        Btn { text: "Schenken"; kind: "fiber"; clicked => { Ui.admin-act(u.id, "fiber", "", months(fiber-pick)); } }
-                        if u.lifetime: Btn { text: "Lifetime entziehen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "fiber_revoke", "", 0); } }
-                    }
-                    if Ui.is-admin: HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-                        Text { text: "Uplinks"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
-                        Select { width: 220px; value: uplink-pick; options: ["1 Lifetime-Uplink", "2 Lifetime-Uplinks", "3 Lifetime-Uplinks", "5 Lifetime-Uplinks", "10 Lifetime-Uplinks"]; picked(v) => { uplink-pick = v == "" ? "1 Lifetime-Uplink" : v; } }
-                        Btn { text: "Vergeben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "uplinks", "", uplink-count(uplink-pick)); } }
-                        if u.uplinks > 0: Btn { text: "Alle entziehen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_revoke", "", 0); } }
-                        Text { text: u.uplinks == 0 ? "Keine" : u.uplinks + " vergeben"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
-                    }
-                    if Ui.is-admin: HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-                        Text { text: "Rang"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
-                        Btn { text: "Admin"; kind: u.admin ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "admin", 0); } }
-                        Btn { text: "Moderator"; kind: !u.admin && u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "moderator", 0); } }
-                        Btn { text: "Kein Rang"; kind: !u.admin && !u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "none", 0); } }
-                    }
-                    if Ui.is-admin && Ui.admin-can-codes: HorizontalLayout {
-                        spacing: 10px;
-                        alignment: start;
-                        Text { text: "Code"; color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 90px; }
-                        Select { width: 140px; value: code-kind; options: ["Guthaben", "Fiber", "Fiber Classic", "Uplink"]; picked(v) => { code-kind = v == "" ? "Guthaben" : v; } }
-                        Input { width: 90px; text <=> code-amount; placeholder: code-kind == "Guthaben" ? "Euro" : "Monate"; }
-                        Text { text: code-kind == "Guthaben" ? "€" : "Monate"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
-                        Btn { text: "Code erstellen"; kind: "ghost"; clicked => {
-                            Ui.admin-make-code(u.id, code-kind == "Guthaben" ? "credit" : code-kind == "Fiber" ? "fiber" : code-kind == "Fiber Classic" ? "fiber-classic" : "uplink", code-amount.to-float() * (code-kind == "Guthaben" ? 100 : 1));
-                        } }
-                    }
-                    if Ui.admin-code != "": HorizontalLayout {
-                        spacing: 10px;
-                        Rectangle {
-                            border-radius: 8px;
-                            background: Theme.rail;
-                            height: code-text.preferred-height + 20px;
-                            code-text := TextInput { x: 12px; y: 10px; width: parent.width - 24px; text: Ui.admin-code; color: Theme.starlight; font-size: 12px; wrap: char-wrap; read-only: true; single-line: false; }
-                        }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn { text: "Kopieren"; icon: Icons.copy; kind: "ghost"; clicked => { Ui.copy(Ui.admin-code); Ui.admin-ok = true; Ui.admin-msg = "Code kopiert."; } }
-                        }
-                    }
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 10px;
-                        if !u.banned: Btn { text: "Sperren"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "ban", "", 0); } }
-                        if u.banned: Btn { text: "Entsperren"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "unban", "", 0); } }
-                    }
-                }
+            if open: UserDetail { u: u; }
+            Rectangle { height: open ? 10px : 4px; }
+        }
+    }
+}
+
+// A number on the overview.
+component Stat inherits Rectangle {
+    in property <StatItem> s;
+    height: 84px;
+    border-radius: 14px;
+    background: @linear-gradient(150deg, s.tone.with-alpha(0.14) 0%, Theme.raised 65%);
+    border-width: 1px;
+    border-color: s.tone.with-alpha(0.25);
+    VerticalLayout {
+        padding: 14px;
+        spacing: 4px;
+        Text { text: s.value; color: Theme.starlight; font-family: Theme.display; font-size: 26px; font-weight: 700; }
+        Text { text: s.label; color: Theme.mist; font-size: 12.5px; }
+    }
+}
+
+component Overview inherits Section {
+    sid: "ad-overview"; first: true; title: "Übersicht";
+    hint: "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat.";
+    init => { Ui.admin-overview(); }
+    HorizontalLayout { alignment: start; Btn { text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.admin-overview(); } } }
+    Rectangle { height: 12px; }
+    Rectangle {
+        height: Math.ceil(Ui.admin-stats.length / 4) * 96px;
+        for s[i] in Ui.admin-stats: Stat {
+            x: Math.mod(i, 4) * (parent.width + 12px) / 4;
+            y: Math.floor(i / 4) * 96px;
+            width: (parent.width - 36px) / 4;
+            s: s;
+        }
+    }
+    Rectangle { height: 18px; }
+    Text { text: "Team-Protokoll"; color: Theme.starlight; font-size: 14.5px; font-weight: 600; }
+    Rectangle { height: 8px; }
+    if Ui.admin-log.length == 0: Text { text: "Noch keine Einträge."; color: Theme.mist; font-size: 13px; }
+    Rectangle {
+        border-radius: 14px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        height: lg.preferred-height;
+        visible: Ui.admin-log.length > 0;
+        lg := VerticalLayout {
+            padding: 6px;
+            for e in Ui.admin-log: HorizontalLayout {
+                padding: 8px;
+                spacing: 10px;
+                Rectangle { width: 8px; height: 8px; y: 6px; border-radius: 4px; background: e.tone; }
+                Text { text: "@" + e.by; color: Theme.starlight; font-size: 13px; font-weight: 600; }
+                Text { text: e.what; color: e.tone; font-size: 13px; }
+                Text { text: e.target == "" ? "" : "@" + e.target; color: Theme.starlight; font-size: 13px; }
+                Text { text: e.detail; color: Theme.mist; font-size: 13px; overflow: elide; horizontal-stretch: 1; }
+                Text { text: e.when; color: Theme.mist-dim; font-size: 12px; }
             }
-            Rectangle { height: 4px; }
         }
     }
 }
@@ -205,8 +420,8 @@ component NewAccount inherits Section {
         }
         HorizontalLayout {
             spacing: 10px;
-            Input { placeholder: "E-Mail-Adresse"; text <=> root.email; }
-            Input { placeholder: "Telefonnummer, z. B. +49 170 1234567"; text <=> root.phone; }
+            Input { placeholder: "E-Mail-Adresse (optional)"; text <=> root.email; }
+            Input { placeholder: "Telefonnummer (optional)"; text <=> root.phone; }
         }
         Input { placeholder: "Passwort, mindestens 8 Zeichen"; password: true; text <=> root.password; }
         Input { placeholder: "Über mich (optional)"; text <=> root.bio; max: 190; }
@@ -220,7 +435,7 @@ component NewAccount inherits Section {
             alignment: start;
             Btn {
                 text: Ui.na-busy ? "Wird angelegt …" : "Konto anlegen";
-                enabled: !Ui.na-busy && root.username != "" && root.email != "" && root.phone != "" && root.password != "";
+                enabled: !Ui.na-busy && root.username != "" && root.password != "";
                 clicked => {
                     Ui.admin-create(root.username, root.display, root.email, root.phone, root.password, root.bio);
                 }
@@ -230,6 +445,8 @@ component NewAccount inherits Section {
 }
 
 export component AdminPage inherits VerticalLayout {
+    Overview { }
+    Rectangle { height: 30px; }
     AccountsSection { sid: "ad-users"; }
     if Ui.is-founder: NewAccount { }
 }
@@ -261,8 +478,8 @@ component ReportRow inherits Rectangle {
         HorizontalLayout {
             alignment: start;
             spacing: 8px;
-            if !r.target-banned: Btn { text: "Konto sperren"; kind: "danger-ghost"; clicked => { Ui.admin-act(r.target, "ban", "", 0); Ui.report-close(r.id); } }
-            if r.target-banned: Btn { text: "Entsperren"; kind: "ghost"; clicked => { Ui.admin-act(r.target, "unban", "", 0); } }
+            if !r.target-banned: Btn { text: "Konto sperren"; kind: "danger-ghost"; clicked => { Ui.admin-act(r.target, "ban", "", 0, ""); Ui.report-close(r.id); } }
+            if r.target-banned: Btn { text: "Entsperren"; kind: "ghost"; clicked => { Ui.admin-act(r.target, "unban", "", 0, ""); } }
             if r.open: Btn { text: "Als erledigt markieren"; kind: "ghost"; clicked => { Ui.report-close(r.id); } }
         }
     }

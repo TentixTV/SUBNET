@@ -9,6 +9,7 @@ import { Ui } from "state.slint";
 import { BadgeItem, TierItem, LadderInfo } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { BadgeRow } from "badgerow.slint";
+import { Standing, StandingTrack } from "standing.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
 import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, AlphaPill, StepSlider, Segmented, Chip } from "skit.slint";
@@ -108,7 +109,75 @@ component AccountPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "acc-security"; prev: "acc-card"; title: "Passwort & Sicherheit";
+        sid: "acc-standing"; prev: "acc-card"; title: "Kontostatus";
+        Rectangle {
+            border-radius: 18px;
+            background: @linear-gradient(135deg, Standing.tone(Ui.my-standing).with-alpha(0.12) 0%, Theme.rail 55%);
+            border-width: 1px;
+            border-color: Standing.tone(Ui.my-standing).with-alpha(0.3);
+            height: st.preferred-height;
+            st := VerticalLayout {
+                padding: 22px;
+                spacing: 18px;
+                HorizontalLayout {
+                    spacing: 18px;
+                    Rectangle {
+                        width: 76px; height: 76px; border-radius: 38px; background: Theme.float;
+                        border-width: 3px; border-color: Standing.tone(Ui.my-standing);
+                        Avatar { x: 6px; y: 6px; size: 64px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; ring: Theme.float; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Text { text: "Dein Konto ist"; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 700; }
+                            Text { text: Standing.label(Ui.my-standing); color: Standing.tone(Ui.my-standing); font-family: Theme.display; font-size: 19px; font-weight: 700; }
+                        }
+                        HorizontalLayout {
+                            spacing: 0px;
+                            alignment: start;
+                            Text { text: "Danke, dass du die "; color: Theme.mist; font-size: 13.5px; }
+                            Text {
+                                text: "Nutzungsbedingungen"; color: Theme.link; font-size: 13.5px;
+                                TouchArea { mouse-cursor: pointer; clicked => { Ui.open-legal("nutzungsbedingungen"); Ui.settings-section = "legal"; } }
+                            }
+                            Text { text: " und "; color: Theme.mist; font-size: 13.5px; }
+                            Text {
+                                text: "Community-Richtlinien"; color: Theme.link; font-size: 13.5px;
+                                TouchArea { mouse-cursor: pointer; clicked => { Ui.open-legal("community-richtlinien"); Ui.settings-section = "legal"; } }
+                            }
+                            Text { text: " von SUBNET einhältst."; color: Theme.mist; font-size: 13.5px; }
+                        }
+                        Text { text: "Alle Verwarnungen siehst du hier."; color: Theme.mist; font-size: 13.5px; }
+                    }
+                }
+                StandingTrack { standing: Ui.my-standing; }
+                if Ui.my-muted != "": Rectangle {
+                    height: 40px; border-radius: 10px; background: #ffa24d1c;
+                    Text { x: 14px; text: "Du bist stummgeschaltet " + Ui.my-muted + " und kannst bis dahin keine Nachrichten senden."; color: #ffa24d; font-size: 13px; vertical-alignment: center; }
+                }
+                for k in Ui.my-strikes: Rectangle {
+                    height: 50px;
+                    border-radius: 12px;
+                    background: Theme.float;
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        spacing: 12px;
+                        Rectangle { width: 4px; height: 28px; y: 11px; border-radius: 2px; background: k.weight >= 2 ? #ff6b5e : #ffd25e; }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: k.reason; color: Theme.starlight; font-size: 13.5px; overflow: elide; }
+                            Text { text: "Verwarnung vom " + k.when + (k.weight >= 2 ? ", schwer" : ""); color: Theme.mist-dim; font-size: 12px; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Section {
+        sid: "acc-security"; prev: "acc-standing"; title: "Passwort & Sicherheit";
         Card {
             Row { title: "Passwort"; desc: "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
             Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."; last: true; }
@@ -173,7 +242,7 @@ component BadgesPage inherits VerticalLayout {
     property <bool> is-ladder: sel >= nteam;
     property <BadgeItem> info: Ui.badges[min(sel, nteam - 1)];
     property <LadderInfo> lad: Ui.ladders[max(0, sel - nteam)];
-    property <[TierItem]> steps: lad.key == "age" ? Ui.age-tiers : lad.key == "fiber" ? Ui.fiber-tiers : lad.key == "classic" ? Ui.classic-tiers : Ui.uplink-tiers;
+    property <[TierItem]> steps: lad.key == "age" ? Ui.age-tiers : lad.key == "fiber" ? Ui.fiber-tiers : lad.key == "classic" ? Ui.classic-tiers : lad.key == "bug" ? Ui.bug-tiers : Ui.uplink-tiers;
     spacing: 0px;
     Section {
         sid: "b-team"; first: true; title: "Alle Abzeichen";
@@ -747,7 +816,7 @@ export component Settings inherits Rectangle {
     property <[{ title: string, items: [NavEntry] }]> groups: [
         { title: "Konto", items: [
             { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
-              subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
+              subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-standing", label: "Kontostatus" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
               subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
@@ -771,7 +840,7 @@ export component Settings inherits Rectangle {
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
+              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
@@ -791,7 +860,8 @@ export component Settings inherits Rectangle {
               subs: [{ id: "w-tray", label: "Infobereich" }, { id: "w-start", label: "Start" }] },
             { id: "advanced", label: "Erweitert", icon: Icons.code, tint: #8d96a0, keywords: "entwickler devtools entwicklermodus",
               subs: [{ id: "d-dev", label: "Entwickler" }] },
-            { id: "legal", label: "Rechtliches", icon: Icons.doc, tint: #9d95b9, keywords: "nutzungsbedingungen datenschutz impressum agb lizenzen wallet" },
+            { id: "legal", label: "Regeln & Rechtliches", icon: Icons.doc, tint: #9d95b9, keywords: "nutzungsbedingungen datenschutz impressum agb lizenzen wallet richtlinien regeln kontostatus verwarnung",
+              subs: [{ id: "r-rules", label: "Richtlinien" }, { id: "r-standing", label: "Kontostatus" }, { id: "r-docs", label: "Dokumente" }] },
             { id: "about", label: "Über SUBNET", icon: Icons.info, tint: #7fb2ff, keywords: "version update lizenz" },
         ] },
     ];
@@ -803,7 +873,7 @@ export component Settings inherits Rectangle {
         : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
         : Ui.settings-section == "wallet" ? "Wallet & Guthaben" : Ui.settings-section == "gifts" ? "Geschenkinventar" : Ui.settings-section == "access" ? "Barrierefreiheit"
         : Ui.settings-section == "language" ? "Sprache & Zeit" : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? "Erweitert"
-        : Ui.settings-section == "legal" ? "Rechtliches" : "Über SUBNET";
+        : Ui.settings-section == "legal" ? "Regeln & Rechtliches" : "Über SUBNET";
     property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
     property <bool> shown;
 

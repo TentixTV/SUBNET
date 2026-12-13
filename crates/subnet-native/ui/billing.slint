@@ -661,33 +661,170 @@ export component SubscriptionsPage inherits VerticalLayout {
 
 // ------------------------------------------------------------------ legal
 
+// One rule of the community, as a card.
+component RuleCard inherits Rectangle {
+    in property <string> icon;
+    in property <string> title;
+    in property <string> body;
+    in property <color> tone;
+    height: max(118px, rb.preferred-height + 66px);
+    border-radius: 16px;
+    background: @linear-gradient(160deg, tone.with-alpha(ta.has-hover ? 0.16 : 0.09) 0%, Theme.raised 60%);
+    border-width: 1px;
+    border-color: tone.with-alpha(ta.has-hover ? 0.45 : 0.2);
+    animate background, border-color { duration: Theme.fast; }
+    Rectangle {
+        x: 16px; y: 16px; width: 34px; height: 34px; border-radius: 10px;
+        background: tone.with-alpha(0.18);
+        Icon { x: 8px; y: 8px; d: icon; size: 18px; tint: tone; }
+    }
+    Text { x: 62px; y: 16px; height: 34px; width: parent.width - 78px; text: title; color: Theme.starlight; font-size: 14.5px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+    rb := Text { x: 16px; y: 60px; width: parent.width - 32px; text: body; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+    ta := TouchArea { }
+}
+
+// One step of the account standing, explained.
+component StepLine inherits HorizontalLayout {
+    in property <color> tone;
+    in property <string> title;
+    in property <string> body;
+    spacing: 14px;
+    Rectangle {
+        width: 14px;
+        VerticalLayout { alignment: start; padding-top: 4px; Rectangle { width: 12px; height: 12px; border-radius: 6px; background: tone; drop-shadow-blur: 8px; drop-shadow-color: tone.with-alpha(0.6); } }
+    }
+    VerticalLayout {
+        spacing: 2px;
+        Text { text: title; color: tone; font-size: 13.5px; font-weight: 700; }
+        Text { text: body; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
 export component LegalPage inherits VerticalLayout {
-    Section {
-        sid: "r-docs"; first: true; title: "Dokumente";
-        hint: "Entwürfe, die vor dem offiziellen Start noch rechtlich geprüft werden.";
-        HorizontalLayout {
-            spacing: 18px;
-            VerticalLayout {
-                width: 220px;
-                spacing: 2px;
+    property <[{ icon: string, title: string, body: string, tone: color }]> rules: [
+        { icon: Icons.heart, title: "Sei respektvoll", body: "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung.", tone: #ff6fae },
+        { icon: Icons.shield, title: "Keine Belästigung", body: "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server.", tone: #7c6cff },
+        { icon: Icons.eye-off, title: "Privates bleibt privat", body: "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus.", tone: #45b4ff },
+        { icon: Icons.block, title: "Nichts Illegales", body: "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden.", tone: #ff6b5e },
+        { icon: Icons.bell, title: "Kein Spam, kein Betrug", body: "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort.", tone: #ffa24d },
+        { icon: Icons.sparkles, title: "Eigenes teilen", body: "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus.", tone: #ffcf6b },
+        { icon: Icons.target, title: "Spiel fair", body: "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter.", tone: #3ddc97 },
+        { icon: Icons.friends, title: "Server fair führen", body: "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen.", tone: #2ec4d6 },
+    ];
+    spacing: 0px;
+
+    // ---------------- hero
+    Rectangle {
+        height: hero.preferred-height;
+        border-radius: 22px;
+        clip: true;
+        background: @linear-gradient(125deg, #2a1d52 0%, #1b1530 55%, #121a2b 100%);
+        border-width: 1px;
+        border-color: #ffffff14;
+        // soft lights in the corners
+        Rectangle { x: parent.width - 220px; y: -120px; width: 320px; height: 320px; border-radius: 160px; background: @radial-gradient(circle, #8f7bff40 0%, #8f7bff00 70%); }
+        Rectangle { x: -90px; y: parent.height - 120px; width: 260px; height: 260px; border-radius: 130px; background: @radial-gradient(circle, #3ddc9730 0%, #3ddc9700 70%); }
+        hero := VerticalLayout {
+            padding: 28px;
+            spacing: 10px;
+            Text { text: "Ein Ort, an dem sich alle wohlfühlen"; color: #ffffff; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+            Text { text: "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."; color: #d8d2ee; font-size: 14px; wrap: word-wrap; }
+            HorizontalLayout {
                 alignment: start;
-                for d in Ui.legal-docs: Rectangle {
-                    height: 38px;
-                    border-radius: Theme.r-sm;
-                    background: Ui.legal-id == d.id ? Theme.active : (t.has-hover ? Theme.hover : transparent);
-                    Icon { x: 10px; y: 10px; d: Icons.doc; size: 18px; tint: Ui.legal-id == d.id ? Theme.orbit : Theme.mist; }
-                    Text { x: 36px; width: parent.width - 42px; height: parent.height; text: d.title; color: Ui.legal-id == d.id ? Theme.starlight : Theme.mist; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
-                    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-legal(d.id); } }
-                }
+                spacing: 8px;
+                padding-top: 6px;
+                Chip { text: "8 Regeln"; tone: #ff6fae; }
+                Chip { text: "5 Stufen Kontostatus"; tone: #3ddc97; }
+                Chip { text: "Weitere Dokumente bald"; tone: #ffcf6b; }
             }
-            Rectangle {
-                border-radius: 16px;
-                background: Theme.raised;
+        }
+    }
+
+    // ---------------- the rules
+    Section {
+        sid: "r-rules"; title: "Community-Richtlinien";
+        hint: "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen.";
+        Rectangle {
+            height: Math.ceil(rules.length / 2) * 134px;
+            for r[i] in rules: RuleCard {
+                x: Math.mod(i, 2) * (parent.width + 12px) / 2;
+                y: Math.floor(i / 2) * 134px;
+                width: (parent.width - 12px) / 2;
+                height: 122px;
+                icon: r.icon; title: r.title; body: r.body; tone: r.tone;
+            }
+        }
+    }
+
+    // ---------------- standing
+    Section {
+        sid: "r-standing"; prev: "r-rules"; title: "Was bei Verstößen passiert";
+        hint: "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto.";
+        Rectangle {
+            border-radius: 18px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            height: sv.preferred-height;
+            sv := VerticalLayout {
+                padding: 22px;
+                spacing: 16px;
+                StepLine { tone: #3ddc97; title: "Alles in Ordnung"; body: "Keine Verwarnungen. So soll es sein."; }
+                StepLine { tone: #ffd25e; title: "Eingeschränkt"; body: "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."; }
+                StepLine { tone: #ffa24d; title: "Sehr eingeschränkt"; body: "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."; }
+                StepLine { tone: #ff6b5e; title: "Gefährdet"; body: "Noch ein Verstoß, und das Konto kann gesperrt werden."; }
+                StepLine { tone: #ff3d6e; title: "Gesperrt"; body: "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."; }
+                Rectangle { height: 1px; background: Theme.line; }
+                Text { text: "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+            }
+        }
+    }
+
+    // ---------------- documents
+    Section {
+        sid: "r-docs"; prev: "r-standing"; title: "Dokumente";
+        hint: "Die vollständigen Texte. Was noch auf eine rechtliche Prüfung und die Angaben zum Betreiber wartet, ist als Bald markiert.";
+        Rectangle {
+            height: Math.ceil(Ui.legal-docs.length / 3) * 78px;
+            for d[i] in Ui.legal-docs: Rectangle {
+                x: Math.mod(i, 3) * (parent.width + 10px) / 3;
+                y: Math.floor(i / 3) * 78px;
+                width: (parent.width - 20px) / 3;
+                height: 68px;
+                border-radius: 14px;
+                background: Ui.legal-id == d.id ? Theme.active : dt.has-hover && !d.soon ? Theme.hover : Theme.raised;
                 border-width: 1px;
-                border-color: Theme.line;
-                height: doc.preferred-height + 40px;
-                doc := StyledText { x: 22px; y: 20px; width: parent.width - 44px; text: Ui.legal-text; default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
+                border-color: Ui.legal-id == d.id ? Theme.orbit.with-alpha(0.5) : Theme.line;
+                opacity: d.soon ? 0.6 : 1;
+                animate background { duration: Theme.fast; }
+                Icon { x: 14px; y: 25px; d: Icons.doc; size: 18px; tint: Ui.legal-id == d.id ? Theme.orbit : Theme.mist; }
+                Text { x: 42px; y: 14px; width: parent.width - 100px; text: d.title; color: Theme.starlight; font-size: 13.5px; font-weight: 600; overflow: elide; }
+                Text { x: 42px; y: 36px; width: parent.width - 100px; text: d.blurb; color: Theme.mist-dim; font-size: 12px; overflow: elide; }
+                if d.soon: Chip { x: parent.width - self.width - 12px; y: (parent.height - 22px) / 2; text: "Bald"; tone: #ffcf6b; }
+                dt := TouchArea { mouse-cursor: d.soon ? default : pointer; clicked => { if !d.soon { Ui.open-legal(d.id); } } }
             }
+        }
+        Rectangle { height: 14px; }
+        if Ui.legal-soon: Rectangle {
+            height: 120px;
+            border-radius: 16px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: #ffcf6b40;
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                Text { text: "Kommt bald"; color: #ffcf6b; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
+                Text { text: "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."; color: Theme.mist; font-size: 13px; horizontal-alignment: center; }
+            }
+        }
+        if !Ui.legal-soon: Rectangle {
+            border-radius: 16px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.line;
+            height: doc.preferred-height + 44px;
+            doc := StyledText { x: 24px; y: 22px; width: parent.width - 48px; text: Ui.legal-text; default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
         }
     }
 }

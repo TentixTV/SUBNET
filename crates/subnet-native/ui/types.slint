@@ -73,6 +73,12 @@ export struct ReportItem {
     target-banned: bool,
 }
 
+export struct LegalDoc { id: string, title: string, soon: bool, blurb: string }
+export struct StrikeItem { id: string, reason: string, weight: int, when: string }
+export struct NoteItem { text: string, when: string, by: string }
+export struct LogItem { what: string, detail: string, by: string, target: string, when: string, tone: color }
+export struct StatItem { label: string, value: string, tone: color }
+
 export struct AdminUser {
     id: string,
     sid: string,
@@ -91,6 +97,10 @@ export struct AdminUser {
     lifetime: bool,
     uplinks: int,
     phone: string,
+    standing: int,
+    muted: string,
+    strikes: [StrikeItem],
+    notes: [NoteItem],
 }
 
 export struct FriendItem {

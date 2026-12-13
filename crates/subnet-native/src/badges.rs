@@ -28,6 +28,16 @@ pub const BADGES: [Badge; 11] = [
     Badge { id: "schwimmer", name: "Kleiner Schwimmer", desc: "Schwimmt bei SUBNET von Anfang an mit.", how: "Vom SUBNET-Team vergeben.", rarity: "Legendär" },
 ];
 
+/// Art of the Bug Hunter stages, for the stage ladder on the badge page.
+pub fn art(id: &str) -> Option<&'static [u8]> {
+    Some(match id {
+        "bughunter1" => include_bytes!("../ui/badges/bughunter1.svg"),
+        "bughunter2" => include_bytes!("../ui/badges/bughunter2.svg"),
+        "bughunter3" => include_bytes!("../ui/badges/bughunter3.svg"),
+        _ => return None,
+    })
+}
+
 pub const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
 
 pub fn info(id: &str) -> &'static Badge {

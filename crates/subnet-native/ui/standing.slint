@@ -1,0 +1,77 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+
+// The five steps of an account's standing, from good to banned.
+export global Standing {
+    public pure function label(s: int) -> string {
+        s >= 5 ? "in Ordnung" : s == 4 ? "eingeschränkt" : s == 3 ? "sehr eingeschränkt" : s == 2 ? "gefährdet" : "gesperrt"
+    }
+    public pure function tone(s: int) -> color {
+        s >= 5 ? #3ddc97 : s == 4 ? #ffd25e : s == 3 ? #ffa24d : s == 2 ? #ff6b5e : #ff3d6e
+    }
+}
+
+// A track with five stops. The current one is lit and pulses softly; the
+// stretch from "all good" up to it takes its colour.
+export component StandingTrack inherits Rectangle {
+    in property <int> standing: 5;
+    in property <bool> small;
+    property <int> at: 5 - max(1, min(5, standing));
+    property <color> tone: Standing.tone(standing);
+    property <[string]> names: ["Alles in Ordnung", "Eingeschränkt", "Sehr eingeschränkt", "Gefährdet", "Gesperrt"];
+    property <length> dot: small ? 16px : 24px;
+    property <float> pulse: Theme.calm ? 0 : 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.2deg);
+    height: small ? 22px : 64px;
+    // the line
+    Rectangle {
+        x: dot / 2;
+        y: dot / 2 - 2px;
+        width: parent.width - dot;
+        height: 4px;
+        border-radius: 2px;
+        background: #ffffff1c;
+    }
+    Rectangle {
+        x: dot / 2;
+        y: dot / 2 - 2px;
+        width: (parent.width - dot) * at / 4;
+        height: 4px;
+        border-radius: 2px;
+        background: @linear-gradient(90deg, #3ddc97 0%, tone 100%);
+        animate width { duration: 500ms; easing: ease-out; }
+    }
+    for n[i] in names: Rectangle {
+        x: (root.width - dot) * i / 4;
+        width: dot;
+        height: root.height;
+        if i == at: Rectangle {
+            y: -dot * 0.25 * pulse;
+            x: -dot * 0.25 * pulse;
+            width: dot * (1 + 0.5 * pulse);
+            height: self.width;
+            border-radius: self.width / 2;
+            background: tone.with-alpha(0.25 * (1 - pulse));
+        }
+        Rectangle {
+            y: 0;
+            width: dot;
+            height: dot;
+            border-radius: dot / 2;
+            background: i == at ? tone : i < at ? tone.with-alpha(0.55) : #3a3646;
+            border-width: i == at ? 0px : 2px;
+            border-color: Theme.float;
+            if i == at && standing >= 5: Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; d: Icons.check; size: dot * 0.62; tint: #0b1f16; }
+        }
+        if !small: Text {
+            x: i == 0 ? 0px : i == 4 ? dot - 90px : (dot - 90px) / 2;
+            y: dot + 8px;
+            width: 90px;
+            text: n;
+            color: i == at ? Theme.starlight : Theme.mist-dim;
+            font-size: 12.5px;
+            font-weight: i == at ? 700 : 400;
+            horizontal-alignment: i == 0 ? left : i == 4 ? right : center;
+            wrap: word-wrap;
+        }
+    }
+}

@@ -408,7 +408,7 @@ pub fn months_since(ts: u64) -> u32 {
 }
 
 pub fn svg_image(id: &str) -> slint::Image {
-    crate::tier_art::svg(id).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
+    crate::tier_art::svg(id).or_else(|| crate::badges::art(id)).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
 }
 
 #[cfg(test)]

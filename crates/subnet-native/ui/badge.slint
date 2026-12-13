@@ -19,13 +19,14 @@ export component BadgeIcon inherits Rectangle {
     property <int> lf: alive ? Math.floor(Math.mod(clock, 3800) / 80) : 99;
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
-    property <string> fam: fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
+    property <string> fam: fx >= 80 ? "bugs" : fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
         : id == "founder" ? "rays" : id == "moderator" ? "pulse" : id == "supporter" ? "hearts"
         : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
         : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
         : has-img ? "stars" : "radar";
-    property <int> bugs: id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
-    property <color> tone: id == "founder" || id == "bughunter3" ? #ffbf4d
+    property <int> bugs: fx >= 80 ? lvl + 1 : id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
+    property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #e09a5a)
+        : id == "founder" ? #ffbf4d
         : id == "moderator" ? #7c6cff
         : id == "supporter" ? #ff5fc0
         : id == "bughunter1" ? #e09a5a
@@ -63,6 +64,18 @@ export component BadgeIcon inherits Rectangle {
         rotation-angle: clock * 0.012deg;
         opacity: 0.45 + 0.2 * Math.sin(clock * 0.1deg);
     }
+    // Founder: embers rise through the rays
+    for i in (show && fam == "rays" ? 6 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / (2200 + 350 * Math.mod(i, 3)) + i * 0.19, 1);
+        property <length> r: size * (0.022 + 0.012 * Math.mod(i, 2));
+        x: size * (0.12 + 0.15 * i) + size * 0.04 * Math.sin(ph * 400deg + i * 60deg) - r;
+        y: size * (1.0 - 1.05 * ph) - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        background: @radial-gradient(circle, #fff6d8 0%, #ffcf6b 60%, #ffcf6b00 100%);
+        opacity: Math.sin(ph * 180deg);
+    }
     // Moderator: rings that go out like a shield pulse
     for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
         property <float> ph: Math.mod(clock / 2400 + i / 3, 1);
@@ -88,18 +101,41 @@ export component BadgeIcon inherits Rectangle {
         stroke: transparent;
         opacity: Math.sin(ph * 180deg) * 0.85;
     }
-    // Bug Hunter: tiny lights circling like bugs around a lamp
-    for i in (show && fam == "bugs" ? bugs : 0): Rectangle {
-        property <angle> a: clock * (0.11 + 0.03 * i) * 1deg + i * 120deg;
-        property <length> r: size * 0.05;
-        x: size / 2 + size * 0.62 * Math.cos(a) - r;
-        y: size / 2 + size * 0.36 * Math.sin(a) - r;
+    // Bug Hunter: little butterflies flutter around it, one more per stage
+    for i in (show && fam == "bugs" ? bugs + 1 : 0): Rectangle {
+        property <float> t: clock / (5200 + 900 * i) + i * 0.31;
+        property <angle> a: t * 360deg;
+        // a lazy figure of eight around the badge
+        property <length> cx: size / 2 + size * 0.66 * Math.sin(a);
+        property <length> cy: size / 2 + size * 0.42 * Math.sin(a * 2) - size * 0.08;
+        property <float> flap: Math.abs(Math.sin(clock * (1.1 + 0.15 * i) * 1deg));
+        property <length> s: size * (0.2 - 0.025 * Math.mod(i, 2));
+        x: cx - s / 2;
+        y: cy - s / 2;
+        width: s;
+        height: s;
+        opacity: 0.55 + 0.45 * Math.abs(Math.cos(a));
+        Path {
+            x: (s - self.width) / 2;
+            width: s * (0.25 + 0.75 * flap);
+            height: s;
+            viewbox-x: -1; viewbox-y: -1; viewbox-width: 2; viewbox-height: 2;
+            commands: "M 0 -0.1 C 0.3 -0.9 0.95 -0.95 0.95 -0.45 C 0.95 -0.05 0.4 0.05 0 0.05 C 0.35 0.15 0.75 0.4 0.6 0.75 C 0.45 1 0.12 0.6 0 0.2 C -0.12 0.6 -0.45 1 -0.6 0.75 C -0.75 0.4 -0.35 0.15 0 0.05 C -0.4 0.05 -0.95 -0.05 -0.95 -0.45 C -0.95 -0.95 -0.3 -0.9 0 -0.1 Z";
+            fill: @linear-gradient(180deg, #ffffff 0%, tone 70%);
+            stroke: transparent;
+        }
+    }
+    // and a soft trail of pollen drifting up
+    for i in (show && fam == "bugs" ? 2 + bugs : 0): Rectangle {
+        property <float> ph: Math.mod(clock / (3000 + 500 * Math.mod(i, 3)) + i * 0.23, 1);
+        property <length> r: size * 0.025;
+        x: size * (0.15 + 0.7 * Math.mod(i * 0.37, 1)) - r;
+        y: size * (0.9 - 0.8 * ph) - r;
         width: r * 2;
         height: r * 2;
         border-radius: r;
-        background: @radial-gradient(circle, #ffffff 0%, tone 55%, tone.with-alpha(0) 100%);
-        drop-shadow-blur: r * 2;
-        drop-shadow-color: tone;
+        background: tone;
+        opacity: 0.8 * Math.sin(ph * 180deg);
     }
     // Alpha: a radar sweep
     if show && fam == "radar": Rectangle {
@@ -237,6 +273,10 @@ export component BadgeIcon inherits Rectangle {
         opacity: Math.sin(ph * 180deg);
     }
     Image {
+        // breathes a little while it is shown big and live
+        property <float> breath: show ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        transform-scale: breath;
         y: show ? size * 0.02 * Math.sin(clock * 0.12deg) : id == "schwimmer" && alive ? size * 0.03 * Math.sin(clock * 0.09deg) : 0;
         width: size;
         height: size;

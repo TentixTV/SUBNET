@@ -1,4 +1,4 @@
-import { UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -190,7 +190,14 @@ export global Ui {
     in-out property <string> admin-code;
     callback admin-refresh();
     callback admin-filter(string);
-    callback admin-act(string, string, string, int);
+    callback admin-act(string, string, string, int, string);
+    in-out property <[StatItem]> admin-stats;
+    in-out property <[LogItem]> admin-log;
+    callback admin-overview();
+    // your own account standing: 5 all good down to 1 banned
+    in-out property <int> my-standing: 5;
+    in-out property <[StrikeItem]> my-strikes;
+    in-out property <string> my-muted;
     callback admin-make-code(string, string, int);
     in-out property <string> na-avatar;
     in-out property <string> na-banner;
@@ -204,6 +211,7 @@ export global Ui {
     in-out property <[TierItem]> fiber-tiers;
     in-out property <[TierItem]> classic-tiers;
     in-out property <[TierItem]> uplink-tiers;
+    in-out property <[TierItem]> bug-tiers;
     in-out property <[TierItem]> my-tiers;
     in-out property <[LadderInfo]> ladders;
     in-out property <TierItem> age-cur;
@@ -244,7 +252,8 @@ export global Ui {
     callback remove-method(string);
     callback equip(string);
     // legal documents shown in settings
-    in-out property <[{ id: string, title: string }]> legal-docs;
+    in-out property <[LegalDoc]> legal-docs;
+    in-out property <bool> legal-soon;
     in-out property <string> legal-id;
     in-out property <styled-text> legal-text;
     callback open-legal(string);

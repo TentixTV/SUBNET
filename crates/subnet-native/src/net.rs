@@ -233,6 +233,11 @@ pub struct Me {
     /// When the username may change again (0: any time), and the server's clock.
     pub username_next: u64,
     pub now: u64,
+    /// 5 all good down to 1 banned, see the account page.
+    pub standing: i32,
+    pub muted_until: u64,
+    /// Warnings: reason, weight, when.
+    pub strikes: Vec<(String, i32, u64)>,
 }
 
 pub fn me(token: &str) -> Result<Me, NetError> {
@@ -248,6 +253,9 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         looks: looks(&v),
         username_next: v["username_next"].as_u64().unwrap_or(0),
         now: v["now"].as_u64().unwrap_or(0),
+        standing: v["standing"].as_i64().unwrap_or(5) as i32,
+        muted_until: v["muted_until"].as_u64().unwrap_or(0),
+        strikes: v["strikes"].as_array().map(|a| a.iter().map(|s| (s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
     })
 }
@@ -272,6 +280,12 @@ pub struct AdminUser {
     pub fiber_months: u32,
     pub uplinks_lifetime: u32,
     pub phone: String,
+    pub standing: i32,
+    pub muted_until: u64,
+    /// id, reason, weight, when
+    pub strikes: Vec<(String, String, i32, u64)>,
+    /// text, when, by whom
+    pub notes: Vec<(String, u64, String)>,
 }
 
 pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
@@ -297,6 +311,10 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         fiber_months: u["fiber_months"].as_u64().unwrap_or(0) as u32,
                         uplinks_lifetime: u["uplinks_lifetime"].as_u64().unwrap_or(0) as u32,
                         phone: u["phone"].as_str().unwrap_or_default().to_string(),
+                        standing: u["standing"].as_i64().unwrap_or(5) as i32,
+                        muted_until: u["muted_until"].as_u64().unwrap_or(0),
+                        strikes: u["strikes"].as_array().map(|a| a.iter().map(|s| (s["id"].as_str().unwrap_or_default().to_string(), s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
+                        notes: u["notes"].as_array().map(|a| a.iter().map(|n| (n["text"].as_str().unwrap_or_default().to_string(), n["at"].as_u64().unwrap_or(0), n["by"].as_str().unwrap_or_default().to_string())).collect()).unwrap_or_default(),
                     })
                 })
                 .collect()
@@ -304,8 +322,26 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
         .unwrap_or_default())
 }
 
-pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32) -> Result<(), NetError> {
-    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months }))).map(|_| ())
+pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text }))).map(|_| ())
+}
+
+/// The team overview: counters by name.
+pub fn admin_stats(token: &str) -> Result<Vec<(String, i64)>, NetError> {
+    let v = call("GET", "/v1/admin/stats", Some(token), None)?;
+    Ok(v.as_object().map(|o| o.iter().map(|(k, n)| (k.clone(), n.as_i64().unwrap_or(0))).collect()).unwrap_or_default())
+}
+
+/// The newest team actions: action, detail, when, by, target.
+pub fn admin_log(token: &str) -> Result<Vec<(String, String, u64, String, String)>, NetError> {
+    let v = call("GET", "/v1/admin/log", Some(token), None)?;
+    Ok(v["log"].as_array().map(|l| l.iter().map(|e| (
+        e["action"].as_str().unwrap_or_default().to_string(),
+        e["detail"].as_str().unwrap_or_default().to_string(),
+        e["at"].as_u64().unwrap_or(0),
+        e["by"].as_str().unwrap_or_default().to_string(),
+        e["target"].as_str().unwrap_or_default().to_string(),
+    )).collect()).unwrap_or_default())
 }
 
 pub fn report(token: &str, target: &str, reason: &str, excerpt: &str) -> Result<(), NetError> {

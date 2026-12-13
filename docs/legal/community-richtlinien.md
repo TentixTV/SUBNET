@@ -2,7 +2,7 @@
 
 # SUBNET Community-Richtlinien
 
-Stand: 10.12.2026
+Stand: 14.12.2026
 
 SUBNET soll ein Ort sein, an dem du dich mit Freundinnen und Freunden, deiner Community und neuen Leuten wohlfühlst. Damit das klappt, braucht es ein paar gemeinsame Regeln. Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen, Server- und Anzeigenamen.
 
@@ -49,7 +49,7 @@ Diese Richtlinien sind Teil der [Nutzungsbedingungen](nutzungsbedingungen.md).
 
 ## 7. Spiel fair
 
-- Keine Bots oder Skripte, um Quests, Abzeichen, Guthaben oder Codes zu erschleichen.
+- Keine Bots oder Skripte, um Abzeichen, Guthaben oder Codes zu erschleichen.
 - Nutze keine Fehler in der App aus. Wenn du einen findest, sag uns bitte Bescheid.
 - Kein Handel mit Konten, Gegenständen oder Codes außerhalb von SUBNET.
 - Fälsche keine Abzeichen. Vom Team signierte Abzeichen vergibt nur das SUBNET-Team.
@@ -65,21 +65,23 @@ Diese Richtlinien sind Teil der [Nutzungsbedingungen](nutzungsbedingungen.md).
 Wenn du etwas siehst, das gegen diese Richtlinien verstößt:
 
 1. Melde es den Moderatorinnen und Moderatoren des Servers.
-2. Melde es uns, zum Beispiel über die Meldefunktion in der App, soweit vorhanden, oder per E-Mail an [E-Mail-Adresse].
+2. Melde es uns über Rechtsklick auf eine Nachricht und "Melden".
 3. Wenn jemand in Gefahr ist, wende dich sofort an die Polizei (in Deutschland: 110).
 
 Du kannst Personen auch blockieren oder Server verlassen, soweit die App das anbietet. Das ist kein Zeichen von Schwäche, sondern völlig in Ordnung.
 
 ## 10. Was bei Verstößen passiert
 
+Jedes Konto hat einen Kontostatus in fünf Stufen: Alles in Ordnung, Eingeschränkt, Sehr eingeschränkt, Gefährdet und Gesperrt. Deinen eigenen siehst du unter Mein Konto.
+
 Je nachdem, wie schwer ein Verstoß ist, kann das passieren:
 
-- ein freundlicher Hinweis oder eine Verwarnung,
+- ein freundlicher Hinweis oder eine Verwarnung, die den Kontostatus um eine oder zwei Stufen senkt,
 - das Entfernen von Inhalten,
-- eine vorübergehende Einschränkung oder Sperre,
-- bei schweren oder wiederholten Verstößen eine dauerhafte Sperre.
+- eine Stummschaltung für eine Stunde bis sieben Tage,
+- bei schweren oder wiederholten Verstößen eine Sperre.
 
-Wir sagen dir, warum wir etwas unternommen haben, und du kannst widersprechen. Einzelheiten stehen in Ziffer 7 der [Nutzungsbedingungen](nutzungsbedingungen.md).
+Wir sagen dir, warum wir etwas unternommen haben, und du kannst widersprechen.
 
 ---
 

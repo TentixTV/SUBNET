@@ -432,6 +432,8 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     g.set_fiber_lifetime(wallet::has_lifetime(&data.wallet));
     let mut all: Vec<BadgeItem> = badges::BADGES
         .iter()
+        // Bug Hunter has its own stage ladder
+        .filter(|b| !b.id.starts_with("bughunter"))
         .map(|b| BadgeItem { id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id) })
         .collect();
     // the ones you have come first, top left; the rest keep their order
@@ -912,6 +914,9 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     g.set_lifetime_uplinks(info.lifetime_uplinks as i32);
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
+                    g.set_my_standing(info.standing);
+                    g.set_my_muted(if info.muted_until > info.now { format!("bis {}", stamp_label(info.muted_until)).into() } else { "".into() });
+                    g.set_my_strikes(model(info.strikes.iter().map(|(reason, weight, at)| StrikeItem { id: "".into(), reason: reason.clone().into(), weight: *weight, when: stamp_label(*at).into() }).collect()));
                     // count on our own clock, moved by how far it is off the server's
                     let skew = info.now as i64 - subnet_core::account::now_secs() as i64;
                     USERNAME_NEXT.with(|n| n.set(if info.username_next > 0 { (info.username_next as i64 - skew).max(0) as u64 } else { 0 }));
@@ -1418,6 +1423,36 @@ fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -
     format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left))
 }
 
+/// "14.12.2026, 18:30"
+fn stamp_label(ts: u64) -> String {
+    use chrono::TimeZone;
+    chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| d.format("%d.%m.%Y, %H:%M").to_string()).unwrap_or_default()
+}
+
+/// The words and colour for one line of the team log.
+fn log_words(action: &str) -> (&'static str, &'static str) {
+    match action {
+        "ban" => ("hat gesperrt", "#ff3d6e"),
+        "unban" => ("hat entsperrt", "#3ddc97"),
+        "warn" => ("hat verwarnt", "#ffd25e"),
+        "pardon" => ("hat eine Verwarnung aufgehoben", "#3ddc97"),
+        "mute" => ("hat stummgeschaltet", "#ffa24d"),
+        "unmute" => ("hat die Stummschaltung aufgehoben", "#3ddc97"),
+        "note" => ("hat eine Notiz geschrieben zu", "#9d95b9"),
+        "badge_add" => ("hat ein Abzeichen vergeben an", "#ffcf6b"),
+        "badge_remove" => ("hat ein Abzeichen entfernt bei", "#ff8fa0"),
+        "fiber" => ("hat Fiber geschenkt an", "#ff7fd6"),
+        "fiber_revoke" => ("hat Fiber Lifetime entzogen bei", "#ff8fa0"),
+        "uplinks" => ("hat Uplinks vergeben an", "#2ec4d6"),
+        "uplinks_remove" | "uplinks_revoke" => ("hat Uplinks entfernt bei", "#ff8fa0"),
+        "role" => ("hat den Rang geändert von", "#7c6cff"),
+        "rename" => ("hat umbenannt", "#7c6cff"),
+        "set_password" => ("hat das Passwort gesetzt von", "#7c6cff"),
+        "logout_all" => ("hat überall abgemeldet", "#7c6cff"),
+        _ => ("hat etwas geändert bei", "#9d95b9"),
+    }
+}
+
 fn date_label(ts: u64) -> String {
     use chrono::TimeZone;
     chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| d.format("%d.%m.%Y").to_string()).unwrap_or_default()
@@ -1542,6 +1577,28 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
     g.set_uplink_tiers(model(items));
     g.set_uplink_cur(cur);
+    // Bug Hunter: three stages the SUBNET team gives for confirmed finds
+    let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[]).contains(&id);
+    let stage = if found("bughunter3") { 3 } else if found("bughunter2") { 2 } else if found("bughunter1") { 1 } else { 0 };
+    let steps = [("bughunter1", "Bug Hunter", "1 bestätigter Fund"), ("bughunter2", "Bug Hunter Elite", "Mehrere Funde"), ("bughunter3", "Bug Hunter Legende", "Viele Funde")];
+    let items: Vec<TierItem> = steps
+        .iter()
+        .enumerate()
+        .map(|(i, (id, name, need))| TierItem {
+            id: (*id).into(), name: (*name).into(), need: (*need).into(),
+            when: if i < stage { "freigeschaltet".into() } else { "vom SUBNET-Team".into() },
+            months: i as i32 + 1, owned: i < stage, current: i + 1 == stage, img: tier_image(id), fx: 80 + i as i32,
+        })
+        .collect();
+    let mut l = ladder("bug", "Bug Hunter", "#ffb35c", &items, stage, stage as u32, "Melde einen Fehler über Rechtsklick oder im Support. Bestätigt ihn das SUBNET-Team, gibt es die erste Stufe.", String::new());
+    l.progress = stage as f32 / 3.0;
+    l.left = if stage >= 3 { "Höchste Stufe erreicht".into() } else if stage == 0 { "Noch kein bestätigter Fund".into() } else { "Nächste Stufe mit weiteren bestätigten Funden".into() };
+    l.sub = if stage > 0 { format!("Stufe {stage} von 3").into() } else { "".into() };
+    if stage > 0 {
+        mine.push(items[stage - 1].clone());
+    }
+    ladders.push(l);
+    g.set_bug_tiers(model(items));
     g.set_ladders(model(ladders));
     g.set_my_tiers(model(mine));
     let _ = now;
@@ -1602,10 +1659,28 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
     out
 }
 
+/// Documents that still wait for the operator's details and a legal check
+/// show as "Bald" and cannot be opened yet.
+const LEGAL_SOON: &[&str] = &["nutzungsbedingungen", "datenschutzerklaerung", "abo-bedingungen", "wallet-bedingungen", "geschenk-und-code-bedingungen", "shop-und-quest-bedingungen", "impressum"];
+
+fn legal_blurb(id: &str) -> &'static str {
+    match id {
+        "community-richtlinien" => "Wie wir miteinander umgehen",
+        "nutzungsbedingungen" => "Die Regeln für dein Konto",
+        "datenschutzerklaerung" => "Welche Daten wo liegen",
+        "abo-bedingungen" => "Fiber, Fiber Classic und Uplinks",
+        "wallet-bedingungen" => "Guthaben und Auszahlungen",
+        "geschenk-und-code-bedingungen" => "Geschenke und Codes",
+        "shop-und-quest-bedingungen" => "Shop und Aufgaben",
+        "impressum" => "Wer hinter SUBNET steht",
+        _ => "Freie Software in SUBNET",
+    }
+}
+
 const LEGAL: &[(&str, &str)] = &[
+    ("community-richtlinien", include_str!("../../../docs/legal/community-richtlinien.md")),
     ("nutzungsbedingungen", include_str!("../../../docs/legal/nutzungsbedingungen.md")),
     ("datenschutzerklaerung", include_str!("../../../docs/legal/datenschutzerklaerung.md")),
-    ("community-richtlinien", include_str!("../../../docs/legal/community-richtlinien.md")),
     ("abo-bedingungen", include_str!("../../../docs/legal/abo-bedingungen.md")),
     ("wallet-bedingungen", include_str!("../../../docs/legal/wallet-bedingungen.md")),
     ("geschenk-und-code-bedingungen", include_str!("../../../docs/legal/geschenk-und-code-bedingungen.md")),
@@ -2079,7 +2154,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_user_initials(|n| view::initials(&n).into());
         g.on_rich(|t| StyledText::from_markdown(&t).unwrap_or_else(|_| StyledText::from_plain_text(&t)));
         g.on_format_code(|t| wallet::format_code(&t).into());
-        g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| ((*k).into(), legal_title(t).into())).collect()));
+        g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| LegalDoc { id: (*k).into(), title: legal_title(t).into(), soon: LEGAL_SOON.contains(k), blurb: legal_blurb(k).into() }).collect()));
         g.set_legal_id(LEGAL[0].0.into());
         g.set_legal_text(md_lite(LEGAL[0].1));
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
@@ -4433,6 +4508,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let (key, text) = LEGAL.iter().find(|(k, _)| *k == id.as_str()).unwrap_or(&LEGAL[0]);
         g.set_legal_id((*key).into());
+        g.set_legal_soon(LEGAL_SOON.contains(key));
         g.set_legal_text(md_lite(text));
     });
     on!(ui, app, on_dev_action, |ui, app, what| {
@@ -4551,6 +4627,10 @@ fn main() -> Result<(), slint::PlatformError> {
                             fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
                             lifetime: u.fiber_lifetime,
                             uplinks: u.uplinks_lifetime as i32,
+                            standing: u.standing,
+                            muted: if u.muted_until > wallet::now() { format!("bis {}", stamp_label(u.muted_until)).into() } else { "".into() },
+                            strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: stamp_label(at).into() }).collect()),
+                            notes: model(u.notes.into_iter().map(|(text, at, by)| NoteItem { text: text.into(), when: stamp_label(at).into(), by: by.into() }).collect()),
                             phone: u.phone.into(),
                         }).collect()); admin_filter(&ui); }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
@@ -4562,11 +4642,11 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let w = ui.as_weak();
-        ui.global::<Ui>().on_admin_act(move |id, action, badge, months| {
+        ui.global::<Ui>().on_admin_act(move |id, action, badge, months, text| {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
-            let (id, action, badge, w) = (id.to_string(), action.to_string(), badge.to_string(), w.clone());
+            let (id, action, badge, text, w) = (id.to_string(), action.to_string(), badge.to_string(), text.to_string(), w.clone());
             std::thread::spawn(move || {
-                let r = net::admin_act(&token, &id, &action, &badge, months);
+                let r = net::admin_act(&token, &id, &action, &badge, months, &text);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
@@ -4582,6 +4662,16 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "fiber_revoke" => "Fiber Lifetime entzogen.".to_string(),
                                 "uplinks" => format!("{months} Lifetime-{} vergeben.", if months == 1 { "Uplink" } else { "Uplinks" }),
                                 "uplinks_revoke" => "Alle Lifetime-Uplinks entzogen.".to_string(),
+                                "uplinks_remove" => format!("Bis zu {months} Lifetime-{} entfernt.", if months == 1 { "Uplink" } else { "Uplinks" }),
+                                "warn" => "Verwarnung gespeichert. Der Kontostatus ist angepasst.".to_string(),
+                                "pardon" => "Verwarnung aufgehoben.".to_string(),
+                                "mute" => format!("Stummgeschaltet für {}.", match months { 168 => "7 Tage".to_string(), 1 => "1 Stunde".to_string(), h => format!("{h} Stunden") }),
+                                "unmute" => "Stummschaltung aufgehoben.".to_string(),
+                                "note" => "Notiz gespeichert.".to_string(),
+                                "logout_all" => "Das Konto ist jetzt überall abgemeldet.".to_string(),
+                                "set_password" => "Neues Passwort gesetzt. Das Konto ist überall abgemeldet.".to_string(),
+                                "rename" => format!("Umbenannt in @{}.", text.trim().trim_start_matches('@').to_lowercase()),
+                                "role" => "Rang geändert.".to_string(),
                                 _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
                                 _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
                             }.into());
@@ -4590,6 +4680,34 @@ fn main() -> Result<(), slint::PlatformError> {
                         }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
                         Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_overview(move || {
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let (stats, log) = (net::admin_stats(&token), net::admin_log(&token));
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    if let Ok(stats) = stats {
+                        let get = |k: &str| stats.iter().find(|(n, _)| n == k).map(|(_, v)| *v).unwrap_or(0);
+                        let tiles = [
+                            ("Konten", "accounts", "#8f7bff"), ("Gerade online", "online", "#3ddc97"), ("Neu seit gestern", "today", "#45b4ff"), ("Aktiv in 7 Tagen", "week", "#2ec4d6"),
+                            ("Offene Meldungen", "reports", "#ff6b5e"), ("Gesperrt", "banned", "#ff3d6e"), ("Stummgeschaltet", "muted", "#ffa24d"), ("Uplinks", "uplinks", "#ffcf6b"),
+                        ];
+                        g.set_admin_stats(model(tiles.iter().map(|(label, k, tone)| StatItem { label: (*label).into(), value: get(k).to_string().into(), tone: view::color(tone) }).collect()));
+                    }
+                    if let Ok(log) = log {
+                        g.set_admin_log(model(log.into_iter().map(|(action, detail, at, by, target)| {
+                            let (what, tone) = log_words(&action);
+                            LogItem { what: what.into(), detail: detail.into(), by: by.into(), target: target.into(), when: stamp_label(at).into(), tone: view::color(tone) }
+                        }).collect()));
                     }
                 });
             });
