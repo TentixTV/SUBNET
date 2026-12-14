@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-23-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-24-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-7-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -19,6 +19,14 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <table>
 <tr>
 <td width="50%" valign="top">
+<a href="docs/changelog/v0.3.000.md"><img src="docs/promo/social.png" alt="v0.3.000"></a>
+
+**[v0.3.000](docs/changelog/v0.3.000.md)**, 14.12.2026<br>
+**Shards, ein Shop und Mates mit eigenem Sprachkanal**<br>
+<sub>Finde deinen Mate neu gebaut mit eigenem Sprachkanal, das Shard-Fenster, ein eigener Shop und Anrufe, die durchkommen.</sub>
+
+</td>
+<td width="50%" valign="top">
 <a href="docs/changelog/v0.2.000.md"><img src="docs/promo/update.png" alt="v0.2.000"></a>
 
 **[v0.2.000](docs/changelog/v0.2.000.md)**, 11.12.2026<br>
@@ -26,7 +34,6 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Sprachkanäle mit Soundboard, Spotify-Player, Abzeichen mit Fortschritt, Uplinks in 13 Farben und Status mit Emoji.</sub>
 
 </td>
-<td width="50%"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -81,7 +88,13 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 
 Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen neuen Sachen. Jede Zeile führt zur eigenen Seite, dort kommst du mit den Pfeilen weiter.
 
-### Phase 3: SUBNET wird lebendig (v0.2.x, läuft)
+### Phase 4: SUBNET wird gemeinsam (v0.3.x, läuft)
+
+| | Version | Datum | Was passiert ist |
+|:---:|---|---|---|
+| **GROSS** | [**v0.3.000**](docs/changelog/v0.3.000.md) | 14.12.2026 | Shards, ein Shop und Mates mit eigenem Sprachkanal |
+
+### Phase 3: SUBNET wird lebendig (v0.2.x, abgeschlossen)
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
@@ -120,6 +133,37 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.3.000](docs/changelog/v0.3.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
+
+### Finde deinen Mate, neu gebaut
+- Oben eine **Tab-Leiste** statt der Spalte links: Quest-Feed, Meine Quests, 1-on-1-Raum und Dankeschön.
+- Beim Erstellen gibst du **Alter**, **Sprache**, **Plattform** und **Stil** an und schreibst selbst etwas dazu.
+- Auf Wunsch bekommt ihr einen **eigenen Sprachkanal** mit allen Infos zur Runde. Nur ihr zwei kommt rein.
+- **Suche und Filter** im Feed: nach Spiel, nach Art des Redens und nur mit Bounty.
+- Nach der Runde kannst du deinen Mate **loben**. Auf den Karten steht, wie oft jemand gelobt wurde.
+- Der **Ruhe-Status** sitzt kompakt oben. Jede Einstellung hat ein **?** mit einer genauen Erklärung.
+
+### Shards
+- Das Shard-Zeichen ist jetzt **weiß, scharf und animiert**.
+- Ein Klick auf deine Shards öffnet ein eigenes **Shard-Fenster**: dein Stand, **1.6x** mit Fiber und **1.2x** mit Fiber Classic pro Aufgabe, was du verdient und ausgegeben hast, und **Shards einlösen**.
+- Die Shards stehen auch im **Profil-Menü** unten links.
+- **Shard-Pionier** bekommt ab SUBNET 1.0 jeder, der zum ersten Mal Shards erhält.
+
+### Shop und Seitenleiste
+- Der **Shop** hat eine eigene Seite (bald verfügbar). Fiber heißt jetzt **Fiber-Startseite**.
+- Reihenfolge links: Freunde, Nachrichtenanfragen, Finde dein, Shop, Fiber-Startseite. Die Zeichen sind **größer** und leuchten nicht mehr dauernd.
+
+### Anrufe
+- Die Verbindung beim Anrufen wurde neu gebaut, damit Ton und Bild zuverlässig ankommen.
+- Anrufe kommen auch an, wenn die Uhren zweier PCs etwas auseinandergehen.
+
+### Und sonst
+- **Verwarnungen** lassen sich im Admin-Bereich wieder vergeben.
+- Die Gedankenblase hat die neue Form mit Beule und Punkt.
+- Im Status kannst du deine **eigenen Emojis** nutzen.
+- SUBNET merkt sich, **wo das Fenster** auf dem Bildschirm war, und öffnet sich dort wieder.
+- Im Profil-Menü gibt es **SUBNET-ID kopieren**.
 
 ## [v0.2.008](docs/changelog/v0.2.008.md)
 

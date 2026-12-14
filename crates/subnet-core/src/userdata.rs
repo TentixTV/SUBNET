@@ -680,7 +680,8 @@ pub fn set_profile(data: &mut UserData, profile: Profile) -> Result<()> {
     if profile.status_text.chars().count() > STATUS_TEXT_MAX {
         return Err(DataError::Invalid("status_text"));
     }
-    if profile.status_emoji.chars().count() > 16 {
+    // an emoji, or "gg:" and the name of one of your own emojis
+    if profile.status_emoji.chars().count() > if profile.status_emoji.starts_with("gg:") { 96 } else { 16 } {
         return Err(DataError::Invalid("status_text"));
     }
     if profile.pronouns.chars().count() > PRONOUNS_MAX {

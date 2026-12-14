@@ -84,29 +84,61 @@ export component UplinkMark inherits Rectangle {
     }
 }
 
-// The Shard: the crystal that stands for SUBNET's own coin.
-export component ShardMark inherits Image {
+// The Shard: the crystal that stands for SUBNET's own coin. It breathes softly and
+// now and then a glint runs over it; `still` keeps it calm.
+export component ShardMark inherits Rectangle {
     in property <length> size: 18px;
-    in property <color> tint: #c9bcff;
+    in property <color> tint: white;
+    in property <bool> still;
+    property <float> t: still ? 0 : Math.mod(animation-tick() / 1ms, 4200) / 4200;
+    property <float> glint: t < 0.14 ? Math.sin(t / 0.14 * 180deg) : 0;
     width: size;
     height: size;
-    source: @image-url("marks/shards.png");
-    colorize: tint;
+    // soft halo
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("marks/shards.png");
+        colorize: tint.mix(#a78bfa, 0.45);
+        opacity: still ? 0 : 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(t * 360deg)) + 0.35 * glint;
+        transform-scale: 1.22;
+    }
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("marks/shards.png");
+        colorize: tint;
+        transform-scale: 1 + 0.05 * glint;
+    }
+    // the glint
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("marks/shards.png");
+        colorize: white;
+        opacity: 0.9 * glint;
+        transform-scale: 1 + 0.05 * glint;
+    }
 }
 
-// Your Shards as a small pill, like a wallet in the corner.
+// Your Shards as a small pill, like a wallet in the corner. Click it for the details.
 export component ShardPill inherits Rectangle {
     in property <int> amount;
-    height: 32px;
-    width: row.preferred-width + 22px;
-    border-radius: 16px;
-    background: #8f7bff1f;
+    callback clicked();
+    height: 34px;
+    width: row.preferred-width + 26px;
+    border-radius: 17px;
+    background: pt.has-hover ? #8f7bff33 : #8f7bff1f;
     border-width: 1px;
-    border-color: #8f7bff66;
+    border-color: pt.has-hover ? #b9a8ffaa : #8f7bff66;
+    drop-shadow-blur: pt.has-hover ? 18px : 0;
+    drop-shadow-color: #8f7bff66;
+    animate background, border-color, drop-shadow-blur { duration: 160ms; }
     row := HorizontalLayout {
-        x: 10px;
-        spacing: 7px;
-        ShardMark { y: 7px; size: 18px; }
-        Text { text: amount; color: #e9e3ff; font-size: 14px; font-weight: 800; vertical-alignment: center; }
+        x: 11px;
+        spacing: 8px;
+        ShardMark { y: 6px; size: 22px; }
+        Text { text: amount; color: white; font-size: 15px; font-weight: 800; vertical-alignment: center; }
     }
+    pt := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }

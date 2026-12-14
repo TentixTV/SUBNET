@@ -11,6 +11,9 @@ export global Ui {
     in-out property <string> bio;
     in-out property <string> status-text;
     in-out property <string> status-emoji;
+    // the status emoji is one of your own emojis: its picture
+    in-out property <bool> status-emoji-gg;
+    in-out property <image> status-emoji-img;
     in-out property <color> accent: #7c4dff;
     in-out property <string> subnet-id;
     in-out property <string> my-id;
@@ -167,6 +170,12 @@ export global Ui {
     in-out property <[ProfileBadge]> badge-arrange;
     // Shards, the coin of SUBNET (spendable from v1)
     in-out property <int> shards;
+    in-out property <int> shards-earned;
+    in-out property <int> shards-spent;
+    // where the Shards panel is open: "" closed, "top" top right, "profile" next to the profile menu
+    in-out property <string> shard-panel;
+    in-out property <bool> mate-voice-on;
+    callback mate-voice(string);
     // Find your Mate
     in-out property <string> mate-tab: "feed";
     in-out property <[MateQuest]> mate-feed;
@@ -185,7 +194,8 @@ export global Ui {
     in-out property <bool> calm-pause;
     in-out property <[MateReq]> mate-partners;
     callback mate-refresh();
-    callback mate-create(string, string, string, string, string, string, string, int);
+    pure callback text-has(string, string) -> bool;
+    callback mate-create(string, string, string, string, string, string, string, int, string, string, string, string, bool);
     callback mate-ask(string, string);
     callback mate-act(string, string, string);
     callback mate-open-room(string);
@@ -430,7 +440,6 @@ export global Ui {
     in-out property <bool> has-friends;
     pure callback any-friend-matches(string) -> bool;
     // text contains query, case ignored
-    pure callback text-has(string, string) -> bool;
     callback delete-channel(string, string); // server, channel
     callback create-server(string, color, string); // name, colour, template
     callback update-server(string, string, color); // id, name, colour

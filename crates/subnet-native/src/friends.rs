@@ -252,6 +252,10 @@ pub fn is_test(id: &str) -> bool {
 
 /// The status as others see it: the emoji in front of the text.
 fn with_emoji(p: &subnet_core::userdata::Profile) -> String {
+    // your own emojis only show as pictures where SUBNET can draw them
+    if p.status_emoji.starts_with("gg:") {
+        return p.status_text.clone();
+    }
     match (p.status_emoji.is_empty(), p.status_text.is_empty()) {
         (true, _) => p.status_text.clone(),
         (false, true) => p.status_emoji.clone(),

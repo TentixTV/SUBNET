@@ -174,15 +174,24 @@ impl Call {
 
 static QUEUE: Mutex<Option<Arc<Mutex<VecDeque<f32>>>>> = Mutex::new(None);
 
-fn set_timeout(ws: &mut tungstenite::WebSocket<MaybeTlsStream<std::net::TcpStream>>, d: Duration) {
-    match ws.get_mut() {
-        MaybeTlsStream::Plain(s) => {
-            let _ = s.set_read_timeout(Some(d));
-        }
-        MaybeTlsStream::Rustls(s) => {
-            let _ = s.get_mut().set_read_timeout(Some(d));
-        }
-        _ => {}
+/// Puts the socket under the connection in non-blocking mode, so one thread can
+/// send and receive without waiting on either.
+fn set_nonblocking(ws: &mut tungstenite::WebSocket<MaybeTlsStream<std::net::TcpStream>>) {
+    let tcp = match ws.get_mut() {
+        MaybeTlsStream::Plain(s) => s,
+        MaybeTlsStream::Rustls(s) => s.get_mut(),
+        _ => return,
+    };
+    let _ = tcp.set_nodelay(true);
+    let _ = tcp.set_nonblocking(true);
+}
+
+/// A full socket is not an error: the frame stays queued and goes out on the next flush.
+fn soft(r: Result<(), tungstenite::Error>) -> bool {
+    match r {
+        Ok(()) => true,
+        Err(tungstenite::Error::Io(e)) => e.kind() == std::io::ErrorKind::WouldBlock,
+        Err(_) => false,
     }
 }
 
@@ -192,7 +201,7 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
         shared.broken.store(true, Ordering::Relaxed);
         return;
     };
-    set_timeout(&mut ws, Duration::from_millis(5));
+    set_nonblocking(&mut ws);
     let queue = QUEUE.lock().unwrap().clone();
     let mut last_in = Instant::now();
     let mut last_ping = Instant::now();
@@ -204,22 +213,27 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
         }
         let mut sent = false;
         while let Ok(pkt) = rx.try_recv() {
-            if ws.write(Message::Binary(pkt.into())).is_err() {
+            if !soft(ws.write(Message::Binary(pkt.into()))) {
                 shared.broken.store(true, Ordering::Relaxed);
                 return;
             }
             sent = true;
         }
         if last_ping.elapsed() > Duration::from_secs(5) {
-            let _ = ws.write(Message::Ping(Vec::new().into()));
+            if !soft(ws.write(Message::Ping(Vec::new().into()))) {
+                shared.broken.store(true, Ordering::Relaxed);
+                return;
+            }
             last_ping = Instant::now();
             sent = true;
         }
-        if sent && ws.flush().is_err() {
+        if sent && !soft(ws.flush()) {
             shared.broken.store(true, Ordering::Relaxed);
             return;
         }
-        match ws.read() {
+        let got = ws.read();
+        let idle = matches!(&got, Err(tungstenite::Error::Io(e)) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut));
+        match got {
             Ok(Message::Binary(b)) => {
                 last_in = Instant::now();
                 shared.here.store(true, Ordering::Relaxed);
@@ -266,8 +280,8 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
                     // someone came in: tell them how we are
                     shared.here.store(true, Ordering::Relaxed);
                     let s = vec![b'S', shared.mic.load(Ordering::Relaxed) as u8, shared.cam.load(Ordering::Relaxed) as u8];
-                    let _ = ws.write(Message::Binary(s.into()));
-                    let _ = ws.flush();
+                    let _ = soft(ws.write(Message::Binary(s.into())));
+                    let _ = soft(ws.flush());
                 } else if t.as_str() == "bye" {
                     shared.here.store(false, Ordering::Relaxed);
                     shared.left.store(true, Ordering::Relaxed);
@@ -284,8 +298,8 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
             shared.broken.store(true, Ordering::Relaxed);
             return;
         }
-        if !sent {
-            std::thread::sleep(Duration::from_millis(2));
+        if !sent && idle {
+            std::thread::sleep(Duration::from_millis(3));
         }
     }
 }
@@ -329,6 +343,34 @@ fn mulaw_decode(u: u8) -> i16 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two sides meet in one room on the real server. Needs SUBNET_TEST_TOKEN.
+    #[test]
+    #[ignore]
+    fn two_sides_meet() {
+        let Ok(token) = std::env::var("SUBNET_TEST_TOKEN") else { return };
+        let room = new_room();
+        let s = Settings::default();
+        let a = Call::start(&token, &room, &s, false, 0).expect("a");
+        std::thread::sleep(Duration::from_millis(800));
+        let b = Call::start(&token, &room, &s, false, 0).expect("b");
+        std::thread::sleep(Duration::from_millis(1500));
+        let mut pkt = vec![b'A'];
+        pkt.extend(std::iter::repeat_n(0x10u8, 320));
+        for _ in 0..20 {
+            let _ = b.out.try_send(pkt.clone());
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(1500));
+        let (sa, sb) = (&a.shared, &b.shared);
+        eprintln!("a here {} broken {} level {}", sa.here.load(Ordering::Relaxed), sa.broken.load(Ordering::Relaxed), level(&sa.their_level));
+        eprintln!("b here {} broken {}", sb.here.load(Ordering::Relaxed), sb.broken.load(Ordering::Relaxed));
+        std::thread::sleep(Duration::from_secs(25));
+        eprintln!("after 25s: a broken {} b broken {}", sa.broken.load(Ordering::Relaxed), sb.broken.load(Ordering::Relaxed));
+        assert!(sa.here.load(Ordering::Relaxed) && sb.here.load(Ordering::Relaxed));
+        assert!(level(&sa.their_level) > 0.0);
+        assert!(!sa.broken.load(Ordering::Relaxed) && !sb.broken.load(Ordering::Relaxed));
+    }
 
     #[test]
     fn mulaw_round_trip_is_close() {

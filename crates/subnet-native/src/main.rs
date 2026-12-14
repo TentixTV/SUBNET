@@ -445,6 +445,12 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             .collect(),
     ));
     g.set_status_emoji(data.profile.status_emoji.clone().into());
+    {
+        let slug = data.profile.status_emoji.strip_prefix("gg:").unwrap_or_default();
+        let img = data.custom_emojis.iter().find(|e| !slug.is_empty() && e.slug == slug).and_then(|e| app.image(&Some(e.file.clone())));
+        g.set_status_emoji_gg(img.is_some());
+        g.set_status_emoji_img(img.unwrap_or_default());
+    }
     g.set_accent(view::color(&data.profile.accent_color));
     g.set_subnet_id(view::subnet_id(&me.id).into());
     g.set_my_id(me.id.clone().into());
@@ -1106,6 +1112,8 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     g.set_is_founder(info.badges.iter().any(|b| b == "founder"));
                     g.set_lifetime_uplinks(info.lifetime_uplinks as i32);
                     g.set_shards(info.shards.min(i32::MAX as i64) as i32);
+                    g.set_shards_earned(info.shards_earned.min(i32::MAX as i64) as i32);
+                    g.set_shards_spent(info.shards_spent.min(i32::MAX as i64) as i32);
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
                     g.set_my_standing(info.standing);
@@ -1414,6 +1422,8 @@ struct CallInfo {
     last_ring: Option<std::time::Instant>,
     seen_their: u64,
     seen_mine: u64,
+    /// the voice channel of a Find-your-Mate room: no ringing, no notes in a chat
+    mate: bool,
 }
 
 fn call_peer_item(app: &App, peer: &str) -> Option<FriendItem> {
@@ -1437,7 +1447,13 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
         Ok(c) => {
             let mic = c.shared.mic.load(std::sync::atomic::Ordering::Relaxed);
             CALL.with(|x| *x.borrow_mut() = Some(c));
-            if let Some(p) = call_peer_item(app, &info.peer) { g.set_call_peer(p); }
+            if info.mate {
+                let q = g.get_mate_room();
+                g.set_call_peer(FriendItem { id: q.partner_id.clone(), name: q.partner.clone(), initials: q.partner_initials.clone(), accent: q.partner_accent, ..Default::default() });
+                g.set_mate_voice_on(true);
+            } else if let Some(p) = call_peer_item(app, &info.peer) {
+                g.set_call_peer(p);
+            }
             g.set_call_video(info.video);
             g.set_call_mic(mic);
             g.set_call_cam(info.video);
@@ -1450,7 +1466,7 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
             if !mic {
                 g.set_toast("Kein Mikrofon gefunden. Die anderen hören dich nicht.".into());
             }
-            if !info.outgoing {
+            if !info.outgoing && !info.mate {
                 // open the chat with the caller, the call sits on top of it
                 g.invoke_open_dm(info.peer.clone().into());
             }
@@ -1471,6 +1487,7 @@ fn end_call(ui: &AppWindow, app: &mut App, note: Option<String>) {
     g.set_call_state("".into());
     g.set_call_has_their_img(false);
     g.set_call_has_my_img(false);
+    g.set_mate_voice_on(false);
     if was {
         if let Some(s) = app.data().map(|d| d.settings) {
             if s.ui_sounds { app.sound.play("leave", s.sound_volume); }
@@ -1520,6 +1537,11 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
         end_call(ui, app, Some(format!("call:missed:{kind}")));
         return;
     }
+    // in a mate voice channel the other one may step out and come back
+    if info.mate && state == "live" && !here {
+        g.set_call_state("join".into());
+        info.live_at = None;
+    }
     if (state == "out" || state == "join") && here {
         g.set_call_state("live".into());
         info.live_at = Some(Instant::now());
@@ -1527,7 +1549,7 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
             if s.ui_sounds { app.sound.play("join", s.sound_volume); }
         }
     }
-    if broken || left || (state == "join" && waited > Duration::from_secs(60) && !here) {
+    if broken || (left && !info.mate) || (state == "join" && !info.mate && waited > Duration::from_secs(60) && !here) {
         let note = match (info.outgoing, info.live_at) {
             (true, Some(t)) => Some(format!("call:done:{kind}:{}", t.elapsed().as_secs())),
             (true, None) => Some(format!("call:missed:{kind}")),
@@ -1583,7 +1605,8 @@ fn call_event(ui: &AppWindow, app: &mut App, from: &str, b: &serde_json::Value) 
     match b["k"].as_str().unwrap_or_default() {
         "call" => {
             let at = b["ts"].as_u64().unwrap_or(0);
-            if !cur.room.is_empty() || subnet_core::account::now_secs().saturating_sub(at) > 35 {
+            // clocks on two PCs can be a little apart
+            if !cur.room.is_empty() || subnet_core::account::now_secs().saturating_sub(at) > 120 {
                 return;
             }
             let Some(p) = call_peer_item(app, from) else { return };
@@ -2760,6 +2783,79 @@ fn clamp_screen(ui: &AppWindow, x: f32, y: f32, w: f32, h: f32) -> (f32, f32) {
     }
 }
 
+/// Where the big window was last: x, y, width, height (logical) and whether it was maximized.
+fn load_placement() -> Option<(f32, f32, f32, f32, bool)> {
+    let t = fs::read_to_string(app_dir().join("window.txt")).ok()?;
+    let v: Vec<&str> = t.split_whitespace().collect();
+    if v.len() < 5 {
+        return None;
+    }
+    let n = |i: usize| v[i].parse::<f32>().ok();
+    Some((n(0)?, n(1)?, n(2)?.max(640.0), n(3)?.max(480.0), v[4] == "1"))
+}
+
+/// Puts the window back where it was, if that spot is still on a screen.
+fn restore_placement(ui: &AppWindow) -> bool {
+    use slint::winit_030::WinitWindowAccessor;
+    let Some((x, y, w, h, max)) = load_placement() else { return false };
+    let on_screen = ui
+        .window()
+        .with_winit_window(|win| {
+            win.available_monitors().any(|m| {
+                let sf = m.scale_factor();
+                let s = m.size().to_logical::<f32>(sf);
+                let p = m.position().to_logical::<f32>(sf);
+                // the title bar has to be reachable
+                x + 80.0 > p.x && x + 80.0 < p.x + s.width && y + 10.0 >= p.y && y + 10.0 < p.y + s.height
+            })
+        })
+        .unwrap_or(false);
+    if !on_screen {
+        return false;
+    }
+    ui.window().set_size(slint::LogicalSize::new(w, h));
+    ui.window().set_position(slint::LogicalPosition::new(x, y));
+    if max {
+        ui.window().set_maximized(true);
+        ui.set_is_maximized(true);
+    }
+    true
+}
+
+thread_local! {
+    static PLACED: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Remembers where the big window sits, so it opens there next time.
+fn save_placement(ui: &AppWindow) {
+    if ui.get_compact() || ui.get_intro() || !ui.get_signed_in() {
+        return;
+    }
+    let win = ui.window();
+    let max = win.is_maximized();
+    let sf = win.scale_factor();
+    let line = if max {
+        // keep the last normal spot, only note the maximize
+        let old = load_placement();
+        match old {
+            Some((x, y, w, h, _)) => format!("{x:.0} {y:.0} {w:.0} {h:.0} 1"),
+            None => return,
+        }
+    } else {
+        if win.is_minimized() {
+            return;
+        }
+        let p = win.position().to_logical(sf);
+        let z = win.size().to_logical(sf);
+        format!("{:.0} {:.0} {:.0} {:.0} 0", p.x, p.y, z.width, z.height)
+    };
+    if PLACED.with(|l| *l.borrow() == line) {
+        return;
+    }
+    PLACED.with(|l| *l.borrow_mut() = line.clone());
+    let _ = fs::write(app_dir().join("window.txt"), line);
+}
+
 fn center_window(ui: &AppWindow, w: f32, h: f32) {
     if let Some((sx, sy, sw, sh)) = screen(ui) {
         let (w, h) = (w.min(sw), h.min(sh));
@@ -2866,6 +2962,13 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         }
     }
+    let place_tick = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        place_tick.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(1500), move || {
+            if let Some(ui) = w.upgrade() { save_placement(&ui); }
+        });
+    }
     let mail_poll = slint::Timer::default();
     {
         let w = ui.as_weak();
@@ -2938,7 +3041,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
             if let Some(ui) = w.upgrade() {
-                center_window(&ui, w0, h0);
+                if compact || !restore_placement(&ui) {
+                    center_window(&ui, w0, h0);
+                }
             }
         });
     }
@@ -3510,6 +3615,19 @@ fn main() -> Result<(), slint::PlatformError> {
         let room = call::new_room();
         send_event(&ui, &app, &peer, serde_json::json!({ "k": "call", "id": room, "v": video, "ts": subnet_core::account::now_secs() }));
         CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room, peer, video, outgoing: true, rang: Some(std::time::Instant::now()), ..Default::default() });
+        begin_call(&ui, &mut app);
+    });
+    on!(ui, app, on_mate_voice, |ui, app, room| {
+        let g = ui.global::<Ui>();
+        if CALL_INFO.with(|c| !c.borrow().room.is_empty()) {
+            g.set_toast("Du bist schon in einem Anruf.".into());
+            return;
+        }
+        if room.len() < 16 {
+            return;
+        }
+        let peer = g.get_mate_room().partner_id.to_string();
+        CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room: room.to_string(), peer, video: false, outgoing: false, mate: true, rang: Some(std::time::Instant::now()), ..Default::default() });
         begin_call(&ui, &mut app);
     });
     on!(ui, app, on_call_accept, |ui, app| {

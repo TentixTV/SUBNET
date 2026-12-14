@@ -355,11 +355,13 @@ component FiberTab inherits Rectangle {
 component ShardShop inherits Rectangle {
     property <float> tick: Theme.calm ? 0 : animation-tick() / 1ms;
     Flickable {
+        viewport-width: self.width;
         content-height: col.preferred-height + 64px;
         col := VerticalLayout {
             x: max(32px, (parent.width - 820px) / 2);
             y: 32px;
             width: min(820px, parent.width - 64px);
+            height: self.preferred-height;
             spacing: 18px;
             Rectangle {
                 height: 230px;
@@ -372,7 +374,7 @@ component ShardShop inherits Rectangle {
                     x: parent.width - 300px; y: -60px; width: 360px; height: 360px; border-radius: 180px;
                     background: @radial-gradient(circle, #8f7bff40 0%, #8f7bff00 70%);
                 }
-                ShardMark { x: parent.width - 210px; y: 40px + 6px * Math.sin(tick * 0.06deg); size: 150px; tint: #d9d0ff; }
+                ShardMark { x: parent.width - 220px; y: 30px + 6px * Math.sin(tick * 0.06deg); size: 170px; }
                 VerticalLayout {
                     x: 32px; y: 30px; width: parent.width - 280px;
                     spacing: 10px;
@@ -399,7 +401,7 @@ component ShardShop inherits Rectangle {
                     background: Theme.rail;
                     border-width: 1px;
                     border-color: Theme.line;
-                    Rectangle { x: 16px; y: 16px; width: 30px; height: 30px; border-radius: 10px; background: it.c.with-alpha(0.18); ShardMark { x: 6px; y: 6px; size: 18px; tint: it.c; } }
+                    Rectangle { x: 16px; y: 16px; width: 30px; height: 30px; border-radius: 10px; background: it.c.with-alpha(0.18); ShardMark { x: 6px; y: 6px; size: 18px; tint: it.c; still: true; } }
                     Text { x: 16px; y: 56px; text: it.t; color: Theme.starlight; font-size: 14.5px; font-weight: 800; }
                     Text { x: 16px; y: 80px; width: parent.width - 32px; text: it.d; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
                     Rectangle { x: parent.width - 70px; y: 18px; width: 56px; height: 20px; border-radius: 10px; background: #ffffff10; Text { text: "Bald"; color: Theme.mist; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
@@ -409,16 +411,10 @@ component ShardShop inherits Rectangle {
     }
 }
 
-// Fiber: the plans, and next to them the Shard shop that opens with SUBNET 1.0.
+// Fiber: the plans. The Shard shop has its own page now.
 export component FiberPage inherits Rectangle {
-    property <string> tab: "plans";
-    PageHead {
-        icon: Icons.fiber; title: "Fiber";
-        FiberTab { text: "Abos"; on: tab == "plans"; clicked => { tab = "plans"; } }
-        FiberTab { text: "Shop"; on: tab == "shop"; soon: true; clicked => { tab = "shop"; } }
-    }
-    ShardPill { x: parent.width - self.width - 18px; y: 9px; amount: Ui.shards; }
-    if tab == "plans": Rectangle {
+    PageHead { icon: Icons.fiber; title: "Fiber-Startseite"; }
+    Rectangle {
         y: 50px;
         height: parent.height - 50px;
         Flickable {
@@ -431,5 +427,20 @@ export component FiberPage inherits Rectangle {
             }
         }
     }
-    if tab == "shop": ShardShop { y: 50px; height: parent.height - 50px; }
+}
+
+// The Shop: Shards and what they will buy, open with SUBNET 1.0.
+export component ShopPage inherits Rectangle {
+    PageHead {
+        icon: Icons.shop; title: "Shop";
+        Rectangle {
+            y: 6px; height: 20px; width: sp.preferred-width + 16px; border-radius: 10px;
+            background: #8f7bff26;
+            border-width: 1px;
+            border-color: #8f7bff59;
+            sp := Text { text: "Bald verfügbar"; color: #cfc4ff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+    ShardPill { x: parent.width - self.width - 16px; y: 8px; amount: Ui.shards; clicked => { Ui.shard-panel = Ui.shard-panel == "top" ? "" : "top"; } }
+    ShardShop { y: 50px; height: parent.height - 50px; }
 }

@@ -214,7 +214,7 @@ component UserDetail inherits Rectangle {
                 spacing: 12px;
                 Tool {
                     label: "Verwarnen";
-                    Input { placeholder: "Grund, den die Person sieht"; text <=> reason; }
+                    Input { width: 300px; placeholder: "Grund, den die Person sieht"; text <=> reason; }
                     Select { width: 190px; value: warn-pick; options: ["Leicht, eine Stufe", "Schwer, zwei Stufen"]; picked(v) => { warn-pick = v == "" ? "Leicht, eine Stufe" : v; } }
                     Btn { text: "Verwarnen"; kind: "danger-ghost"; enabled: reason != ""; clicked => { Ui.admin-act(u.id, "warn", "", warn-pick == "Schwer, zwei Stufen" ? 2 : 1, reason); reason = ""; } }
                 }

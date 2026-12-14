@@ -1,0 +1,139 @@
+import { Theme } from "theme.slint";
+import { Icon, Icons } from "icons.slint";
+import { GlowBtn } from "widgets.slint";
+import { Ui } from "state.slint";
+import { ShardMark } from "marks.slint";
+
+// A small square action under the Shards panel.
+component PanelAction inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    callback clicked();
+    height: 44px;
+    border-radius: 12px;
+    background: at.has-hover ? #ffffff12 : #ffffff08;
+    border-width: 1px;
+    border-color: at.has-hover ? #ffffff30 : #ffffff14;
+    animate background, border-color { duration: Theme.fast; }
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        Icon { d: icon; size: 18px; tint: white; y: (parent.height - 18px) / 2; }
+        Text { text: root.text; color: white; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+    }
+    at := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// One task that will earn Shards once tasks arrive.
+component TaskRow inherits Rectangle {
+    in property <string> text;
+    in property <int> reward;
+    height: 50px;
+    border-radius: 10px;
+    background: tt.has-hover ? #ffffff08 : transparent;
+    tt := TouchArea { }
+    Rectangle {
+        x: 8px; y: 11px; width: 28px; height: 28px; border-radius: 14px;
+        background: #8f7bff26;
+        ShardMark { x: 6px; y: 6px; size: 16px; still: true; }
+    }
+    Text { x: 46px; y: 8px; width: parent.width - 120px; text: root.text; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
+    Text { x: 46px; y: 27px; text: "Verdiene " + root.reward + " Shards"; color: Theme.mist; font-size: 12px; }
+    Rectangle {
+        x: parent.width - self.width - 8px; y: 15px; height: 20px; width: bl.preferred-width + 14px; border-radius: 10px;
+        background: #ffffff0f;
+        bl := Text { text: "Bald"; color: Theme.mist; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+// The Shards panel: your balance, what boosts it, what is coming and where to spend.
+export component ShardPanel inherits Rectangle {
+    property <string> boost: Ui.fiber-active || Ui.fiber-lifetime ? "1.6x" : Ui.classic-active ? "1.2x" : "";
+    property <float> pop: 0;
+    init => { pop = 1; }
+    width: 360px;
+    height: col.preferred-height;
+    border-radius: 18px;
+    background: #0e0f15;
+    border-width: 1px;
+    border-color: #ffffff1c;
+    drop-shadow-blur: 36px;
+    drop-shadow-color: #000000b0;
+    clip: true;
+    opacity: pop;
+    transform-scale: 0.96 + 0.04 * pop;
+    animate pop { duration: 200ms; easing: cubic-bezier(0.34, 1.4, 0.64, 1); }
+    TouchArea { }
+    // a slow violet glow behind the head
+    Rectangle {
+        x: -60px; y: -120px; width: 280px; height: 280px; border-radius: 140px;
+        background: @radial-gradient(circle, #8f7bff38 0%, #8f7bff00 70%);
+    }
+    col := VerticalLayout {
+        padding: 16px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 12px;
+            ShardMark { size: 46px; }
+            VerticalLayout {
+                alignment: center;
+                Text { text: Ui.shards; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; }
+                Text { text: "Shards"; color: #b9adf0; font-size: 12.5px; font-weight: 700; }
+            }
+            Rectangle { }
+            VerticalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 30px; height: 30px; border-radius: 15px;
+                    background: xt.has-hover ? #ffffff14 : transparent;
+                    Icon { x: 7px; y: 7px; d: Icons.close; size: 16px; tint: Theme.mist; }
+                    xt := TouchArea { mouse-cursor: pointer; clicked => { Ui.shard-panel = ""; } }
+                }
+            }
+        }
+        Rectangle {
+            height: card.preferred-height;
+            border-radius: 14px;
+            background: @linear-gradient(135deg, #1d1745 0%, #141226 100%);
+            border-width: 1px;
+            border-color: #8f7bff40;
+            card := VerticalLayout {
+                padding: 14px;
+                spacing: 10px;
+                Text { text: Ui.shards > 0 ? "Deine Shards warten auf den Shop" : "Sammle deine ersten Shards"; color: white; font-size: 15px; font-weight: 800; wrap: word-wrap; }
+                Text { text: "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."; color: #c9c1ea; font-size: 12.5px; wrap: word-wrap; }
+                GlowBtn { icon: Icons.shop; text: "Shards einlösen"; c1: #7c4dff; c2: #c264ff; clicked => { Ui.shard-panel = ""; Ui.go-home("shop"); } }
+            }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: "Aufgaben"; color: Theme.mist; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+                Rectangle { }
+                if boost != "": Rectangle {
+                    height: 22px; width: bx.preferred-width + 16px; border-radius: 11px;
+                    background: Ui.classic-active && !(Ui.fiber-active || Ui.fiber-lifetime) ? #c9d2e322 : #ff7fd62a;
+                    border-width: 1px;
+                    border-color: Ui.classic-active && !(Ui.fiber-active || Ui.fiber-lifetime) ? #c9d2e366 : #ff7fd677;
+                    bx := Text { text: boost + "  " + (Ui.fiber-active || Ui.fiber-lifetime ? "Fiber" : "Fiber Classic"); color: white; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+            TaskRow { text: "Spiele eine Quest zu Ende"; reward: boost == "1.6x" ? 160 : boost == "1.2x" ? 120 : 100; }
+            TaskRow { text: "Bedanke dich bei einem Teampartner"; reward: boost == "1.6x" ? 80 : boost == "1.2x" ? 60 : 50; }
+            TaskRow { text: "Sei 7 Tage in Folge dabei"; reward: boost == "1.6x" ? 400 : boost == "1.2x" ? 300 : 250; }
+            if boost == "": Text { text: "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."; color: Theme.mist; font-size: 11.5px; wrap: word-wrap; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            PanelAction { icon: Icons.mate; text: "Quests"; clicked => { Ui.shard-panel = ""; Ui.go-home("mate"); } }
+            PanelAction { icon: Icons.shop; text: "Shop"; clicked => { Ui.shard-panel = ""; Ui.go-home("shop"); } }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 6px;
+            Icon { d: Icons.star; size: 13px; tint: Theme.mist; y: 2px; }
+            Text { text: "Insgesamt " + Ui.shards-earned + " verdient  ·  " + Ui.shards-spent + " ausgegeben"; color: Theme.mist; font-size: 12px; }
+        }
+    }
+}

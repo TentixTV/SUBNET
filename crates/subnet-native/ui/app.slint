@@ -1,3 +1,4 @@
+import { ShardPanel } from "shards.slint";
 import { BadgeTip, BadgeOverview } from "badgerow.slint";
 import { ProfileView } from "profileview.slint";
 import { IncomingCall, CallPill } from "callview.slint";
@@ -237,7 +238,8 @@ export component AppWindow inherits Window {
                 : Ui.view == "discover" ? "Entdecken"
                 : Ui.view == "dm" ? "@" + Ui.dm.name
                 : Ui.home-page == "requests" ? "Nachrichtenanfragen"
-                : Ui.home-page == "fiber" ? "Fiber"
+                : Ui.home-page == "fiber" ? "Fiber-Startseite"
+                : Ui.home-page == "shop" ? "Shop"
                 : Ui.home-page == "mate" ? "Finde deinen Teampartner"
                 : "Freunde";
             property <string> place-icon:
@@ -247,6 +249,7 @@ export component AppWindow inherits Window {
                 : Ui.view == "discover" ? Icons.compass
                 : Ui.home-page == "requests" ? Icons.inbox
                 : Ui.home-page == "fiber" ? Icons.fiber
+                : Ui.home-page == "shop" ? Icons.shop
                 : Ui.home-page == "mate" ? Icons.mate
                 : Icons.friends;
             drag := TouchArea {
@@ -307,6 +310,11 @@ export component AppWindow inherits Window {
         if signed-in && Ui.del-open: DeleteAsk { width: parent.width; height: parent.height; }
         if signed-in && Ui.call-state == "in": IncomingCall { x: parent.width - self.width - 24px; y: parent.height - self.height - 24px; }
         if signed-in && Ui.badge-list-open: BadgeOverview { width: parent.width; height: parent.height; }
+        if signed-in && Ui.shard-panel != "": TouchArea { clicked => { Ui.shard-panel = ""; } }
+        if signed-in && Ui.shard-panel != "": ShardPanel {
+            x: Ui.shard-panel == "profile" ? min(356px, parent.width - self.width - 8px) : parent.width - self.width - 16px;
+            y: Ui.shard-panel == "profile" ? max(44px, parent.height - self.height - 150px) : 92px;
+        }
         if signed-in: BadgeTip { area-w: parent.width; }
         if signed-in && Ui.ctx-kind == "user": TouchArea {
             pointer-event(e) => { if e.kind == PointerEventKind.down { Ui.ctx-kind = ""; } }

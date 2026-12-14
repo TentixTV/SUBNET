@@ -1,7 +1,7 @@
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
-import { StatusBubble } from "profile.slint";
+import { StatusBubble, BubbleTail } from "profile.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip } from "widgets.slint";
@@ -234,8 +234,7 @@ export component UserCard inherits Rectangle {
                 x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
                 Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
             }
-            if f.status != "": Rectangle { x: 107px; y: 1px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
-            if f.status != "": Rectangle { x: 101px; y: -6px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+            if f.status != "": BubbleTail { x: 114px; y: 6px; z: 3; }
             if f.status != "": Rectangle {
                 property <bool> roll: sh.has-hover && full.preferred-height > 20px;
                 x: 114px; y: 6px; z: 2;

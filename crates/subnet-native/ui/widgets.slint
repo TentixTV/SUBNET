@@ -371,3 +371,42 @@ export component GroupAvatar inherits Rectangle {
     background: @linear-gradient(135deg, #8b5cff 0%, #ff5fa2 100%);
     Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; d: Icons.friends; size: size * 0.56; tint: white; }
 }
+
+// A button that glows: a two-colour gradient with a soft light running across it.
+export component GlowBtn inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <color> c1: #7c4dff;
+    in property <color> c2: #ff5fa2;
+    in property <bool> enabled: true;
+    in property <length> pad: 18px;
+    callback clicked();
+    property <float> run: Theme.calm ? 0.5 : Math.mod(animation-tick() / 1ms, 2800) / 2800;
+    height: 40px;
+    min-width: row.preferred-width + 2 * pad;
+    preferred-width: row.preferred-width + 2 * pad;
+    border-radius: 12px;
+    clip: true;
+    opacity: enabled ? 1 : 0.45;
+    background: @linear-gradient(100deg, c1 0%, c2 100%);
+    drop-shadow-blur: gt.has-hover && enabled ? 26px : 14px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: c1.mix(c2, 0.5).with-alpha(gt.has-hover ? 0.6 : 0.35);
+    animate drop-shadow-blur { duration: Theme.fast; }
+    // the running light
+    Rectangle {
+        x: (run * 1.8 - 0.4) * parent.width;
+        width: parent.width * 0.35;
+        height: parent.height;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff40 50%, #ffffff00 100%);
+    }
+    Rectangle { background: gt.has-hover && enabled ? #ffffff14 : transparent; animate background { duration: Theme.fast; } }
+    Rectangle { border-radius: parent.border-radius; border-width: 1px; border-color: #ffffff30; }
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        if icon != "": Icon { d: icon; size: 16px; tint: white; y: (parent.height - 16px) / 2; }
+        Text { text: root.text; color: white; font-weight: 800; font-size: 13.5px; vertical-alignment: center; }
+    }
+    gt := TouchArea { mouse-cursor: enabled ? pointer : default; clicked => { if enabled { root.clicked(); } } }
+}

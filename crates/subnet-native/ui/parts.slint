@@ -12,18 +12,28 @@ export component SideLink inherits Rectangle {
     in property <bool> fiber;
     // a small picture right after the text, e.g. the partner sign
     in property <string> after;
+    in property <color> after-tint: #fbbf24;
+    // a small bubble on the right, e.g. "Bald verfügbar"
+    in property <string> pill;
     // a red count on the right, e.g. open friend requests
     in property <int> count;
     callback clicked();
-    height: 42px;
+    height: 44px;
     border-radius: 10px;
     background: active ? accent.with-alpha(0.2) : (t.has-hover ? Theme.hover : transparent);
     animate background { duration: Theme.fast; }
     if active: Rectangle { x: 0; width: 3px; height: 22px; y: 10px; border-radius: 2px; background: accent; }
-    if !fiber: Icon { x: 14px; y: 11px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
-    if fiber: FiberMark { x: 12px; y: 9px; size: 24px; live: true; }
-    lt := Text { x: 46px; height: parent.height; text: root.text; color: active || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
-    if after != "": Icon { x: lt.x + lt.preferred-width + 7px; y: 11px; d: after; tint: active || t.has-hover ? accent : accent.with-alpha(0.8); }
+    if !fiber: Icon { x: 12px; y: 10px; size: 24px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
+    if fiber: FiberMark { x: 10px; y: 8px; size: 28px; live: true; }
+    lt := Text { x: 48px; height: parent.height; text: root.text; color: active || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+    if after != "": Icon { x: lt.x + lt.preferred-width + 7px; y: 12px; d: after; tint: active || t.has-hover ? after-tint : Theme.mist; animate tint { duration: Theme.fast; } }
+    if pill != "": Rectangle {
+        x: parent.width - self.width - 8px; y: (parent.height - 20px) / 2; height: 20px; width: pl.preferred-width + 14px; border-radius: 10px;
+        background: #8f7bff26;
+        border-width: 1px;
+        border-color: #8f7bff59;
+        pl := Text { text: root.pill; color: #cfc4ff; font-size: 10.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
     if count > 0: Rectangle {
         x: parent.width - self.width - 10px; y: (parent.height - 20px) / 2; height: 20px; width: max(20px, cl.preferred-width + 12px); border-radius: 10px;
         background: #f23f43;

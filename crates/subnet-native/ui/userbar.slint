@@ -1,3 +1,5 @@
+import { ShardMark } from "marks.slint";
+import { BubbleTail } from "profile.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
@@ -12,6 +14,8 @@ import { MusicPanel, CallPanel, Soundboard } from "dock.slint";
 // here once servers can carry them.
 export component StatusEmojiPicker inherits Panel {
     in property <bool> allow-none: true;
+    // also offer your own emojis (as "gg:" and their name)
+    in property <bool> with-own;
     callback picked(string);
     property <string> q;
     width: 8 * 36px + 20px;
@@ -34,7 +38,23 @@ export component StatusEmojiPicker inherits Panel {
     }
     Flickable {
         x: 10px; y: 52px; width: parent.width - 20px; height: parent.height - 52px - 46px;
-        content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height;
+        content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height + own.preferred-height;
+        // your own emojis (from emoji.gg) first
+        own := VerticalLayout {
+            visible: q == "" && with-own;
+            height: q == "" && with-own && Ui.own-emojis.length > 0 ? self.preferred-height : 0;
+            if Ui.own-emojis.length > 0: Text { height: 26px; text: "Deine Emojis"; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+            Rectangle {
+                height: Math.ceil(Ui.own-emojis.length / 8) * 36px;
+                for oe[i] in Ui.own-emojis: Rectangle {
+                    x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                    border-radius: 8px;
+                    background: oa.has-hover ? Theme.hover : transparent;
+                    Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
+                    oa := TouchArea { mouse-cursor: pointer; clicked => { root.picked("gg:" + oe.slug); } }
+                }
+            }
+        }
         if q != "": Rectangle {
             for em[i] in Ui.emoji-results: Rectangle {
                 x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
@@ -45,6 +65,7 @@ export component StatusEmojiPicker inherits Panel {
             }
         }
         lst := VerticalLayout {
+            y: own.height;
             visible: q == "";
             alignment: start;
             for c in Ui.emoji-cats: VerticalLayout {
@@ -209,7 +230,7 @@ export component UserBar inherits Rectangle {
             Text {
                 y: up ? -17px : 0px;
                 width: parent.width;
-                text: Ui.status-text != "" || Ui.status-emoji != "" ? (Ui.status-emoji != "" ? Ui.status-emoji + "  " : "") + Ui.status-text : Ui.presence-label;
+                text: Ui.status-text != "" || (Ui.status-emoji != "" && !Ui.status-emoji-gg) ? (Ui.status-emoji != "" && !Ui.status-emoji-gg ? Ui.status-emoji + "  " : "") + Ui.status-text : Ui.presence-label;
                 color: Theme.mist;
                 font-size: 12.5px;
                 overflow: elide;
@@ -393,8 +414,7 @@ export component UserBar inherits Rectangle {
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
                 }
                 // the little thought dots leading to the picture
-                Rectangle { x: bub.x - 7px; y: bub.y - 5px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
-                Rectangle { x: bub.x - 13px; y: bub.y - 12px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+                BubbleTail { x: bub.x; y: bub.y; z: 3; edge: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong; }
                 // the status is a speech bubble next to the picture, below the banner.
                 // Long text ends in "…"; hovering rolls the rest down smoothly.
                 bub := Rectangle {
@@ -417,7 +437,8 @@ export component UserBar inherits Rectangle {
                         x: 6px; y: 5px; width: 28px; height: 28px; border-radius: 9px;
                         background: ebt.has-hover || emo-open ? Theme.hover : transparent;
                         if Ui.status-emoji == "": Icon { x: 6px; y: 6px; d: Icons.smile; size: 16px; tint: ebt.has-hover || emo-open ? Theme.starlight : Theme.mist; }
-                        if Ui.status-emoji != "": Text { text: Ui.status-emoji; font-size: 17px; horizontal-alignment: center; vertical-alignment: center; }
+                        if Ui.status-emoji != "" && !Ui.status-emoji-gg: Text { text: Ui.status-emoji; font-size: 17px; horizontal-alignment: center; vertical-alignment: center; }
+                        if Ui.status-emoji-gg: Image { x: 4px; y: 4px; width: 20px; height: 20px; source: Ui.status-emoji-img; image-fit: contain; }
                         ebt := TouchArea { mouse-cursor: pointer; clicked => { fly-open = false; sub-kind = ""; emo-open = !emo-open; } }
                     }
                     if status-draft == "" && !sti.has-focus: Text { x: 38px; height: 38px; text: "Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
@@ -492,11 +513,27 @@ export component UserBar inherits Rectangle {
                         }
                         Rectangle { height: 1px; background: Theme.line; }
                         MenuItem { icon: Icons.star; text: "Abzeichen"; clicked => { close-menu(); Ui.settings-section = "badges"; Ui.overlay = "settings"; } }
+                        // your Shards, with the panel next to the menu
+                        Rectangle {
+                            height: 40px;
+                            border-radius: 8px;
+                            background: sht.has-hover || Ui.shard-panel == "profile" ? Theme.hover : transparent;
+                            ShardMark { x: 10px; y: 9px; size: 22px; }
+                            Text { x: 42px; height: parent.height; text: Ui.shards + " Shards"; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+                            Icon { x: parent.width - 28px; y: 12px; d: Icons.chevron-right; size: 16px; tint: Theme.mist; }
+                            sht := TouchArea { mouse-cursor: pointer; clicked => { Ui.shard-panel = Ui.shard-panel == "profile" ? "" : "profile"; } }
+                        }
                         MenuItem { icon: Icons.palette; text: "Eigenen Status zeichnen"; clicked => { close-menu(); Ui.overlay = "studio"; } }
                     }
                 }
             }
-            Rectangle { height: 8px; }
+            Rectangle { height: 4px; }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                MenuItem { icon: Icons.copy; text: "SUBNET-ID kopieren"; clicked => { Ui.copy-subnet-id(Ui.my-id); close-menu(); } }
+            }
+            Rectangle { height: 4px; }
             Rectangle { height: 1px; background: Theme.line; }
             HorizontalLayout {
                 padding: 6px;
@@ -564,6 +601,7 @@ export component UserBar inherits Rectangle {
     if menu-open && emo-open: StatusEmojiPicker {
         x: min(8px + 300px + 6px, root.width - self.width - 8px);
         y: max(8px, pm-top + 40px);
+        with-own: true;
         picked(e) => { Ui.set-status-emoji(e); emo-open = false; }
     }
     if menu-open && fly-open: Panel {

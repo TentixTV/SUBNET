@@ -117,6 +117,17 @@ fn item(v: &Value, me: &str) -> MateQuest {
         asked: v["asked"].as_bool().unwrap_or(false),
         reqs: model(reqs),
         left: left.into(),
+        age: s(&v["meta"], "age").into(),
+        lang: s(&v["meta"], "lang").into(),
+        platform: s(&v["meta"], "platform").into(),
+        level: s(&v["meta"], "level").into(),
+        voice_wanted: v["meta"]["voice"].as_bool().unwrap_or(false),
+        voice: s(v, "voice").into(),
+        owner_kudos: v["owner"]["kudos"].as_i64().unwrap_or(0) as i32,
+        owner_played: v["owner"]["played"].as_i64().unwrap_or(0) as i32,
+        partner_kudos: (if mine { &v["helper"] } else { &v["owner"] })["kudos"].as_i64().unwrap_or(0) as i32,
+        thanked: v["thanked"].as_bool().unwrap_or(false),
+        asks: v["asks"].as_i64().unwrap_or(0) as i32,
     }
 }
 
@@ -230,10 +241,11 @@ pub fn install(ui: &AppWindow) {
     let w = ui.as_weak();
     g.on_mate_refresh(move || { if let Some(ui) = w.upgrade() { refresh(&ui); } });
     let w = ui.as_weak();
-    g.on_mate_create(move |game, title, body, mode, tags, slot, cur, amount| {
+    g.on_mate_create(move |game, title, body, mode, tags, slot, cur, amount, age, lang, platform, level, voice| {
         let Some(ui) = w.upgrade() else { return };
         let tags: Vec<String> = tags.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
-        let body = serde_json::json!({ "game": game.as_str(), "title": title.as_str(), "body": body.as_str(), "mode": mode.as_str(), "tags": tags, "slot": slot.as_str(), "currency": cur.as_str(), "amount": amount });
+        let meta = serde_json::json!({ "age": age.as_str(), "lang": lang.as_str(), "platform": platform.as_str(), "level": level.as_str(), "voice": voice });
+        let body = serde_json::json!({ "game": game.as_str(), "title": title.as_str(), "body": body.as_str(), "mode": mode.as_str(), "tags": tags, "slot": slot.as_str(), "currency": cur.as_str(), "amount": amount, "meta": meta });
         run(&ui, "", move |t| net::quest_create(t, body), |ui| {
             let g = ui.global::<Ui>();
             g.set_mate_creating(false);
