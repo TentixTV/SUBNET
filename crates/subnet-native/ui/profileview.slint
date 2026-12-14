@@ -5,6 +5,7 @@ import { Ui } from "state.slint";
 import { FriendItem, AccItem, GameItem, HistItem } from "types.slint";
 import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
+import { BrandTile } from "brand.slint";
 
 component Tab inherits Rectangle {
     in property <string> key;
@@ -187,6 +188,23 @@ export component ProfileView inherits Rectangle {
                                 }
                                 Rectangle { }
                             }
+                        }
+                    }
+                    if f.conns.length > 0: Rectangle { height: 12px; }
+                    if f.conns.length > 0: Heading { text: "Verknüpfungen"; }
+                    if f.conns.length > 0: VerticalLayout {
+                        spacing: 6px;
+                        for c in f.conns: Rectangle {
+                            height: 44px;
+                            border-radius: 10px;
+                            background: ct.has-hover && c.url != "" ? Theme.hover : Theme.raised;
+                            border-width: 1px;
+                            border-color: Theme.line;
+                            BrandTile { x: 8px; y: 8px; size: 28px; service: c.service; }
+                            Text { x: 46px; y: 6px; width: parent.width - 80px; text: c.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
+                            Text { x: 46px; y: 24px; text: c.label; color: Theme.mist; font-size: 11.5px; }
+                            if c.url != "": Icon { x: parent.width - 28px; y: 14px; d: Icons.link; size: 15px; tint: Theme.mist; }
+                            ct := TouchArea { mouse-cursor: c.url != "" ? pointer : default; clicked => { if c.url != "" { Ui.open-link(c.url); } } }
                         }
                     }
                     if !f.me: Rectangle { height: 12px; }

@@ -1,4 +1,4 @@
-import { LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem } from "types.slint";
+import { LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -256,6 +256,10 @@ export global Ui {
     in-out property <bool> legal-soon;
     in-out property <string> legal-id;
     in-out property <styled-text> legal-text;
+    in-out property <string> legal-title;
+    in-out property <string> legal-stand;
+    in-out property <bool> legal-draft;
+    in-out property <[LegalSection]> legal-sections;
     callback open-legal(string);
 
     // ---- own status (Status-Studio)
@@ -331,6 +335,9 @@ export global Ui {
     callback send(string);
     callback edit-message(string, string);
     callback delete-message(string);
+    // asks before a message goes; Shift skips the question
+    in-out property <MessageItem> del-ask;
+    in-out property <bool> del-open;
     // toggles your reaction (message id, emoji); react-for is the message whose picker is open
     callback react(string, string);
     // ---- your own emojis from emoji.gg
@@ -591,6 +598,9 @@ export global Ui {
     in-out property <float> clock;
     in-out property <[ConnItem]> connections;
     callback set-connection(string, string, bool);
+    // opens the sign-in page of a service in the browser
+    callback connect-service(string);
+    in-out property <string> connecting;
     // server settings
     in-out property <string> ss-tab: "overview";
     in-out property <[RoleItem]> roles;

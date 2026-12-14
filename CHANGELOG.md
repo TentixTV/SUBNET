@@ -125,6 +125,18 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 - Schaust du woanders hin, bleibt oben eine kleine Leiste mit Dauer und Auflegen.
 - Nimmt keiner ab, steht im Chat **Verpasster Anruf** oder **Verpasster Videoanruf**. Nach einem Anruf steht dort, wie lange ihr gesprochen habt.
 
+### Verknüpfungen
+- **Echte Verknüpfungen** mit X, Spotify, Steam, Xbox, Twitch, YouTube, GitHub, Battle.net, Epic Games und Reddit. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort.
+- Verknüpfte Konten stehen im großen Profil, ein Klick öffnet die Seite beim Dienst.
+- Bei Freunden siehst du jetzt alle ihre Abzeichen: Team-Abzeichen, eingelöste Codes, Konto-Alter und Fiber- oder Uplink-Stufe.
+
+### Nachricht löschen
+- Vor dem Löschen fragt SUBNET jetzt nach und zeigt die Nachricht noch einmal. Mit gedrückter Umschalttaste geht es ohne Frage.
+
+### Regeln & Rechtliches
+- Nutzungsbedingungen, Datenschutz und alle anderen Dokumente sind jetzt drin und passen zur heutigen App.
+- Jedes Dokument ist schön aufgeteilt: eigene Karten für jeden Abschnitt, Nummern am Rand und Listen mit Punkten statt einer Textwand.
+
 ### Profile
 - Ein **großes Profil** für jeden: Banner, Bild, Über mich, Mitglied seit, Befreundet seit und eine Notiz, die nur du siehst.
 - Tabs für **Board**, Aktivität, gemeinsame Freunde und gemeinsame Server.

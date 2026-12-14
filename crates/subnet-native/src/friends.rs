@@ -104,6 +104,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         fav: game(&f.fav_game),
         rotation: games(&f.rotation),
         likes: games(&f.likes),
+        conns: crate::model(crate::conn_items(&f.connections)),
         ..Default::default()
     };
     it.remote = f.from_server && !f.test && app.accounts.get(&f.id).is_err();
@@ -203,6 +204,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
         fav: game(&d.profile.fav_game),
         rotation: games(&d.profile.rotation),
         likes: games(&d.profile.likes),
+        conns: crate::model(crate::conn_items(&d.connections)),
         ..Default::default()
     };
     if let Some(img) = app.image(&d.profile.avatar) {

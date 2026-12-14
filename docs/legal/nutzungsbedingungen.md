@@ -2,7 +2,7 @@
 
 # Allgemeine Nutzungsbedingungen für SUBNET
 
-Stand: 10.12.2026
+Stand: 14.12.2026
 
 Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon: [Telefon]
 (im Folgenden „wir“ oder „uns“)
@@ -13,7 +13,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 1.1 Diese Nutzungsbedingungen regeln die Nutzung der Windows-App SUBNET (im Folgenden „SUBNET“ oder „App“) zwischen dir und uns.
 
-1.2 SUBNET ist eine Chat-App mit Servern, Kanälen, Chat, Freundeslisten, Profilen und Abzeichen. Sprachfunktionen sind für eine spätere Version geplant.
+1.2 SUBNET ist eine Chat-App mit Servern, Kanälen, Direktnachrichten, Freundeslisten, Profilen, Abzeichen, Sprachkanälen sowie Sprach- und Videoanrufen.
 
 1.3 Für kostenpflichtige Produkte gelten zusätzlich die folgenden Bedingungen, sobald diese Produkte verfügbar sind:
 
@@ -28,13 +28,17 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 ## 2. So funktioniert SUBNET
 
-2.1 SUBNET arbeitet „local-first“: Dein Konto und deine Daten werden nur auf deinem eigenen PC gespeichert, im Ordner `%APPDATA%\net.subnet.desktop`. Es gibt keinen zentralen Server, auf dem wir deine Konten oder Nachrichten speichern.
+2.1 SUBNET arbeitet „local-first“: Deine Nachrichten, Server und Einstellungen werden auf deinem eigenen PC gespeichert, im Ordner `%APPDATA%\net.subnet.desktop`.
 
-2.2 Verbindungen zwischen Geräten sollen mit einem kommenden Update direkt von Gerät zu Gerät laufen (Peer-to-Peer). Inhalte, die du teilst, gehen dann direkt an die Geräte der anderen Teilnehmerinnen und Teilnehmer.
+2.2 Für dein Konto, deine Freundschaften und die Zustellung von Nachrichten betreiben wir den SUBNET-Server. Dort liegen dein Konto (Benutzername, Anzeigename, Passwort als Hash, freiwillig E-Mail und Telefonnummer), dein öffentliches Profil und deine Freundesliste.
 
-2.3 SUBNET prüft über GitHub, ob es eine neue Version gibt. Details stehen in der Datenschutzerklärung.
+2.3 Direktnachrichten werden auf deinem Gerät Ende-zu-Ende verschlüsselt. Der SUBNET-Server reicht sie nur weiter, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und kann sie nicht lesen.
 
-2.4 Weil deine Daten nur auf deinem PC liegen, haben wir keine Kopie davon. Wenn du den Datenordner löschst, deinen PC neu aufsetzt oder die Daten verloren gehen, können wir sie nicht wiederherstellen. Bitte sichere deine Daten selbst, wenn sie dir wichtig sind.
+2.4 Sprach- und Videoanrufe laufen verschlüsselt über einen Anrufraum auf dem SUBNET-Server, der Ton und Bild nur zwischen den Beteiligten weiterleitet. Anrufe werden nicht aufgezeichnet oder gespeichert.
+
+2.5 SUBNET prüft über den SUBNET-Server, ob es eine neue Version gibt, und lädt Updates von dort. Details stehen in der Datenschutzerklärung.
+
+2.6 Was nur auf deinem PC liegt, haben wir nicht als Kopie. Wenn du den Datenordner löschst, deinen PC neu aufsetzt oder die Daten verloren gehen, können wir sie nicht wiederherstellen. Bitte sichere deine Daten selbst, wenn sie dir wichtig sind.
 
 ## 3. Mindestalter
 
@@ -44,7 +48,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 ## 4. Dein Konto
 
-4.1 Für ein Konto brauchst du einen Benutzernamen, einen Anzeigenamen, eine E-Mail-Adresse und ein Passwort. Diese Angaben werden lokal auf deinem PC gespeichert. Das Passwort wird nicht im Klartext gespeichert, sondern als Hash.
+4.1 Für ein Konto brauchst du einen Benutzernamen, einen Anzeigenamen und ein Passwort. E-Mail-Adresse und Telefonnummer sind freiwillig. Diese Angaben werden auf dem SUBNET-Server gespeichert. Das Passwort wird nicht im Klartext gespeichert, sondern als Hash (Argon2) und kann auch von uns nicht eingesehen werden.
 
 4.2 Bitte mach wahre Angaben, soweit sie gefragt sind, und halte deine E-Mail-Adresse aktuell.
 
@@ -54,7 +58,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 4.5 Dein Konto ist persönlich. Du darfst es nicht verkaufen, vermieten, mit anderen teilen oder an andere weitergeben.
 
-4.6 Dein Benutzername ist einmalig und hat mindestens drei Zeichen. Er kann nur einmal vergeben werden.
+4.6 Dein Benutzername ist einmalig und hat mindestens drei Zeichen. Du kannst ihn einmal alle 360 Tage ändern.
 
 4.7 Mit Fiber darfst du ein Zweitkonto führen. Haupt- und Zweitkonto teilen sich Guthaben und Aufgaben; Einzelheiten stehen in den [Bedingungen für SUBNET-Guthaben](wallet-bedingungen.md), Ziffer 12. Weitere Konten, um Sperren zu umgehen, Abstimmungen oder Belohnungen zu verfälschen oder dir selbst Guthaben zu senden, sind nicht erlaubt.
 
@@ -87,13 +91,14 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 ## 7. Moderation und Sperren
 
-7.1 Verstöße kannst du melden, zum Beispiel über die Meldefunktion in der App, soweit vorhanden, oder per E-Mail an [E-Mail-Adresse]. Bitte beschreibe möglichst genau, um welchen Inhalt es geht und warum er gegen Regeln verstößt.
+7.1 Verstöße kannst du melden, über Rechtsklick auf eine Nachricht und „Melden“ oder per E-Mail an [E-Mail-Adresse]. Bitte beschreibe möglichst genau, um welchen Inhalt es geht und warum er gegen Regeln verstößt.
 
 7.2 Server-Inhaberinnen, -Inhaber und von ihnen eingesetzte Moderatorinnen und Moderatoren können auf ihren Servern Inhalte entfernen und Mitglieder stummschalten, entfernen oder sperren.
 
 7.3 Wenn wir einen Verstoß gegen diese Bedingungen oder gegen geltendes Recht feststellen, können wir, soweit technisch möglich, angemessene Maßnahmen ergreifen, zum Beispiel:
 
-- eine Verwarnung aussprechen,
+- eine Verwarnung aussprechen, die deinen Kontostatus senkt,
+- dich stummschalten, sodass du eine Zeit lang keine Nachrichten senden kannst,
 - Inhalte sperren oder entfernen,
 - Funktionen einschränken (zum Beispiel Käufe, Codes oder Quests),
 - dein Konto vorübergehend oder dauerhaft sperren.
@@ -112,7 +117,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 ## 9. Verfügbarkeit und Änderungen der App
 
-9.1 Die kostenlose Nutzung von SUBNET stellen wir ohne Zusage einer bestimmten Verfügbarkeit bereit. Weil Verbindungen direkt zwischen Geräten laufen sollen, hängt die Erreichbarkeit auch von deinem Gerät, deiner Internetverbindung und den Geräten anderer ab.
+9.1 Die kostenlose Nutzung von SUBNET stellen wir ohne Zusage einer bestimmten Verfügbarkeit bereit. Die Erreichbarkeit hängt auch vom SUBNET-Server, deinem Gerät und deiner Internetverbindung ab. Was auf deinem PC liegt, kannst du auch ohne Verbindung lesen.
 
 9.2 Wir entwickeln SUBNET weiter. Wir können Funktionen ändern, ergänzen oder entfernen, wenn dafür ein triftiger Grund besteht, zum Beispiel Sicherheit, rechtliche Vorgaben, technische Weiterentwicklung oder geringe Nutzung. Bei kostenpflichtigen Produkten berücksichtigen wir dabei deine Interessen und die gesetzlichen Vorgaben für digitale Produkte (§§ 327 ff. BGB). Näheres steht in den jeweiligen Zusatzbedingungen.
 
@@ -151,7 +156,7 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 ## 12. Kündigung und Kontolöschung
 
-12.1 Du kannst die Nutzung von SUBNET jederzeit beenden und dein Konto löschen. Da dein Konto lokal gespeichert ist, entfernst du deine Daten, indem du dein Konto in der App löschst, soweit diese Funktion vorhanden ist, oder den Ordner `%APPDATA%\net.subnet.desktop` löschst.
+12.1 Du kannst die Nutzung von SUBNET jederzeit beenden und dein Konto löschen. Die Daten auf deinem PC entfernst du, indem du den Ordner `%APPDATA%\net.subnet.desktop` löschst. Für die Löschung deines Kontos auf dem SUBNET-Server schreib uns an [E-Mail-Adresse], bis die Funktion direkt in der App verfügbar ist.
 
 12.2 Wir können den Vertrag über die kostenlose Nutzung mit einer Frist von vier Wochen kündigen.
 

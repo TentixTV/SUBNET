@@ -113,7 +113,7 @@ export component CallStage inherits Rectangle {
         spacing: 14px;
         RoundBtn { icon: Icons.mic; slash: !Ui.call-mic; tone: Ui.call-mic ? #ffffff1f : #ffffffee; tint: Ui.call-mic ? white : #16131f; clicked => { Ui.call-toggle-mic(); } }
         RoundBtn { icon: Icons.video; slash: !Ui.call-cam; tone: Ui.call-cam ? #ffffffee : #ffffff1f; tint: Ui.call-cam ? #16131f : white; clicked => { Ui.call-toggle-cam(); } }
-        RoundBtn { icon: Icons.phone; tone: #ff4d6d; clicked => { Ui.call-hangup(); } }
+        RoundBtn { icon: Icons.hangup; tone: #ff4d6d; clicked => { Ui.call-hangup(); } }
     }
 }
 
@@ -150,7 +150,7 @@ export component IncomingCall inherits Rectangle {
     }
     Text { y: 162px; width: parent.width; text: Ui.call-peer.name; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; horizontal-alignment: center; }
     Text { y: 190px; width: parent.width; text: Ui.call-video ? "Videoanruf …" : "Ruft dich an …"; color: #ffffffa8; font-size: 13.5px; horizontal-alignment: center; }
-    RoundBtn { x: 58px; y: 226px; icon: Icons.phone; tone: #ff4d6d; clicked => { Ui.call-decline(); } }
+    RoundBtn { x: 58px; y: 226px; icon: Icons.hangup; tone: #ff4d6d; clicked => { Ui.call-decline(); } }
     RoundBtn { x: parent.width - 110px; y: 226px; icon: Ui.call-video ? Icons.video : Icons.phone; tone: #3ddc97; clicked => { Ui.call-accept(); } }
 }
 
@@ -176,7 +176,7 @@ export component CallPill inherits Rectangle {
             Rectangle {
                 y: (parent.height - 28px) / 2; width: 28px; height: 28px; border-radius: 14px;
                 background: hu.has-hover ? #ff6b85 : #ff4d6d;
-                Icon { x: 6px; y: 6px; d: Icons.phone; size: 16px; tint: white; }
+                Icon { x: 6px; y: 6px; d: Icons.hangup; size: 16px; tint: white; }
                 hu := TouchArea { mouse-cursor: pointer; clicked => { Ui.call-hangup(); } }
             }
         }

@@ -335,13 +335,18 @@ component Picker inherits Rectangle {
 component Action inherits Rectangle {
     in property <string> icon;
     in property <bool> danger;
+    out property <bool> shift;
     callback clicked();
     width: 30px;
     height: 28px;
     border-radius: 6px;
     background: t.has-hover ? (danger ? #ff4d6d24 : Theme.hover) : transparent;
     Icon { d: icon; size: 16px; tint: t.has-hover ? (danger ? Theme.danger : Theme.starlight) : Theme.mist; }
-    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(e) => { if e.kind == PointerEventKind.down { root.shift = e.modifiers.shift; } }
+        clicked => { root.clicked(); }
+    }
 }
 
 // A gift in the chat: the card, the note and what happened to it.
@@ -616,7 +621,7 @@ component MessageRow inherits Rectangle {
                     Rectangle { width: 1px; Rectangle { y: 6px; height: parent.height - 12px; background: Theme.line; } }
                     Action { icon: Icons.smile; clicked => { Ui.react-x = self.absolute-position.x; Ui.react-y = self.absolute-position.y + 30px; Ui.react-for = m.id; } }
                     if tools.can-edit: Action { icon: Icons.edit; clicked => { root.start-edit(); } }
-                    if m.mine: Action { icon: Icons.trash; danger: true; clicked => { Ui.delete-message(m.id); } }
+                    if m.mine: Action { icon: Icons.trash; danger: true; clicked => { if self.shift { Ui.delete-message(m.id); } else { Ui.del-ask = m; Ui.del-open = true; } } }
                 }
             }
             }
@@ -804,7 +809,7 @@ export component ChannelView inherits Rectangle {
             if !mm.gif && mm.sticker < 0: MenuItem { icon: Icons.speaker; text: "Nachricht vorlesen"; clicked => { Ui.msg-action(mm.id, "speak", ""); Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
             if !mm.mine: MenuItem { icon: Icons.shield; danger: true; text: "Nachricht melden"; clicked => { Ui.report-message(mm.author-id, mm.raw); Ui.msg-menu-open = false; } }
-            if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { Ui.delete-message(mm.id); Ui.msg-menu-open = false; } }
+            if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { if self.shift { Ui.delete-message(mm.id); } else { Ui.del-ask = mm; Ui.del-open = true; } Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
             MenuItem { icon: Icons.key; text: "Nachrichten-ID kopieren"; clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
         }

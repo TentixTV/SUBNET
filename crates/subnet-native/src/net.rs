@@ -85,6 +85,52 @@ pub struct Looks {
     pub fav_game: String,
     pub rotation: Vec<String>,
     pub likes: Vec<String>,
+    pub connections: Vec<subnet_core::social::Connection>,
+    pub badge_codes: Vec<String>,
+    pub tiers: Vec<String>,
+}
+
+fn conns(v: &Value) -> Vec<subnet_core::social::Connection> {
+    v.as_array()
+        .map(|l| {
+            l.iter()
+                .map(|c| subnet_core::social::Connection {
+                    service: c["service"].as_str().unwrap_or_default().to_string(),
+                    name: c["name"].as_str().unwrap_or_default().to_string(),
+                    shown: c["shown"].as_bool().unwrap_or(true),
+                    url: c["url"].as_str().unwrap_or_default().to_string(),
+                })
+                .filter(|c| !c.service.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Tells the server which of your badges your friends' apps should show.
+pub fn set_shown(token: &str, codes: &[String], tiers: &[String]) -> Result<(), NetError> {
+    call("POST", "/v1/me/shown", Some(token), Some(json!({ "codes": codes, "tiers": tiers }))).map(|_| ())
+}
+
+/// Services that can be linked right now.
+pub fn oauth_services() -> Result<Vec<String>, NetError> {
+    let v = call("GET", "/v1/oauth/services", None, None)?;
+    Ok(strings(&v["services"]))
+}
+
+/// The sign-in page of `service` to open in the browser.
+pub fn oauth_begin(token: &str, service: &str) -> Result<String, NetError> {
+    let v = call("POST", &format!("/v1/oauth/{service}/begin"), Some(token), Some(json!({})))?;
+    Ok(v["url"].as_str().unwrap_or_default().to_string())
+}
+
+pub fn my_connections(token: &str) -> Result<Vec<subnet_core::social::Connection>, NetError> {
+    let v = call("GET", "/v1/me/connections", Some(token), None)?;
+    Ok(conns(&v["connections"]))
+}
+
+pub fn change_connection(token: &str, service: &str, shown: Option<bool>, remove: bool) -> Result<Vec<subnet_core::social::Connection>, NetError> {
+    let v = call("POST", &format!("/v1/me/connections/{service}"), Some(token), Some(json!({ "shown": shown, "remove": remove })))?;
+    Ok(conns(&v["connections"]))
 }
 
 fn strings(v: &Value) -> Vec<String> {
@@ -109,6 +155,9 @@ fn looks(v: &Value) -> Looks {
         fav_game: a["board"]["fav"].as_str().unwrap_or_default().to_string(),
         rotation: strings(&a["board"]["rotation"]),
         likes: strings(&a["board"]["likes"]),
+        connections: conns(&a["connections"]),
+        badge_codes: strings(&a["shown"]["codes"]),
+        tiers: strings(&a["shown"]["tiers"]),
     }
 }
 

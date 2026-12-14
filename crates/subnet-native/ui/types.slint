@@ -79,6 +79,8 @@ export struct ReportItem {
     target-banned: bool,
 }
 
+export struct LegalBlock { kind: string, num: string, text: styled-text }
+export struct LegalSection { num: string, title: string, blocks: [LegalBlock] }
 export struct LegalDoc { id: string, title: string, soon: bool, blurb: string }
 export struct StrikeItem { id: string, reason: string, weight: int, when: string }
 export struct NoteItem { text: string, when: string, by: string }
@@ -113,6 +115,7 @@ export struct AdminUser {
 export struct GameItem { name: string, initials: string, tone: color }
 // One line of what someone did: playing, listening, when and how long.
 export struct HistItem { kind: string, name: string, detail: string, when: string, span: string }
+export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool, available: bool, url: string }
 export struct FriendItem {
     remote: bool,
     joined: string,
@@ -121,6 +124,7 @@ export struct FriendItem {
     rotation: [GameItem],
     likes: [GameItem],
     badges: [ProfileBadge],
+    conns: [ConnItem],
     id: string,
     name: string,
     username: string,
@@ -159,7 +163,6 @@ export struct FriendItem {
 }
 export struct PickItem { id: string, name: string, username: string, initials: string, accent: color, has-image: bool, img: image, on: bool, locked: bool }
 
-export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool }
 
 export struct RoleItem { id: string, name: string, color: color, hex: string, count: int, everyone: bool, admin: bool }
 export struct PermRow { bit: int, name: string, desc: string, state: int, cat: string, cat-desc: string, head: bool, last: bool, cat-on: string }

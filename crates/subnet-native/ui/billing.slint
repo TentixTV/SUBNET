@@ -700,6 +700,71 @@ component StepLine inherits HorizontalLayout {
     }
 }
 
+// One legal text, laid out like a page: a head, then each section as its own card.
+component LegalPage inherits VerticalLayout {
+    spacing: 12px;
+    Rectangle {
+        height: head.preferred-height + 44px;
+        border-radius: 18px;
+        background: @linear-gradient(135deg, Theme.orbit.with-alpha(0.22) 0%, Theme.raised 60%);
+        border-width: 1px;
+        border-color: Theme.orbit.with-alpha(0.3);
+        head := VerticalLayout {
+            x: 26px; y: 22px; width: parent.width - 52px;
+            spacing: 10px;
+            Text { text: Ui.legal-title; color: Theme.starlight; font-family: Theme.display; font-size: 26px; font-weight: 800; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                if Ui.legal-stand != "": Chip { text: "Stand " + Ui.legal-stand; tone: Theme.orbit; }
+                if Ui.legal-sections.length > 1: Chip { text: (Ui.legal-sections[0].title == "" ? Ui.legal-sections.length - 1 : Ui.legal-sections.length) + " Abschnitte"; tone: #7fe0b8; }
+                if Ui.legal-draft: Chip { text: "Entwurf, die rechtliche Prüfung folgt"; tone: #ffcf6b; }
+            }
+        }
+    }
+    for s in Ui.legal-sections: Rectangle {
+        height: sec.preferred-height + 40px;
+        border-radius: 16px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        sec := VerticalLayout {
+            x: 24px; y: 20px; width: parent.width - 48px;
+            spacing: 12px;
+            if s.title != "": HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                if s.num != "": Rectangle {
+                    width: 30px; height: 30px; border-radius: 9px;
+                    background: @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
+                    Text { text: s.num; color: white; font-size: 14px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                Text { text: s.title; color: Theme.starlight; font-family: Theme.display; font-size: 18px; font-weight: 700; vertical-alignment: center; wrap: word-wrap; }
+            }
+            if s.title != "": Rectangle { height: 1px; background: Theme.line; }
+            for b in s.blocks: Rectangle {
+                height: max(txt.preferred-height, 18px) + (b.kind == "h3" ? 6px : 0px) + (b.kind == "row" || b.kind == "head" ? 16px : 0px);
+                background: b.kind == "row" ? Theme.rail : b.kind == "head" ? Theme.active : transparent;
+                border-radius: 8px;
+                property <length> indent: b.kind == "li" ? 26px : b.num != "" ? 44px : b.kind == "row" || b.kind == "head" ? 12px : 0px;
+                if b.num != "": Text { x: 0; y: 1px; width: 38px; text: b.num; color: Theme.orbit; font-size: 13px; font-weight: 700; }
+                if b.kind == "li": Rectangle { x: 10px; y: 8px; width: 6px; height: 6px; border-radius: 3px; background: Theme.orbit; }
+                txt := StyledText {
+                    x: indent; y: b.kind == "row" || b.kind == "head" ? 8px : b.kind == "h3" ? 6px : 0px;
+                    width: parent.width - indent - (b.kind == "row" || b.kind == "head" ? 12px : 0px);
+                    text: b.text;
+                    default-color: b.kind == "row" || b.kind == "head" || b.kind == "h3" ? Theme.starlight : #d9d4e8;
+                    default-font-size: b.kind == "h3" ? 15px : 14px;
+                    link-color: Theme.link;
+                    link-clicked(url) => {
+                        if Ui.text-has(url, ".md") { Ui.open-legal(url); } else { Ui.open-link(url); }
+                    }
+                }
+            }
+        }
+    }
+}
+
 export component LegalPage inherits VerticalLayout {
     property <[{ icon: string, title: string, body: string, tone: color }]> rules: [
         { icon: Icons.heart, title: "Sei respektvoll", body: "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung.", tone: #ff6fae },
@@ -735,7 +800,7 @@ export component LegalPage inherits VerticalLayout {
                 padding-top: 6px;
                 Chip { text: "8 Regeln"; tone: #ff6fae; }
                 Chip { text: "5 Stufen Kontostatus"; tone: #3ddc97; }
-                Chip { text: "Weitere Dokumente bald"; tone: #ffcf6b; }
+                Chip { text: "Alle Dokumente zum Nachlesen"; tone: #ffcf6b; }
             }
         }
     }
@@ -783,7 +848,7 @@ export component LegalPage inherits VerticalLayout {
     // ---------------- documents
     Section {
         sid: "r-docs"; prev: "r-standing"; title: "Dokumente";
-        hint: "Die vollständigen Texte. Was noch auf eine rechtliche Prüfung und die Angaben zum Betreiber wartet, ist als Bald markiert.";
+        hint: "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen.";
         Rectangle {
             height: Math.ceil(Ui.legal-docs.length / 3) * 78px;
             for d[i] in Ui.legal-docs: Rectangle {
@@ -818,13 +883,7 @@ export component LegalPage inherits VerticalLayout {
                 Text { text: "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."; color: Theme.mist; font-size: 13px; horizontal-alignment: center; }
             }
         }
-        if !Ui.legal-soon: Rectangle {
-            border-radius: 16px;
-            background: Theme.raised;
-            border-width: 1px;
-            border-color: Theme.line;
-            height: doc.preferred-height + 44px;
-            doc := StyledText { x: 24px; y: 22px; width: parent.width - 48px; text: Ui.legal-text; default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
-        }
+        if !Ui.legal-soon: LegalPage { }
     }
 }
+

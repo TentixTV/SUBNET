@@ -2,7 +2,7 @@
 
 # Datenschutzerklärung für SUBNET
 
-Stand: 10.12.2026
+Stand: 14.12.2026
 
 Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Daten bei der Nutzung der Windows-App SUBNET (im Folgenden „SUBNET“ oder „App“) verarbeitet werden, wer dafür verantwortlich ist und welche Rechte Sie haben.
 
@@ -19,68 +19,87 @@ Telefon: [Telefon]
 
 Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflicht besteht. Für alle Fragen zum Datenschutz erreichen Sie uns unter der oben genannten E-Mail-Adresse.
 
-## 2. Grundprinzip: lokale Speicherung
+## 2. Grundprinzip: so wenig wie möglich auf dem Server
 
-2.1 SUBNET arbeitet „local-first“. Ihr Konto und Ihre Daten werden ausschließlich auf Ihrem eigenen PC gespeichert, und zwar im Ordner:
+2.1 SUBNET arbeitet „local-first“. Nachrichten, Server, Kanäle und Einstellungen werden auf Ihrem eigenen PC gespeichert, im Ordner:
 
 `%APPDATA%\net.subnet.desktop`
 
-2.2 Es gibt keinen zentralen Server, auf dem wir Konten, Profile, Nachrichten, Server oder Freundeslisten speichern. Wir haben auf diese lokal gespeicherten Daten keinen Zugriff und erhalten sie nicht.
+2.2 Auf diese lokal gespeicherten Daten haben wir keinen Zugriff. Die Speicherung auf Ihrem Gerät ist für die von Ihnen gewünschte Funktion der App unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
 
-2.3 Die Speicherung auf Ihrem Gerät ist für die von Ihnen gewünschte Funktion der App unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+2.3 Für Konten, Freundschaften, die Zustellung von Nachrichten, Anrufe und Updates betreiben wir den SUBNET-Server unter `subnet.tentix.space`. Was dort liegt, steht in Abschnitt 3.
 
-## 3. Welche Daten verarbeitet werden
+## 3. Was auf dem SUBNET-Server liegt
 
 ### 3.1 Konto
 
-Bei der Kontoerstellung werden folgende Angaben erfasst:
+- Benutzername und Anzeigename
+- Passwort, nur als Hash-Wert (Argon2), den auch wir nicht zurückrechnen können
+- freiwillig: E-Mail-Adresse und Telefonnummer
+- Zeitpunkt der Registrierung und der letzten Anmeldung
+- Sitzungen (Anmeldungen auf Geräten), gespeichert nur als Hash-Wert
 
-- Benutzername
-- Anzeigename
-- E-Mail-Adresse
-- Passwort
+### 3.2 Öffentliches Profil
 
-Diese Daten werden nur lokal auf Ihrem PC gespeichert. Das Passwort wird nicht im Klartext gespeichert, sondern als Hash-Wert.
+Profilbild, Banner, Profilfarbe, Status, Über mich, Board (Lieblingsspiele) und Abzeichen. Diese Angaben sehen andere Nutzerinnen und Nutzer.
 
-### 3.2 Nutzungsinhalte
+### 3.3 Freundschaften und Status
 
-Bei der Nutzung entstehen weitere Daten, zum Beispiel Server, Kanäle, Nachrichten, Freundeslisten, Profilangaben und Abzeichen (darunter vom Team signierte Abzeichen, Abzeichen für die Abo-Dauer und Abzeichen für das Kontoalter). Auch diese Daten werden lokal auf Ihrem PC gespeichert.
+Ihre Freundesliste, offene Anfragen, Online-Status und, wenn Sie das in den Einstellungen erlauben, Ihre aktuelle Aktivität (zum Beispiel welches Spiel läuft oder welcher Song gerade spielt).
 
-### 3.3 Rechtsgrundlage
+### 3.4 Nachrichten
+
+Direktnachrichten werden auf Ihrem Gerät Ende-zu-Ende verschlüsselt. Der Server speichert sie verschlüsselt nur so lange, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und löscht sie danach. Den Inhalt kann der Server nicht lesen. Er sieht nur, wer wem wann etwas schickt.
+
+### 3.5 Anrufe
+
+Bei Sprach- und Videoanrufen leitet ein Anrufraum auf dem Server Ton und Bild zwischen den Beteiligten weiter. Die Verbindung ist per TLS verschlüsselt. Ton und Bild werden weder gespeichert noch aufgezeichnet. Im Chat erscheint nur ein Hinweis auf den Anruf und seine Dauer.
+
+### 3.6 Sicherheit und Moderation
+
+Meldungen, die Sie absenden, Verwarnungen, Stummschaltungen, Sperren und Notizen des Teams zu einem Konto. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Plattform und die Erfüllung gesetzlicher Pflichten (Art. 6 Abs. 1 lit. c und f DSGVO, Digital Services Act).
+
+### 3.7 Rechtsgrundlage
 
 Die Verarbeitung erfolgt zur Bereitstellung der App und damit zur Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).
 
-## 4. Direkte Verbindungen zwischen Geräten (Peer-to-Peer)
+### 3.8 Hosting
 
-4.1 Mit einem kommenden Update sollen Verbindungen zwischen Geräten direkt von Gerät zu Gerät laufen (Peer-to-Peer).
+Der SUBNET-Server läuft bei [Hosting-Anbieter] in einem Rechenzentrum in der EU.
 
-4.2 Dabei werden die Inhalte, die Sie teilen (zum Beispiel Nachrichten und Profilangaben), direkt an die Geräte der jeweiligen Empfängerinnen und Empfänger übertragen und dort gespeichert. Für den Verbindungsaufbau ist technisch erforderlich, dass die beteiligten Geräte ihre IP-Adressen austauschen. Andere Teilnehmerinnen und Teilnehmer können Ihre IP-Adresse daher technisch sehen.
+## 4. Was nur auf Ihrem PC bleibt
 
-4.3 Empfänger dieser Daten sind die anderen Nutzerinnen und Nutzer, mit denen Sie kommunizieren. Wir selbst erhalten diese Daten nicht.
+4.1 Gesendete und empfangene Nachrichten, Server, Kanäle, Lesezeichen, Erinnerungen, Notizen zu Freunden und alle Einstellungen.
 
-4.4 Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).
+4.2 Den Aktivitätsverlauf (was Sie gespielt und gehört haben). Er lässt sich in den Einstellungen ausblenden und löschen.
 
-4.5 Sollten für den Verbindungsaufbau künftig zusätzliche technische Dienste nötig werden, ergänzen wir diese Datenschutzerklärung vorher.
+4.3 Mikrofon und Kamera werden nur verwendet, wenn Sie einen Anruf führen, einem Sprachkanal beitreten oder die Vorschau in den Einstellungen öffnen.
 
-## 5. Prüfung auf Updates
+4.4 Welche Spiele laufen und welche Musik spielt, erkennt SUBNET auf Ihrem PC. Weitergegeben wird nur, was Sie als Aktivität teilen.
 
-5.1 SUBNET prüft, ob eine neue Version verfügbar ist. Dazu sendet die App eine normale HTTPS-Anfrage an `api.github.com`, einen Dienst der GitHub, Inc., USA.
+## 5. Updates
 
-5.2 Dabei werden technisch bedingt insbesondere Ihre IP-Adresse, Datum und Uhrzeit der Anfrage sowie technische Angaben zur Anfrage (zum Beispiel die Kennung des anfragenden Programms) an GitHub übertragen. Wir erhalten diese Daten nicht.
+5.1 SUBNET prüft beim Start, ob es eine neue Version gibt, und lädt Updates vom SUBNET-Server. Jedes Update ist digital signiert, damit keine fremde Datei installiert wird.
 
-5.3 Rechtsgrundlage ist unser berechtigtes Interesse daran, Ihnen Sicherheits- und Funktionsupdates bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO).
+5.2 Dabei werden technisch bedingt Ihre IP-Adresse, Datum und Uhrzeit sowie die installierte Version übertragen. Rechtsgrundlage ist unser berechtigtes Interesse, Ihnen Sicherheits- und Funktionsupdates bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO).
 
-5.4 Dabei kann es zu einer Übermittlung in die USA kommen. Soweit GitHub, Inc. unter dem EU-U.S. Data Privacy Framework zertifiziert ist, erfolgt die Übermittlung auf Grundlage des Angemessenheitsbeschlusses der EU-Kommission (Art. 45 DSGVO). Informationen zum Datenschutz bei GitHub finden Sie in der Datenschutzerklärung von GitHub.
+## 6. Externe Dienste
 
-## 6. GIF-Suche
+### 6.1 GIF-Suche
 
-6.1 Im Chat können Sie nach GIFs suchen. Dafür nutzt SUBNET einen externen GIF-Dienst: [Name und Sitz des GIF-Anbieters].
+Für die GIF-Suche nutzt SUBNET einen externen GIF-Dienst. Die Suche läuft über den SUBNET-Server, sodass der Anbieter Ihre IP-Adresse bei der Suche nicht erfährt. Beim Anzeigen werden die GIF-Dateien direkt vom Anbieter geladen, dabei sieht er Ihre IP-Adresse.
 
-6.2 Wenn Sie die GIF-Suche verwenden, werden Ihr Suchbegriff, Ihre IP-Adresse und technische Angaben zur Anfrage an den Anbieter übertragen, damit dieser passende GIFs ausliefern kann. Auch beim Anzeigen der GIFs werden diese vom Anbieter geladen.
+### 6.2 Eigene Emojis
 
-6.3 Die Übertragung findet nur statt, wenn Sie die GIF-Suche aktiv nutzen oder GIFs angezeigt werden. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einer komfortablen Chat-Funktion (Art. 6 Abs. 1 lit. f DSGVO).
+Wenn Sie in den Einstellungen nach Emojis von emoji.gg suchen, werden Suchbegriff und IP-Adresse an emoji.gg übertragen.
 
-6.4 Der Anbieter verarbeitet die Daten in eigener Verantwortung. [Angaben zu einer etwaigen Übermittlung in Drittländer und zur Datenschutzerklärung des Anbieters ergänzen.]
+### 6.3 Verknüpfungen
+
+Wenn Sie ein anderes Konto verknüpfen (zum Beispiel X, Twitch, Spotify, Steam oder Xbox), werden Sie zur Anmeldeseite dieses Dienstes weitergeleitet. Wir erhalten nur den Namen und die Kennung Ihres Kontos dort und speichern sie auf dem SUBNET-Server, damit sie in Ihrem Profil erscheinen. Sie können eine Verknüpfung jederzeit wieder lösen.
+
+### 6.4 Rechtsgrundlage
+
+Die Übertragung findet nur statt, wenn Sie die jeweilige Funktion aktiv nutzen. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## 7. Kostenpflichtige Produkte und Zahlungsabwicklung (geplant)
 
@@ -103,17 +122,19 @@ Die Verarbeitung erfolgt zur Bereitstellung der App und damit zur Erfüllung des
 
 ## 8. Keine Cookies, kein Tracking
 
-Die App verwendet keine Cookies, keine Analyse- oder Tracking-Werkzeuge und keine Werbe-Netzwerke.
+Die App verwendet keine Cookies, keine Analyse- oder Tracking-Werkzeuge und keine Werbe-Netzwerke. Wir verkaufen keine Daten.
 
 ## 9. Speicherdauer
 
-9.1 Lokal gespeicherte Daten (Konto, Nachrichten, Server, Freundeslisten, Profile und Abzeichen) bleiben auf Ihrem PC, bis Sie sie löschen, zum Beispiel indem Sie Ihr Konto in der App löschen, soweit diese Funktion vorhanden ist, oder den Ordner `%APPDATA%\net.subnet.desktop` entfernen.
+9.1 Lokal gespeicherte Daten bleiben auf Ihrem PC, bis Sie sie löschen, zum Beispiel indem Sie den Ordner `%APPDATA%\net.subnet.desktop` entfernen.
 
-9.2 Inhalte, die Sie an andere gesendet haben, liegen auch auf deren Geräten. Diese Kopien können wir nicht löschen.
+9.2 Kontodaten auf dem SUBNET-Server speichern wir, solange Ihr Konto besteht. Nach der Löschung des Kontos werden sie gelöscht, soweit keine gesetzlichen Pflichten oder ein laufender Moderationsfall entgegenstehen. Zugestellte Nachrichten löscht der Server sofort nach der Abholung.
 
-9.3 Daten zu Käufen speichern wir, solange es für die Vertragsabwicklung nötig ist, und darüber hinaus nur, soweit gesetzliche Aufbewahrungspflichten bestehen (insbesondere nach § 147 AO und § 257 HGB, je nach Art der Unterlage bis zu zehn Jahre).
+9.3 Inhalte, die Sie an andere gesendet haben, liegen auch auf deren Geräten. Diese Kopien können wir nicht löschen.
 
-9.4 Wie lange GitHub, der GIF-Anbieter und die Zahlungsdienstleister Daten speichern, richtet sich nach deren eigenen Datenschutzhinweisen.
+9.4 Daten zu Käufen speichern wir, solange es für die Vertragsabwicklung nötig ist, und darüber hinaus nur, soweit gesetzliche Aufbewahrungspflichten bestehen (insbesondere nach § 147 AO und § 257 HGB, je nach Art der Unterlage bis zu zehn Jahre).
+
+9.5 Wie lange der GIF-Anbieter, emoji.gg und die Zahlungsdienstleister Daten speichern, richtet sich nach deren eigenen Datenschutzhinweisen.
 
 ## 10. Ihre Rechte
 
@@ -127,13 +148,13 @@ Die App verwendet keine Cookies, keine Analyse- oder Tracking-Werkzeuge und kein
 - Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO aus Gründen, die sich aus Ihrer besonderen Situation ergeben (Art. 21 DSGVO),
 - Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).
 
-10.2 Da Ihre Konto- und Nutzungsdaten nur auf Ihrem PC liegen, können Sie diese Daten jederzeit selbst einsehen, ändern und löschen. Für Daten, die wir selbst verarbeiten (zum Beispiel Kaufdaten), wenden Sie sich bitte an [E-Mail-Adresse].
+10.2 Daten auf Ihrem PC können Sie jederzeit selbst einsehen, ändern und löschen. Ihr Profil ändern Sie direkt in der App. Für alle Daten auf dem SUBNET-Server, etwa eine Auskunft oder die Löschung Ihres Kontos, wenden Sie sich an [E-Mail-Adresse].
 
 ## 11. Beschwerderecht
 
 Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes (Art. 77 DSGVO). Die für uns zuständige Aufsichtsbehörde ist:
 
-[Name und Anschrift der zuständigen Datenschutz-Aufsichtsbehörde]
+Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit, Ludwig-Erhard-Str. 22, 20459 Hamburg
 
 ## 12. Minderjährige
 
@@ -141,8 +162,8 @@ SUBNET richtet sich an Personen ab 16 Jahren. Personen unter 16 Jahren dürfen k
 
 ## 13. Datensicherheit
 
-Wir setzen angemessene technische und organisatorische Maßnahmen ein, um Ihre Daten zu schützen. Dazu gehört, dass Passwörter nur als Hash-Wert gespeichert werden und die Update-Prüfung über eine verschlüsselte HTTPS-Verbindung läuft. Bitte schützen Sie auch Ihren PC, zum Beispiel durch ein Benutzerpasswort und aktuelle Sicherheitsupdates, da Ihre Daten dort gespeichert sind.
+Wir setzen angemessene technische und organisatorische Maßnahmen ein, um Ihre Daten zu schützen. Dazu gehören Passwörter nur als Hash-Wert, Ende-zu-Ende-verschlüsselte Direktnachrichten, verschlüsselte Verbindungen (HTTPS und TLS) zum SUBNET-Server und digital signierte Updates. Bitte schützen Sie auch Ihren PC, zum Beispiel durch ein Benutzerpasswort und aktuelle Sicherheitsupdates, da Ihre Daten dort gespeichert sind.
 
 ## 14. Änderungen dieser Datenschutzerklärung
 
-Wir passen diese Datenschutzerklärung an, wenn sich die App oder die Rechtslage ändert, zum Beispiel beim Start der Peer-to-Peer-Verbindungen oder der kostenpflichtigen Produkte. Die jeweils aktuelle Fassung finden Sie in der App bzw. unter [Ort der Veröffentlichung].
+Wir passen diese Datenschutzerklärung an, wenn sich die App oder die Rechtslage ändert, zum Beispiel beim Start der kostenpflichtigen Produkte. Die jeweils aktuelle Fassung finden Sie in der App unter Einstellungen, Regeln & Rechtliches.

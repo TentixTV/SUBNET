@@ -56,6 +56,7 @@ export component MenuItem inherits Rectangle {
     in property <bool> current;
     in property <bool> danger;
     out property <bool> hovered: t.has-hover;
+    out property <bool> shift;
     callback clicked();
     height: hint == "" ? 40px : 56px;
     border-radius: 8px;
@@ -73,7 +74,11 @@ export component MenuItem inherits Rectangle {
         if hint != "": Text { text: root.hint; color: Theme.mist; font-size: 12px; wrap: word-wrap; }
     }
     if chevron: Icon { x: parent.width - 26px; y: (parent.height - 16px) / 2; d: Icons.chevron-right; size: 16px; }
-    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(e) => { if e.kind == PointerEventKind.down { root.shift = e.modifiers.shift; } }
+        clicked => { root.clicked(); }
+    }
 }
 
 export component Panel inherits Rectangle {

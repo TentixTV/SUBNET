@@ -1,0 +1,22 @@
+// The logo of a linked service on its own colour.
+export component BrandTile inherits Rectangle {
+    in property <string> service;
+    in property <length> size: 36px;
+    width: size;
+    height: size;
+    border-radius: size * 0.28;
+    background: service == "spotify" ? #1db954 : service == "steam" ? #1b2838 : service == "xbox" ? #107c10 : service == "x" ? #000000
+        : service == "twitch" ? #9146ff : service == "youtube" ? #ff0033 : service == "github" ? #24292f : service == "battlenet" ? #148eff
+        : service == "epic" ? #2a2a2a : #ff4500;
+    border-width: service == "x" || service == "epic" ? 1px : 0px;
+    border-color: #ffffff30;
+    Image {
+        width: size * 0.56; height: size * 0.56;
+        colorize: white;
+        source: service == "spotify" ? @image-url("brands/spotify.svg") : service == "steam" ? @image-url("brands/steam.svg")
+            : service == "xbox" ? @image-url("brands/xbox.svg") : service == "x" ? @image-url("brands/x.svg")
+            : service == "twitch" ? @image-url("brands/twitch.svg") : service == "youtube" ? @image-url("brands/youtube.svg")
+            : service == "github" ? @image-url("brands/github.svg") : service == "battlenet" ? @image-url("brands/battledotnet.svg")
+            : service == "epic" ? @image-url("brands/epicgames.svg") : @image-url("brands/reddit.svg");
+    }
+}

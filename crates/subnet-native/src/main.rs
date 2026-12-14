@@ -244,7 +244,7 @@ pub fn song_of(a: &activity::Activity) -> Song {
     song
 }
 
-fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+pub fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
 
@@ -468,7 +468,9 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         }
     }
     fill_wallet(&g, &me, &data);
-    g.set_profile_badges(model(profile_badges(&me, &data, &mine)));
+    let own_badges = profile_badges(&me, &data, &mine);
+    push_shown(app, &data, &own_badges);
+    g.set_profile_badges(model(own_badges));
     if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
         fill_gif_favs(ui, &data.settings.gif_favorites);
     }
@@ -856,18 +858,76 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_np_repeat(a.as_ref().map(|a| a.repeat as i32).unwrap_or(0));
 
     // services on the profile
-    const SERVICES: [(&str, &str); 11] = [
-        ("spotify", "Spotify"), ("steam", "Steam"), ("xbox", "Xbox"), ("playstation", "PlayStation"), ("twitch", "Twitch"), ("youtube", "YouTube"),
-        ("github", "GitHub"), ("battlenet", "Battle.net"), ("epic", "Epic Games"), ("riot", "Riot Games"), ("reddit", "Reddit"),
-    ];
+    let avail = OAUTH_AVAIL.with(|a| a.borrow().clone());
     let conns: Vec<ConnItem> = SERVICES
         .iter()
         .map(|(id, label)| {
             let c = data.connections.iter().find(|c| c.service == *id);
-            ConnItem { service: (*id).into(), label: (*label).into(), name: c.map(|c| c.name.clone()).unwrap_or_default().into(), linked: c.is_some(), shown: c.map(|c| c.shown).unwrap_or(false) }
+            ConnItem {
+                service: (*id).into(),
+                label: (*label).into(),
+                name: c.map(|c| c.name.clone()).unwrap_or_default().into(),
+                linked: c.is_some(),
+                shown: c.map(|c| c.shown).unwrap_or(false),
+                available: avail.iter().any(|a| a == id),
+                url: c.map(|c| c.url.clone()).unwrap_or_default().into(),
+            }
         })
         .collect();
     g.set_connections(model(conns));
+}
+
+/// Services that can go on a profile, in the order the settings list them.
+pub const SERVICES: [(&str, &str); 10] = [
+    ("x", "X"), ("spotify", "Spotify"), ("steam", "Steam"), ("xbox", "Xbox"), ("twitch", "Twitch"), ("youtube", "YouTube"),
+    ("github", "GitHub"), ("battlenet", "Battle.net"), ("epic", "Epic Games"), ("reddit", "Reddit"),
+];
+
+thread_local! {
+    /// Services the server can link right now.
+    static OAUTH_AVAIL: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+pub fn conn_items(list: &[social::Connection]) -> Vec<ConnItem> {
+    list.iter()
+        .filter(|c| c.shown)
+        .filter_map(|c| {
+            let label = SERVICES.iter().find(|(id, _)| *id == c.service)?.1;
+            Some(ConnItem { service: c.service.clone().into(), label: label.into(), name: c.name.clone().into(), linked: true, shown: true, available: true, url: c.url.clone().into() })
+        })
+        .collect()
+}
+
+/// Takes your linked accounts from the server.
+fn sync_connections(ui: &AppWindow, token: &str) {
+    let (w, token) = (ui.as_weak(), token.to_string());
+    std::thread::spawn(move || {
+        let avail = net::oauth_services().ok();
+        let mine = net::my_connections(&token).ok();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(a) = avail {
+                OAUTH_AVAIL.with(|x| *x.borrow_mut() = a);
+            }
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let Ok(mut app) = a.try_borrow_mut() else { return };
+            if let Some(list) = mine {
+                let before = app.data().map(|d| d.connections.clone()).unwrap_or_default();
+                if before != list {
+                    let n = list.len();
+                    let _ = app.update(move |d, _| {
+                        d.connections = list;
+                        Ok(())
+                    });
+                    let g = ui.global::<Ui>();
+                    if !g.get_connecting().is_empty() && n > before.len() {
+                        g.set_connecting("".into());
+                        g.set_toast("Verknüpft".into());
+                    }
+                }
+            }
+            refresh(&ui, &mut app);
+        });
+    });
 }
 
 /// Finds another account on this PC by username or SUBNET-ID.
@@ -975,6 +1035,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         refresh(&ui, &mut app);
                     }
                     sync_looks(&ui, &mut app, &me, &tok2, server_looks);
+                    sync_connections(&ui, &tok2);
                 }
                 Err(net::NetError::Said(403, msg)) => {
                     net::forget_token(&app.dir, &me);
@@ -1218,6 +1279,10 @@ fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
             }
         });
     });
+}
+
+thread_local! {
+    static CONN_TIMER: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
 }
 
 thread_local! {
@@ -1582,6 +1647,9 @@ fn sync_friends(ui: &AppWindow) {
                         x.fav_game = l.fav_game.clone();
                         x.rotation = l.rotation.clone();
                         x.likes = l.likes.clone();
+                        x.connections = l.connections.clone();
+                        x.badge_codes = l.badge_codes.clone();
+                        x.tiers = l.tiers.clone();
                         x.username = acc.username.clone();
                         x.display_name = acc.display_name.clone();
                         if !l.accent.is_empty() { x.accent = l.accent.clone(); }
@@ -1937,9 +2005,44 @@ pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
     if f.test {
         return Vec::new();
     }
-    let ids = badges::resolve(&[], &f.id, &f.badges, f.created);
+    let ids = badges::resolve(&f.badge_codes, &f.id, &f.badges, f.created);
     let early = |i: &str| i == "alpha" || i == "beta";
-    ids.iter().filter(|i| early(i)).chain(ids.iter().filter(|i| !early(i))).map(|id| team_badge(id, f.shown_name(), &f.id, f.created)).collect()
+    let mut out: Vec<ProfileBadge> = ids.iter().filter(|i| early(i)).chain(ids.iter().filter(|i| !early(i))).map(|id| team_badge(id, f.shown_name(), &f.id, f.created)).collect();
+    // account age everyone can work out; subscription steps come from their app
+    let age = wallet::months_since(f.created);
+    let ages = wallet::age_tiers();
+    if f.created > 0 {
+        if let Some((i, t)) = ages.iter().enumerate().filter(|(_, t)| age >= t.months).last() {
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, ages.len()).into(), ..Default::default() });
+        }
+    }
+    for (kicker, list) in [("Fiber", wallet::fiber_tiers()), ("Fiber Classic", wallet::classic_tiers()), ("Uplink", wallet::uplink_tiers())] {
+        if let Some((i, t)) = list.iter().enumerate().find(|(_, t)| f.tiers.iter().any(|x| *x == t.id)) {
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: kicker.into(), name: t.name.clone().into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, list.len()).into(), ..Default::default() });
+        }
+    }
+    out
+}
+
+thread_local! {
+    /// What was last told to the server about your own badges.
+    static SHOWN_SENT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Publishes your signed badge codes and subscription steps, when they changed.
+fn push_shown(app: &App, d: &UserData, badges: &[ProfileBadge]) {
+    let Some(me) = app.me.as_ref() else { return };
+    let codes = d.profile.badge_codes.clone();
+    let tiers: Vec<String> = badges.iter().filter(|b| matches!(b.kicker.as_str(), "Fiber" | "Fiber Classic" | "Uplink")).map(|b| b.id.to_string()).collect();
+    let key = format!("{}|{}|{}", me.id, codes.join(","), tiers.join(","));
+    if SHOWN_SENT.with(|s| *s.borrow() == key) {
+        return;
+    }
+    let Some(token) = net::token(&app.dir, &me.id) else { return };
+    SHOWN_SENT.with(|s| *s.borrow_mut() = key);
+    std::thread::spawn(move || {
+        let _ = net::set_shown(&token, &codes, &tiers);
+    });
 }
 
 /// How rare a ladder step is, by how far up the ladder it sits.
@@ -1988,7 +2091,27 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
 
 /// Documents that still wait for the operator's details and a legal check
 /// show as "Bald" and cannot be opened yet.
-const LEGAL_SOON: &[&str] = &["nutzungsbedingungen", "datenschutzerklaerung", "abo-bedingungen", "wallet-bedingungen", "geschenk-und-code-bedingungen", "shop-und-quest-bedingungen", "impressum"];
+const LEGAL_SOON: &[&str] = &[];
+
+/// Who runs SUBNET; filled into every legal text in one go.
+const OPERATOR: &[(&str, &str)] = &[
+    ("[Name des Betreibers]", "®T3x LLC"),
+    ("[Anschrift]", "Ludwig-Erhard-Str. 18, 20459 Hamburg"),
+    ("[E-Mail-Adresse]", "subnet@support.de"),
+    ("[Telefon]", "+49 40 696328451 (auch WhatsApp)"),
+    ("[Hosting-Anbieter]", "der netcup GmbH, Daimlerstraße 25, 76185 Karlsruhe"),
+    ("[GIF-Anbieter]", "einem externen GIF-Dienst"),
+];
+
+fn fill_operator(text: &str) -> String {
+    let mut out = text.to_string();
+    for (k, v) in OPERATOR {
+        if !v.is_empty() {
+            out = out.replace(k, v);
+        }
+    }
+    out
+}
 
 fn legal_blurb(id: &str) -> &'static str {
     match id {
@@ -2020,30 +2143,96 @@ fn legal_title(text: &str) -> String {
     text.lines().find_map(|l| l.strip_prefix("# ")).unwrap_or("Dokument").trim().to_string()
 }
 
-/// Markdown as the styled text widget understands it: headings turn bold,
-/// tables turn into lines.
-fn md_lite(text: &str) -> StyledText {
-    let mut out = String::new();
+/// A legal text cut into numbered sections, so it reads like a page and not a wall.
+fn legal_page(text: &str) -> (String, bool, Vec<LegalSection>) {
+    let md = |s: &str| StyledText::from_markdown(s).unwrap_or_else(|_| StyledText::from_plain_text(s));
+    let block = |kind: &str, num: &str, text: &str| LegalBlock { kind: kind.into(), num: num.into(), text: md(text) };
+    let mut stand = String::new();
+    let mut draft = false;
+    let mut secs: Vec<(String, String, Vec<LegalBlock>)> = vec![(String::new(), String::new(), Vec::new())];
+    let mut para: Vec<String> = Vec::new();
+    let flush = |para: &mut Vec<String>, secs: &mut Vec<(String, String, Vec<LegalBlock>)>| {
+        if para.is_empty() {
+            return;
+        }
+        let joined = para.join("  \n");
+        para.clear();
+        // "1.2 Text": the number goes into the margin
+        let (num, rest) = match joined.split_once(' ') {
+            Some((n, r)) if n.len() <= 6 && n.chars().next().is_some_and(|c| c.is_ascii_digit()) && n.chars().all(|c| c.is_ascii_digit() || c == '.') => (n.trim_end_matches('.').to_string(), r.to_string()),
+            _ => (String::new(), joined),
+        };
+        secs.last_mut().unwrap().2.push(block("p", &num, &rest));
+    };
     for line in text.lines() {
-        let t = line.trim_end();
-        if let Some(h) = t.strip_prefix("# ") {
-            out.push_str(&format!("**{}**\n\n", h.trim()));
-        } else if let Some(h) = t.trim_start_matches('#').strip_prefix(' ').filter(|_| t.starts_with("##")) {
-            out.push_str(&format!("\n**{}**\n\n", h.trim()));
-        } else if t.starts_with('|') {
+        let t = line.trim();
+        if t.is_empty() {
+            flush(&mut para, &mut secs);
+            continue;
+        }
+        if t.starts_with('*') && t.ends_with('*') && t.contains("Entwurf") {
+            draft = true;
+            continue;
+        }
+        if t.starts_with("# ") || t == "---" {
+            flush(&mut para, &mut secs);
+            continue;
+        }
+        if let Some(s) = t.strip_prefix("Stand:") {
+            flush(&mut para, &mut secs);
+            stand = s.trim().to_string();
+            continue;
+        }
+        if let Some(h) = t.strip_prefix("## ") {
+            flush(&mut para, &mut secs);
+            let (num, title) = match h.split_once(". ") {
+                Some((n, r)) if n.chars().all(|c| c.is_ascii_digit()) => (n.to_string(), r.to_string()),
+                _ => (String::new(), h.to_string()),
+            };
+            secs.push((num, title, Vec::new()));
+            continue;
+        }
+        if let Some(h) = t.strip_prefix("### ") {
+            flush(&mut para, &mut secs);
+            let h = h.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.').trim();
+            secs.last_mut().unwrap().2.push(block("h3", "", &format!("**{h}**")));
+            continue;
+        }
+        if let Some(li) = t.strip_prefix("- ") {
+            flush(&mut para, &mut secs);
+            secs.last_mut().unwrap().2.push(block("li", "", li));
+            continue;
+        }
+        if t.starts_with('|') {
+            flush(&mut para, &mut secs);
             if t.chars().all(|c| matches!(c, '|' | '-' | ':' | ' ')) {
                 continue;
             }
             let cells: Vec<&str> = t.trim_matches('|').split('|').map(|c| c.trim()).collect();
-            out.push_str(&format!("{}\n\n", cells.join(" · ")));
-        } else if t == "---" {
-            out.push('\n');
-        } else {
-            out.push_str(t);
-            out.push('\n');
+            let first = secs.last().unwrap().2.last().is_none_or(|b| b.kind != "row" && b.kind != "head");
+            let txt = if first { cells.iter().map(|c| format!("**{c}**")).collect::<Vec<_>>().join("   ·   ") } else { format!("**{}**   {}", cells[0], cells[1..].join("   ·   ")) };
+            secs.last_mut().unwrap().2.push(block(if first { "head" } else { "row" }, "", &txt));
+            continue;
         }
+        para.push(t.to_string());
     }
-    StyledText::from_markdown(&out).unwrap_or_else(|_| StyledText::from_plain_text(text))
+    flush(&mut para, &mut secs);
+    let out = secs
+        .into_iter()
+        .filter(|(_, title, b)| !title.is_empty() || !b.is_empty())
+        .map(|(num, title, blocks)| LegalSection { num: num.into(), title: title.into(), blocks: model(blocks) })
+        .collect();
+    (stand, draft, out)
+}
+
+fn show_legal(g: &Ui, key: &str, text: &str) {
+    let text = &fill_operator(text);
+    let (stand, draft, secs) = legal_page(text);
+    g.set_legal_title(legal_title(text).into());
+    g.set_legal_stand(stand.into());
+    g.set_legal_draft(draft);
+    g.set_legal_sections(model(secs));
+    g.set_legal_soon(LEGAL_SOON.contains(&key));
 }
 
 /// Registers or removes SUBNET under the Windows autostart key.
@@ -2499,7 +2688,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_format_code(|t| wallet::format_code(&t).into());
         g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| LegalDoc { id: (*k).into(), title: legal_title(t).into(), soon: LEGAL_SOON.contains(k), blurb: legal_blurb(k).into() }).collect()));
         g.set_legal_id(LEGAL[0].0.into());
-        g.set_legal_text(md_lite(LEGAL[0].1));
+        show_legal(&g, LEGAL[0].0, LEGAL[0].1);
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
     }
     refresh(&ui, &mut app.borrow_mut());
@@ -4892,14 +5081,66 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_set_connection, |ui, app, service, name, shown| {
         let (service, name) = (service.to_string(), name.trim().to_string());
+        let remove = name.is_empty();
         let _ = app.update(|d, _| {
-            d.connections.retain(|c| c.service != service);
-            if !name.is_empty() {
-                d.connections.push(social::Connection { service, name: name.chars().take(40).collect(), shown });
+            if remove {
+                d.connections.retain(|c| c.service != service);
+            } else if let Some(c) = d.connections.iter_mut().find(|c| c.service == service) {
+                c.shown = shown;
             }
             Ok(())
         });
+        if let Some(token) = app.me.as_ref().and_then(|m| net::token(&app.dir, &m.id)) {
+            let svc = service.clone();
+            std::thread::spawn(move || {
+                let _ = net::change_connection(&token, &svc, (!remove).then_some(shown), remove);
+            });
+        }
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_connect_service, |ui, app, service| {
+        let g = ui.global::<Ui>();
+        let Some(token) = app.me.as_ref().and_then(|m| net::token(&app.dir, &m.id)) else { return };
+        g.set_connecting(service.clone());
+        let (w, svc) = (ui.as_weak(), service.to_string());
+        std::thread::spawn(move || {
+            let r = net::oauth_begin(&token, &svc);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                match r {
+                    Ok(url) if url.starts_with("https://") => {
+                        open_url(&url);
+                        g.set_toast("Melde dich im Browser an, dann geht es hier von allein weiter.".into());
+                        // look a few times whether the link arrived
+                        let w2 = ui.as_weak();
+                        let tries = std::rc::Rc::new(std::cell::Cell::new(0));
+                        let t = slint::Timer::default();
+                        t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(3), move || {
+                            tries.set(tries.get() + 1);
+                            let Some(ui) = w2.upgrade() else { return };
+                            let g = ui.global::<Ui>();
+                            if g.get_connecting().is_empty() || tries.get() > 60 {
+                                g.set_connecting("".into());
+                                CONN_TIMER.with(|c| *c.borrow_mut() = None);
+                                return;
+                            }
+                            let tok = APP.with(|a| a.borrow().as_ref().and_then(|a| a.try_borrow().ok().and_then(|a| a.me.as_ref().and_then(|m| net::token(&a.dir, &m.id)))));
+                            if let Some(tok) = tok { sync_connections(&ui, &tok); }
+                        });
+                        CONN_TIMER.with(|c| *c.borrow_mut() = Some(t));
+                    }
+                    Err(net::NetError::Said(_, m)) => {
+                        g.set_connecting("".into());
+                        g.set_toast(m.into());
+                    }
+                    _ => {
+                        g.set_connecting("".into());
+                        g.set_toast("Der SUBNET-Server ist gerade nicht erreichbar.".into());
+                    }
+                }
+            });
+        });
     });
     on!(ui, app, on_checkout_pay, |ui, app| {
         let g = ui.global::<Ui>();
@@ -5080,10 +5321,11 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_open_legal, |ui, app, id| {
         let g = ui.global::<Ui>();
+        // a link inside a text points at "nutzungsbedingungen.md"
+        let id = id.rsplit('/').next().unwrap_or_default().trim_end_matches(".md").to_string();
         let (key, text) = LEGAL.iter().find(|(k, _)| *k == id.as_str()).unwrap_or(&LEGAL[0]);
         g.set_legal_id((*key).into());
-        g.set_legal_soon(LEGAL_SOON.contains(key));
-        g.set_legal_text(md_lite(text));
+        show_legal(&g, key, text);
     });
     on!(ui, app, on_dev_action, |ui, app, what| {
         let g = ui.global::<Ui>();

@@ -59,6 +59,14 @@ pub struct Friend {
     pub rotation: Vec<String>,
     #[serde(default)]
     pub likes: Vec<String>,
+    /// Linked accounts they show.
+    #[serde(default)]
+    pub connections: Vec<Connection>,
+    /// Signed badge codes and subscription steps their app shows.
+    #[serde(default)]
+    pub badge_codes: Vec<String>,
+    #[serde(default)]
+    pub tiers: Vec<String>,
 }
 
 impl Friend {
@@ -92,6 +100,9 @@ pub struct Connection {
     pub service: String,
     pub name: String,
     pub shown: bool,
+    /// Their page at the service.
+    #[serde(default)]
+    pub url: String,
 }
 
 pub fn friend<'a>(d: &'a UserData, id: &str) -> Option<&'a Friend> {
