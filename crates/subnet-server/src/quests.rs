@@ -40,6 +40,15 @@ CREATE TABLE IF NOT EXISTS quest_msgs (
     text TEXT NOT NULL,
     created_at BIGINT NOT NULL
 );
+ALTER TABLE quests ADD COLUMN IF NOT EXISTS meta TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE quests ADD COLUMN IF NOT EXISTS voice TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS quest_kudos (
+    quest TEXT NOT NULL REFERENCES quests(id) ON DELETE CASCADE,
+    from_id TEXT NOT NULL,
+    to_id TEXT NOT NULL,
+    created_at BIGINT NOT NULL,
+    PRIMARY KEY (quest, from_id)
+);
 CREATE TABLE IF NOT EXISTS shard_log (
     id TEXT PRIMARY KEY,
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -65,6 +74,28 @@ async fn log(db: &PgPool, account: &str, amount: i64, note: &str) {
         .bind(random_hex(8)).bind(account).bind(amount).bind(note).bind(now()).execute(db).await;
 }
 
+/// Shard-Pionier: everyone who got Shards gets it, but only from SUBNET 1.0 on.
+/// Until then the first Shards are only remembered.
+pub const PIONEER_LIVE: bool = false;
+
+/// Counts Shards someone received; the first ones ever are remembered.
+pub async fn earned(db: &PgPool, account: &str, n: i64) {
+    let _ = sqlx::query("UPDATE accounts SET shards_earned = shards_earned + $2, shards_first_at = CASE WHEN shards_first_at = 0 THEN $3 ELSE shards_first_at END WHERE id = $1")
+        .bind(account).bind(n).bind(now()).execute(db).await;
+    if PIONEER_LIVE {
+        pioneers(db).await;
+    }
+}
+
+/// Hands out Shard-Pionier to everyone who has had Shards and does not wear it yet.
+pub async fn pioneers(db: &PgPool) {
+    let _ = sqlx::query("UPDATE accounts SET badges = array_append(badges, 'shard') WHERE shards_first_at > 0 AND NOT ('shard' = ANY(badges))").execute(db).await;
+}
+
+async fn spent(db: &PgPool, account: &str, n: i64) {
+    let _ = sqlx::query("UPDATE accounts SET shards_spent = shards_spent + $2 WHERE id = $1").bind(account).bind(n).execute(db).await;
+}
+
 /// Pays out quests whose helper waited long enough.
 async fn settle(db: &PgPool) {
     let due = sqlx::query("SELECT id FROM quests WHERE state = 'pending' AND done_at > 0 AND done_at < $1")
@@ -77,9 +108,9 @@ async fn settle(db: &PgPool) {
 
 async fn release(db: &PgPool, id: &str) -> Result<(), (StatusCode, Json<Value>)> {
     let mut tx = db.begin().await.map_err(fail)?;
-    let q = sqlx::query("SELECT helper, currency, amount, title FROM quests WHERE id = $1 AND state IN ('pending', 'session', 'matched') FOR UPDATE")
+    let q = sqlx::query("SELECT helper, currency, amount, title, owner FROM quests WHERE id = $1 AND state IN ('pending', 'session', 'matched', 'disputed') FOR UPDATE")
         .bind(id).fetch_optional(&mut *tx).await.map_err(fail)?.ok_or_else(|| bad("Diese Quest kann gerade nicht ausgezahlt werden."))?;
-    let (helper, cur, amount, title): (String, String, i64, String) = (q.get(0), q.get(1), q.get(2), q.get(3));
+    let (helper, cur, amount, title, owner): (String, String, i64, String, String) = (q.get(0), q.get(1), q.get(2), q.get(3), q.get(4));
     if cur == "shards" && amount > 0 {
         sqlx::query("UPDATE accounts SET shards = shards + $2 WHERE id = $1").bind(&helper).bind(amount).execute(&mut *tx).await.map_err(fail)?;
     }
@@ -87,6 +118,8 @@ async fn release(db: &PgPool, id: &str) -> Result<(), (StatusCode, Json<Value>)>
     tx.commit().await.map_err(fail)?;
     if cur == "shards" && amount > 0 {
         log(db, &helper, amount, &format!("Bounty für „{title}“")).await;
+        earned(db, &helper, amount).await;
+        spent(db, &owner, amount).await;
     }
     Ok(())
 }
@@ -115,8 +148,10 @@ async fn card(db: &PgPool, r: &sqlx::postgres::PgRow, me_id: &str) -> Value {
         if acc.is_empty() {
             return Value::Null;
         }
+        let kudos: i64 = sqlx::query("SELECT COUNT(*) FROM quest_kudos WHERE to_id = $1").bind(&acc).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
+        let played: i64 = sqlx::query("SELECT COUNT(*) FROM quests WHERE state = 'done' AND (owner = $1 OR helper = $1)").bind(&acc).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
         sqlx::query("SELECT username, display_name, accent, avatar_v FROM accounts WHERE id = $1").bind(&acc).fetch_optional(db).await.ok().flatten()
-            .map(|a| json!({ "id": acc, "username": a.get::<String, _>(0), "display_name": a.get::<String, _>(1), "accent": a.get::<String, _>(2), "avatar_v": a.get::<i64, _>(3) }))
+            .map(|a| json!({ "id": acc, "username": a.get::<String, _>(0), "display_name": a.get::<String, _>(1), "accent": a.get::<String, _>(2), "avatar_v": a.get::<i64, _>(3), "kudos": kudos, "played": played }))
             .unwrap_or(Value::Null)
     };
     let mine = owner == me_id;
@@ -128,12 +163,17 @@ async fn card(db: &PgPool, r: &sqlx::postgres::PgRow, me_id: &str) -> Value {
         Vec::new()
     };
     let asked = sqlx::query("SELECT 1 FROM quest_requests WHERE quest = $1 AND account = $2").bind(&id).bind(me_id).fetch_optional(db).await.ok().flatten().is_some();
+    let inside = mine || (!helper.is_empty() && helper == me_id);
+    let thanked = sqlx::query("SELECT 1 FROM quest_kudos WHERE quest = $1 AND from_id = $2").bind(&id).bind(me_id).fetch_optional(db).await.ok().flatten().is_some();
+    let asks: i64 = sqlx::query("SELECT COUNT(*) FROM quest_requests WHERE quest = $1").bind(&id).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
     json!({
         "id": id, "game": r.get::<String, _>("game"), "title": r.get::<String, _>("title"), "body": r.get::<String, _>("body"),
         "mode": r.get::<String, _>("mode"), "tags": serde_json::from_str::<Value>(&r.get::<String, _>("tags")).unwrap_or(json!([])),
         "slot": r.get::<String, _>("slot"), "currency": r.get::<String, _>("currency"), "amount": r.get::<i64, _>("amount"),
         "state": r.get::<String, _>("state"), "done_at": r.get::<i64, _>("done_at"), "created_at": r.get::<i64, _>("created_at"),
         "owner": who(owner).await, "helper": who(helper).await, "mine": mine, "asked": asked, "requests": requests,
+        "meta": serde_json::from_str::<Value>(&r.get::<String, _>("meta")).unwrap_or(json!({})),
+        "voice": if inside { r.get::<String, _>("voice") } else { String::new() }, "thanked": thanked, "asks": asks,
     })
 }
 
@@ -174,6 +214,9 @@ pub struct NewQuest {
     currency: String,
     #[serde(default)]
     amount: i64,
+    /// age, language, platform, level, voice channel wanted
+    #[serde(default)]
+    meta: Value,
 }
 
 pub async fn create(State(app): State<App>, headers: HeaderMap, Json(q): Json<NewQuest>) -> Res {
@@ -190,6 +233,14 @@ pub async fn create(State(app): State<App>, headers: HeaderMap, Json(q): Json<Ne
         "money" => return Err(bad("Echtgeld-Bounties kommen mit SUBNET 1.0.")),
         _ => ("none", 0),
     };
+    // only short, known fields survive
+    let mut meta = serde_json::Map::new();
+    for k in ["age", "lang", "platform", "level"] {
+        if let Some(v) = q.meta[k].as_str() {
+            meta.insert(k.into(), json!(clip(v, 24)));
+        }
+    }
+    meta.insert("voice".into(), json!(q.meta["voice"].as_bool().unwrap_or(false)));
     let open: i64 = sqlx::query("SELECT COUNT(*) FROM quests WHERE owner = $1 AND state = 'open'").bind(&me_id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
     if open >= 5 {
         return Err(bad("Du hast schon 5 offene Quests. Schließ eine, bevor du eine neue anlegst."));
@@ -202,8 +253,8 @@ pub async fn create(State(app): State<App>, headers: HeaderMap, Json(q): Json<Ne
             return Err(bad("Dafür hast du nicht genug Shards."));
         }
     }
-    sqlx::query("INSERT INTO quests (id, owner, game, title, body, mode, tags, slot, currency, amount, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)")
-        .bind(&id).bind(&me_id).bind(&game).bind(&title).bind(&body).bind(&mode).bind(json!(tags).to_string()).bind(&slot).bind(currency).bind(amount).bind(now())
+    sqlx::query("INSERT INTO quests (id, owner, game, title, body, mode, tags, slot, currency, amount, created_at, updated_at, meta) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12)")
+        .bind(&id).bind(&me_id).bind(&game).bind(&title).bind(&body).bind(&mode).bind(json!(tags).to_string()).bind(&slot).bind(currency).bind(amount).bind(now()).bind(Value::Object(meta).to_string())
         .execute(&mut *tx).await.map_err(fail)?;
     tx.commit().await.map_err(fail)?;
     if currency == "shards" {
@@ -257,7 +308,8 @@ pub async fn act(State(app): State<App>, headers: HeaderMap, Path(id): Path<Stri
             if !asked {
                 return Err(bad("Diese Anfrage gibt es nicht mehr."));
             }
-            sqlx::query("UPDATE quests SET state = 'matched', helper = $2, updated_at = $3 WHERE id = $1").bind(&id).bind(&a.account).bind(now()).execute(&app.db).await.map_err(fail)?;
+            // the voice room only these two know
+            sqlx::query("UPDATE quests SET state = 'matched', helper = $2, updated_at = $3, voice = $4 WHERE id = $1").bind(&id).bind(&a.account).bind(now()).bind(random_hex(16)).execute(&app.db).await.map_err(fail)?;
             sqlx::query("DELETE FROM quest_requests WHERE quest = $1").bind(&id).execute(&app.db).await.ok();
         }
         "withdraw" if !is_owner && state == "open" => {
@@ -269,6 +321,12 @@ pub async fn act(State(app): State<App>, headers: HeaderMap, Path(id): Path<Stri
         }
         "release" if is_owner && ["matched", "session", "pending", "disputed"].contains(&state.as_str()) => release(&app.db, &id).await?,
         "dispute" if is_owner && state == "pending" => set("disputed").await?,
+        // a quiet "good mate" after a finished round, once per side
+        "kudos" if (is_owner || is_helper) && state == "done" => {
+            let to = if is_owner { helper.clone() } else { owner.clone() };
+            sqlx::query("INSERT INTO quest_kudos (quest, from_id, to_id, created_at) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING")
+                .bind(&id).bind(&me_id).bind(&to).bind(now()).execute(&app.db).await.map_err(fail)?;
+        }
         // calm stop: nobody is to blame, the bounty goes back
         "cancel" if (is_owner && state != "pending") || (is_helper && (state == "matched" || state == "session")) => refund(&app.db, &id, "cancelled").await?,
         _ => return Err(bad("Das geht in diesem Schritt nicht.")),
@@ -335,6 +393,8 @@ pub async fn tip(State(app): State<App>, headers: HeaderMap, Json(t): Json<Tip>)
     sqlx::query("UPDATE accounts SET shards = shards + $2 WHERE id = $1").bind(&t.to).bind(t.amount).execute(&mut *tx).await.map_err(fail)?;
     tx.commit().await.map_err(fail)?;
     log(&app.db, &me_id, -t.amount, "Dankeschön an einen Teampartner").await;
+    spent(&app.db, &me_id, t.amount).await;
+    earned(&app.db, &t.to, t.amount).await;
     log(&app.db, &t.to, t.amount, "Dankeschön von einem Teampartner").await;
     Ok(Json(json!({ "ok": true })))
 }

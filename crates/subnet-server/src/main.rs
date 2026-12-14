@@ -56,6 +56,9 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned BOOLEAN NOT NULL DEFAULT FA
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS badges TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS balance_cents BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_earned BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_spent BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_first_at BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS e2e_key TEXT NOT NULL DEFAULT '';
@@ -358,7 +361,8 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
-    let shards: i64 = sqlx::query("SELECT shards FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
+    let sh = sqlx::query("SELECT shards, shards_earned, shards_spent, shards_first_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+    let (shards, shards_earned, shards_spent, shards_first_at): (i64, i64, i64, i64) = sh.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).unwrap_or_default();
     let contact = sqlx::query("SELECT email, phone, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (email, phone, renamed): (String, String, i64) = contact.map(|c| (c.get(0), c.get(1), c.get(2))).unwrap_or_default();
     let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
@@ -367,7 +371,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
 }
 
 #[derive(Deserialize)]
@@ -590,6 +594,9 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             // add (or with a minus, take away) Shards; never below zero
             let n = (a.months as i64).clamp(-10_000_000, 10_000_000);
             sqlx::query("UPDATE accounts SET shards = GREATEST(0, shards + $2) WHERE id = $1").bind(&id).bind(n).execute(db).await.map_err(fail)?;
+            if n > 0 {
+                quests::earned(db, &id, n).await;
+            }
         }
         "uplinks_revoke" => {
             sqlx::query("DELETE FROM uplinks WHERE owner = $1").bind(&id).execute(db).await.map_err(fail)?;
@@ -835,6 +842,9 @@ async fn main() {
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(quests::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    if quests::PIONEER_LIVE {
+        quests::pioneers(&db).await;
+    }
     seed_staff(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
