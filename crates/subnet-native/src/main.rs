@@ -474,6 +474,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
                 id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id),
                 holder: holder.as_ref().map(|h| h.1.clone()).unwrap_or_default().into(),
                 holder_id: holder.map(|h| h.0).unwrap_or_default().into(),
+                count: BADGE_COUNTS.with(|c| c.borrow().iter().find(|(id, _)| id == b.id).map(|(_, n)| *n as i32).unwrap_or(-1)),
             }
         })
         .collect();
@@ -933,11 +934,17 @@ thread_local! {
     static HOLDERS: RefCell<Vec<(String, social::Friend)>> = const { RefCell::new(Vec::new()) };
 }
 
+thread_local! {
+    /// How many people have each badge, as the server counted it.
+    static BADGE_COUNTS: RefCell<Vec<(String, i64)>> = const { RefCell::new(Vec::new()) };
+}
+
 fn sync_holders(ui: &AppWindow, token: &str) {
     let (w, token) = (ui.as_weak(), token.to_string());
     std::thread::spawn(move || {
-        let Ok(list) = net::badge_holders(&token) else { return };
+        let Ok((list, counts)) = net::badge_holders(&token) else { return };
         let _ = slint::invoke_from_event_loop(move || {
+            BADGE_COUNTS.with(|c| *c.borrow_mut() = counts);
             let list: Vec<(String, social::Friend)> = list
                 .into_iter()
                 .map(|(badge, acc, l)| {

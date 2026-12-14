@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-21-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-22-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.007**](docs/changelog/v0.2.007.md) | 14.12.2026 | Abzeichen vergeben und zählen |
 | | [**v0.2.006**](docs/changelog/v0.2.006.md) | 14.12.2026 | Neue Seltenheiten und Freundschaften auf dem Server |
 | | [**v0.2.005**](docs/changelog/v0.2.005.md) | 14.12.2026 | Konten wechseln, kurze Codes und Fiber Lifetime |
 | | [**v0.2.004**](docs/changelog/v0.2.004.md) | 14.12.2026 | Anrufe, große Profile und Rechtsklick überall |
@@ -118,6 +119,12 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.007](docs/changelog/v0.2.007.md)
+
+### Abzeichen
+- Bei jedem Abzeichen steht jetzt, **wie viele Personen** es haben.
+- **„Mit t3x befreundet“** kann das SUBNET-Team jetzt auch im Admin-Bereich vergeben.
 
 ## [v0.2.006](docs/changelog/v0.2.006.md)
 

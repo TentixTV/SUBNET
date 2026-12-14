@@ -136,11 +136,11 @@ component UserDetail inherits Rectangle {
     property <string> note;
     property <string> new-pass;
     property <string> new-name;
-    property <[string]> badge-names: ["Founder", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime"];
+    property <[string]> badge-names: ["Founder", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet"];
     pure function badge-id(name: string) -> string {
         name == "Founder" ? "founder" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
-        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : "schwimmer"
+        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : "schwimmer"
     }
     pure function uplink-count(pick: string) -> int {
         pick == "10 Lifetime-Uplinks" ? 10 : pick == "5 Lifetime-Uplinks" ? 5 : pick == "3 Lifetime-Uplinks" ? 3 : pick == "2 Lifetime-Uplinks" ? 2 : 1

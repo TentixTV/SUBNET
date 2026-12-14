@@ -118,9 +118,12 @@ pub fn redeem_code(token: &str, code: &str) -> Result<(String, Value, String), N
 }
 
 /// Who holds the badges only one person can have.
-pub fn badge_holders(token: &str) -> Result<Vec<(String, Account, Looks)>, NetError> {
+/// Who holds the one-off badges, and how many people have each badge.
+pub fn badge_holders(token: &str) -> Result<(Vec<(String, Account, Looks)>, Vec<(String, i64)>), NetError> {
     let v = call("GET", "/v1/badges/holders", Some(token), None)?;
-    Ok(v["holders"].as_array().map(|l| l.iter().filter_map(|h| Some((h["badge"].as_str()?.to_string(), account(h, "")?, looks(h)))).collect()).unwrap_or_default())
+    let holders = v["holders"].as_array().map(|l| l.iter().filter_map(|h| Some((h["badge"].as_str()?.to_string(), account(h, "")?, looks(h)))).collect()).unwrap_or_default();
+    let counts = v["counts"].as_object().map(|m| m.iter().map(|(k, n)| (k.clone(), n.as_i64().unwrap_or(0))).collect()).unwrap_or_default();
+    Ok((holders, counts))
 }
 
 /// Services that can be linked right now.

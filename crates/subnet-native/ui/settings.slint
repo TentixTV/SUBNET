@@ -306,6 +306,10 @@ component BadgesPage inherits VerticalLayout {
                         RarityPill { rarity: info.rarity; }
                     }
                     Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
+                    if info.count >= 0: Text {
+                        text: info.count == 0 ? "Noch niemand hat dieses Abzeichen" : info.count == 1 ? "1 Person hat dieses Abzeichen" : info.count + " Personen haben dieses Abzeichen";
+                        color: Theme.mist-dim; font-size: 12.5px; font-weight: 600; horizontal-alignment: center;
+                    }
                     if info.holder != "": HorizontalLayout {
                         alignment: center;
                         spacing: 6px;
