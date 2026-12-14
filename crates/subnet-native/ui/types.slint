@@ -54,7 +54,7 @@ export struct SwitchItem { label: string, sub: string, icon: string, server: str
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
 export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool, holder: string, holder-id: string, count: int }
-export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string }
+export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string, off: bool }
 export struct TierItem { id: string, name: string, need: string, when: string, months: int, owned: bool, current: bool, img: image, fx: int }
 // One badge ladder as a whole: where you are, how far to the next step.
 export struct LadderInfo { key: string, title: string, tone: color, owned: bool, cur: TierItem, has-next: bool, next: TierItem, progress: float, left: string, sub: string, rarity: string }
@@ -104,6 +104,7 @@ export struct AdminUser {
     fiber: string,
     lifetime: bool,
     uplinks: int,
+    shards: int,
     phone: string,
     standing: int,
     muted: string,
@@ -170,3 +171,15 @@ export struct ModMember { id: string, name: string, initials: string, accent: co
 export struct BanItem { id: string, name: string, reason: string, date: string }
 export struct AuditItem { who: string, what: string, reason: string, date: string, kind: string }
 export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool, since: string, has-img: bool, img: image, bio: string, saved: bool }
+
+// Find your Mate: one request to join a quest
+export struct MateReq { id: string, name: string, username: string, note: string, initials: string, accent: color }
+// A quest for exactly one teammate. step: 0 open, 1 matched, 2 in session, 3 marked done, 4 paid out, -1 stopped, -2 being checked
+export struct MateQuest {
+    id: string, game: string, title: string, body: string, mode: string, mode-label: string, tags: [string], slot: string,
+    cur: string, amount: int, state: string, step: int, ago: string,
+    owner: string, owner-id: string, owner-initials: string, owner-accent: color,
+    partner: string, partner-id: string, partner-initials: string, partner-accent: color,
+    mine: bool, asked: bool, reqs: [MateReq], left: string,
+}
+export struct MateMsg { mine: bool, sys: bool, name: string, text: string, time: string }

@@ -16,14 +16,15 @@ export component Btn inherits Rectangle {
     opacity: enabled ? 1 : 0.45;
     background: kind == "primary" ? @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%)
         : kind == "fiber" ? @linear-gradient(120deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%)
+        : kind == "teal" ? @linear-gradient(135deg, #2dd4bf 0%, #0f9f95 100%)
         : kind == "danger" ? #ff4d6d
         : kind == "danger-ghost" ? (touch.has-hover && enabled ? #ff4d6d18 : transparent)
         : (touch.has-hover && enabled ? Theme.haze : Theme.raised);
     border-width: kind == "ghost" || kind == "danger-ghost" ? 1px : 0;
     border-color: kind == "danger-ghost" ? #ff4d6d73 : (touch.has-hover && enabled ? Theme.line-strong : Theme.line);
-    drop-shadow-blur: touch.has-hover && enabled && (kind == "primary" || kind == "danger" || kind == "fiber") ? 22px : 0;
+    drop-shadow-blur: touch.has-hover && enabled && (kind == "primary" || kind == "danger" || kind == "fiber" || kind == "teal") ? 22px : 0;
     drop-shadow-offset-y: self.drop-shadow-blur > 0 ? 6px : 0px;
-    drop-shadow-color: kind == "danger" ? #ff4d6d99 : #9664ff70;
+    drop-shadow-color: kind == "danger" ? #ff4d6d99 : kind == "teal" ? #2dd4bf55 : #9664ff70;
     animate drop-shadow-blur, background { duration: Theme.fast; }
     row := HorizontalLayout {
         alignment: center;

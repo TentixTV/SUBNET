@@ -32,6 +32,7 @@ mod friends;
 mod media;
 mod live;
 mod servers;
+mod mate;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -499,9 +500,10 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         }
     }
     fill_wallet(&g, &me, &data);
-    let own_badges = profile_badges(&me, &data, &mine);
-    push_shown(app, &data, &own_badges);
-    g.set_profile_badges(model(own_badges));
+    let all_badges = arrange(profile_badges(&me, &data, &mine), &data.profile.badge_order, &data.profile.badge_hidden);
+    push_shown(app, &data, &all_badges);
+    g.set_badge_arrange(model(all_badges.clone()));
+    g.set_profile_badges(model(all_badges.into_iter().filter(|b| !b.off).collect()));
     if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
         fill_gif_favs(ui, &data.settings.gif_favorites);
     }
@@ -950,7 +952,7 @@ fn sync_holders(ui: &AppWindow, token: &str) {
                 .map(|(badge, acc, l)| {
                     let f = social::Friend {
                         id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "none".into(),
-                        bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections,
+                        bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
                         ..Default::default()
                     };
                     (badge, f)
@@ -1103,6 +1105,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     let server_looks = info.looks.clone();
                     g.set_is_founder(info.badges.iter().any(|b| b == "founder"));
                     g.set_lifetime_uplinks(info.lifetime_uplinks as i32);
+                    g.set_shards(info.shards.min(i32::MAX as i64) as i32);
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
                     g.set_my_standing(info.standing);
@@ -1768,6 +1771,8 @@ fn sync_friends(ui: &AppWindow) {
                         x.likes = l.likes.clone();
                         x.connections = l.connections.clone();
                         x.badge_codes = l.badge_codes.clone();
+                        x.badge_order = l.badge_order.clone();
+                        x.badge_hidden = l.badge_hidden.clone();
                         x.tiers = l.tiers.clone();
                         x.username = acc.username.clone();
                         x.display_name = acc.display_name.clone();
@@ -1932,6 +1937,7 @@ fn log_words(action: &str) -> (&'static str, &'static str) {
         "fiber" => ("hat Fiber geschenkt an", "#ff7fd6"),
         "fiber_revoke" => ("hat Fiber Lifetime entzogen bei", "#ff8fa0"),
         "uplinks" => ("hat Uplinks vergeben an", "#2ec4d6"),
+        "shards" => ("hat Shards geändert bei", "#8f7bff"),
         "uplinks_remove" | "uplinks_revoke" => ("hat Uplinks entfernt bei", "#ff8fa0"),
         "role" => ("hat den Rang geändert von", "#7c6cff"),
         "rename" => ("hat umbenannt", "#7c6cff"),
@@ -2125,8 +2131,7 @@ pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
         return Vec::new();
     }
     let ids = badges::resolve(&f.badge_codes, &f.id, &f.badges, f.created);
-    let early = |i: &str| i == "alpha" || i == "beta";
-    let mut out: Vec<ProfileBadge> = ids.iter().filter(|i| early(i)).chain(ids.iter().filter(|i| !early(i))).map(|id| team_badge(id, f.shown_name(), &f.id, f.created)).collect();
+    let mut out: Vec<ProfileBadge> = ids.iter().map(|id| team_badge(id, f.shown_name(), &f.id, f.created)).collect();
     // account age everyone can work out; subscription steps come from their app
     let age = wallet::months_since(f.created);
     let ages = wallet::age_tiers();
@@ -2140,7 +2145,68 @@ pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
             out.push(ProfileBadge { id: t.id.clone().into(), kicker: kicker.into(), name: t.name.clone().into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, list.len()).into(), ..Default::default() });
         }
     }
-    out
+    arrange(out, &f.badge_order, &f.badge_hidden).into_iter().filter(|b| !b.off).collect()
+}
+
+/// Where a badge sits in someone's arrangement; the climbing ladders keep their place
+/// when the next step replaces the last.
+pub fn badge_key(b: &ProfileBadge) -> String {
+    match b.kicker.as_str() {
+        "Konto-Alter" | "Fiber" | "Fiber Classic" | "Uplink" => format!("tier:{}", b.kicker),
+        _ => b.id.to_string(),
+    }
+}
+
+/// The colour a badge mostly shows, as a hue, so neighbours blend into each other.
+fn badge_hue(b: &ProfileBadge) -> u16 {
+    match badge_key(b).as_str() {
+        "founder" => 0,
+        "moderator" => 222,
+        "verified" => 214,
+        "partner" => 292,
+        "alpha" => 200,
+        "beta" => 272,
+        "fiber-lifetime" => 262,
+        "schwimmer" => 318,
+        "founder-friend" => 338,
+        "supporter" => 330,
+        "tier:Fiber" => 266,
+        "tier:Fiber Classic" => 252,
+        "tier:Uplink" => 346,
+        "tier:Konto-Alter" => 30,
+        k if k.starts_with("bughunter") => 28,
+        _ => 180,
+    }
+}
+
+/// How important a badge is: the team and partnerships first, then the rare ones,
+/// then Alpha or Beta, then the ladders.
+fn badge_weight(b: &ProfileBadge) -> u8 {
+    match b.id.as_str() {
+        "founder" => 0,
+        "moderator" | "partner" | "verified" => 1,
+        "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" => 2,
+        x if x.starts_with("bughunter") => 2,
+        "alpha" | "beta" => 3,
+        _ => 4,
+    }
+}
+
+/// Puts badges in order: your own order where you set one, otherwise by importance and
+/// colour. Only one of Alpha and Beta stays. Hidden ones come back marked `off`.
+pub fn arrange(mut list: Vec<ProfileBadge>, order: &[String], hidden: &[String]) -> Vec<ProfileBadge> {
+    if list.iter().any(|b| b.id == "alpha") {
+        list.retain(|b| b.id != "beta");
+    }
+    list.sort_by_key(|b| (badge_weight(b), badge_hue(b)));
+    if !order.is_empty() {
+        // set ones keep the chosen order; new ones join at their sorted place at the end
+        list.sort_by_key(|b| order.iter().position(|k| *k == badge_key(b)).unwrap_or(usize::MAX));
+    }
+    for b in list.iter_mut() {
+        b.off = hidden.contains(&badge_key(b));
+    }
+    list
 }
 
 thread_local! {
@@ -2153,14 +2219,15 @@ fn push_shown(app: &App, d: &UserData, badges: &[ProfileBadge]) {
     let Some(me) = app.me.as_ref() else { return };
     let codes = d.profile.badge_codes.clone();
     let tiers: Vec<String> = badges.iter().filter(|b| matches!(b.kicker.as_str(), "Fiber" | "Fiber Classic" | "Uplink")).map(|b| b.id.to_string()).collect();
-    let key = format!("{}|{}|{}", me.id, codes.join(","), tiers.join(","));
+    let (order, hidden) = (d.profile.badge_order.clone(), d.profile.badge_hidden.clone());
+    let key = format!("{}|{}|{}|{}|{}", me.id, codes.join(","), tiers.join(","), order.join(","), hidden.join(","));
     if SHOWN_SENT.with(|s| *s.borrow() == key) {
         return;
     }
     let Some(token) = net::token(&app.dir, &me.id) else { return };
     SHOWN_SENT.with(|s| *s.borrow_mut() = key);
     std::thread::spawn(move || {
-        let _ = net::set_shown(&token, &codes, &tiers);
+        let _ = net::set_shown(&token, &codes, &tiers, &order, &hidden);
     });
 }
 
@@ -3023,6 +3090,10 @@ fn main() -> Result<(), slint::PlatformError> {
         app.server.clear();
         app.channel.clear();
         ui.global::<Ui>().set_overlay("".into());
+        // the look of the account goes with it: signed out, SUBNET looks like itself again
+        let plain = userdata::Settings::default();
+        apply_theme(&ui.global::<Theme>(), &plain);
+        fill_settings(&ui.global::<Ui>(), &plain);
         refresh(&ui, &mut app);
     });
 
@@ -3653,6 +3724,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     {
         let w = ui.as_weak();
+        ui.global::<Ui>().on_fmt_subnet_id(|id| view::subnet_id(&id).into());
         ui.global::<Ui>().on_copy_subnet_id(move |id| {
             let Some(ui) = w.upgrade() else { return };
             if let Ok(mut c) = arboard::Clipboard::new() {
@@ -4807,6 +4879,30 @@ fn main() -> Result<(), slint::PlatformError> {
         let Ok(acc) = app.accounts.get(&id) else { return };
         switch_to(&ui, &mut app, acc);
     });
+    // ---------------------------------------------------------------- badge order
+    on!(ui, app, on_move_badge, |ui, app, from, to| {
+        let mut keys: Vec<String> = ui.global::<Ui>().get_badge_arrange().iter().map(|b| badge_key(&b)).collect();
+        let (from, to) = (from.max(0) as usize, to.max(0) as usize);
+        if from >= keys.len() || to >= keys.len() || from == to { return };
+        let k = keys.remove(from);
+        keys.insert(to, k);
+        let _ = app.update(move |d, _| { d.profile.badge_order = keys; Ok(()) });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_toggle_badge, |ui, app, i| {
+        let Some(b) = ui.global::<Ui>().get_badge_arrange().row_data(i.max(0) as usize) else { return };
+        let key = badge_key(&b);
+        let _ = app.update(move |d, _| {
+            if d.profile.badge_hidden.contains(&key) { d.profile.badge_hidden.retain(|k| *k != key); } else { d.profile.badge_hidden.push(key); }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_reset_badge_order, |ui, app| {
+        let _ = app.update(|d, _| { d.profile.badge_order.clear(); Ok(()) });
+        refresh(&ui, &mut app);
+    });
+    mate::install(&ui);
     on!(ui, app, on_quick_login, |ui, app, id| {
         if net::token(&app.dir, &id).is_none() { return };
         let Ok(acc) = app.accounts.get(&id) else { return };
@@ -5629,6 +5725,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
                             lifetime: u.fiber_lifetime,
                             uplinks: u.uplinks_lifetime as i32,
+                            shards: u.shards.min(i32::MAX as i64) as i32,
                             standing: u.standing,
                             muted: if u.muted_until > wallet::now() { format!("bis {}", stamp_label(u.muted_until)).into() } else { "".into() },
                             strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: stamp_label(at).into() }).collect()),
@@ -5663,6 +5760,8 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "badge_remove" => format!("Abzeichen entfernt: {name}."),
                                 "fiber_revoke" => "Fiber Lifetime entzogen.".to_string(),
                                 "uplinks" => format!("{months} Lifetime-{} vergeben.", if months == 1 { "Uplink" } else { "Uplinks" }),
+                                "shards" if months < 0 => format!("{} Shards abgezogen.", -months),
+                                "shards" => format!("{months} Shards gegeben."),
                                 "uplinks_revoke" => "Alle Lifetime-Uplinks entzogen.".to_string(),
                                 "uplinks_remove" => format!("Bis zu {months} Lifetime-{} entfernt.", if months == 1 { "Uplink" } else { "Uplinks" }),
                                 "warn" => "Verwarnung gespeichert. Der Kontostatus ist angepasst.".to_string(),

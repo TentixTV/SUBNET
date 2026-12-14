@@ -1,3 +1,4 @@
+import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn } from "widgets.slint";
@@ -147,7 +148,11 @@ export component ProfileView inherits Rectangle {
                     padding-bottom: 20px;
                     spacing: 4px;
                     Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; }
-                    Text { text: "@" + f.username + (f.nickname != "" ? "  ·  von dir „" + f.nickname + "“ genannt" : ""); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: start;
+                        Handle { text: "@" + f.username; id: f.id; tint: Theme.mist; font: 13.5px; }
+                        if f.nickname != "": Text { text: "  ·  von dir „" + f.nickname + "“ genannt"; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                    }
                     if f.badges.length > 0: Rectangle { height: 4px; }
                     if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
                     Rectangle { height: 10px; }

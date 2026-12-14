@@ -15,13 +15,25 @@ component RowBadge inherits Rectangle {
     property <bool> over: ta.has-hover;
     changed over => {
         if over {
-            Ui.tip = b;
-            Ui.tip-x = self.absolute-position.x;
-            Ui.tip-y = self.absolute-position.y;
-            Ui.tip-size = size;
-            Ui.tip-on = true;
-        } else if Ui.tip.id == b.id {
-            leave.running = true;
+            // the card only comes after resting on the badge for a second
+            enter.running = !(Ui.tip-on && Ui.tip.id == b.id);
+        } else {
+            enter.running = false;
+            if Ui.tip.id == b.id { leave.running = true; }
+        }
+    }
+    enter := Timer {
+        interval: 1000ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if over {
+                Ui.tip = b;
+                Ui.tip-x = root.absolute-position.x;
+                Ui.tip-y = root.absolute-position.y;
+                Ui.tip-size = size;
+                Ui.tip-on = true;
+            }
         }
     }
     // a moment to reach the tooltip before it closes
@@ -257,15 +269,16 @@ component SwimmerTip inherits Rectangle {
 export component BadgeTip inherits Rectangle {
     property <bool> on: Ui.tip-on;
     property <float> pop: on ? 1 : 0;
-    animate pop { duration: Theme.calm ? 0ms : 180ms; easing: ease-out; }
+    animate pop { duration: Theme.calm ? 0ms : (on ? 260ms : 140ms); easing: cubic-bezier(0.34, 1.45, 0.64, 1); }
     in property <length> area-w: 2000px;
     property <bool> swimmer: Ui.tip.id == "schwimmer";
     width: swimmer ? 250px : 190px;
     height: swimmer ? 236px : col.preferred-height;
     // stays inside the window, also next to the left edge
     x: Math.round(max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2)) / 1px) * 1px;
-    y: Math.round((Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px) / 1px) * 1px;
-    opacity: pop;
+    // always above the badge; it rises a little into place
+    y: Math.round((Ui.tip-y - self.height - 10px + 8px * (1 - pop)) / 1px) * 1px;
+    opacity: min(1, max(0, pop));
     visible: pop > 0.01;
     border-radius: 12px;
     background: swimmer ? transparent : #111018;

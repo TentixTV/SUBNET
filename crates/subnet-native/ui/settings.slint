@@ -9,6 +9,7 @@ import { Ui } from "state.slint";
 import { BadgeItem, TierItem, LadderInfo } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { BadgeRow } from "badgerow.slint";
+import { BadgeArranger } from "arrange.slint";
 import { RarityTag, Rarity } from "rarity.slint";
 import { Standing, StandingTrack } from "standing.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
@@ -426,7 +427,15 @@ component BadgesPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "b-code"; prev: "b-team"; title: "Code einlösen";
+        sid: "b-order"; prev: "b-team"; title: "Auf deinem Profil";
+        hint: "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben.";
+        Rectangle { height: 4px; }
+        BadgeArranger { }
+        Rectangle { height: 8px; }
+        HorizontalLayout { alignment: start; Btn { kind: "ghost"; text: "Reihenfolge von SUBNET nehmen"; clicked => { Ui.reset-badge-order(); } } }
+    }
+    Section {
+        sid: "b-code"; prev: "b-order"; title: "Code einlösen";
         Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
         Rectangle { height: 12px; }
         HorizontalLayout {
@@ -848,7 +857,7 @@ export component Settings inherits Rectangle {
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
               subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Board" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
-              subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-code", label: "Code einlösen" }] },
+              subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-order", label: "Auf deinem Profil" }, { id: "b-code", label: "Code einlösen" }] },
             { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",
               subs: [{ id: "c-now", label: "Aktivität" }, { id: "c-links", label: "Verbindungen" }] },
             { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",

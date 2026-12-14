@@ -9,7 +9,7 @@ export component BadgeIcon inherits Rectangle {
     // tens: animation family of a tier badge, ones: how lively (see tier_art.rs)
     in property <int> fx;
     // these two always move a little, wherever they are shown
-    property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime") && !has-img && !Theme.calm;
+    property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime" || id == "shard") && !has-img && !Theme.calm;
     property <bool> show: live && !Theme.calm;
     property <float> clock: show || alive ? animation-tick() / 1ms : 0;
     // blink twice every few seconds
@@ -35,6 +35,7 @@ export component BadgeIcon inherits Rectangle {
         : id == "partner" || fam == "partner" ? #ff6fbf
         : id == "fiber-lifetime" ? #ffcf6b
         : id == "schwimmer" ? #ff8fd8
+        : id == "shard" ? #8f7bff
         : fam == "fiber" ? #ff7fd6
         : fam == "silver" ? #dfe6f2
         : fam == "uplink" ? #2ec4d6
@@ -273,6 +274,16 @@ export component BadgeIcon inherits Rectangle {
         stroke-width: max(1.2px, size * 0.03);
         opacity: Math.sin(ph * 180deg);
     }
+    // Shard: a violet glow that breathes, with stars that twinkle around it
+    if id == "shard" && alive: Rectangle {
+        property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.1deg);
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.25;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: @radial-gradient(circle, #8f7bff.with-alpha(0.32 + 0.18 * k) 0%, #45b4ff.with-alpha(0.08) 45%, #8f7bff.with-alpha(0) 70%);
+    }
     Image {
         // breathes a little while it is shown big and live
         property <float> breath: show && id != "schwimmer" ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
@@ -311,6 +322,30 @@ export component BadgeIcon inherits Rectangle {
             : id == "schwimmer" ? @image-url("badges/schwimmer.png")
             : id == "beta" ? @image-url("badges/beta.svg")
             : id == "founder-friend" ? @image-url("badges/founder-friend.svg")
+            : id == "shard" ? @image-url("badges/shard.png")
             : @image-url("badges/alpha.svg");
+    }
+    // Shard: every few seconds a flash of light runs over the crystal
+    if id == "shard" && alive: Image {
+        property <float> ph: Math.mod(clock, 3600) / 3600;
+        width: size;
+        height: size;
+        source: @image-url("badges/shard.png");
+        colorize: white;
+        opacity: ph < 0.16 ? 0.55 * Math.sin(ph / 0.16 * 180deg) : 0;
+    }
+    for s[i] in [{ x: 0.16, y: 0.2, d: 0 }, { x: 0.86, y: 0.3, d: 900 }, { x: 0.78, y: 0.86, d: 1800 }, { x: 0.1, y: 0.72, d: 2700 }]: Path {
+        property <float> tw: Math.mod(clock + s.d, 3600) / 3600;
+        property <float> on: tw < 0.25 ? Math.sin(tw / 0.25 * 180deg) : 0;
+        x: size * s.x - self.width / 2;
+        y: size * s.y - self.height / 2;
+        width: size * 0.16;
+        height: self.width;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: "M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z";
+        fill: #f4f0ff;
+        opacity: id == "shard" && alive ? on : 0;
+        visible: id == "shard" && alive;
     }
 }

@@ -1,3 +1,4 @@
+import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
 import { Avatar, IconBtn, Tip, Slider } from "widgets.slint";
@@ -392,8 +393,8 @@ export component UserBar inherits Rectangle {
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
                 }
                 // the little thought dots leading to the picture
-                Rectangle { x: bub.x - 8px; y: bub.y + 26px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
-                Rectangle { x: bub.x - 15px; y: bub.y + 36px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+                Rectangle { x: bub.x - 7px; y: bub.y - 5px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+                Rectangle { x: bub.x - 13px; y: bub.y - 12px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
                 // the status is a speech bubble next to the picture, below the banner.
                 // Long text ends in "…"; hovering rolls the rest down smoothly.
                 bub := Rectangle {
@@ -444,7 +445,7 @@ export component UserBar inherits Rectangle {
                 HorizontalLayout {
                     spacing: 6px;
                     alignment: start;
-                    Text { text: Ui.username; color: Theme.starlight; font-size: 14px; vertical-alignment: center; }
+                    Handle { text: Ui.username; id: Ui.my-id; }
                     if Ui.pronouns != "": Text { text: "•"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
                     if Ui.pronouns != "": Text { text: Ui.pronouns; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
                 }

@@ -1,0 +1,77 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Ui } from "state.slint";
+import { BadgeIcon } from "badge.slint";
+
+// Your badges as they sit on your profile. Drag one to a new place;
+// the eye shows or hides it for everyone.
+export component BadgeArranger inherits Rectangle {
+    property <length> cw: 88px;
+    property <length> ch: 108px;
+    property <int> n: Ui.badge-arrange.length;
+    property <int> cols: max(1, Math.floor(self.width / cw));
+    property <int> drag: -1;
+    property <length> dx;
+    property <length> dy;
+    property <int> target: drag < 0 ? -1 : max(0, min(n - 1,
+        Math.round((Math.mod(drag, cols) * cw + dx) / cw) + cols * Math.round((Math.floor(drag / cols) * ch + dy) / ch)));
+    height: max(1, Math.ceil(n / cols)) * ch;
+    for b[i] in Ui.badge-arrange: Rectangle {
+        property <int> slot: drag < 0 || i == drag ? i
+            : (drag < target && i > drag && i <= target) ? i - 1
+            : (drag > target && i >= target && i < drag) ? i + 1 : i;
+        property <bool> lifted: i == drag;
+        x: lifted ? Math.mod(i, cols) * cw + dx : Math.mod(slot, cols) * cw;
+        y: lifted ? Math.floor(i / cols) * ch + dy : Math.floor(slot / cols) * ch;
+        z: lifted ? 10 : 0;
+        width: cw - 10px;
+        height: ch - 10px;
+        animate x, y { duration: lifted || Theme.calm ? 0ms : 170ms; easing: ease-out; }
+        border-radius: 14px;
+        background: lifted ? Theme.hover : (ta.has-hover ? Theme.hover : Theme.rail);
+        border-width: 1px;
+        border-color: lifted ? Theme.orbit : Theme.line;
+        drop-shadow-blur: lifted ? 18px : 0px;
+        drop-shadow-color: #00000090;
+        ta := TouchArea {
+            mouse-cursor: lifted ? MouseCursor.grabbing : MouseCursor.grab;
+            moved => {
+                if self.pressed {
+                    if drag != i && (Math.abs(self.mouse-x - self.pressed-x) > 4px || Math.abs(self.mouse-y - self.pressed-y) > 4px) {
+                        drag = i;
+                        dx = 0;
+                        dy = 0;
+                    }
+                    if drag == i {
+                        dx += self.mouse-x - self.pressed-x;
+                        dy += self.mouse-y - self.pressed-y;
+                    }
+                }
+            }
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.up && drag == i {
+                    if target != i { Ui.move-badge(i, target); }
+                    drag = -1;
+                    dx = 0;
+                    dy = 0;
+                }
+            }
+        }
+        BadgeIcon {
+            x: (parent.width - 44px) / 2; y: 10px; width: 44px; height: 44px; size: 44px;
+            id: b.id; has-img: b.has-img; img: b.img; fx: b.fx;
+            opacity: b.off ? 0.3 : 1;
+        }
+        Text {
+            x: 6px; y: 58px; width: parent.width - 12px;
+            text: b.name; color: b.off ? Theme.mist-dim : Theme.starlight;
+            font-size: 11px; font-weight: 700; horizontal-alignment: center; overflow: elide;
+        }
+        Rectangle {
+            x: (parent.width - 26px) / 2; y: parent.height - 26px; width: 26px; height: 20px; border-radius: 6px;
+            background: eye.has-hover ? Theme.orbit.with-alpha(0.25) : transparent;
+            Icon { x: 6px; y: 3px; size: 14px; d: b.off ? Icons.eye-off : Icons.eye; tint: b.off ? Theme.mist-dim : (eye.has-hover ? Theme.starlight : Theme.mist); }
+            eye := TouchArea { mouse-cursor: pointer; clicked => { Ui.toggle-badge(i); } }
+        }
+    }
+}

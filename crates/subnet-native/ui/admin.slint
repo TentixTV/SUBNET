@@ -130,6 +130,7 @@ component UserDetail inherits Rectangle {
     property <string> code-kind: "Guthaben";
     property <string> code-amount: "5";
     property <string> uplink-pick: "1 Lifetime-Uplink";
+    property <string> shard-amount: "100";
     property <string> warn-pick: "Leicht, eine Stufe";
     property <string> mute-pick: "1 Stunde";
     property <string> reason;
@@ -290,6 +291,13 @@ component UserDetail inherits Rectangle {
                     if u.uplinks > 0: Btn { text: "Entfernen"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_remove", "", uplink-count(uplink-pick), ""); } }
                     if u.uplinks > 0: Btn { text: "Alle"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "uplinks_revoke", "", 0, ""); } }
                     Text { text: u.uplinks == 0 ? "Keine" : u.uplinks + " vergeben"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                }
+                Tool {
+                    label: "Shards";
+                    Input { width: 120px; placeholder: "Anzahl"; text <=> shard-amount; edited(t) => { shard-amount = t; } }
+                    Btn { text: "Geben"; kind: "ghost"; enabled: shard-amount.to-float() > 0; clicked => { Ui.admin-act(u.id, "shards", "", shard-amount.to-float(), ""); } }
+                    Btn { text: "Abziehen"; kind: "danger-ghost"; enabled: shard-amount.to-float() > 0 && u.shards > 0; clicked => { Ui.admin-act(u.id, "shards", "", -shard-amount.to-float(), ""); } }
+                    Text { text: u.shards + " Shards"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
                 }
                 if Ui.admin-can-codes: Tool {
                     label: "Code";

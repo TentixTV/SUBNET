@@ -67,6 +67,11 @@ pub struct Friend {
     pub badge_codes: Vec<String>,
     #[serde(default)]
     pub tiers: Vec<String>,
+    /// How they arranged their badges, and which ones they hide.
+    #[serde(default)]
+    pub badge_order: Vec<String>,
+    #[serde(default)]
+    pub badge_hidden: Vec<String>,
 }
 
 impl Friend {

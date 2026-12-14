@@ -68,6 +68,10 @@ pub struct Profile {
     pub fav_game: String,
     pub rotation: Vec<String>,
     pub likes: Vec<String>,
+    /// Your own order of the badges on your profile (empty: SUBNET sorts them).
+    pub badge_order: Vec<String>,
+    /// Badges you chose not to show on your profile.
+    pub badge_hidden: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]

@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-22-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-23-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.008**](docs/changelog/v0.2.008.md) | 14.12.2026 | Finde deinen Teampartner und Shards |
 | | [**v0.2.007**](docs/changelog/v0.2.007.md) | 14.12.2026 | Abzeichen vergeben und zählen |
 | | [**v0.2.006**](docs/changelog/v0.2.006.md) | 14.12.2026 | Neue Seltenheiten und Freundschaften auf dem Server |
 | | [**v0.2.005**](docs/changelog/v0.2.005.md) | 14.12.2026 | Konten wechseln, kurze Codes und Fiber Lifetime |
@@ -119,6 +120,32 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.008](docs/changelog/v0.2.008.md)
+
+### Finde deinen Teampartner
+- Neu links unter Fiber: **Finde dein** mit Partner-Zeichen.
+- **Quests & Bounties**: Quest-Feed, Meine Quests, ein ruhiger **1-on-1-Raum** und **Dankeschön & Geschenke**.
+- Genau ein Mate pro Quest. Du entscheidest, wen du annimmst.
+- Bounties in **Shards** warten in der **Treuhand**, bis ihr fertig seid. Nach „erledigt“ wird nach **48 Stunden** automatisch ausgezahlt.
+- **Ruhe-Status**: Nur Text, kein Smalltalk, kurze Pause. Dein Mate sieht es im Raum.
+- Echtgeld-Bounties kommen mit SUBNET 1.0.
+
+### Shards
+- Neue Währung **Shards**. Dein Stand steht oben rechts bei Fiber.
+- Fiber hat jetzt einen **Shop** (bald verfügbar, ab SUBNET 1.0).
+- Das SUBNET-Team kann im Admin-Bereich Shards geben und abziehen.
+
+### Abzeichen
+- Infos erscheinen nach **1 Sekunde**, mit kleiner Animation und immer **über** dem Abzeichen.
+- **Eigene Reihenfolge**: Abzeichen ziehen, ein- und ausblenden (Einstellungen › Abzeichen › Auf deinem Profil).
+- Bessere **automatische Reihenfolge**: Wichtige zuerst, farblich sortiert, nur Alpha **oder** Beta.
+- Neues Abzeichen **Shard-Pionier** (Kosmisch) mit Glanz. Noch nicht freischaltbar.
+
+### Profil
+- Über dem **@Namen** erscheint nach 2 Sekunden die **SUBNET-ID**. Ein Klick kopiert sie.
+- Die Punkte der Gedankenblase sitzen jetzt an der Ecke vom Profilbild.
+- Beim **Abmelden** wird die Darstellung wieder auf normal gesetzt.
 
 ## [v0.2.007](docs/changelog/v0.2.007.md)
 

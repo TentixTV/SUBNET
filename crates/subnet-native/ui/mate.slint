@@ -1,0 +1,599 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, Input, Toggle } from "widgets.slint";
+import { Ui } from "state.slint";
+import { MateQuest, MateReq, MateMsg } from "types.slint";
+import { ShardMark } from "marks.slint";
+
+// Find your Mate: one teammate, no crowd, no pressure. Quests & Bounties sit as a calm
+// column on the left; the board, your quests and the 1-on-1 room fill the right.
+global Mate {
+    out property <color> teal: #2dd4bf;
+    out property <color> gold: #f59e0b;
+    out property <color> violet: #a78bfa;
+    out property <color> panel: #141923;
+    out property <color> edge: #232b3b;
+    out property <color> side: #0f131a;
+    out property <color> text2: #94a3b8;
+}
+
+component Tag inherits Rectangle {
+    in property <string> text;
+    in property <color> tone: Mate.teal;
+    width: tl.preferred-width + 16px;
+    height: 22px;
+    border-radius: 11px;
+    background: tone.with-alpha(0.12);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.35);
+    tl := Text { x: 8px; height: parent.height; text: root.text; color: tone.mix(white, 0.55); font-size: 11.5px; font-weight: 700; vertical-alignment: center; }
+}
+
+// What the quest pays: Shards in trust, nothing, or (later) real money.
+component Bounty inherits Rectangle {
+    in property <string> cur;
+    in property <int> amount;
+    property <color> tone: cur == "shards" ? Mate.gold : cur == "money" ? Mate.violet : Mate.text2;
+    width: row.preferred-width + 20px;
+    height: 26px;
+    border-radius: 13px;
+    background: tone.with-alpha(0.13);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.45);
+    row := HorizontalLayout {
+        x: 10px;
+        spacing: 6px;
+        if cur == "shards": ShardMark { y: 5px; size: 16px; tint: Mate.gold; }
+        Text {
+            text: cur == "shards" ? amount + " Shards · Treuhand" : cur == "money" ? "Echtgeld · anonym & Treuhand" : "Ohne Bounty · aus Freundschaft";
+            color: tone.mix(white, 0.5); font-size: 12px; font-weight: 800; vertical-alignment: center;
+        }
+    }
+}
+
+component Pick inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <bool> off;
+    in property <color> tone: Mate.teal;
+    callback clicked();
+    width: pl.preferred-width + 24px;
+    height: 32px;
+    border-radius: 16px;
+    opacity: off ? 0.45 : 1;
+    background: on ? tone.with-alpha(0.18) : (pt.has-hover && !off ? #ffffff0d : transparent);
+    border-width: 1px;
+    border-color: on ? tone.with-alpha(0.7) : Mate.edge;
+    animate background, border-color { duration: Theme.fast; }
+    pl := Text { x: 12px; height: parent.height; text: root.text; color: on ? white : Mate.text2; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+    pt := TouchArea { mouse-cursor: off ? default : pointer; clicked => { if !off { root.clicked(); } } }
+}
+
+component NavRow inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    in property <bool> on;
+    in property <int> count;
+    in property <bool> live;
+    callback clicked();
+    height: 38px;
+    border-radius: 10px;
+    background: on ? Mate.teal.with-alpha(0.14) : (nt.has-hover ? #ffffff0a : transparent);
+    animate background { duration: Theme.fast; }
+    if on: Rectangle { x: 0; y: 9px; width: 3px; height: 20px; border-radius: 2px; background: Mate.teal; }
+    Icon { x: 12px; y: 10px; size: 18px; d: icon; tint: on ? Mate.teal : Mate.text2; }
+    Text { x: 40px; height: parent.height; text: root.text; color: on ? white : #cbd5e1; font-size: 13.5px; font-weight: 600; vertical-alignment: center; }
+    if live: Rectangle { x: parent.width - 20px; y: 15px; width: 8px; height: 8px; border-radius: 4px; background: Mate.teal; }
+    if count > 0 && !live: Rectangle {
+        x: parent.width - self.width - 10px; y: 9px; height: 20px; width: max(20px, cn.preferred-width + 12px); border-radius: 10px; background: Mate.teal.with-alpha(0.22);
+        cn := Text { text: count; color: Mate.teal; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    nt := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component CalmRow inherits Rectangle {
+    in property <string> text;
+    in property <string> sub;
+    in property <bool> on;
+    callback toggled();
+    height: 46px;
+    Text { x: 0; y: 5px; width: parent.width - 54px; text: root.text; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+    Text { x: 0; y: 24px; width: parent.width - 54px; text: root.sub; color: Mate.text2; font-size: 11.5px; overflow: elide; }
+    Toggle { x: parent.width - 44px; y: 10px; checked: on; toggled => { root.toggled(); } }
+}
+
+// One quest on the board.
+component QuestCard inherits Rectangle {
+    in property <MateQuest> q;
+    property <bool> asking;
+    property <string> note;
+    height: col.preferred-height;
+    border-radius: 16px;
+    background: Mate.panel;
+    border-width: 1px;
+    border-color: ct.has-hover ? Mate.teal.with-alpha(0.45) : Mate.edge;
+    animate border-color { duration: Theme.fast; }
+    ct := TouchArea { }
+    col := VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            Avatar { size: 34px; name: q.owner-initials; accent: q.owner-accent; ring: Mate.panel; }
+            VerticalLayout {
+                alignment: center;
+                Text { text: q.game; color: Mate.teal; font-size: 12px; font-weight: 800; }
+                Text { text: q.owner + "  ·  " + q.ago; color: Mate.text2; font-size: 11.5px; overflow: elide; }
+            }
+            Rectangle { }
+            VerticalLayout { alignment: center; Bounty { cur: q.cur; amount: q.amount; } }
+        }
+        Text { text: q.title; color: white; font-family: Theme.display; font-size: 16.5px; font-weight: 800; wrap: word-wrap; }
+        if q.body != "": Text { text: q.body; color: #cbd5e1; font-size: 13px; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            Tag { text: q.mode-label; tone: Mate.violet; }
+            if q.slot != "": Tag { text: q.slot; tone: Mate.text2; }
+            for t in q.tags: Tag { text: t; }
+        }
+        if !asking: HorizontalLayout {
+            alignment: end;
+            if q.asked: Text { text: "Anfrage gesendet. Du hörst von dem anderen, ganz ohne Eile."; color: Mate.teal; font-size: 12.5px; vertical-alignment: center; }
+            if q.asked: Rectangle { width: 10px; }
+            if q.asked: Btn { kind: "ghost"; text: "Zurückziehen"; clicked => { Ui.mate-act(q.id, "withdraw", ""); } }
+            if !q.asked: Btn { kind: "teal"; icon: Icons.send; text: "Anfrage senden"; clicked => { asking = true; note = ""; } }
+        }
+        if asking: VerticalLayout {
+            spacing: 8px;
+            Text { text: "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"; color: Mate.text2; font-size: 12.5px; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Pick { text: "Ganz entspannt, ohne Druck – ich bin dabei"; clicked => { note = "Hey, ganz entspannt ohne Druck – ich bin dabei."; } }
+                Pick { text: "Lieber nur Text"; clicked => { note = "Ich schreibe lieber, als zu reden. Passt das?"; } }
+            }
+            Input { placeholder: "Deine Nachricht (freiwillig)"; text <=> note; edited(t) => { note = t; } accepted => { Ui.mate-ask(q.id, note); asking = false; } }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                Btn { kind: "ghost"; text: "Abbrechen"; clicked => { asking = false; } }
+                Btn { kind: "teal"; text: "Senden"; clicked => { Ui.mate-ask(q.id, note); asking = false; } }
+            }
+        }
+    }
+}
+
+// The four steps of the trust, as a quiet line.
+component Steps inherits Rectangle {
+    in property <int> step;
+    height: 58px;
+    for s[i] in ["In Treuhand gesichert", "Session aktiv", "Als erledigt markiert", "Ausgezahlt"]: Rectangle {
+        property <bool> done: step >= i + 1 || (i == 0 && step >= 1);
+        property <bool> now: (i == 0 && step == 1) || (i == 1 && step == 2) || (i == 2 && step == 3) || (i == 3 && step == 4);
+        x: i * parent.width / 4;
+        width: parent.width / 4;
+        if i > 0: Rectangle { x: -parent.width / 2 + 13px; y: 12px; width: parent.width - 26px; height: 2px; background: done ? Mate.teal : Mate.edge; }
+        Rectangle {
+            x: (parent.width - 26px) / 2; y: 0; width: 26px; height: 26px; border-radius: 13px;
+            background: done ? Mate.teal : Mate.side;
+            border-width: 2px;
+            border-color: done || now ? Mate.teal : Mate.edge;
+            if done: Path { width: 14px; height: 14px; viewbox-width: 20; viewbox-height: 20; stroke: #062a26; stroke-width: 2.4px; fill: transparent; commands: "M5 10.5l3.2 3.2L15 7"; }
+            if !done: Text { text: i + 1; color: Mate.text2; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        }
+        Text { x: 0; y: 34px; width: parent.width; text: s; color: done || now ? white : Mate.text2; font-size: 11.5px; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+    }
+}
+
+component Room inherits Rectangle {
+    property <MateQuest> q: Ui.mate-room;
+    property <string> line;
+    background: transparent;
+    VerticalLayout {
+        padding: 24px;
+        spacing: 14px;
+        Rectangle {
+            height: head.preferred-height;
+            border-radius: 16px;
+            background: Mate.panel;
+            border-width: 1px;
+            border-color: Mate.edge;
+            head := VerticalLayout {
+                padding: 18px;
+                spacing: 14px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    Avatar { size: 42px; name: q.partner-initials; accent: q.partner-accent; ring: Mate.panel; }
+                    VerticalLayout {
+                        alignment: center;
+                        Text { text: q.mine ? "Dein Mate: " + q.partner : "Quest von " + q.partner; color: white; font-size: 15px; font-weight: 800; }
+                        Text { text: q.game + "  ·  " + q.title; color: Mate.text2; font-size: 12.5px; overflow: elide; }
+                    }
+                    Rectangle { }
+                    VerticalLayout { alignment: center; Bounty { cur: q.cur; amount: q.amount; } }
+                }
+                if q.step >= 1: Steps { step: q.step; }
+                if q.step == -2: Text { text: "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."; color: Mate.gold; font-size: 13px; wrap: word-wrap; }
+                if q.step == 3 && q.left != "": Text { text: q.mine ? "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das " + q.left + " von selbst." : "Erledigt markiert. Die Bounty kommt, sobald freigegeben ist, spätestens " + q.left + "."; color: #cbd5e1; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if q.step == 1: Btn { kind: "teal"; icon: Icons.play; text: "Session starten"; clicked => { Ui.mate-act(q.id, "start", ""); } }
+                    if !q.mine && (q.step == 1 || q.step == 2): Btn { kind: "teal"; text: "Quest als erledigt markieren"; clicked => { Ui.mate-act(q.id, "done", ""); } }
+                    if q.mine && (q.step == 3 || q.step == -2): Btn { kind: "teal"; text: "Bounty jetzt freigeben"; clicked => { Ui.mate-act(q.id, "release", ""); } }
+                    if q.mine && q.step == 3: Btn { kind: "ghost"; text: "Etwas stimmt nicht"; clicked => { Ui.mate-act(q.id, "dispute", ""); } }
+                    if q.step == 1 || q.step == 2: Btn { kind: "ghost"; text: Ui.calm-pause ? "Pause beenden" : "Kurze Pause (Akku/Kopf)"; clicked => { Ui.mate-calm("pause"); } }
+                    if q.step == 1 || q.step == 2: Btn { kind: "ghost"; text: "Runde beendet – GG"; clicked => { Ui.mate-say("Runde beendet – GG!"); } }
+                    if (q.step == 1 || q.step == 2): Btn { kind: "danger-ghost"; text: "Ruhig beenden"; clicked => { Ui.mate-act(q.id, "cancel", ""); } }
+                    if q.step == 4: Btn { kind: "ghost"; icon: Icons.gift; text: "Dankeschön schicken"; clicked => { Ui.mate-tab = "gifts"; } }
+                }
+            }
+        }
+        Rectangle {
+            border-radius: 16px;
+            background: Mate.panel;
+            border-width: 1px;
+            border-color: Mate.edge;
+            clip: true;
+            Flickable {
+                viewport-width: self.width;
+                y: 0;
+                height: parent.height - 118px;
+                viewport-y: min(0px, self.height - msgs.preferred-height);
+                msgs := VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    if Ui.mate-msgs.length == 0: Text { text: "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."; color: Mate.text2; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+                    for m in Ui.mate-msgs: HorizontalLayout {
+                        alignment: m.sys ? center : (m.mine ? end : start);
+                        Rectangle {
+                            width: min(420px, bt.preferred-width + 24px);
+                            height: bt.preferred-height + 16px;
+                            border-radius: 12px;
+                            background: m.sys ? transparent : (m.mine ? Mate.teal.with-alpha(0.18) : #ffffff0c);
+                            border-width: m.sys ? 0 : 1px;
+                            border-color: m.mine ? Mate.teal.with-alpha(0.4) : Mate.edge;
+                            bt := Text { x: 12px; width: min(396px, self.preferred-width); y: 8px; text: m.text; color: m.sys ? Mate.text2 : white; font-size: m.sys ? 12px : 13.5px; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                y: parent.height - 118px;
+                height: 118px;
+                Rectangle { height: 1px; y: 0; background: Mate.edge; }
+                HorizontalLayout {
+                    x: 14px; y: 12px; height: 32px;
+                    spacing: 6px;
+                    alignment: start;
+                    Pick { text: "Direkt loslegen, ohne Vorgeplänkel?"; clicked => { Ui.mate-say("Sollen wir einfach direkt loslegen ohne großes Vorgeplänkel?"); } }
+                    Pick { text: "Ich schreibe lieber"; clicked => { Ui.mate-say("Ich schreibe lieber, falls das okay ist."); } }
+                    Pick { text: "Bereit, wenn du es bist"; clicked => { Ui.mate-say("Bereit, wenn du es bist."); } }
+                }
+                Input {
+                    x: 14px; y: 58px; width: parent.width - 28px;
+                    placeholder: q.step == 0 || q.step == -1 ? "Der Raum ist geschlossen" : "Nachricht an deinen Mate";
+                    text <=> line;
+                    edited(t) => { line = t; }
+                    accepted => { if line != "" { Ui.mate-say(line); line = ""; } }
+                }
+            }
+        }
+    }
+}
+
+component Create inherits Rectangle {
+    property <string> game;
+    property <string> title;
+    property <string> body;
+    property <string> mode: "text";
+    property <string> cur: "none";
+    property <string> amount: "100";
+    property <string> slot;
+    property <bool> t1: true;
+    property <bool> t2: true;
+    property <bool> t3;
+    background: #000000a8;
+    TouchArea { clicked => { Ui.mate-creating = false; } }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: max(20px, (parent.height - self.height) / 2);
+        width: min(560px, parent.width - 40px);
+        height: min(parent.height - 40px, form.preferred-height);
+        border-radius: 20px;
+        background: Mate.panel;
+        border-width: 1px;
+        border-color: Mate.edge;
+        drop-shadow-blur: 40px;
+        drop-shadow-color: #000000aa;
+        clip: true;
+        TouchArea { }
+        Flickable {
+            viewport-width: self.width;
+            form := VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+                Text { text: "Neue Quest"; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: "Beschreib kurz, was du spielen willst und wie. Eine Person meldet sich, du entscheidest, mit wem du spielst."; color: Mate.text2; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Input { placeholder: "Spiel, z. B. Minecraft"; text <=> game; edited(t) => { game = t; } }
+                    Input { placeholder: "Wann, z. B. heute Abend"; text <=> slot; edited(t) => { slot = t; } }
+                }
+                Input { placeholder: "Titel, z. B. Ruhiger Survival-Abend"; text <=> title; edited(t) => { title = t; } }
+                Input { placeholder: "Was du dir vorstellst (freiwillig)"; text <=> body; edited(t) => { body = t; } }
+                Text { text: "So redet ihr"; color: Mate.text2; font-size: 12px; font-weight: 800; }
+                HorizontalLayout {
+                    spacing: 6px; alignment: start;
+                    Pick { text: "Nur Text"; on: mode == "text"; tone: Mate.violet; clicked => { mode = "text"; } }
+                    Pick { text: "Text zuerst"; on: mode == "textfirst"; tone: Mate.violet; clicked => { mode = "textfirst"; } }
+                    Pick { text: "Ruhiger Voice"; on: mode == "voice"; tone: Mate.violet; clicked => { mode = "voice"; } }
+                }
+                Text { text: "Was euch wichtig ist"; color: Mate.text2; font-size: 12px; font-weight: 800; }
+                HorizontalLayout {
+                    spacing: 6px; alignment: start;
+                    Pick { text: "Kein Flame"; on: t1; clicked => { t1 = !t1; } }
+                    Pick { text: "Geduldig"; on: t2; clicked => { t2 = !t2; } }
+                    Pick { text: "Kein Smalltalk"; on: t3; clicked => { t3 = !t3; } }
+                }
+                Text { text: "Belohnung"; color: Mate.text2; font-size: 12px; font-weight: 800; }
+                HorizontalLayout {
+                    spacing: 6px; alignment: start;
+                    Pick { text: "Ohne Bounty"; on: cur == "none"; tone: Mate.text2; clicked => { cur = "none"; } }
+                    Pick { text: "Shards"; on: cur == "shards"; tone: Mate.gold; clicked => { cur = "shards"; } }
+                    Pick { text: "Echtgeld · ab SUBNET 1.0"; off: true; tone: Mate.violet; }
+                }
+                if cur == "shards": HorizontalLayout {
+                    spacing: 10px;
+                    Input { width: 140px; placeholder: "Anzahl"; text <=> amount; edited(t) => { amount = t; } }
+                    Text { text: "Du hast " + Ui.shards + " Shards. Der Betrag wartet in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommt er zurück."; color: Mate.text2; font-size: 12px; wrap: word-wrap; vertical-alignment: center; }
+                }
+                if Ui.mate-error != "": Text { text: Ui.mate-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.mate-creating = false; } }
+                    Btn {
+                        kind: "teal"; text: Ui.mate-busy ? "Wird angelegt …" : "Quest erstellen";
+                        enabled: !Ui.mate-busy && game != "" && title != "";
+                        clicked => {
+                            Ui.mate-create(game, title, body, mode, (t1 ? "Kein Flame," : "") + (t2 ? "Geduldig," : "") + (t3 ? "Kein Smalltalk," : ""), slot, cur, cur == "shards" ? amount.to-float() : 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component MineRow inherits Rectangle {
+    in property <MateQuest> q;
+    height: col.preferred-height;
+    border-radius: 14px;
+    background: Mate.panel;
+    border-width: 1px;
+    border-color: Mate.edge;
+    col := VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                Text { text: q.game + (q.mine ? "  ·  deine Quest" : "  ·  du hilfst " + q.owner); color: Mate.teal; font-size: 12px; font-weight: 800; }
+                Text { text: q.title; color: white; font-size: 15px; font-weight: 800; overflow: elide; }
+            }
+            Rectangle { }
+            VerticalLayout {
+                alignment: center;
+                Tag {
+                    text: q.step == 0 ? (q.reqs.length > 0 ? q.reqs.length + (q.reqs.length == 1 ? " Anfrage" : " Anfragen") : "Wartet auf Anfragen")
+                        : q.step == 1 ? "Mate gefunden" : q.step == 2 ? "Session läuft" : q.step == 3 ? "Als erledigt markiert"
+                        : q.step == 4 ? "Ausgezahlt" : q.step == -2 ? "Wird geprüft" : "Ruhig beendet";
+                    tone: q.step == 4 ? Mate.teal : q.step < 0 ? Mate.text2 : q.step == 0 ? Mate.violet : Mate.gold;
+                }
+            }
+            VerticalLayout { alignment: center; Bounty { cur: q.cur; amount: q.amount; } }
+        }
+        if q.mine && q.step == 0: VerticalLayout {
+            spacing: 8px;
+            for r in q.reqs: Rectangle {
+                height: 52px;
+                border-radius: 12px;
+                background: #ffffff06;
+                Avatar { x: 10px; y: 10px; size: 32px; name: r.initials; accent: r.accent; ring: Mate.panel; }
+                Text { x: 52px; y: 9px; text: r.name + "  @" + r.username; color: white; font-size: 13px; font-weight: 700; }
+                Text { x: 52px; y: 28px; width: parent.width - 220px; text: r.note == "" ? "Ohne Nachricht" : r.note; color: Mate.text2; font-size: 12px; overflow: elide; }
+                Btn { x: parent.width - self.width - 10px; y: 7px; kind: "teal"; text: "Annehmen"; clicked => { Ui.mate-act(q.id, "accept", r.id); } }
+            }
+            HorizontalLayout { alignment: end; Btn { kind: "danger-ghost"; text: "Quest schließen"; clicked => { Ui.mate-act(q.id, "cancel", ""); } } }
+        }
+        if q.step >= 1 || q.step == -2: HorizontalLayout {
+            alignment: end;
+            Btn { kind: "teal"; text: "Zum 1-on-1-Raum"; clicked => { Ui.mate-open-room(q.id); } }
+        }
+    }
+}
+
+export component MatePage inherits Rectangle {
+    background: #0a0c10;
+    // keep the board fresh while it is open
+    Timer { interval: 5s; running: true; triggered => { Ui.mate-refresh(); } }
+    init => { Ui.mate-refresh(); }
+    // left: Quests & Bounties
+    side := Rectangle {
+        x: 0;
+        width: 270px;
+        background: Mate.side;
+        Rectangle { x: parent.width - 1px; width: 1px; background: Mate.edge; }
+        Flickable {
+            viewport-width: self.width;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 14px;
+                alignment: start;
+                VerticalLayout {
+                    spacing: 2px;
+                    Text { text: "Quests & Bounties"; color: white; font-family: Theme.display; font-size: 17px; font-weight: 800; }
+                    Text { text: "1-on-1 · Druckfrei"; color: Mate.teal; font-size: 12px; font-weight: 700; }
+                }
+                Rectangle {
+                    height: bal.preferred-height;
+                    border-radius: 14px;
+                    background: Mate.panel;
+                    border-width: 1px;
+                    border-color: Mate.edge;
+                    bal := VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            ShardMark { y: 2px; size: 20px; tint: Mate.gold; }
+                            VerticalLayout {
+                                Text { text: Ui.shards + " Shards"; color: white; font-size: 15px; font-weight: 800; }
+                                Text { text: Ui.mate-held > 0 ? Ui.mate-held + " in Treuhand" : "verfügbar"; color: Mate.text2; font-size: 11.5px; }
+                            }
+                        }
+                        Rectangle { height: 1px; background: Mate.edge; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Rectangle { width: 20px; Text { text: "€"; color: Mate.violet; font-size: 16px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                            VerticalLayout {
+                                Text { text: "Echtgeld"; color: white; font-size: 13.5px; font-weight: 700; }
+                                Text { text: "Anonyme Bounties ab SUBNET 1.0"; color: Mate.text2; font-size: 11.5px; }
+                            }
+                        }
+                        Btn { kind: "teal"; icon: Icons.plus; text: "Neue Quest erstellen"; clicked => { Ui.mate-error = ""; Ui.mate-creating = true; } }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    NavRow { icon: Icons.compass; text: "Quest-Feed"; on: Ui.mate-tab == "feed"; count: Ui.mate-feed.length; clicked => { Ui.mate-tab = "feed"; } }
+                    NavRow { icon: Icons.inbox; text: "Meine Quests"; on: Ui.mate-tab == "mine"; count: Ui.mate-mine.length; clicked => { Ui.mate-tab = "mine"; } }
+                    NavRow { icon: Icons.mate; text: "Aktiver 1-on-1-Raum"; on: Ui.mate-tab == "room"; live: Ui.mate-room-on; clicked => { Ui.mate-tab = "room"; } }
+                    NavRow { icon: Icons.gift; text: "Dankeschön & Geschenke"; on: Ui.mate-tab == "gifts"; clicked => { Ui.mate-tab = "gifts"; } }
+                }
+                Rectangle { height: 1px; background: Mate.edge; }
+                VerticalLayout {
+                    spacing: 4px;
+                    Text { text: "Mein Ruhe-Status"; color: Mate.text2; font-size: 12px; font-weight: 800; }
+                    CalmRow { text: "Nur Text"; sub: "Kein Voice-Zwang"; on: Ui.calm-text; toggled => { Ui.mate-calm("text"); } }
+                    CalmRow { text: "Kein Smalltalk nötig"; sub: "Direkt ins Spiel"; on: Ui.calm-nosmall; toggled => { Ui.mate-calm("nosmall"); } }
+                    CalmRow { text: "Kurze Pause möglich"; sub: "Akku leer? Einfach Bescheid geben"; on: Ui.calm-pause; toggled => { Ui.mate-calm("pause"); } }
+                    Text { text: "Dein Mate sieht das im 1-on-1-Raum."; color: Mate.text2; font-size: 11px; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+    // right: the board, your quests, the room or the thank-yous
+    main := Rectangle {
+        x: side.width;
+        width: parent.width - side.width;
+        if Ui.mate-tab == "feed": Flickable {
+            viewport-width: self.width;
+            content-height: feed.preferred-height;
+            feed := VerticalLayout {
+                padding: 24px;
+                spacing: 14px;
+                alignment: start;
+                Rectangle {
+                    height: intro.preferred-height;
+                    border-radius: 18px;
+                    background: @linear-gradient(120deg, #0f2a2a 0%, #111827 60%, #1a1533 100%);
+                    border-width: 1px;
+                    border-color: Mate.teal.with-alpha(0.3);
+                    intro := VerticalLayout {
+                        padding: 20px;
+                        spacing: 8px;
+                        Text { text: "Genau ein Mate. Kein Gruppenzwang."; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                        Text { text: "Such dir eine Quest aus oder stell selbst eine ein. Ihr spielt zu zweit, im eigenen ruhigen Raum. Eine Bounty wartet in der Treuhand und geht erst raus, wenn ihr beide fertig seid."; color: #cbd5e1; font-size: 13.5px; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 18px;
+                            alignment: start;
+                            for s[i] in ["Quest finden", "Anfrage senden", "Zu zweit spielen"]: HorizontalLayout {
+                                spacing: 8px;
+                                Rectangle { width: 22px; height: 22px; y: 0; border-radius: 11px; background: Mate.teal.with-alpha(0.2); Text { text: i + 1; color: Mate.teal; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                                Text { text: s; color: #e2e8f0; font-size: 12.5px; font-weight: 600; vertical-alignment: center; }
+                            }
+                        }
+                    }
+                }
+                if Ui.mate-error != "" && !Ui.mate-creating: Text { text: Ui.mate-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-feed.length == 0: Rectangle {
+                    height: 180px;
+                    border-radius: 16px;
+                    border-width: 1px;
+                    border-color: Mate.edge;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 8px;
+                        Text { text: Ui.mate-loaded ? "Gerade sucht niemand einen Mate" : "Quests werden geladen …"; color: white; font-size: 15px; font-weight: 800; horizontal-alignment: center; }
+                        Text { text: "Stell selbst eine Quest ein. Die Erste auf dem Board bekommt am meisten Aufmerksamkeit."; color: Mate.text2; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+                        HorizontalLayout { alignment: center; Btn { kind: "teal"; icon: Icons.plus; text: "Neue Quest erstellen"; clicked => { Ui.mate-error = ""; Ui.mate-creating = true; } } }
+                    }
+                }
+                for q in Ui.mate-feed: QuestCard { q: q; }
+            }
+        }
+        if Ui.mate-tab == "mine": Flickable {
+            viewport-width: self.width;
+            content-height: mine.preferred-height;
+            mine := VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Meine Quests"; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."; color: Mate.text2; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-error != "": Text { text: Ui.mate-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-mine.length == 0: Text { text: "Noch nichts hier. Im Quest-Feed findest du offene Runden."; color: Mate.text2; font-size: 13px; }
+                for q in Ui.mate-mine: MineRow { q: q; }
+            }
+        }
+        if Ui.mate-tab == "room" && Ui.mate-room-on: Room { }
+        if Ui.mate-tab == "room" && !Ui.mate-room-on: VerticalLayout {
+            alignment: center;
+            spacing: 8px;
+            padding: 40px;
+            Text { text: "Gerade läuft kein 1-on-1-Raum"; color: white; font-size: 16px; font-weight: 800; horizontal-alignment: center; }
+            Text { text: "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."; color: Mate.text2; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+        }
+        if Ui.mate-tab == "gifts": Flickable {
+            viewport-width: self.width;
+            content-height: gifts.preferred-height;
+            gifts := VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Dankeschön & Geschenke"; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass ein Teampartner sich bedankt hat."; color: Mate.text2; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-note != "": Text { text: Ui.mate-note; color: Mate.teal; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-error != "": Text { text: Ui.mate-error; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+                if Ui.mate-partners.length == 0: Text { text: "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."; color: Mate.text2; font-size: 13px; wrap: word-wrap; }
+                for p in Ui.mate-partners: Rectangle {
+                    property <string> amt: "25";
+                    height: 64px;
+                    border-radius: 14px;
+                    background: Mate.panel;
+                    border-width: 1px;
+                    border-color: Mate.edge;
+                    Avatar { x: 14px; y: 14px; size: 36px; name: p.initials; accent: p.accent; ring: Mate.panel; }
+                    Text { x: 62px; y: 14px; text: p.name; color: white; font-size: 14px; font-weight: 800; }
+                    Text { x: 62px; y: 34px; text: "@" + p.username; color: Mate.text2; font-size: 12px; }
+                    Input { x: parent.width - 296px; y: 13px; width: 110px; placeholder: "Shards"; text <=> amt; edited(t) => { amt = t; } }
+                    Btn { x: parent.width - 176px; y: 13px; width: 160px; kind: "teal"; text: "Shards schenken"; enabled: amt.to-float() > 0; clicked => { Ui.mate-tip(p.id, amt.to-float()); } }
+                }
+                Rectangle {
+                    height: 64px;
+                    border-radius: 14px;
+                    border-width: 1px;
+                    border-color: Mate.violet.with-alpha(0.35);
+                    background: Mate.violet.with-alpha(0.06);
+                    Text { x: 16px; y: 14px; text: "Anonymes Echtgeld-Geschenk"; color: white; font-size: 14px; font-weight: 800; }
+                    Text { x: 16px; y: 34px; width: parent.width - 32px; text: "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."; color: Mate.text2; font-size: 12px; overflow: elide; }
+                }
+            }
+        }
+    }
+    if Ui.mate-creating: Create { }
+}

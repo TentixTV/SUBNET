@@ -1,3 +1,4 @@
+import { MatePage } from "mate.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip } from "widgets.slint";
@@ -61,6 +62,7 @@ export component Shell inherits Rectangle {
         if Ui.view == "home" && Ui.home-page == "friends": FriendsPage { }
         if Ui.view == "home" && Ui.home-page == "requests": RequestsPage { }
         if Ui.view == "home" && Ui.home-page == "fiber": FiberPage { }
+        if Ui.view == "home" && Ui.home-page == "mate": MatePage { }
         if Ui.view == "discover": DiscoverPage { }
         property <length> side-panel: Ui.view == "dm" ? (self.width > 760px && Ui.dm-panel && !Ui.dm.group ? 300px : 0px) : Ui.view == "server" ? (self.width > 720px ? 240px : 0px) : 0px;
         if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { x: 0; width: parent.width - side-panel; }

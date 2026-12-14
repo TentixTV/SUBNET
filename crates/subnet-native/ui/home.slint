@@ -4,7 +4,7 @@ import { Avatar, Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
 import { FriendItem } from "types.slint";
 import { FiberPlans } from "fiber.slint";
-import { FiberMark } from "marks.slint";
+import { FiberMark, ShardMark, ShardPill } from "marks.slint";
 import { FriendRow, ActivityCard } from "social.slint";
 
 component Tab inherits Rectangle {
@@ -330,10 +330,95 @@ export component DiscoverPage inherits Rectangle {
     }
 }
 
-// Placeholder until the Fiber page is ported.
+component FiberTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <bool> soon;
+    callback clicked();
+    width: row.preferred-width + 24px;
+    border-radius: 8px;
+    background: on ? Theme.hover : (t.has-hover ? Theme.hover.with-alpha(0.5) : transparent);
+    row := HorizontalLayout {
+        x: 12px;
+        spacing: 8px;
+        Text { text: root.text; color: on ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+        if soon: Rectangle {
+            y: 7px; height: 18px; width: st.preferred-width + 14px; border-radius: 9px;
+            background: #8f7bff26;
+            st := Text { x: 7px; height: parent.height; text: "Bald verfügbar"; color: #c9bcff; font-size: 11px; font-weight: 800; vertical-alignment: center; }
+        }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// The shop for Shards. You can look in already; buying opens with SUBNET 1.0.
+component ShardShop inherits Rectangle {
+    property <float> tick: Theme.calm ? 0 : animation-tick() / 1ms;
+    Flickable {
+        content-height: col.preferred-height + 64px;
+        col := VerticalLayout {
+            x: max(32px, (parent.width - 820px) / 2);
+            y: 32px;
+            width: min(820px, parent.width - 64px);
+            spacing: 18px;
+            Rectangle {
+                height: 230px;
+                border-radius: 22px;
+                clip: true;
+                background: @linear-gradient(135deg, #1a1440 0%, #120f26 55%, #0d1a2e 100%);
+                border-width: 1px;
+                border-color: #8f7bff55;
+                Rectangle {
+                    x: parent.width - 300px; y: -60px; width: 360px; height: 360px; border-radius: 180px;
+                    background: @radial-gradient(circle, #8f7bff40 0%, #8f7bff00 70%);
+                }
+                ShardMark { x: parent.width - 210px; y: 40px + 6px * Math.sin(tick * 0.06deg); size: 150px; tint: #d9d0ff; }
+                VerticalLayout {
+                    x: 32px; y: 30px; width: parent.width - 280px;
+                    spacing: 10px;
+                    alignment: start;
+                    Rectangle {
+                        height: 24px; width: sv.preferred-width + 18px; border-radius: 12px; background: #8f7bff33;
+                        sv := Text { x: 9px; height: parent.height; text: "Verfügbar ab SUBNET 1.0"; color: #e1d9ff; font-size: 12px; font-weight: 800; vertical-alignment: center; }
+                    }
+                    Text { text: "Shards"; color: white; font-family: Theme.display; font-size: 34px; font-weight: 800; }
+                    Text { text: "Die Währung von SUBNET. Du sammelst sie und gibst sie für Profil-Designs, Abzeichen-Rahmen und Dankeschöns an deinen Teampartner aus. Der Shop öffnet, sobald SUBNET 1.0 erscheint."; color: #cfc8ec; font-size: 14px; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; spacing: 8px; Text { text: "Dein Stand:"; color: #a99fd6; font-size: 13.5px; vertical-alignment: center; } ShardPill { amount: Ui.shards; } }
+                }
+            }
+            Text { text: "Was es geben wird"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 800; }
+            HorizontalLayout {
+                spacing: 12px;
+                for it in [
+                    { t: "Profil-Designs", d: "Banner, Rahmen und Farben, die sich bewegen.", c: #ff7fd6 },
+                    { t: "Dankeschöns", d: "Shards an deinen Teampartner schicken, ganz ohne Worte.", c: #2dd4bf },
+                    { t: "Quest-Bounties", d: "Shards als Belohnung für eine gemeinsame Runde.", c: #f59e0b },
+                ]: Rectangle {
+                    height: 128px;
+                    border-radius: 16px;
+                    background: Theme.rail;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    Rectangle { x: 16px; y: 16px; width: 30px; height: 30px; border-radius: 10px; background: it.c.with-alpha(0.18); ShardMark { x: 6px; y: 6px; size: 18px; tint: it.c; } }
+                    Text { x: 16px; y: 56px; text: it.t; color: Theme.starlight; font-size: 14.5px; font-weight: 800; }
+                    Text { x: 16px; y: 80px; width: parent.width - 32px; text: it.d; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                    Rectangle { x: parent.width - 70px; y: 18px; width: 56px; height: 20px; border-radius: 10px; background: #ffffff10; Text { text: "Bald"; color: Theme.mist; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                }
+            }
+        }
+    }
+}
+
+// Fiber: the plans, and next to them the Shard shop that opens with SUBNET 1.0.
 export component FiberPage inherits Rectangle {
-    PageHead { icon: Icons.fiber; title: "Fiber"; }
-    Rectangle {
+    property <string> tab: "plans";
+    PageHead {
+        icon: Icons.fiber; title: "Fiber";
+        FiberTab { text: "Abos"; on: tab == "plans"; clicked => { tab = "plans"; } }
+        FiberTab { text: "Shop"; on: tab == "shop"; soon: true; clicked => { tab = "shop"; } }
+    }
+    ShardPill { x: parent.width - self.width - 18px; y: 9px; amount: Ui.shards; }
+    if tab == "plans": Rectangle {
         y: 50px;
         height: parent.height - 50px;
         Flickable {
@@ -346,4 +431,5 @@ export component FiberPage inherits Rectangle {
             }
         }
     }
+    if tab == "shop": ShardShop { y: 50px; height: parent.height - 50px; }
 }

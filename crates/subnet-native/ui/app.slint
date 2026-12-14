@@ -238,6 +238,7 @@ export component AppWindow inherits Window {
                 : Ui.view == "dm" ? "@" + Ui.dm.name
                 : Ui.home-page == "requests" ? "Nachrichtenanfragen"
                 : Ui.home-page == "fiber" ? "Fiber"
+                : Ui.home-page == "mate" ? "Finde deinen Teampartner"
                 : "Freunde";
             property <string> place-icon:
                 Ui.overlay == "settings" ? Icons.settings
@@ -246,6 +247,7 @@ export component AppWindow inherits Window {
                 : Ui.view == "discover" ? Icons.compass
                 : Ui.home-page == "requests" ? Icons.inbox
                 : Ui.home-page == "fiber" ? Icons.fiber
+                : Ui.home-page == "mate" ? Icons.mate
                 : Icons.friends;
             drag := TouchArea {
                 width: parent.width - 3 * 46px - 90px;

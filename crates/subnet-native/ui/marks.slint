@@ -83,3 +83,30 @@ export component UplinkMark inherits Rectangle {
         opacity: 0.9 * Math.sin(ph * 180deg);
     }
 }
+
+// The Shard: the crystal that stands for SUBNET's own coin.
+export component ShardMark inherits Image {
+    in property <length> size: 18px;
+    in property <color> tint: #c9bcff;
+    width: size;
+    height: size;
+    source: @image-url("marks/shards.png");
+    colorize: tint;
+}
+
+// Your Shards as a small pill, like a wallet in the corner.
+export component ShardPill inherits Rectangle {
+    in property <int> amount;
+    height: 32px;
+    width: row.preferred-width + 22px;
+    border-radius: 16px;
+    background: #8f7bff1f;
+    border-width: 1px;
+    border-color: #8f7bff66;
+    row := HorizontalLayout {
+        x: 10px;
+        spacing: 7px;
+        ShardMark { y: 7px; size: 18px; }
+        Text { text: amount; color: #e9e3ff; font-size: 14px; font-weight: 800; vertical-alignment: center; }
+    }
+}

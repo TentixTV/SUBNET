@@ -88,6 +88,8 @@ pub struct Looks {
     pub connections: Vec<subnet_core::social::Connection>,
     pub badge_codes: Vec<String>,
     pub tiers: Vec<String>,
+    pub badge_order: Vec<String>,
+    pub badge_hidden: Vec<String>,
 }
 
 fn conns(v: &Value) -> Vec<subnet_core::social::Connection> {
@@ -107,8 +109,8 @@ fn conns(v: &Value) -> Vec<subnet_core::social::Connection> {
 }
 
 /// Tells the server which of your badges your friends' apps should show.
-pub fn set_shown(token: &str, codes: &[String], tiers: &[String]) -> Result<(), NetError> {
-    call("POST", "/v1/me/shown", Some(token), Some(json!({ "codes": codes, "tiers": tiers }))).map(|_| ())
+pub fn set_shown(token: &str, codes: &[String], tiers: &[String], order: &[String], hidden: &[String]) -> Result<(), NetError> {
+    call("POST", "/v1/me/shown", Some(token), Some(json!({ "codes": codes, "tiers": tiers, "order": order, "hidden": hidden }))).map(|_| ())
 }
 
 /// Redeems a XXXX-XXXX-XXXX-XXXX code: what it gives, and the mark that keeps it from counting twice here.
@@ -173,6 +175,8 @@ fn looks(v: &Value) -> Looks {
         connections: conns(&a["connections"]),
         badge_codes: strings(&a["shown"]["codes"]),
         tiers: strings(&a["shown"]["tiers"]),
+        badge_order: strings(&a["shown"]["order"]),
+        badge_hidden: strings(&a["shown"]["hidden"]),
     }
 }
 
@@ -330,6 +334,7 @@ pub struct Me {
     pub grants: Vec<(String, String, u32)>,
     pub lifetime_fiber: bool,
     pub lifetime_uplinks: u32,
+    pub shards: i64,
     pub email: String,
     pub phone: String,
     pub looks: Looks,
@@ -351,6 +356,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
         lifetime_fiber: v["lifetime_fiber"].as_bool().unwrap_or(false),
         lifetime_uplinks: v["lifetime_uplinks"].as_u64().unwrap_or(0) as u32,
+        shards: v["shards"].as_i64().unwrap_or(0),
         email: v["email"].as_str().unwrap_or_default().to_string(),
         phone: v["phone"].as_str().unwrap_or_default().to_string(),
         looks: looks(&v),
@@ -382,6 +388,7 @@ pub struct AdminUser {
     pub fiber_lifetime: bool,
     pub fiber_months: u32,
     pub uplinks_lifetime: u32,
+    pub shards: i64,
     pub phone: String,
     pub standing: i32,
     pub muted_until: u64,
@@ -413,6 +420,7 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         fiber_lifetime: u["fiber_lifetime"].as_bool().unwrap_or(false),
                         fiber_months: u["fiber_months"].as_u64().unwrap_or(0) as u32,
                         uplinks_lifetime: u["uplinks_lifetime"].as_u64().unwrap_or(0) as u32,
+                        shards: u["shards"].as_i64().unwrap_or(0),
                         phone: u["phone"].as_str().unwrap_or_default().to_string(),
                         standing: u["standing"].as_i64().unwrap_or(5) as i32,
                         muted_until: u["muted_until"].as_u64().unwrap_or(0),
@@ -476,4 +484,35 @@ pub fn reports(token: &str) -> Result<Vec<Report>, NetError> {
 
 pub fn close_report(token: &str, id: &str) -> Result<(), NetError> {
     call("POST", &format!("/v1/mod/reports/{id}/close"), Some(token), None).map(|_| ())
+}
+
+/// Find your Mate: the open board, your own quests, your Shards and what waits in trust.
+pub fn quests(token: &str) -> Result<(Value, Value, i64, i64), NetError> {
+    let v = call("GET", "/v1/quests", Some(token), None)?;
+    Ok((v["feed"].clone(), v["mine"].clone(), v["shards"].as_i64().unwrap_or(0), v["held"].as_i64().unwrap_or(0)))
+}
+
+pub fn quest_create(token: &str, body: Value) -> Result<(), NetError> {
+    call("POST", "/v1/quests", Some(token), Some(body)).map(|_| ())
+}
+
+pub fn quest_ask(token: &str, id: &str, note: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/quests/{id}/ask"), Some(token), Some(json!({ "note": note }))).map(|_| ())
+}
+
+pub fn quest_act(token: &str, id: &str, action: &str, account: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/quests/{id}/act"), Some(token), Some(json!({ "action": action, "account": account }))).map(|_| ())
+}
+
+pub fn quest_msgs(token: &str, id: &str) -> Result<Vec<(String, String, u64)>, NetError> {
+    let v = call("GET", &format!("/v1/quests/{id}/msgs"), Some(token), None)?;
+    Ok(v["msgs"].as_array().map(|l| l.iter().map(|m| (m["from"].as_str().unwrap_or_default().to_string(), m["text"].as_str().unwrap_or_default().to_string(), m["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default())
+}
+
+pub fn quest_say(token: &str, id: &str, text: &str) -> Result<(), NetError> {
+    call("POST", &format!("/v1/quests/{id}/msgs"), Some(token), Some(json!({ "text": text }))).map(|_| ())
+}
+
+pub fn shard_tip(token: &str, to: &str, amount: i64) -> Result<(), NetError> {
+    call("POST", "/v1/shards/tip", Some(token), Some(json!({ "to": to, "amount": amount }))).map(|_| ())
 }

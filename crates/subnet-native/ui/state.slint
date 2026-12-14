@@ -1,4 +1,4 @@
-import { LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem } from "types.slint";
+import { LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -163,6 +163,38 @@ export global Ui {
     in-out property <[string]> my-badges;
     // every badge shown on the profile: one per ladder (the highest reached), team badges, Alpha
     in-out property <[ProfileBadge]> profile-badges;
+    // all your badges in profile order, hidden ones marked off
+    in-out property <[ProfileBadge]> badge-arrange;
+    // Shards, the coin of SUBNET (spendable from v1)
+    in-out property <int> shards;
+    // Find your Mate
+    in-out property <string> mate-tab: "feed";
+    in-out property <[MateQuest]> mate-feed;
+    in-out property <[MateQuest]> mate-mine;
+    in-out property <MateQuest> mate-room;
+    in-out property <bool> mate-room-on;
+    in-out property <[MateMsg]> mate-msgs;
+    in-out property <int> mate-held;
+    in-out property <bool> mate-busy;
+    in-out property <bool> mate-loaded;
+    in-out property <string> mate-error;
+    in-out property <string> mate-note;
+    in-out property <bool> mate-creating;
+    in-out property <bool> calm-text;
+    in-out property <bool> calm-nosmall;
+    in-out property <bool> calm-pause;
+    in-out property <[MateReq]> mate-partners;
+    callback mate-refresh();
+    callback mate-create(string, string, string, string, string, string, string, int);
+    callback mate-ask(string, string);
+    callback mate-act(string, string, string);
+    callback mate-open-room(string);
+    callback mate-say(string);
+    callback mate-tip(string, int);
+    callback mate-calm(string);
+    callback move-badge(int, int);
+    callback toggle-badge(int);
+    callback reset-badge-order();
     // the floating badge tooltip, drawn above everything
     in-out property <bool> tip-on;
     in-out property <ProfileBadge> tip;
@@ -468,6 +500,7 @@ export global Ui {
     in-out property <string> checkout-error;
     callback checkout-pay();
     pure callback format-code(string) -> string;
+    pure callback fmt-subnet-id(string) -> string;
     // sending credit to a friend
     in-out property <bool> id-verified;
     in-out property <string> send-error;
