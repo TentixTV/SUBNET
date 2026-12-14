@@ -6,6 +6,7 @@ import { FriendItem, AccItem, GameItem, HistItem } from "types.slint";
 import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
 import { BrandTile } from "brand.slint";
+import { StatusBubble } from "profile.slint";
 
 component Tab inherits Rectangle {
     in property <string> key;
@@ -135,6 +136,7 @@ export component ProfileView inherits Rectangle {
                 background: Theme.rail;
                 Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: f.has-image; image: f.img; }
             }
+            if f.status != "": StatusBubble { x: 136px; y: 132px; text: f.status; max-w: parent.width - 150px; }
             Flickable {
                 y: 188px;
                 height: parent.height - 188px;
@@ -146,7 +148,6 @@ export component ProfileView inherits Rectangle {
                     spacing: 4px;
                     Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; }
                     Text { text: "@" + f.username + (f.nickname != "" ? "  ·  von dir „" + f.nickname + "“ genannt" : ""); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
-                    if f.status != "": Text { text: f.status; color: Theme.starlight; font-size: 13px; wrap: word-wrap; }
                     if f.badges.length > 0: Rectangle { height: 4px; }
                     if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
                     Rectangle { height: 10px; }

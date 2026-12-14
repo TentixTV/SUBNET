@@ -306,6 +306,29 @@ component BadgesPage inherits VerticalLayout {
                         RarityPill { rarity: info.rarity; }
                     }
                     Text { text: info.desc; color: Theme.mist; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
+                    if info.holder != "": HorizontalLayout {
+                        alignment: center;
+                        spacing: 6px;
+                        Text { text: "Vergeben an"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                        Rectangle {
+                            width: hn.preferred-width + 16px;
+                            height: 26px;
+                            border-radius: 13px;
+                            background: hw.has-hover ? Theme.orbit.with-alpha(0.3) : Theme.orbit.with-alpha(0.16);
+                            border-width: 1px;
+                            border-color: Theme.orbit.with-alpha(0.45);
+                            hn := Text { x: 8px; height: parent.height; text: info.holder; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                            hw := TouchArea {
+                                mouse-cursor: pointer;
+                                changed has-hover => {
+                                    if self.has-hover {
+                                        Ui.open-card(info.holder-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px);
+                                    }
+                                }
+                                clicked => { Ui.open-card(info.holder-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px); }
+                            }
+                        }
+                    }
                     Rectangle {
                         height: 40px;
                         border-radius: Theme.r-sm;
@@ -400,11 +423,11 @@ component BadgesPage inherits VerticalLayout {
     }
     Section {
         sid: "b-code"; prev: "b-team"; title: "Code einlösen";
-        Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Der Code ist mit dem Team-Schlüssel signiert und gilt nur für deine SUBNET-ID " + Ui.subnet-id + "."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+        Text { text: "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
         Rectangle { height: 12px; }
         HorizontalLayout {
             spacing: 10px;
-            Input { placeholder: "SNB1.…"; text <=> code; edited(t) => { code = t; } accepted => { Ui.redeem-badge(self.text); } }
+            Input { placeholder: "XXXX-XXXX-XXXX-XXXX"; text <=> code; edited(t) => { code = Ui.format-code(t); } accepted => { Ui.redeem-badge(code); } }
             Btn { width: self.min-width; text: "Einlösen"; enabled: code != ""; clicked => { Ui.redeem-badge(code); } }
         }
         if Ui.badge-msg != "": Rectangle { height: 10px; }

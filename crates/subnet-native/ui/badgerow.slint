@@ -1,4 +1,5 @@
 import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
 import { Ui } from "state.slint";
 import { ProfileBadge } from "types.slint";
 import { BadgeIcon } from "badge.slint";
@@ -97,7 +98,7 @@ export component BadgeOverview inherits Rectangle {
     property <[ProfileBadge]> items: Ui.badge-list;
     property <int> cols: 3;
     property <length> card-w: 180px;
-    property <length> card-h: 196px;
+    property <length> card-h: 226px;
     property <length> gap: 12px;
     property <float> pop: 0;
     init => { pop = 1; }
@@ -130,7 +131,7 @@ export component BadgeOverview inherits Rectangle {
         Rectangle {
             x: parent.width - 42px; y: 16px; width: 28px; height: 28px; border-radius: 8px;
             background: cx.has-hover ? Theme.hover : transparent;
-            Text { text: "✕"; color: Theme.mist; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+            Icon { x: 6px; y: 6px; d: Icons.close; size: 16px; tint: cx.has-hover ? Theme.starlight : Theme.mist; }
             cx := TouchArea { mouse-cursor: pointer; clicked => { Ui.badge-list-open = false; } }
         }
         Flickable {
@@ -156,16 +157,15 @@ export component BadgeOverview inherits Rectangle {
                     id: b.id; has-img: b.has-img; img: b.img; fx: b.fx;
                 }
                 VerticalLayout {
-                    y: 94px; height: parent.height - 100px;
+                    y: 94px; height: parent.height - 128px;
                     padding-left: 10px; padding-right: 10px;
                     spacing: 2px;
                     alignment: start;
                     if b.kicker != "": Text { text: b.kicker; color: Theme.mist; font-size: 11.5px; horizontal-alignment: center; }
                     Text { text: b.name; color: Theme.starlight; font-family: Theme.display; font-size: 14.5px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
-                    if b.sub != "": Text { text: b.sub; color: Theme.mist; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; max-height: 32px; overflow: elide; }
-                    Rectangle { height: 4px; }
-                    if b.rarity != "": RarityTag { rarity: b.rarity; font: 11.5px; }
+                    if b.sub != "": Text { text: b.sub; color: Theme.mist; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; max-height: 48px; overflow: elide; }
                 }
+                if b.rarity != "": RarityTag { x: 0; y: parent.height - 30px; width: parent.width; height: 18px; rarity: b.rarity; font: 11.5px; }
             }
         }
     }
@@ -177,82 +177,78 @@ component SwimmerTip inherits Rectangle {
     in property <float> pop;
     property <float> clock: Theme.calm ? 0 : animation-tick() / 1ms;
     width: 250px;
-    border-radius: 16px;
+    border-radius: 18px;
     clip: true;
-    background: @linear-gradient(170deg, #123a57 0%, #1b2450 55%, #3b1d4d 100%);
+    // a calm axolotl tank: lilac light at the top, deep water below
+    background: @linear-gradient(180deg, #4a2a6e 0%, #2b2158 38%, #182a4f 72%, #10203a 100%);
     border-width: 1px;
-    border-color: #ff8fd870;
+    border-color: #ffb8e680;
     drop-shadow-blur: 26px;
     drop-shadow-color: #000000b0;
+    // soft pink glow behind the badge
+    Rectangle {
+        x: (parent.width - 190px) / 2; y: -20px; width: 190px; height: 190px; border-radius: 95px;
+        background: @radial-gradient(circle, #ff8fd860 0%, #ff8fd800 70%);
+    }
     // light from the surface, moving slowly
     for i in 3: Rectangle {
-        property <float> ph: Math.mod(clock / (5200 + i * 900) + i * 0.33, 1);
-        x: parent.width * (ph * 1.4 - 0.4) - self.width / 2;
+        property <float> ph: Math.mod(clock / (6400 + i * 1100) + i * 0.33, 1);
+        x: Math.round((parent.width * (ph * 1.4 - 0.4) - 30px) / 1px) * 1px;
         y: -40px;
-        width: 70px;
-        height: 260px;
-        opacity: 0.12;
-        background: @linear-gradient(180deg, #bff3ff 0%, #bff3ff00 100%);
+        width: 60px;
+        height: 230px;
+        opacity: 0.09;
+        transform-rotation: 12deg;
+        background: @linear-gradient(180deg, #ffe3f6 0%, #ffe3f600 100%);
     }
-    for i in 9: Rectangle {
-        property <float> ph: Math.mod(clock / (3200 + 500 * Math.mod(i, 4)) + i * 0.13, 1);
-        property <length> r: 2px + 1.5px * Math.mod(i, 3);
-        x: (14px + i * 26px) + 6px * Math.sin(ph * 540deg + i * 40deg) - r;
-        y: parent.height * (1.05 - 1.1 * ph) - r;
+    // sand and plants at the bottom
+    Rectangle { y: parent.height - 18px; height: 18px; background: @linear-gradient(180deg, #2a2440 0%, #1c1a30 100%); }
+    for p in [{ x: 18px, h: 46px, c: #ff8fd8 }, { x: 30px, h: 30px, c: #b48cff }, { x: 206px, h: 52px, c: #7fd8c8 }, { x: 222px, h: 34px, c: #ff8fd8 }]: Rectangle {
+        x: p.x; y: parent.height - 14px - p.h; width: 6px; height: p.h; border-radius: 3px;
+        background: @linear-gradient(180deg, p.c.with-alpha(0.55) 0%, p.c.with-alpha(0.15) 100%);
+    }
+    // bubbles rising
+    for i in 8: Rectangle {
+        property <float> ph: Math.mod(clock / (3600 + 600 * Math.mod(i, 4)) + i * 0.13, 1);
+        property <length> r: 2px + 1px * Math.mod(i, 3);
+        x: Math.round(((i < 4 ? 14px + i * 9px : 196px + (i - 4) * 10px) + 4px * Math.sin(ph * 540deg + i * 40deg) - r) / 1px) * 1px;
+        y: Math.round((parent.height * (0.95 - 0.95 * ph) - r) / 1px) * 1px;
         width: r * 2;
         height: r * 2;
         border-radius: r;
         border-width: 1px;
-        border-color: #ffffffa0;
-        background: #9fe8ff28;
+        border-color: #ffffff90;
+        background: #ffe3f620;
         opacity: Math.sin(ph * 180deg);
     }
-    col := VerticalLayout {
-        padding: 16px;
-        padding-top: 14px;
-        spacing: 4px;
-        HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: 104px;
-                height: 104px;
-                BadgeIcon {
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                    size: 86px * (0.8 + 0.2 * pop);
-                    live: true;
-                    id: "schwimmer";
-                }
-            }
-        }
-        Text { text: "LIFETIME"; color: #ffd27a; font-size: 11px; font-weight: 800; letter-spacing: 3px; horizontal-alignment: center; }
-        Text { text: "Kleiner Schwimmer"; color: white; font-family: Theme.display; font-size: 18px; font-weight: 800; horizontal-alignment: center; }
-        Text { text: "Legendär · nur einmal vergeben"; color: #ffb8e6; font-size: 12px; horizontal-alignment: center; }
-        Rectangle { height: 8px; }
-        Rectangle { height: 1px; background: #ffffff22; }
-        Rectangle { height: 6px; }
-        HorizontalLayout {
-            alignment: center;
-            spacing: 6px;
-            Text { text: "Gehört"; color: #d4e6ff; font-size: 13px; vertical-alignment: center; }
-            Rectangle {
-                width: on.preferred-width + 14px;
-                height: 24px;
-                border-radius: 12px;
-                background: who.has-hover ? #ffffff30 : #ffffff18;
-                on := Text { x: 7px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-                who := TouchArea {
-                    mouse-cursor: pointer;
-                    changed has-hover => {
-                        if self.has-hover && Ui.tip.owner-id != "" {
-                            Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px);
-                        }
+    // everything else sits still, at whole pixels
+    BadgeIcon { x: 82px; y: 18px; size: 86px; live: true; id: "schwimmer"; }
+    Text { x: 0; y: 116px; width: parent.width; text: "Kleiner Schwimmer"; color: white; font-family: Theme.display; font-size: 18px; font-weight: 800; horizontal-alignment: center; }
+    Text { x: 0; y: 142px; width: parent.width; text: "Legendär · nur einmal vergeben"; color: #ffc6ec; font-size: 12px; horizontal-alignment: center; }
+    Rectangle { x: 24px; y: 170px; width: parent.width - 48px; height: 1px; background: #ffffff22; }
+    HorizontalLayout {
+        x: 0; y: 182px; width: parent.width; height: 26px;
+        alignment: center;
+        spacing: 6px;
+        Text { text: "Gehört"; color: #e6dcff; font-size: 13px; vertical-alignment: center; }
+        Rectangle {
+            width: on.preferred-width + 14px;
+            height: 26px;
+            border-radius: 13px;
+            background: who.has-hover ? #ffffff30 : #ffffff18;
+            border-width: 1px;
+            border-color: #ffb8e655;
+            on := Text { x: 7px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+            who := TouchArea {
+                mouse-cursor: pointer;
+                changed has-hover => {
+                    if self.has-hover && Ui.tip.owner-id != "" {
+                        Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px);
                     }
-                    clicked => { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px); } }
                 }
+                clicked => { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px); } }
             }
         }
-        Rectangle { height: 2px; }
     }
 }
 
@@ -265,10 +261,10 @@ export component BadgeTip inherits Rectangle {
     in property <length> area-w: 2000px;
     property <bool> swimmer: Ui.tip.id == "schwimmer";
     width: swimmer ? 250px : 190px;
-    height: swimmer ? 268px : col.preferred-height;
+    height: swimmer ? 236px : col.preferred-height;
     // stays inside the window, also next to the left edge
-    x: max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2));
-    y: Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px;
+    x: Math.round(max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2)) / 1px) * 1px;
+    y: Math.round((Ui.tip-y - self.height - 10px < 40px ? Ui.tip-y + Ui.tip-size + 10px : Ui.tip-y - self.height - 10px) / 1px) * 1px;
     opacity: pop;
     visible: pop > 0.01;
     border-radius: 12px;

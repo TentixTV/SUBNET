@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-19-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-20-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.005**](docs/changelog/v0.2.005.md) | 14.12.2026 | Konten wechseln, kurze Codes und Fiber Lifetime |
 | | [**v0.2.004**](docs/changelog/v0.2.004.md) | 14.12.2026 | Anrufe, große Profile und Rechtsklick überall |
 | | [**v0.2.003**](docs/changelog/v0.2.003.md) | 14.12.2026 | Kontostatus, Moderation und ein neuer Admin-Bereich |
 | | [**v0.2.002**](docs/changelog/v0.2.002.md) | 13.12.2026 | Online mit Konto, Uplinks zum Linken und Abzeichen, die leben |
@@ -116,6 +117,32 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.005](docs/changelog/v0.2.005.md)
+
+### Konten
+- **Gespeicherte Konten**: Jedes Konto, das auf diesem PC angemeldet war, bleibt gespeichert. Du wechselst mit einem Klick, ohne Namen und Passwort neu einzutippen, auch direkt vom Anmeldebildschirm aus.
+- **Weiteres Konto hinzufügen** in der Kontenübersicht, gespeicherte Konten lassen sich mit dem X wieder entfernen.
+- Das **Zweitkonto** mit Fiber ist jetzt ein echtes Konto auf dem SUBNET-Server, mit Freunden, Anrufen und allem anderen.
+
+### Codes
+- Alle Codes sehen jetzt gleich aus: **XXXX-XXXX-XXXX-XXXX**. Die Striche kannst du auch weglassen, es bleibt derselbe Code.
+- Ein Code kann Guthaben, Fiber, Fiber Lifetime, Uplinks, Artikel oder ein Abzeichen enthalten.
+
+### Fiber Lifetime
+- Dazu gibt es jetzt **4 Uplinks, die für immer bleiben**, **250 eigene Emojis**, **25 € SUBNET Guthaben** und Dateien bis 2 GB.
+
+### Abzeichen
+- Bei Founder und Kleiner Schwimmer steht, **an wen** sie vergeben sind. Fährst du über den Namen, siehst du die Profilkarte.
+- Die Karte vom Kleinen Schwimmer ist ein neues Aquarium und wackelt nicht mehr. Das Wort „Lifetime“ ist dort weg.
+- Abzeichen stehen jetzt auch im Profil neben dem Direktchat.
+- In der Abzeichen-Übersicht ist das X wieder da und nichts ragt mehr aus den Karten.
+
+### Profil
+- Der Status steht überall als Gedankenblase unter dem Banner: in der Vorschau, unten links, neben dem Direktchat und im großen Profil.
+
+### Regeln & Rechtliches
+- Der Kopf jedes Dokuments wird nicht mehr abgeschnitten.
 
 ## [v0.2.004](docs/changelog/v0.2.004.md)
 

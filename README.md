@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute. Deine Daten liegen auf deinem PC, alles, was übers Netz geht, ist verschlüsselt, und sie kann trotzdem alles.**
 
-![Version](https://img.shields.io/badge/version-v0.2.004-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.2.005-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/promo/hero.png)
 
-> **Stand:** v0.2.004, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.2.005, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -179,6 +179,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.2.005**](docs/changelog/v0.2.005.md) | 14.12.2026 | Konten wechseln, kurze Codes und Fiber Lifetime |
 | [**v0.2.004**](docs/changelog/v0.2.004.md) | 14.12.2026 | Anrufe, große Profile und Rechtsklick überall |
 | [**v0.2.003**](docs/changelog/v0.2.003.md) | 14.12.2026 | Kontostatus, Moderation und ein neuer Admin-Bereich |
 | [**v0.2.002**](docs/changelog/v0.2.002.md) | 13.12.2026 | Online mit Konto, Uplinks zum Linken und Abzeichen, die leben |

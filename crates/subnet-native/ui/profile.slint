@@ -124,7 +124,7 @@ export component ProfileCard inherits Rectangle {
                 }
                 if !editable: Avatar { x: 6px; y: 6px; size: 84px; name: Ui.user-initials(root.name); accent: root.accent; has-image: root.has-avatar; image: root.avatar; presence: Ui.presence; ring: Theme.rail; }
             }
-            if status != "": StatusBubble { x: 122px; y: -40px; text: status; max-w: root.width - 140px; }
+            if status != "": StatusBubble { x: 126px; y: 6px; text: status; max-w: root.width - 144px; }
         }
         VerticalLayout {
             padding: 18px;

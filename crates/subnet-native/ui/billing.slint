@@ -704,14 +704,13 @@ component StepLine inherits HorizontalLayout {
 component LegalPage inherits VerticalLayout {
     spacing: 12px;
     Rectangle {
-        height: head.preferred-height + 44px;
         border-radius: 18px;
         background: @linear-gradient(135deg, Theme.orbit.with-alpha(0.22) 0%, Theme.raised 60%);
         border-width: 1px;
         border-color: Theme.orbit.with-alpha(0.3);
         head := VerticalLayout {
-            x: 26px; y: 22px; width: parent.width - 52px;
-            spacing: 10px;
+            padding-left: 26px; padding-right: 26px; padding-top: 22px; padding-bottom: 22px;
+            spacing: 12px;
             Text { text: Ui.legal-title; color: Theme.starlight; font-family: Theme.display; font-size: 26px; font-weight: 800; wrap: word-wrap; }
             HorizontalLayout {
                 spacing: 8px;
@@ -723,13 +722,12 @@ component LegalPage inherits VerticalLayout {
         }
     }
     for s in Ui.legal-sections: Rectangle {
-        height: sec.preferred-height + 40px;
         border-radius: 16px;
         background: Theme.raised;
         border-width: 1px;
         border-color: Theme.line;
         sec := VerticalLayout {
-            x: 24px; y: 20px; width: parent.width - 48px;
+            padding-left: 24px; padding-right: 24px; padding-top: 20px; padding-bottom: 20px;
             spacing: 12px;
             if s.title != "": HorizontalLayout {
                 spacing: 12px;

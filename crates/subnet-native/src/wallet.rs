@@ -130,11 +130,16 @@ pub fn has_lifetime(w: &Wallet) -> bool {
 }
 
 /// Fiber that runs for a hundred years.
+/// What comes with Fiber Lifetime on top of Fiber itself.
+pub const LIFETIME_BONUS_CENTS: i64 = 2500;
+
 pub fn grant_lifetime(w: &mut Wallet) {
     if !has_lifetime(w) {
         let now = subnet_core::account::now_secs();
         w.subscriptions.push(subnet_core::userdata::Subscription { plan: "fiber".into(), since: now, until: now + 100 * 365 * 86_400, months: 1 });
         w.redeemed.push(LIFETIME_MARK.into());
+        w.balance_cents += LIFETIME_BONUS_CENTS;
+        w.log("redeem", "Fiber Lifetime: 25 € SUBNET Guthaben dazu", LIFETIME_BONUS_CENTS);
     }
 }
 
@@ -198,9 +203,6 @@ pub fn buy_plan(w: &mut Wallet, plan: &str, months: u32) -> Result<String, &'sta
 /// Long signed codes (SNG1.…) stay as they are.
 pub fn format_code(raw: &str) -> String {
     let t = raw.trim();
-    if t.to_ascii_uppercase().starts_with("SNG") {
-        return t.to_string();
-    }
     let chars: Vec<char> = t.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).take(16).collect();
     chars.chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join("-")
 }
@@ -309,7 +311,15 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
             return Err("Dieser Code ist abgelaufen.");
         }
     }
-    let kind = data["g"].as_str().unwrap_or("");
+    let kind = data["g"].as_str().unwrap_or("").to_string();
+    apply_gift(d, &kind, &data, sig_s)
+}
+
+/// Gives what a gift code holds and remembers the code by `mark`.
+pub fn apply_gift(d: &mut UserData, kind: &str, data: &serde_json::Value, mark: &str) -> Result<String, &'static str> {
+    if d.wallet.redeemed.iter().any(|r| r == mark) {
+        return Err("Diesen Code hast du schon eingelöst.");
+    }
     let months = data["m"].as_u64().unwrap_or(1).clamp(1, 120) as u32;
     let msg = match kind {
         "credit" => {
@@ -317,6 +327,19 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
             d.wallet.balance_cents += cents;
             d.wallet.log("redeem", "Guthaben-Code", cents);
             format!("{} SUBNET-Guthaben gutgeschrieben.", euro(cents))
+        }
+        "fiber-lifetime" => {
+            if has_lifetime(&d.wallet) {
+                return Err("Du hast Fiber Lifetime schon.");
+            }
+            grant_lifetime(&mut d.wallet);
+            d.wallet.log("redeem", "Geschenk: Fiber Lifetime", 0);
+            "Fiber Lifetime gehört jetzt dir, für immer. Dazu kommen 25 € SUBNET Guthaben und 4 Uplinks, die bleiben.".to_string()
+        }
+        "badge" => {
+            let id = data["b"].as_str().unwrap_or("");
+            let name = crate::badges::BADGES.iter().find(|b| b.id == id).map(|b| b.name).unwrap_or("Abzeichen");
+            format!("Freigeschaltet: {name}")
         }
         "fiber" | "fiber-classic" | "uplink" => {
             d.wallet.add_months(kind, months);
@@ -345,7 +368,7 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
         }
         _ => return Err("Diesen Geschenktyp kennt SUBNET noch nicht."),
     };
-    d.wallet.redeemed.push(sig_s.into());
+    d.wallet.redeemed.push(mark.into());
     Ok(msg)
 }
 
@@ -421,7 +444,7 @@ mod gift_tests {
     fn codes_get_dashes_and_plans_cost() {
         assert_eq!(format_code("ab12cd34"), "AB12-CD34");
         assert_eq!(format_code("ab12-cd34-ef56-gh78-zz"), "AB12-CD34-EF56-GH78");
-        assert!(format_code("SNG1.xyz.abc").starts_with("SNG1"));
+        assert_eq!(format_code("abcdefghjkmnpqrs"), "ABCD-EFGH-JKMN-PQRS");
         let mut w = Wallet { balance_cents: 800, ..Default::default() };
         assert!(buy_plan(&mut w, "fiber", 12).is_err());
         buy_plan(&mut w, "fiber", 1).unwrap();

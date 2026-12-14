@@ -61,7 +61,7 @@ export component CheckoutDialog inherits Rectangle {
         Rectangle { height: 8px; }
         Choice { title: "1 Jahr"; sub: "Einmal im Jahr, spart zwei Monate"; price: year-price; chip: "SPARE 17 %"; on: Ui.checkout-months == 12; picked => { Ui.checkout-months = 12; Ui.checkout-error = ""; } }
         if !classic: Rectangle { height: 8px; }
-        if !classic: Choice { title: "Lifetime"; sub: "Einmal zahlen, nie wieder verlängern. Mit Diamant-Abzeichen."; price: "295,95 €"; chip: "FÜR IMMER"; on: Ui.checkout-months == 0; picked => { Ui.checkout-months = 0; Ui.checkout-error = ""; } }
+        if !classic: Choice { title: "Lifetime"; sub: "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."; price: "295,95 €"; chip: "FÜR IMMER"; on: Ui.checkout-months == 0; picked => { Ui.checkout-months = 0; Ui.checkout-error = ""; } }
         Rectangle { height: 8px; }
         Choice { title: "1 Monat"; sub: "Monatlich, jederzeit kündbar"; price: month-price; on: Ui.checkout-months == 1; picked => { Ui.checkout-months = 1; Ui.checkout-error = ""; } }
         Rectangle { height: 16px; }

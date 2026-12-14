@@ -1,7 +1,9 @@
 import { Theme } from "theme.slint";
 import { SubnetMark } from "icons.slint";
 import { AppIcon } from "marks.slint";
-import { Btn, Field } from "widgets.slint";
+import { Btn, Field, Avatar } from "widgets.slint";
+import { Ui } from "state.slint";
+import { Icons, Icon } from "icons.slint";
 
 // Grows open and fades in, instead of popping into place.
 component Reveal inherits Rectangle {
@@ -142,6 +144,30 @@ export component AuthView inherits Rectangle {
                 b: "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash.";
             }
             Rectangle { height: creating ? 12px : 16px; }
+            if !creating && Ui.saved-accounts.length > 0: VerticalLayout {
+                spacing: 6px;
+                Text { text: "Gespeicherte Konten"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                for a in Ui.saved-accounts: Rectangle {
+                    height: 52px;
+                    border-radius: 12px;
+                    background: qa.has-hover ? Theme.hover : #ffffff0a;
+                    border-width: 1px;
+                    border-color: qa.has-hover ? Theme.orbit.with-alpha(0.6) : Theme.line;
+                    qa := TouchArea { mouse-cursor: pointer; clicked => { Ui.quick-login(a.id); } }
+                    Avatar { x: 10px; y: 8px; size: 36px; name: a.initials; accent: a.accent; has-image: a.has-img; image: a.img; }
+                    Text { x: 56px; y: 9px; text: a.name; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                    Text { x: 56px; y: 28px; text: "@" + a.username; color: Theme.mist; font-size: 12px; }
+                    Rectangle {
+                        x: parent.width - 36px; y: 13px; width: 26px; height: 26px; border-radius: 8px;
+                        background: fq.has-hover ? Theme.danger.with-alpha(0.2) : transparent;
+                        Icon { x: 5px; y: 5px; d: Icons.close; size: 16px; tint: fq.has-hover ? Theme.danger : Theme.mist; }
+                        fq := TouchArea { mouse-cursor: pointer; clicked => { Ui.forget-saved(a.id); } }
+                    }
+                }
+                Rectangle { height: 8px; }
+                Text { text: "Oder melde dich mit einem anderen Konto an:"; color: Theme.mist; font-size: 12.5px; }
+                Rectangle { height: 4px; }
+            }
             Field { label: "Benutzername"; placeholder: "z. B. nova"; text <=> root.username; accepted => { root.submit(); } }
             Reveal {
                 open: creating;

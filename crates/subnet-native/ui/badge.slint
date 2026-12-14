@@ -275,10 +275,11 @@ export component BadgeIcon inherits Rectangle {
     }
     Image {
         // breathes a little while it is shown big and live
-        property <float> breath: show ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
+        property <float> breath: show && id != "schwimmer" ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
-        y: show ? size * 0.02 * Math.sin(clock * 0.12deg) : id == "schwimmer" && alive ? size * 0.03 * Math.sin(clock * 0.09deg) : 0;
+        // pixel art moves in whole pixels, so it never shimmers
+        y: id == "schwimmer" && alive ? Math.round(size * 0.03 * Math.sin(clock * 0.09deg) / 1px) * 1px : show ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
         source: has-img ? img : id == "founder" ? @image-url("badges/founder.svg")

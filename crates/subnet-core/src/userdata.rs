@@ -452,9 +452,11 @@ pub struct CustomEmoji {
     pub animated: bool,
 }
 
-/// How many own emojis an account may keep: 150 with Fiber, 50 with Fiber Classic, 20 without.
+/// How many own emojis an account may keep: 250 with Fiber Lifetime, 150 with Fiber, 50 with Fiber Classic, 20 without.
 pub fn emoji_limit(d: &UserData) -> usize {
-    if d.wallet.active("fiber").is_some() {
+    if d.wallet.redeemed.iter().any(|r| r == "fiber-lifetime") {
+        250
+    } else if d.wallet.active("fiber").is_some() {
         150
     } else if d.wallet.active("fiber-classic").is_some() {
         50

@@ -167,6 +167,28 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
     });
 }
 
+/// Changes to another account on this PC without typing anything again.
+fn switch_to(ui: &AppWindow, app: &mut App, acc: Account) {
+    if let Some(me) = &app.me {
+        live::leave(&app.dir, &me.id);
+    }
+    if CALL.with(|c| c.borrow().is_some()) {
+        end_call(ui, app, None);
+    }
+    let name = acc.display_name.clone();
+    app.server.clear();
+    app.channel.clear();
+    app.dm.clear();
+    let g = ui.global::<Ui>();
+    g.set_overlay("".into());
+    g.set_is_admin(false);
+    g.set_is_mod(false);
+    g.set_is_founder(false);
+    g.set_staff(false);
+    sign_in(ui, app, acc, true);
+    g.set_toast(format!("Du bist jetzt als {name} angemeldet.").into());
+}
+
 fn auth_error(code: &str) -> &'static str {
     match code {
         "username_invalid" => "Der Benutzername braucht 3 bis 24 Zeichen: Buchstaben, Zahlen, Punkt, Strich oder Unterstrich.",
@@ -387,6 +409,7 @@ fn push_studio(ui: &AppWindow, st: &studio::Studio) {
 /// Pushes the current state of the signed-in account into the window.
 fn refresh(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
+    fill_saved(ui, app);
     let Some(me) = app.me.clone() else {
         ui.set_signed_in(false);
         return;
@@ -445,7 +468,14 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         .iter()
         // Bug Hunter has its own stage ladder
         .filter(|b| !b.id.starts_with("bughunter"))
-        .map(|b| BadgeItem { id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id) })
+        .map(|b| {
+            let holder = HOLDERS.with(|h| h.borrow().iter().find(|(badge, _)| badge == b.id).map(|(_, f)| (f.id.clone(), f.display_name.clone())));
+            BadgeItem {
+                id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id),
+                holder: holder.as_ref().map(|h| h.1.clone()).unwrap_or_default().into(),
+                holder_id: holder.map(|h| h.0).unwrap_or_default().into(),
+            }
+        })
         .collect();
     // the ones you have come first, top left; the rest keep their order
     all.sort_by_key(|b| !b.owned);
@@ -898,6 +928,77 @@ pub fn conn_items(list: &[social::Connection]) -> Vec<ConnItem> {
         .collect()
 }
 
+thread_local! {
+    /// Who holds the badges only one person can have, as a stranger's profile.
+    static HOLDERS: RefCell<Vec<(String, social::Friend)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn sync_holders(ui: &AppWindow, token: &str) {
+    let (w, token) = (ui.as_weak(), token.to_string());
+    std::thread::spawn(move || {
+        let Ok(list) = net::badge_holders(&token) else { return };
+        let _ = slint::invoke_from_event_loop(move || {
+            let list: Vec<(String, social::Friend)> = list
+                .into_iter()
+                .map(|(badge, acc, l)| {
+                    let f = social::Friend {
+                        id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "none".into(),
+                        bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections,
+                        ..Default::default()
+                    };
+                    (badge, f)
+                })
+                .collect();
+            HOLDERS.with(|h| *h.borrow_mut() = list);
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let Ok(mut app) = a.try_borrow_mut() else { return };
+            refresh(&ui, &mut app);
+        });
+    });
+}
+
+/// Redeems a XXXX-XXXX-XXXX-XXXX code at the server and gives what it holds.
+fn redeem_online(ui: &AppWindow, app: &App, code: &str, badge_page: bool) {
+    let g = ui.global::<Ui>();
+    let say = |ok: bool, m: String| {
+        if badge_page { g.set_badge_ok(ok); g.set_badge_msg(m.into()); } else { g.set_wallet_ok(ok); g.set_wallet_msg(m.into()); }
+    };
+    let clean: String = code.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    if clean.len() != 16 {
+        say(false, "Codes sehen so aus: XXXX-XXXX-XXXX-XXXX.".into());
+        return;
+    }
+    let Some(token) = app.me.as_ref().and_then(|m| net::token(&app.dir, &m.id)) else {
+        say(false, "Melde dich erst beim SUBNET-Server an.".into());
+        return;
+    };
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let r = net::redeem_code(&token, &clean);
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let Ok(mut app) = a.try_borrow_mut() else { return };
+            let g = ui.global::<Ui>();
+            let (ok, msg) = match r {
+                Ok((kind, value, mark)) => {
+                    let badge = (kind == "badge").then(|| value["b"].as_str().unwrap_or_default().to_string());
+                    let out = app.update(move |d, _| {
+                        if let Some(b) = &badge {
+                            if !d.profile.server_badges.contains(b) { d.profile.server_badges.push(b.clone()); }
+                        }
+                        Ok(wallet::apply_gift(d, &kind, &value, &mark))
+                    });
+                    match out { Ok(Ok(m)) => (true, m), Ok(Err(e)) => (false, e.to_string()), Err(e) => (false, e) }
+                }
+                Err(net::NetError::Said(_, m)) => (false, m),
+                Err(_) => (false, "Der SUBNET-Server ist gerade nicht erreichbar.".to_string()),
+            };
+            if badge_page { g.set_badge_ok(ok); g.set_badge_msg(msg.into()); } else { g.set_wallet_ok(ok); g.set_wallet_msg(msg.into()); }
+            refresh(&ui, &mut app);
+        });
+    });
+}
+
 /// Takes your linked accounts from the server.
 fn sync_connections(ui: &AppWindow, token: &str) {
     let (w, token) = (ui.as_weak(), token.to_string());
@@ -1036,6 +1137,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     }
                     sync_looks(&ui, &mut app, &me, &tok2, server_looks);
                     sync_connections(&ui, &tok2);
+                    sync_holders(&ui, &tok2);
                 }
                 Err(net::NetError::Said(403, msg)) => {
                     net::forget_token(&app.dir, &me);
@@ -2344,6 +2446,37 @@ fn patch_gifs(ui: &AppWindow, url: &str) {
     }
 }
 
+/// Every account that signed in on this PC and still has its sign-in kept.
+fn saved_items(app: &App) -> Vec<AccItem> {
+    let me = app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default();
+    let mut list: Vec<Account> = app.accounts.list().unwrap_or_default().into_iter().filter(|a| net::token(&app.dir, &a.id).is_some()).collect();
+    list.sort_by_key(|a| a.display_name.to_lowercase());
+    list.into_iter()
+        .map(|acc| {
+            let theirs = app.data.load(&acc.id).ok();
+            let accent = theirs.as_ref().map(|x| x.profile.accent_color.clone()).unwrap_or_default();
+            let pic = theirs.as_ref().and_then(|x| app.image(&x.profile.avatar));
+            AccItem {
+                since: member_since(acc.created_at).into(),
+                has_img: pic.is_some(),
+                img: pic.unwrap_or_default(),
+                id: acc.id.clone().into(),
+                initials: view::initials(&acc.display_name).into(),
+                name: acc.display_name.into(),
+                username: acc.username.into(),
+                accent: view::color(&accent),
+                current: acc.id == me,
+                saved: true,
+                ..Default::default()
+            }
+        })
+        .collect()
+}
+
+fn fill_saved(ui: &AppWindow, app: &App) {
+    ui.global::<Ui>().set_saved_accounts(model(saved_items(app)));
+}
+
 fn fill_accounts(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
     use subnet_core::multi;
     let g = ui.global::<Ui>();
@@ -2371,7 +2504,14 @@ fn fill_accounts(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
             current: id == me.id,
             locked: second && locked && id != me.id,
             second,
+            saved: false,
         });
+    }
+    // other accounts saved on this PC
+    for s in saved_items(app) {
+        if !list.iter().any(|a| a.id == s.id) {
+            list.push(s);
+        }
     }
     g.set_accounts(model(list));
     g.set_acc_locked(locked);
@@ -4640,68 +4780,98 @@ fn main() -> Result<(), slint::PlatformError> {
         let main_id = d.main.clone().unwrap_or_else(|| me.id.clone());
         let Ok(main) = app.data.load(&main_id) else { return };
         let linked = id.as_str() == main_id || main.second.as_deref() == Some(id.as_str());
-        if !linked || (id.as_str() != main_id && subnet_core::multi::locked(&main)) {
+        let saved = net::token(&app.dir, &id).is_some();
+        if linked && id.as_str() != main_id && subnet_core::multi::locked(&main) {
+            return;
+        }
+        if !linked && !saved {
             return;
         }
         let Ok(acc) = app.accounts.get(&id) else { return };
-        if app.session.get().is_some() {
-            let _ = app.session.set(&acc.id);
+        switch_to(&ui, &mut app, acc);
+    });
+    on!(ui, app, on_quick_login, |ui, app, id| {
+        if net::token(&app.dir, &id).is_none() { return };
+        let Ok(acc) = app.accounts.get(&id) else { return };
+        switch_to(&ui, &mut app, acc);
+    });
+    on!(ui, app, on_forget_saved, |ui, app, id| {
+        if app.me.as_ref().is_some_and(|m| m.id == id.as_str()) { return };
+        net::forget_token(&app.dir, &id);
+        refresh(&ui, &mut app);
+        if let (Some(me), Some(d)) = (app.me.clone(), app.data()) { fill_accounts(&ui, &app, &me, &d); }
+    });
+    on!(ui, app, on_add_other_account, |ui, app| {
+        // the sign-in of this account stays saved, so it comes back with one click
+        if let Some(me) = &app.me {
+            live::leave(&app.dir, &me.id);
         }
-        app.me = Some(acc);
-        app.server.clear();
-        app.channel.clear();
-        app.dm.clear();
-        app.load_read();
         let g = ui.global::<Ui>();
         g.set_overlay("".into());
-        g.set_view("home".into());
-        g.set_toast(format!("Du bist jetzt als {} angemeldet.", app.me.as_ref().map(|m| m.display_name.as_str()).unwrap_or("")).into());
-        refresh(&ui, &mut app);
+        g.invoke_sign_out();
     });
     on!(ui, app, on_add_second, |ui, app, user, name, pass| {
         let g = ui.global::<Ui>();
-        let Some(me) = app.me.clone() else { return };
         let Some(d) = app.data() else { return };
         if let Err(e) = subnet_core::multi::can_add(&d) {
             g.set_acc_error(e.into());
             return;
         }
-        let user = user.trim().to_string();
+        let user = user.trim().to_lowercase();
         if user.chars().count() < 3 {
             g.set_acc_error("Der Benutzername braucht mindestens 3 Zeichen.".into());
             return;
         }
         let display = if name.trim().is_empty() { user.clone() } else { name.trim().to_string() };
-        let acc = match app.accounts.create(&user, &display, &pass) {
-            Ok(a) => a,
-            Err(e) => {
-                g.set_acc_error(auth_error(e.code()).into());
-                return;
-            }
-        };
-        let mut mine = d.clone();
-        let mut second = app.data.load(&acc.id).unwrap_or_default();
-        subnet_core::multi::link(&mut mine, &me.id, &mut second, &acc.id);
-        let _ = app.data.update(&me.id, |x| {
-            x.second = mine.second.clone();
-            Ok(())
+        let pass = pass.to_string();
+        g.set_acc_error("".into());
+        g.set_acc_busy(true);
+        let w = ui.as_weak();
+        let id = subnet_core::account::new_id();
+        // the second account is a real SUBNET account, so friends, calls and
+        // everything else work for it just like for the main one
+        std::thread::spawn(move || {
+            let r = net::register(&id, &user, &display, "", "", &pass, true);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                g.set_acc_busy(false);
+                let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+                let mut app = a.borrow_mut();
+                let Some(me) = app.me.clone() else { return };
+                let acc = match r {
+                    Ok((acc, tok)) => match app.accounts.mirror(&acc, &pass) {
+                        Ok(acc) => {
+                            net::save_token(&app.dir, &acc.id, &tok);
+                            acc
+                        }
+                        Err(e) => return g.set_acc_error(auth_error(e.code()).into()),
+                    },
+                    Err(net::NetError::Said(_, msg)) => return g.set_acc_error(msg.into()),
+                    Err(net::NetError::Offline) => match app.accounts.create(&user, &display, &pass) {
+                        Ok(a) => a,
+                        Err(e) => return g.set_acc_error(auth_error(e.code()).into()),
+                    },
+                };
+                let Some(d) = app.data() else { return };
+                let mut mine = d.clone();
+                let mut second = app.data.load(&acc.id).unwrap_or_default();
+                subnet_core::multi::link(&mut mine, &me.id, &mut second, &acc.id);
+                let _ = app.data.update(&me.id, |x| {
+                    x.second = mine.second.clone();
+                    Ok(())
+                });
+                let _ = app.data.update(&acc.id, |x| {
+                    *x = second.clone();
+                    Ok(())
+                });
+                let remember = app.session.get().is_some();
+                g.set_overlay("".into());
+                g.set_view("home".into());
+                sign_in(&ui, &mut app, acc, remember);
+                g.set_toast("Zweitkonto erstellt. Guthaben und Aufgaben teilt es mit deinem Hauptkonto.".into());
+            });
         });
-        let _ = app.data.update(&acc.id, |x| {
-            *x = second.clone();
-            Ok(())
-        });
-        if app.session.get().is_some() {
-            let _ = app.session.set(&acc.id);
-        }
-        app.me = Some(acc);
-        app.server.clear();
-        app.channel.clear();
-        app.dm.clear();
-        app.load_read();
-        g.set_overlay("".into());
-        g.set_view("home".into());
-        g.set_toast("Zweitkonto erstellt. Guthaben und Aufgaben teilt es mit deinem Hauptkonto.".into());
-        refresh(&ui, &mut app);
     });
     on!(ui, app, on_merge_second, |ui, app| {
         let Some(me) = app.me.clone() else { return };
@@ -4740,6 +4910,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Some(friends::me_item(&app, &me, &data, owner))
         } else {
             data.friends.iter().find(|f| f.id == id.as_str()).map(|f| friends::item(&app, f, &data, &[]))
+                .or_else(|| HOLDERS.with(|h| h.borrow().iter().find(|(_, f)| f.id == id.as_str()).map(|(_, f)| friends::item(&app, f, &data, &[]))))
         };
         let g = ui.global::<Ui>();
         if let Some(it) = item {
@@ -5224,10 +5395,8 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
         let code = code.trim().to_string();
-        let short = code.len() == 19 && code.split('-').count() == 4 && code.split('-').all(|p| p.len() == 4);
-        if short {
-            g.set_wallet_ok(false);
-            g.set_wallet_msg("Codes im Format XXXX-XXXX-XXXX-XXXX prüft SUBNET online. Das kommt mit dem Netzwerk-Update. Lange Codes, die mit SNG1 beginnen, kannst du schon einlösen.".into());
+        if !code.to_ascii_uppercase().starts_with("SNG") {
+            redeem_online(&ui, &app, &code, false);
             return;
         }
         let r = app.update(move |d, _| Ok(wallet::redeem(d, &code, &id)));
@@ -5664,6 +5833,10 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
         let code = code.trim().to_string();
+        if !code.to_ascii_uppercase().starts_with("SNB") {
+            redeem_online(&ui, &app, &code, true);
+            return;
+        }
         let got = badges::verify(&code, &id);
         if got.is_empty() {
             g.set_badge_ok(false);

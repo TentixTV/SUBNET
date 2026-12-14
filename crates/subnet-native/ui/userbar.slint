@@ -391,6 +391,9 @@ export component UserBar inherits Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
                 }
+                // the little thought dots leading to the picture
+                Rectangle { x: bub.x - 8px; y: bub.y + 26px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+                Rectangle { x: bub.x - 15px; y: bub.y + 36px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
                 // the status is a speech bubble next to the picture, below the banner.
                 // Long text ends in "…"; hovering rolls the rest down smoothly.
                 bub := Rectangle {

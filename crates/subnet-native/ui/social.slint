@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
+import { StatusBubble } from "profile.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip } from "widgets.slint";
@@ -232,6 +233,8 @@ export component UserCard inherits Rectangle {
                 x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
                 Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
             }
+            if f.status != "": Rectangle { x: 106px; y: 32px; z: 3; width: 10px; height: 10px; border-radius: 5px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
+            if f.status != "": Rectangle { x: 99px; y: 42px; z: 3; width: 6px; height: 6px; border-radius: 3px; background: Theme.raised; border-width: 1px; border-color: Theme.line-strong; }
             if f.status != "": Rectangle {
                 property <bool> roll: sh.has-hover && full.preferred-height > 20px;
                 x: 114px; y: 6px; z: 2;
@@ -293,14 +296,17 @@ export component DmProfile inherits Rectangle {
                 if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
                 Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
             }
+            if f.status != "": Rectangle {
+                height: 0px;
+                StatusBubble { x: 116px; y: 6px; text: f.status; max-w: parent.width - 128px; }
+            }
             VerticalLayout {
                 padding: 16px;
-                padding-top: 40px;
+                padding-top: f.status != "" ? 72px : 40px;
                 spacing: 4px;
                 Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 21px; font-weight: 800; wrap: word-wrap; }
                 Text { text: f.username + (f.test ? "  •  Testfreund" : ""); color: Theme.mist; font-size: 13.5px; }
-                if f.status != "": Rectangle { height: 6px; }
-                if f.status != "": Text { text: f.status; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+                if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 6px; BadgeRow { items: f.badges; max-w: 260px; size: 22px; } }
                 Rectangle { height: 12px; }
                 if f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
                 if f.act-kind != "": Rectangle { height: 12px; }

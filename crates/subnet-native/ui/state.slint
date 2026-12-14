@@ -670,7 +670,13 @@ export global Ui {
     in-out property <string> acc-why;
     in-out property <bool> acc-locked;
     in-out property <string> acc-error;
+    in-out property <bool> acc-busy;
     callback switch-account(string);
+    // accounts that signed in on this PC and can come back without the password
+    in-out property <[AccItem]> saved-accounts;
+    callback quick-login(string);
+    callback forget-saved(string);
+    callback add-other-account();
     callback add-second(string, string, string);
     callback merge-second();
     // what I may do in the open server and channel

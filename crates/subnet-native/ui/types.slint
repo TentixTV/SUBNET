@@ -53,7 +53,7 @@ export struct Duration { label: string, secs: int }
 export struct SwitchItem { label: string, sub: string, icon: string, server: string, channel: string, page: string }
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
-export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool }
+export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool, holder: string, holder-id: string }
 export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string }
 export struct TierItem { id: string, name: string, need: string, when: string, months: int, owned: bool, current: bool, img: image, fx: int }
 // One badge ladder as a whole: where you are, how far to the next step.
@@ -169,4 +169,4 @@ export struct PermRow { bit: int, name: string, desc: string, state: int, cat: s
 export struct ModMember { id: string, name: string, initials: string, accent: color, owner: bool, me: bool, roles: string, can-kick: bool, can-ban: bool, role-ids: [string] }
 export struct BanItem { id: string, name: string, reason: string, date: string }
 export struct AuditItem { who: string, what: string, reason: string, date: string, kind: string }
-export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool, since: string, has-img: bool, img: image, bio: string }
+export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool, since: string, has-img: bool, img: image, bio: string, saved: bool }

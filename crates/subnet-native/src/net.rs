@@ -111,6 +111,18 @@ pub fn set_shown(token: &str, codes: &[String], tiers: &[String]) -> Result<(), 
     call("POST", "/v1/me/shown", Some(token), Some(json!({ "codes": codes, "tiers": tiers }))).map(|_| ())
 }
 
+/// Redeems a XXXX-XXXX-XXXX-XXXX code: what it gives, and the mark that keeps it from counting twice here.
+pub fn redeem_code(token: &str, code: &str) -> Result<(String, Value, String), NetError> {
+    let v = call("POST", "/v1/codes/redeem", Some(token), Some(json!({ "code": code })))?;
+    Ok((v["kind"].as_str().unwrap_or_default().to_string(), v["value"].clone(), v["mark"].as_str().unwrap_or_default().to_string()))
+}
+
+/// Who holds the badges only one person can have.
+pub fn badge_holders(token: &str) -> Result<Vec<(String, Account, Looks)>, NetError> {
+    let v = call("GET", "/v1/badges/holders", Some(token), None)?;
+    Ok(v["holders"].as_array().map(|l| l.iter().filter_map(|h| Some((h["badge"].as_str()?.to_string(), account(h, "")?, looks(h)))).collect()).unwrap_or_default())
+}
+
 /// Services that can be linked right now.
 pub fn oauth_services() -> Result<Vec<String>, NetError> {
     let v = call("GET", "/v1/oauth/services", None, None)?;
