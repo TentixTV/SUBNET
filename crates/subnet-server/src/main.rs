@@ -681,6 +681,35 @@ async fn friend_request(State(app): State<App>, headers: HeaderMap, Json(f): Jso
     Ok(Json(json!({ "state": "pending" })))
 }
 
+#[derive(Deserialize)]
+struct Restore {
+    ids: Vec<String>,
+}
+
+/// Friendships that an app only kept on its own PC are carried over to the server: each id
+/// becomes a request, or a friendship when the other app already asked the same.
+async fn friend_restore(State(app): State<App>, headers: HeaderMap, Json(r): Json<Restore>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let mut done = 0;
+    for other in r.ids.iter().take(300) {
+        if *other == me_id {
+            continue;
+        }
+        let known = sqlx::query("SELECT 1 FROM accounts WHERE id = $1").bind(other).fetch_optional(&app.db).await.ok().flatten().is_some();
+        if !known {
+            continue;
+        }
+        let theirs = sqlx::query("SELECT 1 FROM friends WHERE a = $1 AND b = $2").bind(other).bind(&me_id).fetch_optional(&app.db).await.ok().flatten().is_some();
+        if theirs {
+            sqlx::query("UPDATE friends SET state = 'friends' WHERE a = $1 AND b = $2").bind(other).bind(&me_id).execute(&app.db).await.ok();
+        } else {
+            sqlx::query("INSERT INTO friends (a, b, state, created_at) VALUES ($1, $2, 'pending', $3) ON CONFLICT DO NOTHING").bind(&me_id).bind(other).bind(now()).execute(&app.db).await.ok();
+        }
+        done += 1;
+    }
+    Ok(Json(json!({ "ok": true, "count": done })))
+}
+
 async fn friend_remove(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
     let me_id = me(&app.db, &headers).await?;
     sqlx::query("DELETE FROM friends WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)").bind(&me_id).bind(&id).execute(&app.db).await.ok();
@@ -850,6 +879,7 @@ async fn main() {
         .route("/v1/users/{username}", get(user))
         .route("/v1/friends", get(friends).post(friend_request))
         .route("/v1/friends/{id}/remove", post(friend_remove))
+        .route("/v1/friends/restore", post(friend_restore))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() })
         .merge(pictures)
