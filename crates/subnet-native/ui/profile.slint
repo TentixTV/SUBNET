@@ -310,7 +310,22 @@ export component ProfilePage inherits Rectangle {
                 if Ui.d-error != "": Text { text: Ui.d-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
             }
             Section {
-                sid: "p-studio"; prev: "p-bio"; title: "Status-Studio";
+                sid: "p-board"; prev: "p-bio"; title: "Board";
+                hint: "Zeigt im großen Profil, was du spielst. Mehrere Spiele trennst du mit Kommas.";
+                Text { text: "Lieblingsspiel"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                Rectangle { height: 4px; }
+                Input { placeholder: "Zum Beispiel Minecraft"; text <=> Ui.d-fav-game; max: 48; }
+                Rectangle { height: 10px; }
+                Text { text: "Spiele in Rotation"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                Rectangle { height: 4px; }
+                Input { placeholder: "Was du gerade oft spielst"; text <=> Ui.d-rotation; max: 300; }
+                Rectangle { height: 10px; }
+                Text { text: "Spiele, die ich mag"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                Rectangle { height: 4px; }
+                Input { placeholder: "Alles, was du gern spielst"; text <=> Ui.d-likes; max: 300; }
+            }
+            Section {
+                sid: "p-studio"; prev: "p-board"; title: "Status-Studio";
                 hint: "Zeichne dir deinen eigenen fünften Status.";
                 StatusPage { }
             }

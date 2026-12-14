@@ -9,6 +9,7 @@ import { Ui } from "state.slint";
 import { BadgeItem, TierItem, LadderInfo } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { BadgeRow } from "badgerow.slint";
+import { RarityTag } from "rarity.slint";
 import { Standing, StandingTrack } from "standing.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
@@ -226,13 +227,13 @@ component BadgeTile inherits Rectangle {
 component RarityPill inherits Rectangle {
     in property <string> rarity;
     property <color> tone: rarity == "Legendär" ? #ffc24d : rarity == "Episch" ? #c9a0ff : rarity == "Selten" ? #7fb2ff : #3ddc97;
-    width: rl.preferred-width + 18px;
     height: 22px;
     border-radius: 11px;
     background: tone.with-alpha(0.14);
     border-width: 1px;
     border-color: tone.with-alpha(0.4);
-    rl := Text { text: rarity; color: tone; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    width: rl.preferred-width + 18px;
+    HorizontalLayout { padding-left: 9px; padding-right: 9px; rl := RarityTag { rarity: rarity; } }
 }
 
 component BadgesPage inherits VerticalLayout {
@@ -818,10 +819,10 @@ export component Settings inherits Rectangle {
             { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
               subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-standing", label: "Kontostatus" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
-              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-studio", label: "Status-Studio" }] },
+              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Board" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-code", label: "Code einlösen" }] },
-            { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song",
+            { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",
               subs: [{ id: "c-now", label: "Aktivität" }, { id: "c-links", label: "Verbindungen" }] },
             { id: "privacy", label: "Datenschutz & Sicherheit", icon: Icons.shield, tint: #3ddc97, keywords: "phishing link schutz spam filter freundschaftsanfragen dm",
               subs: [{ id: "pr-links", label: "Link-Schutz" }, { id: "pr-spam", label: "Spamfilter" }, { id: "pr-dms", label: "Direktnachrichten" }, { id: "pr-friends", label: "Freundschaftsanfragen" }] },

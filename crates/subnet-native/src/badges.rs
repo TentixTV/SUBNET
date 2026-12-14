@@ -1,7 +1,8 @@
 //! Badges. Team badges (Founder, Moderator, Supporter, Bug Hunter) come as
 //! codes signed with the SUBNET team key; the app checks the signature with
 //! the public key below, so a code cannot be forged or moved to another
-//! account. Every account made before v1.0 has the Alpha badge.
+//! account. Every account made before v0.5 has the Alpha badge, later ones
+//! the Beta badge.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
@@ -14,11 +15,13 @@ pub struct Badge {
     pub rarity: &'static str,
 }
 
-pub const BADGES: [Badge; 11] = [
+pub const BADGES: [Badge; 13] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
     Badge { id: "moderator", name: "Moderator", desc: "Hält SUBNET sicher und freundlich.", how: "Vom SUBNET-Team vergeben.", rarity: "Episch" },
     Badge { id: "supporter", name: "Early Supporter", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
-    Badge { id: "alpha", name: "Alpha-Tester", desc: "War vor SUBNET v1.0 dabei.", how: "Ein Konto vor v1.0 anlegen.", rarity: "Selten" },
+    Badge { id: "alpha", name: "Alpha-Tester", desc: "War in der Alpha von SUBNET dabei.", how: "Bekommt jedes Konto, das vor v0.5 entstanden ist.", rarity: "Selten" },
+    Badge { id: "beta", name: "Beta-Tester", desc: "War in der Beta von SUBNET dabei.", how: "Bekommt jedes Konto, das ab v0.5 entsteht.", rarity: "Besonders" },
+    Badge { id: "founder-friend", name: "Mit t3x befreundet", desc: "Ist mit t3x befreundet, dem Gründer von SUBNET.", how: "Mit t3x befreundet sein.", rarity: "Episch" },
     Badge { id: "bughunter1", name: "Bug Hunter", desc: "Hat einen Fehler in SUBNET gefunden und gemeldet.", how: "Einen bestätigten Fehler melden.", rarity: "Besonders" },
     Badge { id: "bughunter2", name: "Bug Hunter Elite", desc: "Hat mehrere Fehler gefunden und gemeldet.", how: "Mehrere bestätigte Fehler melden.", rarity: "Selten" },
     Badge { id: "verified", name: "Verifizierter Server", desc: "Besitzt einen vom SUBNET-Team verifizierten Community-Server.", how: "Einen Community-Server beim SUBNET-Team verifizieren lassen.", rarity: "Selten" },
@@ -39,6 +42,15 @@ pub fn art(id: &str) -> Option<&'static [u8]> {
 }
 
 pub const TEAM_KEY: &str = "x4r_iS6RgL05ND7ekZEYce37VhPJoYL7ZpOKCS-cdZY";
+
+/// When v0.5 came out; accounts made from then on get Beta instead of Alpha.
+/// 0 while v0.5 is not out yet.
+pub const BETA_FROM: u64 = 0;
+
+/// "alpha" or "beta", by when the account was made.
+pub fn early(created_at: u64) -> &'static str {
+    if BETA_FROM == 0 || created_at < BETA_FROM { "alpha" } else { "beta" }
+}
 
 pub fn info(id: &str) -> &'static Badge {
     BADGES.iter().find(|b| b.id == id).unwrap_or(&BADGES[3])
@@ -63,13 +75,13 @@ pub fn verify(code: &str, account_id: &str) -> Vec<&'static str> {
         return vec![];
     }
     let list = data["b"].as_array().cloned().unwrap_or_default();
-    BADGES.iter().map(|b| b.id).filter(|id| *id != "alpha" && list.iter().any(|v| v.as_str() == Some(id))).collect()
+    BADGES.iter().map(|b| b.id).filter(|id| !["alpha", "beta", "founder-friend"].contains(id) && list.iter().any(|v| v.as_str() == Some(id))).collect()
 }
 
 /// All badges of an account in display order; only the top Bug Hunter tier shows.
 /// Badges from verified codes plus the ones the SUBNET server gave this account.
-pub fn resolve(codes: &[String], account_id: &str, server: &[String]) -> Vec<&'static str> {
-    let mut got: Vec<&str> = vec!["alpha"];
+pub fn resolve(codes: &[String], account_id: &str, server: &[String], created_at: u64) -> Vec<&'static str> {
+    let mut got: Vec<&str> = vec![early(created_at)];
     got.extend(BADGES.iter().map(|b| b.id).filter(|id| server.iter().any(|s| s == id)));
     for c in codes {
         got.extend(verify(c, account_id));
@@ -91,6 +103,6 @@ mod tests {
     fn forged_codes_grant_nothing() {
         assert!(verify("SNB1.eyJ1IjoiYWJjIiwiYiI6WyJmb3VuZGVyIl19.AAAA", "abc").is_empty());
         assert!(verify("nonsense", "abc").is_empty());
-        assert_eq!(resolve(&[], "abc", &[]), vec!["alpha"]);
+        assert_eq!(resolve(&[], "abc", &[], 0), vec!["alpha"]);
     }
 }

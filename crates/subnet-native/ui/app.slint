@@ -1,4 +1,6 @@
-import { BadgeTip } from "badgerow.slint";
+import { BadgeTip, BadgeOverview } from "badgerow.slint";
+import { ProfileView } from "profileview.slint";
+import { IncomingCall, CallPill } from "callview.slint";
 import { UserCard, AddToChatDialog } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
@@ -297,6 +299,10 @@ export component AppWindow inherits Window {
         if signed-in && Ui.card-open: TouchArea { clicked => { Ui.card-open = false; } }
         if signed-in && Ui.card-open: UserCard { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.add-open: AddToChatDialog { }
+        if signed-in && Ui.pv-open: ProfileView { width: parent.width; height: parent.height; }
+        if signed-in && Ui.call-state != "" && Ui.call-state != "in" && !(Ui.view == "dm" && Ui.dm-id == Ui.call-peer.id): CallPill { x: (parent.width - self.width) / 2; y: parent.height - 128px; }
+        if signed-in && Ui.call-state == "in": IncomingCall { x: parent.width - self.width - 24px; y: parent.height - self.height - 24px; }
+        if signed-in && Ui.badge-list-open: BadgeOverview { width: parent.width; height: parent.height; }
         if signed-in: BadgeTip { area-w: parent.width; }
         if signed-in && Ui.ctx-kind == "user": TouchArea {
             pointer-event(e) => { if e.kind == PointerEventKind.down { Ui.ctx-kind = ""; } }

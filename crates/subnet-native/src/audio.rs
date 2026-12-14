@@ -75,6 +75,11 @@ impl MicTest {
     /// Opens the microphone (or the default one) and starts the chain. With
     /// `listen`, the cleaned voice plays on the output device.
     pub fn start(input: Option<&str>, output: Option<&str>, s: &Settings, listen: bool) -> Result<Self, String> {
+        Self::open(input, output, s, listen, None)
+    }
+
+    /// Like `start`, and every cleaned 10 ms frame (48 kHz mono) also goes to `tap`.
+    pub fn open(input: Option<&str>, output: Option<&str>, s: &Settings, listen: bool, tap: Option<Tap>) -> Result<Self, String> {
         let host = cpal::default_host();
         let device = input
             .and_then(|n| host.input_devices().ok()?.find(|d| d.to_string() == n))
@@ -92,6 +97,7 @@ impl MicTest {
         let meter = Arc::new(Meter { raw: AtomicU32::new(0), clean: AtomicU32::new(0), voice: AtomicBool::new(false) });
         let queue = Arc::new(Mutex::new(VecDeque::<f32>::with_capacity(RATE as usize)));
         let mut chain = Chain::new(config.sample_rate(), config.channels() as usize, params.clone(), meter.clone(), listen.then(|| queue.clone()));
+        chain.tap = tap;
         let cfg: cpal::StreamConfig = config.clone().into();
         let stream = match config.sample_format() {
             SampleFormat::F32 => build::<f32>(&device, &cfg, move |d| chain.push(d.iter().copied())),
@@ -174,7 +180,11 @@ struct Chain {
     params: Arc<Params>,
     meter: Arc<Meter>,
     queue: Option<Arc<Mutex<VecDeque<f32>>>>,
+    tap: Option<Tap>,
 }
+
+/// Gets each cleaned frame of the microphone.
+pub type Tap = Box<dyn FnMut(&[f32]) + Send>;
 
 impl Chain {
     fn new(rate: u32, channels: usize, params: Arc<Params>, meter: Arc<Meter>, queue: Option<Arc<Mutex<VecDeque<f32>>>>) -> Self {
@@ -194,6 +204,7 @@ impl Chain {
             params,
             meter,
             queue,
+            tap: None,
         }
     }
 
@@ -283,6 +294,9 @@ impl Chain {
         store(&self.meter.clean, meter(clean));
         self.meter.voice.store(self.hold > 0, Ordering::Relaxed);
 
+        if let Some(t) = &mut self.tap {
+            t(&buf);
+        }
         if let Some(q) = &self.queue {
             if let Ok(mut q) = q.lock() {
                 if q.len() > RATE as usize / 4 {
@@ -291,6 +305,54 @@ impl Chain {
                 q.extend(buf.iter());
             }
         }
+    }
+}
+
+/// Plays what comes in from the other side of a call.
+pub struct Speaker {
+    _sink: MixerDeviceSink,
+}
+
+impl Speaker {
+    /// Opens the output device (or the default) and plays 48 kHz mono samples from `queue`.
+    pub fn open(output: Option<&str>, queue: Arc<Mutex<VecDeque<f32>>>, volume: Arc<AtomicU32>) -> Option<Self> {
+        let host = cpal::default_host();
+        let dev = output.and_then(|n| host.output_devices().ok()?.find(|d| d.to_string() == n));
+        let mut sink = match dev {
+            Some(d) => DeviceSinkBuilder::from_device(d).ok().and_then(|b| b.open_sink_or_fallback().ok()),
+            None => DeviceSinkBuilder::open_default_sink().ok(),
+        }?;
+        sink.log_on_drop(false);
+        sink.mixer().add(Remote { queue, volume });
+        Some(Self { _sink: sink })
+    }
+}
+
+struct Remote {
+    queue: Arc<Mutex<VecDeque<f32>>>,
+    volume: Arc<AtomicU32>,
+}
+
+impl Iterator for Remote {
+    type Item = rodio::Sample;
+    fn next(&mut self) -> Option<rodio::Sample> {
+        let s = self.queue.lock().ok().and_then(|mut q| q.pop_front()).unwrap_or(0.0);
+        Some((s * load(&self.volume)) as rodio::Sample)
+    }
+}
+
+impl Source for Remote {
+    fn current_span_len(&self) -> Option<usize> {
+        None
+    }
+    fn channels(&self) -> rodio::ChannelCount {
+        NonZero::new(1).unwrap()
+    }
+    fn sample_rate(&self) -> rodio::SampleRate {
+        NonZero::new(RATE).unwrap()
+    }
+    fn total_duration(&self) -> Option<Duration> {
+        None
     }
 }
 

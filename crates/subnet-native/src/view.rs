@@ -134,6 +134,8 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
             )),
             pinned: data.pins.iter().any(|p| *p == m.id),
             bookmarked: data.bookmarks.iter().any(|b| *b == m.id),
+            call_kind: call_note(&m.content, mine).0.into(),
+            call_text: call_note(&m.content, mine).1.into(),
             reply_author: reply_of(m, me, data).0.into(),
             reply_text: reply_of(m, me, data).1.into(),
             sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
@@ -272,5 +274,26 @@ fn reply_of(m: &subnet_core::userdata::Message, me: &Account, data: &UserData) -
             (who, if crate::gifs::is_gif_message(&x.content) { "GIF".into() } else { text })
         }
         None => ("".into(), "Die Nachricht gibt es nicht mehr.".into()),
+    }
+}
+
+/// A call note in a chat: "call:missed:video" or "call:done:voice:125".
+pub fn call_note(content: &str, mine: bool) -> (String, String) {
+    let mut p = content.trim().split(':');
+    if p.next() != Some("call") {
+        return (String::new(), String::new());
+    }
+    let kind = p.next().unwrap_or_default();
+    let video = p.next() == Some("video");
+    let what = if video { "Videoanruf" } else { "Anruf" };
+    match kind {
+        "missed" if mine => ("missed".into(), format!("{what} nicht angenommen")),
+        "missed" => ("missed".into(), format!("Verpasster {what}")),
+        "done" => {
+            let secs: u64 = p.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            let span = if secs >= 3600 { format!("{} Std. {} Min.", secs / 3600, secs % 3600 / 60) } else if secs >= 60 { format!("{} Min.", secs / 60) } else { format!("{secs} Sek.") };
+            ("done".into(), format!("{what}, {span}"))
+        }
+        _ => (String::new(), String::new()),
     }
 }

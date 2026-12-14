@@ -79,6 +79,16 @@ pub struct Looks {
     pub banner_v: i64,
     pub accent: String,
     pub bio: String,
+    /// Badges the server shows for this account, with "founder-friend" when it is friends with the founder.
+    pub badges: Vec<String>,
+    pub created_at: u64,
+    pub fav_game: String,
+    pub rotation: Vec<String>,
+    pub likes: Vec<String>,
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array().map(|l| l.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default()
 }
 
 fn looks(v: &Value) -> Looks {
@@ -88,6 +98,17 @@ fn looks(v: &Value) -> Looks {
         banner_v: a["banner_v"].as_i64().unwrap_or(0),
         accent: a["accent"].as_str().unwrap_or_default().to_string(),
         bio: a["bio"].as_str().unwrap_or_default().to_string(),
+        badges: {
+            let mut b: Vec<String> = a["badges"].as_array().map(|l| l.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+            if a["founder_friend"].as_bool().unwrap_or(false) {
+                b.push("founder-friend".into());
+            }
+            b
+        },
+        created_at: a["created_at"].as_u64().unwrap_or(0),
+        fav_game: a["board"]["fav"].as_str().unwrap_or_default().to_string(),
+        rotation: strings(&a["board"]["rotation"]),
+        likes: strings(&a["board"]["likes"]),
     }
 }
 
@@ -187,6 +208,19 @@ pub fn set_contact(token: &str, email: &str, phone: &str) -> Result<(), NetError
 
 pub fn set_profile(token: &str, display_name: &str, bio: &str, accent: &str) -> Result<(), NetError> {
     call("POST", "/v1/me/profile", Some(token), Some(json!({ "display_name": display_name, "bio": bio, "accent": accent }))).map(|_| ())
+}
+
+pub fn set_board(token: &str, fav: &str, rotation: &[String], likes: &[String]) -> Result<(), NetError> {
+    call("POST", "/v1/me/board", Some(token), Some(json!({ "fav": fav, "rotation": rotation, "likes": likes }))).map(|_| ())
+}
+
+/// Friends you share with someone: id, display name, username, accent.
+pub fn mutual(token: &str, id: &str) -> Result<Vec<(String, String, String, String)>, NetError> {
+    let v = call("GET", &format!("/v1/users/{id}/mutual"), Some(token), None)?;
+    Ok(v["friends"]
+        .as_array()
+        .map(|l| l.iter().map(|p| (p["id"].as_str().unwrap_or_default().to_string(), p["display_name"].as_str().unwrap_or_default().to_string(), p["username"].as_str().unwrap_or_default().to_string(), p["accent"].as_str().unwrap_or_default().to_string())).collect())
+        .unwrap_or_default())
 }
 
 pub fn admin_create(token: &str, username: &str, display_name: &str, email: &str, phone: &str, password: &str, bio: &str) -> Result<String, NetError> {

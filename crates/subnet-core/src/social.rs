@@ -46,6 +46,19 @@ pub struct Friend {
     pub ignored: bool,
     /// No notices until this time (u64::MAX: until you turn it back on).
     pub muted_until: u64,
+    /// Badges the server shows for them.
+    #[serde(default)]
+    pub badges: Vec<String>,
+    /// When their account was made.
+    #[serde(default)]
+    pub created: u64,
+    /// Their profile board.
+    #[serde(default)]
+    pub fav_game: String,
+    #[serde(default)]
+    pub rotation: Vec<String>,
+    #[serde(default)]
+    pub likes: Vec<String>,
 }
 
 impl Friend {

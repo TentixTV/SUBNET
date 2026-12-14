@@ -2,6 +2,7 @@ import { Theme } from "theme.slint";
 import { Ui } from "state.slint";
 import { ProfileBadge } from "types.slint";
 import { BadgeIcon } from "badge.slint";
+import { RarityTag, RarityMark, Rarity } from "rarity.slint";
 
 // One badge in a profile row. It lifts a little under the mouse and asks
 // for the floating tooltip.
@@ -46,53 +47,127 @@ component RowBadge inherits Rectangle {
 }
 
 // Badges in one line inside a soft pill. When there are more than fit,
-// "+N" shows; hovering it opens the row so every badge is visible.
+// "+N" shows; a click on it opens the overview of all of them.
 export component BadgeRow inherits Rectangle {
     in property <[ProfileBadge]> items: Ui.profile-badges;
     in property <int> shown: 6;
     in property <length> size: 20px;
-    property <length> step: size + 6px;
-    property <bool> open: plus.has-hover || (open-latch && area.has-hover);
-    property <bool> open-latch;
-    changed open => { if open { open-latch = true; } }
-    property <int> per-row: max(1, floor((self.width - 12px + 6px) / step));
-    property <int> extra: max(0, items.length - shown);
-    property <int> visible-count: open || extra == 0 ? items.length : shown;
-    property <int> slots: visible-count + (extra > 0 && !open ? 1 : 0);
-    property <int> rows: open ? ceil(items.length / per-row) : 1;
-    visible: items.length > 0;
-    width: open ? min(self.max-w, 12px + per-row-open * step - 6px) : 12px + slots * step - 6px + (extra > 0 && !open ? 8px : 0px);
     in property <length> max-w: 260px;
-    property <int> per-row-open: min(items.length, max(1, floor((max-w - 12px + 6px) / step)));
-    height: items.length == 0 ? 0px : 8px + rows * step - 6px + 0px;
+    property <length> step: size + 6px;
+    property <int> fit: max(1, floor((max-w - 12px - size - 8px) / step));
+    property <int> cap: min(shown, fit);
+    property <int> extra: max(0, items.length - cap);
+    property <int> visible-count: extra == 0 ? items.length : cap;
+    visible: items.length > 0;
+    width: 12px + visible-count * step - 6px + (extra > 0 ? size + 14px : 0px);
+    height: items.length == 0 ? 0px : size + 8px;
     border-radius: 8px;
     background: Theme.rail.with-alpha(0.7);
     border-width: 1px;
     border-color: Theme.line;
-    animate width, height { duration: Theme.fast; easing: ease-out; }
-    clip: true;
-    area := TouchArea {
-        changed has-hover => { if !self.has-hover { open-latch = false; } }
-    }
     for b[i] in items: RowBadge {
         visible: i < visible-count;
         b: b;
         size: root.size;
-        x: 6px + Math.mod(i, open ? per-row-open : 999) * step;
-        y: 4px + (open ? floor(i / per-row-open) : 0) * step;
+        x: 6px + i * step;
+        y: 4px;
     }
-    if extra > 0 && !open: Rectangle {
-        x: 6px + shown * step;
+    if extra > 0: Rectangle {
+        x: 6px + visible-count * step;
         y: 4px;
         width: size + 8px;
         height: size;
         border-radius: size / 2;
-        background: Theme.hover;
+        background: plus.has-hover ? Theme.orbit.with-alpha(0.35) : Theme.hover;
+        animate background { duration: Theme.fast; }
         Text { text: "+" + extra; color: Theme.starlight; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        plus := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                Ui.tip-on = false;
+                Ui.badge-list = items;
+                Ui.badge-list-open = true;
+            }
+        }
     }
-    plus := TouchArea {
-        x: 6px + shown * step;
-        width: extra > 0 && !open ? size + 8px : 0px;
+}
+
+// Every badge of one person at once, big and with what each one means.
+export component BadgeOverview inherits Rectangle {
+    property <[ProfileBadge]> items: Ui.badge-list;
+    property <int> cols: 3;
+    property <length> card-w: 180px;
+    property <length> card-h: 196px;
+    property <length> gap: 12px;
+    property <float> pop: 0;
+    init => { pop = 1; }
+    animate pop { duration: Theme.calm ? 0ms : 200ms; easing: ease-out; }
+    background: #000000a0;
+    opacity: pop;
+    TouchArea { clicked => { Ui.badge-list-open = false; } }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if e.text == Key.Escape { Ui.badge-list-open = false; return accept; }
+            return reject;
+        }
+    }
+    box := Rectangle {
+        width: cols * card-w + (cols - 1) * gap + 48px;
+        height: min(root.height - 80px, 84px + ceil(items.length / cols) * (card-h + gap) + 12px);
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2 + 14px * (1 - pop);
+        border-radius: 16px;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 30px;
+        drop-shadow-color: #000000b0;
+        clip: true;
+        TouchArea { }
+        Text { x: 24px; y: 20px; text: items.length > 0 ? "Abzeichen von " + items[0].owner : "Abzeichen"; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 800; }
+        Text { x: 24px; y: 46px; text: items.length + (items.length == 1 ? " Abzeichen" : " Abzeichen") + ", fahr über eines für mehr."; color: Theme.mist; font-size: 13px; }
+        Rectangle {
+            x: parent.width - 42px; y: 16px; width: 28px; height: 28px; border-radius: 8px;
+            background: cx.has-hover ? Theme.hover : transparent;
+            Text { text: "✕"; color: Theme.mist; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+            cx := TouchArea { mouse-cursor: pointer; clicked => { Ui.badge-list-open = false; } }
+        }
+        Flickable {
+            x: 24px; y: 78px; width: parent.width - 48px; height: parent.height - 90px;
+            viewport-height: ceil(items.length / cols) * (card-h + gap);
+            for b[i] in items: Rectangle {
+                property <bool> over: ct.has-hover;
+                x: Math.mod(i, cols) * (card-w + gap);
+                y: floor(i / cols) * (card-h + gap) - (over ? 3px : 0px);
+                animate y { duration: Theme.fast; easing: ease-out; }
+                width: card-w;
+                height: card-h;
+                border-radius: 14px;
+                background: over ? Theme.hover : Theme.rail;
+                border-width: 1px;
+                border-color: over ? Rarity.tone(b.rarity).with-alpha(0.55) : Theme.line;
+                animate background, border-color { duration: Theme.fast; }
+                ct := TouchArea { }
+                BadgeIcon {
+                    x: (parent.width - 72px) / 2; y: 14px;
+                    size: 72px;
+                    live: over;
+                    id: b.id; has-img: b.has-img; img: b.img; fx: b.fx;
+                }
+                VerticalLayout {
+                    y: 94px; height: parent.height - 100px;
+                    padding-left: 10px; padding-right: 10px;
+                    spacing: 2px;
+                    alignment: start;
+                    if b.kicker != "": Text { text: b.kicker; color: Theme.mist; font-size: 11.5px; horizontal-alignment: center; }
+                    Text { text: b.name; color: Theme.starlight; font-family: Theme.display; font-size: 14.5px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+                    if b.sub != "": Text { text: b.sub; color: Theme.mist; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; max-height: 32px; overflow: elide; }
+                    Rectangle { height: 4px; }
+                    if b.rarity != "": RarityTag { rarity: b.rarity; font: 11.5px; }
+                }
+            }
+        }
     }
 }
 
@@ -241,5 +316,7 @@ export component BadgeTip inherits Rectangle {
             if Ui.tip.dur != "": Text { text: "(" + Ui.tip.dur + ")"; color: Theme.mist-dim; font-size: 11.5px; vertical-alignment: center; }
         }
         if Ui.tip.sub != "": Text { text: Ui.tip.sub; color: Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+        if Ui.tip.rarity != "": Rectangle { height: 4px; }
+        if Ui.tip.rarity != "": RarityTag { rarity: Ui.tip.rarity; }
     }
 }

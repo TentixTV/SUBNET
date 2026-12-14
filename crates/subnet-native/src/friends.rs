@@ -13,6 +13,28 @@ use crate::{activity::Activity, view, App, FriendItem};
 const TEST_SONGS: &[(&str, &str)] = &[("Orbit", "Neon Drift"), ("Nachtflug", "Lumen"), ("Signal", "Kairo Waves"), ("Funkstille", "Polarlicht"), ("Sternstaub", "Velvet Grid")];
 const SONG_SECS: u64 = 200;
 
+/// A game tile: its first letters and a colour that always comes out the same for that name.
+pub fn game(name: &str) -> crate::GameItem {
+    let h = name.to_lowercase().bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
+    const TONES: [&str; 10] = ["#7c4dff", "#ff5fa2", "#2ec4d6", "#ffb020", "#3ddc97", "#ff6b4a", "#5b8cff", "#c86bff", "#e0508f", "#1db9a0"];
+    crate::GameItem { name: name.into(), initials: view::initials(name).into(), tone: view::color(TONES[(h % 10) as usize]) }
+}
+
+fn games(list: &[String]) -> slint::ModelRc<crate::GameItem> {
+    slint::ModelRc::new(slint::VecModel::from(list.iter().map(|g| game(g)).collect::<Vec<_>>()))
+}
+
+/// How long something lasted: "2 Std. 5 Min.", "12 Min." or "unter einer Minute".
+pub fn span(secs: u64) -> String {
+    if secs >= 3600 {
+        format!("{} Std. {} Min.", secs / 3600, (secs % 3600) / 60)
+    } else if secs >= 60 {
+        format!("{} Min.", secs / 60)
+    } else {
+        "unter einer Minute".into()
+    }
+}
+
 pub fn elapsed(since: u64) -> String {
     let s = subnet_core::account::now_secs().saturating_sub(since);
     if s >= 3600 {
@@ -41,11 +63,19 @@ fn put_activity(it: &mut FriendItem, a: &Activity) {
 /// Your own activity, filtered by the settings.
 pub fn mine(app: &App, d: &UserData) -> Option<Activity> {
     let a = app.act_now.clone()?;
-    match a.kind.as_str() {
-        "game" if d.settings.show_games => Some(a),
-        "music" if d.settings.show_music => Some(a),
-        _ => None,
+    let ok = |x: &Activity| match x.kind.as_str() {
+        "game" => d.settings.show_games,
+        "music" => d.settings.show_music,
+        _ => false,
+    };
+    // only what you share, the first one leads and the rest rides along
+    let mut list: Vec<Activity> = std::iter::once(a.clone()).chain(a.also.iter().cloned()).filter(|x| ok(x)).collect();
+    if list.is_empty() {
+        return None;
     }
+    let mut first = list.remove(0);
+    first.also = list.into_iter().map(|mut x| { x.also.clear(); x }).collect();
+    Some(first)
 }
 
 pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> FriendItem {
@@ -68,6 +98,12 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         since: crate::member_since(f.since).into(),
         test: f.test,
         role: if server_members.contains(&f.id) { "member".into() } else { SharedString::new() },
+        badges: slint::ModelRc::new(slint::VecModel::from(crate::others_badges(f))),
+        joined: if f.created > 0 { crate::member_since(f.created).into() } else { SharedString::new() },
+        has_fav: !f.fav_game.is_empty(),
+        fav: game(&f.fav_game),
+        rotation: games(&f.rotation),
+        likes: games(&f.likes),
         ..Default::default()
     };
     it.remote = f.from_server && !f.test && app.accounts.get(&f.id).is_err();
@@ -129,7 +165,17 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
     // unread direct messages and the newest line
     let mark = app.read.get(&format!("dm:{}", f.id)).copied().unwrap_or(0);
     it.unread = d.dms.iter().filter(|m| m.channel_id == f.id && m.author_id == f.id && m.created_at > mark).count() as i32;
-    it.last = d.dms.iter().rev().find(|m| m.channel_id == f.id).map(|m| m.content.chars().take(60).collect::<String>()).unwrap_or_default().into();
+    it.last = d
+        .dms
+        .iter()
+        .rev()
+        .find(|m| m.channel_id == f.id)
+        .map(|m| {
+            let (kind, text) = crate::view::call_note(&m.content, m.author_id != f.id);
+            if kind.is_empty() { m.content.chars().take(60).collect::<String>() } else { text }
+        })
+        .unwrap_or_default()
+        .into();
     it
 }
 
@@ -152,6 +198,11 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
         state: "friend".into(),
         me: true,
         role: if owner { "owner".into() } else { SharedString::new() },
+        joined: crate::member_since(me.created_at).into(),
+        has_fav: !d.profile.fav_game.is_empty(),
+        fav: game(&d.profile.fav_game),
+        rotation: games(&d.profile.rotation),
+        likes: games(&d.profile.likes),
         ..Default::default()
     };
     if let Some(img) = app.image(&d.profile.avatar) {

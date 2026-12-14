@@ -58,13 +58,57 @@ function taps() {
   return bus;
 }
 
+/** A kalimba-like tine: round fundamental, a quick bright edge that fades at once. */
+function tine(freq, { decay = 0.3 } = {}) {
+  let p = 0;
+  return (t) => {
+    p += (TAU * freq) / SR;
+    const on = t < 0.002 ? t / 0.002 : 1;
+    const v = Math.sin(p) + 0.32 * Math.sin(2 * p) * Math.exp(-t / 0.05) + 0.1 * Math.sin(5.4 * p) * Math.exp(-t / 0.012);
+    return v * on * Math.exp(-t / decay);
+  };
+}
+
+/** Two warm tines rising a fifth, the second rings a little longer, in a small soft room. */
+function chime() {
+  const length = 0.9;
+  const bus = new Bus(length);
+  const send = new Bus(length);
+  const notes = [[0, 783.99, 0.16, 0.8, -0.08], [0.085, 1174.66, 0.34, 1, 0.08]];
+  for (const [at, f, decay, g, pan] of notes) {
+    const v = lowpass(tine(f, { decay }), () => 4200, 0.7);
+    bus.add(at, length - at, v, pan, 0.36 * g);
+    send.add(at, length - at, v, pan, 0.36 * g * 0.22);
+  }
+  // a little body under the first note, felt more than heard
+  bus.add(0, 0.3, lowpass(soft(392, { decay: 0.09, warmth: 0.05 }), () => 900, 0.7), 0, 0.12);
+  bus.mix(reverb(send, { room: 0.45, damp: 0.6 }), 1);
+  return bus;
+}
+
+/** The ringing of a call: four tines up and one answering back, plays every two seconds. */
+function ring() {
+  const length = 1.7;
+  const bus = new Bus(length);
+  const send = new Bus(length);
+  const notes = [[0, 587.33, 0.22, 0.8, -0.15], [0.12, 739.99, 0.22, 0.85, -0.05], [0.24, 880, 0.24, 0.9, 0.05], [0.36, 1174.66, 0.42, 1, 0.15], [0.72, 880, 0.5, 0.7, 0]];
+  for (const [at, f, decay, g, pan] of notes) {
+    const v = lowpass(tine(f, { decay }), () => 3800, 0.7);
+    bus.add(at, length - at, v, pan, 0.3 * g);
+    send.add(at, length - at, v, pan, 0.3 * g * 0.25);
+  }
+  bus.mix(reverb(send, { room: 0.5, damp: 0.6 }), 1);
+  return bus;
+}
+
 // Low and mellow on purpose: D minor, fourths and fifths, heavily muffled,
 // so the cues sit under a conversation instead of chirping over it.
 const A3 = 220, D4 = 293.66, F4 = 349.23;
 
 const dark = { gap: 0.075, decay: 0.12, last: 0.3, cutoff: 1100, room: 0.4, wet: 0.2, length: 0.85, gain: 0.32 };
 const sounds = {
-  message: () => taps(),
+  message: () => chime(),
+  ring: () => ring(),
   mute: () => run([D4, A3], dark),
   unmute: () => run([A3, D4], dark),
   deafen: () => run([F4, D4, A3], { ...dark, cutoff: 900 }),
@@ -77,7 +121,7 @@ const sounds = {
 const outDir = process.argv[2] ?? "assets/sounds/ui";
 mkdirSync(outDir, { recursive: true });
 for (const [name, make] of Object.entries(sounds)) {
-  const bus = master(make(), { fade: 0.12, peakDb: name === "message" ? -9 : -10 });
+  const bus = master(make(), { fade: 0.12, peakDb: name === "message" || name === "ring" ? -11 : -10 });
   report(name, bus);
   writeFileSync(join(outDir, `${name}.wav`), wav(bus));
 }

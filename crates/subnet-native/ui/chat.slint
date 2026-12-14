@@ -7,6 +7,7 @@ import { Stickers } from "stickers.slint";
 import { GiftArt } from "gift.slint";
 import { StatusEmojiPicker } from "userbar.slint";
 import { Panel, MenuItem } from "parts.slint";
+import { CallStage } from "callview.slint";
 
 // Plays decoded GIF frames on its own clock.
 export component GifView inherits Rectangle {
@@ -485,11 +486,28 @@ component MessageRow inherits Rectangle {
                         source: Stickers.list[m.sticker].img;
                     }
                     if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
+                    if !editing && m.call-kind != "": HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            height: 44px;
+                            width: ct.preferred-width + 58px;
+                            border-radius: 12px;
+                            background: m.call-kind == "missed" ? #ff4d6d18 : #3ddc9714;
+                            border-width: 1px;
+                            border-color: m.call-kind == "missed" ? #ff4d6d55 : #3ddc9750;
+                            Rectangle {
+                                x: 8px; y: 8px; width: 28px; height: 28px; border-radius: 14px;
+                                background: m.call-kind == "missed" ? #ff4d6d : #3ddc97;
+                                Icon { x: 6px; y: 6px; d: Icons.phone; size: 16px; tint: white; }
+                            }
+                            ct := Text { x: 46px; height: parent.height; text: m.call-text; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+                        }
+                    }
                     if !editing && m.has-cemoji: HorizontalLayout {
                         alignment: start;
                         Image { width: 56px; height: 56px; source: m.cemoji; image-fit: contain; }
                     }
-                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji: Rectangle {
+                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && m.call-kind == "": Rectangle {
                       height: stx.preferred-height;
                       stx := StyledText {
                         width: parent.width;
@@ -676,11 +694,16 @@ export component ChannelView inherits Rectangle {
         Rectangle { y: 49px; height: 1px; background: Theme.line; }
     }
 
+    // a call with this person sits between header and messages
+    property <bool> calling: dm && Ui.call-state != "" && Ui.call-state != "in" && Ui.call-peer.id == Ui.dm-id;
+    if calling: CallStage { y: 50px; width: parent.width; }
+    property <length> stage-h: calling ? (Ui.call-video || Ui.call-their-cam ? 340px : 240px) : 0px;
+
     // Stays glued to the newest message while pictures and GIFs load in.
     property <bool> stick: true;
     flick := Flickable {
-        y: 50px;
-        height: parent.height - 50px - 92px;
+        y: 50px + stage-h;
+        height: parent.height - 50px - 92px - stage-h;
         content-height: max(msgs.preferred-height, self.height);
         changed content-y => { stick = self.content-y <= self.height - self.content-height + 60px; }
         changed content-height => { if stick { jump(); } }

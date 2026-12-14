@@ -1,0 +1,184 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar } from "widgets.slint";
+import { Ui } from "state.slint";
+
+component RoundBtn inherits Rectangle {
+    in property <string> icon;
+    in property <color> tone: #ffffff22;
+    in property <color> tint: white;
+    in property <bool> slash;
+    in property <string> tip;
+    callback clicked();
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    background: t.pressed ? tone.darker(20%) : t.has-hover ? tone.brighter(15%) : tone;
+    animate background { duration: Theme.fast; }
+    Icon { x: 15px; y: 15px; d: icon; size: 22px; tint: tint; }
+    if slash: Rectangle {
+        x: 14px; y: 25px; width: 24px; height: 2.5px; border-radius: 1.25px;
+        background: tint;
+        transform-rotation: 45deg;
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// One side of the call: their camera, or their picture with a ring while they talk.
+component Tile inherits Rectangle {
+    in property <string> initials;
+    in property <color> accent;
+    in property <bool> has-img;
+    in property <image> img;
+    in property <bool> has-video;
+    in property <image> video;
+    in property <bool> talking;
+    in property <bool> muted;
+    in property <string> label;
+    property <float> clock: animation-tick() / 1ms;
+    border-radius: 16px;
+    background: #0c0a12;
+    clip: true;
+    border-width: talking ? 2px : 1px;
+    border-color: talking ? #3ddc97 : #ffffff14;
+    animate border-color { duration: 120ms; }
+    if has-video: Image {
+        width: parent.width;
+        height: parent.height;
+        source: video;
+        image-fit: cover;
+    }
+    if !has-video: Rectangle {
+        background: @linear-gradient(160deg, accent.darker(55%) 0%, #0c0a12 100%);
+        // a soft pulse while the person talks
+        Rectangle {
+            property <length> s: min(parent.width, parent.height) * 0.42;
+            width: s + (talking ? 14px + 6px * Math.sin(clock * 0.6deg) : 0px);
+            height: self.width;
+            border-radius: self.width / 2;
+            background: #3ddc9733;
+            animate width { duration: 120ms; }
+        }
+        Avatar {
+            size: min(parent.width, parent.height) * 0.42;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            name: initials; accent: accent; has-image: has-img; image: img;
+        }
+    }
+    Rectangle {
+        x: 10px; y: parent.height - 34px; height: 24px; width: lb.preferred-width + (muted ? 34px : 16px);
+        border-radius: 12px;
+        background: #000000a0;
+        lb := Text { x: 8px; height: parent.height; text: label; color: white; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+        if muted: Icon { x: parent.width - 22px; y: 5px; d: Icons.mic; size: 14px; tint: #ff4d6d; }
+    }
+}
+
+// The call above a direct chat: both sides, the time and the buttons.
+export component CallStage inherits Rectangle {
+    property <bool> live: Ui.call-state == "live";
+    property <float> clock: animation-tick() / 1ms;
+    height: Ui.call-video || Ui.call-their-cam ? 340px : 240px;
+    background: #08070d;
+    clip: true;
+    // the two tiles
+    property <length> tw: min((self.width - 60px) / 2, (self.height - 100px) * 16 / 9);
+    property <length> th: self.height - 100px;
+    Tile {
+        x: (parent.width - 2 * tw - 16px) / 2; y: 18px; width: tw; height: th;
+        initials: Ui.call-peer.initials; accent: Ui.call-peer.accent; has-img: Ui.call-peer.has-image; img: Ui.call-peer.img;
+        has-video: live && Ui.call-their-cam && Ui.call-has-their-img; video: Ui.call-their-img;
+        talking: live && Ui.call-their-talk; muted: live && !Ui.call-their-mic;
+        label: Ui.call-peer.name;
+        opacity: live ? 1 : 0.55 + 0.25 * Math.sin(clock * 0.25deg);
+    }
+    Tile {
+        x: (parent.width - 2 * tw - 16px) / 2 + tw + 16px; y: 18px; width: tw; height: th;
+        initials: Ui.initials; accent: Ui.accent; has-img: Ui.has-avatar; img: Ui.avatar;
+        has-video: Ui.call-cam && Ui.call-has-my-img; video: Ui.call-my-img;
+        talking: Ui.call-my-talk; muted: !Ui.call-mic;
+        label: "Du";
+    }
+    Text {
+        x: 0; y: parent.height - 74px; width: parent.width; height: 16px;
+        text: live ? Ui.call-time : Ui.call-state == "out" ? "Klingelt bei " + Ui.call-peer.name + " …" : "Verbinde …";
+        color: #ffffffb0; font-size: 12.5px; font-weight: 700; horizontal-alignment: center;
+    }
+    HorizontalLayout {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - 56px;
+        width: self.preferred-width;
+        height: 52px;
+        spacing: 14px;
+        RoundBtn { icon: Icons.mic; slash: !Ui.call-mic; tone: Ui.call-mic ? #ffffff1f : #ffffffee; tint: Ui.call-mic ? white : #16131f; clicked => { Ui.call-toggle-mic(); } }
+        RoundBtn { icon: Icons.video; slash: !Ui.call-cam; tone: Ui.call-cam ? #ffffffee : #ffffff1f; tint: Ui.call-cam ? #16131f : white; clicked => { Ui.call-toggle-cam(); } }
+        RoundBtn { icon: Icons.phone; tone: #ff4d6d; clicked => { Ui.call-hangup(); } }
+    }
+}
+
+// Someone is calling: their picture, who it is, take it or not.
+export component IncomingCall inherits Rectangle {
+    property <float> clock: animation-tick() / 1ms;
+    property <float> pop: 0;
+    init => { pop = 1; }
+    animate pop { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
+    width: 260px;
+    height: 300px;
+    border-radius: 22px;
+    background: @linear-gradient(170deg, Ui.call-peer.accent.darker(45%) 0%, #110e18 75%);
+    border-width: 1px;
+    border-color: #ffffff22;
+    drop-shadow-blur: 40px;
+    drop-shadow-color: #000000c0;
+    opacity: pop;
+    TouchArea { }
+    for i in 3: Rectangle {
+        property <float> ph: Math.mod(clock / 1800 + i / 3, 1);
+        x: (parent.width - self.width) / 2;
+        y: 98px - self.height / 2;
+        width: 96px + 90px * ph;
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: 2px;
+        border-color: #3ddc97;
+        opacity: (1 - ph) * 0.6;
+    }
+    Avatar {
+        x: (parent.width - 96px) / 2; y: 50px; size: 96px;
+        name: Ui.call-peer.initials; accent: Ui.call-peer.accent; has-image: Ui.call-peer.has-image; image: Ui.call-peer.img;
+    }
+    Text { y: 162px; width: parent.width; text: Ui.call-peer.name; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; horizontal-alignment: center; }
+    Text { y: 190px; width: parent.width; text: Ui.call-video ? "Videoanruf …" : "Ruft dich an …"; color: #ffffffa8; font-size: 13.5px; horizontal-alignment: center; }
+    RoundBtn { x: 58px; y: 226px; icon: Icons.phone; tone: #ff4d6d; clicked => { Ui.call-decline(); } }
+    RoundBtn { x: parent.width - 110px; y: 226px; icon: Ui.call-video ? Icons.video : Icons.phone; tone: #3ddc97; clicked => { Ui.call-accept(); } }
+}
+
+// A small reminder of the running call while you look at something else.
+export component CallPill inherits Rectangle {
+    height: 40px;
+    width: row.preferred-width + 24px;
+    border-radius: 20px;
+    background: #1a3b2c;
+    border-width: 1px;
+    border-color: #3ddc9770;
+    drop-shadow-blur: 18px;
+    drop-shadow-color: #00000080;
+    ta := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(Ui.call-peer.id); } }
+    row := HorizontalLayout {
+        x: 12px;
+        spacing: 10px;
+        alignment: start;
+        Rectangle { width: 10px; Rectangle { y: (parent.height - 10px) / 2; height: 10px; border-radius: 5px; background: #3ddc97; } }
+        Text { text: (Ui.call-state == "live" ? "Im Anruf mit " : "Ruft ") + Ui.call-peer.name + (Ui.call-state == "live" ? "  ·  " + Ui.call-time : " …"); color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+        Rectangle {
+            width: 28px;
+            Rectangle {
+                y: (parent.height - 28px) / 2; width: 28px; height: 28px; border-radius: 14px;
+                background: hu.has-hover ? #ff6b85 : #ff4d6d;
+                Icon { x: 6px; y: 6px; d: Icons.phone; size: 16px; tint: white; }
+                hu := TouchArea { mouse-cursor: pointer; clicked => { Ui.call-hangup(); } }
+            }
+        }
+    }
+}

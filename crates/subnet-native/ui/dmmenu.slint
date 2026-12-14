@@ -32,7 +32,7 @@ export component DmMenu inherits Rectangle {
             Line { }
             MenuRow { icon: Icons.pin; text: f.pinned ? "Lösen" : "Anpinnen"; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, "pin", ""); close(); } }
             Line { }
-            MenuRow { text: "Profil"; entered => { mute-open = false; } clicked => { close(); Ui.open-card(f.id, Ui.dm-menu-x + 20px, Ui.dm-menu-y - 120px); } }
+            MenuRow { text: "Profil"; entered => { mute-open = false; } clicked => { close(); Ui.open-profile(f.id); } }
             MenuRow { text: "Anruf starten"; entered => { mute-open = false; } clicked => { close(); Ui.open-dm(f.id); Ui.start-call(false); } }
             MenuRow { text: "Notiz hinzufügen"; sub: "Nur für dich sichtbar"; entered => { mute-open = false; } clicked => { close(); Ui.dm-edit = "note"; } }
             MenuRow { text: f.nickname == "" ? "Nickname zu Freund hinzufügen" : "Nickname ändern"; entered => { mute-open = false; } clicked => { close(); Ui.dm-edit = "nick"; } }

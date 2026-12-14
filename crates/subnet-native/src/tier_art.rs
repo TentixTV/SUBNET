@@ -56,7 +56,7 @@ pub fn fx(id: &str) -> i32 {
         "uplink-1" | "uplink-2" | "uplink-3" | "uplink-4" | "uplink-5" | "uplink-6" => 40,
         "uplink-7" | "uplink-8" | "uplink-9" | "uplink-10" => 41,
         "uplink-11" | "uplink-12" | "uplink-13" => 42,
-        "alpha" => 51,
+        "alpha" | "beta" => 51,
         "verified" => 60,
         "partner" => 71,
         _ => 0,

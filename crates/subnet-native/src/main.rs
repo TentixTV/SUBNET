@@ -20,6 +20,7 @@ mod tier_art;
 mod gifs;
 mod emojigg;
 mod camera;
+mod call;
 mod updater;
 mod net;
 mod mail;
@@ -257,7 +258,7 @@ fn switch_item(label: &str, sub: &str, icon: &str, server: &str, channel: &str, 
     SwitchItem { label: label.into(), sub: sub.into(), icon: icon.into(), server: server.into(), channel: channel.into(), page: page.into() }
 }
 
-fn member_since(ts: u64) -> String {
+pub fn member_since(ts: u64) -> String {
     use chrono::{Datelike, TimeZone};
     const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     match chrono::Local.timestamp_opt(ts as i64, 0).single() {
@@ -293,6 +294,8 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_dev_mode(s.dev_mode);
     g.set_s_silent_typing(s.silent_typing);
     g.set_s_show_games(s.show_games);
+    g.set_s_keep_activity(s.keep_activity);
+    g.set_s_show_history(s.show_history);
     g.set_s_show_music(s.show_music);
     g.set_s_tray(s.minimize_to_tray);
     g.set_s_autostart(s.start_with_windows);
@@ -326,6 +329,9 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
     g.set_d_name(me.display_name.into());
     g.set_d_bio(d.profile.bio.clone().into());
+    g.set_d_fav_game(d.profile.fav_game.clone().into());
+    g.set_d_rotation(d.profile.rotation.join(", ").into());
+    g.set_d_likes(d.profile.likes.join(", ").into());
     g.set_d_status(d.profile.status_text.clone().into());
     g.set_d_pronouns(d.profile.pronouns.clone().into());
     g.set_d_accent(view::color(&d.profile.accent_color));
@@ -433,7 +439,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     if wallet::has_lifetime(&data.wallet) {
         server.push("fiber-lifetime".into());
     }
-    let mine = badges::resolve(&data.profile.badge_codes, &me.id, &server);
+    let mine = badges::resolve(&data.profile.badge_codes, &me.id, &server, me.created_at);
     g.set_fiber_lifetime(wallet::has_lifetime(&data.wallet));
     let mut all: Vec<BadgeItem> = badges::BADGES
         .iter()
@@ -843,6 +849,8 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
     g.set_act_song(a.as_ref().map(song_of).unwrap_or_default());
     g.set_listening(a.as_ref().is_some_and(|a| a.kind == "music"));
+    g.set_act_more(a.as_ref().map(|a| a.also.len() as i32).unwrap_or(0));
+    g.set_my_history(model(history_items(&data.activity_log)));
     g.set_act_album(a.as_ref().map(|a| a.album.clone()).unwrap_or_default().into());
     g.set_np_shuffle(a.as_ref().is_some_and(|a| a.shuffle));
     g.set_np_repeat(a.as_ref().map(|a| a.repeat as i32).unwrap_or(0));
@@ -891,8 +899,15 @@ thread_local! {
 fn admin_filter(ui: &AppWindow) {
     let g = ui.global::<Ui>();
     let q = g.get_admin_query().trim().trim_start_matches('@').to_lowercase();
+    let only = g.get_admin_only().to_string();
     let list: Vec<AdminUser> = ADMIN_ALL.with(|a| {
-        a.borrow().iter().filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
+        a.borrow().iter().filter(|u| match only.as_str() {
+            "lifetime" => u.lifetime,
+            "team" => u.admin || u.moderator,
+            "muted" => !u.muted.is_empty(),
+            "banned" => u.banned,
+            _ => true,
+        }).filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
     });
     g.set_admin_users(model(list));
 }
@@ -937,6 +952,9 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     let changed = app.update(move |d, _| {
                         let before = (d.profile.server_badges.clone(), d.wallet.subscriptions.len());
                         d.profile.server_badges = info.badges.clone();
+                        if info.looks.badges.iter().any(|b| b == "founder-friend") {
+                            d.profile.server_badges.push("founder-friend".into());
+                        }
                         for (id, kind, months) in &info.grants {
                             let mark = format!("grant:{id}");
                             if d.wallet.redeemed.contains(&mark) {
@@ -1072,6 +1090,7 @@ fn push_looks(ui: &AppWindow, app: &mut App, before: (Option<String>, Option<Str
     let (w, id) = (ui.as_weak(), me.id.clone());
     std::thread::spawn(move || {
         let _ = net::set_profile(&token, &me.display_name, &p.bio, &p.accent_color);
+        let _ = net::set_board(&token, &p.fav_game, &p.rotation, &p.likes);
         let done: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
         let _ = slint::invoke_from_event_loop(move || {
             let (Some(_ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
@@ -1201,6 +1220,215 @@ fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
     });
 }
 
+thread_local! {
+    static CALL: RefCell<Option<call::Call>> = const { RefCell::new(None) };
+    static CALL_INFO: RefCell<CallInfo> = RefCell::new(CallInfo::default());
+}
+
+/// The call going on, or ringing.
+#[derive(Default, Clone)]
+struct CallInfo {
+    room: String,
+    peer: String,
+    video: bool,
+    outgoing: bool,
+    rang: Option<std::time::Instant>,
+    live_at: Option<std::time::Instant>,
+    last_ring: Option<std::time::Instant>,
+    seen_their: u64,
+    seen_mine: u64,
+}
+
+fn call_peer_item(app: &App, peer: &str) -> Option<FriendItem> {
+    let d = app.data()?;
+    let f = social::friend(&d, peer)?;
+    Some(friends::item(app, f, &d, &[]))
+}
+
+/// Joins the call's room: for the caller right away, for the other side on "Annehmen".
+fn begin_call(ui: &AppWindow, app: &mut App) {
+    let g = ui.global::<Ui>();
+    let info = CALL_INFO.with(|c| c.borrow().clone());
+    let (Some(me), Some(d)) = (app.me.clone(), app.data()) else { return };
+    let Some(token) = net::token(&app.dir, &me.id) else { return };
+    let cam = camera::list().iter().position(|c| *c == g.get_cam_device().as_str()).unwrap_or(0) as u32;
+    if info.video {
+        CAM.with(|c| *c.borrow_mut() = None);
+        g.set_cam_on(false);
+    }
+    match call::Call::start(&token, &info.room, &d.settings, info.video, cam) {
+        Ok(c) => {
+            let mic = c.shared.mic.load(std::sync::atomic::Ordering::Relaxed);
+            CALL.with(|x| *x.borrow_mut() = Some(c));
+            if let Some(p) = call_peer_item(app, &info.peer) { g.set_call_peer(p); }
+            g.set_call_video(info.video);
+            g.set_call_mic(mic);
+            g.set_call_cam(info.video);
+            g.set_call_their_mic(true);
+            g.set_call_their_cam(false);
+            g.set_call_has_their_img(false);
+            g.set_call_has_my_img(false);
+            g.set_call_time("0:00".into());
+            g.set_call_state(if info.outgoing { "out".into() } else { "join".into() });
+            if !mic {
+                g.set_toast("Kein Mikrofon gefunden. Die anderen hören dich nicht.".into());
+            }
+            if !info.outgoing {
+                // open the chat with the caller, the call sits on top of it
+                g.invoke_open_dm(info.peer.clone().into());
+            }
+        }
+        Err(_) => {
+            g.set_toast("Der Anruf konnte nicht starten.".into());
+            CALL_INFO.with(|c| *c.borrow_mut() = CallInfo::default());
+            g.set_call_state("".into());
+        }
+    }
+}
+
+/// Hangs up; `note` goes into the chat as a line both sides see.
+fn end_call(ui: &AppWindow, app: &mut App, note: Option<String>) {
+    let g = ui.global::<Ui>();
+    let was = CALL.with(|c| c.borrow_mut().take()).is_some();
+    let info = CALL_INFO.with(|c| std::mem::take(&mut *c.borrow_mut()));
+    g.set_call_state("".into());
+    g.set_call_has_their_img(false);
+    g.set_call_has_my_img(false);
+    if was {
+        if let Some(s) = app.data().map(|d| d.settings) {
+            if s.ui_sounds { app.sound.play("leave", s.sound_volume); }
+        }
+    }
+    if let (Some(note), false) = (note, info.peer.is_empty()) {
+        let sent = app.update(|d, me_id| Ok(social::push_dm(d, &info.peer, me_id, &note)));
+        if let Ok(Some(m)) = sent {
+            send_event(ui, app, &info.peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at }));
+        }
+        refresh(ui, app);
+    }
+}
+
+/// Runs a few times a second: ringing, timeouts, the picture and who talks.
+fn call_tick(ui: &AppWindow, app: &mut App) {
+    use std::sync::atomic::Ordering::Relaxed;
+    use std::time::{Duration, Instant};
+    let mut info = CALL_INFO.with(|c| c.borrow().clone());
+    if info.room.is_empty() {
+        return;
+    }
+    let g = ui.global::<Ui>();
+    let state = g.get_call_state().to_string();
+    let kind = if info.video { "video" } else { "voice" };
+    let ringing = state == "in" || state == "out";
+    if ringing && info.last_ring.is_none_or(|t| t.elapsed() > Duration::from_millis(2200)) {
+        if let Some(s) = app.data().map(|d| d.settings) { app.sound.play("ring", s.sound_volume.max(0.3)); }
+        info.last_ring = Some(Instant::now());
+    }
+    let waited = info.rang.map(|t| t.elapsed()).unwrap_or_default();
+    if state == "in" && waited > Duration::from_secs(40) {
+        end_call(ui, app, None);
+        return;
+    }
+    let Some((here, left, broken, their_mic, their_cam, their_lvl, my_lvl, their_seq, my_seq)) = CALL.with(|c| {
+        c.borrow().as_ref().map(|c| {
+            let s = &c.shared;
+            (s.here.load(Relaxed), s.left.load(Relaxed), s.broken.load(Relaxed), s.their_mic.load(Relaxed), s.their_cam.load(Relaxed), call::level(&s.their_level), call::level(&s.my_level), s.their_seq.load(Relaxed), s.my_seq.load(Relaxed))
+        })
+    }) else {
+        CALL_INFO.with(|c| *c.borrow_mut() = info);
+        return;
+    };
+    if state == "out" && waited > Duration::from_secs(35) && !here {
+        send_event(ui, app, &info.peer, serde_json::json!({ "k": "call-end", "id": info.room }));
+        end_call(ui, app, Some(format!("call:missed:{kind}")));
+        return;
+    }
+    if (state == "out" || state == "join") && here {
+        g.set_call_state("live".into());
+        info.live_at = Some(Instant::now());
+        if let Some(s) = app.data().map(|d| d.settings) {
+            if s.ui_sounds { app.sound.play("join", s.sound_volume); }
+        }
+    }
+    if broken || left || (state == "join" && waited > Duration::from_secs(60) && !here) {
+        let note = match (info.outgoing, info.live_at) {
+            (true, Some(t)) => Some(format!("call:done:{kind}:{}", t.elapsed().as_secs())),
+            (true, None) => Some(format!("call:missed:{kind}")),
+            _ => None,
+        };
+        if broken && info.live_at.is_some() {
+            g.set_toast("Die Verbindung zum Anruf ist abgebrochen.".into());
+        }
+        end_call(ui, app, note);
+        return;
+    }
+    if let Some(t) = info.live_at {
+        let s = t.elapsed().as_secs();
+        g.set_call_time(if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) }.into());
+    }
+    g.set_call_their_mic(their_mic);
+    g.set_call_their_cam(their_cam);
+    g.set_call_their_talk(their_lvl > 0.02);
+    g.set_call_my_talk(g.get_call_mic() && my_lvl > 0.02);
+    if !their_cam {
+        g.set_call_has_their_img(false);
+    }
+    if their_seq != info.seen_their {
+        info.seen_their = their_seq;
+        let jpg = CALL.with(|c| c.borrow().as_ref().map(|c| c.shared.their_frame.lock().unwrap().clone())).unwrap_or_default();
+        if let Ok(img) = image::load_from_memory(&jpg) {
+            let rgb = img.to_rgb8();
+            let buf = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::clone_from_slice(rgb.as_raw(), rgb.width(), rgb.height());
+            g.set_call_their_img(Image::from_rgb8(buf));
+            g.set_call_has_their_img(true);
+        }
+    }
+    if my_seq != info.seen_mine && g.get_call_cam() {
+        info.seen_mine = my_seq;
+        let (w, h, rgb) = CALL.with(|c| c.borrow().as_ref().map(|c| c.shared.my_frame.lock().unwrap().clone())).unwrap_or_default();
+        if w > 0 && rgb.len() == (w * h * 3) as usize {
+            let buf = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::clone_from_slice(&rgb, w, h);
+            g.set_call_my_img(Image::from_rgb8(buf));
+            g.set_call_has_my_img(true);
+        }
+    }
+    CALL_INFO.with(|c| *c.borrow_mut() = info);
+}
+
+/// A friend rings, or stops ringing.
+fn call_event(ui: &AppWindow, app: &mut App, from: &str, b: &serde_json::Value) {
+    let g = ui.global::<Ui>();
+    let room = b["id"].as_str().unwrap_or_default().to_string();
+    if room.len() < 16 || !room.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return;
+    }
+    let cur = CALL_INFO.with(|c| c.borrow().clone());
+    match b["k"].as_str().unwrap_or_default() {
+        "call" => {
+            let at = b["ts"].as_u64().unwrap_or(0);
+            if !cur.room.is_empty() || subnet_core::account::now_secs().saturating_sub(at) > 35 {
+                return;
+            }
+            let Some(p) = call_peer_item(app, from) else { return };
+            let video = b["v"].as_bool().unwrap_or(false);
+            CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room, peer: from.into(), video, outgoing: false, rang: Some(std::time::Instant::now()), ..Default::default() });
+            g.set_call_peer(p);
+            g.set_call_video(video);
+            g.set_call_state("in".into());
+            ui.window().request_redraw();
+        }
+        "call-end" if cur.room == room && cur.peer == from => {
+            if cur.outgoing {
+                let kind = if cur.video { "video" } else { "voice" };
+                end_call(ui, app, Some(format!("call:missed:{kind}")));
+            } else if cur.live_at.is_none() {
+                end_call(ui, app, None);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Picks up new messages, edits, deletes and reactions from friends on other PCs.
 fn poll_mail(ui: &AppWindow) {
     if MAIL_BUSY.with(|b| b.get()) {
@@ -1236,6 +1464,15 @@ fn poll_mail(ui: &AppWindow) {
                 return;
             }
             let mut fresh_from: Vec<String> = Vec::new();
+            let calls: Vec<(String, serde_json::Value)> = got
+                .iter()
+                .filter(|e| matches!(e.body["k"].as_str(), Some("call" | "call-end")))
+                .filter(|e| app.data().is_some_and(|d| d.friends.iter().any(|f| f.id == e.from && f.is_friend())))
+                .map(|e| (e.from.clone(), e.body.clone()))
+                .collect();
+            for (from, b) in &calls {
+                call_event(&ui, &mut app, from, b);
+            }
             let _ = app.update(|d, _| {
                 for e in &got {
                     // only friends can write; everything else is dropped
@@ -1340,6 +1577,11 @@ fn sync_friends(ui: &AppWindow) {
                 for (acc, _, _, l) in &list {
                     if let Some(x) = d.friends.iter_mut().find(|x| x.id == acc.id) {
                         x.bio = l.bio.clone();
+                        x.badges = l.badges.clone();
+                        x.created = l.created_at;
+                        x.fav_game = l.fav_game.clone();
+                        x.rotation = l.rotation.clone();
+                        x.likes = l.likes.clone();
                         x.username = acc.username.clone();
                         x.display_name = acc.display_name.clone();
                         if !l.accent.is_empty() { x.accent = l.accent.clone(); }
@@ -1451,6 +1693,15 @@ fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -
     }
     let left = t.months.saturating_sub(months).max(1);
     format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left))
+}
+
+/// History lines, newest first.
+fn history_items(log: &[userdata::ActLog]) -> Vec<HistItem> {
+    log.iter()
+        .rev()
+        .take(30)
+        .map(|h| HistItem { kind: h.kind.clone().into(), name: h.name.clone().into(), detail: h.detail.clone().into(), when: stamp_label(h.start).into(), span: friends::span(h.end.saturating_sub(h.start)).into() })
+        .collect()
 }
 
 /// Reads a message aloud with the voice Windows brings along.
@@ -1628,7 +1879,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     g.set_uplink_tiers(model(items));
     g.set_uplink_cur(cur);
     // Bug Hunter: three stages the SUBNET team gives for confirmed finds
-    let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[]).contains(&id);
+    let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[], me.created_at).contains(&id);
     let stage = if found("bughunter3") { 3 } else if found("bughunter2") { 2 } else if found("bughunter1") { 1 } else { 0 };
     let steps = [("bughunter1", "Bug Hunter", "1 bestätigter Fund"), ("bughunter2", "Bug Hunter Elite", "Mehrere Funde"), ("bughunter3", "Bug Hunter Legende", "Viele Funde")];
     let items: Vec<TierItem> = steps
@@ -1669,41 +1920,67 @@ fn age_text(months: u32) -> String {
 
 /// The badges a profile shows: Alpha, team badges, then the highest step of
 /// every ladder the account has reached. Never every step of a ladder.
+/// One of the fixed badges (team, Alpha, Beta, friends with t3x) as the badge row shows it.
+pub fn team_badge(id: &str, owner: &str, owner_id: &str, created_at: u64) -> ProfileBadge {
+    let b = badges::info(id);
+    let (kicker, sub) = match id {
+        "alpha" | "beta" if created_at > 0 => ("SUBNET".to_string(), format!("Dabei seit {}", date_label(created_at))),
+        "alpha" | "beta" => ("SUBNET".to_string(), b.desc.to_string()),
+        "founder-friend" => ("Freundschaft".to_string(), b.desc.to_string()),
+        _ => ("SUBNET-Team".to_string(), b.desc.to_string()),
+    };
+    ProfileBadge { id: id.into(), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), fx: tier_art::fx(id), owner: owner.into(), owner_id: owner_id.into(), rarity: b.rarity.into(), ..Default::default() }
+}
+
+/// The badges anyone can see on someone else: Alpha or Beta and what the server shows.
+pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
+    if f.test {
+        return Vec::new();
+    }
+    let ids = badges::resolve(&[], &f.id, &f.badges, f.created);
+    let early = |i: &str| i == "alpha" || i == "beta";
+    ids.iter().filter(|i| early(i)).chain(ids.iter().filter(|i| !early(i))).map(|id| team_badge(id, f.shown_name(), &f.id, f.created)).collect()
+}
+
+/// How rare a ladder step is, by how far up the ladder it sits.
+fn tier_rarity(pos: usize, len: usize) -> &'static str {
+    let share = (pos + 1) as f32 / len.max(1) as f32;
+    if share > 0.85 { "Legendär" } else if share > 0.6 { "Episch" } else if share > 0.3 { "Selten" } else { "Besonders" }
+}
+
 fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge> {
     let mut out = Vec::new();
     let since_of = |plan: &str| d.wallet.subscriptions.iter().filter(|s| s.plan == plan).map(|s| s.since).min();
-    for id in team.iter().filter(|i| **i == "alpha").chain(team.iter().filter(|i| **i != "alpha")) {
-        let b = badges::info(id);
-        let (kicker, sub) = if *id == "alpha" {
-            ("SUBNET".to_string(), format!("Dabei seit {}", date_label(me.created_at)))
-        } else {
-            ("SUBNET-Team".to_string(), b.desc.to_string())
-        };
-        out.push(ProfileBadge { id: SharedString::from(*id), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), has_img: false, img: Image::default(), fx: tier_art::fx(id), owner: me.display_name.clone().into(), owner_id: me.id.clone().into(), ..Default::default() });
+    let early = |i: &str| i == "alpha" || i == "beta";
+    for id in team.iter().filter(|i| early(i)).chain(team.iter().filter(|i| !early(i))) {
+        out.push(team_badge(id, &me.display_name, &me.id, me.created_at));
     }
-    let top = |tiers: Vec<wallet::Tier>, have: &dyn Fn(usize, &wallet::Tier) -> bool| tiers.iter().enumerate().filter(|(i, t)| have(*i, t)).map(|(_, t)| t.clone()).last();
+    let top = |tiers: Vec<wallet::Tier>, have: &dyn Fn(usize, &wallet::Tier) -> bool| {
+        let len = tiers.len();
+        tiers.iter().enumerate().filter(|(i, t)| have(*i, t)).map(|(i, t)| { let mut t = t.clone(); t.rarity = tier_rarity(i, len); t }).last()
+    };
     let w = &d.wallet;
     let age = wallet::months_since(me.created_at);
     if let Some(t) = top(wallet::age_tiers(), &|_, t| age >= t.months) {
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let fib = w.months("fiber");
     let fib_on = w.active("fiber").is_some();
     if let Some(t) = top(wallet::fiber_tiers(), &|i, t| if i == 0 { fib_on || fib > 0 } else { fib >= t.months }) {
         let sub = since_of("fiber").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let cla_on = w.active("fiber-classic").is_some();
     // only while Classic runs on its own: with Fiber the Fiber badge stands for both
     if let Some(t) = top(wallet::classic_tiers(), &|_, _| cla_on && !fib_on) {
         let sub = since_of("fiber-classic").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let upl = w.months("uplink");
     if w.active("uplink").is_some() {
         if let Some(t) = top(wallet::uplink_tiers(), &|_, t| upl >= t.months) {
             let sub = since_of("uplink").map(|s| format!("Uplink seit {}", date_label(s))).unwrap_or_default();
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), ..Default::default() });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
         }
     }
     out
@@ -1889,8 +2166,14 @@ fn fill_accounts(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
     for (id, second) in [(Some(main_id.clone()), false), (second_id.clone(), true)] {
         let Some(id) = id else { continue };
         let Ok(acc) = app.accounts.get(&id) else { continue };
-        let accent = app.data.load(&id).map(|x| x.profile.accent_color).unwrap_or_default();
+        let theirs = app.data.load(&id).ok();
+        let accent = theirs.as_ref().map(|x| x.profile.accent_color.clone()).unwrap_or_default();
+        let pic = theirs.as_ref().and_then(|x| app.image(&x.profile.avatar));
         list.push(AccItem {
+            since: member_since(acc.created_at).into(),
+            has_img: pic.is_some(),
+            img: pic.unwrap_or_default(),
+            bio: theirs.as_ref().map(|x| x.profile.bio.lines().next().unwrap_or_default().chars().take(80).collect::<String>()).unwrap_or_default().into(),
             id: id.clone().into(),
             initials: view::initials(&acc.display_name).into(),
             name: acc.display_name.into(),
@@ -2182,6 +2465,16 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         name_tick.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
             if let Some(ui) = w.upgrade() { update_username_wait(&ui); check_reminders(&ui); }
+        });
+    }
+    let call_timer = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        call_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(80), move || {
+            if CALL_INFO.with(|c| c.borrow().room.is_empty()) { return; }
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let Ok(mut app) = a.try_borrow_mut() else { return };
+            call_tick(&ui, &mut app);
         });
     }
     let friend_sync = slint::Timer::default();
@@ -2783,8 +3076,68 @@ fn main() -> Result<(), slint::PlatformError> {
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_start_call, |ui, app, video| {
-        let what = if video { "Videoanrufe" } else { "Sprachanrufe" };
-        ui.global::<Ui>().set_toast(format!("{what} zwischen zwei PCs kommen mit dem Netzwerk-Update.").into());
+        let g = ui.global::<Ui>();
+        let peer = app.dm.clone();
+        if CALL_INFO.with(|c| !c.borrow().room.is_empty()) {
+            g.set_toast("Du bist schon in einem Anruf.".into());
+            return;
+        }
+        if peer.is_empty() || app.data().is_some_and(|d| d.groups.iter().any(|x| x.id == peer)) {
+            g.set_toast("Anrufe gehen im Direktchat mit einer Person.".into());
+            return;
+        }
+        if !remote_peer(&app, &peer) {
+            g.set_toast("Mit diesem Kontakt geht kein Anruf.".into());
+            return;
+        }
+        let room = call::new_room();
+        send_event(&ui, &app, &peer, serde_json::json!({ "k": "call", "id": room, "v": video, "ts": subnet_core::account::now_secs() }));
+        CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room, peer, video, outgoing: true, rang: Some(std::time::Instant::now()), ..Default::default() });
+        begin_call(&ui, &mut app);
+    });
+    on!(ui, app, on_call_accept, |ui, app| {
+        begin_call(&ui, &mut app);
+    });
+    on!(ui, app, on_call_decline, |ui, app| {
+        let info = CALL_INFO.with(|c| c.borrow().clone());
+        if !info.room.is_empty() {
+            send_event(&ui, &app, &info.peer, serde_json::json!({ "k": "call-end", "id": info.room }));
+        }
+        end_call(&ui, &mut app, None);
+    });
+    on!(ui, app, on_call_hangup, |ui, app| {
+        let info = CALL_INFO.with(|c| c.borrow().clone());
+        let kind = if info.video { "video" } else { "voice" };
+        let note = match (info.outgoing, info.live_at) {
+            (true, None) => {
+                send_event(&ui, &app, &info.peer, serde_json::json!({ "k": "call-end", "id": info.room }));
+                Some(format!("call:missed:{kind}"))
+            }
+            (true, Some(t)) => Some(format!("call:done:{kind}:{}", t.elapsed().as_secs())),
+            (false, _) => None,
+        };
+        end_call(&ui, &mut app, note);
+    });
+    on!(ui, app, on_call_toggle_mic, |ui, app| {
+        let g = ui.global::<Ui>();
+        let on = !g.get_call_mic();
+        CALL.with(|c| if let Some(c) = c.borrow().as_ref() { c.set_mic(on) });
+        g.set_call_mic(on);
+        if let Some(s) = app.data().map(|d| d.settings) {
+            if s.ui_sounds { app.sound.play(if on { "unmute" } else { "mute" }, s.sound_volume); }
+        }
+    });
+    on!(ui, app, on_call_toggle_cam, |ui, app| {
+        let g = ui.global::<Ui>();
+        let on = !g.get_call_cam();
+        if on {
+            // the camera preview in the settings would hold the camera
+            CAM.with(|c| *c.borrow_mut() = None);
+            g.set_cam_on(false);
+        }
+        CALL.with(|c| if let Some(c) = c.borrow_mut().as_mut() { c.set_cam(on) });
+        g.set_call_cam(on);
+        if !on { g.set_call_has_my_img(false); }
     });
     // ------------------------------------------------------------ own emojis
     on!(ui, app, on_gg_search, |ui, app, q| {
@@ -3390,6 +3743,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 "dev_mode" => s.dev_mode = v,
                 "silent_typing" => s.silent_typing = v,
                 "show_games" => s.show_games = v,
+                "keep_activity" => s.keep_activity = v,
+                "show_history" => s.show_history = v,
                 "show_music" => s.show_music = v,
                 "minimize_to_tray" => s.minimize_to_tray = v,
                 "start_with_windows" => {
@@ -3756,8 +4111,13 @@ fn main() -> Result<(), slint::PlatformError> {
         let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
         let (bio, status, accent) = (g.get_d_bio().trim().to_string(), g.get_d_status().trim().to_string(), hex(g.get_d_accent()));
         let pronouns = g.get_d_pronouns().trim().to_string();
+        let games = |s: SharedString| s.split(',').map(|x| x.trim().chars().take(48).collect::<String>()).filter(|x| !x.is_empty()).take(8).collect::<Vec<_>>();
+        let (fav, rotation, likes) = (g.get_d_fav_game().trim().chars().take(48).collect::<String>(), games(g.get_d_rotation()), games(g.get_d_likes()));
         let r = app.update(|d, _| {
             let mut p = d.profile.clone();
+            p.fav_game = fav;
+            p.rotation = rotation;
+            p.likes = likes;
             p.pronouns = pronouns;
             p.bio = bio;
             p.status_text = status;
@@ -4199,6 +4559,73 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_card_y(y);
             g.set_card_open(true);
         }
+    });
+    on!(ui, app, on_open_profile, |ui, app, id| {
+        let Some(me) = app.me.clone() else { return };
+        let Some(data) = app.data() else { return };
+        let id = id.to_string();
+        let g = ui.global::<Ui>();
+        let (item, log) = if id == me.id {
+            (friends::me_item(&app, &me, &data, false), data.activity_log.clone())
+        } else {
+            let Some(f) = data.friends.iter().find(|f| f.id == id) else { return };
+            // their history only when they are on this PC and share it
+            let log = app.data.load(&id).ok().filter(|t| t.settings.show_history).map(|t| t.activity_log).unwrap_or_default();
+            (friends::item(&app, f, &data, &[]), log)
+        };
+        g.set_pv_history(model(history_items(&log)));
+        let servers: Vec<AccItem> = if id == me.id {
+            Vec::new()
+        } else {
+            data.servers
+                .iter()
+                .filter(|s| s.members.iter().any(|m| *m == id) || s.owner_id == id)
+                .map(|s| {
+                    let pic = app.image(&s.icon);
+                    AccItem { id: s.id.clone().into(), name: s.name.clone().into(), initials: view::initials(&s.name).into(), accent: view::color(if s.color.is_empty() { "#6f63d9" } else { &s.color }), has_img: pic.is_some(), img: pic.unwrap_or_default(), username: format!("{} Mitglieder", s.members.len().max(1)).into(), ..Default::default() }
+                })
+                .collect()
+        };
+        g.set_pv_servers(model(servers));
+        g.set_pv_mutual(model(Vec::new()));
+        g.set_pv(item);
+        g.set_pv_tab("board".into());
+        g.set_card_open(false);
+        g.set_pv_open(true);
+        // friends you share come from the SUBNET server
+        let token = net::token(&app.dir, &me.id);
+        g.set_pv_mutual_busy(id != me.id && token.is_some());
+        if let (Some(token), false) = (token, id == me.id) {
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = net::mutual(&token, &id).unwrap_or_default();
+                let _ = slint::invoke_from_event_loop(move || {
+                    let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                    let app = a.borrow();
+                    let g = ui.global::<Ui>();
+                    if g.get_pv().id.as_str() != id {
+                        return;
+                    }
+                    let d = app.data();
+                    let list: Vec<AccItem> = r
+                        .into_iter()
+                        .map(|(fid, name, username, accent)| {
+                            let local = d.as_ref().and_then(|d| d.friends.iter().find(|f| f.id == fid).cloned());
+                            let pic = local.as_ref().and_then(|f| app.image(&f.avatar));
+                            let name = local.as_ref().map(|f| f.shown_name().to_string()).unwrap_or(name);
+                            AccItem { id: fid.into(), initials: view::initials(&name).into(), name: name.into(), username: username.into(), accent: view::color(if accent.is_empty() { "#6f63d9" } else { &accent }), has_img: pic.is_some(), img: pic.unwrap_or_default(), ..Default::default() }
+                        })
+                        .collect();
+                    g.set_pv_mutual(model(list));
+                    g.set_pv_mutual_busy(false);
+                });
+            });
+        }
+    });
+    on!(ui, app, on_clear_history, |ui, app| {
+        let _ = app.update(|d, _| { d.activity_log.clear(); Ok(()) });
+        ui.global::<Ui>().set_toast("Verlauf gelöscht".into());
+        refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_dm, |ui, app, id| {
         app.dm = id.to_string();
@@ -5240,6 +5667,25 @@ fn main() -> Result<(), slint::PlatformError> {
             let watching = g.get_view() == "dm" || (g.get_view() == "home" && g.get_home_page() == "friends") || g.get_view() == "server";
             app.act_ticks += 1;
             let changed = now != app.act_now;
+            // what stopped goes into the history
+            if changed {
+                let key = |a: &activity::Activity| (a.kind.clone(), a.name.clone(), a.detail.clone());
+                let list = |a: &Option<activity::Activity>| a.iter().flat_map(|p| std::iter::once(p.clone()).chain(p.also.iter().cloned())).collect::<Vec<_>>();
+                let (old, new) = (list(&app.act_now), list(&now));
+                let ended: Vec<activity::Activity> = old.into_iter().filter(|o| !new.iter().any(|n| key(n) == key(o))).collect();
+                let t = subnet_core::account::now_secs();
+                if !ended.is_empty() && app.data().is_some_and(|d| d.settings.keep_activity) {
+                    let _ = app.update(|d, _| {
+                        for e in ended.iter().filter(|e| t.saturating_sub(e.since) >= 30) {
+                            let detail = if e.artist.is_empty() { e.detail.clone() } else { format!("{} von {}", e.detail, e.artist) };
+                            d.activity_log.push(userdata::ActLog { kind: e.kind.clone(), name: e.name.clone(), detail, start: e.since, end: t });
+                        }
+                        let n = d.activity_log.len();
+                        if n > 80 { d.activity_log.drain(..n - 80); }
+                        Ok(())
+                    });
+                }
+            }
             app.act_now = now;
             // tell the others you are here and what you do
             if app.act_ticks % 3 == 0 {

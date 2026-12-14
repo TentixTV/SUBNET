@@ -357,6 +357,8 @@ pub struct Tier {
     pub name: String,
     pub need: String,
     pub months: u32,
+    /// Set where a step is shown, by how high it sits.
+    pub rarity: &'static str,
 }
 
 const AGE_NAMES: [&str; 15] = [
@@ -387,19 +389,19 @@ pub fn span(months: u32) -> String {
 }
 
 pub fn age_tiers() -> Vec<Tier> {
-    AGE_NAMES.iter().zip(AGE_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("age-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
+    AGE_NAMES.iter().zip(AGE_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("age-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
 }
 
 pub fn fiber_tiers() -> Vec<Tier> {
-    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
+    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
 }
 
 pub fn classic_tiers() -> Vec<Tier> {
-    CLASSIC_NAMES.iter().zip(CLASSIC_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("classic-{}", i + 1), name: n.to_string(), need: span(m), months: m }).collect()
+    CLASSIC_NAMES.iter().zip(CLASSIC_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("classic-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
 }
 
 pub fn uplink_tiers() -> Vec<Tier> {
-    UPLINK_MONTHS.iter().enumerate().map(|(i, m)| Tier { id: format!("uplink-{}", i + 1), name: format!("Uplink {}", span(*m)), need: span(*m), months: *m }).collect()
+    UPLINK_MONTHS.iter().enumerate().map(|(i, m)| Tier { id: format!("uplink-{}", i + 1), name: format!("Uplink {}", span(*m)), need: span(*m), months: *m, rarity: "" }).collect()
 }
 
 /// Whole months since a timestamp.

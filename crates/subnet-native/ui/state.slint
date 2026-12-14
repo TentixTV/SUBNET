@@ -1,4 +1,4 @@
-import { LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
+import { LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -319,6 +319,10 @@ export global Ui {
     callback draft-clear(string);
     callback draft-reset();
     callback save-profile();
+    // the profile board while editing: favourite game, rotation and likes as comma lists
+    in-out property <string> d-fav-game;
+    in-out property <string> d-rotation;
+    in-out property <string> d-likes;
 
     callback select-server(string);
     callback select-channel(string);
@@ -359,6 +363,8 @@ export global Ui {
     in-out property <ChannelItem> ctx-channel;
     // you are listening to music right now
     in-out property <bool> listening;
+    // how many more things run beside the activity shown (a game while a song plays)
+    in-out property <int> act-more;
     in-out property <string> act-album;
     // the player under the channel list: shuffle, repeat (0 off, 1 list, 2 song)
     in-out property <bool> np-shuffle;
@@ -431,6 +437,11 @@ export global Ui {
     callback sticker-send(string);
     in-out property <bool> s-silent-typing;
     in-out property <bool> s-show-games;
+    in-out property <bool> s-keep-activity;
+    in-out property <bool> s-show-history;
+    // your own activity history for the settings page
+    in-out property <[HistItem]> my-history;
+    callback clear-history();
     in-out property <bool> s-show-music;
 
     // ---- gifts
@@ -478,6 +489,40 @@ export global Ui {
     callback dm-action(string, string, string);
     // bookmark, remind, unread, link, speak, forward a message
     callback msg-action(string, string, string);
+    // all badges of one person, opened from "+N"
+    in-out property <[ProfileBadge]> badge-list;
+    in-out property <bool> badge-list-open;
+    // the big profile
+    callback open-profile(string);
+    // a call: "" none, "out" ringing at them, "in" they ring you, "join" connecting, "live"
+    in-out property <string> call-state;
+    in-out property <FriendItem> call-peer;
+    in-out property <bool> call-video;
+    in-out property <bool> call-mic: true;
+    in-out property <bool> call-cam;
+    in-out property <string> call-time;
+    in-out property <bool> call-their-mic: true;
+    in-out property <bool> call-their-cam;
+    in-out property <bool> call-their-talk;
+    in-out property <bool> call-my-talk;
+    in-out property <image> call-their-img;
+    in-out property <bool> call-has-their-img;
+    in-out property <image> call-my-img;
+    in-out property <bool> call-has-my-img;
+    callback call-accept();
+    callback call-decline();
+    callback call-hangup();
+    callback call-toggle-mic();
+    callback call-toggle-cam();
+    in-out property <bool> pv-open;
+    in-out property <FriendItem> pv;
+    in-out property <string> pv-tab: "board";
+    in-out property <[AccItem]> pv-mutual;
+    in-out property <bool> pv-mutual-busy;
+    in-out property <[AccItem]> pv-servers;
+    in-out property <[HistItem]> pv-history;
+    // which accounts the admin list shows: "", "lifetime", "team", "muted", "banned"
+    in-out property <string> admin-only;
     // the message you answer right now
     in-out property <string> reply-id;
     in-out property <string> reply-name;

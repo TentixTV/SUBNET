@@ -64,6 +64,10 @@ pub struct Profile {
     /// Which picture and banner the SUBNET server holds for this profile (0: none yet).
     pub avatar_v: i64,
     pub banner_v: i64,
+    /// The board on the profile: favourite game, games in rotation, games you like.
+    pub fav_game: String,
+    pub rotation: Vec<String>,
+    pub likes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -181,6 +185,9 @@ pub struct Settings {
     /// Show the game you play and the song you hear to friends.
     pub show_games: bool,
     pub show_music: bool,
+    /// Keep a history of games and songs, and show it on your profile.
+    pub keep_activity: bool,
+    pub show_history: bool,
     /// Set once "Weniger Bewegung" was put back to its default (off).
     pub motion_checked: bool,
 }
@@ -231,6 +238,8 @@ impl Default for Settings {
             emoji_recent: Vec::new(),
             silent_typing: false,
             show_games: true,
+            keep_activity: true,
+            show_history: true,
             show_music: true,
             motion_checked: true,
         }
@@ -402,6 +411,8 @@ pub struct Server {
 pub struct UserData {
     /// Messages you bookmarked (ids).
     pub bookmarks: Vec<String>,
+    /// What you played and heard, newest last.
+    pub activity_log: Vec<ActLog>,
     /// Reminders: message id, chat id and when to remind.
     pub reminders: Vec<(String, String, u64)>,
     pub version: u32,
@@ -560,6 +571,7 @@ impl Default for UserData {
     fn default() -> Self {
         Self {
             bookmarks: Vec::new(),
+            activity_log: Vec::new(),
             reminders: Vec::new(),
             version: VERSION,
             profile: Profile { accent_color: "#7c4dff".into(), ..Default::default() },
@@ -579,6 +591,17 @@ impl Default for UserData {
             pins: Vec::new(),
         }
     }
+}
+
+/// One finished activity: a game you played or a song you heard.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ActLog {
+    pub kind: String,
+    pub name: String,
+    pub detail: String,
+    pub start: u64,
+    pub end: u64,
 }
 
 /// Per-account storage below `<app data>/users/<account id>.json`.

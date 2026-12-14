@@ -20,7 +20,7 @@ export component BadgeIcon inherits Rectangle {
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
     property <string> fam: fx >= 80 ? "bugs" : fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
-        : id == "founder" ? "rays" : id == "moderator" ? "pulse" : id == "supporter" ? "hearts"
+        : id == "founder" ? "rays" : id == "moderator" ? "pulse" : id == "supporter" || id == "founder-friend" ? "hearts"
         : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
         : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
         : has-img ? "stars" : "radar";
@@ -28,7 +28,8 @@ export component BadgeIcon inherits Rectangle {
     property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #e09a5a)
         : id == "founder" ? #ffbf4d
         : id == "moderator" ? #7c6cff
-        : id == "supporter" ? #ff5fc0
+        : id == "supporter" || id == "founder-friend" ? #ff5fc0
+        : id == "beta" ? #c88bff
         : id == "bughunter1" ? #e09a5a
         : id == "bughunter2" ? #8fe3ff
         : id == "partner" || fam == "partner" ? #ff6fbf
@@ -307,6 +308,8 @@ export component BadgeIcon inherits Rectangle {
             : id == "fiber-lifetime" ? @image-url("badges/fiber-lifetime.svg")
             : id == "schwimmer" && blink ? @image-url("badges/schwimmer-blink.png")
             : id == "schwimmer" ? @image-url("badges/schwimmer.png")
+            : id == "beta" ? @image-url("badges/beta.svg")
+            : id == "founder-friend" ? @image-url("badges/founder-friend.svg")
             : @image-url("badges/alpha.svg");
     }
 }

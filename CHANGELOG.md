@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-18-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-19-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-6-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -85,6 +85,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| | [**v0.2.004**](docs/changelog/v0.2.004.md) | 14.12.2026 | Anrufe, große Profile und Rechtsklick überall |
 | | [**v0.2.003**](docs/changelog/v0.2.003.md) | 14.12.2026 | Kontostatus, Moderation und ein neuer Admin-Bereich |
 | | [**v0.2.002**](docs/changelog/v0.2.002.md) | 13.12.2026 | Online mit Konto, Uplinks zum Linken und Abzeichen, die leben |
 | **GROSS** | [**v0.2.000**](docs/changelog/v0.2.000.md) | 11.12.2026 | Sprachkanäle, Musik und Abzeichen, die mitwachsen |
@@ -115,6 +116,42 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.2.004](docs/changelog/v0.2.004.md)
+
+### Anrufe
+- **Sprach- und Videoanrufe** zwischen zwei PCs. Im Direktchat oben auf den Hörer oder die Kamera klicken, beim anderen klingelt es mit eigenem Klingelton.
+- Während des Anrufs seht ihr euch groß über dem Chat, mit Mikrofon, Kamera und Auflegen. Wer spricht, bekommt einen grünen Rand.
+- Schaust du woanders hin, bleibt oben eine kleine Leiste mit Dauer und Auflegen.
+- Nimmt keiner ab, steht im Chat **Verpasster Anruf** oder **Verpasster Videoanruf**. Nach einem Anruf steht dort, wie lange ihr gesprochen habt.
+
+### Profile
+- Ein **großes Profil** für jeden: Banner, Bild, Über mich, Mitglied seit, Befreundet seit und eine Notiz, die nur du siehst.
+- Tabs für **Board**, Aktivität, gemeinsame Freunde und gemeinsame Server.
+- Aufs Board kommen dein Lieblingsspiel, die Spiele in Rotation und Spiele, die du magst. Eintragen geht unter Profil, Board.
+
+### Aktivitäten
+- Spiele und Musik werden **gleichzeitig** erkannt. Neben deinem Namen steht ein kleines Symbol mit +1, wenn mehr läuft.
+- Ein **Verlauf** speichert, was du gespielt und gehört hast. Du kannst ihn ausblenden oder löschen.
+
+### Rechtsklick überall
+- Direktnachrichten haben jetzt ein **Rechtsklick-Menü**: anpinnen, Profil, Anruf, Notiz, Nickname, stummschalten, IDs kopieren und mehr.
+- Nachrichten haben ein **Menü mit allem**: antworten, weiterleiten, Lesezeichen, Erinnerung, als ungelesen markieren, Link kopieren und vorlesen.
+- Antworten zeigen über der Nachricht, worauf sie sich beziehen.
+
+### Abzeichen
+- Klick auf **+N** öffnet eine Übersicht mit allen Abzeichen.
+- Jede Seltenheit hat ein eigenes Zeichen, je seltener, desto aufwendiger.
+- Die Abzeichen anderer siehst du jetzt auf ihrer Karte und im Profil.
+- Neues Abzeichen **Mit t3x befreundet**, ein Herz aus Kristall.
+- Jeder bekommt das **Alpha**-Abzeichen automatisch, solange es SUBNET vor v0.5 gibt. Danach kommt Beta.
+
+### Und sonst
+- **Konto wechseln** direkt im Menü unten links, mit Details beim Drüberfahren.
+- Neben Freunde steht, wie viele Anfragen offen sind.
+- Ein neuer, wärmerer **Benachrichtigungston**.
+- Der Musik-Player verschwindet, wenn die Musik aus ist.
+- Im Admin-Bereich sind E-Mail, Telefon und Guthaben hinter einem Auge versteckt, und Lifetime ist überall markiert.
 
 ## [v0.2.003](docs/changelog/v0.2.003.md)
 

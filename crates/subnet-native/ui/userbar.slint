@@ -86,6 +86,23 @@ export component UserBar inherits Rectangle {
     property <bool> fly-hover;
     property <bool> sub-hover;
     property <bool> fly-hot: row-hover || fly-hover || sub-hover;
+    // the account switcher flyout
+    property <bool> acc-open;
+    property <bool> acc-row-hover;
+    property <bool> acc-fly-hover;
+    property <string> acc-sel;
+    property <bool> acc-hot: acc-row-hover || acc-fly-hover;
+    changed acc-hot => {
+        if acc-hot { acc-closer.running = false; } else if acc-open { acc-closer.running = true; }
+    }
+    acc-closer := Timer {
+        interval: 260ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if !acc-hot { acc-open = false; acc-sel = ""; }
+        }
+    }
     property <length> pm-h: 560px;
     property <length> pm-top: max(8px, dock.y - pm-h - 10px);
     property <length> pm-bottom: pm-top + pm-h;
@@ -106,6 +123,10 @@ export component UserBar inherits Rectangle {
         if status-draft != Ui.status-text { Ui.set-status-text(status-draft); }
         menu-open = false;
         fly-open = false;
+        acc-open = false;
+        acc-sel = "";
+        acc-row-hover = false;
+        acc-fly-hover = false;
         emo-open = false;
         sub-kind = "";
         row-hover = false;
@@ -157,7 +178,26 @@ export component UserBar inherits Rectangle {
             }
         }
         Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
-        Text { x: 60px; y: 11px; width: parent.width - 60px - 162px; text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; }
+        HorizontalLayout {
+            x: 60px; y: 11px; width: parent.width - 60px - 162px; height: 19px;
+            spacing: 5px;
+            alignment: start;
+            Text { text: Ui.display-name; color: Theme.starlight; font-weight: 700; font-size: 14.5px; overflow: elide; horizontal-stretch: 1; max-width: self.preferred-width; }
+            // what you do right now: a small sign, and how many more things run
+            if Ui.act-kind != "": Rectangle {
+                width: ai.width + (Ui.act-more > 0 ? am.preferred-width + 6px : 0px) + 8px;
+                height: 17px;
+                y: 1px;
+                border-radius: 8.5px;
+                background: Ui.act-kind == "music" ? #1db95426 : Theme.orbit.with-alpha(0.2);
+                ai := Icon { x: 4px; y: 2px; d: Ui.act-kind == "music" ? Icons.music : Icons.gamepad; size: 13px; tint: Ui.act-kind == "music" ? #1db954 : Theme.orbit; }
+                am := Text { x: 20px; height: parent.height; visible: Ui.act-more > 0; text: "+" + Ui.act-more; color: Theme.starlight; font-size: 10.5px; font-weight: 800; vertical-alignment: center; }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Ui.settings-section = "connections"; Ui.overlay = "settings"; }
+                }
+            }
+        }
         Rectangle {
             x: 60px;
             y: 30px;
@@ -457,8 +497,63 @@ export component UserBar inherits Rectangle {
             HorizontalLayout {
                 padding: 6px;
                 spacing: 4px;
-                MenuItem { icon: Icons.user; text: "Konten"; clicked => { close-menu(); Ui.acc-error = ""; Ui.overlay = "accounts"; } }
+                MenuItem {
+                    icon: Icons.user; text: "Konto wechseln"; chevron: true; open: acc-open;
+                    changed hovered => { acc-row-hover = self.hovered; if self.hovered { fly-open = false; emo-open = false; acc-open = true; } }
+                    clicked => { fly-open = false; acc-open = true; }
+                }
                 MenuItem { icon: Icons.logout; text: "Abmelden"; danger: true; clicked => { close-menu(); Ui.sign-out(); } }
+            }
+        }
+    }
+    if menu-open && acc-open: Panel {
+        x: min(8px + 300px + 6px, root.width - self.width - 8px);
+        y: max(8px, pm-bottom - self.height);
+        width: 300px;
+        height: acol.preferred-height;
+        TouchArea {
+            changed has-hover => { acc-fly-hover = self.has-hover; }
+            acol := VerticalLayout {
+                padding: 8px;
+                spacing: 4px;
+                Text { x: 6px; text: "Konten  (" + Ui.accounts.length + " von 2)"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+                Rectangle { height: 2px; }
+                for a in Ui.accounts: Rectangle {
+                    property <bool> over: at.has-hover;
+                    height: over ? 98px : 54px;
+                    animate height { duration: Theme.fast; easing: ease-out; }
+                    clip: true;
+                    border-radius: 10px;
+                    background: a.current ? Theme.orbit.with-alpha(0.12) : over && !a.locked ? Theme.hover : transparent;
+                    border-width: a.current ? 1px : 0px;
+                    border-color: Theme.orbit.with-alpha(0.5);
+                    opacity: a.locked ? 0.6 : 1;
+                    at := TouchArea {
+                        mouse-cursor: a.current || a.locked ? default : pointer;
+                        clicked => { if !a.current && !a.locked { close-menu(); Ui.switch-account(a.id); } }
+                    }
+                    Avatar { x: 9px; y: 9px; size: 36px; name: a.initials; accent: a.accent; has-image: a.has-img; image: a.img; }
+                    Text { x: 56px; y: 9px; width: parent.width - 120px; text: a.name; color: Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+                    Text { x: 56px; y: 28px; width: parent.width - 120px; text: "@" + a.username; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                    Text {
+                        x: parent.width - self.width - 12px; y: 9px; height: 36px;
+                        text: a.current ? "Aktiv" : a.locked ? "Gesperrt" : "Wechseln";
+                        color: a.current ? Theme.orbit : over ? Theme.starlight : Theme.mist;
+                        font-size: 12px; font-weight: 800; vertical-alignment: center;
+                    }
+                    // details while the mouse rests on it
+                    VerticalLayout {
+                        x: 56px; y: 52px; width: parent.width - 68px;
+                        spacing: 2px;
+                        opacity: over ? 1 : 0;
+                        animate opacity { duration: Theme.fast; }
+                        Text { text: (a.second ? "Zweitkonto" : "Hauptkonto") + "  ·  Mitglied seit " + a.since; color: Theme.mist; font-size: 12px; overflow: elide; }
+                        Text { text: a.locked ? "Gesperrt, bis Fiber wieder läuft" : a.bio != "" ? a.bio : "Keine Beschreibung"; color: a.locked ? #ffcf5c : Theme.mist-dim; font-size: 12px; overflow: elide; }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                if Ui.acc-can-add: MenuItem { icon: Icons.user-plus; text: "Zweitkonto hinzufügen"; clicked => { close-menu(); Ui.acc-error = ""; Ui.overlay = "accounts"; } }
+                MenuItem { icon: Icons.settings; text: "Konten verwalten"; clicked => { close-menu(); Ui.acc-error = ""; Ui.overlay = "accounts"; } }
             }
         }
     }

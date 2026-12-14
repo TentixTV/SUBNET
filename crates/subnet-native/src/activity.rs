@@ -25,6 +25,8 @@ pub struct Activity {
     pub repeat: u8,
     /// Cover picture as PNG or JPEG bytes.
     pub cover: Option<std::sync::Arc<Vec<u8>>>,
+    /// What else runs at the same time (a song while you play).
+    pub also: Vec<Activity>,
 }
 
 /// Process names of games and how SUBNET shows them.
@@ -108,23 +110,22 @@ pub fn game_for(process: &str) -> Option<&'static str> {
 
 fn look(prev: &Option<Activity>) -> Option<Activity> {
     let now = subnet_core::account::now_secs();
-    let keep_since = |kind: &str, name: &str, detail: &str| match prev {
-        Some(p) if p.kind == kind && p.name == name && p.detail == detail => p.since,
-        _ => now,
-    };
+    // what was running before keeps its start time
+    let before: Vec<&Activity> = prev.iter().flat_map(|p| std::iter::once(p).chain(p.also.iter())).collect();
+    let keep_since = |kind: &str, name: &str, detail: &str| before.iter().find(|p| p.kind == kind && p.name == name && p.detail == detail).map(|p| p.since).unwrap_or(now);
+    let mut game = None;
     for line in run(&["/fo", "csv", "/nh"]).lines() {
         let f = csv_fields(line);
         if let Some(name) = f.first().and_then(|p| game_for(p)) {
-            return Some(Activity { kind: "game".into(), name: name.into(), since: keep_since("game", name, ""), ..Default::default() });
+            game = Some(Activity { kind: "game".into(), name: name.into(), since: keep_since("game", name, ""), ..Default::default() });
+            break;
         }
     }
+    let mut music = None;
     // the Windows media overlay knows position, length and cover
     if let Some(m) = crate::media::now().filter(|m| m.app.to_lowercase().contains("spotify") && m.playing) {
-        let cover = match prev {
-            Some(p) if p.detail == m.title && p.cover.is_some() => p.cover.clone(),
-            _ => m.cover.map(std::sync::Arc::new),
-        };
-        return Some(Activity {
+        let cover = before.iter().find(|p| p.kind == "music" && p.detail == m.title && p.cover.is_some()).and_then(|p| p.cover.clone()).or_else(|| m.cover.map(std::sync::Arc::new));
+        music = Some(Activity {
             kind: "music".into(),
             name: "Spotify".into(),
             since: keep_since("music", "Spotify", &m.title),
@@ -138,15 +139,25 @@ fn look(prev: &Option<Activity>) -> Option<Activity> {
             shuffle: m.shuffle,
             repeat: m.repeat,
             cover,
+            also: Vec::new(),
         });
-    }
-    for line in run(&["/v", "/fo", "csv", "/nh", "/fi", "imagename eq Spotify.exe"]).lines() {
-        let f = csv_fields(line);
-        if let Some((artist, song)) = f.last().and_then(|t| parse_spotify(t)) {
-            return Some(Activity { kind: "music".into(), name: "Spotify".into(), since: keep_since("music", "Spotify", &song), detail: song, artist, playing: true, stamp: crate::clock(), ..Default::default() });
+    } else {
+        for line in run(&["/v", "/fo", "csv", "/nh", "/fi", "imagename eq Spotify.exe"]).lines() {
+            let f = csv_fields(line);
+            if let Some((artist, song)) = f.last().and_then(|t| parse_spotify(t)) {
+                music = Some(Activity { kind: "music".into(), name: "Spotify".into(), since: keep_since("music", "Spotify", &song), detail: song, artist, playing: true, stamp: crate::clock(), ..Default::default() });
+                break;
+            }
         }
     }
-    None
+    // the song comes first, the game rides along
+    match (music, game) {
+        (Some(mut m), Some(g)) => {
+            m.also.push(g);
+            Some(m)
+        }
+        (m, g) => m.or(g),
+    }
 }
 
 static POKE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

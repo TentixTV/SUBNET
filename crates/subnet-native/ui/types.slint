@@ -7,6 +7,9 @@ export struct ReactItem { emoji: string, count: int, mine: bool }
 export struct OwnEmoji { name: string, slug: string, img: image, animated: bool }
 export struct GgHit { slug: string, title: string, img: image, loaded: bool, animated: bool, added: bool }
 export struct MessageItem {
+    // a call note: "missed" or "done", and what it says
+    call-kind: string,
+    call-text: string,
     id: string,
     author-id: string,
     has-img: bool,
@@ -51,7 +54,7 @@ export struct SwitchItem { label: string, sub: string, icon: string, server: str
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
 export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool }
-export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string }
+export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string }
 export struct TierItem { id: string, name: string, need: string, when: string, months: int, owned: bool, current: bool, img: image, fx: int }
 // One badge ladder as a whole: where you are, how far to the next step.
 export struct LadderInfo { key: string, title: string, tone: color, owned: bool, cur: TierItem, has-next: bool, next: TierItem, progress: float, left: string, sub: string, rarity: string }
@@ -106,8 +109,18 @@ export struct AdminUser {
     notes: [NoteItem],
 }
 
+// A game on a profile board, with a tile colour made from its name.
+export struct GameItem { name: string, initials: string, tone: color }
+// One line of what someone did: playing, listening, when and how long.
+export struct HistItem { kind: string, name: string, detail: string, when: string, span: string }
 export struct FriendItem {
     remote: bool,
+    joined: string,
+    has-fav: bool,
+    fav: GameItem,
+    rotation: [GameItem],
+    likes: [GameItem],
+    badges: [ProfileBadge],
     id: string,
     name: string,
     username: string,
@@ -153,4 +166,4 @@ export struct PermRow { bit: int, name: string, desc: string, state: int, cat: s
 export struct ModMember { id: string, name: string, initials: string, accent: color, owner: bool, me: bool, roles: string, can-kick: bool, can-ban: bool, role-ids: [string] }
 export struct BanItem { id: string, name: string, reason: string, date: string }
 export struct AuditItem { who: string, what: string, reason: string, date: string, kind: string }
-export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool }
+export struct AccItem { id: string, name: string, username: string, initials: string, accent: color, current: bool, locked: bool, second: bool, since: string, has-img: bool, img: image, bio: string }

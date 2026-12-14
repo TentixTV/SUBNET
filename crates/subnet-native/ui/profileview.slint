@@ -1,0 +1,334 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn } from "widgets.slint";
+import { Ui } from "state.slint";
+import { FriendItem, AccItem, GameItem, HistItem } from "types.slint";
+import { BadgeRow } from "badgerow.slint";
+import { ActivityCard } from "social.slint";
+
+component Tab inherits Rectangle {
+    in property <string> key;
+    in property <string> text;
+    property <bool> on: Ui.pv-tab == key;
+    width: tl.preferred-width + 4px;
+    height: 40px;
+    tl := Text { x: 2px; text: root.text; color: on ? Theme.starlight : t.has-hover ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 700; vertical-alignment: center; height: parent.height - 3px; }
+    Rectangle { y: parent.height - 3px; height: 3px; border-radius: 1.5px; background: on ? Theme.orbit : transparent; animate background { duration: Theme.fast; } }
+    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.pv-tab = key; } }
+}
+
+// A game as a coloured tile with its first letters and the name beside it.
+component GameTile inherits Rectangle {
+    in property <GameItem> g;
+    in property <length> tile: 44px;
+    height: tile + 12px;
+    border-radius: 12px;
+    background: th.has-hover ? Theme.hover : Theme.rail;
+    border-width: 1px;
+    border-color: Theme.line;
+    th := TouchArea { }
+    Rectangle {
+        x: 6px; y: 6px; width: tile; height: tile; border-radius: 10px;
+        background: @linear-gradient(140deg, g.tone.brighter(30%) 0%, g.tone 60%, g.tone.darker(35%) 100%);
+        Text { text: g.initials; color: white; font-family: Theme.display; font-size: tile * 0.36; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    Text { x: tile + 16px; width: parent.width - tile - 24px; height: parent.height; text: g.name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+}
+
+component Heading inherits Text {
+    color: Theme.mist;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+component PersonRow inherits Rectangle {
+    in property <AccItem> a;
+    in property <bool> server;
+    height: 52px;
+    border-radius: 10px;
+    background: pt.has-hover ? Theme.hover : transparent;
+    pt := TouchArea {
+        mouse-cursor: server ? default : pointer;
+        clicked => { if !server { Ui.open-profile(a.id); } }
+    }
+    if !server: Avatar { x: 10px; y: 8px; size: 36px; name: a.initials; accent: a.accent; has-image: a.has-img; image: a.img; }
+    if server: Rectangle {
+        x: 10px; y: 8px; width: 36px; height: 36px; border-radius: 12px;
+        background: a.accent;
+        clip: true;
+        if !a.has-img: Text { text: a.initials; color: white; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        if a.has-img: Image { width: parent.width; height: parent.height; source: a.img; image-fit: cover; }
+    }
+    Text { x: 58px; y: a.username == "" ? 0px : 8px; height: a.username == "" ? parent.height : 20px; width: parent.width - 70px; text: a.name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+    if a.username != "": Text { x: 58px; y: 27px; width: parent.width - 70px; text: server ? a.username : "@" + a.username; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+}
+
+component Empty inherits VerticalLayout {
+    in property <string> title;
+    in property <string> text;
+    alignment: center;
+    spacing: 6px;
+    padding: 30px;
+    Text { text: title; color: Theme.starlight; font-size: 15px; font-weight: 700; horizontal-alignment: center; }
+    Text { text: text; color: Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+}
+
+// The whole profile of a person: who they are on the left, what they play,
+// what they do and what you share on the right.
+export component ProfileView inherits Rectangle {
+    property <FriendItem> f: Ui.pv;
+    property <float> pop: 0;
+    property <string> note-text: f.note;
+    property <bool> note-dirty;
+    init => { pop = 1; }
+    animate pop { duration: Theme.calm ? 0ms : 200ms; easing: ease-out; }
+    background: #000000b0;
+    opacity: pop;
+    TouchArea { clicked => { Ui.pv-open = false; } }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if e.text == Key.Escape { Ui.pv-open = false; return accept; }
+            return reject;
+        }
+    }
+    // the note saves a moment after you stop typing
+    saver := Timer {
+        interval: 700ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if note-dirty { note-dirty = false; Ui.dm-action(f.id, "note", note-text); }
+        }
+    }
+    box := Rectangle {
+        width: min(root.width - 60px, 940px);
+        height: min(root.height - 60px, 640px);
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2 + 16px * (1 - pop);
+        border-radius: 18px;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 40px;
+        drop-shadow-color: #000000c0;
+        clip: true;
+        TouchArea { }
+
+        // ---------------------------------------------------------------- left
+        left := Rectangle {
+            x: 0; y: 0;
+            width: 340px;
+            height: parent.height;
+            background: Theme.rail;
+            // banner, or a soft wash in their colour
+            Rectangle {
+                y: 0;
+                height: 128px;
+                background: @linear-gradient(135deg, f.accent.brighter(20%) 0%, f.accent.darker(40%) 100%);
+                clip: true;
+                if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
+            }
+            Rectangle {
+                x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
+                background: Theme.rail;
+                Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: f.has-image; image: f.img; }
+            }
+            Flickable {
+                y: 188px;
+                height: parent.height - 188px;
+                viewport-height: lc.preferred-height;
+                lc := VerticalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    padding-bottom: 20px;
+                    spacing: 4px;
+                    Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; }
+                    Text { text: "@" + f.username + (f.nickname != "" ? "  ·  von dir „" + f.nickname + "“ genannt" : ""); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                    if f.status != "": Text { text: f.status; color: Theme.starlight; font-size: 13px; wrap: word-wrap; }
+                    if f.badges.length > 0: Rectangle { height: 4px; }
+                    if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
+                    Rectangle { height: 10px; }
+                    if !f.me: HorizontalLayout {
+                        spacing: 8px;
+                        Btn { icon: Icons.chat; text: "Nachricht"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); } }
+                        Btn { kind: "ghost"; icon: Icons.phone; text: "Anrufen"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); Ui.start-call(false); } }
+                    }
+                    if f.me: HorizontalLayout {
+                        alignment: start;
+                        Btn { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { Ui.pv-open = false; Ui.settings-section = "profile"; Ui.overlay = "settings"; } }
+                    }
+                    Rectangle { height: 14px; }
+                    Rectangle {
+                        height: facts.preferred-height;
+                        border-radius: 12px;
+                        background: Theme.raised;
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        facts := VerticalLayout {
+                            padding: 14px;
+                            spacing: 10px;
+                            if f.bio != "": VerticalLayout {
+                                spacing: 4px;
+                                Heading { text: "Über mich"; }
+                                Text { text: f.bio; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+                            }
+                            HorizontalLayout {
+                                spacing: 18px;
+                                if f.joined != "": VerticalLayout {
+                                    spacing: 3px;
+                                    Heading { text: "Mitglied seit"; }
+                                    Text { text: f.joined; color: Theme.starlight; font-size: 13.5px; }
+                                }
+                                if !f.me && f.state == "friend" && f.since != "": VerticalLayout {
+                                    spacing: 3px;
+                                    Heading { text: "Befreundet seit"; }
+                                    Text { text: f.since; color: Theme.starlight; font-size: 13.5px; }
+                                }
+                                Rectangle { }
+                            }
+                        }
+                    }
+                    if !f.me: Rectangle { height: 12px; }
+                    if !f.me: Heading { text: "Notiz (nur für dich sichtbar)"; }
+                    if !f.me: Rectangle {
+                        height: max(64px, note.preferred-height + 20px);
+                        border-radius: 10px;
+                        background: Theme.raised;
+                        border-width: 1px;
+                        border-color: note.has-focus ? Theme.orbit : Theme.line;
+                        if note-text == "": Text { x: 12px; y: 10px; text: "Klick hier, um eine Notiz zu schreiben"; color: Theme.mist-dim; font-size: 13px; }
+                        note := TextInput {
+                            x: 12px; y: 10px; width: parent.width - 24px;
+                            text <=> note-text;
+                            color: Theme.starlight; font-size: 13px; wrap: word-wrap; single-line: false;
+                            edited => { note-dirty = true; saver.running = false; saver.running = true; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --------------------------------------------------------------- right
+        Rectangle {
+            x: left.width;
+            width: parent.width - left.width;
+            Rectangle {
+                x: parent.width - 44px; y: 14px; width: 30px; height: 30px; border-radius: 8px;
+                background: cl.has-hover ? Theme.hover : transparent;
+                Icon { x: 7px; y: 7px; d: Icons.close; size: 16px; tint: Theme.mist; }
+                cl := TouchArea { mouse-cursor: pointer; clicked => { Ui.pv-open = false; } }
+            }
+            HorizontalLayout {
+                x: 26px; y: 12px; height: 40px;
+                spacing: 22px;
+                alignment: start;
+                Tab { key: "board"; text: "Board"; }
+                Tab { key: "activity"; text: "Aktivität"; }
+                if !f.me: Tab { key: "friends"; text: Ui.pv-mutual-busy ? "Gemeinsame Freunde" : "Gemeinsame Freunde (" + Ui.pv-mutual.length + ")"; }
+                if !f.me: Tab { key: "servers"; text: "Gemeinsame Server (" + Ui.pv-servers.length + ")"; }
+            }
+            Rectangle { x: 26px; y: 52px; width: parent.width - 52px; height: 1px; background: Theme.line; }
+
+            Flickable {
+                x: 26px; y: 66px; width: parent.width - 52px; height: parent.height - 80px;
+                viewport-height: rc.preferred-height;
+                rc := VerticalLayout {
+                    spacing: 10px;
+                    padding-bottom: 16px;
+                    // what they play
+                    if Ui.pv-tab == "board" && !f.has-fav && f.rotation.length == 0 && f.likes.length == 0: Empty {
+                        title: f.me ? "Dein Board ist noch leer" : "Noch nichts auf dem Board";
+                        text: f.me ? "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst." : f.name + " hat noch keine Spiele eingetragen.";
+                    }
+                    if Ui.pv-tab == "board" && f.has-fav: Heading { text: "Lieblingsspiel"; }
+                    if Ui.pv-tab == "board" && f.has-fav: Rectangle {
+                        height: 110px;
+                        border-radius: 14px;
+                        clip: true;
+                        background: @linear-gradient(120deg, f.fav.tone.darker(20%) 0%, f.fav.tone.darker(65%) 100%);
+                        border-width: 1px;
+                        border-color: f.fav.tone.with-alpha(0.5);
+                        Rectangle {
+                            x: 18px; y: 18px; width: 74px; height: 74px; border-radius: 16px;
+                            background: @linear-gradient(140deg, f.fav.tone.brighter(40%) 0%, f.fav.tone 70%);
+                            drop-shadow-blur: 14px;
+                            drop-shadow-color: #00000070;
+                            Text { text: f.fav.initials; color: white; font-family: Theme.display; font-size: 28px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                        Text { x: 110px; y: 30px; width: parent.width - 126px; text: f.fav.name; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; overflow: elide; }
+                        Text { x: 110px; y: 60px; text: "Lieblingsspiel von " + f.name; color: #ffffffb0; font-size: 13px; }
+                    }
+                    if Ui.pv-tab == "board" && f.rotation.length > 0: Rectangle { height: 4px; }
+                    if Ui.pv-tab == "board" && f.rotation.length > 0: Heading { text: "Spiele in Rotation"; }
+                    if Ui.pv-tab == "board" && f.rotation.length > 0: Rectangle {
+                        property <int> cols: 2;
+                        height: ceil(f.rotation.length / cols) * 64px;
+                        for g[i] in f.rotation: GameTile {
+                            g: g;
+                            x: Math.mod(i, cols) * (parent.width + 8px) / cols;
+                            y: floor(i / cols) * 64px;
+                            width: (parent.width - 8px) / cols;
+                        }
+                    }
+                    if Ui.pv-tab == "board" && f.likes.length > 0: Rectangle { height: 4px; }
+                    if Ui.pv-tab == "board" && f.likes.length > 0: Heading { text: "Spiele, die ich mag"; }
+                    if Ui.pv-tab == "board" && f.likes.length > 0: Rectangle {
+                        property <int> cols: 3;
+                        height: ceil(f.likes.length / cols) * 52px;
+                        for g[i] in f.likes: GameTile {
+                            g: g;
+                            tile: 32px;
+                            x: Math.mod(i, cols) * (parent.width + 8px) / cols;
+                            y: floor(i / cols) * 52px;
+                            width: (parent.width - 16px) / cols;
+                        }
+                    }
+
+                    // what they are doing and did
+                    if Ui.pv-tab == "activity" && f.act-kind != "": Heading { text: "Gerade"; }
+                    if Ui.pv-tab == "activity" && f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; progress: f.act-progress; song: f.act-song; }
+                    if Ui.pv-tab == "activity" && Ui.pv-history.length > 0: Heading { text: "Zuletzt"; }
+                    if Ui.pv-tab == "activity": VerticalLayout {
+                        spacing: 6px;
+                        for h in Ui.pv-history: Rectangle {
+                            height: 54px;
+                            border-radius: 12px;
+                            background: Theme.rail;
+                            border-width: 1px;
+                            border-color: Theme.line;
+                            Rectangle {
+                                x: 10px; y: 9px; width: 36px; height: 36px; border-radius: 10px;
+                                background: h.kind == "music" ? #1db95433 : Theme.orbit.with-alpha(0.22);
+                                Icon { x: 8px; y: 8px; d: h.kind == "music" ? Icons.music : Icons.gamepad; size: 20px; tint: h.kind == "music" ? #1db954 : Theme.orbit; }
+                            }
+                            Text { x: 58px; y: 9px; width: parent.width - 200px; text: (h.kind == "music" ? "Hörte " : "Spielte ") + h.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
+                            Text { x: 58px; y: 28px; width: parent.width - 200px; text: h.detail; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                            Text { x: parent.width - 130px; width: 118px; y: 9px; text: h.when; color: Theme.mist; font-size: 12px; horizontal-alignment: right; }
+                            Text { x: parent.width - 130px; width: 118px; y: 28px; text: h.span; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; }
+                        }
+                    }
+                    if Ui.pv-tab == "activity" && f.act-kind == "" && Ui.pv-history.length == 0: Empty {
+                        title: "Gerade keine Aktivität";
+                        text: f.me ? "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein." : "Wenn " + f.name + " spielt oder Musik hört, siehst du es hier.";
+                    }
+
+                    // shared friends
+                    if Ui.pv-tab == "friends" && Ui.pv-mutual-busy: Empty { title: "Lädt …"; text: ""; }
+                    if Ui.pv-tab == "friends" && !Ui.pv-mutual-busy && Ui.pv-mutual.length == 0: Empty { title: "Keine gemeinsamen Freunde"; text: "Ihr habt noch keine Freunde, die ihr beide kennt."; }
+                    if Ui.pv-tab == "friends": VerticalLayout {
+                        spacing: 2px;
+                        for a in Ui.pv-mutual: PersonRow { a: a; }
+                    }
+
+                    // shared servers
+                    if Ui.pv-tab == "servers" && Ui.pv-servers.length == 0: Empty { title: "Keine gemeinsamen Server"; text: "Ihr seid noch auf keinem Server zusammen."; }
+                    if Ui.pv-tab == "servers": VerticalLayout {
+                        spacing: 2px;
+                        for a in Ui.pv-servers: PersonRow { a: a; server: true; }
+                    }
+                }
+            }
+        }
+    }
+}

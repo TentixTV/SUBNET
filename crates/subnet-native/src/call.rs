@@ -1,0 +1,340 @@
+//! Calls between two PCs. Voice and, when wanted, the camera picture travel
+//! as small packets through a call room on the SUBNET server; only the two
+//! sides know the room's name.
+//!
+//! Packets: 'A' + 20 ms of voice (16 kHz, G.711 mu-law), 'V' + a JPEG of the
+//! camera, 'S' + two bytes (microphone on, camera on).
+
+use std::{
+    collections::VecDeque,
+    sync::{
+        atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
+        mpsc, Arc, Mutex,
+    },
+    time::{Duration, Instant},
+};
+
+use subnet_core::userdata::Settings;
+use tungstenite::{client::IntoClientRequest, stream::MaybeTlsStream, Message};
+
+use crate::{audio, camera};
+
+const RATE: usize = 48_000;
+
+/// What both the call threads and the window look at.
+#[derive(Default)]
+pub struct Shared {
+    /// The other side is in the room.
+    pub here: AtomicBool,
+    /// The other side was here and left.
+    pub left: AtomicBool,
+    /// The connection broke.
+    pub broken: AtomicBool,
+    pub their_mic: AtomicBool,
+    pub their_cam: AtomicBool,
+    /// Loudness of their voice, 0..1, as f32 bits.
+    pub their_level: AtomicU32,
+    /// Their newest camera picture (JPEG) and a counter that moves with every new one.
+    pub their_frame: Mutex<Vec<u8>>,
+    pub their_seq: AtomicU64,
+    /// Your own camera picture for the small preview (RGB, width, height).
+    pub my_frame: Mutex<(u32, u32, Vec<u8>)>,
+    pub my_seq: AtomicU64,
+    /// Your microphone and camera as the other side should see them.
+    pub mic: AtomicBool,
+    pub cam: AtomicBool,
+    pub my_level: AtomicU32,
+}
+
+pub fn level(a: &AtomicU32) -> f32 {
+    f32::from_bits(a.load(Ordering::Relaxed))
+}
+
+/// A running call. Dropping it hangs up.
+pub struct Call {
+    pub shared: Arc<Shared>,
+    stop: Arc<AtomicBool>,
+    out: mpsc::SyncSender<Vec<u8>>,
+    _mic: Option<audio::MicTest>,
+    _speaker: Option<audio::Speaker>,
+    cam: Option<camera::Stream>,
+    cam_index: u32,
+    pub volume: Arc<AtomicU32>,
+}
+
+impl Drop for Call {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
+}
+
+impl Call {
+    /// Joins room `room` and starts the microphone, the speaker and, with `video`, the camera.
+    pub fn start(token: &str, room: &str, s: &Settings, video: bool, cam_index: u32) -> Result<Self, String> {
+        let shared = Arc::new(Shared::default());
+        shared.mic.store(true, Ordering::Relaxed);
+        let stop = Arc::new(AtomicBool::new(false));
+        let (out, rx) = mpsc::sync_channel::<Vec<u8>>(256);
+
+        // the connection to the room
+        let url = format!("{}/v1/call/{room}", crate::net::base().replacen("https://", "wss://", 1).replacen("http://", "ws://", 1));
+        let mut req = url.into_client_request().map_err(|e| e.to_string())?;
+        req.headers_mut().insert("Authorization", format!("Bearer {token}").parse().map_err(|_| "token")?);
+        {
+            let (shared, stop) = (shared.clone(), stop.clone());
+            std::thread::spawn(move || run(req, rx, shared, stop));
+        }
+
+        // their voice
+        let queue = Arc::new(Mutex::new(VecDeque::<f32>::with_capacity(RATE)));
+        let volume = Arc::new(AtomicU32::new(s.output_volume.clamp(0.0, 2.0).to_bits()));
+        *QUEUE.lock().unwrap() = Some(queue.clone());
+        let speaker = audio::Speaker::open(s.output_device.as_deref(), queue, volume.clone());
+
+        // your voice: cleaned frames, two of them per packet
+        let mic = {
+            let (out, shared) = (out.clone(), shared.clone());
+            let mut buf: Vec<f32> = Vec::with_capacity(960);
+            let tap: audio::Tap = Box::new(move |frame: &[f32]| {
+                buf.extend_from_slice(frame);
+                if buf.len() < 960 {
+                    return;
+                }
+                let rms = (buf.iter().map(|s| s * s).sum::<f32>() / buf.len() as f32).sqrt();
+                shared.my_level.store(rms.to_bits(), Ordering::Relaxed);
+                // silence and a muted microphone are not sent
+                if shared.mic.load(Ordering::Relaxed) && buf.iter().any(|s| s.abs() > 1e-4) {
+                    let mut pkt = Vec::with_capacity(321);
+                    pkt.push(b'A');
+                    for c in buf.chunks(3) {
+                        let x = c.iter().sum::<f32>() / c.len() as f32;
+                        pkt.push(mulaw_encode((x.clamp(-1.0, 1.0) * 32767.0) as i16));
+                    }
+                    let _ = out.try_send(pkt);
+                }
+                buf.clear();
+            });
+            audio::MicTest::open(s.input_device.as_deref(), None, s, false, Some(tap)).ok()
+        };
+        if mic.is_none() {
+            shared.mic.store(false, Ordering::Relaxed);
+        }
+
+        let mut call = Self { shared, stop, out, _mic: mic, _speaker: speaker, cam: None, cam_index, volume };
+        if video {
+            call.set_cam(true);
+        }
+        call.send_state();
+        Ok(call)
+    }
+
+    pub fn set_mic(&self, on: bool) {
+        self.shared.mic.store(on, Ordering::Relaxed);
+        self.send_state();
+    }
+
+    pub fn set_cam(&mut self, on: bool) {
+        if on && self.cam.is_none() {
+            let (out, shared) = (self.out.clone(), self.shared.clone());
+            let last = Mutex::new(Instant::now() - Duration::from_secs(1));
+            self.cam = Some(camera::start(
+                self.cam_index,
+                move |f| {
+                    // about ten pictures a second, 320 wide
+                    let mut l = last.lock().unwrap();
+                    if l.elapsed() < Duration::from_millis(100) {
+                        return;
+                    }
+                    *l = Instant::now();
+                    let Some(img) = image::RgbImage::from_raw(f.w, f.h, f.rgb) else { return };
+                    let w = 320u32.min(f.w.max(1));
+                    let h = (f.h as u64 * w as u64 / f.w.max(1) as u64) as u32;
+                    let small = image::imageops::resize(&img, w, h.max(1), image::imageops::FilterType::Triangle);
+                    let mut jpg = vec![b'V'];
+                    if image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 62).encode_image(&small).is_ok() && shared.cam.load(Ordering::Relaxed) {
+                        let _ = out.try_send(jpg);
+                    }
+                    *shared.my_frame.lock().unwrap() = (small.width(), small.height(), small.into_raw());
+                    shared.my_seq.fetch_add(1, Ordering::Relaxed);
+                },
+                |_| {},
+            ));
+        } else if !on {
+            self.cam = None;
+        }
+        self.shared.cam.store(on, Ordering::Relaxed);
+        self.send_state();
+    }
+
+    pub fn send_state(&self) {
+        let s = &self.shared;
+        let _ = self.out.try_send(vec![b'S', s.mic.load(Ordering::Relaxed) as u8, s.cam.load(Ordering::Relaxed) as u8]);
+    }
+}
+
+static QUEUE: Mutex<Option<Arc<Mutex<VecDeque<f32>>>>> = Mutex::new(None);
+
+fn set_timeout(ws: &mut tungstenite::WebSocket<MaybeTlsStream<std::net::TcpStream>>, d: Duration) {
+    match ws.get_mut() {
+        MaybeTlsStream::Plain(s) => {
+            let _ = s.set_read_timeout(Some(d));
+        }
+        MaybeTlsStream::Rustls(s) => {
+            let _ = s.get_mut().set_read_timeout(Some(d));
+        }
+        _ => {}
+    }
+}
+
+/// The connection thread: sends what is queued and hands on what arrives.
+fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared: Arc<Shared>, stop: Arc<AtomicBool>) {
+    let Ok((mut ws, _)) = tungstenite::connect(req) else {
+        shared.broken.store(true, Ordering::Relaxed);
+        return;
+    };
+    set_timeout(&mut ws, Duration::from_millis(5));
+    let queue = QUEUE.lock().unwrap().clone();
+    let mut last_in = Instant::now();
+    let mut last_ping = Instant::now();
+    loop {
+        if stop.load(Ordering::Relaxed) {
+            let _ = ws.close(None);
+            let _ = ws.flush();
+            break;
+        }
+        let mut sent = false;
+        while let Ok(pkt) = rx.try_recv() {
+            if ws.write(Message::Binary(pkt.into())).is_err() {
+                shared.broken.store(true, Ordering::Relaxed);
+                return;
+            }
+            sent = true;
+        }
+        if last_ping.elapsed() > Duration::from_secs(5) {
+            let _ = ws.write(Message::Ping(Vec::new().into()));
+            last_ping = Instant::now();
+            sent = true;
+        }
+        if sent && ws.flush().is_err() {
+            shared.broken.store(true, Ordering::Relaxed);
+            return;
+        }
+        match ws.read() {
+            Ok(Message::Binary(b)) => {
+                last_in = Instant::now();
+                shared.here.store(true, Ordering::Relaxed);
+                match b.first() {
+                    Some(b'A') => {
+                        let mut sum = 0.0f32;
+                        let mut up = Vec::with_capacity((b.len() - 1) * 3);
+                        let mut prev = 0.0f32;
+                        for &c in &b[1..] {
+                            let x = mulaw_decode(c) as f32 / 32768.0;
+                            sum += x * x;
+                            for k in 1..=3 {
+                                up.push(prev + (x - prev) * k as f32 / 3.0);
+                            }
+                            prev = x;
+                        }
+                        let rms = (sum / (b.len().max(2) - 1) as f32).sqrt();
+                        shared.their_level.store(rms.to_bits(), Ordering::Relaxed);
+                        if let Some(q) = &queue {
+                            if let Ok(mut q) = q.lock() {
+                                // never more than a quarter second behind
+                                if q.len() > RATE / 4 {
+                                    let cut = q.len() - RATE / 10;
+                                    q.drain(..cut);
+                                }
+                                q.extend(up);
+                            }
+                        }
+                    }
+                    Some(b'V') => {
+                        *shared.their_frame.lock().unwrap() = b[1..].to_vec();
+                        shared.their_seq.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Some(b'S') if b.len() >= 3 => {
+                        shared.their_mic.store(b[1] != 0, Ordering::Relaxed);
+                        shared.their_cam.store(b[2] != 0, Ordering::Relaxed);
+                    }
+                    _ => {}
+                }
+            }
+            Ok(Message::Text(t)) => {
+                last_in = Instant::now();
+                if t.as_str() == "hello" {
+                    // someone came in: tell them how we are
+                    shared.here.store(true, Ordering::Relaxed);
+                    let s = vec![b'S', shared.mic.load(Ordering::Relaxed) as u8, shared.cam.load(Ordering::Relaxed) as u8];
+                    let _ = ws.write(Message::Binary(s.into()));
+                    let _ = ws.flush();
+                } else if t.as_str() == "bye" {
+                    shared.here.store(false, Ordering::Relaxed);
+                    shared.left.store(true, Ordering::Relaxed);
+                }
+            }
+            Ok(_) => last_in = Instant::now(),
+            Err(tungstenite::Error::Io(e)) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
+            Err(_) => {
+                shared.broken.store(true, Ordering::Relaxed);
+                return;
+            }
+        }
+        if last_in.elapsed() > Duration::from_secs(20) {
+            shared.broken.store(true, Ordering::Relaxed);
+            return;
+        }
+        if !sent {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+}
+
+/// A long random room name.
+pub fn new_room() -> String {
+    use rand_core::RngCore;
+    let mut b = [0u8; 16];
+    rand_core::OsRng.fill_bytes(&mut b);
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn mulaw_encode(sample: i16) -> u8 {
+    const BIAS: i32 = 0x84;
+    const CLIP: i32 = 32635;
+    let mut s = sample as i32;
+    let sign = if s < 0 { 0x80 } else { 0 };
+    if s < 0 {
+        s = -s;
+    }
+    s = s.min(CLIP) + BIAS;
+    let mut exp = 7;
+    let mut mask = 0x4000;
+    while exp > 0 && s & mask == 0 {
+        exp -= 1;
+        mask >>= 1;
+    }
+    let mant = (s >> (exp + 3)) & 0x0f;
+    !(sign | (exp << 4) | mant) as u8
+}
+
+fn mulaw_decode(u: u8) -> i16 {
+    let u = !u as i32;
+    let sign = u & 0x80;
+    let exp = (u >> 4) & 0x07;
+    let mant = u & 0x0f;
+    let s = (((mant << 3) + 0x84) << exp) - 0x84;
+    (if sign != 0 { -s } else { s }) as i16
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mulaw_round_trip_is_close() {
+        for s in [-30000i16, -1000, -10, 0, 10, 1000, 30000] {
+            let d = mulaw_decode(mulaw_encode(s));
+            assert!((d as i32 - s as i32).abs() <= (s as i32).abs() / 16 + 16, "{s} -> {d}");
+        }
+    }
+}
