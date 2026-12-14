@@ -104,19 +104,23 @@ component Tab inherits Rectangle {
     in property <bool> on;
     in property <int> count: -1;
     callback pick();
+    property <length> pill: count > 0 ? max(18px, ct.preferred-width + 10px) : 0px;
+    ct := Text { visible: false; text: count; font-size: 11px; font-weight: 700; }
     height: 34px;
-    width: row.preferred-width + 24px;
+    width: lt.preferred-width + 24px + (count > 0 ? pill + 6px : 0);
     border-radius: 9px;
     background: on ? Theme.active : ta.has-hover ? Theme.hover : transparent;
     animate background { duration: Theme.fast; }
-    row := HorizontalLayout {
-        x: 12px;
-        spacing: 6px;
-        Text { text: root.text; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
-        if count > 0: Rectangle {
-            y: (34px - 18px) / 2; height: 18px; width: max(18px, cn.preferred-width + 10px); border-radius: 9px; background: Theme.danger;
-            cn := Text { text: count; color: white; font-size: 11px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-        }
+    lt := Text { x: 12px; height: parent.height; text: root.text; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+    // how many there are, as a quiet number inside the tab
+    if count > 0: Rectangle {
+        x: lt.x + lt.preferred-width + 6px;
+        y: (parent.height - 18px) / 2;
+        width: pill;
+        height: 18px;
+        border-radius: 9px;
+        background: on ? Theme.orbit.with-alpha(0.35) : #ffffff14;
+        Text { text: count; color: on ? white : Theme.mist; font-size: 11px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
     }
     Rectangle { y: parent.height - 2px; x: 10px; width: parent.width - 20px; height: 2px; border-radius: 1px; background: on ? Theme.orbit : transparent; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.pick(); } }

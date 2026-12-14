@@ -4,7 +4,7 @@ import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
-import { Avatar, Btn, Input, Tip } from "widgets.slint";
+import { Avatar, Btn, Input, Tip, NameCopy } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Modal } from "parts.slint";
 import { FriendItem, ConnItem, Song } from "types.slint";
@@ -304,7 +304,12 @@ export component DmProfile inherits Rectangle {
                 padding: 16px;
                 padding-top: f.status != "" ? 72px : 40px;
                 spacing: 4px;
-                Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 21px; font-weight: 800; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 21px; font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                    if !f.test: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
+                }
                 HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; tint: Theme.mist; font: 13.5px; } if f.test: Text { text: "  •  Testfreund"; color: Theme.mist; font-size: 13.5px; } }
                 if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 6px; BadgeRow { items: f.badges; max-w: 260px; size: 22px; } }
                 Rectangle { height: 12px; }

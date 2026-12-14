@@ -423,7 +423,7 @@ export component UserBar inherits Rectangle {
                     y: 6px;
                     z: 2;
                     width: parent.width - 128px;
-                    height: roll ? min(160px, full.preferred-height + 20px) : 38px;
+                    height: roll ? min(160px, full.preferred-height + 20px) : (full.preferred-height > 20px && !sti.has-focus ? 54px : 38px);
                     border-radius: 14px;
                     background: Theme.raised;
                     border-width: 1px;
@@ -443,8 +443,8 @@ export component UserBar inherits Rectangle {
                     }
                     if status-draft == "" && !sti.has-focus: Text { x: 38px; height: 38px; text: "Status"; color: Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                     // shown text: one line with "…", or the whole thing while hovered
-                    if !sti.has-focus && !roll: Text { x: 38px; width: parent.width - 50px; height: 38px; text: status-draft; color: Theme.starlight; font-size: 13px; overflow: elide; vertical-alignment: center; }
-                    full := Text { x: 38px; y: 10px; width: parent.width - 50px; text: status-draft; color: Theme.starlight; font-size: 13px; wrap: word-wrap; visible: roll; }
+                    if !sti.has-focus && !roll: Text { x: 38px; y: 8px; width: parent.width - 50px; height: parent.height - 16px; text: status-draft; color: white; font-size: 13px; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
+                    full := Text { x: 38px; y: 10px; width: parent.width - 50px; text: status-draft; color: white; font-size: 13px; wrap: word-wrap; visible: roll; }
                     sti := TextInput {
                         x: 38px;
                         width: parent.width - 50px;

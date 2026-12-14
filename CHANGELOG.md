@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-24-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-7-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-25-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-7-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.3.001**](docs/changelog/v0.3.001.md) | 15.12.2026 | Anrufe kommen durch |
 | **GROSS** | [**v0.3.000**](docs/changelog/v0.3.000.md) | 14.12.2026 | Shards, ein Shop und Mates mit eigenem Sprachkanal |
 
 ### Phase 3: SUBNET wird lebendig (v0.2.x, abgeschlossen)
@@ -133,6 +134,20 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.3.001](docs/changelog/v0.3.001.md)
+
+### Anrufe
+- Du kannst jetzt jeden anrufen, mit dem du befreundet bist oder schreibst, auch wenn die Person gerade offline ist. Es klingelt, sobald sie online kommt.
+- Auch dein Zweitkonto lässt sich anrufen, wenn es auf einem anderen PC angemeldet ist.
+- Anrufe von Leuten, mit denen du nur schreibst, kommen auch an. Blockierte können dich nicht anrufen.
+
+### Profil
+- Die Gedankenblase zeigt bis zu **zwei Zeilen**, danach kommt „…“. Der Text ist jetzt weiß.
+- Rechts neben dem Namen sitzt ein Knopf zum **Benutzernamen kopieren**.
+
+### Admin-Bereich
+- Die Zahl bei Moderation und Notizen sitzt jetzt sauber im Tab.
 
 ## [v0.3.000](docs/changelog/v0.3.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 

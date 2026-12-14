@@ -1,7 +1,7 @@
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Avatar, Btn } from "widgets.slint";
+import { Avatar, Btn, NameCopy } from "widgets.slint";
 import { Ui } from "state.slint";
 import { FriendItem, AccItem, GameItem, HistItem } from "types.slint";
 import { BadgeRow } from "badgerow.slint";
@@ -147,7 +147,12 @@ export component ProfileView inherits Rectangle {
                     padding-right: 20px;
                     padding-bottom: 20px;
                     spacing: 4px;
-                    Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 6px;
+                        Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                        VerticalLayout { alignment: center; NameCopy { username: f.username; } }
+                    }
                     HorizontalLayout {
                         alignment: start;
                         Handle { text: "@" + f.username; id: f.id; tint: Theme.mist; font: 13.5px; }

@@ -1376,8 +1376,20 @@ pub fn is_online(id: &str) -> bool {
 }
 
 /// True when this chat partner lives on another PC and gets messages over the network.
+/// Whether a person can be reached over the SUBNET server: anyone with a SUBNET
+/// account who is not blocked, also a second account on this PC (it can be signed
+/// in somewhere else) and people you only write with.
 fn remote_peer(app: &App, peer: &str) -> bool {
-    !friends::is_test(peer) && app.accounts.get(peer).is_err() && app.data().map(|d| d.friends.iter().any(|f| f.id == peer && f.from_server && f.is_friend())).unwrap_or(false)
+    if friends::is_test(peer) || app.me.as_ref().is_some_and(|m| m.id == peer) {
+        return false;
+    }
+    let Some(d) = app.data() else { return false };
+    if d.friends.iter().any(|f| f.id == peer && f.state == "blocked") {
+        return false;
+    }
+    d.friends.iter().any(|f| f.id == peer && (f.from_server || f.is_friend()))
+        || net::token(&app.dir, peer).is_some()
+        || d.dms.iter().any(|m| m.author_id == peer || m.channel_id.contains(peer))
 }
 
 /// Sends one chat event to a friend on another PC, in the background.
@@ -1609,7 +1621,17 @@ fn call_event(ui: &AppWindow, app: &mut App, from: &str, b: &serde_json::Value) 
             if !cur.room.is_empty() || subnet_core::account::now_secs().saturating_sub(at) > 120 {
                 return;
             }
-            let Some(p) = call_peer_item(app, from) else { return };
+            if app.data().is_some_and(|d| d.friends.iter().any(|f| f.id == from && f.state == "blocked")) {
+                return;
+            }
+            // someone you only write with rings too
+            let p = call_peer_item(app, from).unwrap_or_else(|| FriendItem {
+                id: from.into(),
+                name: "SUBNET-Nutzer".into(),
+                initials: "S".into(),
+                accent: view::color("#6f63d9"),
+                ..Default::default()
+            });
             let video = b["v"].as_bool().unwrap_or(false);
             CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room, peer: from.into(), video, outgoing: false, rang: Some(std::time::Instant::now()), ..Default::default() });
             g.set_call_peer(p);

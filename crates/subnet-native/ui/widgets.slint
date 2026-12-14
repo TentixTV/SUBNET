@@ -244,6 +244,20 @@ export component Tip inherits Rectangle {
     label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
 }
 
+// The small copy button right of a name: copies the username.
+export component NameCopy inherits Rectangle {
+    in property <string> username;
+    property <bool> done;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: nt.has-hover ? Theme.hover : transparent;
+    Icon { d: done ? Icons.check : Icons.copy; size: 15px; tint: done ? #34d399 : (nt.has-hover ? Theme.starlight : Theme.mist); }
+    nt := TouchArea { mouse-cursor: pointer; clicked => { Ui.copy(root.username); done = true; dt.running = true; } }
+    dt := Timer { interval: 1500ms; running: false; triggered => { done = false; self.running = false; } }
+    if nt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: done ? "Kopiert" : "Benutzernamen kopieren"; }
+}
+
 // Animated switch: the knob glides over and the track fills violet.
 export component Toggle inherits Rectangle {
     in property <bool> checked;
