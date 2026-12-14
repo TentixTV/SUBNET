@@ -2,6 +2,7 @@
 //! Messages stay end-to-end encrypted on the clients; the server only
 //! keeps what it needs to find people and connect them.
 
+mod codes;
 mod oauth;
 
 use std::{net::SocketAddr, time::{SystemTime, UNIX_EPOCH}};
@@ -558,7 +559,16 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
                 .bind(random_hex(8)).bind(&id).bind(kind).bind(months).bind(now())
                 .execute(db).await.map_err(fail)?;
             if kind == "fiber-lifetime" {
+                let had = sqlx::query("SELECT 'fiber-lifetime' = ANY(badges) FROM accounts WHERE id = $1").bind(&id).fetch_one(db).await.map(|r| r.get::<bool, _>(0)).unwrap_or(true);
                 sqlx::query("UPDATE accounts SET badges = CASE WHEN 'fiber-lifetime' = ANY(badges) THEN badges ELSE array_append(badges, 'fiber-lifetime') END WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+                // Lifetime brings 4 uplinks that stay
+                if !had {
+                    for _ in 0..4 {
+                        sqlx::query("INSERT INTO uplinks (id, owner, holder, created_at) VALUES ($1, $2, $2, $3)")
+                            .bind(random_hex(8)).bind(&id).bind(now())
+                            .execute(db).await.map_err(fail)?;
+                    }
+                }
             }
         }
         "fiber_revoke" => {
@@ -786,6 +796,7 @@ async fn main() {
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     seed_staff(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
@@ -814,6 +825,9 @@ async fn main() {
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/me/board", post(set_board))
         .route("/v1/me/shown", post(set_shown))
+        .route("/v1/codes/redeem", post(codes::redeem))
+        .route("/v1/admin/codes", post(codes::create))
+        .route("/v1/badges/holders", get(codes::holders))
         .route("/v1/users/{id}/mutual", get(mutual))
         .route("/v1/oauth/services", get(oauth::services))
         .route("/v1/oauth/{service}/begin", post(oauth::begin))
