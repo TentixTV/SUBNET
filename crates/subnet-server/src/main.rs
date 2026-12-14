@@ -97,6 +97,7 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner BYTEA;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banner_v BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS accent TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS board TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
     reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -192,6 +193,12 @@ struct Profile {
     banner_v: i64,
     accent: String,
     bio: String,
+    /// Badges everyone may see on the profile.
+    badges: Vec<String>,
+    /// Friends with the founder of SUBNET.
+    founder_friend: bool,
+    /// Favourite game, games in rotation, games they like.
+    board: Value,
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -252,8 +259,18 @@ async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, 
 }
 
 async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
-    let r = sqlx::query("SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7) })
+    let r = sqlx::query(
+        "SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio, badges, board,
+            NOT ('founder' = ANY(badges)) AND EXISTS (
+                SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = accounts.id THEN f.b ELSE f.a END
+                WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges))
+         FROM accounts WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(db)
+    .await
+    .ok()??;
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), founder_friend: r.get(10) })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -721,6 +738,8 @@ async fn main() {
         .route("/v1/me/contact", post(set_contact))
         .route("/v1/me/username", post(change_username))
         .route("/v1/me/profile", post(set_profile))
+        .route("/v1/me/board", post(set_board))
+        .route("/v1/users/{id}/mutual", get(mutual))
         .route("/v1/admin/accounts", post(admin_create))
         .route("/v1/admin/stats", get(admin_stats))
         .route("/v1/admin/log", get(admin_log))
@@ -972,6 +991,48 @@ async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<P
     let accent = if p.accent.len() == 7 && p.accent.starts_with('#') { p.accent.clone() } else { String::new() };
     sqlx::query("UPDATE accounts SET bio = $2, accent = $3 WHERE id = $1").bind(&id).bind(p.bio.chars().take(190).collect::<String>()).bind(accent).execute(&app.db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct Board {
+    #[serde(default)]
+    fav: String,
+    #[serde(default)]
+    rotation: Vec<String>,
+    #[serde(default)]
+    likes: Vec<String>,
+}
+
+/// The games on your profile board.
+async fn set_board(State(app): State<App>, headers: HeaderMap, Json(b): Json<Board>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let clean = |s: &str| s.trim().chars().filter(|c| !c.is_control()).take(48).collect::<String>();
+    let list = |l: &[String]| l.iter().map(|s| clean(s)).filter(|s| !s.is_empty()).take(8).collect::<Vec<_>>();
+    let v = json!({ "fav": clean(&b.fav), "rotation": list(&b.rotation), "likes": list(&b.likes) });
+    sqlx::query("UPDATE accounts SET board = $2 WHERE id = $1").bind(&id).bind(v.to_string()).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// Friends you and someone else both have.
+async fn mutual(State(app): State<App>, headers: HeaderMap, Path(other): Path<String>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let rows = sqlx::query(
+        "SELECT x FROM (SELECT CASE WHEN a = $1 THEN b ELSE a END AS x FROM friends WHERE (a = $1 OR b = $1) AND state = 'friends') mine
+         WHERE x <> $2 AND EXISTS (SELECT 1 FROM friends f WHERE f.state = 'friends' AND ((f.a = $2 AND f.b = mine.x) OR (f.b = $2 AND f.a = mine.x)))
+         LIMIT 100",
+    )
+    .bind(&id)
+    .bind(&other)
+    .fetch_all(&app.db)
+    .await
+    .unwrap_or_default();
+    let mut list = Vec::new();
+    for r in rows {
+        if let Some(p) = profile(&app.db, &r.get::<String, _>(0)).await {
+            list.push(p);
+        }
+    }
+    Ok(Json(json!({ "friends": list })))
 }
 
 fn image_ok(b: &[u8]) -> bool {
