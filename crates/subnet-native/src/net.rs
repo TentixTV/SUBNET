@@ -294,6 +294,11 @@ pub fn add_friend(token: &str, username: &str) -> Result<String, NetError> {
     Ok(v["state"].as_str().unwrap_or("pending").to_string())
 }
 
+/// Hands the server friendships that until now only lived on this PC.
+pub fn restore_friends(token: &str, ids: &[String]) -> Result<(), NetError> {
+    call("POST", "/v1/friends/restore", Some(token), Some(json!({ "ids": ids }))).map(|_| ())
+}
+
 pub fn remove_friend(token: &str, id: &str) -> Result<(), NetError> {
     call("POST", &format!("/v1/friends/{id}/remove"), Some(token), None).map(|_| ())
 }

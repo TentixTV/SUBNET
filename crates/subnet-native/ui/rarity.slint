@@ -2,10 +2,11 @@ import { Theme } from "theme.slint";
 
 // How rare something is, as a small mark: the rarer, the more detailed.
 // Besonders a square, Selten a diamond with a core, Episch a hexagon with a
-// gem inside, Legendär an eight-pointed star around a ring.
+// gem inside, Legendär an eight-pointed star around a ring, Mythisch a woven
+// six-pointed star with a glowing heart, Kosmisch a ringed planet with a spark.
 export global Rarity {
     public pure function tone(r: string) -> color {
-        return r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
+        return r == "Kosmisch" ? #6ff0ff : r == "Mythisch" ? #ff5c8a : r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
     }
 }
 
@@ -49,6 +50,31 @@ export component RarityMark inherits Rectangle {
         width: size; height: size; viewbox-width: 16; viewbox-height: 16;
         commands: "M8 5.2 A2.8 2.8 0 1 1 7.99 5.2 Z";
         fill: #3a2600; stroke: #fff3cf; stroke-width: 1px;
+    }
+    if rarity == "Mythisch": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 0.6 L14.6 12 L1.4 12 Z M8 15.4 L1.4 4 L14.6 4 Z";
+        fill: tone.with-alpha(0.22); stroke: tone; stroke-width: 1.2px;
+    }
+    if rarity == "Mythisch": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 5.6 A2.4 2.4 0 1 1 7.99 5.6 Z";
+        fill: #fff0f4;
+    }
+    if rarity == "Kosmisch": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 4.2 A4.4 4.4 0 1 1 7.99 4.2 Z";
+        fill: @linear-gradient(135deg, #b8fbff 0%, #6ff0ff 45%, #a77bff 100%);
+    }
+    if rarity == "Kosmisch": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M0.8 11.2 C0.2 9.4 6 6.2 11.6 5 C14.6 4.4 15.9 4.6 15.2 5.8 M0.8 11.2 C1.4 12.6 6.4 11.4 11 9.2";
+        fill: transparent; stroke: #e9fdff; stroke-width: 1.1px; stroke-line-cap: round;
+    }
+    if rarity == "Kosmisch": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M13.4 0 L14 1.6 L15.6 2.2 L14 2.8 L13.4 4.4 L12.8 2.8 L11.2 2.2 L12.8 1.6 Z";
+        fill: #ffffff;
     }
 }
 

@@ -1714,8 +1714,18 @@ fn sync_friends(ui: &AppWindow) {
         let (dir, me, token) = (dir.clone(), me.clone(), token.clone());
         std::thread::spawn(move || mail::publish(&dir, &me, &token));
     }
+    // friends that so far only this PC knew: the server learns about them, so badges like
+    // "Mit t3x befreundet" are worked out for everyone again
+    let local: Vec<String> = APP
+        .with(|a| a.borrow().clone())
+        .and_then(|a| a.borrow().data())
+        .map(|d| d.friends.iter().filter(|f| f.state == "friend" && !f.from_server && !f.test).map(|f| f.id.clone()).collect())
+        .unwrap_or_default();
     let w = ui.as_weak();
     std::thread::spawn(move || {
+        if !local.is_empty() {
+            let _ = net::restore_friends(&token, &local);
+        }
         let Ok(list) = net::friends(&token) else { return };
         let _ = slint::invoke_from_event_loop(move || {
             let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };

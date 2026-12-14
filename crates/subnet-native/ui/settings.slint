@@ -9,7 +9,7 @@ import { Ui } from "state.slint";
 import { BadgeItem, TierItem, LadderInfo } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { BadgeRow } from "badgerow.slint";
-import { RarityTag } from "rarity.slint";
+import { RarityTag, Rarity } from "rarity.slint";
 import { Standing, StandingTrack } from "standing.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
@@ -226,7 +226,7 @@ component BadgeTile inherits Rectangle {
 
 component RarityPill inherits Rectangle {
     in property <string> rarity;
-    property <color> tone: rarity == "Legendär" ? #ffc24d : rarity == "Episch" ? #c9a0ff : rarity == "Selten" ? #7fb2ff : #3ddc97;
+    property <color> tone: Rarity.tone(rarity);
     height: 22px;
     border-radius: 11px;
     background: tone.with-alpha(0.14);
