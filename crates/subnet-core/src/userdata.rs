@@ -328,6 +328,9 @@ pub struct Message {
     /// Emoji reactions under the message, each with who reacted.
     #[serde(default)]
     pub reactions: Vec<Reaction>,
+    /// The message this one answers.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reply_to: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -397,6 +400,10 @@ pub struct Server {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct UserData {
+    /// Messages you bookmarked (ids).
+    pub bookmarks: Vec<String>,
+    /// Reminders: message id, chat id and when to remind.
+    pub reminders: Vec<(String, String, u64)>,
     pub version: u32,
     pub profile: Profile,
     pub presence: Presence,
@@ -552,6 +559,8 @@ impl Wallet {
 impl Default for UserData {
     fn default() -> Self {
         Self {
+            bookmarks: Vec::new(),
+            reminders: Vec::new(),
             version: VERSION,
             profile: Profile { accent_color: "#7c4dff".into(), ..Default::default() },
             presence: Presence::default(),
@@ -812,6 +821,7 @@ pub fn send_message(data: &mut UserData, server_id: &str, channel_id: &str, auth
         created_at: now_secs(),
         edited_at: None,
         reactions: Vec::new(),
+        reply_to: String::new(),
     };
     server.messages.push(message.clone());
     Ok(message)

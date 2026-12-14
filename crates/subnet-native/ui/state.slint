@@ -474,6 +474,22 @@ export global Ui {
     in-out property <int> count-active;
     callback add-friend(string);
     callback friend-action(string, string);
+    // things you do with a direct chat: read, pin, close, note, nick, mute, ignore
+    callback dm-action(string, string, string);
+    // bookmark, remind, unread, link, speak, forward a message
+    callback msg-action(string, string, string);
+    // the message you answer right now
+    in-out property <string> reply-id;
+    in-out property <string> reply-name;
+    in-out property <string> reply-text;
+    in-out property <int> count-incoming;
+    // the direct chat menu: whose, and where
+    in-out property <FriendItem> dm-menu;
+    in-out property <bool> dm-menu-open;
+    in-out property <length> dm-menu-x;
+    in-out property <length> dm-menu-y;
+    // the small dialog for a note or a nickname: "note" or "nick"
+    in-out property <string> dm-edit;
     callback open-dm(string);
     // ---- group chats
     in-out property <bool> add-open;

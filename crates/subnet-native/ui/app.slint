@@ -11,6 +11,7 @@ import { AuthView } from "auth.slint";
 import { Shell } from "shell.slint";
 import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 import { Panel, MenuRow } from "parts.slint";
+import { DmMenu, DmEditDialog } from "dmmenu.slint";
 import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 
@@ -178,6 +179,7 @@ export component AppWindow inherits Window {
             if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
             if e.text == Key.Escape && Ui.ctx-kind != "" { Ui.ctx-kind = ""; return accept; }
+            if e.text == Key.Escape && Ui.dm-menu-open { Ui.dm-menu-open = false; return accept; }
             if e.text == Key.Escape && Ui.mod-kind != "" { Ui.mod-kind = ""; return accept; }
             if e.text == Key.Escape && Ui.cs-open { Ui.cs-open = false; return accept; }
             if e.text == Key.Escape && Ui.overlay == "server-settings" { Ui.overlay = ""; return accept; }
@@ -314,6 +316,13 @@ export component AppWindow inherits Window {
                 MenuRow { icon: Icons.copy; text: "SUBNET-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy-subnet-id(Ui.ctx-id); } }
             }
         }
+
+        // right-click on a direct chat
+        if signed-in && Ui.dm-menu-open: TouchArea {
+            pointer-event(e) => { if e.kind == PointerEventKind.down { Ui.dm-menu-open = false; } }
+        }
+        if signed-in && Ui.dm-menu-open: DmMenu { area-w: parent.width; area-h: parent.height; }
+        if signed-in && Ui.dm-edit != "": DmEditDialog { }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
         if !root.is-maximized: Rectangle {

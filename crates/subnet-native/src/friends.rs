@@ -51,9 +51,14 @@ pub fn mine(app: &App, d: &UserData) -> Option<Activity> {
 pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> FriendItem {
     let mut it = FriendItem {
         id: f.id.clone().into(),
-        name: f.display_name.clone().into(),
+        name: f.shown_name().to_string().into(),
         username: f.username.clone().into(),
-        initials: view::initials(&f.display_name).into(),
+        initials: view::initials(f.shown_name()).into(),
+        nickname: f.nickname.clone().into(),
+        note: f.note.clone().into(),
+        pinned: f.pinned,
+        ignored: f.ignored,
+        muted: f.is_muted(subnet_core::account::now_secs()),
         accent: view::color(if f.accent.is_empty() { "#6f63d9" } else { &f.accent }),
         bio: f.bio.clone().into(),
         presence: "offline".into(),

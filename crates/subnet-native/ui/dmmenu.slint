@@ -1,0 +1,96 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Panel, MenuRow, Modal } from "parts.slint";
+import { Btn, Input, FormLabel } from "widgets.slint";
+import { Ui } from "state.slint";
+import { FriendItem } from "types.slint";
+
+component Line inherits Rectangle {
+    height: 9px;
+    Rectangle { y: 4px; height: 1px; background: Theme.line; }
+}
+
+// Right-click on a direct chat in the list.
+export component DmMenu inherits Rectangle {
+    in property <length> area-w;
+    in property <length> area-h;
+    property <FriendItem> f: Ui.dm-menu;
+    property <bool> mute-open;
+    property <length> mx: max(8px, min(area-w - 260px - 8px, Ui.dm-menu-x));
+    property <length> my: max(8px, min(area-h - col.preferred-height - 8px, Ui.dm-menu-y));
+    function close() { Ui.dm-menu-open = false; }
+
+    Panel {
+        x: mx;
+        y: my;
+        width: 260px;
+        height: col.preferred-height;
+        TouchArea { }
+        col := VerticalLayout {
+            padding: 6px;
+            MenuRow { text: "Als gelesen markieren"; disabled: f.unread == 0; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, "read", ""); close(); } }
+            Line { }
+            MenuRow { icon: Icons.pin; text: f.pinned ? "Lösen" : "Anpinnen"; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, "pin", ""); close(); } }
+            Line { }
+            MenuRow { text: "Profil"; entered => { mute-open = false; } clicked => { close(); Ui.open-card(f.id, Ui.dm-menu-x + 20px, Ui.dm-menu-y - 120px); } }
+            MenuRow { text: "Anruf starten"; entered => { mute-open = false; } clicked => { close(); Ui.open-dm(f.id); Ui.start-call(false); } }
+            MenuRow { text: "Notiz hinzufügen"; sub: "Nur für dich sichtbar"; entered => { mute-open = false; } clicked => { close(); Ui.dm-edit = "note"; } }
+            MenuRow { text: f.nickname == "" ? "Nickname zu Freund hinzufügen" : "Nickname ändern"; entered => { mute-open = false; } clicked => { close(); Ui.dm-edit = "nick"; } }
+            MenuRow { text: "Direktnachricht schließen"; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, "close", ""); close(); } }
+            Line { }
+            MenuRow { text: "Freund entfernen"; entered => { mute-open = false; } clicked => { Ui.friend-action(f.id, "remove"); close(); } }
+            MenuRow { text: f.ignored ? "Nicht mehr ignorieren" : "Ignorieren"; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, f.ignored ? "unignore" : "ignore", ""); close(); } }
+            MenuRow { text: "Blockieren"; danger: true; entered => { mute-open = false; } clicked => { Ui.friend-action(f.id, "block"); close(); } }
+            Line { }
+            if !f.muted || f.ignored: MenuRow { text: "@" + f.username + " stummschalten"; arrow: true; entered => { mute-open = true; } clicked => { mute-open = true; } }
+            if f.muted && !f.ignored: MenuRow { text: "Stummschaltung aufheben"; entered => { mute-open = false; } clicked => { Ui.dm-action(f.id, "unmute", ""); close(); } }
+            Line { }
+            MenuRow { icon: Icons.copy; text: "Nutzer-ID kopieren"; entered => { mute-open = false; } clicked => { Ui.copy-subnet-id(f.id); close(); } }
+            MenuRow { icon: Icons.copy; text: "Kanal-ID kopieren"; entered => { mute-open = false; } clicked => { Ui.copy("dm:" + f.id); close(); } }
+        }
+    }
+    // how long to mute
+    if mute-open: Panel {
+        x: mx + 260px + 220px + 4px > area-w ? mx - 224px : mx + 240px;
+        y: min(area-h - mc.preferred-height - 8px, my + col.preferred-height - 150px);
+        width: 220px;
+        height: mc.preferred-height;
+        TouchArea { }
+        mc := VerticalLayout {
+            padding: 6px;
+            for o in [{ t: "Für 15 Minuten", m: "15" }, { t: "Für 1 Stunde", m: "60" }, { t: "Für 8 Stunden", m: "480" }, { t: "Für 24 Stunden", m: "1440" }, { t: "Bis ich es wieder einschalte", m: "0" }]: MenuRow {
+                text: o.t;
+                clicked => { Ui.dm-action(f.id, "mute", o.m); close(); }
+            }
+        }
+    }
+}
+
+// The small dialog for a note or a nickname.
+export component DmEditDialog inherits Rectangle {
+    property <FriendItem> f: Ui.dm-menu;
+    property <bool> nick: Ui.dm-edit == "nick";
+    property <string> value: nick ? f.nickname : f.note;
+    Modal {
+        title: nick ? "Nickname für " + f.username : "Notiz zu " + f.username;
+        lead: nick ? "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen." : "Nur du siehst diese Notiz. Sie steht im Profil der Person.";
+        close => { Ui.dm-edit = ""; }
+        Rectangle { height: 14px; }
+        FormLabel { text: nick ? "Nickname" : "Notiz"; }
+        Rectangle { height: 6px; }
+        Input {
+            text <=> value;
+            placeholder: nick ? f.name : "Hier klicken, um eine Notiz hinzuzufügen";
+            max: nick ? 32 : 256;
+            init => { self.focus(); }
+            accepted => { Ui.dm-action(f.id, nick ? "nick" : "note", value); Ui.dm-edit = ""; }
+        }
+        Rectangle { height: 16px; }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 10px;
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.dm-edit = ""; } }
+            Btn { text: "Speichern"; clicked => { Ui.dm-action(f.id, nick ? "nick" : "note", value); Ui.dm-edit = ""; } }
+        }
+    }
+}

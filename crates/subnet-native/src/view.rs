@@ -133,6 +133,9 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
                     .collect::<Vec<_>>(),
             )),
             pinned: data.pins.iter().any(|p| *p == m.id),
+            bookmarked: data.bookmarks.iter().any(|b| *b == m.id),
+            reply_author: reply_of(m, me, data).0.into(),
+            reply_text: reply_of(m, me, data).1.into(),
             sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
             ..gift_fields(&m.content, data)
         });
@@ -254,4 +257,20 @@ pub fn durations() -> Vec<Duration> {
         .iter()
         .map(|(l, s)| Duration { label: (*l).into(), secs: *s })
         .collect()
+}
+
+/// Who wrote the message this one answers, and its first words.
+fn reply_of(m: &subnet_core::userdata::Message, me: &Account, data: &UserData) -> (String, String) {
+    if m.reply_to.is_empty() {
+        return (String::new(), String::new());
+    }
+    let found = data.dms.iter().find(|x| x.id == m.reply_to).or_else(|| data.servers.iter().flat_map(|s| s.messages.iter()).find(|x| x.id == m.reply_to));
+    match found {
+        Some(x) => {
+            let who = if x.author_id == me.id { me.display_name.clone() } else { data.friends.iter().find(|f| f.id == x.author_id).map(|f| f.shown_name().to_string()).unwrap_or_else(|| "Unbekannt".into()) };
+            let text: String = x.content.lines().next().unwrap_or_default().chars().take(90).collect();
+            (who, if crate::gifs::is_gif_message(&x.content) { "GIF".into() } else { text })
+        }
+        None => ("".into(), "Die Nachricht gibt es nicht mehr.".into()),
+    }
 }

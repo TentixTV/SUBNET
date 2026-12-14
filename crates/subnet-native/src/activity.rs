@@ -119,7 +119,7 @@ fn look(prev: &Option<Activity>) -> Option<Activity> {
         }
     }
     // the Windows media overlay knows position, length and cover
-    if let Some(m) = crate::media::now().filter(|m| m.app.to_lowercase().contains("spotify") && (m.playing || m.pos_ms > 0)) {
+    if let Some(m) = crate::media::now().filter(|m| m.app.to_lowercase().contains("spotify") && m.playing) {
         let cover = match prev {
             Some(p) if p.detail == m.title && p.cover.is_some() => p.cover.clone(),
             _ => m.cover.map(std::sync::Arc::new),

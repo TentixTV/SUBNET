@@ -127,6 +127,11 @@ impl App {
         if self.read.get(channel).copied().unwrap_or(0) >= at {
             return;
         }
+        self.set_read(channel, at);
+    }
+
+    /// Sets the read mark, also back to an earlier time.
+    fn set_read(&mut self, channel: &str, at: u64) {
         self.read.insert(channel.to_string(), at);
         if let Some(path) = self.read_path() {
             let body: String = self.read.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
@@ -774,14 +779,17 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_count_online(count(&|f| f.state == "friend" && f.presence != "offline"));
     g.set_count_all(count(&|f| f.state == "friend"));
     g.set_count_pending(count(&|f| f.state == "in" || f.state == "out"));
+    g.set_count_incoming(count(&|f| f.state == "in"));
     g.set_count_blocked(count(&|f| f.state == "blocked"));
     g.set_count_active(count(&|f| f.state == "friend" && !f.act_kind.is_empty()));
 
     // direct chats: newest conversation first
     let last = |id: &str| data.dms.iter().filter(|m| m.channel_id == id).map(|m| m.created_at).max().unwrap_or(0);
-    let mut dms: Vec<FriendItem> = items.iter().filter(|f| f.state == "friend").cloned().collect();
+    // a closed chat comes back with the next message; an ignored one stays away
+    let closed = |id: &str| data.friends.iter().find(|f| f.id == id).is_some_and(|f| f.ignored || (f.closed_at > 0 && last(id) <= f.closed_at));
+    let mut dms: Vec<FriendItem> = items.iter().filter(|f| f.state == "friend" && (!closed(&f.id) || f.id.as_str() == app.dm)).cloned().collect();
     dms.extend(data.groups.iter().map(|gr| group_item(app, me, data, gr)));
-    dms.sort_by_key(|f| std::cmp::Reverse(last(&f.id).max(data.groups.iter().find(|x| x.id == f.id.as_str()).map(|x| x.created_at).unwrap_or(0))));
+    dms.sort_by_key(|f| (!f.pinned, std::cmp::Reverse(last(&f.id).max(data.groups.iter().find(|x| x.id == f.id.as_str()).map(|x| x.created_at).unwrap_or(0)))));
     g.set_dm_list(model(dms));
 
     // the open direct chat
@@ -1132,6 +1140,25 @@ thread_local! {
 }
 
 /// "359 Tage, 4 Std." until the username may change, or empty when it may now.
+/// Shows the reminders that are due, then forgets them.
+fn check_reminders(ui: &AppWindow) {
+    let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+    let Ok(mut app) = a.try_borrow_mut() else { return };
+    let now = subnet_core::account::now_secs();
+    let due = app.data().map(|d| d.reminders.iter().filter(|r| r.2 <= now).cloned().collect::<Vec<_>>()).unwrap_or_default();
+    if due.is_empty() {
+        return;
+    }
+    let _ = app.update(|d, _| { d.reminders.retain(|r| r.2 > now); Ok(()) });
+    let first = app.data().and_then(|d| d.dms.iter().chain(d.servers.iter().flat_map(|s| s.messages.iter())).find(|m| m.id == due[0].0).map(|m| m.content.chars().take(60).collect::<String>())).unwrap_or_default();
+    if let Some(s) = app.data().map(|d| d.settings) {
+        if s.ui_sounds {
+            app.sound.play("message", s.sound_volume);
+        }
+    }
+    ui.global::<Ui>().set_toast(format!("Erinnerung: {first}").into());
+}
+
 fn update_username_wait(ui: &AppWindow) {
     let next = USERNAME_NEXT.with(|n| n.get());
     let left = next.saturating_sub(subnet_core::account::now_secs());
@@ -1228,7 +1255,7 @@ fn poll_mail(ui: &AppWindow) {
                             }
                             let now = subnet_core::account::now_secs();
                             let at = b["ts"].as_u64().unwrap_or(now).min(now);
-                            d.dms.push(subnet_core::userdata::Message { id: id.into(), channel_id: e.from.clone(), author_id: e.from.clone(), content: text, created_at: at, edited_at: None, reactions: Vec::new() });
+                            d.dms.push(subnet_core::userdata::Message { id: id.into(), channel_id: e.from.clone(), author_id: e.from.clone(), content: text, created_at: at, edited_at: None, reactions: Vec::new(), reply_to: b["r"].as_str().unwrap_or_default().chars().take(64).collect() });
                             fresh_from.push(e.from.clone());
                         }
                         "edit" => {
@@ -1253,7 +1280,10 @@ fn poll_mail(ui: &AppWindow) {
             if !fresh_from.is_empty() {
                 let g = ui.global::<Ui>();
                 let open = g.get_view() == "dm" && fresh_from.iter().all(|f| *f == app.dm) && g.get_overlay().is_empty();
-                if let Some(s) = app.data().map(|d| d.settings).filter(|_| !open) {
+                // muted and ignored people stay quiet
+                let now = subnet_core::account::now_secs();
+                let quiet = app.data().is_some_and(|d| fresh_from.iter().all(|id| d.friends.iter().find(|f| &f.id == id).is_some_and(|f| f.is_muted(now))));
+                if let Some(s) = app.data().map(|d| d.settings).filter(|_| !open && !quiet) {
                     if s.ui_sounds {
                         app.sound.play("message", s.sound_volume);
                     }
@@ -1421,6 +1451,26 @@ fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -
     }
     let left = t.months.saturating_sub(months).max(1);
     format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left))
+}
+
+/// Reads a message aloud with the voice Windows brings along.
+fn speak(text: &str) {
+    let text: String = text.chars().filter(|c| !c.is_control()).take(800).collect();
+    if text.trim().is_empty() {
+        return;
+    }
+    std::thread::spawn(move || {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            // the text goes in through an environment variable, never into the script
+            let _ = std::process::Command::new("powershell")
+                .args(["-NoProfile", "-NonInteractive", "-Command", "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Speak($env:SUBNET_SAY)"])
+                .env("SUBNET_SAY", text)
+                .creation_flags(0x0800_0000)
+                .status();
+        }
+    });
 }
 
 /// "14.12.2026, 18:30"
@@ -2131,7 +2181,7 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let w = ui.as_weak();
         name_tick.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
-            if let Some(ui) = w.upgrade() { update_username_wait(&ui); }
+            if let Some(ui) = w.upgrade() { update_username_wait(&ui); check_reminders(&ui); }
         });
     }
     let friend_sync = slint::Timer::default();
@@ -2429,9 +2479,20 @@ fn main() -> Result<(), slint::PlatformError> {
             let peer = app.dm.clone();
             let Some(me) = app.me.clone() else { return };
             let t = text.clone();
-            let sent = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &t)));
+            // an answer to a message keeps which one it answers
+            let reply = ui.global::<Ui>().get_reply_id().to_string();
+            ui.global::<Ui>().set_reply_id("".into());
+            let sent = app.update(|d, me_id| {
+                let m = social::push_dm(d, &peer, me_id, &t);
+                if let (Some(m), false) = (&m, reply.is_empty()) {
+                    if let Some(x) = d.dms.iter_mut().find(|x| x.id == m.id) {
+                        x.reply_to = reply.clone();
+                    }
+                }
+                Ok(m)
+            });
             if let Ok(Some(m)) = sent {
-                send_event(&ui, &app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at }));
+                send_event(&ui, &app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at, "r": reply }));
             }
             if friends::is_test(&peer) {
                 // the test friend types for a moment, then answers
@@ -4261,6 +4322,92 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         if app.dm == id && mine != "friend" {
             app.dm.clear();
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_msg_action, |ui, app, id, action, arg| {
+        let (id, action, arg) = (id.to_string(), action.to_string(), arg.to_string());
+        let g = ui.global::<Ui>();
+        let Some(m) = app.data().and_then(|d| d.dms.iter().find(|m| m.id == id).cloned().or_else(|| d.servers.iter().flat_map(|s| s.messages.iter()).find(|m| m.id == id).cloned())) else { return };
+        match action.as_str() {
+            "bookmark" => {
+                let mut on = false;
+                let _ = app.update(|d, _| {
+                    if let Some(i) = d.bookmarks.iter().position(|b| *b == id) { d.bookmarks.remove(i); } else { d.bookmarks.push(id.clone()); on = true; }
+                    Ok(())
+                });
+                g.set_toast(if on { "Lesezeichen gesetzt" } else { "Lesezeichen entfernt" }.into());
+            }
+            "remind" => {
+                let mins = arg.parse::<u64>().unwrap_or(60);
+                let at = subnet_core::account::now_secs() + mins * 60;
+                let _ = app.update(|d, _| { d.reminders.push((id.clone(), m.channel_id.clone(), at)); Ok(()) });
+                g.set_toast(format!("Erinnerung um {} gestellt", stamp_label(at)).into());
+            }
+            "unread" => {
+                let key = if app.dm.is_empty() { m.channel_id.clone() } else { format!("dm:{}", app.dm) };
+                app.set_read(&key, m.created_at.saturating_sub(1));
+                g.set_view("home".into());
+                app.dm.clear();
+                g.set_toast("Ab hier als ungelesen markiert".into());
+            }
+            "link" => {
+                g.invoke_copy(format!("subnet://nachricht/{}/{}", m.channel_id, m.id).into());
+                g.set_toast("Nachrichtenlink kopiert".into());
+            }
+            "speak" => speak(&m.content),
+            "forward" => {
+                let peer = arg.clone();
+                let sent = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &m.content)));
+                if let Ok(Some(x)) = sent {
+                    send_event(&ui, &app, &peer, serde_json::json!({ "k": "msg", "id": x.id, "t": x.content, "ts": x.created_at }));
+                    let name = app.data().and_then(|d| social::friend(&d, &peer).map(|f| f.shown_name().to_string())).unwrap_or_default();
+                    g.set_toast(format!("An {name} weitergeleitet").into());
+                }
+            }
+            _ => {}
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_dm_action, |ui, app, id, action, text| {
+        let (id, action, text) = (id.to_string(), action.to_string(), text.to_string());
+        let g = ui.global::<Ui>();
+        if action == "read" {
+            if let Some(t) = app.data().and_then(|d| d.dms.iter().filter(|m| m.channel_id == id).map(|m| m.created_at).max()) {
+                app.mark_read(&format!("dm:{id}"), t);
+            }
+            refresh(&ui, &mut app);
+            return;
+        }
+        let now = subnet_core::account::now_secs();
+        let msg = match action.as_str() {
+            "pin" => "", "close" => "Direktnachricht geschlossen", "note" => "Notiz gespeichert", "nick" => "Nickname gespeichert",
+            "ignore" => "Ignoriert. Du bekommst keine Hinweise mehr.", "unignore" => "Wird nicht mehr ignoriert",
+            "unmute" => "Stummschaltung aufgehoben", _ => "Stummgeschaltet",
+        };
+        let _ = app.update(|d, _| {
+            if let Some(f) = d.friends.iter_mut().find(|f| f.id == id) {
+                match action.as_str() {
+                    "pin" => f.pinned = !f.pinned,
+                    "close" => { f.closed_at = now; f.pinned = false; }
+                    "note" => f.note = text.chars().take(256).collect(),
+                    "nick" => f.nickname = text.trim().chars().take(32).collect(),
+                    "ignore" => f.ignored = true,
+                    "unignore" => f.ignored = false,
+                    "unmute" => f.muted_until = 0,
+                    // mute for so many minutes, 0 for until turned back on
+                    "mute" => f.muted_until = match text.parse::<u64>().unwrap_or(0) { 0 => u64::MAX, m => now + m * 60 },
+                    _ => {}
+                }
+            }
+            Ok(())
+        });
+        if (action == "close" || action == "ignore") && app.dm == id {
+            app.dm.clear();
+            g.set_view("home".into());
+        }
+        if !msg.is_empty() {
+            g.set_toast(msg.into());
         }
         refresh(&ui, &mut app);
     });

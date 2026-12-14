@@ -34,9 +34,28 @@ pub struct Friend {
     pub avatar_v: i64,
     pub banner_v: i64,
     pub bio: String,
+    /// What you call them; only you see it.
+    pub nickname: String,
+    /// Your own note about them; only you see it.
+    pub note: String,
+    /// The direct chat stays on top of the list.
+    pub pinned: bool,
+    /// The direct chat was closed at this time; a newer message opens it again.
+    pub closed_at: u64,
+    /// No notices and no sounds from them; the chat stays closed.
+    pub ignored: bool,
+    /// No notices until this time (u64::MAX: until you turn it back on).
+    pub muted_until: u64,
 }
 
 impl Friend {
+    /// The name you see: your nickname for them, else their own.
+    pub fn shown_name(&self) -> &str {
+        if self.nickname.trim().is_empty() { &self.display_name } else { self.nickname.trim() }
+    }
+    pub fn is_muted(&self, now: u64) -> bool {
+        self.ignored || self.muted_until > now
+    }
     pub fn is_friend(&self) -> bool {
         self.state == "friend"
     }
@@ -91,6 +110,7 @@ pub fn ensure_test_friend(d: &mut UserData) {
         created_at: now_secs(),
         edited_at: None,
         reactions: Vec::new(),
+        reply_to: String::new(),
     });
 }
 
@@ -132,7 +152,7 @@ pub fn push_dm(d: &mut UserData, peer: &str, author: &str, content: &str) -> Opt
     if content.is_empty() || content.chars().count() > crate::userdata::MESSAGE_MAX {
         return None;
     }
-    let m = Message { id: new_id(), channel_id: peer.into(), author_id: author.into(), content: content.into(), created_at: now_secs(), edited_at: None, reactions: Vec::new() };
+    let m = Message { id: new_id(), channel_id: peer.into(), author_id: author.into(), content: content.into(), created_at: now_secs(), edited_at: None, reactions: Vec::new(), reply_to: String::new() };
     d.dms.push(m.clone());
     Some(m)
 }

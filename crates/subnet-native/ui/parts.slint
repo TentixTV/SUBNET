@@ -10,6 +10,8 @@ export component SideLink inherits Rectangle {
     in property <bool> active;
     in property <color> accent: Theme.orbit;
     in property <bool> fiber;
+    // a red count on the right, e.g. open friend requests
+    in property <int> count;
     callback clicked();
     height: 42px;
     border-radius: 10px;
@@ -19,6 +21,11 @@ export component SideLink inherits Rectangle {
     if !fiber: Icon { x: 14px; y: 11px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
     if fiber: FiberMark { x: 12px; y: 9px; size: 24px; live: true; }
     Text { x: 46px; height: parent.height; text: root.text; color: active || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+    if count > 0: Rectangle {
+        x: parent.width - self.width - 10px; y: (parent.height - 20px) / 2; height: 20px; width: max(20px, cl.preferred-width + 12px); border-radius: 10px;
+        background: #f23f43;
+        cl := Text { text: count; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 

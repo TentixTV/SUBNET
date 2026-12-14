@@ -35,6 +35,9 @@ export struct MessageItem {
     gift-state: string,
     gift-effect: string,
     reactions: [ReactItem],
+    bookmarked: bool,
+    reply-author: string,
+    reply-text: string,
     has-cemoji: bool,
     cemoji: image,
     pinned: bool,
@@ -135,6 +138,11 @@ export struct FriendItem {
     bio: string,
     group: bool,
     members: int,
+    nickname: string,
+    note: string,
+    pinned: bool,
+    ignored: bool,
+    muted: bool,
 }
 export struct PickItem { id: string, name: string, username: string, initials: string, accent: color, has-image: bool, img: image, on: bool, locked: bool }
 
