@@ -273,9 +273,9 @@ async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, 
 async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
     let r = sqlx::query(
         "SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio, badges, board, shown,
-            NOT ('founder' = ANY(badges)) AND EXISTS (
+            ('founder-friend' = ANY(badges)) OR (NOT ('founder' = ANY(badges)) AND EXISTS (
                 SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = accounts.id THEN f.b ELSE f.a END
-                WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges))
+                WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges)))
          FROM accounts WHERE id = $1",
     )
     .bind(id)
@@ -429,7 +429,7 @@ async fn restand(db: &PgPool, id: &str) {
     let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
 
-const GRANTABLE: [&str; 11] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha"];
+const GRANTABLE: [&str; 12] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend"];
 
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;

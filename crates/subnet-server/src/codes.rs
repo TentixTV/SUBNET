@@ -157,7 +157,32 @@ pub async fn holders(State(app): State<App>, headers: HeaderMap) -> Res {
             }
         }
     }
-    Ok(Json(json!({ "holders": out })))
+    // how many people have each badge
+    let count = |q: &'static str, badge: &'static str| {
+        let db = app.db.clone();
+        async move { sqlx::query(q).bind(badge).fetch_one(&db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0) }
+    };
+    let mut counts = serde_json::Map::new();
+    for badge in ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer"] {
+        counts.insert(badge.into(), json!(count("SELECT COUNT(*) FROM accounts WHERE $1 = ANY(badges)", badge).await));
+    }
+    counts.insert("alpha".into(), json!(count("SELECT COUNT(*) FROM accounts WHERE $1 <> ''", "alpha").await));
+    counts.insert("beta".into(), json!(0));
+    counts.insert(
+        "fiber-lifetime".into(),
+        json!(count("SELECT COUNT(*) FROM accounts a WHERE $1 = ANY(a.badges) OR EXISTS (SELECT 1 FROM grants g WHERE g.account = a.id AND g.kind = $1)", "fiber-lifetime").await),
+    );
+    counts.insert(
+        "founder-friend".into(),
+        json!(count(
+            "SELECT COUNT(*) FROM accounts a WHERE $1 = ANY(a.badges) OR (NOT ('founder' = ANY(a.badges)) AND EXISTS (
+                SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = a.id THEN f.b ELSE f.a END
+                WHERE (f.a = a.id OR f.b = a.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges)))",
+            "founder-friend"
+        )
+        .await),
+    );
+    Ok(Json(json!({ "holders": out, "counts": counts })))
 }
 
 #[cfg(test)]
