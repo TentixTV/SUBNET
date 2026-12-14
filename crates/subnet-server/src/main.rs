@@ -140,9 +140,13 @@ CREATE TABLE IF NOT EXISTS friends (
 );
 "#;
 
+/// Open calls: everyone in a room hears what the others send.
+type Rooms = std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, tokio::sync::broadcast::Sender<(u64, axum::extract::ws::Message)>>>>;
+
 #[derive(Clone)]
 struct App {
     db: PgPool,
+    rooms: Rooms,
 }
 
 fn valid_username(u: &str) -> bool {
@@ -704,6 +708,67 @@ async fn upload_update(Path(file): Path<String>, headers: HeaderMap, body: axum:
     Ok(Json(json!({ "ok": true, "size": body.len() })))
 }
 
+/// A call: voice and picture go through here from one PC to the other.
+/// The room name is a long random word only the two sides know.
+async fn call_ws(State(app): State<App>, Path(room): Path<String>, headers: HeaderMap, ws: axum::extract::ws::WebSocketUpgrade) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    if me(&app.db, &headers).await.is_err() {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    if !(16..=64).contains(&room.len()) || !room.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    ws.max_message_size(512 * 1024).on_upgrade(move |socket| relay(app.rooms, room, socket))
+}
+
+async fn relay(rooms: Rooms, room: String, socket: axum::extract::ws::WebSocket) {
+    use axum::extract::ws::Message;
+    use futures_util::{SinkExt, StreamExt};
+    let tx = {
+        let mut r = rooms.lock().unwrap();
+        if r.len() > 2000 && !r.contains_key(&room) {
+            return;
+        }
+        r.entry(room.clone()).or_insert_with(|| tokio::sync::broadcast::channel(512).0).clone()
+    };
+    if tx.receiver_count() >= 10 {
+        return;
+    }
+    let mut rx = tx.subscribe();
+    let me: u64 = rand::random();
+    let (mut sink, mut stream) = socket.split();
+    let out = tokio::spawn(async move {
+        loop {
+            match rx.recv().await {
+                Ok((from, msg)) if from != me => {
+                    if sink.send(msg).await.is_err() {
+                        break;
+                    }
+                }
+                Ok(_) | Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                Err(_) => break,
+            }
+        }
+    });
+    let _ = tx.send((me, Message::Text("hello".into())));
+    while let Some(Ok(msg)) = stream.next().await {
+        match msg {
+            Message::Binary(_) | Message::Text(_) => {
+                let _ = tx.send((me, msg));
+            }
+            Message::Close(_) => break,
+            _ => {}
+        }
+    }
+    let _ = tx.send((me, Message::Text("bye".into())));
+    out.abort();
+    let _ = out.await;
+    let mut r = rooms.lock().unwrap();
+    if r.get(&room).is_some_and(|t| t.receiver_count() == 0) {
+        r.remove(&room);
+    }
+}
+
 async fn health() -> &'static str {
     "ok"
 }
@@ -717,12 +782,13 @@ async fn main() {
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
 
+    let rooms: Rooms = Default::default();
     // pictures are bigger than everything else, so they get their own limit
     let pictures = Router::new()
         .route("/v1/me/picture/{kind}", axum::routing::put(put_picture))
         .route("/v1/admin/users/{id}/picture/{kind}", axum::routing::put(admin_picture))
         .layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024))
-        .with_state(App { db: db.clone() });
+        .with_state(App { db: db.clone(), rooms: rooms.clone() });
     let app = Router::new()
         .route("/health", get(health))
         .route("/v1/register", post(register))
@@ -757,8 +823,10 @@ async fn main() {
         .route("/v1/friends", get(friends).post(friend_request))
         .route("/v1/friends/{id}/remove", post(friend_remove))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
-        .with_state(App { db })
+        .with_state(App { db: db.clone(), rooms: rooms.clone() })
         .merge(pictures)
+        .route("/v1/call/{room}", get(call_ws))
+        .with_state(App { db, rooms })
         .route("/v1/admin/updates/{file}", axum::routing::put(upload_update).layer(axum::extract::DefaultBodyLimit::max(300 * 1024 * 1024)))
         .nest_service("/updates", ServeDir::new(updates));
 
