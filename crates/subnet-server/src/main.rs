@@ -3,6 +3,7 @@
 //! keeps what it needs to find people and connect them.
 
 mod codes;
+mod quests;
 mod oauth;
 
 use std::{net::SocketAddr, time::{SystemTime, UNIX_EPOCH}};
@@ -54,6 +55,7 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS admin BOOLEAN NOT NULL DEFAULT FAL
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS badges TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS balance_cents BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS e2e_key TEXT NOT NULL DEFAULT '';
@@ -356,6 +358,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
+    let shards: i64 = sqlx::query("SELECT shards FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
     let contact = sqlx::query("SELECT email, phone, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (email, phone, renamed): (String, String, i64) = contact.map(|c| (c.get(0), c.get(1), c.get(2))).unwrap_or_default();
     let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
@@ -364,7 +367,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
 }
 
 #[derive(Deserialize)]
@@ -381,7 +384,7 @@ async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<
 
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     staff(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until FROM accounts ORDER BY created_at DESC LIMIT 1000")
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until, shards FROM accounts ORDER BY created_at DESC LIMIT 1000")
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
@@ -400,7 +403,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
-            "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "strikes": strikes, "notes": notes,
+            "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -582,6 +585,11 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
                     .bind(random_hex(8)).bind(&id).bind(now())
                     .execute(db).await.map_err(fail)?;
             }
+        }
+        "shards" => {
+            // add (or with a minus, take away) Shards; never below zero
+            let n = (a.months as i64).clamp(-10_000_000, 10_000_000);
+            sqlx::query("UPDATE accounts SET shards = GREATEST(0, shards + $2) WHERE id = $1").bind(&id).bind(n).execute(db).await.map_err(fail)?;
         }
         "uplinks_revoke" => {
             sqlx::query("DELETE FROM uplinks WHERE owner = $1").bind(&id).execute(db).await.map_err(fail)?;
@@ -826,6 +834,7 @@ async fn main() {
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(quests::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     seed_staff(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
@@ -880,6 +889,11 @@ async fn main() {
         .route("/v1/friends", get(friends).post(friend_request))
         .route("/v1/friends/{id}/remove", post(friend_remove))
         .route("/v1/friends/restore", post(friend_restore))
+        .route("/v1/quests", get(quests::list).post(quests::create))
+        .route("/v1/quests/{id}/ask", post(quests::ask))
+        .route("/v1/quests/{id}/act", post(quests::act))
+        .route("/v1/quests/{id}/msgs", get(quests::msgs).post(quests::say))
+        .route("/v1/shards/tip", post(quests::tip))
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() })
         .merge(pictures)
@@ -1145,6 +1159,10 @@ struct Shown {
     codes: Vec<String>,
     #[serde(default)]
     tiers: Vec<String>,
+    #[serde(default)]
+    order: Vec<String>,
+    #[serde(default)]
+    hidden: Vec<String>,
 }
 
 async fn set_shown(State(app): State<App>, headers: HeaderMap, Json(b): Json<Shown>) -> Res {
@@ -1152,7 +1170,9 @@ async fn set_shown(State(app): State<App>, headers: HeaderMap, Json(b): Json<Sho
     let ok = |s: &&String, max: usize| s.len() <= max && s.chars().all(|c| c.is_ascii_graphic());
     let codes: Vec<&String> = b.codes.iter().filter(|c| ok(c, 800)).take(24).collect();
     let tiers: Vec<&String> = b.tiers.iter().filter(|c| ok(c, 40)).take(6).collect();
-    let v = json!({ "codes": codes, "tiers": tiers });
+    let keys: Vec<&String> = b.order.iter().filter(|c| ok(c, 40)).take(40).collect();
+    let hidden: Vec<&String> = b.hidden.iter().filter(|c| ok(c, 40)).take(40).collect();
+    let v = json!({ "codes": codes, "tiers": tiers, "order": keys, "hidden": hidden });
     sqlx::query("UPDATE accounts SET shown = $2 WHERE id = $1").bind(&id).bind(v.to_string()).execute(&app.db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true })))
 }
