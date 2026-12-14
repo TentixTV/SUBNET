@@ -3,7 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
 import { Ui } from "state.slint";
 import { Avatar, GroupAvatar, Tip } from "widgets.slint";
-import { ChannelItem } from "types.slint";
+import { ChannelItem, VoicePerson } from "types.slint";
 
 // Home sidebar: search, Freunde / Nachrichtenanfragen / Fiber, DM placeholders.
 export component HomeSidebar inherits Rectangle {
@@ -122,6 +122,25 @@ component VoiceMember inherits Rectangle {
     t := TouchArea { }
 }
 
+// Someone else in a voice channel, under the channel.
+component VoiceOther inherits Rectangle {
+    in property <VoicePerson> p;
+    property <bool> talk: Ui.text-has(Ui.voice-talking, "," + p.id + ",");
+    height: 32px;
+    border-radius: Theme.r-sm;
+    background: t.has-hover ? Theme.hover : transparent;
+    Rectangle {
+        x: 30px; y: 4px; width: 24px; height: 24px; border-radius: 12px;
+        border-width: 2px;
+        border-color: talk ? Theme.online : transparent;
+        animate border-color { duration: 120ms; }
+        Avatar { x: 2px; y: 2px; size: 20px; name: p.initials; accent: p.accent; has-image: p.has-image; image: p.img; }
+    }
+    Text { x: 62px; width: parent.width - 62px - 30px; height: parent.height; text: p.name; color: talk ? Theme.starlight : Theme.mist; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    if !p.mic: Icon { x: parent.width - 26px; y: 8px; d: Icons.mic-off; size: 15px; tint: Theme.danger; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-profile(p.id); } }
+}
+
 component ChannelRow inherits Rectangle {
     in property <string> id;
     in property <string> name;
@@ -151,10 +170,23 @@ component ChannelRow inherits Rectangle {
         vertical-alignment: center;
         overflow: elide;
     }
+    opacity: Ui.drag-id == id ? 0.4 : 1;
     t := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { Ui.select-channel(id); if voice { Ui.voice-join(id); } }
+        mouse-cursor: Ui.drag-id == id ? MouseCursor.grabbing : MouseCursor.pointer;
+        clicked => { if !Ui.drag-was { Ui.select-channel(id); if voice { Ui.voice-join(id); } } }
+        moved => {
+            if self.pressed && Ui.can-manage-channels && (Ui.drag-id == id || abs(self.mouse-y - self.pressed-y) > 6px) {
+                Ui.drag-id = id; Ui.drag-name = name; Ui.drag-head = false;
+                Ui.drag-y = self.absolute-position.y + self.mouse-y;
+            }
+        }
         pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { Ui.drag-was = false; }
+            if e.kind == PointerEventKind.up && Ui.drag-id == id {
+                Ui.drag-was = true;
+                if Ui.drop-target != "" && Ui.drop-target != id { Ui.drop-channel(id, false, Ui.drop-target, Ui.drop-after); }
+                Ui.drag-id = ""; Ui.drop-target = "";
+            }
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                 Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels; Ui.ctx-channel = item;
                 Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
@@ -163,6 +195,17 @@ component ChannelRow inherits Rectangle {
         }
     }
     if unread > 0 && !muted && !t.has-hover: UnreadBadge { x: parent.width - self.width - 4px; y: 5px; count: unread; cut: active ? Theme.active : Theme.side; }
+    // invite someone straight into this channel
+    if t.has-hover: Rectangle {
+        x: parent.width - (Ui.can-manage-channels ? 56px : 30px);
+        y: 5px;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        Icon { d: Icons.user-plus; size: 16px; tint: it.has-hover ? Theme.starlight : Theme.mist; }
+        it := TouchArea { mouse-cursor: pointer; clicked => { Ui.invite-channel = name; Ui.overlay = "invite"; } }
+        if it.has-hover: Tip { x: (parent.width - self.width) / 2; y: -34px; text: "Einladung erstellen"; }
+    }
     if Ui.can-manage-channels && t.has-hover: Rectangle {
         x: parent.width - 30px;
         y: 5px;
@@ -181,10 +224,23 @@ component CategoryHead inherits Rectangle {
     in property <bool> collapsed;
     in property <bool> private;
     height: 40px;
+    opacity: Ui.drag-id == id ? 0.4 : 1;
     ct := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { Ui.toggle-category(id); }
+        mouse-cursor: Ui.drag-id == id ? MouseCursor.grabbing : MouseCursor.pointer;
+        clicked => { if !Ui.drag-was { Ui.toggle-category(id); } }
+        moved => {
+            if self.pressed && Ui.can-manage-channels && id != "fav" && (Ui.drag-id == id || abs(self.mouse-y - self.pressed-y) > 6px) {
+                Ui.drag-id = id; Ui.drag-name = name; Ui.drag-head = true;
+                Ui.drag-y = self.absolute-position.y + self.mouse-y;
+            }
+        }
         pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { Ui.drag-was = false; }
+            if e.kind == PointerEventKind.up && Ui.drag-id == id {
+                Ui.drag-was = true;
+                if Ui.drop-target != "" && Ui.drop-target != id { Ui.drop-channel(id, true, Ui.drop-target, Ui.drop-after); }
+                Ui.drag-id = ""; Ui.drop-target = "";
+            }
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && id != "fav" {
                 Ui.ctx-id = id; Ui.ctx-name = name; Ui.ctx-owner = Ui.can-manage-channels;
                 Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
@@ -260,12 +316,44 @@ export component ServerSidebar inherits Rectangle {
             padding-bottom: 70px + Ui.dock-h;
             alignment: start;
             for c in Ui.channels: VerticalLayout {
+                // where a dragged channel or category would land
+                property <length> top: self.absolute-position.y;
+                property <bool> hit: Ui.drag-id != "" && c.id != "fav" && (!c.hidden || c.head) && Ui.drag-y >= top && Ui.drag-y < top + self.height;
+                property <int> spot: !hit ? 0 : Ui.drag-y < top + self.height / 2 ? 1 : 2;
+                changed spot => { if spot > 0 { Ui.drop-target = c.id; Ui.drop-after = spot == 2; } }
+                Rectangle {
+                    height: 0px;
+                    if spot == 1 && Ui.drag-id != c.id: Rectangle { y: -1px; height: 2px; border-radius: 1px; background: Theme.orbit; }
+                }
                 if c.head: CategoryHead { id: c.id; name: c.name; collapsed: c.collapsed; private: c.private; }
                 if !c.head && !c.hidden: ChannelRow { id: c.id; name: c.name; voice: c.voice; unread: c.unread; muted: c.muted; private: c.private; item: c; }
                 if !c.head && !c.hidden && c.voice && Ui.voice-on && Ui.voice-id == c.id: VoiceMember { }
+                if !c.head && !c.hidden && c.voice: VerticalLayout {
+                    for p in c.people: VoiceOther { p: p; }
+                }
                 if !c.head && !c.hidden: Rectangle { height: 2px; }
+                Rectangle {
+                    height: 0px;
+                    if spot == 2 && Ui.drag-id != c.id: Rectangle { y: -1px; height: 2px; border-radius: 1px; background: Theme.orbit; }
+                }
             }
         }
+    }
+
+    // the dragged item follows the pointer
+    if Ui.drag-id != "": Rectangle {
+        x: 18px;
+        y: Ui.drag-y - root.absolute-position.y - 14px;
+        width: dl.preferred-width + 34px;
+        height: 28px;
+        border-radius: 8px;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: Theme.orbit;
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #00000080;
+        Icon { x: 9px; y: 7px; d: Ui.drag-head ? Icons.layers : Icons.hash; size: 14px; tint: Theme.mist; }
+        dl := Text { x: 28px; height: 28px; text: Ui.drag-name; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
     }
 
     if menu-open: TouchArea { clicked => { menu-open = false; } }

@@ -44,6 +44,33 @@ pub struct Shared {
     pub mic: AtomicBool,
     pub cam: AtomicBool,
     pub my_level: AtomicU32,
+    /// In a server's voice channel: everyone else by their connection.
+    pub peers: Mutex<std::collections::HashMap<u64, Peer>>,
+    /// Your own account, sent along in group calls so the others know who talks.
+    pub account: Mutex<String>,
+}
+
+/// Someone else in a group call.
+#[derive(Clone, Debug, Default)]
+pub struct Peer {
+    pub account: String,
+    pub level: f32,
+    pub mic: bool,
+    pub cam: bool,
+    pub spoke: Option<Instant>,
+}
+
+impl Shared {
+    /// Accounts in the call that talked in the last moment.
+    pub fn speaking(&self) -> Vec<String> {
+        self.peers.lock().map(|p| p.values().filter(|x| x.spoke.is_some_and(|t| t.elapsed() < Duration::from_millis(350))).map(|x| x.account.clone()).collect()).unwrap_or_default()
+    }
+
+    fn state_packet(&self) -> Vec<u8> {
+        let mut s = vec![b'S', self.mic.load(Ordering::Relaxed) as u8, self.cam.load(Ordering::Relaxed) as u8];
+        s.extend_from_slice(self.account.lock().map(|a| a.clone()).unwrap_or_default().as_bytes());
+        s
+    }
 }
 
 pub fn level(a: &AtomicU32) -> f32 {
@@ -71,13 +98,25 @@ impl Drop for Call {
 impl Call {
     /// Joins room `room` and starts the microphone, the speaker and, with `video`, the camera.
     pub fn start(token: &str, room: &str, s: &Settings, video: bool, cam_index: u32) -> Result<Self, String> {
+        Self::open(token, &format!("/v1/call/{room}"), s, video, cam_index, "")
+    }
+
+    /// Sits down in a voice channel of a server, with everyone else there.
+    pub fn join_channel(token: &str, guild: &str, channel: &str, account: &str, s: &Settings) -> Result<Self, String> {
+        Self::open(token, &format!("/v1/guilds/{guild}/voice/{channel}"), s, false, 0, account)
+    }
+
+    fn open(token: &str, path: &str, s: &Settings, video: bool, cam_index: u32, account: &str) -> Result<Self, String> {
         let shared = Arc::new(Shared::default());
         shared.mic.store(true, Ordering::Relaxed);
+        if let Ok(mut a) = shared.account.lock() {
+            *a = account.to_string();
+        }
         let stop = Arc::new(AtomicBool::new(false));
         let (out, rx) = mpsc::sync_channel::<Vec<u8>>(256);
 
         // the connection to the room
-        let url = format!("{}/v1/call/{room}", crate::net::base().replacen("https://", "wss://", 1).replacen("http://", "ws://", 1));
+        let url = format!("{}{path}", crate::net::base().replacen("https://", "wss://", 1).replacen("http://", "ws://", 1));
         let mut req = url.into_client_request().map_err(|e| e.to_string())?;
         req.headers_mut().insert("Authorization", format!("Bearer {token}").parse().map_err(|_| "token")?);
         {
@@ -167,8 +206,7 @@ impl Call {
     }
 
     pub fn send_state(&self) {
-        let s = &self.shared;
-        let _ = self.out.try_send(vec![b'S', s.mic.load(Ordering::Relaxed) as u8, s.cam.load(Ordering::Relaxed) as u8]);
+        let _ = self.out.try_send(self.shared.state_packet());
     }
 }
 
@@ -203,6 +241,7 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
     };
     set_nonblocking(&mut ws);
     let queue = QUEUE.lock().unwrap().clone();
+    let mut mix = Mixer::default();
     let mut last_in = Instant::now();
     let mut last_ping = Instant::now();
     loop {
@@ -237,54 +276,28 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
             Ok(Message::Binary(b)) => {
                 last_in = Instant::now();
                 shared.here.store(true, Ordering::Relaxed);
-                match b.first() {
-                    Some(b'A') => {
-                        let mut sum = 0.0f32;
-                        let mut up = Vec::with_capacity((b.len() - 1) * 3);
-                        let mut prev = 0.0f32;
-                        for &c in &b[1..] {
-                            let x = mulaw_decode(c) as f32 / 32768.0;
-                            sum += x * x;
-                            for k in 1..=3 {
-                                up.push(prev + (x - prev) * k as f32 / 3.0);
-                            }
-                            prev = x;
-                        }
-                        let rms = (sum / (b.len().max(2) - 1) as f32).sqrt();
-                        shared.their_level.store(rms.to_bits(), Ordering::Relaxed);
-                        if let Some(q) = &queue {
-                            if let Ok(mut q) = q.lock() {
-                                // never more than a quarter second behind
-                                if q.len() > RATE / 4 {
-                                    let cut = q.len() - RATE / 10;
-                                    q.drain(..cut);
-                                }
-                                q.extend(up);
-                            }
-                        }
-                    }
-                    Some(b'V') => {
-                        *shared.their_frame.lock().unwrap() = b[1..].to_vec();
-                        shared.their_seq.fetch_add(1, Ordering::Relaxed);
-                    }
-                    Some(b'S') if b.len() >= 3 => {
-                        shared.their_mic.store(b[1] != 0, Ordering::Relaxed);
-                        shared.their_cam.store(b[2] != 0, Ordering::Relaxed);
-                    }
-                    _ => {}
-                }
+                // in a server's channel every packet says who sent it
+                let (tag, b) = if b.first() == Some(&b'M') && b.len() > 9 { (u64::from_le_bytes(b[1..9].try_into().unwrap_or_default()), &b[9..]) } else { (0, &b[..]) };
+                handle(&shared, &queue, &mut mix, tag, b);
             }
             Ok(Message::Text(t)) => {
                 last_in = Instant::now();
-                if t.as_str() == "hello" {
+                let (word, who) = t.as_str().split_once(':').map(|(w, h)| (w, u64::from_str_radix(h, 16).unwrap_or(0))).unwrap_or((t.as_str(), 0));
+                if word == "hello" {
                     // someone came in: tell them how we are
                     shared.here.store(true, Ordering::Relaxed);
-                    let s = vec![b'S', shared.mic.load(Ordering::Relaxed) as u8, shared.cam.load(Ordering::Relaxed) as u8];
-                    let _ = soft(ws.write(Message::Binary(s.into())));
+                    let _ = soft(ws.write(Message::Binary(shared.state_packet().into())));
                     let _ = soft(ws.flush());
-                } else if t.as_str() == "bye" {
-                    shared.here.store(false, Ordering::Relaxed);
-                    shared.left.store(true, Ordering::Relaxed);
+                } else if word == "bye" {
+                    if who != 0 {
+                        if let Ok(mut p) = shared.peers.lock() {
+                            p.remove(&who);
+                        }
+                        mix.cursors.remove(&who);
+                    } else {
+                        shared.here.store(false, Ordering::Relaxed);
+                        shared.left.store(true, Ordering::Relaxed);
+                    }
                 }
             }
             Ok(_) => last_in = Instant::now(),
@@ -301,6 +314,92 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
         if !sent && idle {
             std::thread::sleep(Duration::from_millis(3));
         }
+    }
+}
+
+/// Puts several voices on top of each other in the one speaker queue: every
+/// sender has its own write position, counted in samples since the call began.
+#[derive(Default)]
+struct Mixer {
+    /// absolute position of the end of the queue
+    end: usize,
+    cursors: std::collections::HashMap<u64, usize>,
+}
+
+impl Mixer {
+    fn add(&mut self, q: &mut VecDeque<f32>, tag: u64, samples: &[f32]) {
+        let base = self.end.saturating_sub(q.len());
+        let mut pos = self.cursors.get(&tag).copied().unwrap_or(base).max(base);
+        // never more than a quarter second behind
+        if pos - base > RATE / 4 {
+            pos = base + RATE / 10;
+        }
+        for (i, s) in samples.iter().enumerate() {
+            let at = pos - base + i;
+            if at < q.len() {
+                q[at] = (q[at] + s).clamp(-1.0, 1.0);
+            } else {
+                q.push_back(*s);
+            }
+        }
+        self.cursors.insert(tag, pos + samples.len());
+        self.end = base + q.len();
+        // cutting the front moves the start, not the end
+        if q.len() > RATE / 2 {
+            let cut = q.len() - RATE / 10;
+            q.drain(..cut);
+        }
+    }
+}
+
+fn handle(shared: &Shared, queue: &Option<Arc<Mutex<VecDeque<f32>>>>, mix: &mut Mixer, tag: u64, b: &[u8]) {
+    match b.first() {
+        Some(b'A') => {
+            let mut sum = 0.0f32;
+            let mut up = Vec::with_capacity((b.len() - 1) * 3);
+            let mut prev = 0.0f32;
+            for &c in &b[1..] {
+                let x = mulaw_decode(c) as f32 / 32768.0;
+                sum += x * x;
+                for k in 1..=3 {
+                    up.push(prev + (x - prev) * k as f32 / 3.0);
+                }
+                prev = x;
+            }
+            let rms = (sum / (b.len().max(2) - 1) as f32).sqrt();
+            shared.their_level.store(rms.to_bits(), Ordering::Relaxed);
+            if tag != 0 {
+                if let Ok(mut p) = shared.peers.lock() {
+                    let e = p.entry(tag).or_default();
+                    e.level = rms;
+                    if rms > 0.02 {
+                        e.spoke = Some(Instant::now());
+                    }
+                }
+            }
+            if let Some(q) = queue {
+                if let Ok(mut q) = q.lock() {
+                    mix.add(&mut q, tag, &up);
+                }
+            }
+        }
+        Some(b'V') => {
+            *shared.their_frame.lock().unwrap() = b[1..].to_vec();
+            shared.their_seq.fetch_add(1, Ordering::Relaxed);
+        }
+        Some(b'S') if b.len() >= 3 => {
+            shared.their_mic.store(b[1] != 0, Ordering::Relaxed);
+            shared.their_cam.store(b[2] != 0, Ordering::Relaxed);
+            if tag != 0 {
+                if let Ok(mut p) = shared.peers.lock() {
+                    let e = p.entry(tag).or_default();
+                    e.mic = b[1] != 0;
+                    e.cam = b[2] != 0;
+                    e.account = String::from_utf8_lossy(&b[3..]).chars().take(64).collect();
+                }
+            }
+        }
+        _ => {}
     }
 }
 

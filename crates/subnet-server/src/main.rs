@@ -3,6 +3,7 @@
 //! keeps what it needs to find people and connect them.
 
 mod codes;
+mod guilds;
 mod quests;
 mod oauth;
 
@@ -779,10 +780,18 @@ async fn call_ws(State(app): State<App>, Path(room): Path<String>, headers: Head
     if !(16..=64).contains(&room.len()) || !room.chars().all(|c| c.is_ascii_alphanumeric()) {
         return StatusCode::BAD_REQUEST.into_response();
     }
-    ws.max_message_size(512 * 1024).on_upgrade(move |socket| relay(app.rooms, room, socket))
+    ws.max_message_size(512 * 1024).on_upgrade(move |socket| relay(app.rooms, room, socket, None))
 }
 
-async fn relay(rooms: Rooms, room: String, socket: axum::extract::ws::WebSocket) {
+/// In a voice channel of a server several people talk at once: every packet then
+/// carries who sent it ('M' + 8 bytes), and the channel shows who sits in it.
+pub struct Seat {
+    pub guild: String,
+    pub channel: String,
+    pub account: String,
+}
+
+async fn relay(rooms: Rooms, room: String, socket: axum::extract::ws::WebSocket, seat: Option<Seat>) {
     use axum::extract::ws::Message;
     use futures_util::{SinkExt, StreamExt};
     let tx = {
@@ -792,11 +801,27 @@ async fn relay(rooms: Rooms, room: String, socket: axum::extract::ws::WebSocket)
         }
         r.entry(room.clone()).or_insert_with(|| tokio::sync::broadcast::channel(512).0).clone()
     };
-    if tx.receiver_count() >= 10 {
+    if tx.receiver_count() >= if seat.is_some() { 25 } else { 10 } {
         return;
     }
     let mut rx = tx.subscribe();
     let me: u64 = rand::random();
+    let tag = |msg: Message| -> Message {
+        match (&seat, msg) {
+            (Some(_), Message::Binary(b)) => {
+                let mut out = Vec::with_capacity(b.len() + 9);
+                out.push(b'M');
+                out.extend_from_slice(&me.to_le_bytes());
+                out.extend_from_slice(&b);
+                Message::Binary(out.into())
+            }
+            (Some(_), Message::Text(t)) => Message::Text(format!("{}:{me:016x}", t.as_str()).into()),
+            (_, m) => m,
+        }
+    };
+    if let Some(s) = &seat {
+        guilds::sit(&s.guild, &s.account, &s.channel, true);
+    }
     let (mut sink, mut stream) = socket.split();
     let out = tokio::spawn(async move {
         loop {
@@ -811,17 +836,23 @@ async fn relay(rooms: Rooms, room: String, socket: axum::extract::ws::WebSocket)
             }
         }
     });
-    let _ = tx.send((me, Message::Text("hello".into())));
+    let _ = tx.send((me, tag(Message::Text("hello".into()))));
     while let Some(Ok(msg)) = stream.next().await {
+        if let Some(s) = &seat {
+            guilds::sit(&s.guild, &s.account, &s.channel, false);
+        }
         match msg {
             Message::Binary(_) | Message::Text(_) => {
-                let _ = tx.send((me, msg));
+                let _ = tx.send((me, tag(msg)));
             }
             Message::Close(_) => break,
             _ => {}
         }
     }
-    let _ = tx.send((me, Message::Text("bye".into())));
+    let _ = tx.send((me, tag(Message::Text("bye".into()))));
+    if let Some(s) = &seat {
+        guilds::stand(&s.guild, &s.account, &s.channel);
+    }
     out.abort();
     let _ = out.await;
     let mut r = rooms.lock().unwrap();
@@ -841,6 +872,7 @@ async fn main() {
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(guilds::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(quests::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     if quests::PIONEER_LIVE {
         quests::pioneers(&db).await;
@@ -855,6 +887,24 @@ async fn main() {
         .route("/v1/me/picture/{kind}", axum::routing::put(put_picture))
         .route("/v1/admin/users/{id}/picture/{kind}", axum::routing::put(admin_picture))
         .layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024))
+        .with_state(App { db: db.clone(), rooms: rooms.clone() });
+    // servers carry big documents and pictures
+    let guildr = Router::new()
+        .route("/v1/guilds", get(guilds::mine))
+        .route("/v1/guilds/{id}", get(guilds::get).put(guilds::put))
+        .route("/v1/guilds/{id}/msgs", get(guilds::msgs).post(guilds::post))
+        .route("/v1/guilds/{id}/invites", get(guilds::invites).post(guilds::invite))
+        .route("/v1/guilds/{id}/act", post(guilds::act))
+        .route("/v1/guilds/{id}/voice/{ch}", get(guilds::voice_ws))
+        .route("/v1/guilds/{id}/join", post(guilds::join_open))
+        .route("/v1/guilds/{id}/picture/{kind}", get(guilds::get_picture).put(guilds::put_picture))
+        .route("/v1/invites/{code}", get(guilds::peek))
+        .route("/v1/invites/{code}/join", post(guilds::join))
+        .route("/v1/network", get(guilds::network))
+        .route("/v1/admin/guilds", get(guilds::admin_list))
+        .route("/v1/admin/guilds/{id}", post(guilds::admin_act))
+        .route("/v1/admin/guilds/{id}/reject", post(guilds::admin_reject))
+        .layer(axum::extract::DefaultBodyLimit::max(12 * 1024 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() });
     let app = Router::new()
         .route("/health", get(health))
@@ -907,6 +957,7 @@ async fn main() {
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() })
         .merge(pictures)
+        .merge(guildr)
         .route("/v1/call/{room}", get(call_ws))
         .with_state(App { db, rooms })
         .route("/v1/admin/updates/{file}", axum::routing::put(upload_update).layer(axum::extract::DefaultBodyLimit::max(300 * 1024 * 1024)))

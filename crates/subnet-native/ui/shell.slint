@@ -1,7 +1,8 @@
 import { MatePage } from "mate.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Tip } from "widgets.slint";
+import { Tip, Btn } from "widgets.slint";
+import { Modal } from "parts.slint";
 import { Ui } from "state.slint";
 import { Rail } from "rail.slint";
 import { HomeSidebar, ServerSidebar } from "sidebar.slint";
@@ -30,13 +31,15 @@ export component Shell inherits Rectangle {
     animate opacity { duration: 420ms; easing: ease-out; }
     Timer { interval: 30ms; running: !shown; triggered => { shown = true; } }
 
-    rail := Rail { x: 0; y: 0; width: rail-w; height: parent.height; }
+    // looking at a server as one role: a bar across the top, like a mode
+    property <length> top-h: Ui.view == "server" && Ui.view-as != "" ? 44px : 0px;
+    rail := Rail { x: 0; y: top-h; width: rail-w; height: parent.height - top-h; }
 
     side := Rectangle {
         x: rail-w;
-        y: 0;
+        y: top-h;
         width: side-w;
-        height: parent.height;
+        height: parent.height - top-h;
         background: Theme.side;
         border-top-left-radius: Theme.r-md;
         Rectangle {
@@ -54,9 +57,9 @@ export component Shell inherits Rectangle {
 
     main := Rectangle {
         x: rail-w + side-w;
-        y: 0;
+        y: top-h;
         width: parent.width - self.x;
-        height: parent.height;
+        height: parent.height - top-h;
         background: Theme.main;
         Rectangle { y: 0; height: 1px; background: Theme.line; }
         if Ui.view == "home" && Ui.home-page == "friends": FriendsPage { }
@@ -97,6 +100,53 @@ export component Shell inherits Rectangle {
 
     UserBar { bar-width: rail-w + side-w; }
 
+    if top-h > 0: Rectangle {
+        y: 0;
+        height: top-h;
+        background: @linear-gradient(90deg, #5b4bd6 0%, #7c4dff 100%);
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 10px;
+            spacing: 12px;
+            alignment: center;
+            Icon { y: 13px; d: Icons.eye; size: 18px; tint: white; }
+            Text { text: "Du betrachtest diesen Server als"; color: white; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+            Rectangle {
+                width: rn.preferred-width + 40px;
+                y: 7px; height: 30px; border-radius: 8px;
+                background: rp.has-hover ? #ffffff38 : #ffffff24;
+                rn := Text { x: 12px; height: 30px; text: Ui.view-as-name; color: white; font-size: 14px; font-weight: 800; vertical-alignment: center; }
+                Icon { x: parent.width - 22px; y: 8px; d: Icons.chevron-down; size: 14px; tint: white; }
+                rp := TouchArea { mouse-cursor: pointer; clicked => { pick.show(); } }
+                pick := PopupWindow {
+                    y: 34px;
+                    width: 220px;
+                    Rectangle {
+                        background: Theme.float; border-radius: 10px; border-width: 1px; border-color: Theme.line-strong;
+                        height: pl.preferred-height;
+                        pl := VerticalLayout {
+                            padding: 6px;
+                            for r in Ui.view-as-roles: Rectangle {
+                                height: 34px; border-radius: 6px;
+                                background: rt.has-hover ? Theme.hover : transparent;
+                                Text { x: 10px; height: 34px; text: r; color: r == Ui.view-as-name ? Theme.starlight : Theme.mist; font-size: 13.5px; font-weight: 700; vertical-alignment: center; }
+                                rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-view-as(r); } }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Rectangle {
+                width: dn.preferred-width + 28px;
+                y: 7px; height: 30px; border-radius: 8px;
+                background: dt.has-hover ? #ffffff : #ffffffe6;
+                dn := Text { x: 14px; height: 30px; text: "Deaktivieren"; color: #3a2f8f; font-size: 13.5px; font-weight: 800; vertical-alignment: center; }
+                dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-view-as(""); } }
+            }
+        }
+    }
+
     // Rail hover labels sit above the sidebar.
     if rail.tip-text != "": Tip { x: rail-w + 6px; y: rail.tip-y - root.absolute-position.y - 15px; text: rail.tip-text; }
 
@@ -111,6 +161,19 @@ export component Shell inherits Rectangle {
     if Ui.checkout-open: CheckoutDialog { }
     if Ui.send-open: SendCreditDialog { }
     if Ui.overlay == "invite": InviteDialog { }
+    if Ui.overlay == "voice-switch": Modal {
+        title: "Du bist noch in einem Anruf";
+        lead: Ui.voice-ask-text;
+        tone: "caution";
+        close => { Ui.overlay = ""; Ui.voice-ask = ""; }
+        HorizontalLayout {
+            padding-top: 22px;
+            spacing: 10px;
+            alignment: end;
+            Btn { width: self.min-width; kind: "ghost"; text: "Bleiben"; clicked => { Ui.overlay = ""; Ui.voice-ask = ""; } }
+            Btn { width: self.min-width; text: "Wechseln"; clicked => { Ui.overlay = ""; Ui.voice-switch-go(); } }
+        }
+    }
     if Ui.overlay == "server-settings": ServerSettings { }
     if Ui.overlay == "accounts": AccountsDialog { }
     if Ui.cs-open: ChannelSettings { }

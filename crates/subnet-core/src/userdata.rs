@@ -408,6 +408,20 @@ pub struct Server {
     /// Hide muted channels in the channel list.
     #[serde(default)]
     pub hide_muted: bool,
+    /// Lives on the network (not only on this PC).
+    #[serde(default)]
+    pub net: bool,
+    /// Checked by the SUBNET team, and its partner status.
+    #[serde(default)]
+    pub verified: bool,
+    #[serde(default)]
+    pub partner: bool,
+    /// Shown in the SUBNET network list.
+    #[serde(default)]
+    pub listed: bool,
+    /// Banner picture file (in the media folder).
+    #[serde(default)]
+    pub banner: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

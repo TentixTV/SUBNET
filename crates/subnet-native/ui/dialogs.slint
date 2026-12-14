@@ -113,7 +113,7 @@ export component ServerDialogs inherits Rectangle {
         FormLabel { text: "Einladung *"; }
         Rectangle { height: 6px; }
         inv := Input {
-            placeholder: "subnet://join/Orb1tCrew";
+            placeholder: "subnet.tentix.space/i/K7QX2M9A#…";
             text <=> invite;
             edited => { invite-msg = ""; }
             accepted => { Ui.check-invite(invite); }
@@ -126,7 +126,7 @@ export component ServerDialogs inherits Rectangle {
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
-            for e in ["Orb1tCrew", "subnet://join/Orb1tCrew", "subnet://join/LofiEcke7"]: Rectangle {
+            for e in ["K7QX2M9A", "subnet.tentix.space/i/K7QX2M9A", "subnet.tentix.space/i/LOFI7ECK#…"]: Rectangle {
                 height: 30px;
                 width: el.preferred-width + 20px;
                 border-radius: 15px;
@@ -162,7 +162,7 @@ export component ServerDialogs inherits Rectangle {
 
     if Ui.overlay == "server-details" || Ui.overlay == "server-edit": Modal {
         title: Ui.overlay == "server-edit" ? "Server bearbeiten" : "Eigenen Server erstellen";
-        lead: Ui.overlay == "server-edit" ? "" : "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern. Der Server liegt auf deinem Gerät.";
+        lead: Ui.overlay == "server-edit" ? "" : "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern.";
         close => { root.close(); }
         init => {
             if Ui.overlay == "server-edit" { name = Ui.overlay-server-name; chosen = Ui.overlay-server-color; }

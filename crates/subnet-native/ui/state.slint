@@ -1,4 +1,4 @@
-import { LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -428,6 +428,14 @@ export global Ui {
     in-out property <float> voice-level;
     in-out property <bool> voice-board;
     callback voice-join(string);
+    // who talks in your voice channel right now: ",id,id,"
+    in-out property <string> voice-talking;
+    // asked before leaving a call for another one
+    in-out property <string> voice-ask;
+    in-out property <string> voice-ask-text;
+    callback voice-switch-go();
+    // everyone else in your voice channel, for the big view
+    in-out property <[VoicePerson]> voice-people;
     callback voice-leave();
     callback board-play(string);
     // height the player and the call bar take above the profile bar
@@ -655,6 +663,9 @@ export global Ui {
     in-out property <bool> can-manage-roles;
     in-out property <bool> can-audit;
     callback open-server-settings(string);
+    // a server's right-click menu: read, invite, hide-muted, leave, copy-id, channel, category
+    callback server-act(string, string);
+    in-out property <[MemberGroup]> member-groups;
     callback pick-role(string);
     callback role-create();
     callback role-save(string, string, string);
@@ -733,6 +744,22 @@ export global Ui {
     in-out property <[image]> server-frames;
     in-out property <int> server-ms: 100;
     pure callback hex-color(string) -> color;
+    pure callback color-hex(color) -> string;
+    callback role-flag(string, string, bool); // role, "hoist" or "mention", on
+    // looking at the open server as one role ("" = yourself again)
+    in-out property <string> view-as;
+    in-out property <string> view-as-name;
+    in-out property <[string]> view-as-roles;
+    callback set-view-as(string);
+    // dragging channels and categories in the channel list
+    in-out property <string> drag-id;
+    in-out property <string> drag-name;
+    in-out property <bool> drag-head;
+    in-out property <length> drag-y;
+    in-out property <bool> drag-was;
+    in-out property <string> drop-target;
+    in-out property <bool> drop-after;
+    callback drop-channel(string, bool, string, bool); // dragged id, is category, target id, after it
     pure callback contains(string, string) -> bool;
     pure callback member-has-role(string, string, int) -> bool;
     pure callback member-can(string, string, int) -> bool;

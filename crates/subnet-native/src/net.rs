@@ -34,7 +34,7 @@ pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<V
             r.call()
         }
         (_, b) => {
-            let mut r = a.post(&url).header("User-Agent", "SUBNET").header("Content-Type", "application/json");
+            let mut r = if method == "PUT" { a.put(&url) } else { a.post(&url) }.header("User-Agent", "SUBNET").header("Content-Type", "application/json");
             if let Some(h) = &auth { r = r.header("Authorization", h); }
             r.send(b.unwrap_or(json!({})).to_string())
         }
@@ -202,6 +202,19 @@ pub fn put_picture(token: &str, kind: &str, bytes: Vec<u8>) -> Result<i64, NetEr
 
 pub fn admin_picture(token: &str, id: &str, kind: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
     upload(token, &format!("/v1/admin/users/{id}/picture/{kind}"), bytes)
+}
+
+pub(crate) fn upload_to(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
+    upload(token, path, bytes)
+}
+
+/// Any picture the SUBNET server hands out without signing in.
+pub(crate) fn raw_get(path: &str) -> Option<Vec<u8>> {
+    let mut res = agent().get(&format!("{}{path}", base())).call().ok()?;
+    if !res.status().is_success() {
+        return None;
+    }
+    res.body_mut().with_config().limit(12 * 1024 * 1024).read_to_vec().ok()
 }
 
 fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {

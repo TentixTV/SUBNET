@@ -46,6 +46,9 @@ pub fn name_of(s: &Server, d: &UserData, me: &Account, id: &str) -> String {
     if let Some(b) = s.bans.iter().find(|b| b.id == id) {
         return b.name.clone();
     }
+    if let Some((name, _, _, _)) = crate::netguild::person(id) {
+        return name;
+    }
     "Unbekannt".into()
 }
 
@@ -94,7 +97,11 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
     let roles: Vec<RoleItem> = s
         .roles
         .iter()
-        .map(|r| RoleItem { id: r.id.clone().into(), name: r.name.clone().into(), color: view::color(&hex_of(&r.color)), hex: hex_of(&r.color).into(), count: count(&r.id), everyone: r.id == EVERYONE, admin: r.perms & perm::ADMIN != 0 })
+        .map(|r| {
+            // @everyone is a light grey everywhere
+            let hex = if r.id == EVERYONE { "#c4c9ce".to_string() } else { hex_of(&r.color) };
+            RoleItem { id: r.id.clone().into(), name: r.name.clone().into(), color: view::color(&hex), hex: hex.into(), count: count(&r.id), everyone: r.id == EVERYONE, admin: r.perms & perm::ADMIN != 0, hoist: r.hoist, mentionable: r.mentionable }
+        })
         .collect();
     let mut sel = g.get_role_sel().to_string();
     if !s.roles.iter().any(|r| r.id == sel) {
@@ -134,7 +141,7 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
             if cb {
                 ban.insert(id.clone());
             }
-            let accent = if *id == me.id { d.profile.accent_color.clone() } else { d.friends.iter().find(|f| f.id == *id).map(|f| f.accent.clone()).unwrap_or_else(|| "#8a849e".into()) };
+            let accent = if *id == me.id { d.profile.accent_color.clone() } else { d.friends.iter().find(|f| f.id == *id).map(|f| f.accent.clone()).or_else(|| crate::netguild::person(id).map(|p| p.2).filter(|a| !a.is_empty())).unwrap_or_else(|| "#8a849e".into()) };
             ModMember {
                 id: id.clone().into(),
                 initials: view::initials(&name).into(),

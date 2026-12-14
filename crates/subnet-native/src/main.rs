@@ -33,6 +33,8 @@ mod media;
 mod live;
 mod servers;
 mod mate;
+mod netguild;
+mod guildsync;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -236,6 +238,10 @@ thread_local! {
     static PICKED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     /// The dialog makes a new group instead of adding to the open chat.
     static ADD_FRESH: RefCell<bool> = const { RefCell::new(false) };
+    /// Looking at a server as one of its roles: (server, role).
+    pub static VIEW_AS: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
+    /// A server you just joined, opened as soon as it arrives.
+    pub static JOINED: RefCell<String> = const { RefCell::new(String::new()) };
     /// The app state, for work that finishes on another thread.
     static APP: RefCell<Option<Rc<RefCell<App>>>> = const { RefCell::new(None) };
 }
@@ -275,6 +281,67 @@ pub fn open_url(url: &str) {
     if url.starts_with("http://") || url.starts_with("https://") {
         let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
     }
+}
+
+thread_local! {
+    /// Invite links made in this run, by server.
+    static INVITES: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
+}
+
+/// The link to share for a server; a network invite is made in the background the first time.
+fn invite_link(ui: &AppWindow, app: &App, server: &userdata::Server) -> String {
+    if !server.net {
+        return "Der Server geht gerade online. Gleich gibt es hier einen Link.".into();
+    }
+    if let Some(l) = INVITES.with(|i| i.borrow().get(&server.id).cloned()) {
+        return l;
+    }
+    let (Some(me), gid) = (app.me.as_ref().map(|m| m.id.clone()), server.id.clone()) else { return String::new() };
+    let (Some(token), Some(key)) = (net::token(&app.dir, &me), netguild::key(&app.dir, &me, &gid)) else {
+        return "Dein Schlüssel für diesen Server kommt noch. Gleich gibt es hier einen Link.".into();
+    };
+    INVITES.with(|i| i.borrow_mut().insert(gid.clone(), "Link wird erstellt …".into()));
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let r = netguild::invite(&token, &gid, 0, 0);
+        let _ = slint::invoke_from_event_loop(move || {
+            match r {
+                Ok(code) if !code.is_empty() => {
+                    let l = netguild::link(&code, &netguild::hex(&key));
+                    INVITES.with(|i| i.borrow_mut().insert(gid.clone(), l.clone()));
+                    if let Some(ui) = w.upgrade() {
+                        if APP.with(|a| a.borrow().as_ref().is_some_and(|a| a.try_borrow().is_ok_and(|a| a.server == gid))) {
+                            ui.global::<Ui>().set_invite_link(l.into());
+                        }
+                    }
+                }
+                Err(net::NetError::Said(_, m)) => {
+                    INVITES.with(|i| i.borrow_mut().remove(&gid));
+                    if let Some(ui) = w.upgrade() { ui.global::<Ui>().set_invite_link(m.into()); }
+                }
+                _ => {
+                    INVITES.with(|i| i.borrow_mut().remove(&gid));
+                }
+            }
+        });
+    });
+    "Link wird erstellt …".into()
+}
+
+/// Everyone else sitting in a voice channel of a network server.
+fn voice_people(app: &App, data: &UserData, me: &str, guild: &str, channel: &str) -> Vec<VoicePerson> {
+    guildsync::voice(guild, channel)
+        .into_iter()
+        .filter(|(id, _)| id != me)
+        .map(|(id, mic)| {
+            let f = data.friends.iter().find(|f| f.id == id);
+            let p = netguild::person(&id);
+            let name = f.map(|f| f.shown_name().to_string()).or_else(|| p.as_ref().map(|p| p.0.clone())).unwrap_or_else(|| "SUBNET-Nutzer".into());
+            let accent = f.map(|f| f.accent.clone()).or_else(|| p.as_ref().map(|p| p.2.clone())).filter(|a| !a.is_empty()).unwrap_or_else(|| "#8a849e".into());
+            let img = f.and_then(|f| app.image(&f.avatar)).or_else(|| guildsync::face(&id).and_then(|x| app.image(&Some(x))));
+            VoicePerson { initials: view::initials(&name).into(), name: name.into(), accent: view::color(&accent), has_image: img.is_some(), img: img.unwrap_or_default(), mic, id: id.into() }
+        })
+        .collect()
 }
 
 fn switch_item(label: &str, sub: &str, icon: &str, server: &str, channel: &str, page: &str) -> SwitchItem {
@@ -589,6 +656,10 @@ fn refresh(ui: &AppWindow, app: &mut App) {
                 color: view::color(&s.color),
                 unread: s.channels.iter().map(|c| unread(s, &c.id)).sum(),
                 owner: s.owner_id == me.id,
+                manage: s.owner_id == me.id || [subnet_core::guild::perm::MANAGE_SERVER, subnet_core::guild::perm::MANAGE_ROLES, subnet_core::guild::perm::MANAGE_CHANNELS, subnet_core::guild::perm::KICK, subnet_core::guild::perm::BAN, subnet_core::guild::perm::AUDIT].iter().any(|b| subnet_core::guild::can(s, &me.id, *b)),
+                verified: s.verified,
+                partner: s.partner,
+                hide_muted: s.hide_muted,
                 has_icon: icon.is_some(),
                 icon: icon.unwrap_or_default(),
                 frames: servers::icon_frames(app, &s.icon).0,
@@ -606,14 +677,32 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         g.set_server_name(server.name.clone().into());
         g.set_server_owner(server.owner_id == me.id);
         use subnet_core::guild::{self, perm};
-        g.set_can_manage_channels(guild::can(server, &me.id, perm::MANAGE_CHANNELS));
-        g.set_can_manage_server(guild::can(server, &me.id, perm::MANAGE_SERVER));
+        // "view as role": everything below is worked out for someone who has only that role
+        let as_role = VIEW_AS.with(|v| v.borrow().clone()).filter(|(sid, r)| *sid == server.id && (r == guild::EVERYONE || server.roles.iter().any(|x| x.id == *r)));
+        if as_role.is_none() {
+            VIEW_AS.with(|v| *v.borrow_mut() = None);
+        }
+        g.set_view_as(as_role.as_ref().map(|x| x.1.clone()).unwrap_or_default().into());
+        g.set_view_as_name(as_role.as_ref().and_then(|x| server.roles.iter().find(|r| r.id == x.1)).map(|r| r.name.clone()).unwrap_or_else(|| "@everyone".into()).into());
+        g.set_view_as_roles(model(server.roles.iter().map(|r| SharedString::from(r.name.as_str())).collect()));
+        let sim;
+        let (server, who): (&userdata::Server, &str) = match &as_role {
+            Some((_, r)) => {
+                let mut c = server.clone();
+                c.member_roles.insert("view-as".into(), if r == guild::EVERYONE { vec![] } else { vec![r.clone()] });
+                sim = c;
+                (&sim, "view-as")
+            }
+            None => (server, me.id.as_str()),
+        };
+        g.set_can_manage_channels(guild::can(server, who, perm::MANAGE_CHANNELS));
+        g.set_can_manage_server(guild::can(server, who, perm::MANAGE_SERVER));
         // channels without "Kanäle ansehen" stay hidden
-        let manage = guild::can(server, &me.id, perm::MANAGE_CHANNELS);
+        let manage = guild::can(server, who, perm::MANAGE_CHANNELS);
         let seen: Vec<&userdata::Channel> = server
             .channels
             .iter()
-            .filter(|c| guild::in_channel(server, &me.id, c) & perm::VIEW != 0)
+            .filter(|c| guild::in_channel(server, who, c) & perm::VIEW != 0)
             .filter(|c| !(server.hide_muted && c.is_muted(now)) || c.id == app.channel)
             .collect();
         let cat_private = |id: &str| server.categories.iter().any(|k| k.id == id && k.private);
@@ -629,6 +718,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             favorite: c.favorite,
             pinned: c.pinned,
             notify: match c.notify.as_str() { "mentions" => "Nur @Erwähnungen", "none" => "Nichts", _ => "Alle Nachrichten" }.into(),
+            people: if c.kind == ChannelKind::Voice { model(voice_people(app, &data, &me.id, &server.id, &c.id)) } else { Default::default() },
             mute_label: if c.is_muted(now) && c.muted_until > 0 { format!("Stumm bis {}", chrono::DateTime::from_timestamp(c.muted_until as i64, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default()) } else if c.is_muted(now) { "Stumm, bis du es wieder einschaltest".into() } else { String::new() }.into(),
             ..Default::default()
         };
@@ -657,7 +747,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         }
         g.set_channels(model(channels));
         g.set_hide_muted(server.hide_muted);
-        g.set_invite_link(userdata::invite_code(server).into());
+        g.set_invite_link(invite_link(&ui, app, server).into());
         g.set_invite_channel(server.channels.iter().find(|c| c.kind == ChannelKind::Text).map(|c| c.name.clone()).unwrap_or_default().into());
         if let Some(channel) = server.channels.iter().find(|c| c.id == app.channel) {
             g.set_active_channel(channel.id.clone().into());
@@ -869,15 +959,75 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_friends(model(items.clone()));
     g.set_has_friends(items.iter().any(|f| f.state == "friend"));
 
-    // members of the open server, by presence
+    // members of the open server: hoisted roles first, then online, then offline
     if let Some(s) = server {
         let mut m = vec![friends::me_item(app, me, data, s.owner_id == me.id)];
-        m.extend(items.iter().filter(|f| f.state == "friend" && members.contains(&f.id.to_string())).cloned());
+        let mut everyone: Vec<String> = vec![s.owner_id.clone()];
+        everyone.extend(members.iter().cloned());
+        let online = guildsync::snap(&s.id).map(|x| x.online).unwrap_or_default();
+        for id in everyone.iter() {
+            if *id == me.id || m.iter().any(|x| x.id.as_str() == id) {
+                continue;
+            }
+            if let Some(f) = items.iter().find(|f| f.id.as_str() == id && f.state == "friend") {
+                m.push(f.clone());
+            } else if let Some((name, username, accent, _)) = netguild::person(id) {
+                let mut it = FriendItem {
+                    id: id.clone().into(),
+                    initials: view::initials(&name).into(),
+                    name: name.into(),
+                    username: username.into(),
+                    accent: view::color(if accent.is_empty() { "#8a849e" } else { &accent }),
+                    presence: if online.contains(id) { "online".into() } else { "offline".into() },
+                    state: "member".into(),
+                    remote: true,
+                    ..Default::default()
+                };
+                if let Some(img) = guildsync::face(id).and_then(|f| app.image(&Some(f))) {
+                    it.has_image = true;
+                    it.img = img;
+                }
+                m.push(it);
+            }
+        }
+        let mut roles = s.roles.clone();
+        if roles.is_empty() {
+            let mut c = s.clone();
+            subnet_core::guild::roles(&mut c);
+            roles = c.roles;
+        }
+        let colored = |hex: &str| hex.starts_with('#') && hex.len() == 7 && hex != "#99aab5";
+        for x in m.iter_mut() {
+            let mine = s.member_roles.get(x.id.as_str()).cloned().unwrap_or_default();
+            if let Some(r) = roles.iter().find(|r| r.id != subnet_core::guild::EVERYONE && mine.contains(&r.id) && colored(&r.color)) {
+                x.has_role_color = true;
+                x.role_color = view::color(&r.color);
+            }
+            x.role = if x.id.as_str() == s.owner_id { "owner".into() } else { SharedString::new() };
+        }
         let n = |p: &str| m.iter().filter(|x| x.presence == p).count() as i32;
         g.set_members_online(n("online"));
         g.set_members_busy(n("busy"));
         g.set_members_dnd(n("dnd"));
         g.set_members_offline(n("offline"));
+        let mut left: Vec<FriendItem> = m.clone();
+        left.sort_by_key(|x| x.name.to_lowercase());
+        let mut groups: Vec<MemberGroup> = Vec::new();
+        for r in roles.iter().filter(|r| r.hoist && r.id != subnet_core::guild::EVERYONE) {
+            let (inside, rest): (Vec<FriendItem>, Vec<FriendItem>) = left.into_iter().partition(|x| x.presence != "offline" && s.member_roles.get(x.id.as_str()).is_some_and(|l| l.contains(&r.id)));
+            left = rest;
+            if !inside.is_empty() {
+                groups.push(MemberGroup { title: r.name.clone().into(), count: inside.len() as i32, people: model(inside) });
+            }
+        }
+        let (on, off): (Vec<FriendItem>, Vec<FriendItem>) = left.into_iter().partition(|x| x.presence != "offline");
+        if !on.is_empty() {
+            groups.push(MemberGroup { title: "Online".into(), count: on.len() as i32, people: model(on) });
+        }
+        if !off.is_empty() {
+            groups.push(MemberGroup { title: "Offline".into(), count: off.len() as i32, people: model(off) });
+        }
+        g.set_member_groups(model(groups));
         g.set_members(model(m));
     }
 
@@ -1419,6 +1569,8 @@ thread_local! {
 
 thread_local! {
     static CALL: RefCell<Option<call::Call>> = const { RefCell::new(None) };
+    /// Your seat in a voice channel of a server on the network, and where it is.
+    static VOICE_CALL: RefCell<Option<(call::Call, String, String)>> = const { RefCell::new(None) };
     static CALL_INFO: RefCell<CallInfo> = RefCell::new(CallInfo::default());
 }
 
@@ -1689,11 +1841,18 @@ fn poll_mail(ui: &AppWindow) {
             let calls: Vec<(String, serde_json::Value)> = got
                 .iter()
                 .filter(|e| matches!(e.body["k"].as_str(), Some("call" | "call-end")))
-                .filter(|e| app.data().is_some_and(|d| d.friends.iter().any(|f| f.id == e.from && f.is_friend())))
+                .filter(|e| !app.data().is_some_and(|d| d.friends.iter().any(|f| f.id == e.from && f.state == "blocked")))
                 .map(|e| (e.from.clone(), e.body.clone()))
                 .collect();
             for (from, b) in &calls {
                 call_event(&ui, &mut app, from, b);
+            }
+            // the key of a server you joined, handed on by a member
+            for e in got.iter().filter(|e| e.body["k"].as_str() == Some("gkey")) {
+                let (g, k) = (e.body["g"].as_str().unwrap_or_default(), e.body["key"].as_str().unwrap_or_default());
+                if app.data().is_some_and(|d| d.servers.iter().any(|s| s.id == g)) && netguild::store_key(&app.dir, &me, g, k) {
+                    guildsync::soon();
+                }
             }
             let _ = app.update(|d, _| {
                 for e in &got {
@@ -2991,6 +3150,18 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui) = w.upgrade() { save_placement(&ui); }
         });
     }
+    let guild_poll = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        let ticks = std::cell::Cell::new(0u32);
+        guild_poll.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(500), move || {
+            ticks.set(ticks.get() + 1);
+            let now = guildsync::NOW.with(|n| n.replace(false));
+            if now || ticks.get() % 6 == 0 {
+                if let Some(ui) = w.upgrade() { guildsync::poll(&ui); }
+            }
+        });
+    }
     let mail_poll = slint::Timer::default();
     {
         let w = ui.as_weak();
@@ -3389,8 +3560,21 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
             }
         }
-        if let Err(e) = app.update(|d, me| userdata::send_message(d, &server, &channel, me, &text).map(|_| ())) {
-            ui.global::<Ui>().set_toast(e.into());
+        let reply = ui.global::<Ui>().get_reply_id().to_string();
+        match app.update(|d, me| {
+            let m = userdata::send_message(d, &server, &channel, me, &text)?;
+            if !reply.is_empty() {
+                if let Some(x) = d.servers.iter_mut().find(|s| s.id == server).and_then(|s| s.messages.iter_mut().find(|x| x.id == m.id)) {
+                    x.reply_to = reply.clone();
+                }
+            }
+            Ok(m)
+        }) {
+            Ok(m) => {
+                ui.global::<Ui>().set_reply_id("".into());
+                guildsync::send(&app, &server, "msg", &m.id, &channel, serde_json::json!({ "t": m.content, "r": reply, "ts": m.created_at }), "");
+            }
+            Err(e) => ui.global::<Ui>().set_toast(e.into()),
         }
         refresh(&ui, &mut app);
         bump_scroll(&ui);
@@ -3413,7 +3597,10 @@ fn main() -> Result<(), slint::PlatformError> {
             return;
         }
         let server = app.server.clone();
-        let _ = app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ()));
+        if app.update(|d, me| userdata::edit_message(d, &server, &id, me, text.trim()).map(|_| ())).is_ok() {
+            let ch = app.channel.clone();
+            guildsync::send(&app, &server, "edit", "", &ch, serde_json::json!({ "t": text.trim() }), &id);
+        }
         refresh(&ui, &mut app);
     });
     // ------------------------------------------------------------ camera
@@ -3819,8 +4006,12 @@ fn main() -> Result<(), slint::PlatformError> {
                 m.channel_id.clone()
             }))
         });
-        if let (true, Ok(Some(peer))) = (dm, peer) {
+        if let (true, Ok(Some(peer))) = (dm, peer.clone()) {
             send_event(&ui, &app, &peer, serde_json::json!({ "k": "react", "id": id.to_string(), "e": emoji.to_string() }));
+        }
+        if let (false, Ok(Some(ch))) = (dm, peer) {
+            let on = app.data().and_then(|d| d.servers.iter().find(|s| s.id == server).and_then(|s| s.messages.iter().find(|m| m.id == id.as_str())).map(|m| m.reactions.iter().any(|r| r.emoji == emoji.as_str() && app.me.as_ref().is_some_and(|me| r.users.contains(&me.id))))).unwrap_or(true);
+            guildsync::send(&app, &server, "react", "", &ch, serde_json::json!({ "e": emoji.to_string(), "on": on }), &id);
         }
         ui.global::<Ui>().set_react_for("".into());
         refresh(&ui, &mut app);
@@ -3839,7 +4030,10 @@ fn main() -> Result<(), slint::PlatformError> {
             return;
         }
         let server = app.server.clone();
-        let _ = app.update(|d, me| userdata::delete_message(d, &server, &id, me));
+        if app.update(|d, me| userdata::delete_message(d, &server, &id, me)).is_ok() {
+            let ch = app.channel.clone();
+            guildsync::send(&app, &server, "del", "", &ch, serde_json::json!({}), &id);
+        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_link, |ui, app, url| {
@@ -3956,7 +4150,78 @@ fn main() -> Result<(), slint::PlatformError> {
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_delete_server, |ui, app, id| {
+        let net = app.data().is_some_and(|d| d.servers.iter().any(|s| s.id == id.as_str() && s.net));
+        if net {
+            guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "delete" }), "Der Server wurde gelöscht.");
+        }
         let _ = app.update(|d, _| userdata::delete_server(d, &id));
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_server_act, |ui, app, id, what| {
+        let id = id.to_string();
+        let g = ui.global::<Ui>();
+        let open = |app: &mut App| {
+            if app.server != id {
+                app.server = id.clone();
+                app.channel = app.data().and_then(|d| d.servers.iter().find(|s| s.id == id).and_then(|s| s.channels.iter().find(|c| c.kind == ChannelKind::Text).map(|c| c.id.clone()))).unwrap_or_default();
+            }
+        };
+        match what.as_str() {
+            "read" => {
+                let chans: Vec<(String, u64)> = app.data().and_then(|d| d.servers.iter().find(|s| s.id == id).map(|s| s.channels.iter().map(|c| (c.id.clone(), s.messages.iter().filter(|m| m.channel_id == c.id).map(|m| m.created_at).max().unwrap_or(0))).collect())).unwrap_or_default();
+                for (c, at) in chans {
+                    if at > 0 {
+                        app.mark_read(&c, at);
+                    }
+                }
+            }
+            "invite" => {
+                open(&mut app);
+                g.set_view("server".into());
+                refresh(&ui, &mut app);
+                g.set_overlay("invite".into());
+                return;
+            }
+            "hide-muted" => {
+                let _ = app.update(|d, _| {
+                    if let Some(s) = d.servers.iter_mut().find(|s| s.id == id) {
+                        s.hide_muted = !s.hide_muted;
+                    }
+                    Ok(())
+                });
+            }
+            "channel" | "category" => {
+                open(&mut app);
+                g.set_view("server".into());
+                refresh(&ui, &mut app);
+                if what.as_str() == "channel" {
+                    g.set_overlay_server(id.clone().into());
+                    g.set_channel_kind("text".into());
+                    g.set_channel_category("".into());
+                    g.set_channel_category_name("".into());
+                    g.set_overlay("channel-create".into());
+                } else {
+                    g.set_overlay("category-create".into());
+                }
+                return;
+            }
+            "leave" => {
+                let net = app.data().is_some_and(|d| d.servers.iter().any(|s| s.id == id && s.net));
+                if net {
+                    guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "leave" }), "Du hast den Server verlassen.");
+                }
+                let _ = app.update(|d, _| {
+                    d.servers.retain(|s| s.id != id);
+                    Ok(())
+                });
+                if app.server == id {
+                    app.server.clear();
+                    app.channel.clear();
+                    g.set_view("home".into());
+                }
+            }
+            _ => {}
+        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_create_category, |ui, app, name, private| {
@@ -4091,18 +4356,53 @@ fn main() -> Result<(), slint::PlatformError> {
         move |value| {
             let Some(ui) = w.upgrade() else { return };
             let g = ui.global::<Ui>();
-            let v = value.trim();
-            let code = v.strip_prefix("subnet://join/").unwrap_or(v);
-            let ok = (6..=12).contains(&code.len()) && code.chars().all(|c| c.is_ascii_alphanumeric());
-            g.set_invite_ok(ok);
-            g.set_invite_msg(
-                if ok {
-                    format!("Einladung {code} erkannt. Beitreten über Einladungen geht live, sobald SUBNET Geräte miteinander verbindet.")
-                } else {
-                    "Das ist keine gültige Einladung. Sie sieht aus wie in den Beispielen unten.".to_string()
-                }
-                .into(),
-            );
+            let Some((code, key)) = netguild::parse_link(&value) else {
+                g.set_invite_ok(false);
+                g.set_invite_msg("Das ist keine gültige Einladung. Sie sieht aus wie in den Beispielen unten.".into());
+                return;
+            };
+            let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+            let (dir, me) = {
+                let app = a.borrow();
+                let Some(me) = app.me.clone() else { return };
+                (app.dir.clone(), me.id)
+            };
+            let Some(token) = net::token(&dir, &me) else {
+                g.set_invite_ok(false);
+                g.set_invite_msg("Melde dich mit deinem SUBNET-Konto an, um Servern beizutreten.".into());
+                return;
+            };
+            g.set_invite_ok(true);
+            g.set_invite_msg("Einladung wird geprüft …".into());
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = netguild::join(&token, &code);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(gid) if !gid.is_empty() => {
+                            if !key.is_empty() {
+                                netguild::store_key(&dir, &me, &gid, &key);
+                            }
+                            g.set_invite_ok(true);
+                            g.set_invite_msg("".into());
+                            g.set_overlay("".into());
+                            g.set_toast("Du bist dem Server beigetreten. Er erscheint gleich links.".into());
+                            JOINED.with(|j| *j.borrow_mut() = gid);
+                            guildsync::soon();
+                        }
+                        Err(net::NetError::Said(_, m)) => {
+                            g.set_invite_ok(false);
+                            g.set_invite_msg(m.into());
+                        }
+                        _ => {
+                            g.set_invite_ok(false);
+                            g.set_invite_msg("Keine Verbindung zum SUBNET-Server. Versuch es gleich noch mal.".into());
+                        }
+                    }
+                });
+            });
         }
     });
 
@@ -4144,13 +4444,43 @@ fn main() -> Result<(), slint::PlatformError> {
             if g.get_voice_on() && g.get_voice_id() == id {
                 return;
             }
+            // already talking somewhere else: ask first
+            let in_call = CALL.with(|c| c.borrow().is_some()) || !g.get_call_state().is_empty();
+            let other = g.get_voice_on() && g.get_voice_id() != id;
+            if (in_call || other) && g.get_voice_ask() != id {
+                let there = if in_call { "Du bist gerade in einem Anruf".to_string() } else { format!("Du bist gerade in „{}“ auf {}", g.get_voice_name(), g.get_voice_where()) };
+                g.set_voice_ask(id.clone());
+                g.set_voice_ask_text(format!("{there}. Willst du wirklich zu „{}“ wechseln? Dein jetziger Anruf wird dabei beendet.", c.name).into());
+                g.set_overlay("voice-switch".into());
+                return;
+            }
+            g.set_voice_ask("".into());
             g.set_voice_on(true);
             g.set_voice_id(id.clone());
             g.set_voice_name(c.name.clone().into());
             g.set_voice_where(s.name.clone().into());
             g.set_voice_secs(0);
             g.set_voice_level(0.0);
-            app.voice_mic = audio::MicTest::start(d.settings.input_device.as_deref(), d.settings.output_device.as_deref(), &d.settings, false).ok();
+            // a server on the network: real voice with everyone in the channel
+            VOICE_CALL.with(|v| *v.borrow_mut() = None);
+            let token = if s.net { net::token(&app.dir, &me.id) } else { None };
+            match token.and_then(|t| call::Call::join_channel(&t, &s.id, &c.id, &me.id, &d.settings).ok()) {
+                Some(vc) => {
+                    let quiet = d.settings.mic_muted || d.settings.deafened;
+                    if quiet {
+                        vc.set_mic(false);
+                    }
+                    if d.settings.deafened {
+                        vc.volume.store(0f32.to_bits(), std::sync::atomic::Ordering::Relaxed);
+                    }
+                    VOICE_CALL.with(|v| *v.borrow_mut() = Some((vc, s.id.clone(), c.id.clone())));
+                    guildsync::act(&ui, &app, &s.id, serde_json::json!({ "action": "voice", "channel": c.id, "mic": !quiet }), "");
+                    app.voice_mic = None;
+                }
+                None => {
+                    app.voice_mic = audio::MicTest::start(d.settings.input_device.as_deref(), d.settings.output_device.as_deref(), &d.settings, false).ok();
+                }
+            }
             if d.settings.ui_sounds {
                 app.sound.play("join", d.settings.sound_volume);
             }
@@ -4159,13 +4489,33 @@ fn main() -> Result<(), slint::PlatformError> {
                 let (Some(ui), Ok(app)) = (w2.upgrade(), a2.try_borrow()) else { return };
                 let g = ui.global::<Ui>();
                 let quiet = g.get_mic_muted() || g.get_deafened();
-                let level = match &app.voice_mic {
-                    Some(m) if !quiet && m.voice() => m.level(),
+                let net = VOICE_CALL.with(|v| v.borrow().as_ref().map(|(c, _, _)| (call::level(&c.shared.my_level), c.shared.speaking())));
+                let level = match (&app.voice_mic, &net) {
+                    (_, Some((l, _))) if !quiet => *l * 3.0,
+                    (Some(m), None) if !quiet && m.voice() => m.level(),
                     _ => 0.0,
                 };
                 g.set_voice_level(level);
+                let talking = net.map(|(_, t)| if t.is_empty() { String::new() } else { format!(",{},", t.join(",")) }).unwrap_or_default();
+                if g.get_voice_talking() != talking.as_str() {
+                    g.set_voice_talking(talking.into());
+                }
             });
         });
+        {
+            let w = ui.as_weak();
+            ui.global::<Ui>().on_voice_switch_go(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                let target = g.get_voice_ask();
+                if CALL.with(|c| c.borrow().is_some()) || !g.get_call_state().is_empty() {
+                    g.invoke_call_hangup();
+                }
+                g.invoke_voice_leave();
+                g.set_voice_ask(target.clone());
+                g.invoke_voice_join(target);
+            });
+        }
         let (w, a, t) = (ui.as_weak(), app.clone(), meter.clone());
         ui.global::<Ui>().on_voice_leave(move || {
             let Some(ui) = w.upgrade() else { return };
@@ -4173,6 +4523,10 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut app = a.borrow_mut();
             t.stop();
             app.voice_mic = None;
+            if let Some((_, gid, _)) = VOICE_CALL.with(|v| v.borrow_mut().take()) {
+                guildsync::act(&ui, &app, &gid, serde_json::json!({ "action": "voice", "channel": "" }), "");
+            }
+            g.set_voice_talking("".into());
             if !g.get_voice_on() {
                 return;
             }
@@ -4241,6 +4595,14 @@ fn main() -> Result<(), slint::PlatformError> {
             d.settings.deafened = false;
             Ok(())
         });
+        let seat = VOICE_CALL.with(|v| v.borrow().as_ref().map(|(c, gid, ch)| {
+            c.set_mic(!muted);
+            c.volume.store(s.output_volume.clamp(0.0, 2.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
+            (gid.clone(), ch.clone())
+        }));
+        if let Some((gid, ch)) = seat {
+            guildsync::act(&ui, &app, &gid, serde_json::json!({ "action": "voice", "channel": ch, "mic": !muted }), "");
+        }
         if s.ui_sounds {
             app.sound.play(snd, s.sound_volume);
         }
@@ -4254,6 +4616,14 @@ fn main() -> Result<(), slint::PlatformError> {
             d.settings.deafened = deaf;
             Ok(())
         });
+        let seat = VOICE_CALL.with(|v| v.borrow().as_ref().map(|(c, gid, ch)| {
+            c.set_mic(!deaf && !s.mic_muted);
+            c.volume.store(if deaf { 0.0f32 } else { s.output_volume.clamp(0.0, 2.0) }.to_bits(), std::sync::atomic::Ordering::Relaxed);
+            (gid.clone(), ch.clone())
+        }));
+        if let Some((gid, ch)) = seat {
+            guildsync::act(&ui, &app, &gid, serde_json::json!({ "action": "voice", "channel": ch, "mic": !deaf && !s.mic_muted }), "");
+        }
         if s.ui_sounds {
             app.sound.play(if deaf { "deafen" } else { "undeafen" }, s.sound_volume);
         }
@@ -4828,6 +5198,87 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(())
         });
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_drop_channel, |ui, app, id, head, target, after| {
+        let sid = app.server.clone();
+        let (id, target) = (id.to_string(), target.to_string());
+        let _ = app.update(|d, me| {
+            let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok(()) };
+            if !subnet_core::guild::can(s, me, subnet_core::guild::perm::MANAGE_CHANNELS) {
+                return Ok(());
+            }
+            let is_cat = |s: &userdata::Server, x: &str| s.categories.iter().any(|k| k.id == x);
+            // the category a target row belongs to ("" = no category)
+            let home = |s: &userdata::Server, x: &str| if is_cat(s, x) { x.to_string() } else { s.channels.iter().find(|c| c.id == x).map(|c| c.category.clone()).unwrap_or_default() };
+            if head {
+                // a category moves with everything inside it
+                let Some(from) = s.categories.iter().position(|k| k.id == id) else { return Ok(()) };
+                let k = s.categories.remove(from);
+                let t = home(s, &target);
+                let at = match s.categories.iter().position(|x| x.id == t) {
+                    // on a category head: before or after it; on a channel: after its category
+                    Some(i) if is_cat(s, &target) && !after => i,
+                    Some(i) => i + 1,
+                    None => 0,
+                };
+                s.categories.insert(at.min(s.categories.len()), k);
+            } else {
+                let Some(from) = s.channels.iter().position(|c| c.id == id) else { return Ok(()) };
+                let mut ch = s.channels.remove(from);
+                if is_cat(s, &target) {
+                    if after {
+                        // first channel of that category
+                        ch.category = target.clone();
+                        let at = s.channels.iter().position(|c| c.category == target).unwrap_or(s.channels.len());
+                        s.channels.insert(at, ch);
+                    } else {
+                        // last channel of the category above it
+                        let i = s.categories.iter().position(|k| k.id == target).unwrap_or(0);
+                        let above = if i == 0 { String::new() } else { s.categories[i - 1].id.clone() };
+                        ch.category = above.clone();
+                        let at = s.channels.iter().rposition(|c| c.category == above).map(|p| p + 1).unwrap_or(s.channels.len());
+                        s.channels.insert(at, ch);
+                    }
+                } else if let Some(t) = s.channels.iter().position(|c| c.id == target) {
+                    ch.category = s.channels[t].category.clone();
+                    // a channel dropped onto a pinned or favourite one keeps its own marks
+                    s.channels.insert(if after { t + 1 } else { t }, ch);
+                } else {
+                    s.channels.insert(from.min(s.channels.len()), ch);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_set_view_as, |ui, app, role| {
+        let sid = app.server.clone();
+        let role = role.to_string();
+        // the role chooser hands over a name
+        let id = app.data().and_then(|d| d.servers.iter().find(|s| s.id == sid).and_then(|s| s.roles.iter().find(|r| r.id == role || r.name == role).map(|r| r.id.clone())));
+        VIEW_AS.with(|v| *v.borrow_mut() = if role.is_empty() { None } else { id.map(|r| (sid.clone(), r)) });
+        if !role.is_empty() {
+            ui.global::<Ui>().set_overlay("".into());
+            ui.global::<Ui>().set_view("server".into());
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_role_flag, |ui, app, id, flag, on| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                if let Some(mut r) = s.roles.iter().find(|r| r.id == id.as_str()).cloned() {
+                    if flag.as_str() == "hoist" { r.hoist = on; } else { r.mentionable = on; }
+                    subnet_core::guild::update_role(s, me, r);
+                }
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    ui.global::<Ui>().on_color_hex(|c| {
+        let c = c.to_argb_u8();
+        format!("#{:02x}{:02x}{:02x}", c.red, c.green, c.blue).into()
     });
     on!(ui, app, on_role_perm, |ui, app, id, bit, on| {
         let sid = app.server.clone();

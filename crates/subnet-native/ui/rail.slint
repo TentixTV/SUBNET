@@ -72,6 +72,8 @@ export component Rail inherits Rectangle {
     out property <length> tip-y;
     property <string> menu-id;
     property <bool> menu-owner;
+    property <bool> menu-manage;
+    property <bool> menu-hide;
     property <length> menu-x;
     property <length> menu-y;
     background: Theme.rail;
@@ -118,6 +120,8 @@ export component Rail inherits Rectangle {
                         tip-text = "";
                         menu-id = s.id;
                         menu-owner = s.owner;
+                        menu-manage = s.manage;
+                        menu-hide = s.hide-muted;
                         menu-x = self.absolute-position.x - root.absolute-position.x + mx;
                         menu-y = self.absolute-position.y - root.absolute-position.y + my;
                         menu.show();
@@ -152,10 +156,19 @@ export component Rail inherits Rectangle {
             height: rows.preferred-height;
             rows := VerticalLayout {
                 padding: 6px;
-                MenuRow { icon: Icons.plus; text: "Kanal erstellen"; clicked => { Ui.overlay-server = menu-id; Ui.channel-kind = "text"; Ui.overlay = "channel-create"; menu.close(); } }
-                MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { Ui.open-server-settings(menu-id); menu.close(); } }
-                MenuRow { icon: Icons.edit; text: "Server bearbeiten"; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-edit"; menu.close(); } }
-                MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; disabled: !menu-owner; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-delete"; menu.close(); } }
+                MenuRow { icon: Icons.check; text: "Als gelesen markieren"; clicked => { Ui.server-act(menu-id, "read"); menu.close(); } }
+                Rectangle { height: 1px; background: Theme.line; }
+                MenuRow { icon: Icons.user-plus; text: "Leute einladen"; clicked => { Ui.server-act(menu-id, "invite"); menu.close(); } }
+                Rectangle { height: 1px; background: Theme.line; }
+                MenuRow { icon: Icons.eye; text: menu-hide ? "Stumme Kanäle zeigen" : "Stumme Kanäle ausblenden"; clicked => { Ui.server-act(menu-id, "hide-muted"); menu.close(); } }
+                if menu-manage: Rectangle { height: 1px; background: Theme.line; }
+                if menu-manage: MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { Ui.open-server-settings(menu-id); menu.close(); } }
+                if menu-manage: MenuRow { icon: Icons.plus; text: "Kanal erstellen"; clicked => { Ui.server-act(menu-id, "channel"); menu.close(); } }
+                if menu-manage: MenuRow { icon: Icons.layers; text: "Kategorie erstellen"; clicked => { Ui.server-act(menu-id, "category"); menu.close(); } }
+                Rectangle { height: 1px; background: Theme.line; }
+                if !menu-owner: MenuRow { icon: Icons.logout; text: "Server verlassen"; danger: true; clicked => { Ui.server-act(menu-id, "leave"); menu.close(); } }
+                if menu-owner: MenuRow { icon: Icons.trash; text: "Server löschen"; danger: true; clicked => { Ui.open-server-form(menu-id); Ui.overlay = "server-delete"; menu.close(); } }
+                MenuRow { icon: Icons.copy; text: "Server-ID kopieren"; clicked => { Ui.copy(menu-id); menu.close(); } }
             }
         }
     }

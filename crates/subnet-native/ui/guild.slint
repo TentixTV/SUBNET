@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Avatar, Btn, Input, Toggle, Tip } from "widgets.slint";
+import { Avatar, Btn, Input, Toggle, Tip, ColorPicker } from "widgets.slint";
 import { Modal, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { Segmented, Select, Card, Row } from "skit.slint";
@@ -99,6 +99,7 @@ export component ServerSettings inherits Rectangle {
     property <length> nav-w: max(240px, (self.width - 760px) / 2 + 200px);
     property <string> role-name: Ui.role.name;
     property <string> role-hex: Ui.role.hex;
+    property <bool> own-pick;
     property <string> member-q;
     background: Theme.main;
     TouchArea { }
@@ -232,7 +233,11 @@ export component ServerSettings inherits Rectangle {
                     if Ui.role-sel != "": VerticalLayout {
                         spacing: 0px;
                         alignment: start;
-                        Label { text: "Name"; }
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Label { text: "Name"; }
+                            Btn { width: self.min-width; height: 30px; kind: "ghost"; icon: Icons.eye; text: "Server als diese Rolle ansehen"; clicked => { Ui.set-view-as(Ui.role.id); } }
+                        }
                         Rectangle { height: 6px; }
                         HorizontalLayout {
                             spacing: 10px;
@@ -245,13 +250,59 @@ export component ServerSettings inherits Rectangle {
                         if !Ui.role.everyone: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
-                            for c in ["#8a7dff", "#5b8cff", "#2ec4d6", "#3ddc97", "#ffc24d", "#ff8a5c", "#ff4d6d", "#ff5fa2", "#c9a0ff", "#99aab5"]: Rectangle {
-                                width: 30px; height: 30px; border-radius: 8px;
-                                background: Ui.hex-color(c);
-                                border-width: role-hex == c ? 2px : 0px;
-                                border-color: white;
-                                TouchArea { mouse-cursor: pointer; clicked => { role-hex = c; Ui.role-save(Ui.role.id, role-name, c); } }
+                            // the colour in use, or your own
+                            Rectangle {
+                                width: 62px; height: 46px; border-radius: 8px;
+                                background: Ui.hex-color(role-hex);
+                                border-width: 1px; border-color: Theme.line-strong;
+                                Rectangle {
+                                    x: parent.width - 22px; y: 4px; width: 18px; height: 18px; border-radius: 5px; background: #00000055;
+                                    Icon { x: 3px; y: 3px; d: Icons.pencil; size: 12px; tint: white; }
+                                }
+                                TouchArea { mouse-cursor: pointer; enabled: Ui.can-manage-roles; clicked => { own-pick = !own-pick; if own-pick { rcp.set-from(Ui.hex-color(role-hex)); } } }
                             }
+                            VerticalLayout {
+                                spacing: 6px;
+                                for row in [["#1abc9c", "#2ecc71", "#3498db", "#9b59b6", "#e91e63", "#f1c40f", "#e67e22", "#e74c3c", "#95a5a6", "#607d8b"], ["#11806a", "#1f8b4c", "#206694", "#71368a", "#ad1457", "#c27c0e", "#a84300", "#992d22", "#979c9f", "#546e7a"]]: HorizontalLayout {
+                                    spacing: 6px;
+                                    for c in row: Rectangle {
+                                        width: 20px; height: 20px; border-radius: 4px;
+                                        background: Ui.hex-color(c);
+                                        border-width: role-hex == c ? 2px : 0px;
+                                        border-color: white;
+                                        TouchArea { mouse-cursor: pointer; enabled: Ui.can-manage-roles; clicked => { role-hex = c; Ui.role-save(Ui.role.id, role-name, c); } }
+                                    }
+                                }
+                            }
+                        }
+                        if !Ui.role.everyone && own-pick: Rectangle { height: 10px; }
+                        HorizontalLayout {
+                            visible: !Ui.role.everyone && own-pick;
+                            height: !Ui.role.everyone && own-pick ? 182px : 0px;
+                            spacing: 12px;
+                            alignment: start;
+                            rcp := ColorPicker {
+                                changed(c) => { role-hex = Ui.color-hex(c); }
+                            }
+                            VerticalLayout {
+                                spacing: 8px;
+                                alignment: start;
+                                Text { text: role-hex; color: Theme.starlight; font-size: 14px; font-weight: 700; font-family: "Consolas"; }
+                                Btn { width: self.min-width; text: "Farbe übernehmen"; clicked => { Ui.role-save(Ui.role.id, role-name, role-hex); own-pick = false; } }
+                            }
+                        }
+                        if !Ui.role.everyone: Rectangle { height: 16px; }
+                        if !Ui.role.everyone: Rectangle {
+                            height: 52px;
+                            Text { x: 0; y: 4px; width: parent.width - 60px; text: "Mitglieder dieser Rolle getrennt anzeigen"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                            Text { x: 0; y: 26px; width: parent.width - 60px; text: "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."; color: Theme.mist; font-size: 12.5px; }
+                            Toggle { x: parent.width - self.width; y: 10px; checked: Ui.role.hoist; toggled(v) => { if Ui.can-manage-roles { Ui.role-flag(Ui.role.id, "hoist", v); } } }
+                        }
+                        if !Ui.role.everyone: Rectangle {
+                            height: 52px;
+                            Text { x: 0; y: 4px; width: parent.width - 60px; text: "Jeder darf @" + Ui.role.name + " erwähnen"; color: Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+                            Text { x: 0; y: 26px; width: parent.width - 60px; text: "Alle mit dieser Rolle bekommen dann eine Meldung."; color: Theme.mist; font-size: 12.5px; }
+                            Toggle { x: parent.width - self.width; y: 10px; checked: Ui.role.mentionable; toggled(v) => { if Ui.can-manage-roles { Ui.role-flag(Ui.role.id, "mention", v); } } }
                         }
                         Rectangle { height: 18px; }
                         Label { text: "Rechte"; }
