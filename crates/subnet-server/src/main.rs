@@ -2,6 +2,8 @@
 //! Messages stay end-to-end encrypted on the clients; the server only
 //! keeps what it needs to find people and connect them.
 
+mod oauth;
+
 use std::{net::SocketAddr, time::{SystemTime, UNIX_EPOCH}};
 
 use argon2::{password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString}, Argon2};
@@ -203,6 +205,8 @@ struct Profile {
     founder_friend: bool,
     /// Favourite game, games in rotation, games they like.
     board: Value,
+    /// Linked accounts they show on the profile.
+    connections: Value,
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -274,7 +278,7 @@ async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
     .fetch_optional(db)
     .await
     .ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), founder_friend: r.get(10) })
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), founder_friend: r.get(10), connections: oauth::list(db, id, true).await })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -778,6 +782,7 @@ async fn main() {
     let url = std::env::var("DATABASE_URL").expect("DATABASE_URL fehlt");
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     seed_staff(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
@@ -806,6 +811,11 @@ async fn main() {
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/me/board", post(set_board))
         .route("/v1/users/{id}/mutual", get(mutual))
+        .route("/v1/oauth/services", get(oauth::services))
+        .route("/v1/oauth/{service}/begin", post(oauth::begin))
+        .route("/v1/oauth/{service}/callback", get(oauth::finish))
+        .route("/v1/me/connections", get(oauth::mine))
+        .route("/v1/me/connections/{service}", post(oauth::change))
         .route("/v1/admin/accounts", post(admin_create))
         .route("/v1/admin/stats", get(admin_stats))
         .route("/v1/admin/log", get(admin_log))
