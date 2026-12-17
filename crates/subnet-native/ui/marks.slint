@@ -142,3 +142,65 @@ export component ShardPill inherits Rectangle {
     }
     pt := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
+
+// The mark in front of a server name: verified, partner, or its Uplink stage.
+// kind: "verified" | "partner" | "stage1" | "stage2" | "stage3" | ""
+export component ServerMark inherits Rectangle {
+    in property <string> kind;
+    in property <length> size: 18px;
+    in property <color> cut: #1a1530;
+    property <float> clock: kind == "stage3" && !Theme.calm ? animation-tick() / 1ms : 0;
+    width: kind == "" ? 0px : size;
+    height: size;
+    if kind == "verified": Rectangle {
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z";
+            fill: white;
+        }
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M7.6 12.4l3 3 5.8-6.4";
+            stroke: cut; stroke-width: max(1.6px, size * 0.12); fill: transparent;
+        }
+    }
+    if kind == "partner": Rectangle {
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M12 1.2c1 0 1.6.6 2.3 1.3l7.2 7.2c.7.7 1.3 1.3 1.3 2.3s-.6 1.6-1.3 2.3l-7.2 7.2c-.7.7-1.3 1.3-2.3 1.3s-1.6-.6-2.3-1.3l-7.2-7.2C1.8 13.6 1.2 13 1.2 12s.6-1.6 1.3-2.3l7.2-7.2C10.4 1.8 11 1.2 12 1.2z";
+            fill: white;
+        }
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M12 12c-1.4-1.6-2.4-2.4-3.6-2.4a2.4 2.4 0 0 0 0 4.8c1.2 0 2.2-.8 3.6-2.4zm0 0c1.4 1.6 2.4 2.4 3.6 2.4a2.4 2.4 0 0 0 0-4.8c-1.2 0-2.2.8-3.6 2.4z";
+            stroke: cut; stroke-width: max(1.4px, size * 0.1); fill: transparent;
+        }
+    }
+    // Uplink stages: one crystal, then side shards, then a radiant cluster
+    if kind == "stage1" || kind == "stage2" || kind == "stage3": Rectangle {
+        property <color> a: kind == "stage1" ? #7ff3ff : kind == "stage2" ? #b9a2ff : #ffb3ec;
+        property <color> b: kind == "stage1" ? #1aa6c4 : kind == "stage2" ? #6a3dff : #ff4fb8;
+        if kind == "stage3": Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M12 0.5v3M3.5 4l2 2M20.5 4l-2 2M1 12.5h2.5M23 12.5h-2.5";
+            stroke: a; stroke-width: max(1px, size * 0.07);
+            opacity: 0.55 + 0.45 * Math.sin(clock * 0.3deg);
+        }
+        if kind != "stage1": Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M5.2 10.5L2.6 13l2.4 5.6 1.8-3.4zM18.8 10.5l2.6 2.5-2.4 5.6-1.8-3.4z";
+            fill: @linear-gradient(180deg, a 0%, b 100%);
+            opacity: 0.85;
+        }
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M12 3.5l6.2 5.4L12 22.5 5.8 8.9z";
+            fill: @linear-gradient(160deg, white 0%, a 35%, b 100%);
+        }
+        Path {
+            width: size; height: size; viewbox-width: 24; viewbox-height: 24;
+            commands: "M5.8 8.9h12.4M12 3.5L9.4 8.9 12 22.5l2.6-13.6z";
+            stroke: #ffffffb0; stroke-width: max(0.8px, size * 0.045); fill: transparent;
+        }
+    }
+}

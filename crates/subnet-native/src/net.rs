@@ -208,6 +208,32 @@ pub(crate) fn upload_to(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, 
     upload(token, path, bytes)
 }
 
+/// A big upload such as a video, with time for a slow line.
+pub(crate) fn big_put(token: &str, path: &str, bytes: &[u8]) -> Result<(), NetError> {
+    let a: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(900))).http_status_as_error(false).build().into();
+    let mut res = a
+        .put(&format!("{}{path}", base()))
+        .header("Authorization", &format!("Bearer {token}"))
+        .header("Content-Type", "application/octet-stream")
+        .send(bytes)
+        .map_err(|_| NetError::Offline)?;
+    if res.status().is_success() {
+        return Ok(());
+    }
+    let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()))
+}
+
+/// A big download for the team, such as a video to a bug report.
+pub(crate) fn big_get(token: &str, path: &str) -> Option<Vec<u8>> {
+    let a: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(600))).http_status_as_error(false).build().into();
+    let mut res = a.get(&format!("{}{path}", base())).header("Authorization", &format!("Bearer {token}")).call().ok()?;
+    if !res.status().is_success() {
+        return None;
+    }
+    res.body_mut().with_config().limit(120 * 1024 * 1024).read_to_vec().ok()
+}
+
 /// Any picture the SUBNET server hands out without signing in.
 pub(crate) fn raw_get(path: &str) -> Option<Vec<u8>> {
     let mut res = agent().get(&format!("{}{path}", base())).call().ok()?;

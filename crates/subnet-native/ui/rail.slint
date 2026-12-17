@@ -69,6 +69,7 @@ component RailButton inherits Rectangle {
 // Left rail: home, the servers, create and discover.
 export component Rail inherits Rectangle {
     out property <string> tip-text;
+    out property <string> tip-mark;
     out property <length> tip-y;
     property <string> menu-id;
     property <bool> menu-owner;
@@ -79,7 +80,7 @@ export component Rail inherits Rectangle {
     background: Theme.rail;
 
     function hover(on: bool, label: string, y: length) {
-        if on { tip-text = label; tip-y = y; } else if tip-text == label { tip-text = ""; }
+        if on { tip-text = label; tip-y = y; tip-mark = ""; } else if tip-text == label { tip-text = ""; }
     }
 
     home := RailButton {
@@ -115,7 +116,7 @@ export component Rail inherits Rectangle {
                     unread: s.unread;
                     active: Ui.view == "server" && Ui.active-server == s.id;
                     clicked => { Ui.select-server(s.id); }
-                    changed hovered => { hover(self.hovered, s.name, self.absolute-position.y + 24px); }
+                    changed hovered => { hover(self.hovered, s.name, self.absolute-position.y + 24px); if self.hovered { tip-mark = s.mark; } }
                     right-clicked(mx, my) => {
                         tip-text = "";
                         menu-id = s.id;

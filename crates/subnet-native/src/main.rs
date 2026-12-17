@@ -333,6 +333,21 @@ thread_local! {
     static NET_PICS: RefCell<HashMap<(String, String, i64), String>> = RefCell::new(HashMap::new());
 }
 
+/// The mark before a server's name: partner, verified, or its Uplink stage.
+fn server_mark(s: &userdata::Server) -> String {
+    if s.partner {
+        return "partner".into();
+    }
+    if s.verified {
+        return "verified".into();
+    }
+    let links = guildsync::snap(&s.id).map(|g| g.links).unwrap_or(0);
+    match netguild::stage(links) {
+        0 => String::new(),
+        n => format!("stage{n}"),
+    }
+}
+
 /// Puts a picture into the profile draft and remembers it for next time.
 fn use_avatar(ui: &AppWindow, app: &mut App, file: String) {
     let g = ui.global::<Ui>();
@@ -430,7 +445,11 @@ fn load_network(ui: &AppWindow, app: &App) {
                     let name = s["name"].as_str().unwrap_or_default().to_string();
                     let avatar = pic(&id, "avatar", s["avatar_v"].as_i64().unwrap_or(0));
                     let banner = pic(&id, "banner", s["banner_v"].as_i64().unwrap_or(0));
+                    let stage = netguild::stage(s["links"].as_i64().unwrap_or(0));
+                    let partner = s["partner"].as_bool().unwrap_or(false);
+                    let verified = s["verified"].as_bool().unwrap_or(false);
                     NetServer {
+                        mark: if partner { "partner".into() } else if verified { "verified".into() } else if stage > 0 { format!("stage{stage}").into() } else { "".into() },
                         joined: mine.contains(&id),
                         initials: view::server_initials(&name).into(),
                         name: name.into(),
@@ -786,6 +805,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
                 manage: s.owner_id == me.id || [subnet_core::guild::perm::MANAGE_SERVER, subnet_core::guild::perm::MANAGE_ROLES, subnet_core::guild::perm::MANAGE_CHANNELS, subnet_core::guild::perm::KICK, subnet_core::guild::perm::BAN, subnet_core::guild::perm::AUDIT].iter().any(|b| subnet_core::guild::can(s, &me.id, *b)),
                 verified: s.verified,
                 partner: s.partner,
+                mark: server_mark(s).into(),
                 hide_muted: s.hide_muted,
                 has_icon: icon.is_some(),
                 icon: icon.unwrap_or_default(),
@@ -827,6 +847,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         g.set_server_net(server.net);
         g.set_server_verified(server.verified);
         g.set_server_partner(server.partner);
+        g.set_server_mark(server_mark(server).into());
         g.set_server_listed(server.listed);
         g.set_server_blurb(guildsync::BLURBS.with(|b| b.borrow().get(&server.id).cloned()).unwrap_or_default().into());
         let banner = app.image(&server.banner);
@@ -2504,6 +2525,10 @@ fn badge_hue(b: &ProfileBadge) -> u16 {
     match badge_key(b).as_str() {
         "founder" => 0,
         "moderator" => 222,
+        "admin" => 350,
+        "developer" => 160,
+        "team-supporter" => 12,
+        "creator" => 300,
         "verified" => 214,
         "partner" => 292,
         "alpha" => 200,
@@ -2526,7 +2551,8 @@ fn badge_hue(b: &ProfileBadge) -> u16 {
 fn badge_weight(b: &ProfileBadge) -> u8 {
     match b.id.as_str() {
         "founder" => 0,
-        "moderator" | "partner" | "verified" => 1,
+        "admin" | "developer" => 1,
+        "moderator" | "team-supporter" | "partner" | "verified" | "creator" => 1,
         "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" => 2,
         x if x.starts_with("bughunter") => 2,
         "alpha" | "beta" => 3,
@@ -5620,6 +5646,9 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Ok(())
         });
+        if app.data().map_or(false, |d| d.servers.iter().any(|s| s.id == sid && s.net)) {
+            guildsync::act(&ui, &app, &sid, serde_json::json!({ "action": "unban", "target": id.as_str() }), "");
+        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_mod_do, |ui, app, reason| {
@@ -5645,6 +5674,9 @@ fn main() -> Result<(), slint::PlatformError> {
             })
             .and_then(|r| r.map_err(|e| e.to_string()))
         };
+        if r.is_ok() && kind != "channel" && app.data().map_or(false, |d| d.servers.iter().any(|s| s.id == sid && s.net)) {
+            guildsync::act(&ui, &app, &sid, serde_json::json!({ "action": kind.as_str(), "target": target.as_str(), "reason": reason.as_str() }), "");
+        }
         match r {
             Ok(()) => {
                 g.set_mod_kind("".into());
@@ -6524,6 +6556,135 @@ fn main() -> Result<(), slint::PlatformError> {
                             target_name: r.target_name.into(), reporter: r.reporter.into(), target_banned: r.target_banned,
                         }).collect()));
                     }
+                });
+            });
+        });
+    }
+    {
+        thread_local! { static FB_FILE: RefCell<Option<PathBuf>> = const { RefCell::new(None) }; }
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_pick_video(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let Some(f) = rfd::FileDialog::new().set_title("Video anhängen").add_filter("MP4-Video", &["mp4"]).pick_file() else { return };
+            let size = fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
+            if size > 100 * 1024 * 1024 {
+                g.set_fb_note("Das Video ist größer als 100 MB. Kürz es bitte etwas.".into());
+                return;
+            }
+            g.set_fb_note("".into());
+            g.set_fb_video(f.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default().into());
+            FB_FILE.with(|x| *x.borrow_mut() = Some(f));
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_send(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let Some(token) = my_token() else { g.set_fb_note("Dafür musst du mit dem SUBNET-Server verbunden sein.".into()); return };
+            let video = if g.get_fb_video().is_empty() { None } else { FB_FILE.with(|x| x.borrow().clone()) };
+            let (kind, body) = (g.get_fb_kind().to_string(), g.get_fb_body().to_string());
+            g.set_fb_busy(true);
+            g.set_fb_note(if video.is_some() { "Wird gesendet, das Video kann etwas dauern …".into() } else { "".into() });
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::call("POST", "/v1/feedback", Some(&token), Some(serde_json::json!({ "kind": kind, "body": body, "version": env!("CARGO_PKG_VERSION") })));
+                let mut video_failed = false;
+                if let (Ok(v), Some(path)) = (&r, video) {
+                    let id = v["id"].as_str().unwrap_or_default().to_string();
+                    let ok = fs::read(&path).ok().map(|b| net::big_put(&token, &format!("/v1/feedback/{id}/video"), &b).is_ok()).unwrap_or(false);
+                    video_failed = !ok;
+                }
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_fb_busy(false);
+                    match r {
+                        Ok(_) => {
+                            g.set_fb_body("".into());
+                            g.set_fb_video("".into());
+                            g.set_fb_note(if video_failed { "Danke! Deine Meldung ist da, nur das Video kam nicht an. Nur MP4 bis 100 MB geht." } else { "Danke! Das SUBNET-Team schaut es sich an." }.into());
+                        }
+                        Err(net::NetError::Said(_, m)) => g.set_fb_note(m.into()),
+                        Err(_) => g.set_fb_note("Keine Verbindung zum SUBNET-Server.".into()),
+                    }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_refresh(move || {
+            let Some(token) = my_token() else { return };
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::call("GET", "/v1/mod/feedback", Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let Ok(v) = r else { return };
+                    let list: Vec<FeedbackItem> = v["feedback"].as_array().cloned().unwrap_or_default().iter().map(|f| {
+                        let size = f["video"].as_i64().unwrap_or(0);
+                        FeedbackItem {
+                            id: f["id"].as_str().unwrap_or_default().into(),
+                            kind: f["kind"].as_str().unwrap_or("bug").into(),
+                            body: f["body"].as_str().unwrap_or_default().into(),
+                            user: f["username"].as_str().unwrap_or_default().into(),
+                            account: f["account"].as_str().unwrap_or_default().into(),
+                            when: date_label(f["created_at"].as_i64().unwrap_or(0).max(0) as u64).into(),
+                            version: f["version"].as_str().unwrap_or_default().into(),
+                            open: f["state"].as_str() == Some("open"),
+                            video: size > 0,
+                            size: format!("{:.1} MB", size as f64 / 1_048_576.0).replace('.', ",").into(),
+                        }
+                    }).collect();
+                    ui.global::<Ui>().set_feedback_list(model(list));
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_close(move |id| {
+            let Some(token) = my_token() else { return };
+            let (id, w) = (id.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let _ = net::call("POST", &format!("/v1/mod/feedback/{id}/close"), Some(&token), Some(serde_json::json!({})));
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = w.upgrade() { ui.global::<Ui>().invoke_fb_refresh(); }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_watch(move |id| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = my_token() else { return };
+            ui.global::<Ui>().set_toast("Video wird geladen …".into());
+            let (id, w) = (id.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let b = net::big_get(&token, &format!("/v1/mod/feedback/{id}/video"));
+                let path = std::env::temp_dir().join(format!("subnet-bug-{id}.mp4"));
+                let ok = b.map(|b| fs::write(&path, b).is_ok()).unwrap_or(false);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    if ok {
+                        let _ = std::process::Command::new("rundll32").arg("url.dll,FileProtocolHandler").arg(&path).spawn();
+                        ui.global::<Ui>().set_toast("".into());
+                    } else {
+                        ui.global::<Ui>().set_toast("Das Video konnte nicht geladen werden.".into());
+                    }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_reward(move |account, report| {
+            let Some(token) = my_token() else { return };
+            let have: Vec<String> = ADMIN_ALL.with(|a| a.borrow().iter().find(|u| u.id == account).map(|u| u.badges.iter().map(|b| b.to_string()).collect()).unwrap_or_default());
+            let next = if have.iter().any(|b| b == "bughunter2" || b == "bughunter3") { "bughunter3" } else if have.iter().any(|b| b == "bughunter1") { "bughunter2" } else { "bughunter1" };
+            let (account, report, w) = (account.to_string(), report.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::admin_act(&token, &account, "badge_add", next, 0, "");
+                let _ = net::call("POST", &format!("/v1/mod/feedback/{report}/close"), Some(&token), Some(serde_json::json!({})));
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_toast(match r { Ok(()) => "Bestätigt. Das Bug-Hunter-Abzeichen ist vergeben.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.invoke_fb_refresh();
+                    g.invoke_admin_refresh();
                 });
             });
         });

@@ -1,4 +1,4 @@
-import { AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -756,6 +756,15 @@ export global Ui {
     in-out property <bool> can-see-settings;
     in-out property <bool> server-net;
     in-out property <bool> server-verified;
+    in-out property <string> server-mark;
+    pure function mark-label(k: string) -> string {
+        if k == "verified" { return "Verifizierter Server"; }
+        if k == "partner" { return "SUBNET Partner"; }
+        if k == "stage1" { return "Uplink Stufe 1"; }
+        if k == "stage2" { return "Uplink Stufe 2"; }
+        if k == "stage3" { return "Uplink Stufe 3"; }
+        return "";
+    }
     in-out property <bool> server-partner;
     in-out property <bool> server-listed;
     in-out property <string> server-blurb;
@@ -766,6 +775,18 @@ export global Ui {
     in-out property <[NetServer]> net-list;
     in-out property <bool> net-loading;
     callback net-join(string);
+    in-out property <[FeedbackItem]> feedback-list;
+    in-out property <string> fb-kind: "bug";
+    in-out property <string> fb-body;
+    in-out property <string> fb-video;
+    in-out property <bool> fb-busy;
+    in-out property <string> fb-note;
+    callback fb-pick-video();
+    callback fb-send();
+    callback fb-refresh();
+    callback fb-close(string);
+    callback fb-watch(string);
+    callback fb-reward(string, string); // account, report
     in-out property <[image]> ap-recent;
     in-out property <[string]> ap-suggest;
     in-out property <bool> ap-busy;

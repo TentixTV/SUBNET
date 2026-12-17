@@ -4,6 +4,7 @@ import { Icons, Icon } from "icons.slint";
 import { Tip, Btn } from "widgets.slint";
 import { Modal } from "parts.slint";
 import { AvatarPicker } from "avatarpick.slint";
+import { ServerMark } from "marks.slint";
 import { Ui } from "state.slint";
 import { Rail } from "rail.slint";
 import { HomeSidebar, ServerSidebar } from "sidebar.slint";
@@ -149,7 +150,19 @@ export component Shell inherits Rectangle {
     }
 
     // Rail hover labels sit above the sidebar.
-    if rail.tip-text != "": Tip { x: rail-w + 6px; y: rail.tip-y - root.absolute-position.y - 15px; text: rail.tip-text; }
+    if rail.tip-text != "": Rectangle {
+        x: rail-w + 6px; y: rail.tip-y - root.absolute-position.y - 15px;
+        width: tl.preferred-width + 22px + (rail.tip-mark != "" ? 24px : 0px);
+        height: 30px;
+        border-radius: 8px;
+        background: #241e38;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 14px;
+        drop-shadow-color: #00000090;
+        if rail.tip-mark != "": ServerMark { x: 10px; y: 7px; size: 16px; kind: rail.tip-mark; cut: #241e38; }
+        tl := Text { x: rail.tip-mark != "" ? 34px : 11px; height: 30px; text: rail.tip-text; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+    }
 
     if Ui.overlay == "server-create" || Ui.overlay == "server-join" || Ui.overlay == "server-details" || Ui.overlay == "server-edit" || Ui.overlay == "server-delete": ServerDialogs { }
     if Ui.overlay == "channel-create": ChannelDialog { }

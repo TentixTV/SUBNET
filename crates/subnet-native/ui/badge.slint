@@ -20,7 +20,7 @@ export component BadgeIcon inherits Rectangle {
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
     property <string> fam: fx >= 80 ? "bugs" : fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
-        : id == "founder" ? "rays" : id == "moderator" ? "pulse" : id == "supporter" || id == "founder-friend" ? "hearts"
+        : id == "founder" || id == "admin" ? "rays" : id == "moderator" || id == "developer" || id == "team-supporter" ? "pulse" : id == "creator" ? "stars" : id == "supporter" || id == "founder-friend" ? "hearts"
         : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
         : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
         : has-img ? "stars" : "radar";
@@ -28,6 +28,10 @@ export component BadgeIcon inherits Rectangle {
     property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #e09a5a)
         : id == "founder" ? #ffbf4d
         : id == "moderator" ? #7c6cff
+        : id == "admin" ? #ff3d5a
+        : id == "developer" ? #2ee6b0
+        : id == "team-supporter" ? #ff7a59
+        : id == "creator" ? #ff4fd8
         : id == "supporter" || id == "founder-friend" ? #ff5fc0
         : id == "beta" ? #c88bff
         : id == "bughunter1" ? #e09a5a
@@ -295,6 +299,10 @@ export component BadgeIcon inherits Rectangle {
         height: size;
         source: has-img ? img : id == "founder" ? @image-url("badges/founder.svg")
             : id == "moderator" ? @image-url("badges/moderator.svg")
+            : id == "admin" ? @image-url("badges/admin.svg")
+            : id == "developer" ? @image-url("badges/developer.svg")
+            : id == "team-supporter" ? @image-url("badges/team-supporter.svg")
+            : id == "creator" ? @image-url("badges/creator.svg")
             : id == "supporter" ? @image-url("badges/supporter.svg")
             : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
             : id == "bughunter2" ? @image-url("badges/bughunter2.svg")

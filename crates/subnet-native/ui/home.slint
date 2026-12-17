@@ -4,7 +4,7 @@ import { Avatar, Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
 import { FriendItem, NetServer } from "types.slint";
 import { FiberPlans } from "fiber.slint";
-import { FiberMark, ShardMark, ShardPill } from "marks.slint";
+import { FiberMark, ShardMark, ShardPill, ServerMark } from "marks.slint";
 import { FriendRow, ActivityCard } from "social.slint";
 
 component Tab inherits Rectangle {
@@ -337,15 +337,7 @@ export component DiscoverPage inherits Rectangle {
                             x: 16px; y: 150px; width: parent.width - 32px; height: 24px;
                             spacing: 6px;
                             alignment: start;
-                            if n.verified || n.partner: Rectangle {
-                                width: 18px;
-                                Path {
-                                    y: 3px; width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24;
-                                    commands: "M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z";
-                                    fill: n.partner ? #ff5fa2 : #5b8cff;
-                                }
-                                Path { y: 3px; width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24; commands: "M7.5 12.5l3 3 6-6.5"; stroke: white; stroke-width: 2.4px; fill: transparent; }
-                            }
+                            if n.mark != "": Rectangle { width: 18px; ServerMark { y: 3px; kind: n.mark; cut: Theme.raised; } }
                             Text { text: n.name; color: Theme.starlight; font-family: Theme.display; font-size: 16px; font-weight: 700; vertical-alignment: center; overflow: elide; }
                         }
                         Text { x: 16px; y: 178px; width: parent.width - 32px; height: 34px; text: n.blurb != "" ? n.blurb : "Ein Server im SUBNET Netzwerk."; color: Theme.mist; font-size: 13px; wrap: word-wrap; overflow: elide; }

@@ -15,9 +15,13 @@ pub struct Badge {
     pub rarity: &'static str,
 }
 
-pub const BADGES: [Badge; 14] = [
+pub const BADGES: [Badge; 18] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
+    Badge { id: "admin", name: "Administrator", desc: "Leitet SUBNET mit und hat den Schlüssel zu allem.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
+    Badge { id: "developer", name: "Developer", desc: "Baut SUBNET mit.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
+    Badge { id: "team-supporter", name: "Supporter", desc: "Hilft Leuten bei SUBNET weiter, wenn etwas hakt.", how: "Gehört zum SUBNET-Team.", rarity: "Episch" },
     Badge { id: "moderator", name: "Moderator", desc: "Hält SUBNET sicher und freundlich.", how: "Vom SUBNET-Team vergeben.", rarity: "Episch" },
+    Badge { id: "creator", name: "Creator", desc: "Macht Inhalte rund um SUBNET.", how: "Vom SUBNET-Team an Creator vergeben.", rarity: "Episch" },
     Badge { id: "supporter", name: "Early Supporter", desc: "Hat SUBNET mit Fiber unterstützt, bevor es groß wurde.", how: "Fiber in der Startphase holen.", rarity: "Episch" },
     Badge { id: "alpha", name: "Alpha-Tester", desc: "War in der Alpha von SUBNET dabei.", how: "Bekommt jedes Konto, das vor v0.5 entstanden ist.", rarity: "Kosmisch" },
     Badge { id: "beta", name: "Beta-Tester", desc: "War in der Beta von SUBNET dabei.", how: "Bekommt jedes Konto, das ab v0.5 entsteht.", rarity: "Mythisch" },
@@ -54,7 +58,7 @@ pub fn early(created_at: u64) -> &'static str {
 }
 
 pub fn info(id: &str) -> &'static Badge {
-    BADGES.iter().find(|b| b.id == id).unwrap_or(&BADGES[3])
+    BADGES.iter().find(|b| b.id == id).or_else(|| BADGES.iter().find(|b| b.id == "alpha")).unwrap()
 }
 
 pub fn b64(s: &str) -> Option<Vec<u8>> {

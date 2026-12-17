@@ -4,7 +4,7 @@ import { Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Select, Chip } from "skit.slint";
 import { BadgeIcon } from "badge.slint";
-import { AdminUser, ReportItem, StatItem, AdminGuild } from "types.slint";
+import { AdminUser, ReportItem, StatItem, AdminGuild, FeedbackItem } from "types.slint";
 import { Toggle } from "widgets.slint";
 import { Standing, StandingTrack } from "standing.slint";
 
@@ -142,9 +142,9 @@ component UserDetail inherits Rectangle {
     property <string> note;
     property <string> new-pass;
     property <string> new-name;
-    property <[string]> badge-names: ["Founder", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet"];
+    property <[string]> badge-names: ["Founder", "Administrator", "Developer", "Supporter", "Creator", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet"];
     pure function badge-id(name: string) -> string {
-        name == "Founder" ? "founder" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
+        name == "Founder" ? "founder" : name == "Administrator" ? "admin" : name == "Developer" ? "developer" : name == "Supporter" ? "team-supporter" : name == "Creator" ? "creator" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
         : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : "schwimmer"
     }
@@ -530,8 +530,7 @@ component GuildRow inherits Rectangle {
     }
 }
 
-component ServersSection inherits Section {
-    sid: "ad-servers"; prev: "ad-overview"; title: "Server im Netzwerk";
+component ServersSection inherits Section { title: "Server im Netzwerk";
     hint: "Verifiziere Server und mach sie zu Partnern. Der Inhaber bekommt dafür das passende Abzeichen. Bewerbungen stehen oben.";
     init => { Ui.admin-guilds-load(); }
     HorizontalLayout {
@@ -565,7 +564,7 @@ component ServersSection inherits Section {
 export component AdminPage inherits VerticalLayout {
     Overview { }
     Rectangle { height: 30px; }
-    if Ui.is-admin: ServersSection { }
+    if Ui.is-admin: ServersSection { sid: "ad-servers"; prev: "ad-overview"; }
     if Ui.is-admin: Rectangle { height: 30px; }
     AccountsSection { sid: "ad-users"; }
     if Ui.is-founder: NewAccount { }
@@ -605,6 +604,85 @@ component ReportRow inherits Rectangle {
     }
 }
 
+// One bug or idea, as the team reads it.
+component FeedbackRow inherits Rectangle {
+    in property <FeedbackItem> f;
+    border-radius: 12px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: f.open ? (f.kind == "bug" ? #ffb35c66 : Theme.nebula.with-alpha(0.4)) : Theme.line;
+    opacity: f.open ? 1 : 0.6;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            Chip { text: f.kind == "bug" ? "Bug" : "Idee"; tone: f.kind == "bug" ? #ffb35c : Theme.nebula; }
+            Text { text: "@" + f.user; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+            if f.version != "": Text { text: "v" + f.version; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            if !f.open: Chip { text: "Erledigt"; tone: Theme.online; }
+            Text { text: f.when; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; vertical-alignment: center; }
+        }
+        Text { text: f.body; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            if f.video: Btn { text: "Video ansehen (" + f.size + ")"; icon: Icons.video; kind: "ghost"; clicked => { Ui.fb-watch(f.id); } }
+            if f.open && f.kind == "bug" && Ui.is-admin: Btn { text: "Bestätigen, Bug Hunter vergeben"; kind: "ghost"; clicked => { Ui.fb-reward(f.account, f.id); } }
+            if f.open: Btn { text: "Als erledigt markieren"; kind: "ghost"; clicked => { Ui.fb-close(f.id); } }
+        }
+    }
+}
+
+// Settings, "Feedback & Bugs": anyone can report a bug or share an idea.
+export component FeedbackPage inherits VerticalLayout {
+    Section {
+        sid: "fb-main"; first: true; title: "Feedback & Bugs";
+        hint: "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen.";
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Btn { text: "Bug melden"; icon: Icons.bug; kind: Ui.fb-kind == "bug" ? "primary" : "ghost"; clicked => { Ui.fb-kind = "bug"; } }
+            Btn { text: "Idee teilen"; icon: Icons.bulb; kind: Ui.fb-kind == "idea" ? "primary" : "ghost"; clicked => { Ui.fb-kind = "idea"; } }
+        }
+        Rectangle { height: 12px; }
+        Rectangle {
+            height: 170px;
+            border-radius: 12px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: ti.has-focus ? Theme.nebula : Theme.line;
+            ti := TextInput {
+                x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px;
+                text <=> Ui.fb-body;
+                wrap: word-wrap;
+                single-line: false;
+                color: Theme.starlight;
+                font-size: 14px;
+            }
+            if Ui.fb-body == "": Text {
+                x: 14px; y: 12px; width: parent.width - 28px;
+                text: Ui.fb-kind == "bug" ? "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?" : "Was wünschst du dir in SUBNET?";
+                color: Theme.mist-dim; font-size: 14px; wrap: word-wrap;
+            }
+        }
+        Rectangle { height: 10px; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Btn { text: Ui.fb-video == "" ? "Video anhängen (MP4)" : "Video: " + Ui.fb-video; icon: Icons.video; kind: "ghost"; clicked => { Ui.fb-pick-video(); } }
+            if Ui.fb-video != "": Btn { text: "Entfernen"; kind: "ghost"; clicked => { Ui.fb-video = ""; } }
+        }
+        Rectangle { height: 14px; }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Btn { text: Ui.fb-busy ? "Wird gesendet …" : "Absenden"; icon: Icons.send; enabled: !Ui.fb-busy && Ui.fb-body.character-count >= 5; clicked => { Ui.fb-send(); } }
+            if Ui.fb-note != "": Text { text: Ui.fb-note; color: Theme.mist; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
+        }
+    }
+}
+
 export component ModerationPage inherits VerticalLayout {
     init => { Ui.reports-refresh(); }
     Section {
@@ -619,5 +697,20 @@ export component ModerationPage inherits VerticalLayout {
         }
     }
     Rectangle { height: 30px; }
+    Section {
+        sid: "mo-bugs"; prev: "mo-reports"; title: "Bugs & Feedback";
+        hint: "Was Leute unter „Feedback & Bugs“ schicken, mit Videos. Offene stehen oben.";
+        init => { Ui.fb-refresh(); }
+        HorizontalLayout { alignment: start; Btn { text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.fb-refresh(); } } }
+        Rectangle { height: 10px; }
+        if Ui.feedback-list.length == 0: Text { text: "Noch nichts gemeldet."; color: Theme.mist; font-size: 13.5px; }
+        for f in Ui.feedback-list: VerticalLayout {
+            FeedbackRow { f: f; }
+            Rectangle { height: 8px; }
+        }
+    }
+    Rectangle { height: 30px; }
+    if Ui.is-admin: ServersSection { sid: "mo-servers"; prev: "mo-bugs"; }
+    if Ui.is-admin: Rectangle { height: 30px; }
     AccountsSection { sid: "mo-users"; }
 }

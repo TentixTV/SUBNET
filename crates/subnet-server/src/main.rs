@@ -118,6 +118,17 @@ CREATE TABLE IF NOT EXISTS reports (
     created_at BIGINT NOT NULL,
     closed_by TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS feedback (
+    id TEXT PRIMARY KEY,
+    account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL DEFAULT 'bug',
+    body TEXT NOT NULL,
+    video BIGINT NOT NULL DEFAULT 0,
+    version TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT 'open',
+    created_at BIGINT NOT NULL,
+    closed_by TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS grants (
     id TEXT PRIMARY KEY,
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -437,7 +448,7 @@ async fn restand(db: &PgPool, id: &str) {
     let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
 
-const GRANTABLE: [&str; 12] = ["founder", "moderator", "supporter", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend"];
+const GRANTABLE: [&str; 16] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend"];
 
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;
@@ -660,6 +671,79 @@ async fn reports(State(app): State<App>, headers: HeaderMap) -> Res {
 async fn close_report(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
     let (by, _) = staff(&app.db, &headers).await?;
     sqlx::query("UPDATE reports SET state = 'closed', closed_by = $2 WHERE id = $1").bind(&id).bind(&by).execute(&app.db).await.ok();
+    Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct NewFeedback {
+    kind: String,
+    body: String,
+    #[serde(default)]
+    version: String,
+}
+
+fn feedback_dir() -> String {
+    std::env::var("FEEDBACK_DIR").unwrap_or_else(|_| "/data/feedback".into())
+}
+
+/// Bugs and ideas from Settings, "Feedback & Bugs". The team reads them under Moderation.
+async fn feedback(State(app): State<App>, headers: HeaderMap, Json(f): Json<NewFeedback>) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let body: String = f.body.trim().chars().take(4000).collect();
+    if body.chars().count() < 5 {
+        return Err(err(StatusCode::BAD_REQUEST, "Schreib bitte etwas mehr dazu."));
+    }
+    let recent: i64 = sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND created_at > $2").bind(&me_id).bind(now() - 3600).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+    if recent >= 10 {
+        return Err(err(StatusCode::TOO_MANY_REQUESTS, "Du hast gerade schon viel gemeldet. Versuch es später nochmal."));
+    }
+    let kind = if f.kind == "idea" { "idea" } else { "bug" };
+    let id = random_hex(8);
+    sqlx::query("INSERT INTO feedback (id, account, kind, body, version, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+        .bind(&id).bind(&me_id).bind(kind).bind(body).bind(f.version.chars().take(20).collect::<String>()).bind(now())
+        .execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Senden hat nicht geklappt."))?;
+    Ok(Json(json!({ "ok": true, "id": id })))
+}
+
+/// The video to a report: MP4 only, from the person who wrote it.
+async fn feedback_video(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, body: axum::body::Bytes) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let mine = sqlx::query("SELECT 1 FROM feedback WHERE id = $1 AND account = $2").bind(&id).bind(&me_id).fetch_optional(&app.db).await.ok().flatten().is_some();
+    if !mine || !id.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(err(StatusCode::NOT_FOUND, "Meldung fehlt."));
+    }
+    if body.len() < 12 || &body[4..8] != b"ftyp" {
+        return Err(err(StatusCode::BAD_REQUEST, "Nur MP4-Videos."));
+    }
+    let dir = feedback_dir();
+    let _ = tokio::fs::create_dir_all(&dir).await;
+    tokio::fs::write(format!("{dir}/{id}.mp4"), &body).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    sqlx::query("UPDATE feedback SET video = $2 WHERE id = $1").bind(&id).bind(body.len() as i64).execute(&app.db).await.ok();
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn feedback_list(State(app): State<App>, headers: HeaderMap) -> Res {
+    staff(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT f.id, f.kind, f.body, f.video, f.version, f.state, f.created_at, a.id, a.username FROM feedback f JOIN accounts a ON a.id = f.account ORDER BY (f.state = 'open') DESC, f.created_at DESC LIMIT 300")
+        .fetch_all(&app.db).await.unwrap_or_default();
+    let list: Vec<Value> = rows.iter().map(|r| json!({
+        "id": r.get::<String, _>(0), "kind": r.get::<String, _>(1), "body": r.get::<String, _>(2), "video": r.get::<i64, _>(3),
+        "version": r.get::<String, _>(4), "state": r.get::<String, _>(5), "created_at": r.get::<i64, _>(6), "account": r.get::<String, _>(7), "username": r.get::<String, _>(8),
+    })).collect();
+    Ok(Json(json!({ "feedback": list })))
+}
+
+async fn feedback_get_video(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Result<Vec<u8>, (StatusCode, Json<Value>)> {
+    staff(&app.db, &headers).await?;
+    if !id.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(err(StatusCode::NOT_FOUND, "Fehlt."));
+    }
+    tokio::fs::read(format!("{}/{id}.mp4", feedback_dir())).await.map_err(|_| err(StatusCode::NOT_FOUND, "Kein Video."))
+}
+
+async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
+    let (by, _) = staff(&app.db, &headers).await?;
+    sqlx::query("UPDATE feedback SET state = 'closed', closed_by = $2 WHERE id = $1").bind(&id).bind(&by).execute(&app.db).await.ok();
     Ok(Json(json!({ "ok": true })))
 }
 
@@ -943,6 +1027,11 @@ async fn main() {
         .route("/v1/mail", get(fetch_mail).post(send_mail))
         .route("/v1/mail/ack", post(ack_mail))
         .route("/v1/mod/reports", get(reports))
+        .route("/v1/feedback", post(feedback))
+        .route("/v1/feedback/{id}/video", axum::routing::put(feedback_video).layer(axum::extract::DefaultBodyLimit::max(100 * 1024 * 1024)))
+        .route("/v1/mod/feedback", get(feedback_list))
+        .route("/v1/mod/feedback/{id}/video", get(feedback_get_video))
+        .route("/v1/mod/feedback/{id}/close", post(close_feedback))
         .route("/v1/mod/reports/{id}/close", post(close_report))
         .route("/v1/admin/users/{id}", post(admin_act))
         .route("/v1/users/{username}", get(user))

@@ -1,5 +1,5 @@
 import { EmojisPage } from "emojis.slint";
-import { AdminPage, ModerationPage } from "admin.slint";
+import { AdminPage, ModerationPage, FeedbackPage } from "admin.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
@@ -875,7 +875,7 @@ export component Settings inherits Rectangle {
         ] },
         { title: "Team", items: [
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
-              subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-users", label: "Nutzer prüfen" }] },
+              subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: "Server" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
               subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
@@ -900,6 +900,7 @@ export component Settings inherits Rectangle {
             { id: "legal", label: "Regeln & Rechtliches", icon: Icons.doc, tint: #9d95b9, keywords: "nutzungsbedingungen datenschutz impressum agb lizenzen wallet richtlinien regeln kontostatus verwarnung",
               subs: [{ id: "r-rules", label: "Richtlinien" }, { id: "r-standing", label: "Kontostatus" }, { id: "r-docs", label: "Dokumente" }] },
             { id: "about", label: "Über SUBNET", icon: Icons.info, tint: #7fb2ff, keywords: "version update lizenz" },
+            { id: "feedback", label: "Feedback & Bugs", icon: Icons.bug, tint: #ffb35c, keywords: "fehler bug melden video idee vorschlag feedback" },
         ] },
     ];
     property <string> title:
@@ -910,7 +911,7 @@ export component Settings inherits Rectangle {
         : Ui.settings-section == "subscriptions" ? "Abonnements" : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? "Aufgaben"
         : Ui.settings-section == "wallet" ? "Wallet & Guthaben" : Ui.settings-section == "gifts" ? "Geschenkinventar" : Ui.settings-section == "access" ? "Barrierefreiheit"
         : Ui.settings-section == "language" ? "Sprache & Zeit" : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? "Erweitert"
-        : Ui.settings-section == "legal" ? "Regeln & Rechtliches" : "Über SUBNET";
+        : Ui.settings-section == "legal" ? "Regeln & Rechtliches" : Ui.settings-section == "feedback" ? "Feedback & Bugs" : "Über SUBNET";
     property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
     property <bool> shown;
 
@@ -1062,6 +1063,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "windows": SystemPage { }
                 if Ui.settings-section == "advanced": AdvancedPage { }
                 if Ui.settings-section == "legal": LegalPage { }
+                if Ui.settings-section == "feedback": FeedbackPage { }
                 if Ui.settings-section == "keys": KeysPage { }
                 if Ui.settings-section == "emojis": EmojisPage { }
                 if Ui.settings-section == "admin" && Ui.is-admin: AdminPage { }

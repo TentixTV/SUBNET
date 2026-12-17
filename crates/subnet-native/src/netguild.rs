@@ -170,6 +170,13 @@ pub struct Snap {
     pub online: Vec<String>,
     /// channel -> (account, microphone on)
     pub voice: HashMap<String, Vec<(String, bool)>>,
+    /// how often the server is linked with an Uplink
+    pub links: i64,
+}
+
+/// The Uplink stage of a server: 0 to 3.
+pub fn stage(links: i64) -> i32 {
+    if links >= 14 { 3 } else if links >= 7 { 2 } else if links >= 2 { 1 } else { 0 }
 }
 
 pub fn list(token: &str) -> Result<Vec<Snap>, NetError> {
@@ -189,6 +196,7 @@ pub fn list(token: &str) -> Result<Vec<Snap>, NetError> {
                     banner_v: g["banner_v"].as_i64().unwrap_or(0),
                     owner: g["owner"].as_str().unwrap_or_default().into(),
                     has_key: g["has_key"].as_bool().unwrap_or(false),
+                    links: g["links"].as_i64().unwrap_or(0),
                     online: g["online"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(),
                     key_wanted: g["key_wanted"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(),
                     voice: g["voice"]

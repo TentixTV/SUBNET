@@ -1,4 +1,4 @@
-export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, manage: bool, verified: bool, partner: bool, hide-muted: bool, has-icon: bool, icon: image, frames: [image], ms: int }
+export struct ServerItem { id: string, name: string, initials: string, color: color, unread: int, owner: bool, manage: bool, verified: bool, partner: bool, mark: string, hide-muted: bool, has-icon: bool, icon: image, frames: [image], ms: int }
 // One line of the channel list: a category header (head) or a channel.
 // Someone else sitting in a voice channel.
 export struct VoicePerson { id: string, name: string, initials: string, accent: color, has-image: bool, img: image, mic: bool }
@@ -167,10 +167,12 @@ export struct FriendItem {
     has-role-color: bool,
     role-color: color,
 }
+// A bug report or idea from "Feedback & Bugs".
+export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, video: bool, size: string }
 // A server as the SUBNET team sees it.
 export struct AdminGuild { id: string, name: string, owner: string, members: int, verified: bool, partner: bool, listed: bool, apply: string, created: string }
 // A server in the SUBNET Netzwerk list.
-export struct NetServer { id: string, name: string, blurb: string, members: int, voice: int, verified: bool, partner: bool, color: color, initials: string, has-avatar: bool, avatar: image, has-banner: bool, banner: image, joined: bool }
+export struct NetServer { id: string, name: string, mark: string, blurb: string, members: int, voice: int, verified: bool, partner: bool, color: color, initials: string, has-avatar: bool, avatar: image, has-banner: bool, banner: image, joined: bool }
 // One group of the member list: a hoisted role, Online or Offline.
 export struct MemberGroup { title: string, count: int, people: [FriendItem] }
 export struct PickItem { id: string, name: string, username: string, initials: string, accent: color, has-image: bool, img: image, on: bool, locked: bool }

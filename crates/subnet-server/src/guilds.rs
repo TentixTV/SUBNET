@@ -208,7 +208,8 @@ pub async fn mine(State(app): State<App>, headers: HeaderMap) -> Res {
             COALESCE((SELECT MAX(seq) FROM guild_msgs m WHERE m.guild = g.id), 0),
             COALESCE((SELECT array_agg(x.account) FROM guild_members x WHERE x.guild = g.id AND NOT x.has_key), '{}'),
             mm.has_key,
-            COALESCE((SELECT array_agg(x.account) FROM guild_members x JOIN accounts a ON a.id = x.account WHERE x.guild = g.id AND a.last_seen > $2 - 40), '{}')
+            COALESCE((SELECT array_agg(x.account) FROM guild_members x JOIN accounts a ON a.id = x.account WHERE x.guild = g.id AND a.last_seen > $2 - 40), '{}'),
+            (SELECT COUNT(*) FROM uplinks u WHERE u.server_id = g.id)
          FROM guilds g JOIN guild_members mm ON mm.guild = g.id AND mm.account = $1",
     )
     .bind(&id)
@@ -230,6 +231,7 @@ pub async fn mine(State(app): State<App>, headers: HeaderMap) -> Res {
                 "has_key": has_key,
                 "voice": voice_of(&gid),
                 "online": r.get::<Vec<String>, _>(11),
+                "links": r.get::<i64, _>(12),
             })
         })
         .collect();
@@ -472,7 +474,7 @@ async fn resolve(db: &PgPool, c: &str) -> Option<(String, String)> {
 }
 
 async fn card(db: &PgPool, gid: &str) -> Value {
-    let r = sqlx::query("SELECT name, verified, partner, avatar_v, banner_v, blurb, (SELECT COUNT(*) FROM guild_members m WHERE m.guild = g.id), doc FROM guilds g WHERE id = $1").bind(gid).fetch_optional(db).await.ok().flatten();
+    let r = sqlx::query("SELECT name, verified, partner, avatar_v, banner_v, blurb, (SELECT COUNT(*) FROM guild_members m WHERE m.guild = g.id), doc, (SELECT COUNT(*) FROM uplinks u WHERE u.server_id = g.id) FROM guilds g WHERE id = $1").bind(gid).fetch_optional(db).await.ok().flatten();
     let Some(r) = r else { return json!(null) };
     let doc: Value = serde_json::from_str(&r.get::<String, _>(7)).unwrap_or(json!({}));
     let voice = voice_of(gid);
@@ -480,7 +482,7 @@ async fn card(db: &PgPool, gid: &str) -> Value {
     json!({
         "id": gid, "name": r.get::<String, _>(0), "verified": r.get::<bool, _>(1), "partner": r.get::<bool, _>(2),
         "avatar_v": r.get::<i64, _>(3), "banner_v": r.get::<i64, _>(4), "blurb": r.get::<String, _>(5), "members": r.get::<i64, _>(6),
-        "color": doc["color"], "in_voice": online,
+        "color": doc["color"], "in_voice": online, "links": r.get::<i64, _>(8),
     })
 }
 
@@ -598,6 +600,18 @@ pub async fn act(State(app): State<App>, headers: HeaderMap, Path(gid): Path<Str
                 return Err(err(StatusCode::CONFLICT, "Deine Bewerbung liegt schon beim SUBNET-Team."));
             }
             let _ = sqlx::query("INSERT INTO guild_apply (id, guild, kind, note, created_at) VALUES ($1, $2, $3, $4, $5)").bind(random_hex(8)).bind(&gid).bind(kind).bind(b.note.chars().take(1000).collect::<String>()).bind(now()).execute(db).await;
+        }
+        "owner" => {
+            let g = load(db, &gid).await.ok_or_else(|| err(StatusCode::NOT_FOUND, "Fehlt."))?;
+            if g.owner != id {
+                return Err(err(StatusCode::FORBIDDEN, "Nur der Inhaber kann den Server übergeben."));
+            }
+            let member = sqlx::query("SELECT 1 FROM guild_members WHERE guild = $1 AND account = $2").bind(&gid).bind(&b.target).fetch_optional(db).await.ok().flatten().is_some();
+            if !member {
+                return Err(err(StatusCode::BAD_REQUEST, "Die Person ist nicht im Server."));
+            }
+            let _ = sqlx::query("UPDATE guilds SET owner = $2 WHERE id = $1").bind(&gid).bind(&b.target).execute(db).await;
+            bump(db, &gid).await;
         }
         "delete" => {
             let g = load(db, &gid).await.ok_or_else(|| err(StatusCode::NOT_FOUND, "Fehlt."))?;
