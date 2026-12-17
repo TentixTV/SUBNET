@@ -766,6 +766,13 @@ export global Ui {
     in-out property <[NetServer]> net-list;
     in-out property <bool> net-loading;
     callback net-join(string);
+    in-out property <[image]> ap-recent;
+    in-out property <[string]> ap-suggest;
+    in-out property <bool> ap-busy;
+    in-out property <bool> ap-shown;
+    callback ap-open();
+    callback ap-use-recent(int);
+    callback ap-use-gif(string);
     in-out property <[AdminGuild]> admin-guilds;
     in-out property <bool> admin-net-all;
     in-out property <bool> admin-guilds-busy;

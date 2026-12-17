@@ -354,7 +354,7 @@ export component ProfilePage inherits Rectangle {
                 editable: true;
                 name: Ui.d-name; pronouns: Ui.d-pronouns; accent: Ui.d-accent; has-avatar: Ui.d-has-avatar; avatar: Ui.d-avatar;
                 has-banner: Ui.d-has-banner; banner: Ui.d-banner; status: Ui.d-status; bio: Ui.d-bio;
-                pick-avatar => { Ui.draft-pick("avatar"); }
+                pick-avatar => { Ui.ap-open(); }
                 clear-avatar => { Ui.draft-clear("avatar"); }
                 pick-banner => { Ui.draft-pick("banner"); }
             }

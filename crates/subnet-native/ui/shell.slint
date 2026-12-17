@@ -3,6 +3,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip, Btn } from "widgets.slint";
 import { Modal } from "parts.slint";
+import { AvatarPicker } from "avatarpick.slint";
 import { Ui } from "state.slint";
 import { Rail } from "rail.slint";
 import { HomeSidebar, ServerSidebar } from "sidebar.slint";
@@ -177,6 +178,7 @@ export component Shell inherits Rectangle {
     if Ui.overlay == "server-settings": ServerSettings { }
     if Ui.overlay == "accounts": AccountsDialog { }
     if Ui.cs-open: ChannelSettings { }
+    if Ui.ap-shown: AvatarPicker { }
     if Ui.ctx-kind != "": ContextMenu { }
     if Ui.mod-kind != "": ModDialog { }
     if Ui.toast != "": Toast { x: rail-w + side-w + (parent.width - rail-w - side-w - self.width) / 2; y: parent.height - 120px; }

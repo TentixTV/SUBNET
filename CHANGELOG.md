@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-25-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-7-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-26-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -88,7 +88,13 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 
 Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen neuen Sachen. Jede Zeile führt zur eigenen Seite, dort kommst du mit den Pfeilen weiter.
 
-### Phase 4: SUBNET wird gemeinsam (v0.3.x, läuft)
+### Phase 5: SUBNET wird ein Netzwerk (v0.4.x, läuft)
+
+| | Version | Datum | Was passiert ist |
+|:---:|---|---|---|
+| **GROSS** | [**v0.4.000**](docs/changelog/v0.4.000.md) | 17.12.2026 | Server, die allen gehören |
+
+### Phase 4: SUBNET wird gemeinsam (v0.3.x, abgeschlossen)
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
@@ -134,6 +140,37 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.000](docs/changelog/v0.4.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
+
+### Server im Netzwerk
+- Deine Server liegen jetzt im **SUBNET Netzwerk**. Alle Mitglieder sehen dieselben Kanäle, Rollen und Nachrichten, auf jedem PC.
+- Nachrichten sind verschlüsselt. Nur wer im Server ist, kann sie lesen.
+- Neue Leute holst du per **Einladungslink**: Rechtsklick auf den Server oder das Symbol neben einem Sprachkanal.
+- Unter **Entdecken** steht jetzt das SUBNET Netzwerk mit öffentlichen Servern, Banner, Kurzbeschreibung und Mitgliederzahl. Ein Klick, und du bist drin.
+
+### Sprachkanäle für viele
+- In Server-Sprachkanälen könnt ihr jetzt mit **mehreren Leuten** gleichzeitig reden. Wer drin ist, steht unter dem Kanal.
+- Bist du schon in einem Anruf, fragt SUBNET nach, bevor du wechselst.
+
+### Verifiziert und Partner
+- In den Servereinstellungen gibt es den Tab **Netzwerk**: Banner (PNG oder GIF, mindestens 960 x 540), Kurzbeschreibung und ob der Server öffentlich sein soll.
+- Dort bewirbst du dich auch um **Verifizierung** oder **Partnerschaft**. Bestätigte Server tragen ihr Zeichen vor dem Namen, der Inhaber bekommt das passende Abzeichen.
+- Das SUBNET-Team prüft Bewerbungen im Admin-Bereich und legt fest, ob das Netzwerk alle öffentlichen oder nur verifizierte Server zeigt.
+
+### Rollen und Rechte
+- Rollenfarbe frei wählen, Rollen **getrennt anzeigen** und **erwähnbar** machen. @everyone ist hellgrau.
+- Mit **Server als Rolle ansehen** siehst du deinen Server so, wie ihn eine Rolle sieht. Oben zeigt eine Leiste, welche Rolle aktiv ist.
+- Die Mitgliederliste ist nach Rollen sortiert und zeigt die Rollenfarben.
+- Servereinstellungen sieht nur, wer die Rechte dafür hat. Der Inhaber sieht immer alles.
+- Rechtsklick auf einen Server zeigt das passende Menü: als Inhaber zum Verwalten, sonst zum Verlassen.
+
+### Kanäle ordnen
+- Kanäle und Kategorien lassen sich mit der Maus verschieben. Ein Strich zeigt, wo sie landen.
+
+### Profilbild
+- Neues Fenster zum Profilbild ändern: hochladen, eins deiner **letzten 6** nehmen oder ein **GIF** aussuchen.
+- Die GIF-Vorschläge passen zur letzten Nachricht, die du bekommen hast.
 
 ## [v0.3.001](docs/changelog/v0.3.001.md)
 

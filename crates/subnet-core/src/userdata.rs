@@ -181,6 +181,8 @@ pub struct Settings {
     pub output_volume: f32,
     pub quests_claimed: Vec<String>,
     pub gif_favorites: Vec<String>,
+    /// The last profile pictures, newest first (files in the media folder).
+    pub recent_avatars: Vec<String>,
     pub emoji_favorites: Vec<String>,
     /// Most recently used emoji first.
     pub emoji_recent: Vec<String>,
@@ -238,6 +240,7 @@ impl Default for Settings {
             output_volume: 1.0,
             quests_claimed: Vec::new(),
             gif_favorites: Vec::new(),
+            recent_avatars: Vec::new(),
             emoji_favorites: Vec::new(),
             emoji_recent: Vec::new(),
             silent_typing: false,

@@ -333,6 +333,60 @@ thread_local! {
     static NET_PICS: RefCell<HashMap<(String, String, i64), String>> = RefCell::new(HashMap::new());
 }
 
+/// Puts a picture into the profile draft and remembers it for next time.
+fn use_avatar(ui: &AppWindow, app: &mut App, file: String) {
+    let g = ui.global::<Ui>();
+    let img = app.image(&Some(file.clone())).unwrap_or_default();
+    app.draft_avatar = Some(file.clone());
+    g.set_d_has_avatar(true);
+    g.set_d_avatar(img);
+    g.set_d_media_dirty(true);
+    g.set_d_error("".into());
+    let _ = app.update(move |d, _| {
+        let r = &mut d.settings.recent_avatars;
+        r.retain(|x| *x != file);
+        r.insert(0, file);
+        r.truncate(6);
+        Ok(())
+    });
+}
+
+/// GIF ideas for a profile picture, led by words from the last message someone sent you.
+fn avatar_ideas(app: &App) -> Vec<String> {
+    let me = app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default();
+    let mut last: Option<(u64, String)> = None;
+    if let Some(d) = app.data() {
+        let all = d.dms.iter().chain(d.servers.iter().flat_map(|s| s.messages.iter()));
+        for m in all {
+            if m.author_id != me && !gifs::is_gif_message(&m.content) && last.as_ref().map_or(true, |l| m.created_at > l.0) {
+                last = Some((m.created_at, m.content.clone()));
+            }
+        }
+    }
+    const SKIP: [&str; 24] = ["aber", "auch", "dann", "dass", "denn", "doch", "eine", "einen", "einer", "habe", "hast", "heute", "noch", "nicht", "oder", "schon", "sein", "sind", "über", "und", "wenn", "wird", "mal", "gerade"];
+    let mut out: Vec<String> = Vec::new();
+    if let Some((_, text)) = last {
+        for w in text.split(|c: char| !c.is_alphabetic()) {
+            let w = w.to_lowercase();
+            if w.chars().count() >= 4 && !SKIP.contains(&w.as_str()) && !out.contains(&w) {
+                out.push(w);
+            }
+            if out.len() == 3 {
+                break;
+            }
+        }
+    }
+    for w in ["hallo", "cool", "katze", "tanzen", "anime"] {
+        if out.len() >= 6 {
+            break;
+        }
+        if !out.iter().any(|x| x == w) {
+            out.push(w.to_string());
+        }
+    }
+    out
+}
+
 /// Fills the SUBNET Netzwerk list on the Discover page.
 fn load_network(ui: &AppWindow, app: &App) {
     let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
@@ -5176,6 +5230,47 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         refresh(&ui, &mut app);
     });
+    on!(ui, app, on_ap_open, |ui, app| {
+        let g = ui.global::<Ui>();
+        let recent = app.data().map(|d| d.settings.recent_avatars).unwrap_or_default();
+        let imgs: Vec<slint::Image> = recent.iter().filter_map(|f| app.image(&Some(f.clone()))).collect();
+        g.set_ap_recent(model(imgs));
+        g.set_ap_suggest(model(avatar_ideas(&app).into_iter().map(SharedString::from).collect()));
+        g.set_ap_busy(false);
+        g.set_ap_shown(true);
+    });
+    on!(ui, app, on_ap_use_recent, |ui, app, i| {
+        let recent = app.data().map(|d| d.settings.recent_avatars).unwrap_or_default();
+        let Some(f) = recent.into_iter().filter(|f| app.image(&Some(f.clone())).is_some()).nth(i as usize) else { return };
+        use_avatar(&ui, &mut app, f);
+        ui.global::<Ui>().set_ap_shown(false);
+    });
+    on!(ui, app, on_ap_use_gif, |ui, app, url| {
+        let g = ui.global::<Ui>();
+        if g.get_ap_busy() {
+            return;
+        }
+        g.set_ap_busy(true);
+        let (w, url) = (ui.as_weak(), url.to_string());
+        drop(app);
+        std::thread::spawn(move || {
+            let b = gifs::bytes(&url);
+            let _ = slint::invoke_from_event_loop(move || {
+                let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                let Ok(mut app) = a.try_borrow_mut() else { return };
+                let g = ui.global::<Ui>();
+                g.set_ap_busy(false);
+                let saved = b.ok_or_else(|| "offline".to_string()).and_then(|b| app.media.save(&b).map_err(|e| e.code().to_string()));
+                match saved {
+                    Ok(f) => {
+                        use_avatar(&ui, &mut app, f);
+                        g.set_ap_shown(false);
+                    }
+                    Err(_) => g.set_toast("Das GIF konnte nicht geladen werden.".into()),
+                }
+            });
+        });
+    });
     on!(ui, app, on_draft_pick, |ui, app, which| {
         let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
         let Some(file) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() else { return };
@@ -5185,9 +5280,9 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(name) => {
                 let img = app.image(&Some(name.clone())).unwrap_or_default();
                 if which == "avatar" {
-                    app.draft_avatar = Some(name);
-                    g.set_d_has_avatar(true);
-                    g.set_d_avatar(img);
+                    let _ = img;
+                    use_avatar(&ui, &mut app, name);
+                    return;
                 } else {
                     app.draft_banner = Some(name);
                     g.set_d_has_banner(true);

@@ -121,6 +121,11 @@ fn hit(item: &serde_json::Value) -> Option<Hit> {
 
 /// Fetches a GIF into the cache (or takes it from there) and decodes it.
 pub fn load(url: &str) -> Option<Decoded> {
+    decode(&bytes(url)?)
+}
+
+/// The GIF file itself, from the cache or downloaded once.
+pub fn bytes(url: &str) -> Option<Vec<u8>> {
     let mut h = DefaultHasher::new();
     url.hash(&mut h);
     let dir = cache_dir();
@@ -138,7 +143,7 @@ pub fn load(url: &str) -> Option<Decoded> {
             b
         }
     };
-    decode(&bytes)
+    Some(bytes)
 }
 
 /// Turns GIF bytes into full frames, scaled down and thinned out if needed.
