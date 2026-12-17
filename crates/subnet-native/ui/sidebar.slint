@@ -277,9 +277,25 @@ export component ServerSidebar inherits Rectangle {
         height: 36px;
         border-radius: Theme.r-sm;
         background: ht.has-hover || menu-open ? Theme.hover : transparent;
+        // a checked or partner server carries its mark before the name
+        if Ui.server-verified || Ui.server-partner: Rectangle {
+            x: 8px; y: 9px; width: 18px; height: 18px;
+            Path {
+                width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24;
+                commands: "M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z";
+                fill: Ui.server-partner ? #ff5fa2 : #5b8cff;
+            }
+            Path {
+                width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24;
+                commands: "M7.5 12.5l3 3 6-6.5";
+                stroke: white; stroke-width: 2.4px; fill: transparent;
+            }
+            vt := TouchArea { }
+            if vt.has-hover: Tip { x: -4px; y: 26px; text: Ui.server-partner ? "SUBNET Partner" : "Verifizierter Server"; }
+        }
         Text {
-            x: 8px;
-            width: parent.width - 40px;
+            x: Ui.server-verified || Ui.server-partner ? 32px : 8px;
+            width: parent.width - 40px - (Ui.server-verified || Ui.server-partner ? 24px : 0px);
             height: parent.height;
             text: Ui.server-name;
             font-family: Theme.display;
@@ -366,7 +382,7 @@ export component ServerSidebar inherits Rectangle {
         mrows := VerticalLayout {
             padding: 6px;
             MenuRow { icon: Icons.user-plus; text: "Zu Server einladen"; clicked => { menu-open = false; Ui.overlay = "invite"; } }
-            MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { menu-open = false; Ui.open-server-settings(Ui.active-server); } }
+            if Ui.can-see-settings: MenuRow { icon: Icons.settings; text: "Servereinstellungen"; clicked => { menu-open = false; Ui.open-server-settings(Ui.active-server); } }
             Rectangle { height: 1px; background: Theme.line; }
             MenuRow { icon: Icons.plus; text: "Kanal erstellen"; disabled: !Ui.can-manage-channels; clicked => { menu-open = false; Ui.overlay-server = Ui.active-server; Ui.channel-kind = "text"; Ui.channel-category = ""; Ui.channel-category-name = ""; Ui.overlay = "channel-create"; } }
             MenuRow { icon: Icons.layers; text: "Kategorie erstellen"; disabled: !Ui.can-manage-channels; clicked => { menu-open = false; Ui.overlay = "category-create"; } }

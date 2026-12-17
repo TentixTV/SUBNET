@@ -167,6 +167,10 @@ export struct FriendItem {
     has-role-color: bool,
     role-color: color,
 }
+// A server as the SUBNET team sees it.
+export struct AdminGuild { id: string, name: string, owner: string, members: int, verified: bool, partner: bool, listed: bool, apply: string, created: string }
+// A server in the SUBNET Netzwerk list.
+export struct NetServer { id: string, name: string, blurb: string, members: int, voice: int, verified: bool, partner: bool, color: color, initials: string, has-avatar: bool, avatar: image, has-banner: bool, banner: image, joined: bool }
 // One group of the member list: a hoisted role, Online or Offline.
 export struct MemberGroup { title: string, count: int, people: [FriendItem] }
 export struct PickItem { id: string, name: string, username: string, initials: string, accent: color, has-image: bool, img: image, on: bool, locked: bool }

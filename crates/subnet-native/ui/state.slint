@@ -1,4 +1,4 @@
-import { VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -751,6 +751,32 @@ export global Ui {
     in-out property <string> view-as-name;
     in-out property <[string]> view-as-roles;
     callback set-view-as(string);
+    // the open server on the network: checked, partner, listed, banner and short text
+    in-out property <bool> can-mod;
+    in-out property <bool> can-see-settings;
+    in-out property <bool> server-net;
+    in-out property <bool> server-verified;
+    in-out property <bool> server-partner;
+    in-out property <bool> server-listed;
+    in-out property <string> server-blurb;
+    in-out property <bool> server-has-banner;
+    in-out property <image> server-banner;
+    in-out property <bool> net-only-verified: true;
+    callback net-set-listed(bool);
+    in-out property <[NetServer]> net-list;
+    in-out property <bool> net-loading;
+    callback net-join(string);
+    in-out property <[AdminGuild]> admin-guilds;
+    in-out property <bool> admin-net-all;
+    in-out property <bool> admin-guilds-busy;
+    callback admin-guilds-load();
+    callback admin-guild(string, string, bool); // server, "verified" / "partner" / "listed", on
+    callback admin-guild-reject(string);
+    callback admin-net-mode(bool); // true = every listed server, false = only checked ones
+    callback net-save-blurb(string);
+    callback net-pick-banner();
+    callback net-clear-banner();
+    callback net-apply(string, string); // "verified" or "partner", a note for the SUBNET team
     // dragging channels and categories in the channel list
     in-out property <string> drag-id;
     in-out property <string> drag-name;

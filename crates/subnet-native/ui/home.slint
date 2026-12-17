@@ -2,7 +2,7 @@ import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
-import { FriendItem } from "types.slint";
+import { FriendItem, NetServer } from "types.slint";
 import { FiberPlans } from "fiber.slint";
 import { FiberMark, ShardMark, ShardPill } from "marks.slint";
 import { FriendRow, ActivityCard } from "social.slint";
@@ -283,10 +283,91 @@ export component DiscoverPage inherits Rectangle {
                     spacing: 8px;
                     alignment: center;
                     Text { text: "Finde deine Community auf SUBNET"; font-family: Theme.display; font-size: 26px; font-weight: 700; color: white; }
-                    Text { text: "Von Games über Musik bis zu Lerngruppen: hier findest du bald öffentliche Server, die zu dir passen."; color: #e6dcff; font-size: 15px; wrap: word-wrap; }
+                    Text { text: "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."; color: #e6dcff; font-size: 15px; wrap: word-wrap; }
                 }
             }
             Rectangle { height: 26px; }
+            HorizontalLayout {
+                spacing: 10px;
+                Text { text: "SUBNET Netzwerk"; font-family: Theme.display; font-size: 18px; font-weight: 600; color: Theme.starlight; vertical-alignment: center; }
+                if Ui.net-loading: Text { text: "lädt …"; color: Theme.mist-dim; font-size: 13px; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            Rectangle { height: 12px; }
+            if Ui.net-list.length == 0 && !Ui.net-loading: Rectangle {
+                height: 64px;
+                border-radius: Theme.r-md;
+                border-width: 1px;
+                border-color: Theme.line-strong;
+                Icon { x: 16px; y: 22px; d: Icons.globe; }
+                Text { x: 46px; width: parent.width - 60px; height: 64px; text: "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."; color: Theme.mist; font-size: 14px; vertical-alignment: center; wrap: word-wrap; }
+            }
+            // two cards side by side
+            for row[r] in Math.ceil(Ui.net-list.length / 2): HorizontalLayout {
+                spacing: 14px;
+                padding-bottom: 14px;
+                for k in 2: Rectangle {
+                    property <int> i: r * 2 + k;
+                    property <NetServer> n: Ui.net-list[i];
+                    property <bool> real: i < Ui.net-list.length;
+                    height: 250px;
+                    horizontal-stretch: 1;
+                    if real: Rectangle {
+                        border-radius: 16px;
+                        background: Theme.raised;
+                        border-width: 1px;
+                        border-color: ct.has-hover ? (n.partner ? #ff5fa2 : n.verified ? #5b8cff : Theme.line-strong) : Theme.line;
+                        clip: true;
+                        ct := TouchArea { }
+                        Rectangle {
+                            height: 116px;
+                            background: @linear-gradient(135deg, n.color.darker(25%) 0%, n.color.brighter(10%) 100%);
+                            if n.has-banner: Image { width: parent.width; height: parent.height; source: n.banner; image-fit: cover; }
+                        }
+                        Rectangle {
+                            x: 16px; y: 84px; width: 60px; height: 60px; border-radius: 18px;
+                            background: Theme.raised;
+                            Rectangle {
+                                x: 4px; y: 4px; width: 52px; height: 52px; border-radius: 15px; clip: true; background: n.color;
+                                if n.has-avatar: Image { width: parent.width; height: parent.height; source: n.avatar; image-fit: cover; }
+                                if !n.has-avatar: Text { text: n.initials; color: white; font-size: 18px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            }
+                        }
+                        HorizontalLayout {
+                            x: 16px; y: 150px; width: parent.width - 32px; height: 24px;
+                            spacing: 6px;
+                            alignment: start;
+                            if n.verified || n.partner: Rectangle {
+                                width: 18px;
+                                Path {
+                                    y: 3px; width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24;
+                                    commands: "M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z";
+                                    fill: n.partner ? #ff5fa2 : #5b8cff;
+                                }
+                                Path { y: 3px; width: 18px; height: 18px; viewbox-width: 24; viewbox-height: 24; commands: "M7.5 12.5l3 3 6-6.5"; stroke: white; stroke-width: 2.4px; fill: transparent; }
+                            }
+                            Text { text: n.name; color: Theme.starlight; font-family: Theme.display; font-size: 16px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                        }
+                        Text { x: 16px; y: 178px; width: parent.width - 32px; height: 34px; text: n.blurb != "" ? n.blurb : "Ein Server im SUBNET Netzwerk."; color: Theme.mist; font-size: 13px; wrap: word-wrap; overflow: elide; }
+                        HorizontalLayout {
+                            x: 16px; y: 216px; width: parent.width - 32px; height: 24px;
+                            spacing: 14px;
+                            Rectangle { width: 8px; Rectangle { y: 8px; width: 8px; height: 8px; border-radius: 4px; background: Theme.mist-dim; } }
+                            Text { text: n.members + " Mitglieder"; color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
+                            if n.voice > 0: Rectangle { width: 8px; Rectangle { y: 8px; width: 8px; height: 8px; border-radius: 4px; background: Theme.online; } }
+                            if n.voice > 0: Text { text: n.voice + " im Sprachkanal"; color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Btn {
+                            x: parent.width - self.width - 14px; y: 126px; height: 32px; width: self.min-width;
+                            kind: n.joined ? "ghost" : "primary";
+                            text: n.joined ? "Öffnen" : "Beitreten";
+                            clicked => { if n.joined { Ui.select-server(n.id); } else { Ui.net-join(n.id); } }
+                        }
+                    }
+                }
+            }
+            Rectangle { height: 12px; }
             Text { text: "Beliebte Bereiche"; font-family: Theme.display; font-size: 18px; font-weight: 600; color: Theme.starlight; }
             Rectangle { height: 12px; }
             for a in areas: VerticalLayout {
@@ -305,15 +386,6 @@ export component DiscoverPage inherits Rectangle {
                     at := TouchArea { }
                 }
                 if cat == 0 || cat == a.cat: Rectangle { height: 8px; }
-            }
-            Rectangle { height: 14px; }
-            Rectangle {
-                height: 56px;
-                border-radius: Theme.r-md;
-                border-width: 1px;
-                border-color: Theme.line-strong;
-                Icon { x: 16px; y: 18px; d: Icons.info; }
-                Text { x: 46px; height: 56px; text: "Öffentliche Server kommen mit dem Netzwerk-Update"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
             }
             Rectangle { height: 14px; }
             Rectangle {

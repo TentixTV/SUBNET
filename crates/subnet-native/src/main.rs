@@ -328,6 +328,79 @@ fn invite_link(ui: &AppWindow, app: &App, server: &userdata::Server) -> String {
     "Link wird erstellt …".into()
 }
 
+thread_local! {
+    /// Pictures of servers in the network list: (server, kind, version) -> file.
+    static NET_PICS: RefCell<HashMap<(String, String, i64), String>> = RefCell::new(HashMap::new());
+}
+
+/// Fills the SUBNET Netzwerk list on the Discover page.
+fn load_network(ui: &AppWindow, app: &App) {
+    let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+    let Some(token) = net::token(&app.dir, &me) else { return };
+    let known: HashMap<(String, String, i64), String> = NET_PICS.with(|p| p.borrow().clone());
+    ui.global::<Ui>().set_net_loading(true);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let v = netguild::network(&token).unwrap_or_default();
+        let mode = v["mode"].as_str().unwrap_or("verified").to_string();
+        let list: Vec<serde_json::Value> = v["servers"].as_array().cloned().unwrap_or_default();
+        let mut pics: Vec<((String, String, i64), Vec<u8>)> = Vec::new();
+        for s in &list {
+            let id = s["id"].as_str().unwrap_or_default().to_string();
+            for kind in ["avatar", "banner"] {
+                let ver = s[format!("{kind}_v")].as_i64().unwrap_or(0);
+                let key = (id.clone(), kind.to_string(), ver);
+                if ver > 0 && !known.contains_key(&key) {
+                    if let Some(b) = netguild::picture(&id, kind) {
+                        pics.push((key, b));
+                    }
+                }
+            }
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+            let Ok(app) = a.try_borrow() else { return };
+            for (key, bytes) in pics {
+                if let Ok(f) = app.media.save(&bytes) {
+                    NET_PICS.with(|p| p.borrow_mut().insert(key, f));
+                }
+            }
+            guildsync::NET_MODE.with(|m| *m.borrow_mut() = mode);
+            let mine: Vec<String> = app.data().map(|d| d.servers.iter().map(|s| s.id.clone()).collect()).unwrap_or_default();
+            let pic = |id: &str, kind: &str, ver: i64| NET_PICS.with(|p| p.borrow().get(&(id.to_string(), kind.to_string(), ver)).cloned()).and_then(|f| app.image(&Some(f)));
+            let items: Vec<NetServer> = list
+                .iter()
+                .filter(|s| !s.is_null())
+                .map(|s| {
+                    let id = s["id"].as_str().unwrap_or_default().to_string();
+                    let name = s["name"].as_str().unwrap_or_default().to_string();
+                    let avatar = pic(&id, "avatar", s["avatar_v"].as_i64().unwrap_or(0));
+                    let banner = pic(&id, "banner", s["banner_v"].as_i64().unwrap_or(0));
+                    NetServer {
+                        joined: mine.contains(&id),
+                        initials: view::server_initials(&name).into(),
+                        name: name.into(),
+                        blurb: s["blurb"].as_str().unwrap_or_default().into(),
+                        members: s["members"].as_i64().unwrap_or(0) as i32,
+                        voice: s["in_voice"].as_i64().unwrap_or(0) as i32,
+                        verified: s["verified"].as_bool().unwrap_or(false),
+                        partner: s["partner"].as_bool().unwrap_or(false),
+                        color: view::color(s["color"].as_str().unwrap_or("#7c4dff")),
+                        has_avatar: avatar.is_some(),
+                        avatar: avatar.unwrap_or_default(),
+                        has_banner: banner.is_some(),
+                        banner: banner.unwrap_or_default(),
+                        id: id.into(),
+                    }
+                })
+                .collect();
+            let g = ui.global::<Ui>();
+            g.set_net_list(model(items));
+            g.set_net_loading(false);
+        });
+    });
+}
+
 /// Everyone else sitting in a voice channel of a network server.
 fn voice_people(app: &App, data: &UserData, me: &str, guild: &str, channel: &str) -> Vec<VoicePerson> {
     guildsync::voice(guild, channel)
@@ -695,6 +768,17 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             }
             None => (server, me.id.as_str()),
         };
+        g.set_can_mod(guild::can(server, who, perm::KICK) || guild::can(server, who, perm::BAN));
+        g.set_can_see_settings(server.owner_id == who || [perm::MANAGE_SERVER, perm::MANAGE_ROLES, perm::MANAGE_CHANNELS, perm::KICK, perm::BAN, perm::AUDIT].iter().any(|b| guild::can(server, who, *b)));
+        g.set_server_net(server.net);
+        g.set_server_verified(server.verified);
+        g.set_server_partner(server.partner);
+        g.set_server_listed(server.listed);
+        g.set_server_blurb(guildsync::BLURBS.with(|b| b.borrow().get(&server.id).cloned()).unwrap_or_default().into());
+        let banner = app.image(&server.banner);
+        g.set_server_has_banner(banner.is_some());
+        g.set_server_banner(banner.unwrap_or_default());
+        g.set_net_only_verified(guildsync::NET_MODE.with(|m| m.borrow().as_str() != "all"));
         g.set_can_manage_channels(guild::can(server, who, perm::MANAGE_CHANNELS));
         g.set_can_manage_server(guild::can(server, who, perm::MANAGE_SERVER));
         // channels without "Kanäle ansehen" stay hidden
@@ -3425,7 +3509,30 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_go_discover, |ui, app| {
         ui.global::<Ui>().set_view("discover".into());
+        load_network(&ui, &app);
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_net_join, |ui, app, id| {
+        let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        let Some(token) = net::token(&app.dir, &me) else { return };
+        let (gid, dir, w) = (id.to_string(), app.dir.clone(), ui.as_weak());
+        std::thread::spawn(move || {
+            let r = netguild::join_open(&token, &gid);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<Ui>();
+                match r {
+                    Ok(()) => {
+                        let _ = dir;
+                        g.set_toast("Du bist dem Server beigetreten. Er erscheint gleich links.".into());
+                        JOINED.with(|j| *j.borrow_mut() = gid);
+                        guildsync::soon();
+                    }
+                    Err(net::NetError::Said(_, m)) => g.set_toast(m.into()),
+                    Err(_) => g.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                }
+            });
+        });
     });
     on!(ui, app, on_filter_switch, |ui, app, q| {
         filter_switch(&ui, &mut app, &q);
@@ -4143,8 +4250,18 @@ fn main() -> Result<(), slint::PlatformError> {
         let icon = app.form_icon.clone();
         let color = hex(color);
         let g = ui.global::<Ui>();
-        match app.update(|d, _| userdata::update_server(d, &id, &name, icon, &color).map(|_| ())) {
-            Ok(()) => g.set_overlay("".into()),
+        let before = app.data().and_then(|d| d.servers.iter().find(|s| s.id == id.as_str()).map(|s| (s.net, s.icon.clone())));
+        match app.update(|d, _| userdata::update_server(d, &id, &name, icon.clone(), &color).map(|_| ())) {
+            Ok(()) => {
+                g.set_overlay("".into());
+                // a new picture goes to the network too
+                if let Some((true, old)) = before {
+                    if old != icon {
+                        let bytes = icon.as_ref().and_then(|f| fs::read(app.media.dir().join(f)).ok()).unwrap_or_default();
+                        guildsync::upload(&ui, &app, &id, "avatar", bytes, "");
+                    }
+                }
+            }
             Err(e) => g.set_form_error(e.into()),
         }
         refresh(&ui, &mut app);
@@ -4156,6 +4273,80 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let _ = app.update(|d, _| userdata::delete_server(d, &id));
         refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_net_set_listed, |ui, app, on| {
+        let sid = app.server.clone();
+        let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+        // a listed server can be joined from the list, so its key travels openly
+        let key = if on { netguild::key(&app.dir, &me, &sid).map(|k| netguild::hex(&k)).unwrap_or_default() } else { String::new() };
+        guildsync::put(&ui, &app, &sid, serde_json::json!({ "listed": on, "open_key": key }), if on { "Dein Server ist jetzt im SUBNET Netzwerk." } else { "Dein Server ist nicht mehr im SUBNET Netzwerk." });
+    });
+    on!(ui, app, on_net_save_blurb, |ui, app, text| {
+        let sid = app.server.clone();
+        let t: String = text.trim().chars().take(300).collect();
+        guildsync::BLURBS.with(|b| b.borrow_mut().insert(sid.clone(), t.clone()));
+        guildsync::put(&ui, &app, &sid, serde_json::json!({ "blurb": t }), "Gespeichert.");
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_net_pick_banner, |ui, app| {
+        let Some(file) = rfd::FileDialog::new().set_title("Banner wählen").add_filter("PNG oder GIF", &["png", "gif"]).pick_file() else { return };
+        let g = ui.global::<Ui>();
+        let Ok(bytes) = fs::read(&file) else { return };
+        if bytes.len() > 10 * 1024 * 1024 {
+            g.set_toast("Der Banner darf höchstens 10 MB groß sein.".into());
+            return;
+        }
+        let png = bytes.starts_with(&[0x89, b'P', b'N', b'G']);
+        let gif = bytes.starts_with(b"GIF8");
+        if !png && !gif {
+            g.set_toast("Ein Banner muss ein PNG oder GIF sein.".into());
+            return;
+        }
+        // the size sits right in the file header
+        let size = if png && bytes.len() > 24 {
+            Some((u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]), u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]])))
+        } else if gif && bytes.len() > 10 {
+            Some((u16::from_le_bytes([bytes[6], bytes[7]]) as u32, u16::from_le_bytes([bytes[8], bytes[9]]) as u32))
+        } else {
+            None
+        };
+        match size {
+            Some((w, h)) if w >= 960 && h >= 540 => {}
+            Some((w, h)) => {
+                g.set_toast(format!("Der Banner ist {w} × {h} Pixel groß. Er braucht mindestens 960 × 540.").into());
+                return;
+            }
+            None => {
+                g.set_toast("Dieses Bild kann SUBNET nicht lesen.".into());
+                return;
+            }
+        }
+        let sid = app.server.clone();
+        if let Ok(name) = app.media.save(&bytes) {
+            let _ = app.update(|d, _| {
+                if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                    s.banner = Some(name);
+                }
+                Ok(())
+            });
+        }
+        guildsync::upload(&ui, &app, &sid, "banner", bytes, "Der Banner ist hochgeladen.");
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_net_clear_banner, |ui, app| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, _| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) {
+                s.banner = None;
+            }
+            Ok(())
+        });
+        guildsync::upload(&ui, &app, &sid, "banner", Vec::new(), "Der Banner ist entfernt.");
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_net_apply, |ui, app, kind, note| {
+        let sid = app.server.clone();
+        guildsync::act(&ui, &app, &sid, serde_json::json!({ "action": "apply", "target": kind.to_string(), "note": note.to_string() }), "Deine Bewerbung ist beim SUBNET-Team.");
     });
     on!(ui, app, on_server_act, |ui, app, id, what| {
         let id = id.to_string();
@@ -6282,6 +6473,83 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_admin_filter(move |_| {
             if let Some(ui) = w.upgrade() { admin_filter(&ui); }
         });
+    }
+    {
+        let w = ui.as_weak();
+        let load = move |ui: &AppWindow| {
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            ui.global::<Ui>().set_admin_guilds_busy(true);
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = net::call("GET", "/v1/admin/guilds", Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_admin_guilds_busy(false);
+                    match r {
+                        Ok(v) => {
+                            g.set_admin_net_all(v["mode"].as_str() == Some("all"));
+                            let list: Vec<AdminGuild> = v["guilds"].as_array().cloned().unwrap_or_default().iter().map(|x| AdminGuild {
+                                id: x["id"].as_str().unwrap_or_default().into(),
+                                name: x["name"].as_str().unwrap_or_default().into(),
+                                owner: x["owner"].as_str().unwrap_or_default().into(),
+                                members: x["members"].as_i64().unwrap_or(0) as i32,
+                                verified: x["verified"].as_bool().unwrap_or(false),
+                                partner: x["partner"].as_bool().unwrap_or(false),
+                                listed: x["listed"].as_bool().unwrap_or(false),
+                                apply: x["apply"].as_str().unwrap_or_default().lines().map(|l| match l.split_once(':') {
+                                    Some(("partner", n)) => format!("Partner{}", if n.trim().is_empty() { String::new() } else { format!(" („{}“)", n.trim()) }),
+                                    Some((_, n)) => format!("Verifizierung{}", if n.trim().is_empty() { String::new() } else { format!(" („{}“)", n.trim()) }),
+                                    None => l.to_string(),
+                                }).collect::<Vec<_>>().join(", ").into(),
+                                created: date_label(x["at"].as_i64().unwrap_or(0).max(0) as u64).into(),
+                            }).collect();
+                            g.set_admin_guilds(model(list));
+                        }
+                        Err(net::NetError::Said(_, m)) => g.set_toast(m.into()),
+                        Err(_) => g.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                    }
+                });
+            });
+        };
+        let load = Rc::new(load);
+        {
+            let (w, load) = (w.clone(), load.clone());
+            ui.global::<Ui>().on_admin_guilds_load(move || {
+                if let Some(ui) = w.upgrade() { load(&ui); }
+            });
+        }
+        let send = {
+            let w = w.clone();
+            Rc::new(move |path: String, body: serde_json::Value| {
+                let Some(ui) = w.upgrade() else { return };
+                let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+                let w2 = w.clone();
+                let _ = ui;
+                std::thread::spawn(move || {
+                    let r = net::call("POST", &path, Some(&token), Some(body));
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let Some(ui) = w2.upgrade() else { return };
+                        if let Err(net::NetError::Said(_, m)) = &r {
+                            ui.global::<Ui>().set_toast(m.clone().into());
+                        }
+                        ui.global::<Ui>().invoke_admin_guilds_load();
+                    });
+                });
+            })
+        };
+        {
+            let send = send.clone();
+            ui.global::<Ui>().on_admin_guild(move |id, what, on| send(format!("/v1/admin/guilds/{id}"), serde_json::json!({ "action": what.to_string(), "on": on })));
+        }
+        {
+            let send = send.clone();
+            ui.global::<Ui>().on_admin_guild_reject(move |id| send(format!("/v1/admin/guilds/{id}/reject"), serde_json::json!({})));
+        }
+        {
+            let send = send.clone();
+            ui.global::<Ui>().on_admin_net_mode(move |all| send("/v1/admin/guilds/network".into(), serde_json::json!({ "action": if all { "all" } else { "verified" }, "on": true })));
+        }
     }
     {
         let w = ui.as_weak();

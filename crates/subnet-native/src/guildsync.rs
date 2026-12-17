@@ -29,6 +29,10 @@ thread_local! {
     static STATES: RefCell<(String, HashMap<String, State>)> = RefCell::new(Default::default());
     /// what the network said last: voice, badges, keys
     pub static SNAPS: RefCell<Vec<Snap>> = const { RefCell::new(Vec::new()) };
+    /// the short text each server shows in the network list
+    pub static BLURBS: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
+    /// "all" or "verified": which servers the network list shows
+    pub static NET_MODE: RefCell<String> = RefCell::new("verified".into());
     /// pictures of people who are not friends: account -> (version, file)
     static FACES: RefCell<HashMap<String, (i64, String)>> = RefCell::new(HashMap::new());
     /// keys already handed to (guild, account) in this run
@@ -217,6 +221,15 @@ pub fn poll(ui: &AppWindow) {
                 let before = d.servers.len();
                 d.servers.retain(|s| !s.net || remote.contains(&s.id));
                 changed |= d.servers.len() != before;
+                // checked, partner and listed come from the SUBNET team and the owner
+                for sn in snaps.iter() {
+                    if let Some(s) = d.servers.iter_mut().find(|s| s.id == sn.id) {
+                        if (s.verified, s.partner, s.listed) != (sn.verified, sn.partner, sn.listed) {
+                            (s.verified, s.partner, s.listed) = (sn.verified, sn.partner, sn.listed);
+                            changed = true;
+                        }
+                    }
+                }
                 for g in &got {
                     match g {
                         Got::Created(id, dg) => {
@@ -228,6 +241,7 @@ pub fn poll(ui: &AppWindow) {
                         }
                         Got::Pushed(id, dg, ver) => new_states.push((id.clone(), State { synced: *dg, ver: *ver, ..Default::default() })),
                         Got::Doc(id, full) => {
+                            BLURBS.with(|b| b.borrow_mut().insert(id.clone(), full.blurb.clone()));
                             if d.servers.iter().all(|s| s.id != *id) {
                                 d.servers.push(Server { id: id.clone(), ..Default::default() });
                             }
@@ -375,6 +389,56 @@ fn rand_id() -> [u8; 16] {
     let mut b = [0u8; 16];
     rand_core::OsRng.fill_bytes(&mut b);
     b
+}
+
+/// Stores the server's shared settings (listed, short text) together with its structure.
+pub fn put(ui: &AppWindow, app: &crate::App, guild: &str, extra: Value, ok: &'static str) {
+    let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+    let Some(token) = net::token(&app.dir, &me) else { return };
+    let Some(s) = app.data().and_then(|d| d.servers.iter().find(|s| s.id == guild).cloned()) else { return };
+    let doc = ng::doc_of(&s);
+    let (g, w) = (guild.to_string(), ui.as_weak());
+    std::thread::spawn(move || {
+        let r = ng::push(&token, &g, &doc, extra);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let gl = ui.global::<Ui>();
+            match r {
+                Ok(_) => {
+                    if !ok.is_empty() {
+                        gl.set_toast(ok.into());
+                    }
+                    soon();
+                }
+                Err(NetError::Said(_, m)) => gl.set_toast(m.into()),
+                Err(_) => gl.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+            }
+        });
+    });
+}
+
+/// Uploads the server's picture or banner; empty bytes take it away.
+pub fn upload(ui: &AppWindow, app: &crate::App, guild: &str, kind: &'static str, bytes: Vec<u8>, ok: &'static str) {
+    let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
+    let Some(token) = net::token(&app.dir, &me) else { return };
+    let (g, w) = (guild.to_string(), ui.as_weak());
+    std::thread::spawn(move || {
+        let r = ng::put_picture(&token, &g, kind, bytes);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let gl = ui.global::<Ui>();
+            match r {
+                Ok(_) => {
+                    if !ok.is_empty() {
+                        gl.set_toast(ok.into());
+                    }
+                    soon();
+                }
+                Err(NetError::Said(_, m)) => gl.set_toast(m.into()),
+                Err(_) => gl.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+            }
+        });
+    });
 }
 
 /// Runs one network action for a server off the window thread and reports back.

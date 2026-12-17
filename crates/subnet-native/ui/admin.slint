@@ -4,7 +4,8 @@ import { Btn, Input } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Select, Chip } from "skit.slint";
 import { BadgeIcon } from "badge.slint";
-import { AdminUser, ReportItem, StatItem } from "types.slint";
+import { AdminUser, ReportItem, StatItem, AdminGuild } from "types.slint";
+import { Toggle } from "widgets.slint";
 import { Standing, StandingTrack } from "standing.slint";
 
 component Fact inherits VerticalLayout {
@@ -496,9 +497,76 @@ component NewAccount inherits Section {
     }
 }
 
+// A server as the team checks it: applications on top.
+component GuildRow inherits Rectangle {
+    in property <AdminGuild> g;
+    height: g.apply != "" ? 104px : 76px;
+    border-radius: 12px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: g.apply != "" ? #ffc24d66 : Theme.line;
+    Text { x: 16px; y: 14px; width: parent.width - 420px; text: g.name; color: Theme.starlight; font-size: 15px; font-weight: 800; overflow: elide; }
+    Text { x: 16px; y: 38px; width: parent.width - 420px; text: "@" + g.owner + ", " + g.members + " Mitglieder, seit " + g.created; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    if g.apply != "": Text { x: 16px; y: 64px; width: parent.width - 420px; text: "Bewerbung: " + g.apply; color: #ffc24d; font-size: 12.5px; wrap: word-wrap; overflow: elide; height: 32px; }
+    HorizontalLayout {
+        x: parent.width - self.preferred-width - 14px;
+        y: 14px;
+        height: 48px;
+        spacing: 16px;
+        for t in [
+            { k: "verified", l: "Verifiziert", on: g.verified },
+            { k: "partner", l: "Partner", on: g.partner },
+            { k: "listed", l: "Im Netzwerk", on: g.listed },
+        ]: VerticalLayout {
+            spacing: 4px;
+            alignment: center;
+            Text { text: t.l; color: Theme.mist; font-size: 11.5px; font-weight: 700; horizontal-alignment: center; }
+            HorizontalLayout { alignment: center; Toggle { checked: t.on; toggled(v) => { Ui.admin-guild(g.id, t.k, v); } } }
+        }
+        if g.apply != "": VerticalLayout {
+            alignment: center;
+            Btn { width: self.min-width; height: 30px; kind: "ghost"; text: "Ablehnen"; clicked => { Ui.admin-guild-reject(g.id); } }
+        }
+    }
+}
+
+component ServersSection inherits Section {
+    sid: "ad-servers"; prev: "ad-overview"; title: "Server im Netzwerk";
+    hint: "Verifiziere Server und mach sie zu Partnern. Der Inhaber bekommt dafür das passende Abzeichen. Bewerbungen stehen oben.";
+    init => { Ui.admin-guilds-load(); }
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        Btn { text: Ui.admin-guilds-busy ? "Lädt …" : "Aktualisieren"; kind: "ghost"; enabled: !Ui.admin-guilds-busy; clicked => { Ui.admin-guilds-load(); } }
+    }
+    Rectangle { height: 12px; }
+    Rectangle {
+        height: 70px;
+        border-radius: 12px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.line;
+        Text { x: 16px; y: 14px; text: "Was das SUBNET Netzwerk zeigt"; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+        Text { x: 16px; y: 38px; width: parent.width - 330px; text: Ui.admin-net-all ? "Jeder Server, den sein Inhaber öffentlich stellt." : "Nur verifizierte Server und Partner."; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+        HorizontalLayout {
+            x: parent.width - self.preferred-width - 14px; y: 18px; height: 34px; spacing: 6px;
+            Btn { width: self.min-width; height: 34px; kind: Ui.admin-net-all ? "primary" : "ghost"; text: "Alle öffentlichen"; clicked => { Ui.admin-net-mode(true); } }
+            Btn { width: self.min-width; height: 34px; kind: !Ui.admin-net-all ? "primary" : "ghost"; text: "Nur verifizierte"; clicked => { Ui.admin-net-mode(false); } }
+        }
+    }
+    Rectangle { height: 12px; }
+    if Ui.admin-guilds.length == 0 && !Ui.admin-guilds-busy: Text { text: "Noch kein Server im Netzwerk."; color: Theme.mist; font-size: 13px; }
+    for g in Ui.admin-guilds: VerticalLayout {
+        GuildRow { g: g; }
+        Rectangle { height: 8px; }
+    }
+}
+
 export component AdminPage inherits VerticalLayout {
     Overview { }
     Rectangle { height: 30px; }
+    if Ui.is-admin: ServersSection { }
+    if Ui.is-admin: Rectangle { height: 30px; }
     AccountsSection { sid: "ad-users"; }
     if Ui.is-founder: NewAccount { }
 }
