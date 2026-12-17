@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute. Deine Daten liegen auf deinem PC, alles, was übers Netz geht, ist verschlüsselt, und sie kann trotzdem alles.**
 
-![Version](https://img.shields.io/badge/version-v0.4.000-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.001-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/promo/hero.png)
 
-> **Stand:** v0.4.000, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.001, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -179,6 +179,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.001**](docs/changelog/v0.4.001.md) | 17.12.2026 | Kescher, AutoMod und ein echter Sternenhimmel |
 | [**v0.4.000**](docs/changelog/v0.4.000.md) **GROSS** | 17.12.2026 | Server, die allen gehören |
 | [**v0.3.001**](docs/changelog/v0.3.001.md) | 15.12.2026 | Anrufe kommen durch |
 | [**v0.3.000**](docs/changelog/v0.3.000.md) **GROSS** | 14.12.2026 | Shards, ein Shop und Mates mit eigenem Sprachkanal |

@@ -1,5 +1,6 @@
 import "../../subnet-native/ui/fonts/sora.ttf";
 import "../../subnet-native/ui/fonts/manrope.ttf";
+import { StarSky } from "../../subnet-native/ui/sky.slint";
 
 component Check inherits Rectangle {
     in-out property <bool> on: true;
@@ -51,15 +52,9 @@ export component Installer inherits Window {
     background: #100d1a;
     default-font-family: "Manrope";
 
-    // drifting stars
+    // the night sky
     property <float> clock: animation-tick() / 1ms;
-    for i in 26: Rectangle {
-        x: Math.mod(i * 0.379 + clock * 0.000004 * (1 + Math.mod(i, 3)), 1) * root.width;
-        y: Math.mod(i * 0.611, 1) * root.height;
-        width: 2px + Math.mod(i, 3) * 1px; height: self.width; border-radius: self.width / 2;
-        background: white;
-        opacity: 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(clock * 0.09deg + i * 40deg));
-    }
+    StarSky { clock: root.clock; far: 120; mid: 40; near: 8; fade-ms: 1200; }
     Rectangle {
         x: -120px; y: -160px; width: 420px; height: 420px; border-radius: 210px;
         background: @radial-gradient(circle, #7c4dff40 0%, #7c4dff00 70%);

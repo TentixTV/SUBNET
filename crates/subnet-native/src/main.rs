@@ -848,6 +848,16 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         g.set_server_verified(server.verified);
         g.set_server_partner(server.partner);
         g.set_server_mark(server_mark(server).into());
+        {
+            let am = &server.automod;
+            g.set_am_words(am.words.join(", ").into());
+            g.set_am_links(am.block_links);
+            g.set_am_invites(am.block_invites);
+            g.set_am_mentions(am.max_mentions as i32);
+            g.set_am_caps(am.block_caps);
+            g.set_am_age(am.min_age_days as i32);
+            g.set_am_repeat(am.block_repeat);
+        }
         g.set_server_listed(server.listed);
         g.set_server_blurb(guildsync::BLURBS.with(|b| b.borrow().get(&server.id).cloned()).unwrap_or_default().into());
         let banner = app.image(&server.banner);
@@ -3736,6 +3746,11 @@ fn main() -> Result<(), slint::PlatformError> {
                     g.set_toast("Du darfst hier nicht @everyone erwähnen. Die Nachricht wurde nicht gesendet.".into());
                     return;
                 }
+                let now = subnet_core::account::now_secs();
+                if let Some(why) = guild::automod(s, &me.id, &text, now.saturating_sub(me.created_at), now) {
+                    g.set_toast(why.into());
+                    return;
+                }
                 if c.slowmode > 0 && p & perm::MANAGE_MESSAGES == 0 {
                     let now = subnet_core::account::now_secs();
                     let last = s.messages.iter().rev().find(|m| m.channel_id == channel && m.author_id == me.id).map(|m| m.created_at).unwrap_or(0);
@@ -5253,6 +5268,32 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
                 .into(),
             ),
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_am_save, |ui, app| {
+        let g = ui.global::<Ui>();
+        let sid = app.server.clone();
+        let am = userdata::AutoMod {
+            words: g.get_am_words().split(',').map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).take(200).collect(),
+            block_links: g.get_am_links(),
+            block_invites: g.get_am_invites(),
+            max_mentions: g.get_am_mentions().max(0) as u32,
+            block_caps: g.get_am_caps(),
+            min_age_days: g.get_am_age().max(0) as u32,
+            block_repeat: g.get_am_repeat(),
+        };
+        let r = app.update(|d, me| {
+            let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok(false) };
+            if !(s.owner_id == me || subnet_core::guild::can(s, me, subnet_core::guild::perm::MANAGE_SERVER)) {
+                return Ok(false);
+            }
+            s.automod = am;
+            Ok(true)
+        });
+        match r {
+            Ok(true) => g.set_toast("AutoMod gespeichert.".into()),
+            _ => g.set_toast("Dafür fehlt dir das Recht.".into()),
         }
         refresh(&ui, &mut app);
     });

@@ -256,13 +256,13 @@ export component UserBar inherits Rectangle {
             background: Ui.mic-muted || Ui.deafened ? (mt.has-hover || mc.has-hover ? #ff4d6d45 : #ff4d6d28) : (mt.has-hover || mc.has-hover || dev-menu == "input" ? Theme.hover : transparent);
             animate background { duration: Theme.fast; }
             MicIcon {
-                x: mt.has-hover ? 6px : 7px;
-                y: mt.has-hover ? 6px : 7px;
-                size: mt.has-hover ? 24px : 22px;
+                x: 7px;
+                y: 7px;
+                size: 22px;
+                hot: mt.has-hover;
                 off: Ui.mic-muted || Ui.deafened;
                 tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
                 cut: Theme.rail;
-                animate x, y, size { duration: 180ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
             }
             mt := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
             Icon {
@@ -282,13 +282,13 @@ export component UserBar inherits Rectangle {
             background: Ui.deafened ? (ht.has-hover || hc.has-hover ? #ff4d6d45 : #ff4d6d28) : (ht.has-hover || hc.has-hover || dev-menu == "output" ? Theme.hover : transparent);
             animate background { duration: Theme.fast; }
             HeadphoneIcon {
-                x: ht.has-hover ? 6px : 7px;
-                y: ht.has-hover ? 6px : 7px;
-                size: ht.has-hover ? 24px : 22px;
+                x: 7px;
+                y: 7px;
+                size: 22px;
+                hot: ht.has-hover;
                 off: Ui.deafened;
                 tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
                 cut: Theme.rail;
-                animate x, y, size { duration: 180ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
             }
             ht := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
             Icon {

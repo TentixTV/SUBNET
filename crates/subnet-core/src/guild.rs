@@ -441,3 +441,41 @@ mod tests {
         assert!(in_channel(&s, "boss", &ch) & perm::SEND != 0);
     }
 }
+
+/// The automatic moderation of a server: why a message may not be sent, if it may not.
+pub fn automod(s: &crate::userdata::Server, member: &str, text: &str, account_age_secs: u64, now: u64) -> Option<String> {
+    if member == s.owner_id || can(s, member, perm::MANAGE_MESSAGES) {
+        return None;
+    }
+    let a = &s.automod;
+    let lower = text.to_lowercase();
+    if a.min_age_days > 0 && account_age_secs < a.min_age_days as u64 * 86_400 {
+        return Some(format!("Neue Konten können hier erst nach {} Tagen schreiben.", a.min_age_days));
+    }
+    if let Some(w) = a.words.iter().map(|w| w.trim()).find(|w| !w.is_empty() && lower.contains(*w)) {
+        let _ = w;
+        return Some("Deine Nachricht enthält ein Wort, das auf diesem Server gesperrt ist.".into());
+    }
+    let is_gif = lower.starts_with("https://") && (lower.contains("giphy") || lower.contains("tenor") || lower.contains("klipy")) && !lower.contains(' ');
+    if a.block_invites && (lower.contains("/i/") && (lower.contains("subnet") || lower.contains("tentix")) || lower.contains("discord.gg/") || lower.contains("discord.com/invite")) {
+        return Some("Einladungen zu anderen Servern sind hier nicht erlaubt.".into());
+    }
+    if a.block_links && !is_gif && (lower.contains("http://") || lower.contains("https://") || lower.contains("www.")) {
+        return Some("Links sind auf diesem Server nicht erlaubt.".into());
+    }
+    if a.max_mentions > 0 && text.matches('@').count() as u32 > a.max_mentions {
+        return Some(format!("Höchstens {} Erwähnungen pro Nachricht.", a.max_mentions));
+    }
+    let letters: Vec<char> = text.chars().filter(|c| c.is_alphabetic()).collect();
+    if a.block_caps && letters.len() >= 12 && letters.iter().filter(|c| c.is_uppercase()).count() * 10 >= letters.len() * 8 {
+        return Some("Bitte nicht alles in Großbuchstaben.".into());
+    }
+    if a.block_repeat {
+        if let Some(last) = s.messages.iter().rev().find(|m| m.author_id == member) {
+            if last.content.trim() == text.trim() && now.saturating_sub(last.created_at) < 60 {
+                return Some("Dieselbe Nachricht gerade schon geschickt.".into());
+            }
+        }
+    }
+    None
+}

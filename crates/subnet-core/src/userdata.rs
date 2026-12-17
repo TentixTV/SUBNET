@@ -425,6 +425,25 @@ pub struct Server {
     /// Banner picture file (in the media folder).
     #[serde(default)]
     pub banner: Option<String>,
+    /// Automatic moderation for everyone without "manage messages".
+    #[serde(default)]
+    pub automod: AutoMod,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AutoMod {
+    /// Blocked words, lower case.
+    pub words: Vec<String>,
+    pub block_links: bool,
+    pub block_invites: bool,
+    /// Most @mentions in one message, 0 = no limit.
+    pub max_mentions: u32,
+    pub block_caps: bool,
+    /// New accounts wait this many days before they can write, 0 = off.
+    pub min_age_days: u32,
+    /// Same message twice in a row within a minute is blocked.
+    pub block_repeat: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

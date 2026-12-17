@@ -1,4 +1,5 @@
 import { Theme } from "theme.slint";
+import { StarSky } from "sky.slint";
 
 // Startup: stars, the mark settles in, a sparkling star flies counterclockwise
 // along the ring like on the app icon, slips behind the mark and vanishes with
@@ -89,16 +90,13 @@ export component OrbitIntro inherits Rectangle {
 
     Rectangle { background: @radial-gradient(circle, #2a1960 0%, #00000000 65%); }
 
-    for i in 80: Rectangle {
-        property <float> sx: Math.mod(i * 0.6180339887, 1);
-        property <float> sy: Math.mod(i * 0.7548776662 + 0.21, 1);
-        property <length> r: Math.mod(i, 7) == 0 ? 1.7px : 1px;
-        property <float> delay: Math.mod(i * 0.37, 0.9);
-        x: cx + (sx * root.width - cx) * (1 + zk * 0.8) - r;
-        y: cy + (sy * root.height - cy) * (1 + zk * 0.8) - r;
-        width: r * 2; height: r * 2; border-radius: r;
-        background: #ece4ff;
-        opacity: max(0, min(1, (t - delay) / 0.6)) * (Math.mod(i, 7) == 0 ? 0.55 + 0.45 * Math.abs(Math.sin((t * 120 + i * 40) * 1deg)) : 0.7);
+    StarSky {
+        clock: t * 1000;
+        zoom: zk;
+        cx: root.cx;
+        cy: root.cy;
+        calm: Theme.calm;
+        fade-ms: 700;
     }
 
     // stage scales up while diving in

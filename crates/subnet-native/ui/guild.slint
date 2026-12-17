@@ -121,6 +121,7 @@ export component ServerSettings inherits Rectangle {
             NavHead { text: "Server"; }
             NavItem { text: "Übersicht"; icon: Icons.info; tint: #5b8cff; on: Ui.ss-tab == "overview"; clicked => { Ui.ss-tab = "overview"; } }
             if Ui.can-manage-server && Ui.server-net: NavItem { text: "Netzwerk"; icon: Icons.globe; tint: #3ddc97; on: Ui.ss-tab == "network"; clicked => { Ui.ss-tab = "network"; } }
+            if Ui.can-manage-server: NavItem { text: "AutoMod"; icon: Icons.bolt; tint: #ffb35c; on: Ui.ss-tab == "automod"; clicked => { Ui.ss-tab = "automod"; } }
             if Ui.can-manage-roles: NavItem { text: "Rollen"; icon: Icons.shield; tint: #8b6cff; count: Ui.roles.length; on: Ui.ss-tab == "roles"; clicked => { Ui.ss-tab = "roles"; } }
             NavItem { text: "Rechte erklärt"; icon: Icons.help; tint: #2ec4d6; on: Ui.ss-tab == "help"; clicked => { Ui.ss-tab = "help"; } }
             if Ui.can-mod || Ui.can-manage-roles: NavHead { text: "Leute"; }
@@ -189,6 +190,45 @@ export component ServerSettings inherits Rectangle {
                         last: true;
                     }
                 }
+            }
+
+            // ---------------- automatic moderation
+            if Ui.ss-tab == "automod": VerticalLayout {
+                spacing: 0px;
+                PageTitle { text: "AutoMod"; }
+                Rectangle { height: 6px; }
+                Text { text: "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Rectangle { height: 20px; }
+                Card {
+                    Row { title: "Links sperren"; desc: "Keine Links in Nachrichten. GIFs gehen weiter."; Toggle { checked: Ui.am-links; toggled(v) => { Ui.am-links = v; Ui.am-save(); } } }
+                    Row { title: "Fremde Einladungen sperren"; desc: "Keine Einladungslinks zu anderen Servern."; Toggle { checked: Ui.am-invites; toggled(v) => { Ui.am-invites = v; Ui.am-save(); } } }
+                    Row { title: "Großbuchstaben-Filter"; desc: "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."; Toggle { checked: Ui.am-caps; toggled(v) => { Ui.am-caps = v; Ui.am-save(); } } }
+                    Row { title: "Wiederholungen sperren"; desc: "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."; last: true; Toggle { checked: Ui.am-repeat; toggled(v) => { Ui.am-repeat = v; Ui.am-save(); } } }
+                }
+                Rectangle { height: 20px; }
+                Card {
+                    Row {
+                        title: "Erwähnungen pro Nachricht";
+                        desc: Ui.am-mentions == 0 ? "Kein Limit." : "Höchstens " + Ui.am-mentions + " @-Erwähnungen.";
+                        Select { width: 150px; value: Ui.am-mentions == 0 ? "Kein Limit" : Ui.am-mentions + ""; options: ["Kein Limit", "3", "5", "10"]; picked(v) => { Ui.am-mentions = v == "Kein Limit" ? 0 : v.to-float(); Ui.am-save(); } }
+                    }
+                    Row {
+                        title: "Mindestalter des Kontos";
+                        desc: Ui.am-age == 0 ? "Jeder kann sofort schreiben." : "Neue Konten schreiben erst nach " + Ui.am-age + " Tagen.";
+                        last: true;
+                        Select { width: 150px; value: Ui.am-age == 0 ? "Aus" : Ui.am-age + " Tage"; options: ["Aus", "1 Tage", "3 Tage", "7 Tage", "30 Tage"]; picked(v) => { Ui.am-age = v == "Aus" ? 0 : v == "1 Tage" ? 1 : v == "3 Tage" ? 3 : v == "7 Tage" ? 7 : 30; Ui.am-save(); } }
+                    }
+                }
+                Rectangle { height: 24px; }
+                Label { text: "Gesperrte Wörter"; }
+                Rectangle { height: 8px; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    aw := Input { placeholder: "Wörter mit Komma getrennt"; text: Ui.am-words; accepted => { Ui.am-words = self.text; Ui.am-save(); } }
+                    Btn { width: self.min-width; text: "Speichern"; enabled: aw.text != Ui.am-words; clicked => { Ui.am-words = aw.text; Ui.am-save(); } }
+                }
+                Rectangle { height: 6px; }
+                Text { text: "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."; color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
             }
 
             // ---------------- network

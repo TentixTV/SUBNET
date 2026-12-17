@@ -1,0 +1,103 @@
+// A night sky that looks like a real one: many faint stars far away, fewer
+// brighter ones in front, a few with a soft glow and light spikes, slightly
+// different star colours, a calm shimmer and a faint band of the galaxy.
+// The layers drift at different speeds, so the sky has depth.
+
+component SkyStar inherits Rectangle {
+    in property <length> r;
+    in property <color> tint;
+    in property <float> lit;
+    in property <bool> bright;
+    width: r * 2;
+    height: r * 2;
+    if bright: Rectangle {
+        x: -r * 4; y: -r * 4; width: r * 10; height: r * 10; border-radius: r * 5;
+        background: @radial-gradient(circle, tint.with-alpha(0.35 * lit) 0%, tint.with-alpha(0.08 * lit) 35%, tint.with-alpha(0) 70%);
+    }
+    if bright: Rectangle {
+        x: -r * 5; y: r - 0.5px; width: r * 12; height: 1px;
+        background: @linear-gradient(90deg, tint.with-alpha(0) 0%, tint.with-alpha(0.55 * lit) 50%, tint.with-alpha(0) 100%);
+    }
+    if bright: Rectangle {
+        x: r - 0.5px; y: -r * 5; width: 1px; height: r * 12;
+        background: @linear-gradient(180deg, tint.with-alpha(0) 0%, tint.with-alpha(0.55 * lit) 50%, tint.with-alpha(0) 100%);
+    }
+    Rectangle {
+        border-radius: r;
+        background: @radial-gradient(circle, white.with-alpha(lit) 0%, tint.with-alpha(lit) 55%, tint.with-alpha(0.25 * lit) 100%);
+    }
+}
+
+export component StarSky inherits Rectangle {
+    // milliseconds since the sky appeared
+    in property <float> clock;
+    // 0..1: flying into the picture, stars rush outward
+    in property <float> zoom;
+    in property <length> cx: root.width / 2;
+    in property <length> cy: root.height / 2;
+    in property <bool> calm;
+    in property <bool> drift: true;
+    in property <float> fade-ms: 900;
+    in property <int> far: 170;
+    in property <int> mid: 60;
+    in property <int> near: 12;
+    property <float> t: calm ? 0 : clock;
+    property <float> show: calm ? 1 : max(0, min(1, clock / fade-ms));
+    clip: true;
+
+    pure function h(i: int, k: float) -> float {
+        Math.mod(Math.abs(Math.sin((i * 12.9898 + k * 78.233) * 1rad) * 43758.5453), 1)
+    }
+    pure function tone(v: float) -> color {
+        v < 0.16 ? #c9dcff : v < 0.30 ? #dfe8ff : v < 0.86 ? #f6f3ff : v < 0.95 ? #ffeccc : #ffd6b0
+    }
+
+    // a faint band of the galaxy across the sky
+    Rectangle {
+        opacity: 0.9 * show;
+        for b in 7: Rectangle {
+            property <float> k: b / 6;
+            x: root.width * (-0.15 + k * 1.05) - self.width / 2;
+            y: root.height * (0.92 - k * 0.78) - self.height / 2;
+            width: root.width * 0.55;
+            height: root.width * 0.42;
+            border-radius: self.width / 2;
+            background: @radial-gradient(circle, #9b8ae0.with-alpha(0.075 - Math.abs(k - 0.5) * 0.05) 0%, #6a4fd0.with-alpha(0.03) 40%, #6a4fd000 70%);
+        }
+    }
+
+    // far away: many tiny, faint stars
+    for i in far: SkyStar {
+        property <float> sx: h(i, 1);
+        property <float> sy: h(i, 2);
+        property <length> px: Math.mod(sx + (drift ? t * 0.0000012 : 0), 1) * root.width;
+        r: (0.35 + 0.35 * h(i, 3)) * 1px;
+        tint: tone(h(i, 4));
+        lit: show * (0.28 + 0.4 * h(i, 5)) * (0.82 + 0.18 * Math.sin((t * (0.03 + 0.08 * h(i, 6)) + h(i, 7) * 360) * 1deg));
+        x: cx + (px - cx) * (1 + zoom * 0.6) - self.r;
+        y: cy + (sy * root.height - cy) * (1 + zoom * 0.6) - self.r;
+    }
+    // in between
+    for i in mid: SkyStar {
+        property <float> sx: h(i + 400, 1);
+        property <float> sy: h(i + 400, 2);
+        property <length> px: Math.mod(sx + (drift ? t * 0.0000026 : 0), 1) * root.width;
+        r: (0.7 + 0.55 * h(i + 400, 3)) * 1px;
+        tint: tone(h(i + 400, 4));
+        lit: show * (0.5 + 0.4 * h(i + 400, 5)) * (0.7 + 0.3 * Math.sin((t * (0.05 + 0.12 * h(i + 400, 6)) + h(i + 400, 7) * 360) * 1deg));
+        x: cx + (px - cx) * (1 + zoom * 0.9) - self.r;
+        y: cy + (sy * root.height - cy) * (1 + zoom * 0.9) - self.r;
+    }
+    // close: a few bright stars with a soft glow and spikes
+    for i in near: SkyStar {
+        property <float> sx: h(i + 900, 1);
+        property <float> sy: h(i + 900, 2);
+        property <length> px: Math.mod(sx + (drift ? t * 0.0000045 : 0), 1) * root.width;
+        bright: true;
+        r: (1.05 + 0.6 * h(i + 900, 3)) * 1px;
+        tint: tone(h(i + 900, 4));
+        lit: show * (0.75 + 0.25 * Math.sin((t * (0.06 + 0.06 * h(i + 900, 6)) + h(i + 900, 7) * 360) * 1deg));
+        x: cx + (px - cx) * (1 + zoom * 1.3) - self.r;
+        y: cy + (sy * root.height - cy) * (1 + zoom * 1.3) - self.r;
+    }
+}

@@ -775,6 +775,15 @@ export global Ui {
     in-out property <[NetServer]> net-list;
     in-out property <bool> net-loading;
     callback net-join(string);
+    // automatic moderation of the open server
+    in-out property <string> am-words;
+    in-out property <bool> am-links;
+    in-out property <bool> am-invites;
+    in-out property <int> am-mentions;
+    in-out property <bool> am-caps;
+    in-out property <int> am-age;
+    in-out property <bool> am-repeat;
+    callback am-save();
     in-out property <[FeedbackItem]> feedback-list;
     in-out property <string> fb-kind: "bug";
     in-out property <string> fb-body;

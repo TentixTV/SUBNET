@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-26-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-27-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.001**](docs/changelog/v0.4.001.md) | 17.12.2026 | Kescher, AutoMod und ein echter Sternenhimmel |
 | **GROSS** | [**v0.4.000**](docs/changelog/v0.4.000.md) | 17.12.2026 | Server, die allen gehören |
 
 ### Phase 4: SUBNET wird gemeinsam (v0.3.x, abgeschlossen)
@@ -140,6 +141,32 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.001](docs/changelog/v0.4.001.md)
+
+### Server
+- Wer einen Server erstellt, hat dort immer alle Rechte. Den Inhaber kann niemand kicken oder bannen, auch nicht im Netzwerk.
+- Kicks, Bans und Entbannen gelten jetzt für alle Mitglieder eines Netzwerk-Servers, nicht nur auf deinem PC.
+- Vor dem Servernamen steht ein **weißes Zeichen**: Verifiziert oder Partner. Hat ein Server keins davon, zeigt er seine **Uplink-Stufe 1 bis 3** als eigenes Kristall-Logo.
+- Das Zeichen erscheint auch, wenn du links mit der Maus über den Server fährst, und in der Netzwerk-Liste.
+
+### AutoMod
+- Neuer Bereich **AutoMod** in den Servereinstellungen: Links sperren, fremde Einladungen sperren, Großbuchstaben-Filter, Wiederholungen sperren, Erwähnungs-Limit, Mindestalter für neue Konten und gesperrte Wörter.
+- Die Regeln gelten für alle ohne das Recht „Nachrichten verwalten“. Der Inhaber ist immer ausgenommen.
+
+### Feedback & Bugs
+- Ganz unten in den Einstellungen gibt es **Feedback & Bugs**. Dort meldest du Fehler oder teilst Ideen, auf Wunsch mit einem **MP4-Video** bis 100 MB.
+- Das SUBNET-Team sieht alles in der Moderation unter „Bugs & Feedback“, kann das Video ansehen und mit einem Klick das Bug-Hunter-Abzeichen vergeben.
+- In der Moderation lassen sich Server jetzt auch direkt verifizieren oder zum Partner machen. Der Inhaber bekommt das passende Abzeichen.
+
+### Abzeichen
+- Bug Hunter hat jetzt einen **Kescher** als Logo. Jede der drei Stufen sieht edler aus: Holz und Bronze, dann Silber und Eis, dann Gold mit Smaragden.
+- Neue Abzeichen: **Administrator**, **Developer**, **Supporter** und **Creator**.
+
+### Feinschliff
+- Der Sternenhimmel beim Start und im Installer wirkt echter: Sterne in mehreren Tiefen, mit eigenen Farben, sanftem Funkeln und ein paar hellen Sternen mit Lichtstrahlen.
+- Knöpfe haben beim Drüberfahren einen weichen Lichtstreifen, und das Symbol hebt sich leicht.
+- Unten bei Mikrofon und Kopfhörern federt jetzt nur das Innere: die Mikrofonkapsel hüpft, die Kopfhörermuscheln wippen im Takt, die Halterung bleibt stehen.
 
 ## [v0.4.000](docs/changelog/v0.4.000.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 

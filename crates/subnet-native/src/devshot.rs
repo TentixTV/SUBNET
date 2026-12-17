@@ -65,6 +65,10 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 win.dispatch_event(WindowEvent::PointerScrolled { position: p, delta_x: 0.0, delta_y: -v[2] });
                 wait = 400;
             }
+            "intro" => {
+                ui.set_intro(true);
+                wait = 100;
+            }
             "h" => {
                 win.dispatch_event(WindowEvent::PointerMoved { position: pos() });
                 wait = 500;
