@@ -433,7 +433,16 @@ pub fn months_since(ts: u64) -> u32 {
 }
 
 pub fn svg_image(id: &str) -> slint::Image {
-    crate::tier_art::svg(id).or_else(|| crate::badges::art(id)).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
+    if let Some(b) = crate::tier_art::svg(id) {
+        return slint::Image::load_from_svg_data(b).unwrap_or_default();
+    }
+    crate::badges::art(id)
+        .and_then(|b| image::load_from_memory(b).ok())
+        .map(|i| {
+            let rgba = i.to_rgba8();
+            slint::Image::from_rgba8(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height()))
+        })
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
