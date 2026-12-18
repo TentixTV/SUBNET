@@ -29,7 +29,7 @@ export global Ui {
     // here and not in the badge, so each sheet is unpacked once and shared: they are too big for the image cache
     in-out property <image> founder-sheet: @image-url("badges/founder-flow.png");
     in-out property <image> admin-sheet: @image-url("badges/admin-flow.png");
-    in-out property <image> supporter-sheet: @image-url("badges/team-supporter-flow.png");
+    in-out property <image> shine-sheet: @image-url("badges/shine.png");
     in-out property <image> creator-sheet: @image-url("badges/creator-flow.png");
 
     // ---- navigation
@@ -220,6 +220,9 @@ export global Ui {
     in-out property <length> tip-size;
     // the mouse is on the tooltip itself, so it stays open
     in-out property <bool> tip-hold;
+    // the big tree of an account-age badge, and the own background a badge has from Episch on; empty when there is none
+    pure callback badge-big(string) -> image;
+    pure callback badge-card(string, string) -> image; // badge, rarity
     in-out property <bool> staff;
     in-out property <bool> founder;
     // admin area: only for accounts the SUBNET server marks as admin
@@ -630,6 +633,7 @@ export global Ui {
     callback cam-pick(string);
     callback cam-toggle();
     // someone's profile card, opened from a name or picture in the chat
+    in-out property <[RoleItem]> card-roles;
     in-out property <FriendItem> card;
     in-out property <bool> card-open;
     // the friend's profile next to a direct chat: hidden behind a tab until opened
@@ -800,7 +804,7 @@ export global Ui {
     callback fb-pick-video();
     callback fb-send();
     callback fb-refresh();
-    callback fb-close(string);
+    callback fb-close(string); // turn it down
     callback fb-watch(string);
     callback fb-reward(string, string); // account, report
     in-out property <[image]> ap-recent;
@@ -811,6 +815,7 @@ export global Ui {
     callback ap-use-recent(int);
     callback ap-use-gif(string);
     in-out property <[AdminGuild]> admin-guilds;
+    in-out property <string> admin-guild-query; // an exact server ID
     in-out property <bool> admin-net-all;
     in-out property <bool> admin-guilds-busy;
     callback admin-guilds-load();

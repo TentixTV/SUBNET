@@ -683,13 +683,15 @@ pub async fn network(State(app): State<App>, headers: HeaderMap) -> Res {
 
 // ------------------------------------------------------------------ the SUBNET team
 
-pub async fn admin_list(State(app): State<App>, headers: HeaderMap) -> Res {
+/// Servers with an open application on top. With `?id=` only the server with exactly that ID.
+pub async fn admin_list(State(app): State<App>, headers: HeaderMap, Query(q): Query<HashMap<String, String>>) -> Res {
     admin(&app.db, &headers).await?;
     let rows = sqlx::query(
         "SELECT g.id, g.name, g.verified, g.partner, g.listed, a.username, (SELECT COUNT(*) FROM guild_members m WHERE m.guild = g.id), g.created_at,
             COALESCE((SELECT string_agg(p.kind || ':' || p.note, '\n') FROM guild_apply p WHERE p.guild = g.id AND p.state = 'open'), '')
-         FROM guilds g JOIN accounts a ON a.id = g.owner ORDER BY (SELECT COUNT(*) FROM guild_apply p WHERE p.guild = g.id AND p.state = 'open') DESC, g.created_at DESC LIMIT 300",
+         FROM guilds g JOIN accounts a ON a.id = g.owner WHERE ($1 = '' OR g.id = $1) ORDER BY (SELECT COUNT(*) FROM guild_apply p WHERE p.guild = g.id AND p.state = 'open') DESC, g.created_at DESC LIMIT 300",
     )
+    .bind(q.get("id").map(String::as_str).unwrap_or_default())
     .fetch_all(&app.db)
     .await
     .unwrap_or_default();

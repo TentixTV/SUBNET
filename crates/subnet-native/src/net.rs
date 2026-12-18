@@ -4,7 +4,7 @@
 use std::{fs, path::Path, time::Duration};
 
 use serde_json::{json, Value};
-use subnet_core::account::Account;
+pub use subnet_core::account::Account;
 
 pub const DEFAULT_SERVER: &str = "https://subnet.tentix.space";
 
@@ -126,6 +126,12 @@ pub fn badge_holders(token: &str) -> Result<(Vec<(String, Account, Looks)>, Vec<
     let holders = v["holders"].as_array().map(|l| l.iter().filter_map(|h| Some((h["badge"].as_str()?.to_string(), account(h, "")?, looks(h)))).collect()).unwrap_or_default();
     let counts = v["counts"].as_object().map(|m| m.iter().map(|(k, n)| (k.clone(), n.as_i64().unwrap_or(0))).collect()).unwrap_or_default();
     Ok((holders, counts))
+}
+
+/// What everyone may see of an account.
+pub fn user(username: &str) -> Result<(Account, Looks), NetError> {
+    let v = call("GET", &format!("/v1/users/{username}"), None, None)?;
+    account(&v, "").map(|a| (a, looks(&v))).ok_or(NetError::Offline)
 }
 
 /// Services that can be linked right now.

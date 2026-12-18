@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-29-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-30-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.004**](docs/changelog/v0.4.004.md) | 19.12.2026 | Bäume, Hintergründe und ein neuer Start |
 | klein | [**v0.4.003**](docs/changelog/v0.4.003.md) | 18.12.2026 | Abzeichen ohne Ruckeln |
 | klein | [**v0.4.002**](docs/changelog/v0.4.002.md) | 18.12.2026 | Vier Team-Abzeichen, die leben |
 | klein | [**v0.4.001**](docs/changelog/v0.4.001.md) | 17.12.2026 | Kescher, AutoMod und ein echter Sternenhimmel |
@@ -143,6 +144,31 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.004](docs/changelog/v0.4.004.md)
+
+### Abzeichen
+- Das **Account-Alter** hat neue Abzeichen: zehn Bäume, einen für jedes Jahr von 1 bis 10. Fährst du auf einem Profil darüber, siehst du den ganzen Baum vor seiner eigenen Kulisse, mit dem genauen Alter in Jahren und Monaten.
+- Neue Bilder für **Alpha**, **Beta**, **Early Supporter**, **Mit t3x befreundet**, **Server Partner** und **Verifizierter Server**. Alpha schimmert die ganze Zeit wie ein Diamant.
+- Jedes Abzeichen ab **Episch** hat auf seiner Karte einen eigenen Hintergrund.
+- Die Effekte laufen nicht mehr im Gleichtakt. Jedes Abzeichen hat sein eigenes Tempo.
+- Bei Fiber, Fiber Classic, Uplink und Bug Hunter steht jetzt „Rework bald“.
+
+### Server
+- Ein Klick auf jemanden in der Mitgliederliste öffnet die Profilkarte mit allen Rollen. @everyone steht immer ganz unten.
+- Namen sind sortiert: erst Symbole, dann Zahlen, dann Buchstaben.
+
+### Start und Fenster
+- Neue Startanimation: Der Stern aus dem Logo fliegt selbst einmal um den Planeten und landet wieder an seinem Platz.
+- Danach ist das Fenster sofort groß. SUBNET merkt sich Größe und Position.
+
+### Shop
+- Der Shop hat in der Seitenleiste ein eigenes Bild und den Hinweis „Bald verfügbar“.
+
+### SUBNET-Team
+- Server findet das Team nur noch über ihre Server-ID oder wenn sie sich beworben haben.
+- Feedback lässt sich direkt im Admin-Bereich annehmen oder ablehnen.
+
 
 ## [v0.4.003](docs/changelog/v0.4.003.md)
 

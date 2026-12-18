@@ -741,9 +741,11 @@ async fn feedback_get_video(State(app): State<App>, headers: HeaderMap, Path(id)
     tokio::fs::read(format!("{}/{id}.mp4", feedback_dir())).await.map_err(|_| err(StatusCode::NOT_FOUND, "Kein Video."))
 }
 
-async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
+async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, body: Option<Json<Value>>) -> Res {
     let (by, _) = staff(&app.db, &headers).await?;
-    sqlx::query("UPDATE feedback SET state = 'closed', closed_by = $2 WHERE id = $1").bind(&id).bind(&by).execute(&app.db).await.ok();
+    // older apps only close a report, without saying yes or no
+    let state = match body.and_then(|b| b["ok"].as_bool()) { Some(true) => "accepted", Some(false) => "rejected", None => "closed" };
+    sqlx::query("UPDATE feedback SET state = $3, closed_by = $2 WHERE id = $1").bind(&id).bind(&by).bind(state).execute(&app.db).await.ok();
     Ok(Json(json!({ "ok": true })))
 }
 

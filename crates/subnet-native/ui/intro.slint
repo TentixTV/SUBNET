@@ -1,73 +1,96 @@
 import { Theme } from "theme.slint";
 import { StarSky } from "sky.slint";
 
-// Startup: stars, the mark settles in, a sparkling star flies counterclockwise
-// along the ring like on the app icon, slips behind the mark and vanishes with
-// a glint where the icon's star sits, the wordmark opens up, then the view
-// dives into the mark. The star grows out of nothing when it sets off, and
-// while it is behind the mark its light spills out around it like a sun
-// behind a planet, the mark itself stays as it is.
+// Startup: the logo settles in as everyone knows it. Then its own star pulls back,
+// takes off, vanishes behind the planet, comes round the front and lands exactly
+// where it belongs. The window switches to its full size at once and the app is there.
 
-// A four-pointed star with a soft glow, like the one on the app icon.
-component Sparkle inherits Rectangle {
-    in property <length> size: 22px;
-    in property <angle> spin;
-    in property <float> glow: 1;
+// What the star leaves behind: points where it just was. One half is drawn under
+// the planet, the other one over it.
+component Tail inherits Rectangle {
+    in property <bool> back;
+    in property <angle> at;
+    in property <float> speed;
+    in property <length> cx;
+    in property <length> cy;
+    in property <length> a;
+    in property <length> b;
+    for i in 26: Rectangle {
+        property <angle> w: at + (i + 1) * 2.3deg * min(1.6, speed);
+        property <float> depth: Math.sin(w);
+        property <length> s: (9px + 3px * depth) * Math.pow(1 - i / 26, 0.8);
+        visible: speed > 0.05 && (depth < 0) == back;
+        x: cx + a * Math.cos(w) * 0.93358 + b * depth * 0.35837 - s / 2;
+        y: cy - a * Math.cos(w) * 0.35837 + b * depth * 0.93358 - s / 2;
+        width: s;
+        height: s;
+        border-radius: s / 2;
+        background: i < 4 ? #ffffff : i < 13 ? #d9c4ff : #a06bff;
+        opacity: min(1, speed) * 0.7 * Math.pow(1 - i / 26, 1.6);
+    }
+}
+
+// The star of the logo with the light it carries.
+component LogoStar inherits Rectangle {
+    in property <length> size;
+    in property <angle> turn;
+    in property <float> light;
     width: size;
     height: size;
     Rectangle {
-        x: -size * 0.6; y: -size * 0.6; width: size * 2.2; height: size * 2.2; border-radius: size * 1.1;
-        background: @radial-gradient(circle, #ffffffcc 0%, #d8c6ff66 22%, #b44cf222 45%, #7c4dff00 70%);
-        opacity: glow;
+        property <length> r: size * (0.75 + 0.35 * light);
+        x: size / 2 - r;
+        y: size / 2 - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        background: @radial-gradient(circle, #ffffffcc 0%, #d8c6ff66 24%, #b44cf222 48%, #7c4dff00 70%);
+        opacity: light;
     }
-    Path {
-        width: size; height: size;
-        viewbox-width: 20; viewbox-height: 20;
-        commands: "M 10 0 C 10.8 6.6 13.4 9.2 20 10 C 13.4 10.8 10.8 13.4 10 20 C 9.2 13.4 6.6 10.8 0 10 C 6.6 9.2 9.2 6.6 10 0 Z";
-        fill: @radial-gradient(circle, #ffffff 0%, #f3ecff 45%, #c7a8ff 100%);
-        transform-rotation: spin;
-    }
-    Rectangle {
-        x: size * 0.38; y: size * 0.38; width: size * 0.24; height: size * 0.24; border-radius: size * 0.12;
-        background: white;
-    }
+    Image { width: size; height: size; source: @image-url("marks/subnet-star.png"); rotation-angle: turn; }
 }
+
 export component OrbitIntro inherits Rectangle {
     callback done();
     callback grow();
     callback begun();
-    property <bool> grown;
     property <duration> start;
     property <bool> started;
-    property <float> t: started ? (animation-tick() - start) / 1s : 0;
-    property <float> orbit-start: 0.75;
-    property <float> burst: 2.1;
-    property <float> zoom-at: 3.05;
-    property <float> end: 3.85;
     property <bool> finished;
-    property <float> raw: max(0, min(1, (t - orbit-start) / (burst - orbit-start)));
-    property <float> p: raw < 0.5 ? 16 * Math.pow(raw, 5) : 1 - Math.pow(-2 * raw + 2, 5) / 2;
-    property <float> zk: max(0, min(1, (t - zoom-at) / (end - zoom-at)));
-    property <length> rx: min(root.width, root.height) * 0.36;
-    property <length> ry: rx * 0.33;
-    property <angle> tilt: -21deg;
+    // when the window switched; from then on the intro fades off the finished app
+    property <duration> cut;
+    property <bool> switched;
+    property <float> t: started ? (animation-tick() - start) / 1s : 0;
+    property <float> out: switched ? max(0, min(1, (animation-tick() - cut) / 1s * 3.6 - 0.2)) : 0;
+    property <float> fly-at: 0.75;
+    property <float> land: 2.45;
+    property <float> end: 3.35;
+
+    // the logo keeps its size when the window gets bigger
+    property <length> mark: 250px;
     property <length> cx: root.width / 2;
     property <length> cy: root.height / 2 - 20px;
-    // the star flies from the left counterclockwise to behind the mark
-    property <float> sweep: 0.75;
-    property <angle> sa: 180deg - p * sweep * 360deg;
-    property <bool> behind: Math.sin(sa) < 0;
-    // how strong the light behind the mark is right now
-    property <float> ecl-in: behind ? max(0, min(1, (-Math.sin(sa) - 0.02) / 0.55)) : 0;
-    property <float> ecl: t < burst ? ecl-in * ecl-in * (3 - 2 * ecl-in) : max(0, 1 - (t - burst) / 0.8);
-    property <length> sxp: px(sa);
-    property <length> syp: py(sa);
-    // where the app icon has its star: the glint appears there
-    property <length> ms: rx * 1.15 * stage.scale;
-    property <length> ox: cx + (0.79 - 0.5) * ms;
-    property <length> oy: cy + (0.25 - 0.5) * ms;
-    pure function px(a: angle) -> length { cx + (rx * Math.cos(a) * Math.cos(tilt) - ry * Math.sin(a) * Math.sin(tilt)) * stage.scale }
-    pure function py(a: angle) -> length { cy + (rx * Math.cos(a) * Math.sin(tilt) + ry * Math.sin(a) * Math.cos(tilt)) * stage.scale }
+    property <float> settle: 1 - Math.pow(1 - max(0, min(1, t / 0.7)), 3);
+    property <float> since: t - land;
+    // the planet gives way a little when the star lands
+    property <float> bump: since > 0 ? 0.035 * Math.sin(since * 900deg) * Math.pow(2.71828, -since * 6) : 0;
+
+    // one round on the ring. It starts and ends at the star's place in the logo, measured from the picture.
+    property <length> a: mark * 0.5156;
+    property <length> b: mark * 0.1701;
+    property <float> k: max(0, min(1, (t - fly-at) / (land - fly-at)));
+    // pulls back first, then goes
+    property <float> round: k < 0.5 ? 4 * k * k * (7.0 * k - 2.5) / 2 : (4 * (k - 1) * (k - 1) * (7.0 * (k - 1) + 2.5) + 2) / 2;
+    property <float> speed: k > 0 && k < 1 ? Math.abs(k < 0.5 ? 42 * k * k - 10 * k : 42 * (k - 1) * (k - 1) + 10 * (k - 1)) / 2.2 : 0;
+    property <angle> at: -44.83deg - round * 360deg;
+    property <float> depth: Math.sin(at);
+    property <bool> behind: depth < 0;
+    property <length> pcx: cx - mark * 0.0056;
+    property <length> sx: pcx + a * Math.cos(at) * 0.93358 + b * depth * 0.35837;
+    property <length> sy: cy - a * Math.cos(at) * 0.35837 + b * depth * 0.93358;
+    // nearer is bigger; exactly 1 at home
+    property <float> near: 1 + 0.36 * (depth + 0.705);
+    property <length> star: mark * 0.2833 * near * (1 + 5 * max(0, bump));
 
     // the clock starts once the window is really on screen
     Timer {
@@ -75,204 +98,94 @@ export component OrbitIntro inherits Rectangle {
         running: !started;
         triggered => { start = animation-tick(); started = true; root.begun(); }
     }
-    background: Theme.ink;
-    opacity: 1 - zk;
-
     Timer {
-        interval: 50ms;
+        interval: 16ms;
         running: started && !finished;
         triggered => {
-            if t >= zoom-at && !grown { grown = true; root.grow(); }
-            if t >= end { finished = true; root.done(); }
+            if t >= end && !switched { switched = true; root.grow(); cut = animation-tick(); }
+            if out >= 1 { finished = true; root.done(); }
         }
     }
-    TouchArea { clicked => { if !finished { finished = true; root.done(); } } }
+    TouchArea { clicked => { if !switched { switched = true; root.grow(); cut = animation-tick(); } } }
 
+    background: Theme.ink;
+    opacity: 1 - out;
     Rectangle { background: @radial-gradient(circle, #2a1960 0%, #00000000 65%); }
+    StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
-    StarSky {
-        clock: t * 1000;
-        zoom: zk;
-        cx: root.cx;
-        cy: root.cy;
-        calm: Theme.calm;
-        fade-ms: 700;
+    // ---- behind the planet
+    Tail { back: true; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; opacity: settle; }
+    // its light spills out around the edge, like a sun behind a planet
+    Rectangle {
+        property <float> e: behind ? min(1, speed) * Math.abs(depth) : 0;
+        property <length> r: mark * 0.46;
+        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
+        background: @radial-gradient(circle, #ffffff 0%, #f4ecff 14%, #d2abffaa 32%, #8b5cff40 54%, #7c4dff00 72%);
+        opacity: e * 0.85;
     }
+    if behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); opacity: settle; }
+    // the planet's body hides what flies behind it
+    Rectangle {
+        property <length> r: mark * 0.264 * (1 + bump);
+        x: cx - mark * 0.0194 - r; y: cy - mark * 0.0028 - r; width: r * 2; height: r * 2; border-radius: r;
+        background: @radial-gradient(circle, #1a1140 0%, #0d0922 100%);
+        opacity: settle;
+    }
+    Image {
+        property <length> s: mark * (0.86 + 0.14 * settle) * (1 + bump);
+        x: cx - s / 2; y: cy - s / 2; width: s; height: s;
+        source: @image-url("marks/subnet-planet.png");
+        opacity: settle;
+    }
+    // ---- in front of it
+    Tail { back: false; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; }
+    if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); }
 
-    // stage scales up while diving in
-    stage := Rectangle {
-        property <float> scale: 1 + zk * zk * 5;
-        property <float> mark-k: 1 - Math.pow(1 - max(0, min(1, t / 0.7)), 3);
-        property <length> mark-s: rx * 1.15 * (0.86 + 0.14 * mark-k) * scale;
-        // orbit trail: one solid line drawn behind the satellite
-        trail := Rectangle {
-            property <float> sc: stage.scale;
-            property <float> q: min(p, 0.9995);
-            property <angle> a1: 180deg - q * sweep * 360deg;
-            property <length> e1x: rx * Math.cos(a1);
-            property <length> e1y: ry * Math.sin(a1);
-            property <float> sx: (cx + (-rx * Math.cos(tilt)) * sc) / 1px;
-            property <float> sy: (cy + (-rx * Math.sin(tilt)) * sc) / 1px;
-            property <float> ex: (cx + (e1x * Math.cos(tilt) - e1y * Math.sin(tilt)) * sc) / 1px;
-            property <float> ey: (cy + (e1x * Math.sin(tilt) + e1y * Math.cos(tilt)) * sc) / 1px;
-            property <string> d: "M \{sx} \{sy} A \{rx * sc / 1px} \{ry * sc / 1px} -21 \{q * sweep > 0.5 ? 1 : 0} 0 \{ex} \{ey}";
-            property <float> fade: (t < burst ? 1 : 1 - 0.55 * min(1, (t - burst) / 1.2)) * max(0, min(1, (t - orbit-start) / 0.6));
-            visible: p > 0.002;
-            Path {
-                width: root.width; height: root.height;
-                viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
-                commands: trail.d;
-                stroke: #8f5cff;
-                stroke-width: 7px;
-                opacity: 0.14 * trail.fade;
-            }
-            Path {
-                width: root.width; height: root.height;
-                viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
-                commands: trail.d;
-                stroke: @linear-gradient(90deg, #6a3dff 0%, #b44cf2 60%, #ff8fd8 100%);
-                stroke-width: 1.8px;
-                opacity: 0.95 * trail.fade;
-            }
-        }
-        // the star while it is behind the mark: drawn under it, fading away
-        if behind: Sparkle {
-            property <float> k: max(0, min(1, (-Math.sin(sa) - 0.15) / 0.7));
-            size: 22px * (1 - 0.45 * k) * stage.scale;
-            x: px(sa) - self.width / 2;
-            y: py(sa) - self.height / 2;
-            spin: t * 160deg;
-            glow: 1 - k;
-            opacity: t < burst ? 1 - k : 0;
-        }
-        // the light behind the mark: only its edges show around the mark
-        Rectangle {
-            property <length> rr: stage.mark-s * 0.52 * (0.75 + 0.25 * ecl);
-            x: sxp - rr; y: syp - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            background: @radial-gradient(circle, #ffffff 0%, #f4ecff 14%, #d2abffaa 32%, #8b5cff40 54%, #7c4dff00 72%);
-            opacity: ecl;
-        }
-        // burst: a soft bloom of light, then sparks drifting out and fading
-        Rectangle {
-            property <float> k: max(0, min(1, (t - burst) / 1.1));
-            property <float> ease: 1 - Math.pow(1 - k, 4);
-            property <length> rr: 6px + 46px * ease;
-            x: ox - rr; y: oy - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            background: @radial-gradient(circle, #ffffff 0%, #e6d9ff 18%, #b44cf233 45%, #7c4dff00 70%);
-            opacity: t >= burst ? (k < 0.08 ? k / 0.08 : 1) * Math.pow(1 - k, 2) * 0.85 : 0;
-        }
-        Rectangle {
-            property <float> k: max(0, min(1, (t - burst) / 1.4));
-            property <length> rr: 10px + 70px * (1 - Math.pow(1 - k, 3));
-            x: ox - rr; y: oy - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            border-width: 1.2px; border-color: #e6d9ff;
-            opacity: t >= burst ? 0.35 * Math.pow(1 - k, 2) : 0;
-        }
-        for i in 24: Rectangle {
-            property <angle> a: i / 24 * 360deg + (Math.mod(i * 37, 20) - 10) * 1deg;
-            property <float> speed: 55 + Math.mod(i * 53, 70);
-            property <float> life: 0.9 + Math.mod(i * 29, 60) / 100;
-            property <float> b: t - burst;
-            property <float> age: b / life;
-            property <float> dist: speed / 2.2 * (1 - Math.pow(2.71828, -2.2 * max(0, b)));
-            property <length> sz: (1.2 + Math.mod(i * 13, 10) / 10) * 1px;
-            x: ox + dist * Math.cos(a) * 1px - sz;
-            y: oy + dist * Math.sin(a) * 1px - sz + b * b * 6px;
-            width: sz * 2; height: sz * 2; border-radius: sz;
-            background: Math.mod(i, 3) == 0 ? #ffb3e6 : #ece4ff;
-            opacity: b >= 0 && age < 1 ? (age < 0.1 ? age / 0.1 : 1) * Math.pow(1 - age, 2) : 0;
-        }
-        // the mark
-        Image {
-            x: cx - stage.mark-s / 2;
-            y: cy - stage.mark-s / 2;
-            width: stage.mark-s;
-            height: stage.mark-s;
-            source: @image-url("marks/subnet-mark.png");
-            opacity: stage.mark-k;
-        }
-        // light spilling over the edge, with streaks like through a lens
-        Rectangle {
-            property <length> rr: stage.mark-s * 0.32;
-            x: sxp - rr; y: syp - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            background: @radial-gradient(circle, #ffffff 0%, #ffffffcc 10%, #e9dcff55 35%, #b44cf200 70%);
-            opacity: ecl * 0.35;
-        }
-        Rectangle {
-            property <length> w: stage.mark-s * (0.9 + 1.1 * ecl);
-            x: sxp - w / 2; y: syp - 6px * stage.scale; width: w; height: 12px * stage.scale; border-radius: 6px * stage.scale;
-            background: @linear-gradient(90deg, #c7a8ff00 0%, #c7a8ff 50%, #c7a8ff00 100%);
-            opacity: ecl * 0.3;
-        }
-        Rectangle {
-            property <length> w: stage.mark-s * (0.9 + 1.1 * ecl);
-            x: sxp - w / 2; y: syp - 1px * stage.scale; width: w; height: 2px * stage.scale;
-            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
-            opacity: ecl * 0.9;
-        }
-        Rectangle {
-            property <length> h: stage.mark-s * 0.55 * ecl;
-            x: sxp - 1px * stage.scale; y: syp - h / 2; width: 2px * stage.scale; height: h;
-            background: @linear-gradient(180deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
-            opacity: ecl * 0.7;
-        }
-        for i in 2: Rectangle {
-            property <length> w: stage.mark-s * 0.42 * ecl;
-            x: sxp - w / 2; y: syp - 0.75px * stage.scale; width: w; height: 1.5px * stage.scale;
-            background: @linear-gradient(90deg, #ffffff00 0%, #f3ecff 50%, #ffffff00 100%);
-            transform-rotation: i == 0 ? 45deg : -45deg;
-            opacity: ecl * 0.5;
-        }
-        // comet tail: fading dots where the star just was
-        for i in 10: Rectangle {
-            property <angle> ta: sa + (i + 1) * 4.2deg;
-            property <length> sz: (3.2 - i * 0.25) * 1px * stage.scale;
-            visible: p > 0.01 && Math.sin(ta) > 0;
-            x: px(ta) - sz / 2;
-            y: py(ta) - sz / 2;
-            width: sz; height: sz; border-radius: sz / 2;
-            background: i < 3 ? #ffffff : #e3d4ff;
-            opacity: (t < orbit-start ? 0 : t < burst ? min(1, (t - orbit-start) / 0.15) : 0) * (0.75 - i * 0.07) * min(1, p * 12);
-        }
-        // the star in front of the mark, turning as it flies
-        // it grows out of nothing with a little flash, then sets off
-        if !behind: Sparkle {
-            property <float> wake: max(0, min(1, (t - orbit-start) / 0.55));
-            property <float> pop: 1 + 2.70158 * Math.pow(wake - 1, 3) + 1.70158 * Math.pow(wake - 1, 2);
-            size: 24px * max(0, pop) * stage.scale;
-            x: px(sa) - self.width / 2;
-            y: py(sa) - self.height / 2;
-            spin: t * 160deg;
-            opacity: t < orbit-start ? 0 : min(1, wake * 2.5);
-        }
-        Rectangle {
-            property <float> k: max(0, min(1, (t - orbit-start) / 0.7));
-            property <float> f: t < orbit-start ? 0 : Math.sin(k * 180deg);
-            property <length> w: 150px * k * stage.scale;
-            x: px(sa) - w / 2; y: py(sa) - 1px; width: w; height: 2px;
-            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
-            opacity: f * 0.8;
-        }
-        Rectangle {
-            property <float> k: max(0, min(1, (t - orbit-start) / 0.7));
-            property <float> f: t < orbit-start ? 0 : Math.sin(k * 180deg);
-            property <length> rr: 34px * stage.scale;
-            x: px(sa) - rr; y: py(sa) - rr; width: rr * 2; height: rr * 2; border-radius: rr;
-            background: @radial-gradient(circle, #ffffffaa 0%, #d8c6ff55 30%, #7c4dff00 70%);
-            opacity: f * 0.7;
-        }
+    // ---- the landing: a bloom, two rings, a streak through the star, and sparks
+    Rectangle {
+        property <float> q: max(0, min(1, since / 0.9));
+        property <length> r: 10px + 70px * (1 - Math.pow(1 - q, 4));
+        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
+        background: @radial-gradient(circle, #ffffff 0%, #e6d9ff 18%, #b44cf233 45%, #7c4dff00 70%);
+        opacity: since > 0 ? 0.8 * Math.pow(1 - q, 2) : 0;
+    }
+    for j in 2: Rectangle {
+        property <float> q: max(0, min(1, (since - j * 0.12) / 1.1));
+        property <length> r: 14px + (110px + j * 60px) * (1 - Math.pow(1 - q, 3));
+        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
+        border-width: 1.5px; border-color: j == 0 ? #efe6ff : #b44cf2;
+        opacity: q > 0 ? 0.5 * Math.pow(1 - q, 2) : 0;
+    }
+    Rectangle {
+        property <float> q: max(0, min(1, since / 0.7));
+        property <length> w: 320px * Math.sin(q * 180deg);
+        x: sx - w / 2; y: sy - 1px; width: w; height: 2px;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
+        opacity: since > 0 ? 0.9 * (1 - q) : 0;
+    }
+    for i in 24: Rectangle {
+        property <angle> w: i / 24 * 360deg + (Math.mod(i * 37, 20) - 10) * 1deg;
+        property <float> life: 0.7 + Math.mod(i * 29, 60) / 100;
+        property <float> age: since / life;
+        property <float> far: (40 + Math.mod(i * 53, 70)) * (1 - Math.pow(2.71828, -3 * max(0, since)));
+        property <length> r: (1.2 + Math.mod(i * 13, 10) / 10) * 1px;
+        x: sx + far * Math.cos(w) * 1px - r;
+        y: sy + far * Math.sin(w) * 1px - r + max(0, since) * since * 8px;
+        width: r * 2; height: r * 2; border-radius: r;
+        background: Math.mod(i, 3) == 0 ? #ffb3e6 : #ece4ff;
+        opacity: since > 0 && age < 1 ? Math.pow(1 - age, 2) : 0;
     }
     Text {
-        property <float> k: max(0, min(1, (t - burst + 0.1) / 0.7));
-        y: cy + rx * 0.62 + 18px - 10px * (1 - k);
+        property <float> q: max(0, min(1, (since + 0.1) / 0.65));
+        y: cy + mark * 0.54 + 18px - 10px * (1 - q);
         width: root.width;
         horizontal-alignment: center;
         text: "SUBNET";
         font-family: Theme.display;
         font-weight: 700;
         font-size: 30px;
-        letter-spacing: 2px + 12px * (1 - Math.pow(1 - k, 3));
+        letter-spacing: 2px + 12px * (1 - Math.pow(1 - q, 3));
         color: Theme.starlight;
-        opacity: k * (1 - zk * 2);
+        opacity: q;
     }
 }

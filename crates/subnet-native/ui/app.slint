@@ -213,7 +213,7 @@ export component AppWindow inherits Window {
             height: parent.height - 36px;
             begun => { root.intro-started(); }
             grow => { if signed-in { root.morph(true); } }
-            done => { if signed-in { root.morph(true); } root.intro = false; }
+            done => { root.intro = false; }
         }
 
         if update-state != "": UpdateScreen {
@@ -315,7 +315,7 @@ export component AppWindow inherits Window {
             x: Ui.shard-panel == "profile" ? min(356px, parent.width - self.width - 8px) : parent.width - self.width - 16px;
             y: Ui.shard-panel == "profile" ? max(44px, parent.height - self.height - 150px) : 92px;
         }
-        if signed-in: BadgeTip { area-w: parent.width; }
+        if signed-in: BadgeTip { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.ctx-kind == "user": TouchArea {
             pointer-event(e) => { if e.kind == PointerEventKind.down { Ui.ctx-kind = ""; } }
         }

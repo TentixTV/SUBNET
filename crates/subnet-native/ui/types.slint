@@ -56,8 +56,8 @@ export struct SwitchItem { label: string, sub: string, icon: string, server: str
 export struct Activity { kind: string, who: string, line: string, initials: [string], progress: float }
 
 export struct BadgeItem { id: string, name: string, desc: string, how: string, rarity: string, owned: bool, holder: string, holder-id: string, count: int }
-export struct ProfileBadge { id: string, kicker: string, name: string, dur: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string, off: bool }
-export struct TierItem { id: string, name: string, need: string, when: string, months: int, owned: bool, current: bool, img: image, fx: int }
+export struct ProfileBadge { id: string, kicker: string, name: string, sub: string, has-img: bool, img: image, fx: int, owner: string, owner-id: string, rarity: string, off: bool }
+export struct TierItem { id: string, name: string, need: string, when: string, months: int, owned: bool, current: bool, img: image, fx: int, rarity: string }
 // One badge ladder as a whole: where you are, how far to the next step.
 export struct LadderInfo { key: string, title: string, tone: color, owned: bool, cur: TierItem, has-next: bool, next: TierItem, progress: float, left: string, sub: string, rarity: string }
 export struct ShopItem { id: string, name: string, kind: string, desc: string, price: string, a: color, b: color, fiber-only: bool, owned: bool, slot: int }
@@ -168,7 +168,7 @@ export struct FriendItem {
     role-color: color,
 }
 // A bug report or idea from "Feedback & Bugs".
-export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, video: bool, size: string }
+export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string }
 // A server as the SUBNET team sees it.
 export struct AdminGuild { id: string, name: string, owner: string, members: int, verified: bool, partner: bool, listed: bool, apply: string, created: string }
 // A server in the SUBNET Netzwerk list.

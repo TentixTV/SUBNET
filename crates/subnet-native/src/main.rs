@@ -1180,7 +1180,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
         g.set_members_dnd(n("dnd"));
         g.set_members_offline(n("offline"));
         let mut left: Vec<FriendItem> = m.clone();
-        left.sort_by_key(|x| x.name.to_lowercase());
+        left.sort_by_key(|x| name_order(&x.name));
         let mut groups: Vec<MemberGroup> = Vec::new();
         for r in roles.iter().filter(|r| r.hoist && r.id != subnet_core::guild::EVERYONE) {
             let (inside, rest): (Vec<FriendItem>, Vec<FriendItem>) = left.into_iter().partition(|x| x.presence != "offline" && s.member_roles.get(x.id.as_str()).is_some_and(|l| l.contains(&r.id)));
@@ -1241,6 +1241,34 @@ pub const SERVICES: [(&str, &str); 10] = [
     ("github", "GitHub"), ("battlenet", "Battle.net"), ("epic", "Epic Games"), ("reddit", "Reddit"),
 ];
 
+/// Someone's roles on a server, highest first; @everyone is always last.
+fn card_roles(s: &subnet_core::userdata::Server, who: &str) -> Vec<RoleItem> {
+    let mut s = s.clone();
+    let mine = s.member_roles.get(who).cloned().unwrap_or_default();
+    subnet_core::guild::roles(&mut s).iter().filter(|r| r.id == subnet_core::guild::EVERYONE || mine.contains(&r.id)).map(|r| RoleItem { id: r.id.clone().into(), name: r.name.clone().into(), color: view::color(&r.color), everyone: r.id == subnet_core::guild::EVERYONE, ..Default::default() }).collect()
+}
+
+/// Order of names in the member list: signs first, then digits, then letters.
+fn name_order(name: &str) -> Vec<(u8, char)> {
+    name.to_lowercase().chars().map(|c| (if c.is_alphabetic() { 2 } else if c.is_numeric() { 1 } else { 0 }, c)).collect()
+}
+
+#[cfg(test)]
+mod member_tests {
+    use super::*;
+
+    #[test]
+    fn names_and_roles_are_in_order() {
+        let mut n = vec!["Zoe", "anna", "7up", "_max", "Ben", "42"];
+        n.sort_by_key(|x| name_order(x));
+        assert_eq!(n, ["_max", "42", "7up", "anna", "Ben", "Zoe"]);
+        let role = |id: &str| subnet_core::guild::Role { id: id.into(), name: id.into(), color: "#ff0000".into(), perms: 0, hoist: true, mentionable: false };
+        let mut s = subnet_core::userdata::Server { roles: vec![role(subnet_core::guild::EVERYONE), role("boss"), role("mod"), role("fan")], ..Default::default() };
+        s.member_roles.insert("me".into(), vec!["fan".into(), "boss".into()]);
+        assert_eq!(card_roles(&s, "me").iter().map(|r| r.id.to_string()).collect::<Vec<_>>(), ["boss", "fan", subnet_core::guild::EVERYONE]);
+    }
+}
+
 thread_local! {
     /// Services the server can link right now.
     static OAUTH_AVAIL: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -1266,6 +1294,15 @@ thread_local! {
     static BADGE_COUNTS: RefCell<Vec<(String, i64)>> = const { RefCell::new(Vec::new()) };
 }
 
+/// Someone who is not a friend, as the server shows them to everyone.
+fn stranger(acc: net::Account, l: net::Looks) -> social::Friend {
+    social::Friend {
+        id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "none".into(),
+        bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
+        ..Default::default()
+    }
+}
+
 fn sync_holders(ui: &AppWindow, token: &str) {
     let (w, token) = (ui.as_weak(), token.to_string());
     std::thread::spawn(move || {
@@ -1275,12 +1312,7 @@ fn sync_holders(ui: &AppWindow, token: &str) {
             let list: Vec<(String, social::Friend)> = list
                 .into_iter()
                 .map(|(badge, acc, l)| {
-                    let f = social::Friend {
-                        id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "none".into(),
-                        bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
-                        ..Default::default()
-                    };
-                    (badge, f)
+                    (badge, stranger(acc, l))
                 })
                 .collect();
             HOLDERS.with(|h| *h.borrow_mut() = list);
@@ -2191,7 +2223,7 @@ thread_local! {
 }
 
 fn tier_image(id: &str) -> Image {
-    TIER_IMAGES.with(|c| c.borrow_mut().entry(id.to_string()).or_insert_with(|| wallet::svg_image(id)).clone())
+    TIER_IMAGES.with(|c| c.borrow_mut().entry(id.to_string()).or_insert_with(|| wallet::badge_image(id)).clone())
 }
 
 /// Turns a tier ladder into items; `owned` decides per tier.
@@ -2201,7 +2233,7 @@ fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bo
     // the day a step came or comes: counted from when it started
     let when = |i: usize, t: &wallet::Tier| match start {
         Some(s) => {
-            let at = s + t.months as u64 * wallet::MONTH;
+            let at = if t.id.starts_with("age-") { wallet::age_day(s, t.months) } else { s + t.months as u64 * wallet::MONTH };
             let day = date_label(at);
             match (flags[i], at <= wallet::now()) {
                 (true, true) => format!("seit {day}"),
@@ -2214,7 +2246,7 @@ fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bo
     let items: Vec<TierItem> = tiers
         .iter()
         .enumerate()
-        .map(|(i, t)| TierItem { id: t.id.clone().into(), name: t.name.clone().into(), need: t.need.clone().into(), when: when(i, t).into(), months: t.months as i32, owned: flags[i], current: top == Some(i), img: tier_image(&t.id), fx: tier_art::fx(&t.id) })
+        .map(|(i, t)| TierItem { id: t.id.clone().into(), name: t.name.clone().into(), need: t.need.clone().into(), when: when(i, t).into(), months: t.months as i32, owned: flags[i], current: top == Some(i), img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, tiers.len()).into() })
         .collect();
     let cur = items[top.unwrap_or(0)].clone();
     (items, cur, top.map(|t| t + 1).unwrap_or(0))
@@ -2404,11 +2436,11 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
 
     let t = wallet::age_tiers();
     let (items, cur, r) = tier_items(&t, |_, x| age >= x.months, Some(me.created_at));
-    g.set_age_next(next_text(&t, r, age, "Die erste Stufe gibt es nach einem Monat mit deinem Konto.").into());
+    g.set_age_next(next_text(&t, r, age, "Die erste Stufe gibt es nach einem Jahr mit deinem Konto.").into());
     if cur.owned {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("age", "Konto-Alter", "#b08cff", &items, r, age, "Die erste Stufe gibt es nach einem Monat mit deinem Konto.", age_text(age)));
+    ladders.push(ladder("age", "Account-Alter", "#b08cff", &items, r, age, "Die erste Stufe gibt es nach einem Jahr mit deinem Konto.", age_text(age)));
     g.set_age_tiers(model(items));
     g.set_age_cur(cur);
 
@@ -2452,6 +2484,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         .iter()
         .enumerate()
         .map(|(i, (id, name, need))| TierItem {
+            rarity: badges::info(id).rarity.into(),
             id: (*id).into(), name: (*name).into(), need: (*need).into(),
             when: if i < stage { "freigeschaltet".into() } else { "vom SUBNET-Team".into() },
             months: i as i32 + 1, owned: i < stage, current: i + 1 == stage, img: tier_image(id), fx: 80 + i as i32,
@@ -2510,7 +2543,7 @@ pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
     let ages = wallet::age_tiers();
     if f.created > 0 {
         if let Some((i, t)) = ages.iter().enumerate().filter(|(_, t)| age >= t.months).last() {
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, ages.len()).into(), ..Default::default() });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Account-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, ages.len()).into(), ..Default::default() });
         }
     }
     for (kicker, list) in [("Fiber", wallet::fiber_tiers()), ("Fiber Classic", wallet::classic_tiers()), ("Uplink", wallet::uplink_tiers())] {
@@ -2525,7 +2558,9 @@ pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
 /// when the next step replaces the last.
 pub fn badge_key(b: &ProfileBadge) -> String {
     match b.kicker.as_str() {
-        "Konto-Alter" | "Fiber" | "Fiber Classic" | "Uplink" => format!("tier:{}", b.kicker),
+        // saved orders still use the old word
+        "Account-Alter" => "tier:Konto-Alter".into(),
+        "Fiber" | "Fiber Classic" | "Uplink" => format!("tier:{}", b.kicker),
         _ => b.id.to_string(),
     }
 }
@@ -2629,7 +2664,7 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
     let w = &d.wallet;
     let age = wallet::months_since(me.created_at);
     if let Some(t) = top(wallet::age_tiers(), &|_, t| age >= t.months) {
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Konto-Alter".into(), name: t.name.clone().into(), dur: t.need.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Account-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let fib = w.months("fiber");
     let fib_on = w.active("fiber").is_some();
@@ -3124,20 +3159,6 @@ fn screen(ui: &AppWindow) -> Option<(f32, f32, f32, f32)> {
         .flatten()
 }
 
-fn fit_screen(ui: &AppWindow, w: f32, h: f32) -> (f32, f32) {
-    match screen(ui) {
-        Some((_, _, sw, sh)) => (w.min(sw), h.min(sh)),
-        None => (w, h),
-    }
-}
-
-fn clamp_screen(ui: &AppWindow, x: f32, y: f32, w: f32, h: f32) -> (f32, f32) {
-    match screen(ui) {
-        Some((sx, sy, sw, sh)) => (x.clamp(sx, (sx + sw - w).max(sx)), y.clamp(sy, (sy + sh - h).max(sy))),
-        None => (x, y),
-    }
-}
-
 /// Where the big window was last: x, y, width, height (logical) and whether it was maximized.
 fn load_placement() -> Option<(f32, f32, f32, f32, bool)> {
     let t = fs::read_to_string(app_dir().join("window.txt")).ok()?;
@@ -3149,23 +3170,25 @@ fn load_placement() -> Option<(f32, f32, f32, f32, bool)> {
     Some((n(0)?, n(1)?, n(2)?.max(640.0), n(3)?.max(480.0), v[4] == "1"))
 }
 
-/// Puts the window back where it was, if that spot is still on a screen.
-fn restore_placement(ui: &AppWindow) -> bool {
+/// Is the title bar of a window at this spot reachable on one of the screens?
+fn on_screen(ui: &AppWindow, x: f32, y: f32) -> bool {
     use slint::winit_030::WinitWindowAccessor;
-    let Some((x, y, w, h, max)) = load_placement() else { return false };
-    let on_screen = ui
-        .window()
+    ui.window()
         .with_winit_window(|win| {
             win.available_monitors().any(|m| {
                 let sf = m.scale_factor();
                 let s = m.size().to_logical::<f32>(sf);
                 let p = m.position().to_logical::<f32>(sf);
-                // the title bar has to be reachable
                 x + 80.0 > p.x && x + 80.0 < p.x + s.width && y + 10.0 >= p.y && y + 10.0 < p.y + s.height
             })
         })
-        .unwrap_or(false);
-    if !on_screen {
+        .unwrap_or(false)
+}
+
+/// Puts the window back where it was, if that spot is still on a screen.
+fn restore_placement(ui: &AppWindow) -> bool {
+    let Some((x, y, w, h, max)) = load_placement() else { return false };
+    if !on_screen(ui, x, y) {
         return false;
     }
     ui.window().set_size(slint::LogicalSize::new(w, h));
@@ -3216,6 +3239,18 @@ fn center_window(ui: &AppWindow, w: f32, h: f32) {
         let (w, h) = (w.min(sw), h.min(sh));
         ui.window().set_size(slint::LogicalSize::new(w, h));
         ui.window().set_position(slint::LogicalPosition::new(sx + (sw - w) / 2.0, sy + (sh - h) / 2.0));
+    }
+}
+
+/// The small window (startup, sign-in) sits in the middle of where the big one was.
+fn place_small(ui: &AppWindow) {
+    let (w, h) = AUTH_SIZE;
+    match load_placement() {
+        Some((x, y, bw, bh, _)) if on_screen(ui, x, y) => {
+            ui.window().set_size(slint::LogicalSize::new(w, h));
+            ui.window().set_position(slint::LogicalPosition::new(x + (bw - w) / 2.0, (y + (bh - h) / 2.0).max(y)));
+        }
+        _ => center_window(ui, w, h),
     }
 }
 
@@ -3408,7 +3443,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
             if let Some(ui) = w.upgrade() {
-                if compact || !restore_placement(&ui) {
+                if compact {
+                    place_small(&ui);
+                } else if !restore_placement(&ui) {
                     center_window(&ui, w0, h0);
                 }
             }
@@ -3416,45 +3453,24 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let w = ui.as_weak();
-        let timer = Rc::new(slint::Timer::default());
-        let target = Rc::new(std::cell::Cell::new(None::<bool>));
+        // from the small sign-in window to the app and back, at once
         ui.on_morph(move |to_app| {
             let Some(ui) = w.upgrade() else { return };
-            if target.get() == Some(to_app) && timer.running() {
+            if ui.get_compact() != to_app {
                 return;
             }
-            if !to_app && ui.window().is_maximized() {
-                ui.window().set_maximized(false);
-            }
-            if !to_app && !ui.get_compact() && !timer.running() && target.get().is_none() && ui.window().size().width as f32 / ui.window().scale_factor() < 700.0 {
-                return;
-            }
-            target.set(Some(to_app));
-            if !to_app {
-                ui.set_compact(true);
-            }
-            let (tw, th) = if to_app { APP_SIZE } else { AUTH_SIZE };
-            let (tw, th) = fit_screen(&ui, tw, th);
-            let sf = ui.window().scale_factor();
-            let size = ui.window().size().to_logical(sf);
-            let pos = ui.window().position().to_logical(sf);
-            let (cx, cy) = (pos.x + size.width / 2.0, pos.y + size.height / 2.0);
-            let (tx, ty) = clamp_screen(&ui, cx - tw / 2.0, cy - th / 2.0, tw, th);
-            let start = std::time::Instant::now();
-            let (w2, t2) = (ui.as_weak(), timer.clone());
-            timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(12), move || {
-                let Some(ui) = w2.upgrade() else { return };
-                let k = (start.elapsed().as_secs_f32() / 0.42).min(1.0);
-                let e = 1.0 - (1.0 - k).powi(3);
-                ui.window().set_size(slint::LogicalSize::new(size.width + (tw - size.width) * e, size.height + (th - size.height) * e));
-                ui.window().set_position(slint::LogicalPosition::new(pos.x + (tx - pos.x) * e, pos.y + (ty - pos.y) * e));
-                if k >= 1.0 {
-                    if to_app {
-                        ui.set_compact(false);
-                    }
-                    t2.stop();
+            if to_app {
+                if !restore_placement(&ui) {
+                    center_window(&ui, APP_SIZE.0, APP_SIZE.1);
                 }
-            });
+                ui.set_compact(false);
+            } else {
+                save_placement(&ui);
+                ui.window().set_maximized(false);
+                ui.set_is_maximized(false);
+                ui.set_compact(true);
+                place_small(&ui);
+            }
         });
     }
 
@@ -5974,9 +5990,33 @@ fn main() -> Result<(), slint::PlatformError> {
         } else {
             data.friends.iter().find(|f| f.id == id.as_str()).map(|f| friends::item(&app, f, &data, &[]))
                 .or_else(|| HOLDERS.with(|h| h.borrow().iter().find(|(_, f)| f.id == id.as_str()).map(|(_, f)| friends::item(&app, f, &data, &[]))))
+                .or_else(|| ui.global::<Ui>().get_members().iter().find(|m| m.id == id))
         };
         let g = ui.global::<Ui>();
+        let here = (g.get_view() == "server").then(|| data.servers.iter().find(|s| s.id == app.server)).flatten().filter(|s| s.owner_id == id.as_str() || s.members.iter().any(|m| m == id.as_str()));
+        g.set_card_roles(model(here.map(|s| card_roles(s, &id)).unwrap_or_default()));
+        g.set_friend_msg("".into());
         if let Some(it) = item {
+            // a member you are not friends with: badges and bio come from the SUBNET server
+            if it.state == "member" {
+                let (w, name) = (ui.as_weak(), it.username.to_string());
+                std::thread::spawn(move || {
+                    let Ok((acc, l)) = net::user(&name) else { return };
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+                        let app = a.borrow();
+                        let Some(data) = app.data() else { return };
+                        let g = ui.global::<Ui>();
+                        let mut card = g.get_card();
+                        if card.id.as_str() != acc.id {
+                            return;
+                        }
+                        let full = friends::item(&app, &stranger(acc, l), &data, &[]);
+                        (card.badges, card.bio, card.accent) = (full.badges, full.bio, full.accent);
+                        g.set_card(card);
+                    });
+                });
+            }
             g.set_card(it);
             g.set_card_x(x);
             g.set_card_y(y);
@@ -6671,6 +6711,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             when: date_label(f["created_at"].as_i64().unwrap_or(0).max(0) as u64).into(),
                             version: f["version"].as_str().unwrap_or_default().into(),
                             open: f["state"].as_str() == Some("open"),
+                            state: f["state"].as_str().unwrap_or_default().into(),
                             video: size > 0,
                             size: format!("{:.1} MB", size as f64 / 1_048_576.0).replace('.', ",").into(),
                         }
@@ -6684,7 +6725,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(token) = my_token() else { return };
             let (id, w) = (id.to_string(), w.clone());
             std::thread::spawn(move || {
-                let _ = net::call("POST", &format!("/v1/mod/feedback/{id}/close"), Some(&token), Some(serde_json::json!({})));
+                let _ = net::call("POST", &format!("/v1/mod/feedback/{id}/close"), Some(&token), Some(serde_json::json!({ "ok": false })));
                 let _ = slint::invoke_from_event_loop(move || {
                     if let Some(ui) = w.upgrade() { ui.global::<Ui>().invoke_fb_refresh(); }
                 });
@@ -6718,12 +6759,13 @@ fn main() -> Result<(), slint::PlatformError> {
             let next = if have.iter().any(|b| b == "bughunter2" || b == "bughunter3") { "bughunter3" } else if have.iter().any(|b| b == "bughunter1") { "bughunter2" } else { "bughunter1" };
             let (account, report, w) = (account.to_string(), report.to_string(), w.clone());
             std::thread::spawn(move || {
-                let r = net::admin_act(&token, &account, "badge_add", next, 0, "");
-                let _ = net::call("POST", &format!("/v1/mod/feedback/{report}/close"), Some(&token), Some(serde_json::json!({})));
+                let badge = !account.is_empty();
+                let r = if badge { net::admin_act(&token, &account, "badge_add", next, 0, "") } else { Ok(()) };
+                let r = r.and_then(|_| net::call("POST", &format!("/v1/mod/feedback/{report}/close"), Some(&token), Some(serde_json::json!({ "ok": true }))).map(|_| ()));
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
-                    g.set_toast(match r { Ok(()) => "Bestätigt. Das Bug-Hunter-Abzeichen ist vergeben.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.set_toast(match r { Ok(()) if badge => "Angenommen. Das Bug-Hunter-Abzeichen ist vergeben.".into(), Ok(()) => "Angenommen.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
                     g.invoke_fb_refresh();
                     g.invoke_admin_refresh();
                 });
@@ -6776,9 +6818,11 @@ fn main() -> Result<(), slint::PlatformError> {
         let load = move |ui: &AppWindow| {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
             ui.global::<Ui>().set_admin_guilds_busy(true);
+            let id = ui.global::<Ui>().get_admin_guild_query().trim().to_string();
+            let path = if !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') { format!("/v1/admin/guilds?id={id}") } else { "/v1/admin/guilds".into() };
             let w = ui.as_weak();
             std::thread::spawn(move || {
-                let r = net::call("GET", "/v1/admin/guilds", Some(&token), None);
+                let r = net::call("GET", &path, Some(&token), None);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
@@ -6786,7 +6830,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     match r {
                         Ok(v) => {
                             g.set_admin_net_all(v["mode"].as_str() == Some("all"));
-                            let list: Vec<AdminGuild> = v["guilds"].as_array().cloned().unwrap_or_default().iter().map(|x| AdminGuild {
+                            let list: Vec<AdminGuild> = v["guilds"].as_array().cloned().unwrap_or_default().iter().filter(|x| x["id"].as_str() == Some(id.as_str()) || x["apply"].as_str().is_some_and(|a| !a.is_empty())).map(|x| AdminGuild {
                                 id: x["id"].as_str().unwrap_or_default().into(),
                                 name: x["name"].as_str().unwrap_or_default().into(),
                                 owner: x["owner"].as_str().unwrap_or_default().into(),
@@ -7421,7 +7465,9 @@ fn main() -> Result<(), slint::PlatformError> {
 
     // unpack the badge sheets now, so the first badge on screen does not stall a frame
     let g = ui.global::<Ui>();
-    let _ = (g.get_founder_sheet(), g.get_admin_sheet(), g.get_supporter_sheet(), g.get_creator_sheet());
+    g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());
+    g.on_badge_card(|id, rarity| tier_art::card(&id, &rarity).map(wallet::picture).unwrap_or_default());
+    let _ = (g.get_founder_sheet(), g.get_admin_sheet(), g.get_shine_sheet(), g.get_creator_sheet());
     devshot::start(&ui);
     let _tray = tray::start(&ui);
     let hidden = _tray.is_some() && std::env::args().any(|a| a == "--minimized");

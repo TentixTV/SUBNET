@@ -6,9 +6,9 @@ import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widg
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
-import { BadgeItem, TierItem, LadderInfo } from "types.slint";
+import { BadgeItem, TierItem, LadderInfo, ProfileBadge } from "types.slint";
 import { BadgeIcon } from "badge.slint";
-import { BadgeRow } from "badgerow.slint";
+import { BadgeRow, PeekEye } from "badgerow.slint";
 import { BadgeArranger } from "arrange.slint";
 import { RarityTag, Rarity } from "rarity.slint";
 import { Standing, StandingTrack } from "standing.slint";
@@ -204,6 +204,7 @@ component BadgeTile inherits Rectangle {
     in property <image> img;
     in property <float> progress: -1;
     in property <color> tone: #7c4dff;
+    in property <ProfileBadge> card;
     callback pick();
     width: 64px;
     height: 64px;
@@ -223,6 +224,7 @@ component BadgeTile inherits Rectangle {
         changed has-hover => { if self.has-hover { root.pick(); } }
         clicked => { root.pick(); }
     }
+    PeekEye { x: 2px; y: 2px; b: card; }
 }
 
 component RarityPill inherits Rectangle {
@@ -266,6 +268,7 @@ component BadgesPage inherits VerticalLayout {
                         on: sel == i;
                         owned: b.owned;
                         bid: b.id;
+                        card: { id: b.id, name: b.name, sub: b.desc, rarity: b.rarity };
                         pick => { sel = i; }
                     }
                     for l[j] in Ui.ladders: BadgeTile {
@@ -277,6 +280,8 @@ component BadgesPage inherits VerticalLayout {
                         img: l.owned ? l.cur.img : l.next.img;
                         progress: l.progress;
                         tone: l.tone;
+                        property <TierItem> step: l.owned ? l.cur : l.next;
+                        card: { id: step.id, kicker: l.title, name: step.name, sub: l.sub != "" ? l.sub : step.need, has-img: l.key != "bug", img: step.img, fx: step.fx, rarity: step.rarity };
                         pick => { sel = nteam + j; }
                     }
                 }
@@ -347,6 +352,12 @@ component BadgesPage inherits VerticalLayout {
                         }
                     }
                 }
+                if is-ladder && lad.key != "age": Rectangle {
+                    x: parent.width - self.width - 16px; y: 16px;
+                    width: rw.preferred-width + 24px; height: 28px; border-radius: 14px;
+                    background: #ffc24d24; border-width: 1px; border-color: #ffc24d70;
+                    rw := Text { text: "Rework bald"; color: #ffc24d; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
                 ll := VerticalLayout {
                     visible: is-ladder;
                     y: 0;
@@ -416,6 +427,7 @@ component BadgesPage inherits VerticalLayout {
                             border-radius: 12px;
                             background: t.current ? lad.tone.with-alpha(0.14) : transparent;
                             BadgeIcon { y: 6px; size: 40px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.3; }
+                            PeekEye { x: 2px; y: 4px; b: { id: t.id, kicker: lad.title, name: t.name, sub: t.need, has-img: lad.key != "bug", img: t.img, fx: t.fx, rarity: t.rarity }; }
                             if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
                             Text { x: 4px; y: 48px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
                             if lad.key == "age": Text { x: 4px; y: 63px; width: parent.width - 8px; text: "(" + t.need + ")"; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: center; overflow: elide; }
@@ -877,7 +889,7 @@ export component Settings inherits Rectangle {
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: "Server" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
+              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",

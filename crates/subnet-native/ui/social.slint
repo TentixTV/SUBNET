@@ -134,7 +134,7 @@ component MemberRow inherits Rectangle {
     opacity: m.presence == "offline" ? 0.5 : 1;
     t := TouchArea {
         mouse-cursor: pointer;
-        clicked => { if !m.me && m.state == "friend" { Ui.open-dm(m.id); } else if !m.me { Ui.open-profile(m.id); } }
+        clicked => { Ui.open-card(m.id, root.absolute-position.x - 350px, root.absolute-position.y - 40px); }
         pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                 Ui.ctx-id = m.id; Ui.ctx-name = m.name; Ui.ctx-owner = m.me;
@@ -253,6 +253,22 @@ export component UserCard inherits Rectangle {
             if f.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
             if f.act-kind != "": Rectangle { height: 8px; }
             if f.act-kind != "": ActivityCard { compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
+            if Ui.card-roles.length > 0: Rectangle { height: 8px; }
+            if Ui.card-roles.length > 0: Text { text: Ui.card-roles.length == 1 ? "Rolle" : "Rollen"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+            if Ui.card-roles.length > 0: FlexboxLayout {
+                spacing: 6px;
+                padding-top: 2px;
+                for r in Ui.card-roles: Rectangle {
+                    width: min(300px, rn.preferred-width + 30px);
+                    height: 26px;
+                    border-radius: 8px;
+                    background: Theme.raised;
+                    border-width: 1px;
+                    border-color: Theme.line-strong;
+                    Rectangle { x: 8px; width: 10px; height: 10px; border-radius: 5px; background: r.everyone ? Theme.mist-dim : r.color; }
+                    rn := Text { x: 23px; width: parent.width - 30px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 12.5px; font-weight: 600; overflow: elide; vertical-alignment: center; }
+                }
+            }
             if !f.me && f.days > 0: Rectangle { height: 8px; }
             if !f.me && f.days > 0: Rectangle {
                 height: 58px;
@@ -262,9 +278,14 @@ export component UserCard inherits Rectangle {
                 Text { x: 14px; y: 30px; text: f.since + "  (" + f.days + (f.days == 1 ? " Tag)" : " Tage)"); color: Theme.starlight; font-size: 14px; }
             }
             if !f.me && !(Ui.view == "dm" && Ui.dm-id == f.id): Rectangle { height: 10px; }
-            if !f.me && !(Ui.view == "dm" && Ui.dm-id == f.id): Btn { icon: Icons.chat; text: "Nachricht schreiben"; clicked => { Ui.card-open = false; Ui.open-dm(f.id); } }
-            if !f.test: Rectangle { height: 8px; }
-            if !f.test: Btn { kind: "ghost"; icon: Icons.user; text: "Ganzes Profil ansehen"; clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
+            if !f.me && !(Ui.view == "dm" && Ui.dm-id == f.id): Btn {
+                icon: f.state == "member" ? Icons.user : Icons.chat;
+                text: f.state == "member" ? "Freundschaftsanfrage senden" : "Nachricht schreiben";
+                clicked => { if f.state == "member" { Ui.add-friend(f.username); } else { Ui.card-open = false; Ui.open-dm(f.id); } }
+            }
+            if f.state == "member" && Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 12.5px; wrap: word-wrap; }
+            if !f.test && f.state != "member": Rectangle { height: 8px; }
+            if !f.test && f.state != "member": Btn { kind: "ghost"; icon: Icons.user; text: "Ganzes Profil ansehen"; clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
         }
     }
 }

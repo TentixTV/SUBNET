@@ -384,11 +384,8 @@ pub struct Tier {
     pub rarity: &'static str,
 }
 
-const AGE_NAMES: [&str; 15] = [
-    "Funke", "Glut", "Komet", "Mond", "Nebel", "Stern", "Pulsar",
-    "Quasar", "Nova", "Supernova", "Galaxie", "Sternhaufen", "Ringplanet", "Ereignishorizont", "Unendlich",
-];
-const AGE_MONTHS: [u32; 15] = [1, 2, 3, 6, 9, 12, 24, 36, 48, 60, 72, 84, 96, 108, 120];
+/// One tree for every year, from 1 to 10.
+const AGE_NAMES: [&str; 10] = ["Keimling", "Jungtrieb", "Jadewächter", "Emerbaum", "Aetherblüte", "Sylvaris", "Vespera", "Noryax", "Crimsonbaum", "Gezeitenbaum"];
 const FIBER_NAMES: [&str; 9] = ["Fiber", "Fiber Bronze", "Fiber Silber", "Fiber Gold", "Fiber Platin", "Fiber Diamant", "Fiber Smaragd", "Fiber Rubin", "Fiber Opal"];
 const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
 /// Fiber Classic has one badge and no ladder.
@@ -412,7 +409,7 @@ pub fn span(months: u32) -> String {
 }
 
 pub fn age_tiers() -> Vec<Tier> {
-    AGE_NAMES.iter().zip(AGE_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("age-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
+    AGE_NAMES.iter().zip(1u32..).map(|(n, y)| Tier { id: format!("age-{y}"), name: n.to_string(), need: span(y * 12), months: y * 12, rarity: "" }).collect()
 }
 
 pub fn fiber_tiers() -> Vec<Tier> {
@@ -427,18 +424,55 @@ pub fn uplink_tiers() -> Vec<Tier> {
     UPLINK_MONTHS.iter().enumerate().map(|(i, m)| Tier { id: format!("uplink-{}", i + 1), name: format!("Uplink {}", span(*m)), need: span(*m), months: *m, rarity: "" }).collect()
 }
 
-/// Whole months since a timestamp.
-pub fn months_since(ts: u64) -> u32 {
-    (now().saturating_sub(ts) / MONTH) as u32
+fn local(ts: u64) -> chrono::DateTime<chrono::Local> {
+    chrono::DateTime::from_timestamp(ts as i64, 0).unwrap_or_default().with_timezone(&chrono::Local)
 }
 
-pub fn svg_image(id: &str) -> slint::Image {
+/// Whole calendar months since a timestamp: an account from the 14th gets a month older every 14th.
+pub fn months_since(ts: u64) -> u32 {
+    let (a, b) = (local(ts).date_naive(), local(now()).date_naive());
+    (0..).take_while(|m| after_months(a, m + 1) <= b).count() as u32
+}
+
+fn after_months(d: chrono::NaiveDate, months: u32) -> chrono::NaiveDate {
+    d.checked_add_months(chrono::Months::new(months)).unwrap_or(chrono::NaiveDate::MAX)
+}
+
+/// The day an account made at `ts` is that many months old.
+pub fn age_day(ts: u64, months: u32) -> u64 {
+    local(ts).checked_add_months(chrono::Months::new(months)).map(|d| d.timestamp().max(0) as u64).unwrap_or(ts)
+}
+
+/// Unpacks a picture that comes with the app.
+pub fn picture(bytes: &[u8]) -> slint::Image {
+    let Ok(i) = image::load_from_memory(bytes) else { return Default::default() };
+    let i = i.to_rgba8();
+    slint::Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(i.as_raw(), i.width(), i.height()))
+}
+
+pub fn badge_image(id: &str) -> slint::Image {
+    if let Some(b) = crate::tier_art::small(id) {
+        return picture(b);
+    }
     crate::tier_art::svg(id).or_else(|| crate::badges::art(id)).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
 }
 
 #[cfg(test)]
 mod gift_tests {
     use super::*;
+
+    #[test]
+    fn age_follows_the_calendar() {
+        let d = |y, m, d| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        assert_eq!(after_months(d(2018, 2, 18), 106), d(2026, 12, 18));
+        assert_eq!(after_months(d(2024, 1, 31), 1), d(2024, 2, 29));
+        for m in [0, 1, 11, 12, 106, 120] {
+            let made = (chrono::Local::now() - chrono::Months::new(m)).timestamp() as u64;
+            assert!(months_since(made) == m || months_since(made) == m.saturating_sub(1), "{m}");
+        }
+        assert_eq!(months_since(now() + 5000), 0);
+        assert_eq!(age_tiers().last().map(|t| (t.months, t.need.clone())), Some((120, "10 Jahre".to_string())));
+    }
 
     #[test]
     fn codes_get_dashes_and_plans_cost() {

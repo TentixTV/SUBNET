@@ -31,6 +31,10 @@ fn icon() -> Option<tray_icon::Icon> {
 fn bring_back(ui: &AppWindow) {
     let _ = ui.show();
     ui.window().set_minimized(false);
+    // started in the background: the window opens for the first time now
+    if ui.get_signed_in() && ui.get_compact() && !ui.get_intro() {
+        ui.invoke_morph(true);
+    }
     ui.window().with_winit_window(|win| win.focus_window());
 }
 
