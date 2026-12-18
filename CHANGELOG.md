@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-28-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-29-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.003**](docs/changelog/v0.4.003.md) | 18.12.2026 | Abzeichen ohne Ruckeln |
 | klein | [**v0.4.002**](docs/changelog/v0.4.002.md) | 18.12.2026 | Vier Team-Abzeichen, die leben |
 | klein | [**v0.4.001**](docs/changelog/v0.4.001.md) | 17.12.2026 | Kescher, AutoMod und ein echter Sternenhimmel |
 | **GROSS** | [**v0.4.000**](docs/changelog/v0.4.000.md) | 17.12.2026 | Server, die allen gehören |
@@ -142,6 +143,13 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.003](docs/changelog/v0.4.003.md)
+
+### Abzeichen
+- Die Seite mit den Abzeichen läuft flüssiger: Die Animationen werden nur noch einmal geladen und nicht mehr bei jedem Überfahren.
+- **Founder**, **Administrator**, **Supporter** und **Creator** bewegen sich mit 60 Bildern pro Sekunde.
+
 
 ## [v0.4.002](docs/changelog/v0.4.002.md)
 

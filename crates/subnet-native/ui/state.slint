@@ -25,6 +25,13 @@ export global Ui {
     in-out property <string> spam-filter-label: "Nachrichten von Fremden";
     in-out property <string> version;
 
+    // ---- badge motion
+    // here and not in the badge, so each sheet is unpacked once and shared: they are too big for the image cache
+    in-out property <image> founder-sheet: @image-url("badges/founder-flow.png");
+    in-out property <image> admin-sheet: @image-url("badges/admin-flow.png");
+    in-out property <image> supporter-sheet: @image-url("badges/team-supporter-flow.png");
+    in-out property <image> creator-sheet: @image-url("badges/creator-flow.png");
+
     // ---- navigation
     in-out property <string> view: "home"; // home | server | discover | dm
     in-out property <string> home-page: "friends"; // friends | requests | fiber

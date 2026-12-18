@@ -7419,6 +7419,9 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+    // unpack the badge sheets now, so the first badge on screen does not stall a frame
+    let g = ui.global::<Ui>();
+    let _ = (g.get_founder_sheet(), g.get_admin_sheet(), g.get_supporter_sheet(), g.get_creator_sheet());
     devshot::start(&ui);
     let _tray = tray::start(&ui);
     let hidden = _tray.is_some() && std::env::args().any(|a| a == "--minimized");

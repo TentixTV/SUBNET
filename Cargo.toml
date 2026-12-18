@@ -3,15 +3,17 @@ resolver = "2"
 members = ["crates/subnet-core", "crates/subnet-native", "crates/subnet-installer", "crates/subnet-server"]
 
 [workspace.package]
-version = "0.4.2"
+version = "0.4.3"
 edition = "2021"
 authors = ["Sandro (TentixTV)"]
 license-file = "LICENSE"
 publish = false
 
+# shortcut: quick release builds, bigger exe. For the final v1 go back to codegen-units = 1, lto = true
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 16
+lto = false
+incremental = true
 opt-level = "s"
 panic = "abort"
 strip = true
