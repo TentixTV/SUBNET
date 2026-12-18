@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-27-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-28-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.002**](docs/changelog/v0.4.002.md) | 18.12.2026 | Vier Team-Abzeichen, die leben |
 | klein | [**v0.4.001**](docs/changelog/v0.4.001.md) | 17.12.2026 | Kescher, AutoMod und ein echter Sternenhimmel |
 | **GROSS** | [**v0.4.000**](docs/changelog/v0.4.000.md) | 17.12.2026 | Server, die allen gehören |
 
@@ -141,6 +142,18 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.002](docs/changelog/v0.4.002.md)
+
+### Abzeichen
+- **Founder** hat ein neues Logo mit lila Schein. Ein Lichtstreifen fährt darüber, danach fliegt ein Stern von hinten genau durch die Lücke in der Mitte auf dich zu.
+- **Administrator** hat ein neues Logo: rote Kristallflügel mit einem ruhigen Lichtstreifen.
+- **Creator** hat ein neues Logo, das fließt: Der kleine Stern springt in die Lücke, die Flüssigkeit schwappt los, dann ruht alles wieder.
+- **Supporter** hat ein neues Logo: ein Rettungsring mit ruhigem Lichtstreifen.
+- Bei allen vier leuchtet jetzt sanft der Umriss statt eines runden Scheins dahinter.
+- **Bug Hunter** 1 bis 3 sind neu gezeichnet: Kescher in Grün, Blau und Gold mit leuchtendem Käfer im Netz.
+- **Developer** ist neu gezeichnet: `</>` in Blau.
+
 
 ## [v0.4.001](docs/changelog/v0.4.001.md)
 

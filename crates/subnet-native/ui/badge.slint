@@ -9,7 +9,8 @@ export component BadgeIcon inherits Rectangle {
     // tens: animation family of a tier badge, ones: how lively (see tier_art.rs)
     in property <int> fx;
     // these always move a little, wherever they are shown
-    property <bool> sheen: id == "founder" || id == "admin";
+    // badges made from a picture: they hold still, glow along their outline and have their own motion
+    property <bool> sheen: id == "founder" || id == "admin" || id == "creator" || id == "team-supporter";
     property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime" || id == "shard" || sheen) && !has-img && !Theme.calm;
     property <bool> show: live && !Theme.calm;
     property <float> clock: show || alive ? animation-tick() / 1ms : 0;
@@ -21,7 +22,7 @@ export component BadgeIcon inherits Rectangle {
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
     property <string> fam: fx >= 80 ? "bugs" : fx >= 70 ? "partner" : fx >= 60 ? "verify" : fx >= 50 ? "radar" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
-        : sheen ? "sheen" : id == "moderator" || id == "developer" || id == "team-supporter" || id == "creator" ? "pulse" : id == "supporter" || id == "founder-friend" ? "hearts"
+        : sheen ? "sheen" : id == "moderator" || id == "developer" ? "pulse" : id == "supporter" || id == "founder-friend" ? "hearts"
         : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
         : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
         : has-img ? "stars" : "radar";
@@ -51,7 +52,7 @@ export component BadgeIcon inherits Rectangle {
     height: size;
 
     // a soft light behind every live badge, in its own colour
-    if show && fam != "aurora": Rectangle {
+    if show && fam != "aurora" && fam != "sheen": Rectangle {
         property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.12deg);
         x: (size - self.width) / 2;
         y: (size - self.height) / 2;
@@ -60,14 +61,44 @@ export component BadgeIcon inherits Rectangle {
         border-radius: self.width / 2;
         background: @radial-gradient(circle, tone.with-alpha(0.22 + 0.1 * k) 0%, tone.with-alpha(0) 70%);
     }
-    // Founder and admin: a soft glow, it also shines through the gaps
-    if sheen && alive: Rectangle {
+    // a calm light that follows the outline
+    if sheen && alive: Image {
         x: (size - self.width) / 2;
         y: (size - self.height) / 2;
-        width: size * 1.3;
+        width: size * 1.4;
         height: self.width;
-        border-radius: self.width / 2;
-        background: @radial-gradient(circle, tone.with-alpha((id == "admin" ? 0.22 : 0.5) + 0.1 * Math.sin(clock * 0.1deg)) 0%, tone.with-alpha(id == "admin" ? 0.1 : 0.22) 45%, tone.with-alpha(0) 70%);
+        source: id == "admin" ? @image-url("badges/admin-glow.png") : id == "creator" ? @image-url("badges/creator-glow.png") : id == "team-supporter" ? @image-url("badges/team-supporter-glow.png") : @image-url("badges/founder-glow.png");
+        colorize: tone;
+        opacity: 0.42 + 0.1 * Math.sin(clock * 0.08deg);
+    }
+    // Creator: the small star flies behind the liquid into the gap, which makes it slosh, and
+    // flies home again; then everything rests as drawn. A bit too big, so the gap is filled.
+    if id == "creator" && alive: Image {
+        property <float> t: Math.mod(clock, 7000);
+        property <float> k: t < 900 ? ease-in-out(t / 900) : t < 2700 ? 1 : t < 3800 ? 1 - ease-in-out((t - 2700) / 1100) : 0;
+        pure function ease-in-out(v: float) -> float { return v * v * (3 - 2 * v); }
+        width: size * (0.22 + 0.135 * k);
+        height: size * (0.243 + 0.103 * k);
+        // a small arc, so it drops in from above
+        x: size * (0.882 - 0.305 * k + 0.05 * Math.sin(k * 180deg)) - self.width / 2;
+        y: size * (0.137 + 0.522 * k - 0.05 * Math.sin(k * 180deg)) - self.height / 2;
+        source: @image-url("badges/creator-star.png");
+        image-fit: fill;
+    }
+    // 32 pictures of the sloshing liquid, each one fading into the next
+    for i in (id == "creator" && alive ? 2 : 0): Image {
+        property <float> f: Math.clamp((Math.mod(clock, 7000) - 850) / 2900, 0, 1) * 31;
+        property <int> n: min(31, Math.floor(f) + i);
+        x: -0.1 * size;
+        y: -0.1 * size;
+        width: size * 1.2;
+        height: self.width;
+        source: @image-url("badges/creator-flow.png");
+        source-clip-x: Math.mod(n, 8) * 168;
+        source-clip-y: Math.floor(n / 8) * 168;
+        source-clip-width: 168;
+        source-clip-height: 168;
+        opacity: i == 0 ? 1 : f - Math.floor(f);
     }
     // Moderator: rings that go out like a shield pulse
     for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
@@ -276,6 +307,7 @@ export component BadgeIcon inherits Rectangle {
         background: @radial-gradient(circle, #8f7bff.with-alpha(0.32 + 0.18 * k) 0%, #45b4ff.with-alpha(0.08) 45%, #8f7bff.with-alpha(0) 70%);
     }
     Image {
+        visible: id != "creator" || !alive;
         // breathes a little while it is shown big and live; the sheen badges hold still for their effects
         property <float> breath: show && id != "schwimmer" && !sheen ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
@@ -288,8 +320,8 @@ export component BadgeIcon inherits Rectangle {
             : id == "moderator" ? @image-url("badges/moderator.svg")
             : id == "admin" ? @image-url("badges/admin.png")
             : id == "developer" ? @image-url("badges/developer.svg")
-            : id == "team-supporter" ? @image-url("badges/team-supporter.svg")
-            : id == "creator" ? @image-url("badges/creator.svg")
+            : id == "team-supporter" ? @image-url("badges/team-supporter.png")
+            : id == "creator" ? @image-url("badges/creator.png")
             : id == "supporter" ? @image-url("badges/supporter.svg")
             : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
             : id == "bughunter2" ? @image-url("badges/bughunter2.svg")
@@ -320,47 +352,40 @@ export component BadgeIcon inherits Rectangle {
             : id == "shard" ? @image-url("badges/shard.png")
             : @image-url("badges/alpha.svg");
     }
-    // Founder and admin: a sheen every 5 s. The founder's star then lights up, sends out
-    // one wave, and the small stars light up together when the wave reaches them.
-    if sheen && alive: Rectangle {
-        property <image> art: id == "admin" ? @image-url("badges/admin.png") : @image-url("badges/founder.png");
-        property <color> glint: id == "admin" ? #ff9aa8 : #b98aff;
+    // Founder, admin and supporter: a sheen every 5 s. Then the founder's star comes from far behind,
+    // fits the gap exactly, flies on towards you and leaves a wave behind.
+    if sheen && id != "creator" && alive: Rectangle {
+        property <image> art: id == "admin" ? @image-url("badges/admin.png") : id == "team-supporter" ? @image-url("badges/team-supporter.png") : @image-url("badges/founder.png");
+        property <color> glint: id == "admin" ? #ff9aa8 : id == "team-supporter" ? #ffd0a0 : #b98aff;
         property <float> slot: Math.mod(clock, 5000) / 5000;
         property <float> sh: slot / 0.28 * 1.5 - 0.25;
-        // 0..1 through the part after the sheen
-        property <float> ph: max(0, (slot - 0.3) / 0.7);
-        property <float> star: ph < 0.4 ? Math.sin(ph / 0.4 * 180deg) : 0;
-        property <float> w: Math.clamp((ph - 0.2) / 0.5, 0, 1);
-        property <float> far: ph > 0.5 && ph < 0.95 ? Math.sin((ph - 0.5) / 0.45 * 180deg) : 0;
+        // -1 far behind, 0 exactly in the gap, 1 gone past you
+        property <float> fly: Math.clamp((slot - 0.58) / 0.24, -1, 1);
+        property <float> w: Math.clamp((slot - 0.58) / 0.34, 0, 1);
         width: size;
         height: size;
         if id == "founder": Image {
             width: size; height: size;
             source: art;
-            colorize: @radial-gradient(circle, tone.with-alpha(0.22 + 0.5 * star) 0%, tone.with-alpha(0.14) 40%, tone.with-alpha(0.06) 75%);
+            colorize: @radial-gradient(circle, tone.with-alpha(0.22 + 0.4 * (1 - fly * fly)) 0%, tone.with-alpha(0.14) 40%, tone.with-alpha(0.06) 75%);
         }
         if id == "founder" && w > 0 && w < 1: Image {
             width: size; height: size;
             source: art;
             colorize: @radial-gradient(circle, glint.with-alpha(0) Math.clamp(w - 0.22, 0, 1) * 100%, glint.with-alpha(0.85 * (1 - w)) w * 100%, glint.with-alpha(0) Math.clamp(w + 0.1, 0, 1) * 100%);
         }
-        // the first one fills the star cut out of the middle
-        for s[i] in id == "founder" ? [{ x: 0.5, y: 0.5 }, { x: 0.16, y: 0.2 }, { x: 0.84, y: 0.8 }, { x: 0.86, y: 0.22 }, { x: 0.14, y: 0.78 }] : []: Path {
-            property <float> on: i == 0 ? star : far;
-            x: size * s.x - self.width / 2;
-            y: size * s.y - self.height / 2;
-            width: size * (i == 0 ? 0.216 : 0.08 + 0.08 * on);
+        if id == "founder" && fly > -1 && fly < 1: Image {
+            x: (size - self.width) / 2;
+            y: (size - self.height) / 2;
+            width: size * 0.3 * (fly < 0 ? 1 - 0.95 * fly * fly : 1 + 1.3 * fly * fly);
             height: self.width;
-            viewbox-width: 16;
-            viewbox-height: 16;
-            commands: "M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z";
-            fill: i == 0 ? #ffffff : #c9a6ff;
-            opacity: on;
+            source: @image-url("badges/founder-star.png");
+            opacity: fly < 0 ? 1 - fly * fly * fly * fly : (1 - fly) * (1 - fly) * (1 + 2 * fly);
         }
         if slot < 0.28: Image {
             width: size; height: size;
             source: art;
-            opacity: id == "admin" ? 0.5 : 1;
+            opacity: id == "founder" ? 1 : 0.5;
             colorize: @linear-gradient(115deg, glint.with-alpha(0) Math.clamp(sh - 0.22, 0, 1) * 100%, glint.with-alpha(0.75) Math.clamp(sh - 0.08, 0, 1) * 100%, #ffffff Math.clamp(sh, 0, 1) * 100%, glint.with-alpha(0.75) Math.clamp(sh + 0.08, 0, 1) * 100%, glint.with-alpha(0) Math.clamp(sh + 0.22, 0, 1) * 100%);
         }
     }
