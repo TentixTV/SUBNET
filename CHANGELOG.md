@@ -148,7 +148,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 ### Abzeichen
 - **Founder** hat ein neues Logo mit lila Schein. Ein Lichtstreifen fährt darüber, danach fliegt ein Stern von hinten genau durch die Lücke in der Mitte auf dich zu.
 - **Administrator** hat ein neues Logo: rote Kristallflügel mit einem ruhigen Lichtstreifen.
-- **Creator** hat ein neues Logo, das fließt: Der kleine Stern springt in die Lücke, die Flüssigkeit schwappt los, dann ruht alles wieder.
+- **Creator** hat ein neues Logo, das fließt: Der Stern schmilzt, tropft hinein, spritzt wieder heraus und formt sich neu.
 - **Supporter** hat ein neues Logo: ein Rettungsring mit ruhigem Lichtstreifen.
 - Bei allen vier leuchtet jetzt sanft der Umriss statt eines runden Scheins dahinter.
 - **Bug Hunter** 1 bis 3 sind neu gezeichnet: Kescher in Grün, Blau und Gold mit leuchtendem Käfer im Netz.

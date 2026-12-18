@@ -71,34 +71,19 @@ export component BadgeIcon inherits Rectangle {
         colorize: tone;
         opacity: 0.42 + 0.1 * Math.sin(clock * 0.08deg);
     }
-    // Creator: the small star flies behind the liquid into the gap, which makes it slosh, and
-    // flies home again; then everything rests as drawn. A bit too big, so the gap is filled.
+    // Creator: 336 pictures of liquid at 60 a second. The star melts, drops in, splashes back
+    // out and takes its shape again; the last picture leads into the first.
     if id == "creator" && alive: Image {
-        property <float> t: Math.mod(clock, 7000);
-        property <float> k: t < 900 ? ease-in-out(t / 900) : t < 2700 ? 1 : t < 3800 ? 1 - ease-in-out((t - 2700) / 1100) : 0;
-        pure function ease-in-out(v: float) -> float { return v * v * (3 - 2 * v); }
-        width: size * (0.22 + 0.135 * k);
-        height: size * (0.243 + 0.103 * k);
-        // a small arc, so it drops in from above
-        x: size * (0.882 - 0.305 * k + 0.05 * Math.sin(k * 180deg)) - self.width / 2;
-        y: size * (0.137 + 0.522 * k - 0.05 * Math.sin(k * 180deg)) - self.height / 2;
-        source: @image-url("badges/creator-star.png");
-        image-fit: fill;
-    }
-    // 32 pictures of the sloshing liquid, each one fading into the next
-    for i in (id == "creator" && alive ? 2 : 0): Image {
-        property <float> f: Math.clamp((Math.mod(clock, 7000) - 850) / 2900, 0, 1) * 31;
-        property <int> n: min(31, Math.floor(f) + i);
+        property <int> n: Math.mod(Math.floor(clock * 0.06), 336);
         x: -0.1 * size;
         y: -0.1 * size;
         width: size * 1.2;
         height: self.width;
         source: @image-url("badges/creator-flow.png");
-        source-clip-x: Math.mod(n, 8) * 168;
-        source-clip-y: Math.floor(n / 8) * 168;
-        source-clip-width: 168;
-        source-clip-height: 168;
-        opacity: i == 0 ? 1 : f - Math.floor(f);
+        source-clip-x: Math.mod(n, 28) * 144;
+        source-clip-y: Math.floor(n / 28) * 144;
+        source-clip-width: 144;
+        source-clip-height: 144;
     }
     // Moderator: rings that go out like a shield pulse
     for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
@@ -374,13 +359,18 @@ export component BadgeIcon inherits Rectangle {
             source: art;
             colorize: @radial-gradient(circle, glint.with-alpha(0) Math.clamp(w - 0.22, 0, 1) * 100%, glint.with-alpha(0.85 * (1 - w)) w * 100%, glint.with-alpha(0) Math.clamp(w + 0.1, 0, 1) * 100%);
         }
+        // 144 pictures of the flight, 60 a second: a resized image would jump from pixel to pixel
         if id == "founder" && fly > -1 && fly < 1: Image {
+            property <int> n: min(143, Math.floor((fly + 1) * 72));
             x: (size - self.width) / 2;
             y: (size - self.height) / 2;
-            width: size * 0.3 * (fly < 0 ? 1 - 0.95 * fly * fly : 1 + 1.3 * fly * fly);
+            width: size * 0.69;
             height: self.width;
             source: @image-url("badges/founder-star.png");
-            opacity: fly < 0 ? 1 - fly * fly * fly * fly : (1 - fly) * (1 - fly) * (1 + 2 * fly);
+            source-clip-x: Math.mod(n, 12) * 96;
+            source-clip-y: Math.floor(n / 12) * 96;
+            source-clip-width: 96;
+            source-clip-height: 96;
         }
         if slot < 0.28: Image {
             width: size; height: size;
