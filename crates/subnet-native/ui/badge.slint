@@ -25,7 +25,7 @@ export component BadgeIcon inherits Rectangle {
         : id == "verified" ? "verify" : id == "partner" ? "partner" : id == "fiber-lifetime" ? "aurora" : id == "schwimmer" ? "water"
         : has-img ? "stars" : "radar";
     property <int> bugs: fx >= 80 ? lvl + 1 : id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
-    property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #e09a5a)
+    property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #3df0a0)
         : id == "founder" ? #ffbf4d
         : id == "moderator" ? #7c6cff
         : id == "admin" ? #ff3d5a
@@ -34,7 +34,7 @@ export component BadgeIcon inherits Rectangle {
         : id == "creator" ? #ff4fd8
         : id == "supporter" || id == "founder-friend" ? #ff5fc0
         : id == "beta" ? #c88bff
-        : id == "bughunter1" ? #e09a5a
+        : id == "bughunter1" ? #3df0a0
         : id == "bughunter2" ? #8fe3ff
         : id == "partner" || fam == "partner" ? #ff6fbf
         : id == "fiber-lifetime" ? #ffcf6b
