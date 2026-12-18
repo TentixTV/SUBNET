@@ -67,7 +67,7 @@ export component BadgeIcon inherits Rectangle {
         width: size * 1.3;
         height: self.width;
         border-radius: self.width / 2;
-        background: @radial-gradient(circle, tone.with-alpha(0.5 + 0.15 * Math.sin(clock * 0.1deg)) 0%, tone.with-alpha(0.22) 45%, tone.with-alpha(0) 70%);
+        background: @radial-gradient(circle, tone.with-alpha((id == "admin" ? 0.22 : 0.5) + 0.1 * Math.sin(clock * 0.1deg)) 0%, tone.with-alpha(id == "admin" ? 0.1 : 0.22) 45%, tone.with-alpha(0) 70%);
     }
     // Moderator: rings that go out like a shield pulse
     for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
@@ -276,12 +276,12 @@ export component BadgeIcon inherits Rectangle {
         background: @radial-gradient(circle, #8f7bff.with-alpha(0.32 + 0.18 * k) 0%, #45b4ff.with-alpha(0.08) 45%, #8f7bff.with-alpha(0) 70%);
     }
     Image {
-        // breathes a little while it is shown big and live
-        property <float> breath: show && id != "schwimmer" ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
+        // breathes a little while it is shown big and live; the sheen badges hold still for their effects
+        property <float> breath: show && id != "schwimmer" && !sheen ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
         // pixel art moves in whole pixels, so it never shimmers
-        y: id == "schwimmer" && alive ? Math.round(size * 0.03 * Math.sin(clock * 0.09deg) / 1px) * 1px : show ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
+        y: id == "schwimmer" && alive ? Math.round(size * 0.03 * Math.sin(clock * 0.09deg) / 1px) * 1px : show && !sheen ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
         source: has-img ? img : id == "founder" ? @image-url("badges/founder.png")
@@ -320,45 +320,47 @@ export component BadgeIcon inherits Rectangle {
             : id == "shard" ? @image-url("badges/shard.png")
             : @image-url("badges/alpha.svg");
     }
-    // Founder and admin: a sheen every 5 s, then a wave from the middle; for the founder
-    // every second wave is twinkling stars instead
+    // Founder and admin: a sheen every 5 s. The founder's star then lights up, sends out
+    // one wave, and the small stars light up together when the wave reaches them.
     if sheen && alive: Rectangle {
         property <image> art: id == "admin" ? @image-url("badges/admin.png") : @image-url("badges/founder.png");
         property <color> glint: id == "admin" ? #ff9aa8 : #b98aff;
         property <float> slot: Math.mod(clock, 5000) / 5000;
-        property <int> act: id == "founder" ? Math.floor(Math.mod(clock, 10000) / 5000) : 0;
         property <float> sh: slot / 0.28 * 1.5 - 0.25;
         // 0..1 through the part after the sheen
         property <float> ph: max(0, (slot - 0.3) / 0.7);
-        property <float> fade: Math.sin(ph * 180deg);
+        property <float> star: ph < 0.4 ? Math.sin(ph / 0.4 * 180deg) : 0;
+        property <float> w: Math.clamp((ph - 0.2) / 0.5, 0, 1);
+        property <float> far: ph > 0.5 && ph < 0.95 ? Math.sin((ph - 0.5) / 0.45 * 180deg) : 0;
         width: size;
         height: size;
-        Image {
+        if id == "founder": Image {
             width: size; height: size;
             source: art;
-            colorize: @radial-gradient(circle, tone.with-alpha(0.22 + 0.08 * Math.sin(clock * 0.1deg)) 0%, tone.with-alpha(0.06) 75%);
+            colorize: @radial-gradient(circle, tone.with-alpha(0.22 + 0.5 * star) 0%, tone.with-alpha(0.14) 40%, tone.with-alpha(0.06) 75%);
         }
-        if act == 0 && ph > 0: Image {
-            property <float> w: Math.mod(ph * 2, 1);
+        if id == "founder" && w > 0 && w < 1: Image {
             width: size; height: size;
             source: art;
             colorize: @radial-gradient(circle, glint.with-alpha(0) Math.clamp(w - 0.22, 0, 1) * 100%, glint.with-alpha(0.85 * (1 - w)) w * 100%, glint.with-alpha(0) Math.clamp(w + 0.1, 0, 1) * 100%);
         }
-        for s[i] in act == 1 && ph > 0 ? [{ x: 0.2, y: 0.24 }, { x: 0.84, y: 0.16 }, { x: 0.94, y: 0.66 }, { x: 0.3, y: 0.92 }, { x: 0.5, y: 0.5 }] : []: Path {
-            property <float> on: max(0, Math.sin((ph * 3 - i * 0.4) * 180deg)) * fade;
+        // the first one fills the star cut out of the middle
+        for s[i] in id == "founder" ? [{ x: 0.5, y: 0.5 }, { x: 0.16, y: 0.2 }, { x: 0.84, y: 0.8 }, { x: 0.86, y: 0.22 }, { x: 0.14, y: 0.78 }] : []: Path {
+            property <float> on: i == 0 ? star : far;
             x: size * s.x - self.width / 2;
             y: size * s.y - self.height / 2;
-            width: size * (i == 4 ? 0.3 : 0.2) * (0.5 + 0.5 * on);
+            width: size * (i == 0 ? 0.216 : 0.08 + 0.08 * on);
             height: self.width;
             viewbox-width: 16;
             viewbox-height: 16;
             commands: "M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z";
-            fill: i == 4 ? #ffffff : #c9a6ff;
+            fill: i == 0 ? #ffffff : #c9a6ff;
             opacity: on;
         }
         if slot < 0.28: Image {
             width: size; height: size;
             source: art;
+            opacity: id == "admin" ? 0.5 : 1;
             colorize: @linear-gradient(115deg, glint.with-alpha(0) Math.clamp(sh - 0.22, 0, 1) * 100%, glint.with-alpha(0.75) Math.clamp(sh - 0.08, 0, 1) * 100%, #ffffff Math.clamp(sh, 0, 1) * 100%, glint.with-alpha(0.75) Math.clamp(sh + 0.08, 0, 1) * 100%, glint.with-alpha(0) Math.clamp(sh + 0.22, 0, 1) * 100%);
         }
     }
