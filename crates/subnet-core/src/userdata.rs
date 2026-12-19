@@ -701,8 +701,13 @@ impl UserDataStore {
     /// Loads, applies `change`, validates and saves in one step.
     pub fn update<T>(&self, account_id: &str, change: impl FnOnce(&mut UserData) -> Result<T>) -> Result<T> {
         let mut data = self.load(account_id)?;
+        let bytes = |d: &UserData| serde_json::to_vec(d).map_err(|e| DataError::Storage(e.to_string()));
+        let before = bytes(&data)?;
         let out = change(&mut data)?;
-        self.save(account_id, &data)?;
+        // writing can take 100 ms when a virus scanner looks at the file, and many calls change nothing
+        if bytes(&data)? != before {
+            self.save(account_id, &data)?;
+        }
         Ok(out)
     }
 }

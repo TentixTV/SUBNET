@@ -145,8 +145,17 @@ impl App {
     }
 
     fn image(&self, file: &Option<String>) -> Option<Image> {
+        thread_local! {
+            // a file never changes under its name; without this every refresh unpacks all pictures again
+            static SEEN: RefCell<HashMap<String, Image>> = RefCell::new(HashMap::new());
+        }
         let name = file.as_ref()?;
-        Image::load_from_path(&self.media.dir().join(name)).ok()
+        if let Some(img) = SEEN.with(|s| s.borrow().get(name).cloned()) {
+            return Some(img);
+        }
+        let img = Image::load_from_path(&self.media.dir().join(name)).ok()?;
+        SEEN.with(|s| s.borrow_mut().insert(name.clone(), img.clone()));
+        Some(img)
     }
 }
 
@@ -276,6 +285,22 @@ pub fn song_of(a: &activity::Activity) -> Song {
 
 pub fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
+}
+
+/// Puts new rows into the list that is already on screen. A fresh list would throw away every row
+/// and build it again: that costs a frame, and a row under the mouse loses its hover.
+pub fn keep<T: Clone + PartialEq + 'static>(old: ModelRc<T>, v: Vec<T>) -> ModelRc<T> {
+    match old.as_any().downcast_ref::<VecModel<T>>() {
+        Some(m) if m.row_count() == v.len() => {
+            for (i, x) in v.into_iter().enumerate() {
+                if m.row_data(i).as_ref() != Some(&x) {
+                    m.set_row_data(i, x);
+                }
+            }
+            old
+        }
+        _ => model(v),
+    }
 }
 
 pub fn open_url(url: &str) {
@@ -623,6 +648,12 @@ fn push_studio(ui: &AppWindow, st: &studio::Studio) {
 
 /// Pushes the current state of the signed-in account into the window.
 fn refresh(ui: &AppWindow, app: &mut App) {
+    let t = std::time::Instant::now();
+    refresh_all(ui, app);
+    devshot::took("refresh", t);
+}
+
+fn refresh_all(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
     fill_saved(ui, app);
     let Some(me) = app.me.clone() else {
@@ -701,7 +732,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
         .collect();
     // the ones you have come first, top left; the rest keep their order
     all.sort_by_key(|b| !b.owned);
-    g.set_badges(model(all));
+    g.set_badges(keep(g.get_badges(), all));
     g.set_staff(mine.contains(&"founder") || mine.contains(&"moderator") || g.get_is_admin() || g.get_is_mod());
     g.set_founder(mine.contains(&"founder"));
     g.set_my_badges(model(mine.iter().map(|b| SharedString::from(*b)).collect()));
@@ -722,8 +753,8 @@ fn refresh(ui: &AppWindow, app: &mut App) {
     fill_wallet(&g, &me, &data);
     let all_badges = arrange(profile_badges(&me, &data, &mine), &data.profile.badge_order, &data.profile.badge_hidden);
     push_shown(app, &data, &all_badges);
-    g.set_badge_arrange(model(all_badges.clone()));
-    g.set_profile_badges(model(all_badges.into_iter().filter(|b| !b.off).collect()));
+    g.set_badge_arrange(keep(g.get_badge_arrange(), all_badges.clone()));
+    g.set_profile_badges(keep(g.get_profile_badges(), all_badges.into_iter().filter(|b| !b.off).collect()));
     if g.get_gif_favs().row_count() != data.settings.gif_favorites.len() {
         fill_gif_favs(ui, &data.settings.gif_favorites);
     }
@@ -815,7 +846,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             }
         })
         .collect();
-    g.set_servers(model(servers));
+    g.set_servers(keep(g.get_servers(), servers));
     g.set_uplink_servers(model(data.servers.iter().map(|s| SharedString::from(s.name.as_str())).collect()));
 
     let server = data.servers.iter().find(|s| s.id == app.server);
@@ -915,7 +946,7 @@ fn refresh(ui: &AppWindow, app: &mut App) {
             // a folded category still shows the open channel
             channels.extend(inside.iter().map(|c| row(c, folded && c.id != app.channel)));
         }
-        g.set_channels(model(channels));
+        g.set_channels(keep(g.get_channels(), channels));
         g.set_hide_muted(server.hide_muted);
         g.set_invite_link(invite_link(&ui, app, server).into());
         g.set_invite_channel(server.channels.iter().find(|c| c.kind == ChannelKind::Text).map(|c| c.name.clone()).unwrap_or_default().into());
@@ -1097,7 +1128,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     let mut dms: Vec<FriendItem> = items.iter().filter(|f| f.state == "friend" && (!closed(&f.id) || f.id.as_str() == app.dm)).cloned().collect();
     dms.extend(data.groups.iter().map(|gr| group_item(app, me, data, gr)));
     dms.sort_by_key(|f| (!f.pinned, std::cmp::Reverse(last(&f.id).max(data.groups.iter().find(|x| x.id == f.id.as_str()).map(|x| x.created_at).unwrap_or(0)))));
-    g.set_dm_list(model(dms));
+    g.set_dm_list(keep(g.get_dm_list(), dms));
 
     // the open direct chat
     if g.get_view() == "dm" {
@@ -1126,7 +1157,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
             }
         }
     }
-    g.set_friends(model(items.clone()));
+    g.set_friends(keep(g.get_friends(), items.clone()));
     g.set_has_friends(items.iter().any(|f| f.state == "friend"));
 
     // members of the open server: hoisted roles first, then online, then offline
@@ -1198,7 +1229,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
             groups.push(MemberGroup { title: "Offline".into(), count: off.len() as i32, people: model(off) });
         }
         g.set_member_groups(model(groups));
-        g.set_members(model(m));
+        g.set_members(keep(g.get_members(), m));
     }
 
     // what you are doing, shown in your profile
@@ -2467,7 +2498,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         l.left = if days == 1 { "Noch 1 Tag bis zum nächsten Baum".into() } else { format!("Noch {days} Tage bis zum nächsten Baum").into() };
     }
     ladders.push(l);
-    g.set_age_tiers(model(items));
+    g.set_age_tiers(keep(g.get_age_tiers(), items));
     g.set_age_cur(cur);
 
     let t = wallet::fiber_tiers();
@@ -2478,7 +2509,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         mine.push(cur.clone());
     }
     ladders.push(ladder("fiber", "Fiber", "#ff7fd6", &items, r, fib, "Mit Fiber bekommst du das erste Abzeichen sofort.", fs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
-    g.set_fiber_tiers(model(items));
+    g.set_fiber_tiers(keep(g.get_fiber_tiers(), items));
     g.set_fiber_cur(cur);
 
     let t = wallet::classic_tiers();
@@ -2489,7 +2520,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         mine.push(cur.clone());
     }
     ladders.push(ladder("classic", "Fiber Classic", "#c9d2e3", &items, r, cla, "Gibt es, solange du nur Fiber Classic hast. Es hat keine Stufen.", cs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
-    g.set_classic_tiers(model(items));
+    g.set_classic_tiers(keep(g.get_classic_tiers(), items));
     g.set_classic_cur(cur);
 
     let t = wallet::uplink_tiers();
@@ -2500,7 +2531,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         mine.push(cur.clone());
     }
     ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
-    g.set_uplink_tiers(model(items));
+    g.set_uplink_tiers(keep(g.get_uplink_tiers(), items));
     g.set_uplink_cur(cur);
     // Bug Hunter: three stages the SUBNET team gives for confirmed finds
     let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[], me.created_at).contains(&id);
@@ -2524,9 +2555,9 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         mine.push(items[stage - 1].clone());
     }
     ladders.push(l);
-    g.set_bug_tiers(model(items));
-    g.set_ladders(model(ladders));
-    g.set_my_tiers(model(mine));
+    g.set_bug_tiers(keep(g.get_bug_tiers(), items));
+    g.set_ladders(keep(g.get_ladders(), ladders));
+    g.set_my_tiers(keep(g.get_my_tiers(), mine));
     let _ = now;
 }
 
@@ -2558,7 +2589,18 @@ pub fn team_badge(id: &str, owner: &str, owner_id: &str, created_at: u64) -> Pro
 }
 
 /// The badges anyone can see on someone else: Alpha or Beta and what the server shows.
-pub fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
+/// The same list for the same person every time, so a badge under the mouse survives a refresh.
+pub fn badge_model(f: &subnet_core::social::Friend) -> ModelRc<ProfileBadge> {
+    thread_local!(static LISTS: RefCell<HashMap<String, ModelRc<ProfileBadge>>> = RefCell::new(HashMap::new()));
+    LISTS.with(|l| {
+        let mut l = l.borrow_mut();
+        let list = keep(l.remove(&f.id).unwrap_or_default(), others_badges(f));
+        l.insert(f.id.clone(), list.clone());
+        list
+    })
+}
+
+fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
     if f.test {
         return Vec::new();
     }
@@ -7420,6 +7462,8 @@ fn main() -> Result<(), slint::PlatformError> {
         let (w, a) = (ui.as_weak(), app.clone());
         act_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
             let (Some(ui), Ok(mut app)) = (w.upgrade(), a.try_borrow_mut()) else { return };
+            // nothing may hold up the startup animation
+            if ui.get_intro() { return; }
             let now = app.act.lock().ok().and_then(|g| g.clone());
             let g = ui.global::<Ui>();
             let watching = g.get_view() == "dm" || (g.get_view() == "home" && g.get_home_page() == "friends") || g.get_view() == "server";
@@ -7450,7 +7494,9 @@ fn main() -> Result<(), slint::PlatformError> {
             if let (Some(me), Some(d)) = (app.me.clone(), app.data()) {
                 let hidden = view::presence_code(view::presence_kind(&d)) == "offline";
                 let mine = if hidden { None } else { friends::mine(&app, &d) };
-                live::publish(&app.dir, &me.id, mine.as_ref());
+                // writing a file can take long when a virus scanner looks at it
+                let (dir, id) = (app.dir.clone(), me.id.clone());
+                std::thread::spawn(move || live::publish(&dir, &id, mine.as_ref()));
             }
             }
             if changed || (watching && app.act_ticks % 6 == 0) {
@@ -7490,12 +7536,29 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
-    // unpack the badge sheets now, so the first badge on screen does not stall a frame
+    // unpack the badge sheets while the startup animation runs
+    {
+        let w = ui.as_weak();
+        std::thread::spawn(move || {
+            let sheets: [(&[u8], fn(&Ui, Image)); 6] = [
+                (include_bytes!("../ui/badges/founder-flow.png"), |g, i| g.set_founder_sheet(i)),
+                (include_bytes!("../ui/badges/admin-flow.png"), |g, i| g.set_admin_sheet(i)),
+                (include_bytes!("../ui/badges/shine.png"), |g, i| g.set_shine_sheet(i)),
+                (include_bytes!("../ui/badges/creator-flow.png"), |g, i| g.set_creator_sheet(i)),
+                (include_bytes!("../ui/badges/fx/fiber-light.png"), |g, i| g.set_fiber_light(i)),
+                (include_bytes!("../ui/badges/fx/uplink-light.png"), |g, i| g.set_uplink_light(i)),
+            ];
+            for (bytes, set) in sheets {
+                let Some(px) = wallet::pixels(bytes) else { continue };
+                let _ = w.upgrade_in_event_loop(move |ui| set(&ui.global::<Ui>(), Image::from_rgba8(px)));
+            }
+        });
+    }
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
+    g.on_crisp(|img, px| wallet::crisp(img, px));
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());
     g.on_badge_card(|id, rarity| tier_art::card(&id, &rarity).map(wallet::picture).unwrap_or_default());
-    let _ = (g.get_founder_sheet(), g.get_admin_sheet(), g.get_shine_sheet(), g.get_creator_sheet());
     devshot::start(&ui);
     let _tray = tray::start(&ui);
     let hidden = _tray.is_some() && std::env::args().any(|a| a == "--minimized");

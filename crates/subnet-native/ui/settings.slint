@@ -352,7 +352,7 @@ component BadgesPage inherits VerticalLayout {
                         }
                     }
                 }
-                if is-ladder && lad.key != "age": Rectangle {
+                if is-ladder && lad.key != "age" && lad.key != "fiber": Rectangle {
                     x: parent.width - self.width - 16px; y: 16px;
                     width: rw.preferred-width + 24px; height: 28px; border-radius: 14px;
                     background: #ffc24d24; border-width: 1px; border-color: #ffc24d70;

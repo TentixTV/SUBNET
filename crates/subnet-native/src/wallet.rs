@@ -453,9 +453,34 @@ pub fn age_way(ts: u64, at: u64) -> (f32, i64) {
 
 /// Unpacks a picture that comes with the app.
 pub fn picture(bytes: &[u8]) -> slint::Image {
-    let Ok(i) = image::load_from_memory(bytes) else { return Default::default() };
-    let i = i.to_rgba8();
-    slint::Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(i.as_raw(), i.width(), i.height()))
+    pixels(bytes).map(slint::Image::from_rgba8).unwrap_or_default()
+}
+
+/// The picture scaled to `px` pixels. The graphics card only looks at four pixels when it shrinks a
+/// picture, which frays fine lines.
+pub fn crisp(img: slint::Image, px: i32) -> slint::Image {
+    use std::{cell::RefCell, collections::HashMap};
+    // the source stays in here, so its address never belongs to another picture
+    type Seen = HashMap<(usize, i32), (slint::SharedPixelBuffer<slint::Rgba8Pixel>, slint::Image)>;
+    thread_local!(static SEEN: RefCell<Seen> = RefCell::new(HashMap::new()));
+    let Some(src) = img.to_rgba8().filter(|s| px > 0 && s.width() > px as u32) else { return img };
+    let key = (src.as_bytes().as_ptr() as usize, px);
+    SEEN.with(|s| {
+        s.borrow_mut()
+            .entry(key)
+            .or_insert_with(|| {
+                let big = image::RgbaImage::from_raw(src.width(), src.height(), src.as_bytes().to_vec()).unwrap_or_default();
+                let i = image::imageops::resize(&big, px as u32, (px as u32 * src.height() / src.width()).max(1), image::imageops::FilterType::Lanczos3);
+                (src, slint::Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(i.as_raw(), i.width(), i.height())))
+            })
+            .1
+            .clone()
+    })
+}
+
+pub fn pixels(bytes: &[u8]) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let i = image::load_from_memory(bytes).ok()?.to_rgba8();
+    Some(slint::SharedPixelBuffer::clone_from_slice(i.as_raw(), i.width(), i.height()))
 }
 
 pub fn badge_image(id: &str) -> slint::Image {

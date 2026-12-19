@@ -14,8 +14,11 @@ const HOME: f32 = -41.91;
 
 struct Layers {
     size: u32,
-    /// The planet without the two cuts the ring makes.
+    /// The planet without the two cuts the ring makes, and the same as it looks before the flight.
     planet: RgbaImage,
+    still: SharedPixelBuffer<Rgba8Pixel>,
+    /// The pixels the ring, its glow or its cuts ever touch.
+    touched: Vec<u32>,
     ring: RgbaImage,
     glow: RgbaImage,
     cut: RgbaImage,
@@ -41,11 +44,20 @@ fn load(size: u32) -> Option<Layers> {
     let layer = |i: u32| imageops::resize(&imageops::crop_imm(&all, 0, n * i, n, n).to_image(), size, size, imageops::FilterType::Lanczos3);
     let ring = layer(1);
     let k = 360.0 / size as f32;
+    let (planet, cut, glow) = (layer(0), layer(2), imageops::blur(&ring, size as f32 * 0.016));
+    let mut still = SharedPixelBuffer::<Rgba8Pixel>::new(size, size);
+    for (o, p) in still.make_mut_slice().iter_mut().zip(planet.pixels()) {
+        let by = |c: u8| (c as u32 * p[3] as u32 / 255) as u8;
+        *o = Rgba8Pixel::new(by(p[0]), by(p[1]), by(p[2]), p[3]);
+    }
+    let touched = (0..size * size).filter(|i| [&ring, &glow, &cut].iter().any(|l| l.as_raw()[*i as usize * 4 + 3] > 0)).collect();
     Some(Layers {
         size,
-        planet: layer(0),
-        glow: imageops::blur(&ring, size as f32 * 0.016),
-        cut: layer(2),
+        planet,
+        still,
+        touched,
+        glow,
+        cut,
         pass: (0..size * size).map(|i| pass(((i % size) as f32 + 0.5) * k, ((i / size) as f32 + 0.5) * k)).collect(),
         ring,
     })
@@ -60,14 +72,16 @@ pub fn mark(deg: f32, size: i32) -> Image {
             *l = load(size);
         }
         let Some(l) = l.as_ref() else { return Image::default() };
-        let mut out = SharedPixelBuffer::<Rgba8Pixel>::new(size, size);
-        for (i, o) in out.make_mut_slice().iter_mut().enumerate() {
+        let mut out = l.still.clone();
+        let px_out = out.make_mut_slice();
+        for &i in &l.touched {
+            let i = i as usize;
             let at = i * 4;
             let (p, r, g) = (&l.planet.as_raw()[at..at + 4], &l.ring.as_raw()[at..at + 4], &l.glow.as_raw()[at..at + 4]);
-            if p[3] == 0 && r[3] == 0 && g[3] == 0 {
-                continue;
-            }
             let behind = deg - l.pass[i];
+            if behind < -4.0 {
+                continue; // the star has not been here yet
+            }
             let shown = |lead: f32| { let t = ((behind + lead) / 5.0).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) };
             let (ring, hot) = (r[3] as f32 / 255.0 * shown(0.0), (-behind.max(0.0) / 26.0).exp());
             let glow = g[3] as f32 / 255.0 * shown(0.0) * hot;
@@ -80,7 +94,7 @@ pub fn mark(deg: f32, size: i32) -> Image {
                 px[c] = (r[c] as f32 + (255.0 - r[c] as f32) * hot * 0.92) * ring + under * (1.0 - ring);
             }
             px[3] = 255.0 * (ring + (planet + glow * (1.0 - planet)) * (1.0 - ring));
-            *o = Rgba8Pixel::new(px[0] as u8, px[1] as u8, px[2] as u8, px[3].min(255.0) as u8);
+            px_out[i] = Rgba8Pixel::new(px[0] as u8, px[1] as u8, px[2] as u8, px[3].min(255.0) as u8);
         }
         Image::from_rgba8_premultiplied(out)
     })

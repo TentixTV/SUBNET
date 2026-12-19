@@ -13,37 +13,23 @@ component RowBadge inherits Rectangle {
     width: size;
     height: size;
     property <bool> over: ta.has-hover;
+    function open() {
+        Ui.tip = b;
+        Ui.tip-x = root.absolute-position.x;
+        Ui.tip-y = root.absolute-position.y;
+        Ui.tip-size = size;
+        Ui.tip-on = true;
+    }
     changed over => {
-        if over {
-            // the card only comes after resting on the badge for a second
-            enter.running = !(Ui.tip-on && Ui.tip.id == b.id);
-        } else {
-            enter.running = false;
-            if Ui.tip.id == b.id { leave.running = true; }
-        }
+        Ui.tip-over = over;
+        // while a card is open the next one follows at once
+        if over && Ui.tip-on { open(); }
     }
-    enter := Timer {
+    // the first card only comes after resting on the badge for a second
+    Timer {
         interval: 1000ms;
-        running: false;
-        triggered => {
-            self.running = false;
-            if over {
-                Ui.tip = b;
-                Ui.tip-x = root.absolute-position.x;
-                Ui.tip-y = root.absolute-position.y;
-                Ui.tip-size = size;
-                Ui.tip-on = true;
-            }
-        }
-    }
-    // a moment to reach the tooltip before it closes
-    leave := Timer {
-        interval: 220ms;
-        running: false;
-        triggered => {
-            self.running = false;
-            if !over && !Ui.tip-hold && Ui.tip.id == b.id { Ui.tip-on = false; }
-        }
+        running: over && !Ui.tip-on;
+        triggered => { open(); }
     }
     BadgeIcon {
         y: over ? -2px : 0px;
@@ -200,11 +186,14 @@ export component BadgeTip inherits Rectangle {
     property <float> clock: on && big && !Theme.calm ? animation-tick() / 1ms : 0;
     width: big ? 236px : 190px;
     height: big ? max(290px, col.preferred-height) : col.preferred-height;
-    // stays inside the window, also next to the left edge
-    x: Math.round(max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2)) / 1px) * 1px;
-    // above the badge, or below it when there is no room; it rises a little into place
+    // above the badge, or below it, or beside it when the window is too low for both: never over the
+    // badge, which would lose the mouse to it
     property <bool> above: Ui.tip-y - self.height - 10px >= 40px;
-    y: Math.round((above ? Ui.tip-y - self.height - 10px + 8px * (1 - pop) : max(40px, min(area-h - self.height - 8px, Ui.tip-y + Ui.tip-size + 10px - 8px * (1 - pop)))) / 1px) * 1px;
+    property <bool> below: !above && Ui.tip-y + Ui.tip-size + 10px + self.height + 8px <= area-h;
+    property <bool> right: Ui.tip-x + Ui.tip-size + 10px + self.width + 8px <= area-w;
+    x: Math.round((above || below ? max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2)) : right ? Ui.tip-x + Ui.tip-size + 10px : Ui.tip-x - self.width - 10px) / 1px) * 1px;
+    // it rises a little into place
+    y: Math.round((above ? Ui.tip-y - self.height - 10px + 8px * (1 - pop) : below ? Ui.tip-y + Ui.tip-size + 10px - 8px * (1 - pop) : max(40px, min(area-h - self.height - 8px, Ui.tip-y + Ui.tip-size / 2 - self.height / 2))) / 1px) * 1px;
     opacity: min(1, max(0, pop));
     visible: pop > 0.01;
     border-radius: big ? 16px : 12px;
@@ -213,12 +202,14 @@ export component BadgeTip inherits Rectangle {
     border-color: Theme.line-strong;
     drop-shadow-blur: 22px;
     drop-shadow-color: #000000a0;
-    // the mouse may rest on the card; it closes once it leaves
+    // It closes a moment after the mouse is neither on the badge nor on the card. The moment is long
+    // enough to cross the gap, and to come back.
+    Timer {
+        interval: 350ms;
+        running: on && !Ui.tip-over && !hold.has-hover;
+        triggered => { Ui.tip-on = false; }
+    }
     hold := TouchArea {
-        changed has-hover => {
-            Ui.tip-hold = self.has-hover;
-            if !self.has-hover { Ui.tip-on = false; }
-        }
         if big: Rectangle {
             border-radius: 16px;
             clip: true;
@@ -323,12 +314,10 @@ export component PeekEye inherits Rectangle {
         Ui.tip-size = root.width;
         Ui.tip-on = true;
     }
-    // a reloaded list drops the eye under the mouse without a leave event
-    init => { if Ui.tip.id == b.id && !Ui.tip-hold { Ui.tip-on = false; } }
     ta := TouchArea {
         enabled: root.visible;
         mouse-cursor: pointer;
-        changed has-hover => { if self.has-hover { peek(); } else if !Ui.tip-hold { Ui.tip-on = false; } }
+        changed has-hover => { Ui.tip-over = self.has-hover; if self.has-hover { peek(); } }
         clicked => { peek(); }
     }
 }

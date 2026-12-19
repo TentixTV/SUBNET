@@ -26,11 +26,13 @@ export global Ui {
     in-out property <string> version;
 
     // ---- badge motion
-    // here and not in the badge, so each sheet is unpacked once and shared: they are too big for the image cache
-    in-out property <image> founder-sheet: @image-url("badges/founder-flow.png");
-    in-out property <image> admin-sheet: @image-url("badges/admin-flow.png");
-    in-out property <image> shine-sheet: @image-url("badges/shine.png");
-    in-out property <image> creator-sheet: @image-url("badges/creator-flow.png");
+    // unpacked once in the background at the start (main.rs) and shared: they are too big for the image cache
+    in-out property <image> founder-sheet;
+    in-out property <image> admin-sheet;
+    in-out property <image> shine-sheet;
+    in-out property <image> creator-sheet;
+    in-out property <image> fiber-light;
+    in-out property <image> uplink-light;
 
     // ---- navigation
     in-out property <string> view: "home"; // home | server | discover | dm
@@ -218,11 +220,12 @@ export global Ui {
     in-out property <length> tip-x;
     in-out property <length> tip-y;
     in-out property <length> tip-size;
-    // the mouse is on the tooltip itself, so it stays open
-    in-out property <bool> tip-hold;
+    // the mouse is on the badge the tooltip belongs to
+    in-out property <bool> tip-over;
     // the big tree of an account-age badge, and the own background a badge has from Episch on; empty when there is none
     pure callback badge-big(string) -> image;
     pure callback intro-mark(float, int) -> image; // the logo while its ring appears: degrees the star has flown, size in pixels
+    pure callback crisp(image, int) -> image; // the same picture made for this many pixels, so fine lines stay smooth when it is small
     pure callback badge-card(string, string) -> image; // badge, rarity
     in-out property <bool> staff;
     in-out property <bool> founder;

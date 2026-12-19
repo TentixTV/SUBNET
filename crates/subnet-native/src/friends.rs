@@ -98,7 +98,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         since: crate::member_since(f.since).into(),
         test: f.test,
         role: if server_members.contains(&f.id) { "member".into() } else { SharedString::new() },
-        badges: slint::ModelRc::new(slint::VecModel::from(crate::others_badges(f))),
+        badges: crate::badge_model(f),
         joined: if f.created > 0 { crate::member_since(f.created).into() } else { SharedString::new() },
         has_fav: !f.fav_game.is_empty(),
         fav: game(&f.fav_game),

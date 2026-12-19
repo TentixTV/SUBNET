@@ -5,6 +5,7 @@
 //! Steps, separated by `;`:
 //!   c:x,y  click     h:x,y  hover     t:text  type     k:enter|esc|tab  key
 //!   w:ms   wait      s:path snapshot  q       quit
+//!   f:name  print how long the frames since the last f took (needs SUBNET_FRAMES)
 //!   m:x,y,dy wheel   g:section open a settings page   d:x1,y1,x2,y2 drag
 
 use std::{cell::RefCell, collections::VecDeque, rc::Rc, time::Duration};
@@ -16,7 +17,39 @@ use slint::{
 
 use crate::AppWindow;
 
+thread_local! {
+    /// Milliseconds between frames, and the time of the last one.
+    static FRAMES: RefCell<(Vec<f32>, Option<std::time::Instant>)> = const { RefCell::new((Vec::new(), None)) };
+}
+
+/// Prints how long something on the UI thread took, when frames are being measured.
+pub fn took(what: &str, since: std::time::Instant) {
+    if std::env::var_os("SUBNET_FRAMES").is_some() {
+        eprintln!("took {what} {:.1} ms", since.elapsed().as_secs_f32() * 1000.0);
+    }
+}
+
+fn frame_report(name: &str) {
+    FRAMES.with(|f| {
+        let mut v = std::mem::take(&mut f.borrow_mut().0);
+        v.sort_by(f32::total_cmp);
+        let at = |p: f32| v.get(((v.len() as f32 - 1.0) * p) as usize).copied().unwrap_or(0.0);
+        eprintln!("frames {name}: {} median {:.1} p99 {:.1} max {:.1} ms, over 17 ms: {}, over 33 ms: {}", v.len(), at(0.5), at(0.99), at(1.0), v.iter().filter(|x| **x > 17.0).count(), v.iter().filter(|x| **x > 33.0).count());
+    });
+}
+
 pub fn start(ui: &AppWindow) {
+    if std::env::var_os("SUBNET_FRAMES").is_some() {
+        let _ = ui.window().set_rendering_notifier(|state, _| {
+            if matches!(state, slint::RenderingState::AfterRendering) {
+                FRAMES.with(|f| {
+                    let (list, last) = &mut *f.borrow_mut();
+                    let now = std::time::Instant::now();
+                    if let Some(l) = last.replace(now) { list.push((now - l).as_secs_f32() * 1000.0); }
+                });
+            }
+        });
+    }
     let Ok(steps) = std::env::var("SUBNET_STEPS") else { return };
     let queue: VecDeque<String> = steps.split(';').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
     let queue = Rc::new(RefCell::new(queue));
@@ -117,6 +150,12 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 g.invoke_open_dm(arg.into());
                 wait = 700;
             }
+            "f" => {
+                frame_report(arg);
+                wait = 0;
+            }
+            // shows the eyes on the badge page
+            "admin" => ui.global::<crate::Ui>().set_is_admin(true),
             "w" => wait = arg.parse().unwrap_or(500),
             "s" => {
                 if let Ok(buf) = win.take_snapshot() {
