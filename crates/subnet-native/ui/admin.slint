@@ -510,6 +510,7 @@ component GuildRow inherits Rectangle {
     if g.apply != "": Text { x: 16px; y: 64px; width: parent.width - 420px; text: "Bewerbung: " + g.apply; color: #ffc24d; font-size: 12.5px; wrap: word-wrap; overflow: elide; height: 32px; }
     HorizontalLayout {
         x: parent.width - self.preferred-width - 14px;
+        width: self.preferred-width;
         y: 14px;
         height: 48px;
         spacing: 16px;
@@ -610,10 +611,10 @@ component FeedbackRow inherits Rectangle {
         HorizontalLayout {
             spacing: 8px;
             Chip { text: f.kind == "bug" ? "Bug" : "Idee"; tone: f.kind == "bug" ? #ffb35c : Theme.nebula; }
-            Text { text: "@" + f.user; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
-            if f.version != "": Text { text: "v" + f.version; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            Text { horizontal-stretch: 0; text: "@" + f.user; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+            if f.version != "": Text { horizontal-stretch: 0; text: "v" + f.version; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
             if !f.open: Chip { text: f.state == "accepted" ? "Angenommen" : f.state == "rejected" ? "Abgelehnt" : "Erledigt"; tone: f.state == "rejected" ? Theme.danger : Theme.online; }
-            Text { text: f.when; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; vertical-alignment: center; }
+            Text { horizontal-stretch: 1; text: f.when; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; vertical-alignment: center; }
         }
         Text { text: f.body; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
         HorizontalLayout {
