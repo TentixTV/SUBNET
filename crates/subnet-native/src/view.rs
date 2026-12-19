@@ -171,6 +171,58 @@ fn gift_fields(content: &str, data: &UserData) -> MessageItem {
     }
 }
 
+fn link(l: &links::LinkCheck, label: &str, protect: bool) -> String {
+    let label = links::escape(label);
+    let target = l.url.replace('>', "%3E").replace(' ', "%20");
+    match (protect, l.risk) {
+        (true, links::Risk::Danger) => format!("<font color=\"#ff7a90\">~~[{label}](<{target}>)~~</font>"),
+        (true, links::Risk::Caution) => format!("<font color=\"#ffc24d\">[{label}](<{target}>)</font>"),
+        _ => format!("[{label}](<{target}>)"),
+    }
+}
+
+/// "Über mich" as markdown. On top of what messages can do, `[Text](https://…)` hides the
+/// address behind a word, unless the address is risky or the word itself looks like one.
+fn bio_md(text: &str) -> String {
+    let mut md = String::new();
+    let mut word: Option<&str> = None;
+    let mut parts = links::split(text).into_iter().peekable();
+    while let Some(part) = parts.next() {
+        match part {
+            links::Part::Text(t) => {
+                // the closing bracket of the link before
+                let t = if word.take().is_some() { t.strip_prefix(')').unwrap_or(t) } else { t };
+                let open = t.strip_suffix("](").and_then(|s| s.rfind('[')).filter(|_| matches!(parts.peek(), Some(links::Part::Link(_))));
+                word = open.map(|i| &t[i + 1..t.len() - 2]);
+                md.push_str(&links::escape_inline(&t[..open.unwrap_or(t.len())]));
+            }
+            links::Part::Link(l) => {
+                let label = word.filter(|w| l.risk == links::Risk::Ok && !w.trim().is_empty() && !w.contains(['.', '/'])).unwrap_or(&l.url);
+                md.push_str(&link(&l, label, true));
+            }
+        }
+    }
+    md
+}
+
+pub fn bio(text: &str) -> StyledText {
+    StyledText::from_markdown(&bio_md(text)).unwrap_or_else(|_| StyledText::from_plain_text(text))
+}
+
+#[cfg(test)]
+mod bio_tests {
+    use super::bio_md;
+
+    #[test]
+    fn links_in_a_bio() {
+        let plain = bio_md("hi https://tentix.space !");
+        assert!(plain.contains("](<https://tentix.space>)") && plain.starts_with("hi [https"), "{plain}");
+        assert_eq!(bio_md("[Seite](https://tentix.space) da"), "[Seite](<https://tentix.space>) da");
+        assert!(bio_md("[paypal.com](https://tentix.space)").starts_with("[https"));
+        assert!(!bio_md("[kein](link)").contains("[kein]("));
+    }
+}
+
 /// Message text as styled text: links become clickable, risky ones are drawn
 /// red (danger) or amber (caution) and struck through, like the old link pills.
 pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
@@ -178,15 +230,7 @@ pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
     for part in links::split(text) {
         match part {
             links::Part::Text(t) => md.push_str(&links::escape_inline(t)),
-            links::Part::Link(l) => {
-                let label = links::escape(&l.url);
-                let target = l.url.replace('>', "%3E").replace(' ', "%20");
-                match (protect, l.risk) {
-                    (true, links::Risk::Danger) => md.push_str(&format!("<font color=\"#ff7a90\">~~[{label}](<{target}>)~~</font>")),
-                    (true, links::Risk::Caution) => md.push_str(&format!("<font color=\"#ffc24d\">[{label}](<{target}>)</font>")),
-                    _ => md.push_str(&format!("[{label}](<{target}>)")),
-                }
-            }
+            links::Part::Link(l) => md.push_str(&link(&l, &l.url, protect)),
         }
     }
     if edited {

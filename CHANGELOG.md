@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-30-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-31-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.005**](docs/changelog/v0.4.005.md) | 19.12.2026 | Der Ring zeichnet sich selbst |
 | klein | [**v0.4.004**](docs/changelog/v0.4.004.md) | 19.12.2026 | Bäume, Hintergründe und ein neuer Start |
 | klein | [**v0.4.003**](docs/changelog/v0.4.003.md) | 18.12.2026 | Abzeichen ohne Ruckeln |
 | klein | [**v0.4.002**](docs/changelog/v0.4.002.md) | 18.12.2026 | Vier Team-Abzeichen, die leben |
@@ -144,6 +145,24 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.005](docs/changelog/v0.4.005.md)
+
+### Start
+- Der Ring im Logo ist am Anfang nicht mehr da. Der Stern zeichnet ihn beim Fliegen hinter sich: an der Spitze glüht er weiß, dann wird er lila. Feiner Sternenstaub fällt dabei ab.
+- Das Logo in der Startanimation ist jetzt in hoher Auflösung.
+
+### Abzeichen
+- Das **1. Jahr** beim Account-Alter hast du jetzt von Anfang an. Der Balken wächst jeden Tag ein Stück, und daneben steht, wie viele Tage es noch bis zum nächsten Baum sind.
+- **Kleiner Schwimmer** hat eine neue Karte: eine Lagune mit Korallen, Licht von der Oberfläche und einem Leuchten hinter dem Abzeichen. Darunter steht, wem es gehört.
+
+### Server
+- Auf der Profilkarte stehen nur noch die Rollen, die jemand bekommen hat. @everyone steht nicht mehr dort, die Rolle hat ja jeder.
+
+### Texte und Profile
+- Besondere Schriften und Symbole wie 𝕽𝖚𝖑𝖊, ⛧ oder ♱ werden nicht mehr zu Vierecken.
+- Links in „Über mich“ sind auf jeder Profilansicht blau und lassen sich anklicken. Auch `[Text](https://…)` klappt.
+
 
 ## [v0.4.004](docs/changelog/v0.4.004.md)
 

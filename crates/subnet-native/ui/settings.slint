@@ -268,7 +268,7 @@ component BadgesPage inherits VerticalLayout {
                         on: sel == i;
                         owned: b.owned;
                         bid: b.id;
-                        card: { id: b.id, name: b.name, sub: b.desc, rarity: b.rarity };
+                        card: { id: b.id, name: b.name, sub: b.desc, rarity: b.rarity, owner: b.holder, owner-id: b.holder-id };
                         pick => { sel = i; }
                     }
                     for l[j] in Ui.ladders: BadgeTile {

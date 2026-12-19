@@ -473,7 +473,7 @@ export component UserBar inherits Rectangle {
                 Rectangle { height: 4px; }
                 HorizontalLayout { alignment: start; BadgeRow { max-w: 304px; size: 20px; } }
                 Rectangle { height: 6px; }
-                if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
+                if Ui.bio != "": StyledText { text: Ui.rich(Ui.bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
                 if Ui.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
                 if Ui.act-kind != "": Rectangle { height: 8px; }
                 if Ui.act-kind != "": ActivityCard { compact: true; kind: Ui.act-kind; name: Ui.act-name; detail: Ui.act-detail; artist: Ui.act-artist; time: Ui.act-time; song: Ui.act-song; }

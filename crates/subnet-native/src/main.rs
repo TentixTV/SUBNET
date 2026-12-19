@@ -22,6 +22,7 @@ mod emojigg;
 mod camera;
 mod call;
 mod updater;
+mod intro;
 mod net;
 mod mail;
 mod teamcodes;
@@ -1241,11 +1242,30 @@ pub const SERVICES: [(&str, &str); 10] = [
     ("github", "GitHub"), ("battlenet", "Battle.net"), ("epic", "Epic Games"), ("reddit", "Reddit"),
 ];
 
-/// Someone's roles on a server, highest first; @everyone is always last.
+/// Fancy letters, symbols and old scripts in names and messages: Windows has a font for
+/// nearly every sign, but the text engine only looks in two. The rest would be boxes.
+fn all_signs() {
+    use slint::fontique_012::{fontique::{FallbackKey, GenericFamily, Script}, shared_collection};
+    let mut c = shared_collection();
+    let mut find = |names: &[&str]| names.iter().filter_map(|n| c.family_id(n)).collect::<Vec<_>>();
+    let signs = find(&[
+        "Segoe UI Symbol", "Segoe UI Historic", "Cambria Math", "Sans Serif Collection", "Microsoft Himalaya", "Mongolian Baiti", "Ebrima", "Gadugi",
+        "Nirmala UI", "Leelawadee UI", "Javanese Text", "Myanmar Text", "Microsoft Yi Baiti", "Microsoft PhagsPa", "Microsoft Tai Le", "Microsoft New Tai Lue", "Microsoft Sans Serif",
+    ]);
+    // only next to Latin text: Chinese, Japanese and Korean keep the font Windows picks for them
+    let asia = find(&["Yu Gothic", "Microsoft YaHei", "Malgun Gothic", "Microsoft JhengHei", "MS Gothic", "SimSun"]);
+    let all: Vec<_> = c.generic_families(GenericFamily::SansSerif).chain(signs).collect();
+    c.set_generic_families(GenericFamily::SansSerif, all.into_iter());
+    for script in [*b"Latn", *b"Zyyy"] {
+        c.set_fallbacks(FallbackKey::new(Script::from_bytes(script), None), asia.iter().copied());
+    }
+}
+
+/// Someone's roles on a server, highest first. @everyone stays out, everyone has it.
 fn card_roles(s: &subnet_core::userdata::Server, who: &str) -> Vec<RoleItem> {
     let mut s = s.clone();
     let mine = s.member_roles.get(who).cloned().unwrap_or_default();
-    subnet_core::guild::roles(&mut s).iter().filter(|r| r.id == subnet_core::guild::EVERYONE || mine.contains(&r.id)).map(|r| RoleItem { id: r.id.clone().into(), name: r.name.clone().into(), color: view::color(&r.color), everyone: r.id == subnet_core::guild::EVERYONE, ..Default::default() }).collect()
+    subnet_core::guild::roles(&mut s).iter().filter(|r| mine.contains(&r.id)).map(|r| RoleItem { id: r.id.clone().into(), name: r.name.clone().into(), color: view::color(&r.color), ..Default::default() }).collect()
 }
 
 /// Order of names in the member list: signs first, then digits, then letters.
@@ -1265,7 +1285,7 @@ mod member_tests {
         let role = |id: &str| subnet_core::guild::Role { id: id.into(), name: id.into(), color: "#ff0000".into(), perms: 0, hoist: true, mentionable: false };
         let mut s = subnet_core::userdata::Server { roles: vec![role(subnet_core::guild::EVERYONE), role("boss"), role("mod"), role("fan")], ..Default::default() };
         s.member_roles.insert("me".into(), vec!["fan".into(), "boss".into()]);
-        assert_eq!(card_roles(&s, "me").iter().map(|r| r.id.to_string()).collect::<Vec<_>>(), ["boss", "fan", subnet_core::guild::EVERYONE]);
+        assert_eq!(card_roles(&s, "me").iter().map(|r| r.id.to_string()).collect::<Vec<_>>(), ["boss", "fan"]);
     }
 }
 
@@ -2436,11 +2456,17 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
 
     let t = wallet::age_tiers();
     let (items, cur, r) = tier_items(&t, |_, x| age >= x.months, Some(me.created_at));
-    g.set_age_next(next_text(&t, r, age, "Die erste Stufe gibt es nach einem Jahr mit deinem Konto.").into());
+    g.set_age_next(next_text(&t, r, age, "").into());
     if cur.owned {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("age", "Account-Alter", "#b08cff", &items, r, age, "Die erste Stufe gibt es nach einem Jahr mit deinem Konto.", age_text(age)));
+    let mut l = ladder("age", "Account-Alter", "#b08cff", &items, r, age, "", age_text(age));
+    if l.has_next {
+        let (way, days) = wallet::age_way(me.created_at, wallet::now());
+        l.progress = way;
+        l.left = if days == 1 { "Noch 1 Tag bis zum nächsten Baum".into() } else { format!("Noch {days} Tage bis zum nächsten Baum").into() };
+    }
+    ladders.push(l);
     g.set_age_tiers(model(items));
     g.set_age_cur(cur);
 
@@ -3340,6 +3366,7 @@ fn main() -> Result<(), slint::PlatformError> {
     app.borrow_mut().load_read();
 
     let ui = AppWindow::new()?;
+    all_signs();
     start_update_check(&ui);
     {
         // signed in from an older version: sign in once more so the account moves to the server
@@ -3413,7 +3440,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.on_initials_of(|n| view::server_initials(&n).into());
         g.on_slug(|n| view::slug(&n).into());
         g.on_user_initials(|n| view::initials(&n).into());
-        g.on_rich(|t| StyledText::from_markdown(&t).unwrap_or_else(|_| StyledText::from_plain_text(&t)));
+        g.on_rich(|t| view::bio(&t));
         g.on_format_code(|t| wallet::format_code(&t).into());
         g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| LegalDoc { id: (*k).into(), title: legal_title(t).into(), soon: LEGAL_SOON.contains(k), blurb: legal_blurb(k).into() }).collect()));
         g.set_legal_id(LEGAL[0].0.into());
@@ -7465,6 +7492,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     // unpack the badge sheets now, so the first badge on screen does not stall a frame
     let g = ui.global::<Ui>();
+    g.on_intro_mark(intro::mark);
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());
     g.on_badge_card(|id, rarity| tier_art::card(&id, &rarity).map(wallet::picture).unwrap_or_default());
     let _ = (g.get_founder_sheet(), g.get_admin_sheet(), g.get_shine_sheet(), g.get_creator_sheet());

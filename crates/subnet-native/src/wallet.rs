@@ -384,7 +384,7 @@ pub struct Tier {
     pub rarity: &'static str,
 }
 
-/// One tree for every year, from 1 to 10.
+/// One tree for every year, from 1 to 10. The first year starts with the account.
 const AGE_NAMES: [&str; 10] = ["Keimling", "Jungtrieb", "Jadewächter", "Emerbaum", "Aetherblüte", "Sylvaris", "Vespera", "Noryax", "Crimsonbaum", "Gezeitenbaum"];
 const FIBER_NAMES: [&str; 9] = ["Fiber", "Fiber Bronze", "Fiber Silber", "Fiber Gold", "Fiber Platin", "Fiber Diamant", "Fiber Smaragd", "Fiber Rubin", "Fiber Opal"];
 const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
@@ -409,7 +409,7 @@ pub fn span(months: u32) -> String {
 }
 
 pub fn age_tiers() -> Vec<Tier> {
-    AGE_NAMES.iter().zip(1u32..).map(|(n, y)| Tier { id: format!("age-{y}"), name: n.to_string(), need: span(y * 12), months: y * 12, rarity: "" }).collect()
+    AGE_NAMES.iter().zip(1u32..).map(|(n, y)| Tier { id: format!("age-{y}"), name: n.to_string(), need: format!("{y}. Jahr"), months: (y - 1) * 12, rarity: "" }).collect()
 }
 
 pub fn fiber_tiers() -> Vec<Tier> {
@@ -443,6 +443,14 @@ pub fn age_day(ts: u64, months: u32) -> u64 {
     local(ts).checked_add_months(chrono::Months::new(months)).map(|d| d.timestamp().max(0) as u64).unwrap_or(ts)
 }
 
+/// How far an account is on its way to the next year, day by day, and how many days are left.
+pub fn age_way(ts: u64, at: u64) -> (f32, i64) {
+    let (a, b) = (local(ts).date_naive(), local(at.max(ts)).date_naive());
+    let year = (1..).find(|y| after_months(a, y * 12) > b).unwrap_or(1);
+    let (from, to) = (after_months(a, (year - 1) * 12), after_months(a, year * 12));
+    ((b - from).num_days() as f32 / (to - from).num_days().max(1) as f32, (to - b).num_days())
+}
+
 /// Unpacks a picture that comes with the app.
 pub fn picture(bytes: &[u8]) -> slint::Image {
     let Ok(i) = image::load_from_memory(bytes) else { return Default::default() };
@@ -471,7 +479,14 @@ mod gift_tests {
             assert!(months_since(made) == m || months_since(made) == m.saturating_sub(1), "{m}");
         }
         assert_eq!(months_since(now() + 5000), 0);
-        assert_eq!(age_tiers().last().map(|t| (t.months, t.need.clone())), Some((120, "10 Jahre".to_string())));
+        assert_eq!(age_tiers().last().map(|t| (t.months, t.need.clone())), Some((108, "10. Jahr".to_string())));
+        assert_eq!(age_tiers()[0].months, 0);
+        let at = |y, m, dd| d(y, m, dd).and_hms_opt(12, 0, 0).unwrap().and_local_timezone(chrono::Local).unwrap().timestamp() as u64;
+        let made = at(2026, 1, 10);
+        assert_eq!(age_way(made, made), (0.0, 365));
+        assert_eq!(age_way(made, at(2026, 1, 11)), (1.0 / 365.0, 364));
+        assert_eq!(age_way(made, at(2027, 1, 9)).1, 1);
+        assert_eq!(age_way(made, at(2027, 1, 10)), (0.0, 365));
     }
 
     #[test]

@@ -159,7 +159,7 @@ export component ProfileCard inherits Rectangle {
             if details && bio != "": Rectangle {
                 height: long-bio && !more ? min(bt2.preferred-height, 96px) : bt2.preferred-height;
                 clip: true;
-                bt2 := StyledText { width: parent.width; text: Ui.rich(bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; }
+                bt2 := StyledText { width: parent.width; text: Ui.rich(bio); default-color: Theme.starlight; default-font-size: 14px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
                 if long-bio && !more: Rectangle {
                     y: parent.height - 28px;
                     height: 28px;

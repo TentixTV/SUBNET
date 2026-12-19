@@ -183,7 +183,7 @@ export component ProfileView inherits Rectangle {
                             if f.bio != "": VerticalLayout {
                                 spacing: 4px;
                                 Heading { text: "Über mich"; }
-                                Text { text: f.bio; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+                                StyledText { text: Ui.rich(f.bio); default-color: Theme.starlight; default-font-size: 13.5px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
                             }
                             HorizontalLayout {
                                 spacing: 18px;

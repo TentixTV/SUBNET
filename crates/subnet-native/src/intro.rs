@@ -1,0 +1,102 @@
+//! The logo of the startup animation, drawn fresh for every frame: the ring
+//! appears behind the star while it flies, white hot at the tip and then violet.
+
+use image::{imageops, RgbaImage};
+use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
+use std::cell::RefCell;
+
+// the star's way around the planet in the 360-pixel logo; ui/intro.slint flies the same one
+const CENTER: (f32, f32) = (178.0, 180.0);
+const WIDE: f32 = 177.0;
+const FRONT: f32 = 31.4;
+const BACK: f32 = 64.62;
+const HOME: f32 = -41.91;
+
+struct Layers {
+    size: u32,
+    /// The planet without the two cuts the ring makes.
+    planet: RgbaImage,
+    ring: RgbaImage,
+    glow: RgbaImage,
+    cut: RgbaImage,
+    /// After how many degrees of flight the star passes each pixel.
+    pass: Vec<f32>,
+}
+
+thread_local! {
+    static LAYERS: RefCell<Option<Layers>> = const { RefCell::new(None) };
+}
+
+/// How far the star has flown (0 to 360 degrees) when it is next to this spot of the logo.
+fn pass(x: f32, y: f32) -> f32 {
+    let (dx, dy) = (x - CENTER.0, y - CENTER.1);
+    let (u, v) = (dx * 0.93358 - dy * 0.35837, dx * 0.35837 + dy * 0.93358);
+    let at = (v / if v > 0.0 { FRONT } else { BACK }).atan2(u / WIDE).to_degrees();
+    (HOME - at).rem_euclid(360.0)
+}
+
+fn load(size: u32) -> Option<Layers> {
+    let all = image::load_from_memory(include_bytes!("../ui/marks/intro-layers.png")).ok()?.to_rgba8();
+    let n = all.width();
+    let layer = |i: u32| imageops::resize(&imageops::crop_imm(&all, 0, n * i, n, n).to_image(), size, size, imageops::FilterType::Lanczos3);
+    let ring = layer(1);
+    let k = 360.0 / size as f32;
+    Some(Layers {
+        size,
+        planet: layer(0),
+        glow: imageops::blur(&ring, size as f32 * 0.016),
+        cut: layer(2),
+        pass: (0..size * size).map(|i| pass(((i % size) as f32 + 0.5) * k, ((i / size) as f32 + 0.5) * k)).collect(),
+        ring,
+    })
+}
+
+/// The logo without its star, after the star has flown `deg` degrees. Beyond 360 the rest of the glow cools down.
+pub fn mark(deg: f32, size: i32) -> Image {
+    let size = size.clamp(32, 1500) as u32;
+    LAYERS.with(|l| {
+        let mut l = l.borrow_mut();
+        if l.as_ref().is_none_or(|l| l.size != size) {
+            *l = load(size);
+        }
+        let Some(l) = l.as_ref() else { return Image::default() };
+        let mut out = SharedPixelBuffer::<Rgba8Pixel>::new(size, size);
+        for (i, o) in out.make_mut_slice().iter_mut().enumerate() {
+            let at = i * 4;
+            let (p, r, g) = (&l.planet.as_raw()[at..at + 4], &l.ring.as_raw()[at..at + 4], &l.glow.as_raw()[at..at + 4]);
+            if p[3] == 0 && r[3] == 0 && g[3] == 0 {
+                continue;
+            }
+            let behind = deg - l.pass[i];
+            let shown = |lead: f32| { let t = ((behind + lead) / 5.0).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) };
+            let (ring, hot) = (r[3] as f32 / 255.0 * shown(0.0), (-behind.max(0.0) / 26.0).exp());
+            let glow = g[3] as f32 / 255.0 * shown(0.0) * hot;
+            let planet = p[3] as f32 / 255.0 * (1.0 - l.cut.as_raw()[at + 3] as f32 / 255.0 * shown(4.0));
+            // planet over glow, ring over both; colors are premultiplied
+            let mut px = [0.0f32; 4];
+            let light = [214.0, 170.0, 255.0];
+            for c in 0..3 {
+                let under = p[c] as f32 * planet + light[c] * glow * (1.0 - planet);
+                px[c] = (r[c] as f32 + (255.0 - r[c] as f32) * hot * 0.92) * ring + under * (1.0 - ring);
+            }
+            px[3] = 255.0 * (ring + (planet + glow * (1.0 - planet)) * (1.0 - ring));
+            *o = Rgba8Pixel::new(px[0] as u8, px[1] as u8, px[2] as u8, px[3].min(255.0) as u8);
+        }
+        Image::from_rgba8_premultiplied(out)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The ring grows from its left tip over the front to its right tip, and the finished logo has all of it.
+    #[test]
+    fn the_ring_follows_the_star() {
+        let (left_tip, left, front, right, right_tip) = (pass(68.0, 181.0), pass(4.0, 235.0), pass(170.0, 215.0), pass(352.0, 125.0), pass(297.0, 107.0));
+        assert!(60.0 < left_tip && left_tip < left && left < front && front < right && right < right_tip && right_tip < 360.0);
+        let count = |deg: f32| mark(deg, 360).to_rgba8_premultiplied().unwrap().as_slice().iter().filter(|p| p.a > 128 && p.b as i32 - p.g as i32 > 70).count();
+        assert_eq!(count(0.0), 0);
+        assert!(count(230.0) > 500 && count(230.0) < count(600.0));
+    }
+}

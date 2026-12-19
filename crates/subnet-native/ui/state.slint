@@ -222,6 +222,7 @@ export global Ui {
     in-out property <bool> tip-hold;
     // the big tree of an account-age badge, and the own background a badge has from Episch on; empty when there is none
     pure callback badge-big(string) -> image;
+    pure callback intro-mark(float, int) -> image; // the logo while its ring appears: degrees the star has flown, size in pixels
     pure callback badge-card(string, string) -> image; // badge, rarity
     in-out property <bool> staff;
     in-out property <bool> founder;

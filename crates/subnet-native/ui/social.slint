@@ -249,7 +249,7 @@ export component UserCard inherits Rectangle {
             HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; } if f.test: Text { text: "  •  Testfreund"; color: Theme.starlight; font-size: 14px; } }
             if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 4px; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
             Rectangle { height: 6px; }
-            if f.bio != "": Text { text: f.bio; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+            if f.bio != "": StyledText { text: Ui.rich(f.bio); default-color: Theme.starlight; default-font-size: 13.5px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
             if f.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
             if f.act-kind != "": Rectangle { height: 8px; }
             if f.act-kind != "": ActivityCard { compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
@@ -265,7 +265,7 @@ export component UserCard inherits Rectangle {
                     background: Theme.raised;
                     border-width: 1px;
                     border-color: Theme.line-strong;
-                    Rectangle { x: 8px; width: 10px; height: 10px; border-radius: 5px; background: r.everyone ? Theme.mist-dim : r.color; }
+                    Rectangle { x: 8px; width: 10px; height: 10px; border-radius: 5px; background: r.color; }
                     rn := Text { x: 23px; width: parent.width - 30px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 12.5px; font-weight: 600; overflow: elide; vertical-alignment: center; }
                 }
             }

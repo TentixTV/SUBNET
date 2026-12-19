@@ -73,7 +73,7 @@ pub fn card(id: &str, rarity: &str) -> Option<&'static [u8]> {
     };
     pick!(id, "cards/", ".jpg", "age-1" "age-2" "age-3" "age-4" "age-5" "age-6" "age-7" "age-8" "age-9" "age-10"
         "founder" "admin" "developer" "team-supporter" "moderator" "creator" "supporter" "alpha" "beta" "founder-friend"
-        "bughunter3" "partner" "fiber-lifetime" "fiber" "uplink" "shard")
+        "bughunter3" "partner" "fiber-lifetime" "fiber" "uplink" "shard" "schwimmer")
 }
 
 #[cfg(test)]
@@ -81,7 +81,7 @@ mod tests {
     /// Every badge from Episch on has its own background, and every tree its three pictures.
     #[test]
     fn rare_badges_have_a_card() {
-        for b in crate::badges::BADGES.iter().filter(|b| b.id != "schwimmer") {
+        for b in crate::badges::BADGES.iter() {
             assert_eq!(super::card(b.id, b.rarity).is_some(), !matches!(b.rarity, "Besonders" | "Selten"), "{}", b.id);
         }
         for t in crate::wallet::age_tiers() {

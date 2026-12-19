@@ -1,9 +1,10 @@
 import { Theme } from "theme.slint";
 import { StarSky } from "sky.slint";
+import { Ui } from "state.slint";
 
-// Startup: the logo settles in as everyone knows it. Then its own star pulls back,
-// takes off, vanishes behind the planet, comes round the front and lands exactly
-// where it belongs. The window switches to its full size at once and the app is there.
+// Startup: the planet settles in with only its star. The star pulls back, takes off,
+// vanishes behind the planet, comes round the front and draws the ring behind it,
+// until it lands exactly where it belongs and the logo is whole. The window switches to its full size at once and the app is there.
 
 // What the star leaves behind: points where it just was. One half is drawn under
 // the planet, the other one over it.
@@ -14,14 +15,15 @@ component Tail inherits Rectangle {
     in property <length> cx;
     in property <length> cy;
     in property <length> a;
+    in property <length> front;
     in property <length> b;
     for i in 26: Rectangle {
         property <angle> w: at + (i + 1) * 2.3deg * min(1.6, speed);
         property <float> depth: Math.sin(w);
         property <length> s: (9px + 3px * depth) * Math.pow(1 - i / 26, 0.8);
         visible: speed > 0.05 && (depth < 0) == back;
-        x: cx + a * Math.cos(w) * 0.93358 + b * depth * 0.35837 - s / 2;
-        y: cy - a * Math.cos(w) * 0.35837 + b * depth * 0.93358 - s / 2;
+        x: cx + a * Math.cos(w) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837 - s / 2;
+        y: cy - a * Math.cos(w) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358 - s / 2;
         width: s;
         height: s;
         border-radius: s / 2;
@@ -63,8 +65,8 @@ export component OrbitIntro inherits Rectangle {
     property <float> t: started ? (animation-tick() - start) / 1s : 0;
     property <float> out: switched ? max(0, min(1, (animation-tick() - cut) / 1s * 3.6 - 0.2)) : 0;
     property <float> fly-at: 0.75;
-    property <float> land: 2.45;
-    property <float> end: 3.35;
+    property <float> land: 2.75;
+    property <float> end: 3.7;
 
     // the logo keeps its size when the window gets bigger
     property <length> mark: 250px;
@@ -76,20 +78,24 @@ export component OrbitIntro inherits Rectangle {
     property <float> bump: since > 0 ? 0.035 * Math.sin(since * 900deg) * Math.pow(2.71828, -since * 6) : 0;
 
     // one round on the ring. It starts and ends at the star's place in the logo, measured from the picture.
-    property <length> a: mark * 0.5156;
-    property <length> b: mark * 0.1701;
+    // In front it follows the ring of the logo; src/intro.rs draws the ring along the same way.
+    property <length> a: mark * 0.49167;
+    property <length> b: mark * 0.1795;
+    property <length> front: mark * 0.08722;
     property <float> k: max(0, min(1, (t - fly-at) / (land - fly-at)));
     // pulls back first, then goes
-    property <float> round: k < 0.5 ? 4 * k * k * (7.0 * k - 2.5) / 2 : (4 * (k - 1) * (k - 1) * (7.0 * (k - 1) + 2.5) + 2) / 2;
-    property <float> speed: k > 0 && k < 1 ? Math.abs(k < 0.5 ? 42 * k * k - 10 * k : 42 * (k - 1) * (k - 1) + 10 * (k - 1)) / 2.2 : 0;
-    property <angle> at: -44.83deg - round * 360deg;
+    property <float> round: k < 0.5 ? 4 * k * k * (4.8 * k - 1.4) / 2 : (4 * (k - 1) * (k - 1) * (4.8 * (k - 1) + 1.4) + 2) / 2;
+    property <float> speed: k > 0 && k < 1 ? Math.abs(k < 0.5 ? 28.8 * k * k - 5.6 * k : 28.8 * (k - 1) * (k - 1) + 5.6 * (k - 1)) / 1.8 : 0;
+    // how much of the ring is there; after the landing it runs on, so the last bit cools down
+    property <float> drawn: since > 0 ? 360 + min(160, since * 220) : max(0, min(360, round * 360));
+    property <angle> at: -41.91deg - round * 360deg;
     property <float> depth: Math.sin(at);
     property <bool> behind: depth < 0;
     property <length> pcx: cx - mark * 0.0056;
-    property <length> sx: pcx + a * Math.cos(at) * 0.93358 + b * depth * 0.35837;
-    property <length> sy: cy - a * Math.cos(at) * 0.35837 + b * depth * 0.93358;
+    property <length> sx: pcx + a * Math.cos(at) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
+    property <length> sy: cy - a * Math.cos(at) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
     // nearer is bigger; exactly 1 at home
-    property <float> near: 1 + 0.36 * (depth + 0.705);
+    property <float> near: 1 + 0.36 * (depth + 0.668);
     property <length> star: mark * 0.2833 * near * (1 + 5 * max(0, bump));
 
     // the clock starts once the window is really on screen
@@ -114,7 +120,7 @@ export component OrbitIntro inherits Rectangle {
     StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
     // ---- behind the planet
-    Tail { back: true; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; opacity: settle; }
+    Tail { back: true; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; front: root.front; opacity: settle; }
     // its light spills out around the edge, like a sun behind a planet
     Rectangle {
         property <float> e: behind ? min(1, speed) * Math.abs(depth) : 0;
@@ -134,11 +140,25 @@ export component OrbitIntro inherits Rectangle {
     Image {
         property <length> s: mark * (0.86 + 0.14 * settle) * (1 + bump);
         x: cx - s / 2; y: cy - s / 2; width: s; height: s;
-        source: @image-url("marks/subnet-planet.png");
+        source: Ui.intro-mark(drawn, Math.round(mark / 1phx));
         opacity: settle;
     }
     // ---- in front of it
-    Tail { back: false; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; }
+    // dust that falls off the star while it draws, each grain where the star was
+    for i in 34: Rectangle {
+        property <float> born: 100 + i * 7.6;
+        property <float> age: (drawn - born) / (50 + Math.mod(i * 17, 45));
+        property <angle> w: -41.91deg - born * 1deg;
+        property <float> far: age * (8 + Math.mod(i * 31, 20)) * (Math.mod(i, 2) == 0 ? 1 : -0.6);
+        property <length> r: (0.7 + Math.mod(i * 13, 10) * 0.09) * 1px;
+        visible: age > 0 && age < 1;
+        x: pcx + a * Math.cos(w) * 0.93358 + (Math.sin(w) > 0 ? front : b) * Math.sin(w) * 0.35837 + far * 0.4px - r;
+        y: cy - a * Math.cos(w) * 0.35837 + (Math.sin(w) > 0 ? front : b) * Math.sin(w) * 0.93358 + far * 1px - r;
+        width: r * 2; height: r * 2; border-radius: r;
+        background: Math.mod(i, 3) == 0 ? #ffc9f2 : #ffffff;
+        opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
+    }
+    Tail { back: false; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; front: root.front; }
     if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); }
 
     // ---- the landing: a bloom, two rings, a streak through the star, and sparks

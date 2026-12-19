@@ -183,87 +183,6 @@ export component BadgeOverview inherits Rectangle {
     }
 }
 
-// Kleiner Schwimmer exists once. Its card is a little aquarium: water light,
-// bubbles, the badge, and who it belongs to.
-component SwimmerTip inherits Rectangle {
-    in property <float> pop;
-    property <float> clock: Theme.calm ? 0 : animation-tick() / 1ms;
-    width: 250px;
-    border-radius: 18px;
-    clip: true;
-    // a calm axolotl tank: lilac light at the top, deep water below
-    background: @linear-gradient(180deg, #4a2a6e 0%, #2b2158 38%, #182a4f 72%, #10203a 100%);
-    border-width: 1px;
-    border-color: #ffb8e680;
-    drop-shadow-blur: 26px;
-    drop-shadow-color: #000000b0;
-    // soft pink glow behind the badge
-    Rectangle {
-        x: (parent.width - 190px) / 2; y: -20px; width: 190px; height: 190px; border-radius: 95px;
-        background: @radial-gradient(circle, #ff8fd860 0%, #ff8fd800 70%);
-    }
-    // light from the surface, moving slowly
-    for i in 3: Rectangle {
-        property <float> ph: Math.mod(clock / (6400 + i * 1100) + i * 0.33, 1);
-        x: Math.round((parent.width * (ph * 1.4 - 0.4) - 30px) / 1px) * 1px;
-        y: -40px;
-        width: 60px;
-        height: 230px;
-        opacity: 0.09;
-        transform-rotation: 12deg;
-        background: @linear-gradient(180deg, #ffe3f6 0%, #ffe3f600 100%);
-    }
-    // sand and plants at the bottom
-    Rectangle { y: parent.height - 18px; height: 18px; background: @linear-gradient(180deg, #2a2440 0%, #1c1a30 100%); }
-    for p in [{ x: 18px, h: 46px, c: #ff8fd8 }, { x: 30px, h: 30px, c: #b48cff }, { x: 206px, h: 52px, c: #7fd8c8 }, { x: 222px, h: 34px, c: #ff8fd8 }]: Rectangle {
-        x: p.x; y: parent.height - 14px - p.h; width: 6px; height: p.h; border-radius: 3px;
-        background: @linear-gradient(180deg, p.c.with-alpha(0.55) 0%, p.c.with-alpha(0.15) 100%);
-    }
-    // bubbles rising
-    for i in 8: Rectangle {
-        property <float> ph: Math.mod(clock / (3600 + 600 * Math.mod(i, 4)) + i * 0.13, 1);
-        property <length> r: 2px + 1px * Math.mod(i, 3);
-        x: Math.round(((i < 4 ? 14px + i * 9px : 196px + (i - 4) * 10px) + 4px * Math.sin(ph * 540deg + i * 40deg) - r) / 1px) * 1px;
-        y: Math.round((parent.height * (0.95 - 0.95 * ph) - r) / 1px) * 1px;
-        width: r * 2;
-        height: r * 2;
-        border-radius: r;
-        border-width: 1px;
-        border-color: #ffffff90;
-        background: #ffe3f620;
-        opacity: Math.sin(ph * 180deg);
-    }
-    // everything else sits still, at whole pixels
-    BadgeIcon { x: 82px; y: 18px; size: 86px; live: true; id: "schwimmer"; }
-    Text { x: 0; y: 116px; width: parent.width; text: "Kleiner Schwimmer"; color: white; font-family: Theme.display; font-size: 18px; font-weight: 800; horizontal-alignment: center; }
-    Text { x: 0; y: 142px; width: parent.width; text: "Legendär · nur einmal vergeben"; color: #ffc6ec; font-size: 12px; horizontal-alignment: center; }
-    Rectangle { x: 24px; y: 170px; width: parent.width - 48px; height: 1px; background: #ffffff22; }
-    HorizontalLayout {
-        x: 0; y: 182px; width: parent.width; height: 26px;
-        alignment: center;
-        spacing: 6px;
-        Text { text: "Gehört"; color: #e6dcff; font-size: 13px; vertical-alignment: center; }
-        Rectangle {
-            width: on.preferred-width + 14px;
-            height: 26px;
-            border-radius: 13px;
-            background: who.has-hover ? #ffffff30 : #ffffff18;
-            border-width: 1px;
-            border-color: #ffb8e655;
-            on := Text { x: 7px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-            who := TouchArea {
-                mouse-cursor: pointer;
-                changed has-hover => {
-                    if self.has-hover && Ui.tip.owner-id != "" {
-                        Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px);
-                    }
-                }
-                clicked => { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + parent.width + 10px, self.absolute-position.y - 120px); } }
-            }
-        }
-    }
-}
-
 // The floating card above a hovered badge: big art that pops in and keeps
 // moving, a small kicker, the name and since when. Trees and everything from
 // Episch on stand in front of their own scene.
@@ -273,13 +192,14 @@ export component BadgeTip inherits Rectangle {
     animate pop { duration: Theme.calm ? 0ms : (on ? 260ms : 140ms); easing: cubic-bezier(0.34, 1.45, 0.64, 1); }
     in property <length> area-w: 2000px;
     in property <length> area-h: 2000px;
+    // Kleiner Schwimmer exists once: its card says who has it
     property <bool> swimmer: Ui.tip.id == "schwimmer";
     property <image> tree: Ui.badge-big(Ui.tip.id);
     property <image> scene: Ui.badge-card(Ui.tip.id, Ui.tip.rarity);
     property <bool> big: scene.width > 0;
     property <float> clock: on && big && !Theme.calm ? animation-tick() / 1ms : 0;
-    width: swimmer ? 250px : big ? 236px : 190px;
-    height: swimmer ? 236px : big ? max(290px, col.preferred-height) : col.preferred-height;
+    width: big ? 236px : 190px;
+    height: big ? max(290px, col.preferred-height) : col.preferred-height;
     // stays inside the window, also next to the left edge
     x: Math.round(max(8px, min(area-w - self.width - 8px, Ui.tip-x + Ui.tip-size / 2 - self.width / 2)) / 1px) * 1px;
     // above the badge, or below it when there is no room; it rises a little into place
@@ -288,10 +208,10 @@ export component BadgeTip inherits Rectangle {
     opacity: min(1, max(0, pop));
     visible: pop > 0.01;
     border-radius: big ? 16px : 12px;
-    background: swimmer ? transparent : #111018;
-    border-width: swimmer || big ? 0px : 1px;
+    background: #111018;
+    border-width: big ? 0px : 1px;
     border-color: Theme.line-strong;
-    drop-shadow-blur: swimmer ? 0px : 22px;
+    drop-shadow-blur: 22px;
     drop-shadow-color: #000000a0;
     // the mouse may rest on the card; it closes once it leaves
     hold := TouchArea {
@@ -299,62 +219,91 @@ export component BadgeTip inherits Rectangle {
             Ui.tip-hold = self.has-hover;
             if !self.has-hover { Ui.tip-on = false; }
         }
-        if swimmer: SwimmerTip { pop: pop; height: parent.height; }
-    }
-    if big && !swimmer: Rectangle {
-        border-radius: 16px;
-        clip: true;
-        background: black;
-        Image { y: 0; width: parent.width; height: max(300px, parent.height); source: scene; image-fit: cover; }
-        // lights that rise through the scene
-        for i in (Theme.calm ? 0 : 14): Rectangle {
-            property <float> way: Math.mod(clock / (5200 + Math.mod(i * 733, 3100)) + i * 0.37, 1);
-            property <length> r: (1 + Math.mod(i * 7, 4) * 0.5) * 1px;
-            x: (12 + Math.mod(i * 83, 212) + 7 * Math.sin(clock * 0.05deg + i * 71deg)) * 1px;
-            y: 215px - 225px * way;
-            width: r * 2; height: r * 2; border-radius: r;
-            background: white;
-            opacity: 0.75 * Math.sin(way * 180deg) * (0.6 + 0.4 * Math.sin(clock * 0.2deg + i * 50deg));
-        }
-        Rectangle { border-radius: 16px; border-width: 1px; border-color: #ffffff38; }
-    }
-    col := VerticalLayout {
-        visible: !swimmer;
-        padding: 14px;
-        padding-top: big ? 0px : 16px;
-        spacing: 3px;
-        Rectangle {
-            height: big ? 188px : 78px;
-            if tree.width > 0: Image {
-                property <length> s: 178px * (0.8 + 0.2 * pop);
-                x: (parent.width - s) / 2;
-                y: 100px - s / 2 + 2.5px * Math.sin(clock * 0.07deg);
-                width: s;
-                height: s;
-                source: tree;
+        if big: Rectangle {
+            border-radius: 16px;
+            clip: true;
+            background: black;
+            Image { y: 0; width: parent.width; height: max(300px, parent.height); source: scene; image-fit: cover; }
+            // dark water behind the text, so the corals do not cut through it
+            if swimmer: Rectangle { y: 150px; height: parent.height - 150px; background: @linear-gradient(180deg, #170b4000 0%, #170b40b8 35%, #120838e0 100%); }
+            // the light Kleiner Schwimmer floats in, breathing slowly
+            if swimmer: Rectangle {
+                property <length> r: 92px + 10px * Math.sin(clock * 0.06deg);
+                x: parent.width / 2 - r; y: 92px - r; width: r * 2; height: r * 2; border-radius: r;
+                background: @radial-gradient(circle, #ffd6f6c0 0%, #ff7fdc70 38%, #ff7fdc00 70%);
             }
-            if tree.width == 0: BadgeIcon {
-                x: (parent.width - self.width) / 2;
-                y: (big ? 81px : 39px) - self.height / 2;
-                size: (big ? 104px : 66px) * (0.8 + 0.2 * pop);
-                live: on;
-                id: Ui.tip.id;
-                has-img: Ui.tip.has-img;
-                img: Ui.tip.img;
-                fx: Ui.tip.fx;
+            // lights that rise through the scene, bubbles in the water
+            for i in (Theme.calm ? 0 : 14): Rectangle {
+                property <float> way: Math.mod(clock / (5200 + Math.mod(i * 733, 3100)) + i * 0.37, 1);
+                property <length> r: (1 + Math.mod(i * 7, 4) * 0.5) * (swimmer ? 2px : 1px);
+                x: (12 + Math.mod(i * 83, 212) + 7 * Math.sin(clock * 0.05deg + i * 71deg)) * 1px;
+                y: 215px - 225px * way;
+                width: r * 2; height: r * 2; border-radius: r;
+                background: swimmer ? #ffffff30 : white;
+                border-width: swimmer ? 1px : 0px;
+                border-color: white;
+                opacity: 0.75 * Math.sin(way * 180deg) * (0.6 + 0.4 * Math.sin(clock * 0.2deg + i * 50deg));
+            }
+            Rectangle { border-radius: 16px; border-width: 1px; border-color: #ffffff38; }
+        }
+        col := VerticalLayout {
+            padding: 14px;
+            padding-top: big ? 0px : 16px;
+            spacing: 3px;
+            Rectangle {
+                height: big ? 188px : 78px;
+                if tree.width > 0: Image {
+                    property <length> s: 178px * (0.8 + 0.2 * pop);
+                    x: (parent.width - s) / 2;
+                    y: 100px - s / 2 + 2.5px * Math.sin(clock * 0.07deg);
+                    width: s;
+                    height: s;
+                    source: tree;
+                }
+                if tree.width == 0: BadgeIcon {
+                    x: (parent.width - self.width) / 2;
+                    y: (big ? 81px : 39px) - self.height / 2;
+                    size: (big ? 104px : 66px) * (0.8 + 0.2 * pop);
+                    live: on;
+                    id: Ui.tip.id;
+                    has-img: Ui.tip.has-img;
+                    img: Ui.tip.img;
+                    fx: Ui.tip.fx;
+                }
+            }
+            if !big: Rectangle { height: 4px; }
+            if Ui.tip.kicker != "" || swimmer: Text { text: swimmer ? "Nur einmal vergeben" : Ui.tip.kicker; color: big ? #ffffffc8 : Theme.mist; font-size: 12px; font-weight: big ? 600 : 400; horizontal-alignment: center; }
+            Text {
+                text: big ? Ui.tip.name.to-uppercase() : Ui.tip.name;
+                color: white; font-family: Theme.display; font-weight: big ? 900 : 800;
+                font-size: !big ? 16px : Ui.tip.name.character-count > 12 ? 17px : 22px;
+                horizontal-alignment: center; wrap: word-wrap;
+            }
+            if Ui.tip.sub != "": Text { text: Ui.tip.sub; color: big ? #ffffffe0 : Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+            if Ui.tip.rarity != "" && tree.width == 0: Rectangle { height: 4px; }
+            if Ui.tip.rarity != "" && tree.width == 0: RarityTag { rarity: Ui.tip.rarity; }
+            if swimmer && Ui.tip.owner != "": Rectangle { height: 5px; }
+            if swimmer && Ui.tip.owner != "": HorizontalLayout {
+                alignment: center;
+                spacing: 7px;
+                Text { text: "Gehört"; color: #ffffffe0; font-size: 13px; vertical-alignment: center; }
+                Rectangle {
+                    width: min(150px, own.preferred-width + 22px);
+                    height: 26px;
+                    border-radius: 13px;
+                    background: who.has-hover ? #ff7fdc80 : #ff7fdc48;
+                    border-width: 1px;
+                    border-color: #ffb8e6a0;
+                    own := Text { x: 11px; width: parent.width - 22px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; overflow: elide; vertical-alignment: center; }
+                    who := TouchArea {
+                        function show() { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + self.width + 10px, self.absolute-position.y - 120px); } }
+                        mouse-cursor: pointer;
+                        changed has-hover => { if self.has-hover { self.show(); } }
+                        clicked => { self.show(); }
+                    }
+                }
             }
         }
-        if !big: Rectangle { height: 4px; }
-        if Ui.tip.kicker != "": Text { text: Ui.tip.kicker; color: big ? #ffffffc8 : Theme.mist; font-size: 12px; font-weight: big ? 600 : 400; horizontal-alignment: center; }
-        Text {
-            text: big ? Ui.tip.name.to-uppercase() : Ui.tip.name;
-            color: white; font-family: Theme.display; font-weight: big ? 900 : 800;
-            font-size: !big ? 16px : Ui.tip.name.character-count > 12 ? 17px : 22px;
-            horizontal-alignment: center; wrap: word-wrap;
-        }
-        if Ui.tip.sub != "": Text { text: Ui.tip.sub; color: big ? #ffffffe0 : Theme.mist; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
-        if Ui.tip.rarity != "" && tree.width == 0: Rectangle { height: 4px; }
-        if Ui.tip.rarity != "" && tree.width == 0: RarityTag { rarity: Ui.tip.rarity; }
     }
 }
 
@@ -374,6 +323,8 @@ export component PeekEye inherits Rectangle {
         Ui.tip-size = root.width;
         Ui.tip-on = true;
     }
+    // a reloaded list drops the eye under the mouse without a leave event
+    init => { if Ui.tip.id == b.id && !Ui.tip-hold { Ui.tip-on = false; } }
     ta := TouchArea {
         enabled: root.visible;
         mouse-cursor: pointer;
