@@ -150,8 +150,8 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 ## [v0.4.006](docs/changelog/v0.4.006.md)
 
 ### Updates
-- SUBNET sucht beim Start jetzt wirklich nach einer neuen Version. Bisher fehlte der App die Adresse dafür, deshalb kam nie ein Update an.
-- Wer eine ältere Version hat, installiert diese einmal von Hand. Danach kommen alle weiteren von selbst.
+- SUBNET sucht beim Start wieder nach einer neuen Version. In v0.4.004 und v0.4.005 fehlte der App die Adresse dafür.
+- Wer v0.4.004 oder v0.4.005 hat, installiert diese Version einmal von Hand. Danach kommen alle weiteren von selbst.
 
 ## [v0.4.005](docs/changelog/v0.4.005.md)
 
