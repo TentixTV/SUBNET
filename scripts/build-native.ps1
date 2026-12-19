@@ -28,6 +28,8 @@ try {
   $setup = Join-Path $root "$TargetDir\release\SUBNET_Installer.exe"
   $dest = Join-Path $root "SUBNET.exe"
   $destSetup = Join-Path $root "SUBNET_Installer.exe"
+  # a running SUBNET.exe cannot be overwritten, only renamed; the app deletes the old one at its next start
+  if (Test-Path $dest) { Move-Item $dest (Join-Path $root "SUBNET.old.exe") -Force }
   Copy-Item $exe $dest -Force
   Copy-Item $setup $destSetup -Force
   Get-Item $dest, $destSetup | Select-Object Name, Length, LastWriteTime

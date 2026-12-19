@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-31-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-32-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.006**](docs/changelog/v0.4.006.md) | 19.12.2026 | Updates kommen von selbst |
 | klein | [**v0.4.005**](docs/changelog/v0.4.005.md) | 19.12.2026 | Der Ring zeichnet sich selbst |
 | klein | [**v0.4.004**](docs/changelog/v0.4.004.md) | 19.12.2026 | Bäume, Hintergründe und ein neuer Start |
 | klein | [**v0.4.003**](docs/changelog/v0.4.003.md) | 18.12.2026 | Abzeichen ohne Ruckeln |
@@ -145,6 +146,12 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.006](docs/changelog/v0.4.006.md)
+
+### Updates
+- SUBNET sucht beim Start jetzt wirklich nach einer neuen Version. Bisher fehlte der App die Adresse dafür, deshalb kam nie ein Update an.
+- Wer eine ältere Version hat, installiert diese einmal von Hand. Danach kommen alle weiteren von selbst.
 
 ## [v0.4.005](docs/changelog/v0.4.005.md)
 

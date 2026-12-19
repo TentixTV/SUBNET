@@ -1,7 +1,6 @@
 //! Updates itself: at start SUBNET asks the update server for the newest
 //! version, downloads it with a progress bar, checks the team signature and
-//! swaps the EXE. Without an update address (SUBNET_UPDATE_URL at build time
-//! or run time) it does nothing.
+//! swaps the EXE. SUBNET_UPDATE_URL points it elsewhere; set but empty turns it off.
 
 use std::{
     fs,
@@ -20,7 +19,7 @@ pub struct Latest {
 }
 
 fn base() -> Option<String> {
-    std::env::var("SUBNET_UPDATE_URL").ok().or_else(|| option_env!("SUBNET_UPDATE_URL").map(String::from)).map(|u| u.trim_end_matches('/').to_string()).filter(|u| u.starts_with("https://"))
+    Some(std::env::var("SUBNET_UPDATE_URL").unwrap_or_else(|_| format!("{}/updates", crate::net::DEFAULT_SERVER))).map(|u| u.trim_end_matches('/').to_string()).filter(|u| u.starts_with("https://"))
 }
 
 fn agent(secs: u64) -> ureq::Agent {
@@ -123,6 +122,11 @@ pub fn cleanup() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn knows_where_to_look() {
+        assert!(std::env::var("SUBNET_UPDATE_URL").is_ok() || base().is_some());
+    }
 
     #[test]
     fn compares_versions() {
