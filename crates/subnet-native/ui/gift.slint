@@ -3,6 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { FiberMark, AppIcon } from "marks.slint";
 import { Btn } from "widgets.slint";
 import { Modal } from "parts.slint";
+import { Chip } from "skit.slint";
 import { Ui } from "state.slint";
 import { Pippa, PippaGift, FiberLines } from "pippa.slint";
 
@@ -44,10 +45,12 @@ export component GiftEffect inherits Rectangle {
 component Perk inherits HorizontalLayout {
     in property <string> icon;
     in property <string> text;
+    in property <bool> soon;
     spacing: 10px;
     alignment: start;
     Icon { y: 1px; d: icon; size: 17px; tint: Theme.starlight; }
-    Text { text: root.text; color: Theme.starlight; font-size: 14px; wrap: word-wrap; }
+    Text { text: root.text; color: soon ? Theme.mist : Theme.starlight; font-size: 14px; wrap: word-wrap; }
+    if soon: Chip { text: "Bald"; tone: #ffcf6b; }
 }
 
 component PlanPick inherits Rectangle {
@@ -98,16 +101,16 @@ component PlanPick inherits Rectangle {
         Rectangle { height: 10px; }
         if !classic: VerticalLayout {
             spacing: 10px;
-            Perk { icon: Icons.upload; text: "Dateien bis 5 GB"; }
-            Perk { icon: Icons.smile; text: "Eigene Emojis auf jedem Server"; }
-            Perk { icon: Icons.bolt; text: "4 Uplinks im Monat, um Server zu linken"; }
-            Perk { icon: Icons.palette; text: "Profil-Themes und animierte Profilkante"; }
+            Perk { icon: Icons.smile; text: "150 eigene Emojis und ein Zweitkonto"; }
+            Perk { icon: Icons.badge; text: "Fiber-Abzeichen in neun Stufen"; }
+            Perk { icon: Icons.bolt; text: "4 Uplinks im Monat"; soon: true; }
+            Perk { icon: Icons.upload; text: "Dateien bis 5 GB"; soon: true; }
         }
         if classic: VerticalLayout {
             spacing: 10px;
-            Perk { icon: Icons.upload; text: "Dateien bis 500 MB"; }
-            Perk { icon: Icons.smile; text: "Eigene Emojis auf jedem Server"; }
+            Perk { icon: Icons.smile; text: "50 eigene Emojis und ein Zweitkonto"; }
             Perk { icon: Icons.badge; text: "Das Fiber Classic Abzeichen"; }
+            Perk { icon: Icons.upload; text: "Dateien bis 500 MB"; soon: true; }
         }
     }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.picked(); } }

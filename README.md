@@ -214,10 +214,11 @@ Fiber ist Unterstützung. Nichts Wichtiges steckt dahinter, aber ein paar schön
 | Preis | 2,99 € im Monat | 7,99 € im Monat | 295,95 € einmalig |
 | Eigene Emojis überall | ja | ja | ja |
 | Abzeichen | eigenes | neun Stufen | eigenes |
-| Uplinks | | 4 im Monat | 4, die für immer bleiben |
-| Zweitkonto | | ja | ja |
+| Eigene Emojis, Anzahl | 50 | 150 | 250 |
+| Uplinks | | bald | 4, die für immer bleiben |
+| Zweitkonto | ja | ja | ja |
 
-- **Uplinks:** Damit linkst du einen Server. Ab 2, 7 und 14 Uplinks steigt er eine Stufe und bekommt mehr Emojis, bessere Stimmen, Banner und Rollen-Icons.
+- **Uplinks:** Damit linkst du einen Server. Ab 2, 7 und 14 Uplinks steigt er eine Stufe und trägt einen Kristall vor seinem Namen. Weitere Vorteile pro Stufe kommen noch.
 - **Zweitkonto:** ein zweites echtes Konto, das sich Guthaben mit dem Hauptkonto teilt.
 
 Echte Zahlungen starten erst mit dem offiziellen Start. Bis dahin gibt es Guthaben über Codes.
@@ -320,7 +321,7 @@ Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 - **Dateien im Chat:** Bilder und Dateien verschicken, mit Fiber in groß.
 - **Bildschirm teilen** und Kamera in Sprachkanälen.
 - **Anrufe** Ende-zu-Ende verschlüsseln.
-- **Profil-Themes** und die animierte Kante für Fiber.
+- **Profil-Themes** und die animierte Kante für Fiber, dazu 4 Uplinks im Monat und mehr Vorteile pro Server-Stufe.
 - **Shop und Shards:** Profil-Designs, Dankeschöns und Bounties. Der Shop öffnet mit SUBNET 1.0.
 - **Englisch** als zweite Sprache, danach weitere.
 - **Altersprüfung** und **echte Zahlungen** zum offiziellen Start.

@@ -137,10 +137,10 @@ page("profil", stars(5) + orbit(1100, 470, 600, 140, -18, "a", front=False) + FL
      + spark(1080, 840, 24, 0, True) + spark(1540, 330, 20, 15), RIGHT)
 
 page("fiber", stars(6) + orbit(460, 430, 480, 150, 14, "a", front=False) + FLOOR_L
-     + copy("Fiber.<br>Danke sagen.", "Alles Wichtige bleibt gratis. Wer SUBNET unterstützen will, bekommt Uplinks, ein Zweitkonto und ein Abzeichen in neun Stufen. Oder verschenkt es.",
-            ["Eigene Emojis", "4 Uplinks im Monat", "Zweitkonto", "Verschenken"])
+     + copy("Fiber.<br>Danke sagen.", "Alles Wichtige bleibt gratis. Wer SUBNET unterstützen will, bekommt 150 eigene Emojis, ein Zweitkonto und ein Abzeichen in neun Stufen. Oder verschenkt es.",
+            ["Eigene Emojis", "Neun Stufen", "Zweitkonto", "Verschenken"])
      + STAGE_L + win("fiber", -300, 50, "rotateY(20deg) rotateX(5deg) rotateZ(-2deg) scale(.8)", R)
-     + crop("fiber2", (312, 396, 802, 234), 330, 585, .78, "rotateY(8deg) rotateZ(-3deg)", 20) + "</div>"
+     + crop("fiber2", (312, 488, 802, 234), 330, 585, .78, "rotateY(8deg) rotateZ(-3deg)", 20) + "</div>"
      + orbit(460, 430, 480, 150, 14, "b", spark_at=25)
      + pippa("geschenk", 640, 40, 290, 8) + badge("tiers/fiber-9.png", 60, 60, 150, -10) + badge("fiber-lifetime.png", 90, 690, 150, 8)
      + spark(250, 110, 26, 0, True) + spark(900, 500, 22, 10), LEFT, True, cols=("#ff4fb0", "#7a5cff", "#b44cf2"))

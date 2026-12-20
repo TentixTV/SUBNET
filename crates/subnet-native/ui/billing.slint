@@ -504,7 +504,7 @@ export component SubscriptionsPage inherits VerticalLayout {
                 spacing: 6px;
                 Text { text: "Deine Abonnements"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
                 Text {
-                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr Upload, schönere Profile und eigene Emojis überall.";
+                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst.";
                     color: Theme.mist; font-size: 14px; wrap: word-wrap;
                 }
                 HorizontalLayout {
@@ -527,7 +527,7 @@ export component SubscriptionsPage inherits VerticalLayout {
     }
     Section {
         sid: "a-uplinks"; prev: "a-fiber"; title: "Uplinks";
-        hint: "Mit einem Uplink linkst du einen Server: mehr Qualität in Sprachkanälen, größere Uploads, eigene Einladungslinks. Mit Fiber sind 4 Uplinks dabei, jeder weitere kostet einzeln im Monat.";
+        hint: "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei.";
         PlanCard { plan: "uplink"; name: "Uplink"; price: "3,49 € im Monat pro Uplink"; active: Ui.uplink-active; until: Ui.uplink-until; a: #0d8aa6; b: #7c4dff; buy => { Ui.subscribe("uplink"); } }
     }
     Section {
