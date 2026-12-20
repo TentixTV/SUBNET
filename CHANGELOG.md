@@ -162,6 +162,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 - Hinter den Fiber-Abzeichen strömt Licht durch Glasfasern, und die drei Kerne leuchten nacheinander auf.
 - Hinter den Uplink-Abzeichen steigen Pfeile aus Licht auf.
 - Das Licht und der Hintergrund der Karte haben die Farbe der Stufe.
+- Kleiner Schwimmer bewegt sich jetzt ganz weich: er blinzelt sanft, strahlt dich dann an und wackelt mit der Zunge.
 - Die Karte eines Abzeichens springt beim Drüberfahren nicht mehr zurück, im Profil und beim Auge auf der Abzeichen-Seite. Sie legt sich auch nie mehr unter den Mauszeiger.
 
 ### Leute im Server

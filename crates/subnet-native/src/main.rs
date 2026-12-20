@@ -7573,11 +7573,12 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let w = ui.as_weak();
         std::thread::spawn(move || {
-            let sheets: [(&[u8], fn(&Ui, Image)); 6] = [
+            let sheets: [(&[u8], fn(&Ui, Image)); 7] = [
                 (include_bytes!("../ui/badges/founder-flow.png"), |g, i| g.set_founder_sheet(i)),
                 (include_bytes!("../ui/badges/admin-flow.png"), |g, i| g.set_admin_sheet(i)),
                 (include_bytes!("../ui/badges/shine.png"), |g, i| g.set_shine_sheet(i)),
                 (include_bytes!("../ui/badges/creator-flow.png"), |g, i| g.set_creator_sheet(i)),
+                (include_bytes!("../ui/badges/schwimmer-face.png"), |g, i| g.set_swimmer_sheet(i)),
                 (include_bytes!("../ui/badges/fx/fiber-light.png"), |g, i| g.set_fiber_light(i)),
                 (include_bytes!("../ui/badges/fx/uplink-light.png"), |g, i| g.set_uplink_light(i)),
             ];

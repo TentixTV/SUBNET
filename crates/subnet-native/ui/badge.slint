@@ -18,9 +18,9 @@ export component BadgeIcon inherits Rectangle {
     property <bool> show: live && !Theme.calm;
     // every badge starts somewhere else and takes its own time, so a row of them never moves in step
     property <float> clock: show || alive ? animation-tick() / 1ms + (id == "admin" ? 2300 : id == "creator" ? 3700 : id == "fiber-lifetime" ? 1300 : id == "shard" ? 900 : (lane + 1) * 1130) : 0;
-    // blink twice every few seconds
-    property <float> bt: Math.mod(clock, 4200);
-    property <bool> blink: alive && (bt < 130 || (bt > 260 && bt < 380));
+    // without its sheet the whole picture stays, so it never shows up without a face
+    property <bool> swims: id == "schwimmer" && alive && Ui.swimmer-sheet.width > 0;
+    property <length> bob: size * 0.03 * Math.sin(clock * 0.09deg);
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
     property <string> fam: fx >= 80 ? "bugs" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
@@ -207,8 +207,7 @@ export component BadgeIcon inherits Rectangle {
         property <float> breath: show && id != "schwimmer" && !sheen && !light ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
-        // pixel art moves in whole pixels, so it never shimmers
-        y: id == "schwimmer" && alive ? Math.round(size * 0.03 * Math.sin(clock * 0.09deg) / 1px) * 1px : show && !sheen && !light ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
+        y: id == "schwimmer" && alive ? bob : show && !sheen && !light ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
         source: has-img && size <= 48px ? Ui.crisp(img, Math.round(size / 1phx)) : has-img ? img : id == "founder" ? @image-url("badges/founder.png")
@@ -224,12 +223,29 @@ export component BadgeIcon inherits Rectangle {
             : id == "verified" ? @image-url("badges/verified.png")
             : id == "partner" ? @image-url("badges/partner.png")
             : id == "fiber-lifetime" ? @image-url("badges/fiber-lifetime.png")
-            : id == "schwimmer" && blink ? @image-url("badges/schwimmer-blink.png")
+            : swims && size <= 48px ? Ui.crisp(@image-url("badges/schwimmer-body.png"), Math.round(size / 1phx))
+            : swims ? @image-url("badges/schwimmer-body.png")
             : id == "schwimmer" ? @image-url("badges/schwimmer.png")
             : id == "beta" ? @image-url("badges/beta.png")
             : id == "founder-friend" ? @image-url("badges/founder-friend.png")
             : id == "shard" ? @image-url("badges/shard.png")
             : @image-url("badges/alpha.png");
+    }
+    // Kleiner Schwimmer: its face is a sheet of finished pictures, 60 a second (scripts/badges/schwimmer.py).
+    // A blink, then it beams and wags its tongue. Small badges use a quarter size sheet, which stays clean.
+    if swims: Image {
+        property <int> at: Math.floor(Math.mod(clock, 7000) * 0.06);
+        property <int> n: at >= 60 && at < 80 ? at - 59 : at >= 160 && at < 299 ? at - 139 : 0;
+        property <int> k: size <= 48px ? 4 : 1;
+        x: size * 44 / 192;
+        y: bob + size * 92 / 192;
+        width: size * 104 / 192;
+        height: size * 48 / 192;
+        source: Ui.crisp(Ui.swimmer-sheet, 1664 / k);
+        source-clip-x: Math.mod(n, 16) * 104 / k;
+        source-clip-y: Math.floor(n / 16) * 48 / k;
+        source-clip-width: 104 / k;
+        source-clip-height: 48 / k;
     }
     // Light in eight steps, each badge along its own path: Beta up the ribbon, Partner through both links …
     // Alpha has no path: its facets catch the light one after another, all the time, like a diamond.
