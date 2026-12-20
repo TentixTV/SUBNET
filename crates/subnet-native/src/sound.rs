@@ -12,6 +12,7 @@ const SOUNDS: &[(&str, &[u8])] = &[
     ("message", include_bytes!("../../../assets/sounds/ui/message.wav")),
     ("startup", include_bytes!("../../../assets/sounds/startup-nova.wav")),
     ("ring", include_bytes!("../../../assets/sounds/ui/ring.wav")),
+    ("dial", include_bytes!("../../../assets/sounds/ui/dial.wav")),
     ("join", include_bytes!("../../../assets/sounds/ui/join.wav")),
     ("leave", include_bytes!("../../../assets/sounds/ui/leave.wav")),
     ("board-pling", include_bytes!("../../../assets/sounds/board/pling.wav")),

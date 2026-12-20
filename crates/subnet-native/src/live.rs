@@ -6,6 +6,7 @@ use crate::activity::Activity;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -24,9 +25,10 @@ fn clean(s: &str) -> String {
     s.replace(['\n', '\r'], " ")
 }
 
+/// Which cover was written last, so it is not written again.
+static WRITTEN: AtomicUsize = AtomicUsize::new(0);
+
 thread_local! {
-    /// Which cover was written last, so it is not written again.
-    static WRITTEN: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Covers read from the others: file time and bytes.
     static READ: std::cell::RefCell<HashMap<String, (SystemTime, Arc<Vec<u8>>)>> = std::cell::RefCell::new(HashMap::new());
 }
@@ -54,10 +56,10 @@ pub fn publish(dir: &Path, id: &str, act: Option<&Activity>) {
         );
         if let Some(c) = &a.cover {
             let key = Arc::as_ptr(c) as usize;
-            if WRITTEN.with(|w| w.get()) != key {
+            if WRITTEN.load(Relaxed) != key {
                 let tmp = file(dir, id, "cover.tmp");
                 if fs::write(&tmp, c.as_slice()).is_ok() && fs::rename(&tmp, file(dir, id, "cover")).is_ok() {
-                    WRITTEN.with(|w| w.set(key));
+                    WRITTEN.store(key, Relaxed);
                 }
             }
         }

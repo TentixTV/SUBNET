@@ -151,18 +151,31 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 ## [v0.4.007](docs/changelog/v0.4.007.md)
 
 ### Abzeichen
-- Jede Fiber-Stufe hat ihr eigenes neues Abzeichen: Bronze, Silber, Gold, Platin, Diamant, Smaragd, Rubin und Opal. Fiber Lifetime ist auch neu.
+- Jede Fiber-Stufe hat ihr eigenes neues Abzeichen: am Anfang Grau, ab dem 1. Monat Bronze, dann Silber, Gold, Platin, Diamant, Smaragd, Rubin und Opal. Fiber Lifetime ist auch neu.
 - Hinter den Fiber-Abzeichen strömt Licht durch Glasfasern, und die drei Kerne leuchten nacheinander auf.
 - Hinter den Uplink-Abzeichen steigen Pfeile aus Licht auf.
 - Das Licht und der Hintergrund der Karte haben die Farbe der Stufe.
 - Die Karte eines Abzeichens springt beim Drüberfahren nicht mehr zurück, im Profil und beim Auge auf der Abzeichen-Seite. Sie legt sich auch nie mehr unter den Mauszeiger.
 
+### Leute im Server
+- In der Mitgliederliste stehen die Abzeichen jetzt direkt hinter dem Namen.
+- Die Profilkarte zeigt im Server bei allen dasselbe wie sonst: Abzeichen, Über mich, Profilfarbe, Banner und „Mitglied seit“. Bisher fehlten auf der eigenen Karte die Abzeichen.
+- „Ganzes Profil ansehen“ geht jetzt auch bei Leuten, mit denen du nicht befreundet bist.
+- Der Text unter „Über mich“ kommt jetzt auch bei Freunden an anderen PCs an.
+
+### Behoben
+- Auf breiten Monitoren stand im Vollbild „Hört Spotify zu“ einzeln oben in der App.
+
 ### Leistung
 - SUBNET blieb alle paar Sekunden kurz stehen, weil es Daten neu schrieb und Listen neu aufbaute, obwohl sich nichts geändert hatte. Das passiert nicht mehr.
 - Bilder werden nur noch einmal entpackt.
 
-### Start
-- Neuer Startsound. Jeder Ton liegt genau auf der Animation: Abflug, der Ring und die Landung des Sterns.
+### Start und Sounds
+- Das kleine Startfenster geht immer genau in der Mitte vom Hauptmonitor auf, egal wo SUBNET zuletzt war. Das große Fenster danach auch, in deiner letzten Größe.
+- Der Stern fliegt jetzt gleichmäßig, ohne Ruck in der Mitte, und zieht ein durchgehendes Band aus Licht hinter sich her.
+- Bei der Landung leuchtet der Stern einmal auf, und sein Licht läuft durch den fertigen Ring. Die zwei Kreise sind weg.
+- Alle Sounds sind neu: Start, Mikro aus und an, Ton aus und an, Beitreten, Verlassen, Nachricht, Anruf und das ganze Soundboard. Sie gehören zusammen und klingen nach echten Instrumenten in einem echten Raum.
+- Wenn du jemanden anrufst, hörst du einen eigenen, ruhigeren Ton als bei einem Anruf für dich.
 
 ## [v0.4.006](docs/changelog/v0.4.006.md)
 

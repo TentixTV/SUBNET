@@ -3,6 +3,7 @@ import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
 import { BadgeRow } from "badgerow.slint";
+import { BadgeIcon } from "badge.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip, NameCopy } from "widgets.slint";
 import { Ui } from "state.slint";
@@ -66,7 +67,7 @@ export component ActivityCard inherits Rectangle {
     // header
     Text { x: pad; y: pad; height: 18px; text: music ? "Hört " + name + " zu" : "Spielt"; color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
     if music: Image { x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; source: @image-url("brands/spotify.svg"); colorize: #1db954; }
-    hd := Text { x: -2000px; text: music ? "Hört " + name + " zu" : "Spielt"; font-size: 12.5px; font-weight: 800; }
+    hd := Text { visible: false; text: music ? "Hört " + name + " zu" : "Spielt"; font-size: 12.5px; font-weight: 800; }
     // cover or icon
     Rectangle {
         x: pad; y: pad + 28px; width: art; height: art; border-radius: 10px; clip: true;
@@ -105,7 +106,7 @@ export component FriendRow inherits Rectangle {
     Avatar { x: 12px; y: 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; under: Theme.main; has-image: f.has-image; image: f.img; }
     Text { x: 60px; y: 12px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
     Text { x: 60px + nm.width + 6px; y: 13px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
-    nm := Text { x: -1000px; text: f.name; font-size: 15px; font-weight: 700; }
+    nm := Text { visible: false; text: f.name; font-size: 15px; font-weight: 700; }
     Text {
         x: 60px; y: 33px; width: parent.width - 200px;
         text: f.state == "in" ? "Möchte mit dir befreundet sein" : f.state == "out" ? "Anfrage gesendet" : f.state == "blocked" ? "Blockiert"
@@ -144,7 +145,22 @@ component MemberRow inherits Rectangle {
         }
     }
     Avatar { x: 8px; y: 6px; size: 32px; name: m.initials; accent: m.accent; presence: m.presence; ring: t.has-hover ? Theme.hover : Theme.side; has-image: m.has-image; image: m.img; }
-    Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: parent.width - 58px; text: m.name; color: m.has-role-color ? m.role-color : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+    Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: min(nm.preferred-width + 1px, parent.width - 58px - marks * 19px); text: m.name; color: m.has-role-color ? m.role-color : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+    nm := Text { visible: false; text: m.name; font-size: 14px; font-weight: 700; }
+    // their first three badges right behind the name, all of them are on the card
+    property <int> marks: min(3, m.badges.length);
+    for b[i] in m.badges: BadgeIcon {
+        visible: i < 3;
+        x: 50px + min(nm.preferred-width + 1px, root.width - 58px - marks * 19px) + 6px + i * 19px;
+        y: m.act-kind != "" || m.status != "" ? 6px : 14px;
+        width: 16px;
+        height: 16px;
+        size: 16px;
+        id: b.id;
+        has-img: b.has-img;
+        img: b.img;
+        fx: b.fx;
+    }
     if m.act-kind != "" || m.status != "": Text {
         x: 50px; y: 23px; width: parent.width - 58px;
         text: m.act-kind == "music" ? "Hört " + m.act-detail : m.act-kind == "game" ? "Spielt " + m.act-name : m.status;
@@ -269,6 +285,9 @@ export component UserCard inherits Rectangle {
                     rn := Text { x: 23px; width: parent.width - 30px; height: parent.height; text: r.name; color: Theme.starlight; font-size: 12.5px; font-weight: 600; overflow: elide; vertical-alignment: center; }
                 }
             }
+            if f.joined != "": Rectangle { height: 8px; }
+            if f.joined != "": Text { text: "Mitglied seit"; color: Theme.mist; font-size: 12px; font-weight: 800; }
+            if f.joined != "": Text { text: f.joined; color: Theme.starlight; font-size: 13.5px; }
             if !f.me && f.days > 0: Rectangle { height: 8px; }
             if !f.me && f.days > 0: Rectangle {
                 height: 58px;
@@ -284,8 +303,8 @@ export component UserCard inherits Rectangle {
                 clicked => { if f.state == "member" { Ui.add-friend(f.username); } else { Ui.card-open = false; Ui.open-dm(f.id); } }
             }
             if f.state == "member" && Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 12.5px; wrap: word-wrap; }
-            if !f.test && f.state != "member": Rectangle { height: 8px; }
-            if !f.test && f.state != "member": Btn { kind: "ghost"; icon: Icons.user; text: "Ganzes Profil ansehen"; clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
+            if !f.test: Rectangle { height: 8px; }
+            if !f.test: Btn { kind: "ghost"; icon: Icons.user; text: "Ganzes Profil ansehen"; clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
         }
     }
 }

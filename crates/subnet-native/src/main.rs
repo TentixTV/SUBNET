@@ -1162,10 +1162,11 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
 
     // members of the open server: hoisted roles first, then online, then offline
     if let Some(s) = server {
-        let mut m = vec![friends::me_item(app, me, data, s.owner_id == me.id)];
+        let mut m = vec![friends::me_item(app, me, data, s.owner_id == me.id, g.get_profile_badges())];
         let mut everyone: Vec<String> = vec![s.owner_id.clone()];
         everyone.extend(members.iter().cloned());
         let online = guildsync::snap(&s.id).map(|x| x.online).unwrap_or_default();
+        let mut unknown = Vec::new();
         for id in everyone.iter() {
             if *id == me.id || m.iter().any(|x| x.id.as_str() == id) {
                 continue;
@@ -1184,6 +1185,12 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                     remote: true,
                     ..Default::default()
                 };
+                // badges, text, banner and colour come from their profile
+                if let Some(f) = OTHERS.with(|o| o.borrow().get(id).cloned()) {
+                    it = member_item(app, &f, data, it);
+                } else {
+                    unknown.push((id.clone(), it.username.to_string()));
+                }
                 if let Some(img) = guildsync::face(id).and_then(|f| app.image(&Some(f))) {
                     it.has_image = true;
                     it.img = img;
@@ -1191,6 +1198,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                 m.push(it);
             }
         }
+        look_up(ui, unknown);
         let mut roles = s.roles.clone();
         if roles.is_empty() {
             let mut c = s.clone();
@@ -1345,11 +1353,65 @@ thread_local! {
     static BADGE_COUNTS: RefCell<Vec<(String, i64)>> = const { RefCell::new(Vec::new()) };
 }
 
+thread_local! {
+    /// Profiles of people in your servers who are not friends, and who was asked for already.
+    static OTHERS: RefCell<HashMap<String, social::Friend>> = RefCell::new(HashMap::new());
+    static ASKED: RefCell<std::collections::HashSet<String>> = RefCell::new(Default::default());
+}
+
+/// A server member with everything their profile shows; name and presence stay as the server knows them.
+fn member_item(app: &App, f: &social::Friend, data: &UserData, known: FriendItem) -> FriendItem {
+    let mut it = friends::item(app, f, data, &[]);
+    (it.presence, it.state, it.remote) = (known.presence, known.state, true);
+    (it.has_image, it.img) = (known.has_image, known.img);
+    it
+}
+
+/// Loads the profiles of server members (account, username) in the background, each one once.
+/// shortcut: one request per person, ask the server for all at once when servers get big.
+fn look_up(ui: &AppWindow, mut who: Vec<(String, String)>) {
+    ASKED.with(|a| who.retain(|(id, _)| a.borrow_mut().insert(id.clone())));
+    if who.is_empty() {
+        return;
+    }
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let found: Vec<_> = who
+            .iter()
+            .filter_map(|(id, name)| {
+                let (acc, l) = net::user(name).ok().filter(|(acc, _)| acc.id == *id)?;
+                let banner = if l.banner_v > 0 { net::picture(id, "banner") } else { None };
+                Some((stranger(acc, l), banner))
+            })
+            .collect();
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
+            let Ok(mut app) = a.try_borrow_mut() else {
+                // busy right now: ask again with the next refresh
+                ASKED.with(|a| who.iter().for_each(|(id, _)| { a.borrow_mut().remove(id); }));
+                return;
+            };
+            for (mut f, banner) in found {
+                f.banner = banner.and_then(|b| app.media.save(&b).ok());
+                OTHERS.with(|o| o.borrow_mut().insert(f.id.clone(), f));
+            }
+            refresh(&ui, &mut app);
+            // the card may be open already
+            let g = ui.global::<Ui>();
+            let (card, open) = (g.get_card(), g.get_card_open());
+            if let Some(m) = g.get_members().iter().find(|m| open && m.state == "member" && m.id == card.id) {
+                g.set_card(m);
+            }
+        });
+    });
+}
+
 /// Someone who is not a friend, as the server shows them to everyone.
 fn stranger(acc: net::Account, l: net::Looks) -> social::Friend {
     social::Friend {
-        id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "none".into(),
+        id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "member".into(),
         bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
+        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes,
         ..Default::default()
     }
 }
@@ -1582,7 +1644,10 @@ fn sync_looks(ui: &AppWindow, app: &mut App, me: &str, token: &str, server: net:
         if server_v > 0 && server_v != local_v {
             down.push((me.to_string(), kind, server_v));
         } else if server_v == 0 && local_v == 0 {
-            if let Some(bytes) = file.as_ref().and_then(|f| fs::read(app.media.dir().join(f)).ok()) {
+            // each file once per start: one the server refuses would go up again with every sync
+            thread_local!(static TRIED: RefCell<std::collections::HashSet<String>> = RefCell::new(Default::default()));
+            let fresh = file.as_ref().filter(|f| TRIED.with(|t| t.borrow_mut().insert(f.to_string())));
+            if let Some(bytes) = fresh.and_then(|f| fs::read(app.media.dir().join(f)).ok()) {
                 up.push((kind, bytes));
             }
         }
@@ -1931,7 +1996,7 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
     let kind = if info.video { "video" } else { "voice" };
     let ringing = state == "in" || state == "out";
     if ringing && info.last_ring.is_none_or(|t| t.elapsed() > Duration::from_millis(2200)) {
-        if let Some(s) = app.data().map(|d| d.settings) { app.sound.play("ring", s.sound_volume.max(0.3)); }
+        if let Some(s) = app.data().map(|d| d.settings) { app.sound.play(if state == "in" { "ring" } else { "dial" }, s.sound_volume.max(0.3)); }
         info.last_ring = Some(Instant::now());
     }
     let waited = info.rang.map(|t| t.elapsed()).unwrap_or_default();
@@ -3213,66 +3278,55 @@ macro_rules! on {
 const AUTH_SIZE: (f32, f32) = (600.0, 800.0);
 const APP_SIZE: (f32, f32) = (1200.0, 850.0);
 
-fn screen(ui: &AppWindow) -> Option<(f32, f32, f32, f32)> {
-    use slint::winit_030::WinitWindowAccessor;
-    ui.window()
-        .with_winit_window(|win| {
-            win.current_monitor().map(|m| {
-                let sf = m.scale_factor();
-                let s = m.size().to_logical::<f32>(sf);
-                let p = m.position().to_logical::<f32>(sf);
-                (p.x, p.y, s.width, s.height - 48.0)
-            })
-        })
-        .flatten()
+#[cfg(windows)]
+#[link(name = "user32")]
+extern "system" {
+    fn GetSystemMetrics(index: i32) -> i32;
+    fn GetDpiForSystem() -> u32;
 }
 
-/// Where the big window was last: x, y, width, height (logical) and whether it was maximized.
-fn load_placement() -> Option<(f32, f32, f32, f32, bool)> {
-    let t = fs::read_to_string(app_dir().join("window.txt")).ok()?;
+/// Width and height of the main screen in pixels, and its scale. It always starts at 0, 0.
+fn main_screen(ui: &AppWindow) -> (f32, f32, f32) {
+    use slint::winit_030::WinitWindowAccessor;
+    let seen = ui.window().with_winit_window(|win| win.primary_monitor().map(|m| (m.size().width as f32, m.size().height as f32, m.scale_factor() as f32))).flatten();
+    // before the window exists only Windows itself knows
+    #[cfg(windows)]
+    let seen = seen.or_else(|| unsafe { Some((GetSystemMetrics(0) as f32, GetSystemMetrics(1) as f32, GetDpiForSystem() as f32 / 96.0)) });
+    seen.unwrap_or((1920.0, 1080.0, 1.0))
+}
+
+/// How big the window was last: width, height (logical) and whether it was maximized.
+fn load_placement() -> Option<(f32, f32, bool)> {
+    if PLACED.with(|l| l.borrow().is_empty()) {
+        let t = fs::read_to_string(app_dir().join("window.txt")).ok()?;
+        PLACED.with(|l| *l.borrow_mut() = t);
+    }
+    let t = PLACED.with(|l| l.borrow().clone());
     let v: Vec<&str> = t.split_whitespace().collect();
     if v.len() < 5 {
         return None;
     }
     let n = |i: usize| v[i].parse::<f32>().ok();
-    Some((n(0)?, n(1)?, n(2)?.max(640.0), n(3)?.max(480.0), v[4] == "1"))
+    // the smallest size the app allows, see ui/app.slint
+    Some((n(2)?.max(960.0), n(3)?.max(620.0), v[4] == "1"))
 }
 
-/// Is the title bar of a window at this spot reachable on one of the screens?
-fn on_screen(ui: &AppWindow, x: f32, y: f32) -> bool {
-    use slint::winit_030::WinitWindowAccessor;
-    ui.window()
-        .with_winit_window(|win| {
-            win.available_monitors().any(|m| {
-                let sf = m.scale_factor();
-                let s = m.size().to_logical::<f32>(sf);
-                let p = m.position().to_logical::<f32>(sf);
-                x + 80.0 > p.x && x + 80.0 < p.x + s.width && y + 10.0 >= p.y && y + 10.0 < p.y + s.height
-            })
-        })
-        .unwrap_or(false)
-}
-
-/// Puts the window back where it was, if that spot is still on a screen.
-fn restore_placement(ui: &AppWindow) -> bool {
-    let Some((x, y, w, h, max)) = load_placement() else { return false };
-    if !on_screen(ui, x, y) {
-        return false;
-    }
-    ui.window().set_size(slint::LogicalSize::new(w, h));
-    ui.window().set_position(slint::LogicalPosition::new(x, y));
+/// Opens the big window as large as it was last, in the middle of the main screen.
+fn place_big(ui: &AppWindow) {
+    let (w, h, max) = load_placement().unwrap_or((APP_SIZE.0, APP_SIZE.1, false));
+    center_window(ui, w, h);
     if max {
         ui.window().set_maximized(true);
         ui.set_is_maximized(true);
     }
-    true
 }
 
 thread_local! {
+    /// What window.txt says.
     static PLACED: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-/// Remembers where the big window sits, so it opens there next time.
+/// Remembers how big the window is, so it opens that way next time.
 fn save_placement(ui: &AppWindow) {
     if ui.get_compact() || ui.get_intro() || !ui.get_signed_in() {
         return;
@@ -3281,19 +3335,18 @@ fn save_placement(ui: &AppWindow) {
     let max = win.is_maximized();
     let sf = win.scale_factor();
     let line = if max {
-        // keep the last normal spot, only note the maximize
+        // keep the last normal size, only note the maximize
         let old = load_placement();
         match old {
-            Some((x, y, w, h, _)) => format!("{x:.0} {y:.0} {w:.0} {h:.0} 1"),
+            Some((w, h, _)) => format!("0 0 {w:.0} {h:.0} 1"),
             None => return,
         }
     } else {
         if win.is_minimized() {
             return;
         }
-        let p = win.position().to_logical(sf);
         let z = win.size().to_logical(sf);
-        format!("{:.0} {:.0} {:.0} {:.0} 0", p.x, p.y, z.width, z.height)
+        format!("0 0 {:.0} {:.0} 0", z.width, z.height)
     };
     if PLACED.with(|l| *l.borrow() == line) {
         return;
@@ -3302,24 +3355,18 @@ fn save_placement(ui: &AppWindow) {
     let _ = fs::write(app_dir().join("window.txt"), line);
 }
 
-fn center_window(ui: &AppWindow, w: f32, h: f32) {
-    if let Some((sx, sy, sw, sh)) = screen(ui) {
-        let (w, h) = (w.min(sw), h.min(sh));
-        ui.window().set_size(slint::LogicalSize::new(w, h));
-        ui.window().set_position(slint::LogicalPosition::new(sx + (sw - w) / 2.0, sy + (sh - h) / 2.0));
-    }
+/// Where a window of this size starts so that it sits exactly in the middle, above the taskbar if it is tall.
+fn centered(screen: (f32, f32, f32), w: f32, h: f32) -> (i32, i32, u32, u32) {
+    let (sw, sh, sf) = screen;
+    let free = sh - 48.0 * sf;
+    let (w, h) = ((w * sf).min(sw), (h * sf).min(free));
+    (((sw - w) / 2.0) as i32, ((sh - h) / 2.0).min(free - h) as i32, w as u32, h as u32)
 }
 
-/// The small window (startup, sign-in) sits in the middle of where the big one was.
-fn place_small(ui: &AppWindow) {
-    let (w, h) = AUTH_SIZE;
-    match load_placement() {
-        Some((x, y, bw, bh, _)) if on_screen(ui, x, y) => {
-            ui.window().set_size(slint::LogicalSize::new(w, h));
-            ui.window().set_position(slint::LogicalPosition::new(x + (bw - w) / 2.0, (y + (bh - h) / 2.0).max(y)));
-        }
-        _ => center_window(ui, w, h),
-    }
+fn center_window(ui: &AppWindow, w: f32, h: f32) {
+    let (x, y, w, h) = centered(main_screen(ui), w, h);
+    ui.window().set_position(slint::PhysicalPosition::new(x, y));
+    ui.window().set_size(slint::PhysicalSize::new(w, h));
 }
 
 /// Looks for a newer SUBNET in the background. When one exists the update
@@ -3507,16 +3554,15 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let compact = ui.get_intro() || !ui.get_signed_in();
         ui.set_compact(compact);
-        let (w0, h0) = if compact { AUTH_SIZE } else { APP_SIZE };
-        ui.window().set_size(slint::LogicalSize::new(w0, h0));
+        // before the window opens, so it never shows up anywhere else, and once more when its real scale is known
+        let place = move |ui: &AppWindow| if compact { center_window(ui, AUTH_SIZE.0, AUTH_SIZE.1) } else { place_big(ui) };
+        place(&ui);
+        // read now: opening a file while the window grows can hold up the animation for over a second
+        load_placement();
         let w = ui.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
             if let Some(ui) = w.upgrade() {
-                if compact {
-                    place_small(&ui);
-                } else if !restore_placement(&ui) {
-                    center_window(&ui, w0, h0);
-                }
+                place(&ui);
             }
         });
     }
@@ -3529,16 +3575,14 @@ fn main() -> Result<(), slint::PlatformError> {
                 return;
             }
             if to_app {
-                if !restore_placement(&ui) {
-                    center_window(&ui, APP_SIZE.0, APP_SIZE.1);
-                }
+                place_big(&ui);
                 ui.set_compact(false);
             } else {
                 save_placement(&ui);
                 ui.window().set_maximized(false);
                 ui.set_is_maximized(false);
                 ui.set_compact(true);
-                place_small(&ui);
+                center_window(&ui, AUTH_SIZE.0, AUTH_SIZE.1);
             }
         });
     }
@@ -6055,9 +6099,10 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(data) = app.data() else { return };
         let item = if id.as_str() == me.id {
             let owner = data.servers.iter().find(|s| s.id == app.server).is_some_and(|s| s.owner_id == me.id);
-            Some(friends::me_item(&app, &me, &data, owner))
+            Some(friends::me_item(&app, &me, &data, owner, ui.global::<Ui>().get_profile_badges()))
         } else {
-            data.friends.iter().find(|f| f.id == id.as_str()).map(|f| friends::item(&app, f, &data, &[]))
+            data.friends.iter().find(|f| f.id == id.as_str() && f.state == "friend").map(|f| friends::item(&app, f, &data, &[]))
+                .or_else(|| ui.global::<Ui>().get_members().iter().find(|m| m.state == "member" && m.id == id))
                 .or_else(|| HOLDERS.with(|h| h.borrow().iter().find(|(_, f)| f.id == id.as_str()).map(|(_, f)| friends::item(&app, f, &data, &[]))))
                 .or_else(|| ui.global::<Ui>().get_members().iter().find(|m| m.id == id))
         };
@@ -6066,25 +6111,10 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_card_roles(model(here.map(|s| card_roles(s, &id)).unwrap_or_default()));
         g.set_friend_msg("".into());
         if let Some(it) = item {
-            // a member you are not friends with: badges and bio come from the SUBNET server
-            if it.state == "member" {
-                let (w, name) = (ui.as_weak(), it.username.to_string());
-                std::thread::spawn(move || {
-                    let Ok((acc, l)) = net::user(&name) else { return };
-                    let _ = slint::invoke_from_event_loop(move || {
-                        let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
-                        let app = a.borrow();
-                        let Some(data) = app.data() else { return };
-                        let g = ui.global::<Ui>();
-                        let mut card = g.get_card();
-                        if card.id.as_str() != acc.id {
-                            return;
-                        }
-                        let full = friends::item(&app, &stranger(acc, l), &data, &[]);
-                        (card.badges, card.bio, card.accent) = (full.badges, full.bio, full.accent);
-                        g.set_card(card);
-                    });
-                });
+            // the profile could not be loaded before: try again
+            if it.state == "member" && !OTHERS.with(|o| o.borrow().contains_key(it.id.as_str())) {
+                ASKED.with(|a| a.borrow_mut().remove(it.id.as_str()));
+                look_up(&ui, vec![(it.id.to_string(), it.username.to_string())]);
             }
             g.set_card(it);
             g.set_card_x(x);
@@ -6098,12 +6128,15 @@ fn main() -> Result<(), slint::PlatformError> {
         let id = id.to_string();
         let g = ui.global::<Ui>();
         let (item, log) = if id == me.id {
-            (friends::me_item(&app, &me, &data, false), data.activity_log.clone())
+            (friends::me_item(&app, &me, &data, false, g.get_profile_badges()), data.activity_log.clone())
         } else {
-            let Some(f) = data.friends.iter().find(|f| f.id == id) else { return };
+            let other = OTHERS.with(|o| o.borrow().get(&id).cloned());
+            let other = other.or_else(|| HOLDERS.with(|h| h.borrow().iter().find(|(_, f)| f.id == id).map(|(_, f)| f.clone())));
+            let Some(f) = data.friends.iter().find(|f| f.id == id && f.state == "friend").or(other.as_ref()) else { return };
             // their history only when they are on this PC and share it
             let log = app.data.load(&id).ok().filter(|t| t.settings.show_history).map(|t| t.activity_log).unwrap_or_default();
-            (friends::item(&app, f, &data, &[]), log)
+            let known = g.get_members().iter().find(|m| m.state == "member" && m.id == id.as_str());
+            (match known { Some(k) => member_item(&app, f, &data, k), None => friends::item(&app, f, &data, &[]) }, log)
         };
         g.set_pv_history(model(history_items(&log)));
         let servers: Vec<AccItem> = if id == me.id {
@@ -7556,6 +7589,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
+    g.on_intro_trail(intro::trail);
     g.on_crisp(|img, px| wallet::crisp(img, px));
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());
     g.on_badge_card(|id, rarity| tier_art::card(&id, &rarity).map(wallet::picture).unwrap_or_default());
@@ -7574,4 +7608,15 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     }
     std::process::exit(0)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn windows_start_in_the_middle() {
+        assert_eq!(super::centered((3440.0, 1440.0, 1.0), 600.0, 800.0), (1420, 320, 600, 800));
+        assert_eq!(super::centered((3840.0, 2160.0, 1.5), 600.0, 800.0), (1470, 480, 900, 1200));
+        // too tall for the screen: ends at the taskbar
+        assert_eq!(super::centered((1366.0, 768.0, 1.0), 600.0, 800.0), (383, 0, 600, 720));
+    }
 }

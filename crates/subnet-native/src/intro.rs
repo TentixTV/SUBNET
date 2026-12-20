@@ -63,6 +63,40 @@ fn load(size: u32) -> Option<Layers> {
     })
 }
 
+/// The ribbon of light behind the star as an SVG path: from angle `at` it reaches `len` degrees back
+/// and gets thinner. Only the part behind the planet, or only the part in front of it.
+pub fn trail(at: f32, len: f32, width: f32, back: bool) -> slint::SharedString {
+    const N: usize = 56;
+    let spot = |u: f32| {
+        let (sin, cos) = (at + u * len).to_radians().sin_cos();
+        let deep = if sin > 0.0 { FRONT } else { BACK } * sin;
+        (CENTER.0 + WIDE * cos * 0.93358 + deep * 0.35837, CENTER.1 - WIDE * cos * 0.35837 + deep * 0.93358, sin)
+    };
+    let mut out = String::new();
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    for i in 0..=N {
+        let u = i as f32 / N as f32;
+        let ((x, y, depth), (x0, y0, _), (x1, y1, _)) = (spot(u), spot(u - 0.01), spot(u + 0.01));
+        if (depth < 0.0) == back {
+            let (dx, dy) = (x1 - x0, y1 - y0);
+            let h = width / 2.0 * (1.0 - u).powf(1.3) * (1.24 + 0.36 * depth) / dx.hypot(dy).max(0.001);
+            left.push((x - dy * h, y + dx * h));
+            right.push((x + dy * h, y - dx * h));
+        }
+        if left.len() > 1 && (i == N || (depth < 0.0) != back) {
+            for (j, (x, y)) in left.iter().chain(right.iter().rev()).enumerate() {
+                out += &format!("{}{x:.2} {y:.2}", if j == 0 { 'M' } else { 'L' });
+            }
+            out.push('Z');
+        }
+        if (depth < 0.0) != back {
+            left.clear();
+            right.clear();
+        }
+    }
+    out.into()
+}
+
 /// The logo without its star, after the star has flown `deg` degrees. Beyond 360 the rest of the glow cools down.
 pub fn mark(deg: f32, size: i32) -> Image {
     let size = size.clamp(32, 1500) as u32;
@@ -83,7 +117,10 @@ pub fn mark(deg: f32, size: i32) -> Image {
                 continue; // the star has not been here yet
             }
             let shown = |lead: f32| { let t = ((behind + lead) / 5.0).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) };
-            let (ring, hot) = (r[3] as f32 / 255.0 * shown(0.0), (-behind.max(0.0) / 26.0).exp());
+            // once the star is home, its light runs back along the whole ring and fades
+            let after = (deg - 360.0).max(0.0);
+            let wave = (-((l.pass[i] - 360.0 + after * 1.6) / 24.0).powi(2)).exp() * (1.0 - after / 240.0).max(0.0) * (after / 12.0).min(1.0);
+            let (ring, hot) = (r[3] as f32 / 255.0 * shown(0.0), (-behind.max(0.0) / 26.0).exp().max(wave));
             let glow = g[3] as f32 / 255.0 * shown(0.0) * hot;
             let planet = p[3] as f32 / 255.0 * (1.0 - l.cut.as_raw()[at + 3] as f32 / 255.0 * shown(4.0));
             // planet over glow, ring over both; colors are premultiplied
@@ -103,6 +140,12 @@ pub fn mark(deg: f32, size: i32) -> Image {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_trail_has_two_halves() {
+        assert!(trail(-200.0, 90.0, 5.0, false).starts_with('M') && trail(-200.0, 90.0, 5.0, true).ends_with('Z'));
+        assert!(trail(-100.0, 60.0, 5.0, false).is_empty() && !trail(-100.0, 60.0, 5.0, true).contains("NaN"));
+    }
 
     /// The ring grows from its left tip over the front to its right tip, and the finished logo has all of it.
     #[test]

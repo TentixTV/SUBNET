@@ -252,7 +252,7 @@ component CategoryHead inherits Rectangle {
     Icon { x: 2px; y: 21px; d: collapsed ? Icons.chevron-right : Icons.chevron-down; size: 12px; tint: ct.has-hover ? Theme.starlight : Theme.mist; }
     Text { x: 16px; y: 18px; width: parent.width - 60px; text: name; color: ct.has-hover ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; overflow: elide; }
     if private: Icon { x: 16px + nm.width + 5px; y: 19px; d: Icons.lock; size: 11px; tint: Theme.mist; }
-    nm := Text { x: -2000px; text: name; font-size: 12px; font-weight: 700; }
+    nm := Text { visible: false; text: name; font-size: 12px; font-weight: 700; }
     if Ui.can-manage-channels && id != "fav": Rectangle {
         x: parent.width - 28px;
         y: 14px;

@@ -20,7 +20,12 @@ pub enum NetError {
 }
 
 fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(8))).http_status_as_error(false).build().into()
+    patient(8)
+}
+
+/// Pictures may take a while on a slow line.
+fn patient(secs: u64) -> ureq::Agent {
+    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(secs))).http_status_as_error(false).build().into()
 }
 
 pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Value, NetError> {
@@ -194,11 +199,11 @@ pub fn friends(token: &str) -> Result<Vec<(Account, String, bool, Looks)>, NetEr
 
 /// Downloads someone's profile picture or banner.
 pub fn picture(id: &str, kind: &str) -> Option<Vec<u8>> {
-    let mut res = agent().get(&format!("{}/v1/media/{id}/{kind}", base())).call().ok()?;
+    let mut res = patient(120).get(&format!("{}/v1/media/{id}/{kind}", base())).call().ok()?;
     if !res.status().is_success() {
         return None;
     }
-    res.body_mut().with_config().limit(8 * 1024 * 1024).read_to_vec().ok()
+    res.body_mut().with_config().limit(12 * 1024 * 1024).read_to_vec().ok()
 }
 
 /// Uploads your own picture or banner; empty bytes remove it.
@@ -242,7 +247,7 @@ pub(crate) fn big_get(token: &str, path: &str) -> Option<Vec<u8>> {
 
 /// Any picture the SUBNET server hands out without signing in.
 pub(crate) fn raw_get(path: &str) -> Option<Vec<u8>> {
-    let mut res = agent().get(&format!("{}{path}", base())).call().ok()?;
+    let mut res = patient(120).get(&format!("{}{path}", base())).call().ok()?;
     if !res.status().is_success() {
         return None;
     }
@@ -250,7 +255,7 @@ pub(crate) fn raw_get(path: &str) -> Option<Vec<u8>> {
 }
 
 fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
-    let mut res = agent()
+    let mut res = patient(120)
         .put(&format!("{}{path}", base()))
         .header("Authorization", &format!("Bearer {token}"))
         .header("Content-Type", "application/octet-stream")

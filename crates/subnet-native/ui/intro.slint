@@ -6,29 +6,25 @@ import { Ui } from "state.slint";
 // vanishes behind the planet, comes round the front and draws the ring behind it,
 // until it lands exactly where it belongs and the logo is whole. The window switches to its full size at once and the app is there.
 
-// What the star leaves behind: points where it just was. One half is drawn under
-// the planet, the other one over it.
+// What the star leaves behind: one ribbon of light that gets thinner along its way. One half is
+// drawn under the planet, the other one over it.
 component Tail inherits Rectangle {
     in property <bool> back;
     in property <angle> at;
     in property <float> speed;
-    in property <length> cx;
-    in property <length> cy;
-    in property <length> a;
-    in property <length> front;
-    in property <length> b;
-    for i in 26: Rectangle {
-        property <angle> w: at + (i + 1) * 2.3deg * min(1.6, speed);
-        property <float> depth: Math.sin(w);
-        property <length> s: (9px + 3px * depth) * Math.pow(1 - i / 26, 0.8);
-        visible: speed > 0.05 && (depth < 0) == back;
-        x: cx + a * Math.cos(w) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837 - s / 2;
-        y: cy - a * Math.cos(w) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358 - s / 2;
-        width: s;
-        height: s;
-        border-radius: s / 2;
-        background: i < 4 ? #ffffff : i < 13 ? #d9c4ff : #a06bff;
-        opacity: min(1, speed) * 0.7 * Math.pow(1 - i / 26, 1.6);
+    for l in [
+        { w: 10.0, len: 105, c: #7c4dff2e },
+        { w: 6.5, len: 92, c: #a06bff55 },
+        { w: 3.6, len: 74, c: #d9c4ff99 },
+        { w: 1.7, len: 52, c: #ffffff },
+    ]: Path {
+        visible: speed > 0.02;
+        width: 100%;
+        height: 100%;
+        viewbox-width: 360;
+        viewbox-height: 360;
+        commands: Ui.intro-trail(at / 1deg, l.len * speed, l.w * min(1, speed * 2), back);
+        fill: l.c;
     }
 }
 
@@ -49,7 +45,7 @@ component LogoStar inherits Rectangle {
         background: @radial-gradient(circle, #ffffffcc 0%, #d8c6ff66 24%, #b44cf222 48%, #7c4dff00 70%);
         opacity: light;
     }
-    Image { width: size; height: size; source: @image-url("marks/subnet-star.png"); rotation-angle: turn; }
+    Image { width: size; height: size; source: Ui.crisp(@image-url("marks/subnet-star.png"), 112); rotation-angle: turn; }
 }
 
 export component OrbitIntro inherits Rectangle {
@@ -75,19 +71,23 @@ export component OrbitIntro inherits Rectangle {
     property <float> settle: 1 - Math.pow(1 - max(0, min(1, t / 0.7)), 3);
     property <float> since: t - land;
     // the planet gives way a little when the star lands
-    property <float> bump: since > 0 ? 0.035 * Math.sin(since * 900deg) * Math.pow(2.71828, -since * 6) : 0;
+    property <float> bump: since > 0 ? 0.02 * Math.sin(since * 700deg) * Math.pow(2.71828, -since * 6) : 0;
+
+    // up in an eighth of a second, then it fades softly
+    property <float> flare: since <= 0 ? 0 : since < 0.13 ? Math.sin(since / 0.13 * 90deg) : Math.pow(max(0, 1 - (since - 0.13) / 0.95), 2.4);
 
     // one round on the ring. It starts and ends at the star's place in the logo, measured from the picture.
     // In front it follows the ring of the logo; src/intro.rs draws the ring along the same way.
     property <length> a: mark * 0.49167;
     property <length> b: mark * 0.1795;
     property <length> front: mark * 0.08722;
-    property <float> k: max(0, min(1, (t - fly-at) / (land - fly-at)));
-    // pulls back first, then goes
-    property <float> round: k < 0.5 ? 4 * k * k * (4.8 * k - 1.4) / 2 : (4 * (k - 1) * (k - 1) * (4.8 * (k - 1) + 1.4) + 2) / 2;
-    property <float> speed: k > 0 && k < 1 ? Math.abs(k < 0.5 ? 28.8 * k * k - 5.6 * k : 28.8 * (k - 1) * (k - 1) + 5.6 * (k - 1)) / 1.8 : 0;
-    // how much of the ring is there; after the landing it runs on, so the last bit cools down
-    property <float> drawn: since > 0 ? 360 + min(160, since * 220) : max(0, min(360, round * 360));
+    // the light comes a moment before the star stands still
+    property <float> k: max(0, min(1, (t - fly-at) / 2.1));
+    // pulls back a little, then goes. One curve without a corner: it speeds up and slows down evenly.
+    property <float> round: k * k * (-4 + k * (22 + k * (-27 + 10 * k)));
+    property <float> speed: max(0, k * (-8 + k * (66 + k * (-108 + 50 * k)))) / 2.2;
+    // how much of the ring is there; after the landing it runs on: a light goes once around the finished ring
+    property <float> drawn: k < 1 ? max(0, round * 360) : 360 + min(240, (t - fly-at - 2.1) * 300);
     property <angle> at: -41.91deg - round * 360deg;
     property <float> depth: Math.sin(at);
     property <bool> behind: depth < 0;
@@ -120,7 +120,7 @@ export component OrbitIntro inherits Rectangle {
     StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
     // ---- behind the planet
-    Tail { back: true; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; front: root.front; opacity: settle; }
+    Tail { back: true; at: root.at; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
     // its light spills out around the edge, like a sun behind a planet
     Rectangle {
         property <float> e: behind ? min(1, speed) * Math.abs(depth) : 0;
@@ -158,42 +158,38 @@ export component OrbitIntro inherits Rectangle {
         background: Math.mod(i, 3) == 0 ? #ffc9f2 : #ffffff;
         opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
     }
-    Tail { back: false; at: root.at; speed: root.speed; cx: root.pcx; cy: root.cy; a: root.a; b: root.b; front: root.front; }
+    Tail { back: false; at: root.at; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
     if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); }
 
-    // ---- the landing: a bloom, two rings, a streak through the star, and sparks
+    // ---- the landing: the star flares up once and its light fills the sky, nothing else
     Rectangle {
-        property <float> q: max(0, min(1, since / 0.9));
-        property <length> r: 10px + 70px * (1 - Math.pow(1 - q, 4));
+        property <length> r: mark * 1.5;
         x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
-        background: @radial-gradient(circle, #ffffff 0%, #e6d9ff 18%, #b44cf233 45%, #7c4dff00 70%);
-        opacity: since > 0 ? 0.8 * Math.pow(1 - q, 2) : 0;
-    }
-    for j in 2: Rectangle {
-        property <float> q: max(0, min(1, (since - j * 0.12) / 1.1));
-        property <length> r: 14px + (110px + j * 60px) * (1 - Math.pow(1 - q, 3));
-        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
-        border-width: 1.5px; border-color: j == 0 ? #efe6ff : #b44cf2;
-        opacity: q > 0 ? 0.5 * Math.pow(1 - q, 2) : 0;
+        background: @radial-gradient(circle, #cdb6ff66 0%, #9a6bff33 22%, #7c4dff14 48%, #7c4dff00 70%);
+        opacity: flare;
     }
     Rectangle {
-        property <float> q: max(0, min(1, since / 0.7));
-        property <length> w: 320px * Math.sin(q * 180deg);
-        x: sx - w / 2; y: sy - 1px; width: w; height: 2px;
-        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff 50%, #ffffff00 100%);
-        opacity: since > 0 ? 0.9 * (1 - q) : 0;
+        property <length> r: mark * (0.16 + 0.14 * flare);
+        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
+        background: @radial-gradient(circle, #ffffff 0%, #efe6ffcc 16%, #b892ff55 38%, #7c4dff00 70%);
+        opacity: flare * 0.9;
     }
-    for i in 24: Rectangle {
-        property <angle> w: i / 24 * 360deg + (Math.mod(i * 37, 20) - 10) * 1deg;
-        property <float> life: 0.7 + Math.mod(i * 29, 60) / 100;
-        property <float> age: since / life;
-        property <float> far: (40 + Math.mod(i * 53, 70)) * (1 - Math.pow(2.71828, -3 * max(0, since)));
-        property <length> r: (1.2 + Math.mod(i * 13, 10) / 10) * 1px;
-        x: sx + far * Math.cos(w) * 1px - r;
-        y: sy + far * Math.sin(w) * 1px - r + max(0, since) * since * 8px;
-        width: r * 2; height: r * 2; border-radius: r;
-        background: Math.mod(i, 3) == 0 ? #ffb3e6 : #ece4ff;
-        opacity: since > 0 && age < 1 ? Math.pow(1 - age, 2) : 0;
+    // two thin rays, pointed at their ends
+    Path {
+        property <length> l: mark * (0.5 + 1.1 * flare);
+        x: sx - l / 2; y: sy - 2px; width: l; height: 4px;
+        viewbox-width: 200; viewbox-height: 4;
+        commands: "M0 2 Q100 0 200 2 Q100 4 0 2 Z";
+        fill: @linear-gradient(90deg, #cbb2ff00 0%, #e2d4ff 30%, #ffffff 50%, #e2d4ff 70%, #cbb2ff00 100%);
+        opacity: flare;
+    }
+    Path {
+        property <length> l: mark * (0.35 + 0.55 * flare);
+        x: sx - 2px; y: sy - l / 2; width: 4px; height: l;
+        viewbox-width: 4; viewbox-height: 200;
+        commands: "M2 0 Q4 100 2 200 Q0 100 2 0 Z";
+        fill: @linear-gradient(180deg, #cbb2ff00 0%, #e2d4ff 30%, #ffffff 50%, #e2d4ff 70%, #cbb2ff00 100%);
+        opacity: flare;
     }
     Text {
         property <float> q: max(0, min(1, (since + 0.1) / 0.65));

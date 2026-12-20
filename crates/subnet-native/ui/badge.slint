@@ -29,7 +29,7 @@ export component BadgeIcon inherits Rectangle {
         : id == "fiber-lifetime" ? "fiber" : id == "schwimmer" ? "water" : "stars";
     // Fiber and Uplink: light streams in from both sides, or climbs up behind the badge
     property <bool> light: fam == "fiber" || fam == "silver" || fam == "uplink";
-    property <[color]> steps: fam == "uplink" ? [#ff7fa6, #ff6fbf, #ff8a5c, #ffab2e, #f2b234, #a6e23a, #3ddc97, #2fd8c4, #3fd4ff, #5b9bff, #7a6bff, #9b6cff, #c9b6ff] : [#9b6bff, #e08a52, #b9cbe6, #ffc233, #c9c6ff, #6fb4ff, #2fd48a, #ff3158, #c79bff];
+    property <[color]> steps: fam == "uplink" ? [#ff7fa6, #ff6fbf, #ff8a5c, #ffab2e, #f2b234, #a6e23a, #3ddc97, #2fd8c4, #3fd4ff, #5b9bff, #7a6bff, #9b6cff, #c9b6ff] : [#8d929c, #e08a52, #b9cbe6, #ffc233, #c9c6ff, #6fb4ff, #2fd48a, #ff3158, #c79bff];
     property <int> bugs: fx >= 80 ? lvl + 1 : id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
     property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #3df0a0)
         : id == "founder" ? #a66bff

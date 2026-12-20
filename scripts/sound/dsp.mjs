@@ -114,53 +114,126 @@ export function bandpass(source, freqAt, q = 1) {
   };
 }
 
-/** FM bell / glass voice: clean attack, inharmonic shimmer that settles. */
-export function fmBell(freq, { ratio = 3.5, index = 2.2, indexDecay = 0.6, decay = 2.4, attack = 0.004 } = {}) {
-  let pc = 0;
-  let pm = 0;
+/**
+ * A struck or plucked body as the sum of its own vibrations. Each mode is [ratio, loudness, ring time in seconds].
+ * Two copies a few cents apart beat slowly against each other, which makes it sound alive.
+ */
+function body(freq, modes, { attack = 0.002, spread = 2.2 } = {}) {
+  const parts = modes
+    .filter(([r]) => freq * r < 16000)
+    .flatMap(([r, a, d], i) => [-1, 1].map((s) => ({ w: TAU * freq * r * cents(s * spread * (1 + i * 0.3)), a: a / 2, d, p: i * 1.7 + s })));
   return (t) => {
-    const I = index * Math.exp(-t / indexDecay);
-    pm += (freq * ratio) / SR;
-    pc += freq / SR;
-    const m = Math.sin(TAU * pm) * I;
-    const body = Math.sin(TAU * pc + m);
-    const partial = Math.sin(TAU * pc * 2.0 + m * 0.3) * 0.12;
-    return (body + partial) * env(t, attack, decay);
+    let v = 0;
+    for (const m of parts) v += Math.sin(m.w * t + m.p * 0.4) * m.a * Math.exp(-t / m.d);
+    return v * (t < attack ? 0.5 - 0.5 * Math.cos((Math.PI * t) / attack) : 1);
   };
 }
 
-/** Freeverb-style stereo reverb. */
-export function reverb(bus, { room = 0.86, damp = 0.35, wet = 1 } = {}) {
-  const combs = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617];
-  const allps = [556, 441, 341, 225];
-  const scale = SR / 44100;
-  const out = new Bus(bus.n / SR);
-  for (const [chIn, chOut, spread] of [
-    [bus.L, out.L, 0],
-    [bus.R, out.R, 23],
-  ]) {
-    const cs = combs.map((c) => ({ buf: new Float32Array(Math.round((c + spread) * scale)), i: 0, store: 0 }));
-    const as = allps.map((a) => ({ buf: new Float32Array(Math.round((a + spread) * scale)), i: 0 }));
-    for (let n = 0; n < bus.n; n++) {
-      const x = chIn[n] * 0.015;
-      let y = 0;
-      for (const c of cs) {
-        const o = c.buf[c.i];
-        c.store = o * (1 - damp) + c.store * damp;
-        c.buf[c.i] = x + c.store * room;
-        if (++c.i >= c.buf.length) c.i = 0;
-        y += o;
-      }
-      for (const a of as) {
-        const b = a.buf[a.i];
-        a.buf[a.i] = y + b * 0.5;
-        y = b - y;
-        if (++a.i >= a.buf.length) a.i = 0;
-      }
-      chOut[n] = y * wet * 3; // Freeverb wet scale
+/** A soft wooden bar (marimba): round, with a short knock of the mallet. */
+export function wood(freq, { ring = 0.32, hard = 0.5 } = {}) {
+  const bar = body(freq, [[1, 1, ring], [3.98, 0.2 * hard, ring * 0.3], [9.4, 0.07 * hard, ring * 0.1]]);
+  const felt = lowpass(rng(Math.round(freq * 7)), () => 500 + freq * 2.2, 0.7);
+  return (t) => bar(t) + felt(t) * 0.22 * hard * Math.exp(-t / 0.006) * Math.min(1, t / 0.001);
+}
+
+/** A small glass bell (celesta): clear, never sharp. */
+export const glass = (freq, { ring = 0.9, bright = 0.6 } = {}) =>
+  body(freq, [[1, 1, ring], [2.002, 0.3 * bright, ring * 0.62], [3.01, 0.14 * bright, ring * 0.4], [4.17, 0.08 * bright, ring * 0.22], [6.8, 0.03 * bright, ring * 0.1]], { attack: 0.003 });
+
+/** A plucked or softly struck string (harp, felt piano). */
+export function string(freq, { ring = 1.6, bright = 0.5, attack = 0.003 } = {}) {
+  const modes = [];
+  for (let n = 1; n <= 12; n++) modes.push([n * Math.sqrt(1 + 0.00035 * n * n), n ** -1.1 * Math.exp(-(n - 1) * (0.75 - 0.55 * bright)), ring / n ** 0.75]);
+  return body(freq, modes, { attack, spread: 1.4 });
+}
+
+// ---------------------------------------------------------------- room
+
+function fft(re, im, back) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
     }
   }
+  for (let len = 2; len <= n; len <<= 1) {
+    const step = ((back ? TAU : -TAU) / len);
+    const half = len >> 1;
+    for (let k = 0; k < half; k++) {
+      const c = Math.cos(step * k);
+      const s = Math.sin(step * k);
+      for (let i = k; i < n; i += len) {
+        const j = i + half;
+        const a = re[j] * c - im[j] * s;
+        const b = re[j] * s + im[j] * c;
+        re[j] = re[i] - a;
+        im[j] = im[i] - b;
+        re[i] += a;
+        im[i] += b;
+      }
+    }
+  }
+}
+
+/**
+ * The sound in a real room: folded with an echo that fades evenly, gets darker as it fades and
+ * is different on both sides. `time` is how long it takes to die away, `tone` the cutoff at its start.
+ */
+export function hall(bus, { time = 1.2, tone = 6000, pre = 0.012, seed = 5 } = {}) {
+  const len = Math.ceil((time + pre) * SR);
+  let n = 1;
+  while (n < bus.n + len) n <<= 1;
+  const out = new Bus(bus.n / SR);
+  [[bus.L, out.L, seed], [bus.R, out.R, seed + 101]].forEach(([dry, wet, s]) => {
+    const noise = rng(s * 7919);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    let low = 0;
+    let energy = 0;
+    for (let i = Math.round(pre * SR); i < len; i++) {
+      const t = i / SR - pre;
+      const a = 1 - Math.exp((-TAU * tone * Math.exp((-1.8 * t) / time)) / SR);
+      low += a * (noise() - low);
+      re[i] = low * Math.exp((-6.9 * t) / time) * Math.min(1, t / 0.008);
+      energy += re[i] ** 2;
+    }
+    const g = 1 / Math.sqrt(energy);
+    for (let i = 0; i < len; i++) re[i] *= g;
+    const xr = new Float64Array(n);
+    const xi = new Float64Array(n);
+    xr.set(dry);
+    fft(re, im);
+    fft(xr, xi);
+    for (let i = 0; i < n; i++) {
+      const r = re[i] * xr[i] - im[i] * xi[i];
+      xi[i] = re[i] * xi[i] + im[i] * xr[i];
+      xr[i] = r;
+    }
+    fft(xr, xi, true);
+    for (let i = 0; i < bus.n; i++) wet[i] = xr[i] / n;
+  });
   return out;
+}
+
+/** Brings sounds to the same loudness: the loudest 60 ms get `db`, without going over the peak. */
+export function level(bus, db, peakDb = -3) {
+  const win = Math.round(0.06 * SR);
+  let loud = 0;
+  let peak = 0;
+  for (let i = 0; i < bus.n; i += win >> 1) {
+    let s = 0;
+    for (let j = i; j < Math.min(i + win, bus.n); j++) {
+      s += bus.L[j] ** 2 + bus.R[j] ** 2;
+      peak = Math.max(peak, Math.abs(bus.L[j]), Math.abs(bus.R[j]));
+    }
+    loud = Math.max(loud, Math.sqrt(s / (2 * win)));
+  }
+  const g = Math.min(10 ** (db / 20) / loud, 10 ** (peakDb / 20) / peak);
+  return 20 * Math.log10(peak * g);
 }
 
 // ---------------------------------------------------------------- master + write

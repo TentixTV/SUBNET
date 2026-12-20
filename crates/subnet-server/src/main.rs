@@ -972,7 +972,7 @@ async fn main() {
     let pictures = Router::new()
         .route("/v1/me/picture/{kind}", axum::routing::put(put_picture))
         .route("/v1/admin/users/{id}/picture/{kind}", axum::routing::put(admin_picture))
-        .layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024))
+        .layer(axum::extract::DefaultBodyLimit::max(12 * 1024 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() });
     // servers carry big documents and pictures
     let guildr = Router::new()

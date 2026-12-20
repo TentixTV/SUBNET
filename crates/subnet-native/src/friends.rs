@@ -134,7 +134,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.act_time = format!("{} / {}", mmss(pos), mmss(SONG_SECS)).into();
         it.act_progress = pos as f32 / SONG_SECS as f32;
         it.act_song = crate::Song { pos: pos as f32, len: SONG_SECS as f32, stamp: crate::clock(), playing: true, ..Default::default() };
-    } else if let Ok(theirs) = app.data.load(&f.id) {
+    } else if let (true, Ok(theirs)) = (app.accounts.get(&f.id).is_ok(), app.data.load(&f.id)) {
         // Another account on this PC: its picture and status.
         it.status = with_emoji(&theirs.profile).into();
         if !theirs.profile.accent_color.is_empty() {
@@ -180,7 +180,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
     it
 }
 
-pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem {
+pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint::ModelRc<crate::ProfileBadge>) -> FriendItem {
     let kind = view::presence_kind(d);
     let code = match view::presence_code(kind) {
         "custom" => "online",
@@ -198,6 +198,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool) -> FriendItem
         status: with_emoji(&d.profile).into(),
         state: "friend".into(),
         me: true,
+        badges,
         role: if owner { "owner".into() } else { SharedString::new() },
         joined: crate::member_since(me.created_at).into(),
         has_fav: !d.profile.fav_game.is_empty(),

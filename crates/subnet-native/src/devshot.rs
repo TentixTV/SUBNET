@@ -154,6 +154,12 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 frame_report(arg);
                 wait = 0;
             }
+            // person:id,username - someone in a server who is not a friend
+            "person" => {
+                if let (Some((id, name)), Ok(mut p)) = (arg.split_once(','), crate::netguild::PEOPLE.lock()) {
+                    p.get_or_insert_default().insert(id.into(), (name.into(), name.into(), String::new(), 0));
+                }
+            }
             // shows the eyes on the badge page
             "admin" => ui.global::<crate::Ui>().set_is_admin(true),
             "w" => wait = arg.parse().unwrap_or(500),
