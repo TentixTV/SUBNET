@@ -92,7 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
-| klein | [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Neue Fiber-Abzeichen und viel flüssiger |
+| klein | [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Eine neue Pippa, Fiber-Abzeichen und viel flüssiger |
 | klein | [**v0.4.006**](docs/changelog/v0.4.006.md) | 19.12.2026 | Updates kommen von selbst |
 | klein | [**v0.4.005**](docs/changelog/v0.4.005.md) | 19.12.2026 | Der Ring zeichnet sich selbst |
 | klein | [**v0.4.004**](docs/changelog/v0.4.004.md) | 19.12.2026 | Bäume, Hintergründe und ein neuer Start |
@@ -149,6 +149,13 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 ## Alles im Detail
 
 ## [v0.4.007](docs/changelog/v0.4.007.md)
+
+### Pippa und Geschenke
+- **Pippa ist ganz neu:** die Sprechblase aus dem SUBNET-Logo, nur lebendig, mit Ring, Locke und Stern.
+- Alle 12 Sticker sind neu. Jede Stimmung hat eine eigene, weiche Bewegung, auch im Chat und in der Stickerauswahl.
+- Geschenkkarten sind neu: Pippa springt aus der Box und trägt den Deckel als Hut.
+- Auf der Fiber-Seite, in der Wallet und beim Code einlösen strömt Licht durch Glasfasern. Die Vorschau zeigt, wie dein Abzeichen mitwächst.
+- Verschenkst du im Direktchat, steht unter „Senden an“ jetzt der Name.
 
 ### Abzeichen
 - Jede Fiber-Stufe hat ihr eigenes neues Abzeichen: am Anfang Grau, ab dem 1. Monat Bronze, dann Silber, Gold, Platin, Diamant, Smaragd, Rubin und Opal. Fiber Lifetime ist auch neu.

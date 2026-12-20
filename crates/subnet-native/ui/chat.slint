@@ -4,6 +4,7 @@ import { Avatar, GroupAvatar, Btn, IconBtn, Tip } from "widgets.slint";
 import { Ui } from "state.slint";
 import { MessageItem, GifItem, EmojiItem, EmojiCat } from "types.slint";
 import { Stickers } from "stickers.slint";
+import { Pippa } from "pippa.slint";
 import { GiftArt } from "gift.slint";
 import { StatusEmojiPicker } from "userbar.slint";
 import { Panel, MenuItem } from "parts.slint";
@@ -160,7 +161,7 @@ component Picker inherits Rectangle {
         HorizontalLayout {
             x: 16px; y: 2px; height: 36px; width: parent.width - 32px;
             spacing: 10px;
-            Image { width: 30px; height: 30px; y: 3px; source: Stickers.list[0].img; }
+            Pippa { size: 34px; y: 1px; mood: "hallo"; shadow: false; }
             VerticalLayout {
                 alignment: center;
                 Text { text: "Pippa"; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
@@ -178,10 +179,10 @@ component Picker inherits Rectangle {
                 width: parent.cw; height: parent.cw;
                 border-radius: 12px;
                 background: sa.has-hover ? Theme.hover : transparent;
-                Image {
-                    width: parent.width * (sa.has-hover ? 0.86 : 0.8); height: self.width;
-                    source: st.img;
-                    animate width { duration: Theme.fast; easing: ease-out; }
+                Pippa {
+                    size: parent.width * (sa.has-hover ? 0.88 : 0.8);
+                    mood: st.mood;
+                    animate size { duration: Theme.fast; easing: ease-out; }
                 }
                 sa := TouchArea {
                     mouse-cursor: pointer;
@@ -196,7 +197,7 @@ component Picker inherits Rectangle {
             Rectangle { height: 1px; y: 0; background: Theme.line; }
             if hover-sticker >= 0: HorizontalLayout {
                 padding-left: 16px; spacing: 10px;
-                Image { width: 28px; height: 28px; y: 8px; source: Stickers.list[hover-sticker].img; }
+                Pippa { size: 32px; y: 6px; mood: Stickers.list[hover-sticker].mood; shadow: false; }
                 Text { text: Stickers.list[hover-sticker].name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
                 Rectangle { }
             }
@@ -360,7 +361,7 @@ component GiftMessage inherits Rectangle {
     border-color: Theme.line-strong;
     clip: true;
     box := VerticalLayout {
-        GiftArt { height: 150px; border-radius: 0px; classic: m.gift-plan == "fiber-classic"; effect: m.gift-state == "open" ? m.gift-effect : ""; label: ""; }
+        GiftArt { height: 170px; border-radius: 0px; classic: m.gift-plan == "fiber-classic"; effect: m.gift-state == "open" ? m.gift-effect : ""; mood: m.gift-state == "self" ? "party" : m.gift-state == "open" ? "" : "traurig"; }
         VerticalLayout {
             padding: 16px;
             spacing: 6px;
@@ -486,10 +487,7 @@ component MessageRow inherits Rectangle {
                             }
                         }
                     }
-                    if !editing && m.sticker >= 0: Image {
-                        width: 160px; height: 160px;
-                        source: Stickers.list[m.sticker].img;
-                    }
+                    if !editing && m.sticker >= 0: HorizontalLayout { alignment: start; Pippa { size: 168px; mood: Stickers.list[m.sticker].mood; } }
                     if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
                     if !editing && m.call-kind != "": HorizontalLayout {
                         alignment: start;

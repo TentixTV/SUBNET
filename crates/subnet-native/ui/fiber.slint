@@ -6,6 +6,7 @@ import { UplinkItem } from "types.slint";
 import { BadgeIcon } from "badge.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { Ui } from "state.slint";
+import { Pippa, PippaGift, FiberLines } from "pippa.slint";
 
 struct Perk { icon: string, text: string, kind: string }
 
@@ -48,6 +49,8 @@ component Plan inherits Rectangle {
         border-color: #ff8fd888;
         Text { text: "Beliebt"; color: #ffd1ee; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
     }
+    // on a narrow card the price needs the room
+    if root.width > 330px: Pippa { x: parent.width - 138px; y: 46px; size: 122px; mood: classic ? "daumen" : "cool"; }
     VerticalLayout {
         padding: 24px;
         spacing: 8px;
@@ -91,17 +94,66 @@ component Plan inherits Rectangle {
     }
 }
 
+// One of the three things shown moving under the plans.
+component Show inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    in property <color> tone;
+    height: 226px;
+    border-radius: 18px;
+    clip: true;
+    background: @linear-gradient(165deg, tone.with-alpha(0.22) 0%, Theme.raised 62%);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.3);
+    @children
+    Text { x: 18px; y: 152px; width: parent.width - 36px; text: title; color: Theme.starlight; font-family: Theme.display; font-size: 16px; font-weight: 800; overflow: elide; }
+    Text { x: 18px; y: 176px; width: parent.width - 36px; text: root.text; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+}
+
+// The nine Fiber badges, one after the other: each grows in while the last one leaves.
+component BadgeSteps inherits Rectangle {
+    // set by a timer, not from the clock: a step that looks new every frame has its light coloured anew every frame
+    property <int> n: 4;
+    property <duration> since;
+    Timer { interval: 1900ms; running: !Theme.calm; triggered => { n = Math.mod(n + 1, 9); since = animation-tick(); } }
+    property <float> f: Theme.calm ? 1 : Math.min(1, (animation-tick() - since) / 570ms);
+    property <float> e: 1 - Math.pow(1 - f, 3);
+    property <[image]> art: [
+        @image-url("badges/tiers/fiber-1.png"), @image-url("badges/tiers/fiber-2.png"), @image-url("badges/tiers/fiber-3.png"),
+        @image-url("badges/tiers/fiber-4.png"), @image-url("badges/tiers/fiber-5.png"), @image-url("badges/tiers/fiber-6.png"),
+        @image-url("badges/tiers/fiber-7.png"), @image-url("badges/tiers/fiber-8.png"), @image-url("badges/tiers/fiber-9.png"),
+    ];
+    if f < 1: Image { x: (parent.width - 92px) / 2 - 46px * e; width: 92px; height: 92px; source: art[Math.mod(n + 8, 9)]; opacity: 1 - e; transform-scale: 1 - 0.4 * e; }
+    BadgeIcon { x: (parent.width - 92px) / 2 + 46px * (1 - e); size: 92px; has-img: true; img: art[n]; fx: 20 + n; live: true; transform-scale: e; }
+    for i in 9: Rectangle {
+        x: parent.width / 2 + (i - 4) * 11px - self.width / 2; y: 108px; width: i == n ? 9px : 5px; height: 5px; border-radius: 2.5px;
+        background: i <= n ? Theme.starlight : #ffffff30;
+        animate width { duration: Theme.med; }
+    }
+}
+
 // The two support plans. Everything SUBNET needs to work stays free.
 export component FiberPlans inherits VerticalLayout {
     spacing: 22px;
-    HorizontalLayout {
-        spacing: 22px;
-        FiberMark { size: 64px; live: true; }
+    Rectangle {
+        height: 220px;
+        border-radius: 22px;
+        clip: true;
+        background: @linear-gradient(118deg, #170d38 0%, #3b1f86 58%, #9a3fc0 118%);
+        FiberLines { count: 8; }
+        Pippa { x: parent.width - 226px; y: 14px; size: 194px; mood: Ui.fiber-active || Ui.classic-active || Ui.fiber-lifetime ? "danke" : "hallo"; }
         VerticalLayout {
-            spacing: 6px;
+            x: 30px;
+            width: parent.width - 280px;
             alignment: center;
-            Text { text: "Unterstütze SUBNET"; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
-            Text { text: "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein eigener Status bleiben für alle kostenlos, für immer."; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; }
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                FiberMark { size: 40px; live: !Theme.calm; }
+                Text { text: "Unterstütze SUBNET"; font-family: Theme.display; font-size: 28px; font-weight: 800; color: white; vertical-alignment: center; }
+            }
+            Text { text: "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein eigener Status bleiben für alle kostenlos, für immer."; color: #ffffffd0; font-size: 14.5px; wrap: word-wrap; }
         }
     }
     HorizontalLayout {
@@ -126,6 +178,12 @@ export component FiberPlans inherits VerticalLayout {
                 { icon: "", text: "Early-Supporter-Abzeichen (nur in der Startphase)", kind: "supporter" },
             ];
         }
+    }
+    HorizontalLayout {
+        spacing: 16px;
+        Show { title: "Abzeichen wächst mit"; text: "Neun Stufen, je länger du Fiber hast."; tone: #c79bff; BadgeSteps { y: 26px; height: 120px; } }
+        Show { title: "Fiber verschenken"; text: "Pippa bringt das Geschenk direkt in den Chat."; tone: #ff8fc4; PippaGift { x: (parent.width - 136px) / 2; y: 12px; size: 136px; } }
+        Show { title: "Server linken"; text: "4 Uplinks im Monat für Server, die dir wichtig sind."; tone: #3fd4ff; FiberLines { height: 150px; a: #8fe9ff; b: #5f9bff; count: 5; } UplinkMark { x: (parent.width - 96px) / 2; y: 30px; size: 96px; live: true; } }
     }
     // once and for good
     Rectangle {

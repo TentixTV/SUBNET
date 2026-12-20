@@ -1,0 +1,453 @@
+import { Theme } from "theme.slint";
+
+// Pippa, the SUBNET mascot: the speech bubble from the logo, alive. The ring sits on the hips and the
+// little star flies along. Everything is drawn from shapes, so it is sharp at any size and moves at the
+// speed of the screen. All numbers inside are on a 200 x 200 sheet.
+
+component Shape inherits Path {
+    viewbox-width: 200; viewbox-height: 200;
+    stroke-line-cap: round;
+}
+
+component Oval inherits Path {
+    in property <length> u;
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> rx;
+    in property <float> ry: rx;
+    x: (cx - rx) * u; y: (cy - ry) * u;
+    width: 2 * rx * u; height: 2 * ry * u;
+    viewbox-width: 2 * rx; viewbox-height: 2 * ry;
+    MoveTo { x: 0; y: ry; }
+    ArcTo { x: 2 * rx; y: ry; radius-x: rx; radius-y: ry; sweep: true; }
+    ArcTo { x: 0; y: ry; radius-x: rx; radius-y: ry; sweep: true; }
+    Close { }
+}
+
+component Star inherits Path {
+    in property <length> u;
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> r;
+    x: (cx - r) * u; y: (cy - r) * u; width: 2 * r * u; height: self.width;
+    viewbox-width: 20; viewbox-height: 20;
+    commands: "M 10 0 C 10.9 6.4 13.6 9.1 20 10 C 13.6 10.9 10.9 13.6 10 20 C 9.1 13.6 6.4 10.9 0 10 C 6.4 9.1 9.1 6.4 10 0 Z";
+}
+
+component Heart inherits Path {
+    in property <length> u;
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> r;
+    x: (cx - r) * u; y: (cy - r) * u; width: 2 * r * u; height: self.width;
+    viewbox-width: 20; viewbox-height: 20;
+    commands: "M 10 18.4 C 4.6 14.4 1 11 1 6.9 C 1 3.9 3.2 1.8 5.9 1.8 C 7.6 1.8 9.1 2.7 10 4.2 C 10.9 2.7 12.4 1.8 14.1 1.8 C 16.8 1.8 19 3.9 19 6.9 C 19 11 15.4 14.4 10 18.4 Z";
+    fill: #ff4f86;
+}
+
+// A short arm that turns at the shoulder. 0deg hangs down.
+component Arm inherits Rectangle {
+    in property <length> u;
+    in property <float> sx;
+    in property <float> sy;
+    in property <angle> turn;
+    in property <brush> paint;
+    in property <bool> thumb;
+    x: (sx - 10) * u; y: (sy - 9) * u; width: 20 * u; height: 37 * u;
+    Rectangle {
+        transform-origin: { x: 10 * u, y: 9 * u };
+        transform-rotation: turn;
+        if thumb: Rectangle { x: 1 * u; y: 20 * u; width: 24 * u; height: 17 * u; border-radius: 8 * u; background: paint; }
+        if thumb: Rectangle { x: 13 * u; y: 21 * u; width: 21 * u; height: 9 * u; border-radius: 4.5 * u; background: paint; }
+        Rectangle { border-radius: self.width / 2; background: paint; }
+    }
+}
+
+export component Pippa inherits Rectangle {
+    in property <length> size: 120px;
+    // hallo verliebt lol wow traurig muede party daumen wuetend cool danke hmm, or "" for just being there
+    in property <string> mood;
+    in property <bool> play: true;
+    // seconds; a resting Pippa stands in a pose that shows what the sticker means
+    in property <float> t: play && !Theme.calm ? animation-tick() / 1s : 0.62;
+    in property <bool> shadow: true;
+    width: size;
+    height: size;
+
+    property <length> u: size / 200;
+    property <bool> angry: mood == "wuetend";
+    property <bool> sad: mood == "traurig";
+    property <bool> tired: mood == "muede";
+    property <bool> party: mood == "party";
+    property <bool> lol: mood == "lol";
+    property <bool> wow: mood == "wow";
+    property <bool> cool: mood == "cool";
+    property <bool> thanks: mood == "danke";
+    property <bool> hmm: mood == "hmm";
+    property <bool> love: mood == "verliebt";
+    property <bool> hello: mood == "hallo";
+    property <bool> thumb: mood == "daumen";
+    // in the gift box: no ring, no curl, the box hides the rest
+    property <bool> box: mood == "geschenk";
+    property <bool> reach: hello || party || wow || thumb || box;
+
+    property <color> light: angry ? #ff9a8a : sad ? #a9a6ff : tired ? #b7a4f5 : #c79bff;
+    property <color> mid: angry ? #f4486a : sad ? #6f6cf0 : tired ? #8468dc : #9658ff;
+    property <color> deep: angry ? #b81d5a : sad ? #4340bf : tired ? #5a41b4 : #6a2fe6;
+    property <color> ink: #1d1038;
+
+    // ---- how it moves
+    property <float> breath: Math.sin(t * (tired ? 100deg : 150deg));
+    // party: jumps with a soft landing
+    property <float> jp: Math.mod(t, 0.8) / 0.8;
+    property <float> air: party ? 4 * jp * (1 - jp) : wow ? 4 * Math.pow(max(0, 1 - Math.mod(t, 2.4) / 0.5), 1) * min(1, Math.mod(t, 2.4) / 0.5) : 0;
+    property <float> land: party ? Math.pow(1 - min(1, air * 2.4), 2) : 0;
+    property <float> laugh: lol ? Math.sin(t * 1150deg) : 0;
+    property <float> stretch: 1 + 0.018 * breath + 0.05 * air - 0.09 * land + 0.022 * laugh - (sad ? 0.03 : 0);
+    property <angle> lean: party ? 7deg * Math.sin(t * 225deg)
+        : lol ? -7deg + 2.5deg * Math.sin(t * 260deg)
+        : cool ? 5deg * Math.sin(t * 130deg)
+        : hmm ? -7deg + 1.5deg * Math.sin(t * 110deg)
+        : tired ? 6deg + 4deg * Math.sin(t * 70deg)
+        : thanks ? 7deg * Math.pow(max(0, Math.sin(t * 120deg)), 2)
+        : love ? 4deg * Math.sin(t * 150deg)
+        : thumb ? 3deg * Math.sin(t * 150deg)
+        : 2deg * Math.sin(t * 75deg);
+    property <float> shake: angry ? 1.3 * Math.sin(t * 2600deg) : 0;
+
+    // a blink now and then, sometimes two in a row
+    property <float> bt: Math.mod(t, 5.2);
+    property <float> b1: bt > 1.9 && bt < 2.08 ? Math.sin((bt - 1.9) / 0.18 * 180deg) : bt > 4.4 && bt < 4.56 ? Math.sin((bt - 4.4) / 0.16 * 180deg) : bt > 4.66 && bt < 4.82 ? Math.sin((bt - 4.66) / 0.16 * 180deg) : 0;
+    // the eyes wander and rest, they don't swing
+    function rest(v: float) -> float { return v / (0.35 + Math.abs(v)) * 1.35; }
+    property <float> lx: hmm ? 4.2 : sad ? -1 : 3.2 * rest(Math.sin(t * 62deg));
+    property <float> ly: hmm ? -4.4 : sad ? 3 : 1.2 * rest(Math.sin(t * 47deg + 40deg));
+
+    property <string> eyes: love ? "heart" : lol ? "tight" : hello || party || thanks || box ? "happy" : tired ? "shut" : "open";
+    property <brush> skin: @linear-gradient(170deg, light 0%, mid 52%, deep 100%);
+
+    // ---- on the ground
+    if shadow: Oval { u: u; cx: 100; cy: 187; rx: 46 - 14 * air; ry: 5.5 - 1.5 * air; fill: #0a041c; opacity: 0.34 - 0.12 * air; }
+
+    stage := Rectangle {
+        x: shake * u; y: -26 * air * u;
+        transform-origin: { x: 100 * u, y: 182 * u };
+        transform-rotation: lean;
+
+        puff := Rectangle {
+            transform-origin: { x: 100 * u, y: 182 * u };
+            transform-scale-x: 2 - stretch;
+            transform-scale-y: stretch;
+
+            // the ring behind
+            if !box: Rectangle {
+                transform-origin: { x: 100 * u, y: 130 * u };
+                transform-rotation: -15deg + 2.5deg * Math.sin(t * 150deg + 50deg);
+                Shape { commands: "M 14 130 C 22 102 178 102 186 130 C 170 111 30 111 14 130 Z"; fill: angry ? #b33a2e : #c9588f; }
+            }
+            // feet
+            for i in 2: Oval { u: u; cx: 88 + i * 36; cy: 177 - (party ? 3 * air : 0); rx: 13; ry: 8; fill: deep.darker(12%); }
+            // the bubble with its tail
+            Shape {
+                commands: "M 102 40 C 144 40 170 69 170 108 C 170 149 143 176 103 176 C 92 176 82 174 73 170 C 63 179 49 184 33 183 C 43 174 47 164 46 152 C 38 141 34 125 34 108 C 34 69 60 40 102 40 Z";
+                fill: skin;
+            }
+            // a soft light from above and the shade at the bottom
+            Shape { commands: "M 60 72 C 70 56 88 49 104 50 C 90 53 76 62 68 78 C 64 85 56 80 60 72 Z"; fill: #ffffff; opacity: 0.34; }
+            Shape {
+                commands: "M 169 98 C 173 146 145 176 103 176 C 92 176 82 174 73 170 C 63 179 49 184 33 183 C 43 174 47 164 46 152 C 80 172 146 166 169 98 Z";
+                fill: deep.darker(18%);
+                opacity: 0.42;
+            }
+            // a curl on the head
+            Rectangle {
+                transform-origin: { x: 102 * u, y: 42 * u };
+                transform-rotation: 7deg * Math.sin(t * 150deg + 70deg) + 4deg * air;
+                if !party && !box: Shape { commands: "M 102 44 C 98 30 104 20 117 20 C 126 20 129 30 121 33"; stroke: mid; stroke-width: 7.5 * u; }
+                if party: Rectangle {
+                    Shape { commands: "M 74 47 L 108 -8 L 132 49 C 112 40 92 40 74 47 Z"; fill: @linear-gradient(120deg, #ff8fc4 0%, #ff4f9a 100%); }
+                    Shape { commands: "M 86 28 L 97 10 L 115 16 L 123 34 C 111 29 98 27 86 28 Z"; fill: #ffd166; opacity: 0.95; }
+                    Oval { u: u; cx: 108; cy: -7; rx: 8; fill: #fff3c9; }
+                }
+            }
+
+            // ---- face
+            face := Rectangle {
+                x: lx * 0.55 * u; y: (ly * 0.5 + (tired ? 3 : 0)) * u;
+                for i in 2: Oval { u: u; cx: 57 + i * 90; cy: 122; rx: 9.5; ry: 5.6; fill: #ff7fb8; opacity: love || thanks ? 0.95 : 0.72; }
+
+                if eyes == "open" && !cool: Rectangle {
+                    for i in 2: Rectangle {
+                        property <float> big: wow ? 1.22 : 1;
+                        // the thumb up comes with a wink
+                        property <float> shut: thumb && i == 0 ? 1 : wow ? 0 : b1;
+                        if shut < 0.8: Rectangle {
+                            transform-origin: { x: (77 + i * 50) * u, y: 103 * u };
+                            transform-scale-y: 1 - shut;
+                            Oval { u: u; cx: 77 + i * 50 + lx * 0.6; cy: 102 + ly * 0.6; rx: 12 * big; ry: 15.5 * big; fill: ink; }
+                            Oval { u: u; cx: 77 + i * 50 + lx * 0.7; cy: 110 + ly * 0.6; rx: 7.2 * big; ry: 5.6 * big; fill: mid; opacity: 0.75; }
+                            Oval { u: u; cx: 81 + i * 50 + lx * 0.9; cy: 95.5 + ly * 0.8; rx: 4.7 * big; fill: white; }
+                            Oval { u: u; cx: 72.5 + i * 50 + lx * 0.9; cy: 107 + ly * 0.8; rx: 2.2 * big; fill: white; opacity: 0.9; }
+                        }
+                        if shut >= 0.8: Shape { commands: i == 0 ? "M 65 104 Q 77 93 89 104" : "M 115 104 Q 127 110 139 104"; stroke: ink; stroke-width: 5 * u; }
+                    }
+                }
+                if eyes == "happy": Shape { commands: "M 64 106 Q 77 89 90 106 M 114 106 Q 127 89 140 106"; stroke: ink; stroke-width: 5.6 * u; }
+                if eyes == "shut": Shape { commands: "M 65 102 Q 77 111 89 102 M 115 102 Q 127 111 139 102"; stroke: ink; stroke-width: 5 * u; }
+                if eyes == "tight": Shape { commands: "M 66 94 L 87 103 L 66 112 M 138 94 L 117 103 L 138 112"; stroke: ink; stroke-width: 5.6 * u; stroke-line-join: round; }
+                if eyes == "heart": Rectangle {
+                    for i in 2: Heart { u: u; cx: 77 + i * 50; cy: 102; r: 16 + 2.2 * Math.pow(Math.abs(Math.sin(t * 190deg)), 3); }
+                    for i in 2: Oval { u: u; cx: 71 + i * 50; cy: 96; rx: 3; ry: 3; fill: white; opacity: 0.85; }
+                }
+                if angry: Shape { commands: "M 62 80 L 90 91 M 142 80 L 114 91"; stroke: ink; stroke-width: 6.5 * u; }
+                if sad: Shape { commands: "M 64 86 Q 76 78 88 79 M 140 86 Q 128 78 116 79"; stroke: ink; stroke-width: 4.6 * u; }
+                if hmm: Shape { commands: "M 65 78 Q 77 70 90 76 M 116 83 L 139 83"; stroke: ink; stroke-width: 4.8 * u; }
+                if cool: Rectangle {
+                    // the glasses slide down into place
+                    property <float> g: Math.mod(t, 5);
+                    property <float> lift: t == 0.62 ? 0 : g < 0.45 ? Math.pow(1 - g / 0.45, 2) : g > 4.6 ? Math.pow((g - 4.6) / 0.4, 2) : 0;
+                    y: -22 * lift * u;
+                    Shape { commands: "M 56 89 L 148 89 C 151 89 152 91 151 95 C 150 110 144 117 130 117 C 117 117 111 109 108 98 L 96 98 C 93 109 87 117 74 117 C 60 117 54 110 53 95 C 52 91 53 89 56 89 Z"; fill: ink; }
+                    Shape { commands: "M 62 95 L 76 95 L 66 109 C 62 106 61 101 62 95 Z M 116 95 L 130 95 L 119 109 C 116 105 115 100 116 95 Z"; fill: #8fd4ff; opacity: 0.75; }
+                }
+
+                // mouth
+                if hello || party || love || lol || box: Rectangle {
+                    transform-origin: { x: 102 * u, y: 116 * u };
+                    transform-scale-y: lol ? 1.25 + 0.12 * laugh : 1 + 0.06 * breath;
+                    transform-scale-x: lol ? 1.25 : 1;
+                    Shape { commands: "M 88 116 Q 102 119 116 116 C 117 128 111 135 102 135 C 93 135 87 128 88 116 Z"; fill: ink; }
+                    Shape { commands: "M 93 129 Q 102 122 111 129 C 108 133.5 106 135 102 135 C 98 135 96 133.5 93 129 Z"; fill: #ff6f9f; }
+                }
+                if mood == "" || thanks || thumb: Shape { commands: "M 92 118 Q 102 128 112 118"; stroke: ink; stroke-width: 4.8 * u; }
+                if cool: Shape { commands: "M 92 125 Q 106 131 115 121"; stroke: ink; stroke-width: 4.8 * u; }
+                if wow: Oval { u: u; cx: 102; cy: 126; rx: 6.5 + breath * 0.5; ry: 8.5 + breath * 0.5; fill: ink; }
+                if sad: Shape { commands: "M 92 127 Q 102 117 112 127"; stroke: ink; stroke-width: 4.8 * u; }
+                if tired: Oval { u: u; cx: 102; cy: 121; rx: 4 + 1.6 * breath; ry: 4 + 2.2 * breath; fill: ink; }
+                if hmm: Shape { commands: "M 94 124 Q 103 119 113 123"; stroke: ink; stroke-width: 4.8 * u; }
+                if angry: Rectangle {
+                    Shape { commands: "M 87 120 C 87 116 90 115 94 115 L 110 115 C 114 115 117 116 117 120 L 117 125 C 117 129 114 130 110 130 L 94 130 C 90 130 87 129 87 125 Z"; fill: white; stroke: ink; stroke-width: 4 * u; }
+                    Shape { commands: "M 97 116 L 97 129 M 107 116 L 107 129 M 89 122.5 L 115 122.5"; stroke: ink; stroke-width: 2.4 * u; }
+                }
+                if sad: Rectangle {
+                    property <float> f: Math.mod(t * 0.55, 1);
+                    Path {
+                        x: 59 * u; y: (112 + 34 * f * f) * u; width: 11 * u; height: 15 * u;
+                        viewbox-width: 12; viewbox-height: 16;
+                        commands: "M 6 0 C 9 5 12 7.6 12 10.6 C 12 13.8 9.4 16 6 16 C 2.6 16 0 13.8 0 10.6 C 0 7.6 3 5 6 0 Z";
+                        fill: #8fdcff; opacity: f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
+                    }
+                }
+                if lol: Rectangle {
+                    for i in 2: Rectangle {
+                        property <float> f: Math.mod(t * 1.1 + i * 0.5, 1);
+                        Oval { u: u; cx: i == 0 ? 56 - 20 * f : 148 + 20 * f; cy: 104 - 12 * f + 34 * f * f; rx: 5 - 2 * f; ry: 6 - 2 * f; fill: #8fdcff; opacity: 1 - f * f; }
+                    }
+                }
+            }
+
+            // the ring in front, with a light that travels along it
+            if !box: Rectangle {
+                property <float> q: Math.mod(t * 0.42, 1) * 1.6 - 0.3;
+                transform-origin: { x: 100 * u, y: 130 * u };
+                transform-rotation: -15deg + 2.5deg * Math.sin(t * 150deg + 50deg);
+                Shape {
+                    commands: "M 14 130 C 12 172 188 172 186 130 C 174 157 26 157 14 130 Z";
+                    fill: @linear-gradient(90deg, angry ? #ff9a3d : #ff6fb1 0%, #ffb35c 55%, #ffe08a 100%);
+                }
+                if q > 0 && q < 1: Oval {
+                    u: u; cx: 22 + 156 * q; cy: 133 + 25.5 * Math.sqrt(max(0, 1 - Math.pow(2 * q - 1, 2)));
+                    rx: 9; ry: 2.2; fill: white;
+                    opacity: 0.85 * Math.sin(q * 180deg);
+                }
+            }
+
+            // ---- arms
+            Arm {
+                u: u; sx: reach && !thumb ? 39 : 46; sy: reach && !thumb ? 126 : 134; paint: light.mix(mid, 35%);
+                turn: box ? 150deg + 10deg * Math.sin(t * 300deg) : party ? 140deg + 16deg * Math.sin(t * 450deg) : lol ? -22deg + 5deg * laugh : thanks ? -62deg : love ? -68deg
+                    : angry ? 38deg : cool ? 30deg + 5deg * Math.sin(t * 130deg) : wow ? 118deg + 8deg * breath : sad ? 8deg : 26deg + 7deg * Math.sin(t * 150deg);
+            }
+            Arm {
+                u: u; sx: reach ? 165 : 157; sy: reach ? 127 : 134; paint: light.mix(mid, 35%); thumb: thumb;
+                turn: box ? -150deg - 10deg * Math.sin(t * 300deg) : hello ? -142deg + 22deg * Math.sin(t * 520deg) : party ? -140deg + 16deg * Math.sin(t * 450deg + 60deg) : lol ? 22deg - 5deg * laugh : thanks ? 62deg : love ? 68deg
+                    : thumb ? -96deg + 5deg * Math.sin(t * 300deg) : hmm ? 128deg + 4deg * Math.sin(t * 220deg) : angry ? -38deg : cool ? -30deg + 5deg * Math.sin(t * 130deg)
+                    : wow ? -118deg - 8deg * breath : sad ? -8deg : -26deg + 7deg * Math.sin(t * 150deg + 30deg);
+            }
+            if thanks || love: Heart { u: u; cx: 102; cy: 155; r: 19 + 2.2 * Math.pow(Math.abs(Math.sin(t * 190deg)), 3); }
+        }
+    }
+
+    // ---- the star from the logo, always a little late
+    if !tired && !hmm && !party && !box: Star {
+        u: u;
+        cx: 171 + 4 * Math.sin(t * 75deg) + 3 * Math.sin(t * 150deg - 60deg);
+        cy: 42 + 5 * Math.sin(t * 110deg - 40deg) - 18 * air;
+        r: 15 + 1.4 * Math.sin(t * 220deg);
+        fill: sad ? #c9c6ff : @linear-gradient(160deg, #fff6d6 0%, #ffd166 100%);
+        transform-rotation: 14deg * Math.sin(t * 75deg);
+    }
+
+    // ---- what belongs to the mood
+    if love: Rectangle {
+        for i in 4: Rectangle {
+            property <float> f: Math.mod(t * 0.42 + i * 0.27, 1);
+            Heart { u: u; cx: [24, 178, 40, 162][i] + 7 * Math.sin(f * 400deg + i * 90deg); cy: 92 - 80 * f; r: (5 + Math.mod(i, 2) * 3) * min(1, f * 5); opacity: 1 - f * f; }
+        }
+    }
+    if wow: Rectangle {
+        for i in 3: Star { u: u; cx: [22, 34, 184][i]; cy: [70, 34, 92][i]; r: 4 + 7 * Math.abs(Math.sin(t * 150deg + i * 60deg)); fill: [#ffd166, #ff9fd0, #9fe0ff][i]; }
+    }
+    if tired: Rectangle {
+        for i in 3: Path {
+            property <float> f: Math.mod(t * 0.3 + i * 0.333, 1);
+            property <float> big: 8 + 13 * f;
+            x: (140 + 34 * f + 5 * Math.sin(f * 500deg)) * u; y: (56 - 54 * f) * u; width: big * u; height: big * u;
+            viewbox-width: 20; viewbox-height: 20;
+            commands: "M 3 3 L 17 3 L 3 17 L 17 17";
+            stroke: #d9ccff; stroke-width: (2.4 + 2 * f) * u; stroke-line-cap: round; stroke-line-join: round;
+            opacity: Math.sin(f * 180deg);
+        }
+    }
+    if party: Rectangle {
+        for i in 14: Rectangle {
+            property <float> f: Math.mod(t * (0.32 + Math.mod(i, 4) * 0.05) + i * 0.173, 1);
+            x: (Math.mod(i * 0.381, 1) * 190 + 5 + 8 * Math.sin(t * 160deg + i * 70deg)) * u; y: (200 * f - 8) * u;
+            width: 8 * u; height: 5 * u; border-radius: 1.8 * u;
+            background: [#ffd166, #6fe3d6, #ff6fb1, #8fd4ff, #ffffff][Math.mod(i, 5)];
+            transform-rotation: t * 210deg + i * 47deg;
+            opacity: Math.min(1, Math.min(f * 7, (1 - f) * 7));
+        }
+    }
+    if angry: Rectangle {
+        for i in 4: Rectangle {
+            property <float> f: Math.mod(t * 0.9 + i * 0.25, 1);
+            Oval { u: u; cx: Math.mod(i, 2) == 0 ? 44 - 30 * f : 160 + 30 * f; cy: 52 - 30 * f; rx: 4 + 9 * f; fill: #ffd9d2; opacity: 0.85 * (1 - f); }
+        }
+    }
+    if thanks: Rectangle {
+        for i in 3: Star { u: u; cx: [26, 40, 182][i]; cy: [86, 44, 88][i]; r: 3 + 5 * Math.abs(Math.sin(t * 120deg + i * 60deg)); fill: [#ff9fd0, #ffd166, #ffffff][i]; }
+    }
+    if hmm: Rectangle {
+        y: 4 * Math.sin(t * 150deg) * u;
+        transform-origin: { x: 170 * u, y: 40 * u };
+        transform-rotation: 8deg + 7deg * Math.sin(t * 110deg);
+        Shape { commands: "M 157 30 C 157 18 165 11 175 11 C 186 11 193 18 193 28 C 193 41 176 41 176 55"; stroke: #ffd166; stroke-width: 9 * u; }
+        Oval { u: u; cx: 176; cy: 70; rx: 5.4; fill: #ffd166; }
+    }
+}
+
+// A present with Pippa inside: jumps out with the lid as a hat, looks around, ducks, and jumps again.
+export component PippaGift inherits Rectangle {
+    in property <length> size: 120px;
+    in property <bool> play: true;
+    in property <float> t: play && !Theme.calm ? animation-tick() / 1s : 1.4;
+    in property <color> paper-a: #ff8fc4;
+    in property <color> paper-b: #e0418f;
+    in property <color> ribbon: #ffd98a;
+    width: size;
+    height: size;
+
+    property <length> u: size / 200;
+    property <float> p: Math.mod(t, 5.4);
+    // 0 is out, 1 is down in the box
+    property <float> down: p < 1.1 ? Math.exp(-5.2 * p) * Math.cos(p * 560deg) : p > 4.5 && p < 4.85 ? Math.pow((p - 4.5) / 0.35, 2) * (3 - 2 * (p - 4.5) / 0.35) : p >= 4.85 ? 1 : 0;
+    property <float> dy: -14 + 84 * down + 2.5 * Math.sin(t * 150deg) * (1 - max(0, down));
+    // just before the jump the box rattles
+    property <float> rattle: p > 4.95 ? Math.sin(p * 3200deg) * (p - 4.95) / 0.45 : 0;
+    property <float> pop: p < 0.9 ? p / 0.9 : 1;
+
+    Oval { u: u; cx: 102; cy: 190; rx: 84; ry: 6; fill: #0a041c; opacity: 0.36; }
+    if pop < 1: Rectangle {
+        for i in 8: Star {
+            property <angle> a: -160deg + i * 20deg;
+            property <float> far: 1 - Math.pow(1 - pop, 3);
+            u: u; cx: 102 + 105 * far * Math.cos(a); cy: 112 + 110 * far * Math.sin(a) + 30 * pop * pop; r: 9 * (1 - pop);
+            fill: [#ffd166, #ff9fd0, #9fe0ff, #ffffff][Math.mod(i, 4)];
+        }
+    }
+    Rectangle {
+        transform-origin: { x: 102 * u, y: 188 * u };
+        transform-rotation: rattle * 2.2deg;
+        // the open box behind Pippa
+        Rectangle { x: 28 * u; y: 118 * u; width: 148 * u; height: 30 * u; border-radius: 6 * u; background: paper-b.darker(45%); }
+        Rectangle {
+            x: -20 * u; width: 240 * u; y: -60 * u; height: 190 * u;
+            clip: true;
+            Pippa { x: 20 * u; y: (60 + dy) * u; size: size; mood: "geschenk"; shadow: false; t: root.t; }
+        }
+        // the front
+        Rectangle {
+            x: 26 * u; y: 126 * u; width: 152 * u; height: 64 * u; border-radius: 9 * u;
+            background: @linear-gradient(170deg, paper-a 0%, paper-b 100%);
+            clip: true;
+            Rectangle { x: 64 * u; width: 24 * u; background: @linear-gradient(180deg, ribbon 0%, ribbon.darker(14%) 100%); }
+            Rectangle { y: 0; height: 7 * u; background: paper-b.darker(25%); opacity: 0.35; }
+        }
+        // the lid with its bow
+        Rectangle {
+            x: 0; y: (dy - 4) * u; width: size; height: size;
+            transform-origin: { x: 102 * u, y: 60 * u };
+            transform-rotation: (1 - max(0, down)) * (-7deg + 3deg * Math.sin(t * 150deg + 40deg));
+            for i in 2: Path {
+                viewbox-width: 200; viewbox-height: 200;
+                commands: i == 0 ? "M 102 46 C 84 14 58 16 60 32 C 61 45 84 48 102 46 Z" : "M 102 46 C 120 14 146 16 144 32 C 143 45 120 48 102 46 Z";
+                fill: @linear-gradient(180deg, ribbon 0%, ribbon.darker(18%) 100%);
+            }
+            for i in 2: Path {
+                viewbox-width: 200; viewbox-height: 200;
+                commands: i == 0 ? "M 93 42 C 85 30 72 25 70 31 C 69 38 82 43 93 42 Z" : "M 111 42 C 119 30 132 25 134 31 C 135 38 122 43 111 42 Z";
+                fill: ribbon.darker(45%);
+            }
+            Rectangle {
+                x: 18 * u; y: 47 * u; width: 168 * u; height: 24 * u; border-radius: 8 * u;
+                background: @linear-gradient(175deg, paper-a.brighter(12%) 0%, paper-b.mix(paper-a, 40%) 100%);
+                clip: true;
+                Rectangle { x: 71 * u; width: 26 * u; background: ribbon; }
+            }
+            Oval { u: u; cx: 102; cy: 45; rx: 9; ry: 8; fill: ribbon.darker(6%); }
+        }
+    }
+}
+
+// Strands of light, like glass fibre: they sway a little and pulses run along them.
+export component FiberLines inherits Rectangle {
+    in property <float> t: Theme.calm ? 1 : animation-tick() / 1s;
+    in property <color> a: #ff7fd6;
+    in property <color> b: #7c9bff;
+    in property <int> count: 6;
+    clip: true;
+    property <float> w: root.width / 1px;
+    property <float> h: root.height / 1px;
+    for i in count: Rectangle {
+        property <color> tone: a.mix(b, (1 - i / max(1, count - 1)) * 100%);
+        property <float> sway: 0.05 * h * Math.sin(t * 34deg + i * 47deg);
+        property <float> y0: h * (1.02 - i * 0.04);
+        property <float> x1: w * 0.34;
+        property <float> y1: h * (0.98 - i * 0.12) + sway;
+        property <float> x2: w * (0.52 + i * 0.02);
+        property <float> y2: h * (0.56 - i * 0.15) - sway;
+        property <float> y3: h * (0.3 - i * 0.1) + sway * 0.6;
+        Path {
+            viewbox-width: w; viewbox-height: h;
+            // faint where text stands
+            stroke: @linear-gradient(90deg, tone.with-alpha(0.1) 0%, tone.with-alpha(0.25) 40%, tone 85%);
+            stroke-width: 1.5px;
+            opacity: 0.5 - i * 0.04;
+            MoveTo { x: 0; y: y0; }
+            CubicTo { control-1-x: x1; control-1-y: y1; control-2-x: x2; control-2-y: y2; x: w; y: y3; }
+        }
+        // a pulse with a short tail
+        for k in 5: Rectangle {
+            property <float> q: Math.mod(t * (0.16 + Math.mod(i * 3, 5) * 0.018) + i * 0.37, 1.25) - k * 0.009;
+            property <float> r: 1 - q;
+            property <length> d: 5px - k * 0.8px;
+            visible: q > 0 && q < 1;
+            x: (3 * r * r * q * x1 + 3 * r * q * q * x2 + q * q * q * w) * 1px - d / 2;
+            y: (r * r * r * y0 + 3 * r * r * q * y1 + 3 * r * q * q * y2 + q * q * q * y3) * 1px - d / 2;
+            width: d; height: d; border-radius: d / 2;
+            background: k == 0 ? white : tone.brighter(40%);
+            opacity: (1 - k * 0.2) * max(0, min(1, q * 1.6 - 0.5)) * Math.sin(max(0, min(1, q)) * 180deg);
+        }
+    }
+}

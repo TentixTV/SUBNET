@@ -4,7 +4,7 @@
 
 # SUBNET
 
-**Die Chat-App für deine Leute. Deine Daten liegen auf deinem PC, alles, was übers Netz geht, ist verschlüsselt, und sie kann trotzdem alles.**
+**Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Was du schreibst, wird auf deinem PC verschlüsselt.**
 
 ![Version](https://img.shields.io/badge/version-v0.4.007-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
@@ -12,50 +12,63 @@
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
 ![Lizenz](https://img.shields.io/badge/lizenz-propriet%C3%A4r-8a849e?style=flat-square)
 ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
-![Code](https://img.shields.io/badge/code-~338.000%20Zeilen-ff7fd6?style=flat-square)
+![Code](https://img.shields.io/badge/code-~40.000%20Zeilen-ff7fd6?style=flat-square)
 ![Solo](https://img.shields.io/badge/solo-projekt-7c4dff?style=flat-square)
 
 [Die Idee](#die-idee) · [Pippa](#das-ist-pippa) · [Über das Projekt](#über-das-projekt) · [Funktionen](#funktionen) · [Changelog](#changelog) · [Woran ich arbeite](#woran-ich-gerade-arbeite) · [Roadmap](#roadmap) · [Entwickeln](#entwickeln)
 
 </div>
 
-![SUBNET](docs/promo/hero.png)
+![SUBNET](docs/readme/hero.webp)
 
 > **Stand:** v0.4.007, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
-Bei SUBNET gehört dein Chat dir. Konto, Server und Nachrichten liegen auf deinem Gerät. Für die
-Kommunikation gibt es SUBNET-Server, aber alles läuft Ende-zu-Ende verschlüsselt durch: die Server reichen
-nur weiter und können nichts mitlesen.
+Ein Chat soll sich anfühlen wie ein Ort, an dem man gern ist, und trotzdem dir gehören. SUBNET ist deshalb
+ein richtiges Programm mit eigenem Aussehen, eigenen Sounds und eigenem Maskottchen. Und was du schreibst,
+wird auf deinem PC verschlüsselt, bevor es losgeht.
 
 | | |
 |---|---|
-| **Lokal zuerst** | Alles läuft auf deinem PC, auch ohne Internet. Deine Daten liegen in deinem eigenen Ordner. |
-| **Das Wichtige ist gratis** | Nachrichten, Anrufe, eigene Server, GIF-Profilbilder und dein selbst gezeichneter Status kosten nie etwas. |
-| **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm, das sofort startet und wenig Speicher braucht. |
-| **Sicher von Anfang an** | Nachrichten laufen über unsere Server nur Ende-zu-Ende verschlüsselt, die Server können nichts mitlesen. Links werden lokal geprüft, Abzeichen und Geschenkcodes sind signiert, Passwörter mit Argon2id gehasht. |
-| **Mehr Persönlichkeit** | Ein fünfter Status, den du selbst zeichnest, 12 Farbthemen, Abzeichen mit Stufen und ein eigenes Maskottchen: Pippa. |
+| **Das Wichtige ist gratis** | Nachrichten, Anrufe, eigene Server, GIF-Profilbilder, Sticker und dein selbst gezeichneter Status kosten nie etwas. |
+| **Verschlüsselt von Anfang an** | Direktnachrichten kann nur lesen, wer sie bekommt. Nachrichten auf privaten Servern nur, wer dort Mitglied ist. |
+| **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm in Rust, das seine Oberfläche selbst über die Grafikkarte zeichnet. |
+| **Viel Persönlichkeit** | 51 Abzeichen, 12 Farbthemen, ein Status zum Selberzeichnen und Pippa. |
+| **Immer aktuell** | Updates kommen von selbst und sind signiert, damit niemand etwas unterschieben kann. |
 
-![So bleibt dein Chat bei dir](docs/promo/local.png)
+![So bleibt dein Chat bei dir](docs/readme/schutz.webp)
 
-![SUBNET in Zahlen](docs/promo/numbers.png)
+**Ganz genau:**
+
+- **Nachrichten** an Freunde und auf privaten Servern sind Ende-zu-Ende verschlüsselt. Der SUBNET-Server reicht sie nur weiter.
+- **Dein Konto** liegt auf dem SUBNET-Server: Name, E-Mail-Adresse, Telefonnummer, Profil, Freundesliste und Guthaben. Sonst könntest du dich nicht auf einem zweiten PC anmelden. Das Passwort steht dort nur als Argon2id-Hash.
+- **Öffentliche Server** sind öffentlich. Damit jeder mit einem Klick beitreten kann, hinterlegt der Inhaber den Schlüssel dafür beim SUBNET-Server.
+- **Anrufe** gehen über eine verschlüsselte Verbindung durch den SUBNET-Server und werden nicht gespeichert. Ende-zu-Ende verschlüsselt sind sie noch nicht, genauso wie der Textchat bei "Finde deinen Teampartner".
+
+![SUBNET in Zahlen](docs/readme/zahlen.webp)
 
 ## Das ist Pippa
 
 <table>
 <tr>
-<td width="200"><img src="docs/promo/pippa.png" width="200" alt="Pippa winkt"></td>
+<td width="260" align="center"><img src="docs/readme/pippa.webp" width="240" alt="Pippa winkt"></td>
 <td>
 
-**Pippa** ist das Maskottchen von SUBNET: ein kleiner runder Planet mit Ring, Antenne und viel guter Laune.
-Pippa wohnt im kostenlosen Stickerpaket, freut sich auf der Abo-Seite über Unterstützung und hüpft durch die Wallet.
+**Pippa** ist die Sprechblase aus dem SUBNET-Logo, nur lebendig: mit Ring, Locke, einem Stern und sehr viel guter Laune.
 
-12 Sticker gibt es schon: Hallo, Verliebt, LOL, Wow, Traurig, Müde, Party, Daumen hoch, Wütend, Cool, Danke und Hmm.
+Pippa winkt, blinzelt, hüpft, schwitzt beim Lachen und wird auch mal rot vor Wut. Jede Stimmung hat eine
+eigene Bewegung, und die App zeichnet sie live. Deshalb bleibt Pippa in jeder Größe scharf und läuft flüssig.
+
+Du triffst Pippa im Stickerpaket, auf der Fiber-Seite, bei deinen Abos und in jedem Geschenk.
 
 </td>
 </tr>
 </table>
+
+![Alle 12 Pippa-Sticker](docs/readme/pippa-sticker.webp)
+
+<div align="center"><sub>Hallo · Verliebt · LOL · Wow · Traurig · Müde<br>Party · Daumen hoch · Wütend · Cool · Danke · Hmm</sub></div>
 
 ## Über das Projekt
 
@@ -68,110 +81,189 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 
 ## Funktionen
 
-### Freunde und Direktchats
+[Freunde und Anrufe](#freunde-direktchats-und-anrufe) · [Server](#server-rollen-und-rechte) · [Chat](#chat-sticker-und-gifs) · [Profil und Abzeichen](#profil-status-und-abzeichen) · [Teampartner](#finde-deinen-teampartner) · [Fiber](#fiber-und-uplinks) · [Geschenke und Wallet](#geschenke-und-wallet) · [Aussehen und Ton](#aussehen-und-ton) · [Konto](#konto-start-und-updates) · [Sicherheit](#sicherheit-und-moderation)
 
-![Freunde und Direktchats](docs/promo/social.png)
+### Freunde, Direktchats und Anrufe
 
-- **Freunde finden** über die SUBNET-ID (zum Beispiel `1A2B-3C4D-5E6F-7A8B`) oder den Benutzernamen, der einmalig ist.
-- **Freundesliste** mit Online, Alle, Ausstehend und Blockiert. Anfragen annehmen, ablehnen oder zurückziehen.
-- **Nachrichtenanfragen** mit Spamfilter: empfangen, gesendet und gefiltert.
-- **Direktchats** mit dem Profil daneben: Status, Aktivität, "Befreundet seit", Guthaben senden und Fiber schenken.
-- **Gerade aktiv:** rechts auf der Startseite siehst du, wer was spielt oder hört. Ist niemand aktiv, steht dort "Hier ist es ruhig".
-- **Testfreund:** ein eingebauter Freund, der antwortet, damit du alles ausprobieren kannst.
-- **Mitgliederliste** nach Online, Beschäftigt, Nicht stören und Offline, mit den Zahlen oben nebeneinander.
+![Freunde und Direktchats](docs/readme/freunde.webp)
 
-### Aktivität: Spiele und Spotify
+**Freunde**
 
-- SUBNET erkennt über 40 bekannte Spiele, wenn sie auf deinem PC laufen, und zeigt "Spielt" mit der Spielzeit.
-- Dein **Spotify-Song** erscheint mit Cover, Titel, Künstler und einer Zeitleiste wie `1:01 ━━━ 2:21`, die mitläuft.
-- Läuft Spotify, steuerst du es direkt aus SUBNET: Zufall, Zurück, Pause, Weiter, Wiederholen und Spulen.
-- Alles wird nur auf deinem PC gelesen, aus der Windows-Medienanzeige. Nichts geht dafür ins Internet.
-- Spiele und Musik lassen sich einzeln ausschalten. Unter **Verbindungen** stehen deine Konten wie Spotify, Steam, Xbox, PlayStation, Twitch und YouTube.
+- Finden über die SUBNET-ID (zum Beispiel `1A2B-3C4D-5E6F-7A8B`) oder den Benutzernamen.
+- Freundesliste mit Online, Alle, Ausstehend und Blockiert, dazu Nachrichtenanfragen mit Spamfilter.
+- **Gerade aktiv** zeigt rechts, wer was spielt oder hört, mit Cover und laufender Zeitleiste.
+- Nickname und Notiz pro Person, die nur du siehst.
+
+**Direktchats und Gruppen**
+
+- Das Profil steht gleich daneben: Status, Aktivität, Abzeichen und "Befreundet seit".
+- Gruppen mit mehreren Freunden, weitere holst du mit dem Plus dazu.
+- Rechtsklick auf einen Chat: anpinnen, stummschalten, anrufen, Notiz, IDs kopieren und mehr.
+
+**Anrufe**
+
+- Sprach- und Videoanrufe zwischen zwei PCs, mit eigenem Klingelton und einem ruhigeren Ton, wenn du selbst anrufst.
+- Ist die Person offline, klingelt es, sobald sie online kommt. Verpasste Anrufe und die Dauer stehen im Chat.
+- Schaust du woanders hin, bleibt oben eine kleine Leiste mit Zeit und Auflegen.
+
+**Aktivität**
+
+- Über 40 Spiele werden erkannt, wenn sie laufen, mit Spielzeit. Spiel und Musik gleichzeitig geht auch.
+- Dein Spotify-Song mit Cover und Zeitleiste. Du steuerst ihn direkt aus SUBNET.
+- Deine Freunde sehen, was du gerade machst. Spiele und Musik lassen sich einzeln ausschalten, den Verlauf kannst du ausblenden oder löschen.
 
 ### Server, Rollen und Rechte
 
-![Server, Rollen und Rechte](docs/promo/server.png)
+![Server, Rollen und Rechte](docs/readme/server.webp)
 
-- **Server erstellen** leer oder mit einer Vorlage: Gaming, Freunde, Lerngruppe, Schulklub, Creator und Community, Musik. Jede Vorlage bringt passende Kanäle mit.
-- **Serverbild** als PNG, JPG, WEBP oder animiertes GIF, das in der Serverleiste beim Drüberfahren abspielt.
-- **Text- und Sprachkanäle**, Rechtsklick-Menüs auf Kanälen und Mitgliedern, ungelesene Nachrichten und Strg+K zum Springen.
-- **Sprachkanäle mit einem Klick betreten:** Verbindungsleiste mit Zeit, Rauschfilter, Auflegen und Soundboard, grüner Ring beim Sprechen.
-- **Kategorien** zum Einklappen, auch privat. Rechtsklick ins Leere der Kanalliste: Kanal erstellen, Kategorie erstellen, zum Server einladen und stummgeschaltete Kanäle ausblenden.
-- **Einladen** mit Freundessuche und einem Einladungslink zum Kopieren.
-- **Kanal-Menü** mit Favoriten, Anpinnen, Stummschalten auf Zeit, Benachrichtigungen pro Kanal, Verschieben und Duplizieren.
-- **Servereinstellungen** mit Übersicht, Rollen, Mitgliedern, Banns und Audit-Log, links eine Navigation mit Servercard, Gruppen, Zählern und allen Kanälen.
-- **Rollen** mit Farbe und Rang, sortierbar. @everyone ist die Grundrolle, Administrator darf alles.
-- **Rechte in fünf Gruppen:** Allgemein, Mitglieder, Textkanäle, Sprachkanäle und Erweitert. Jedes Recht ist in einem ganzen Satz erklärt.
-- **Rechte erklärt:** eine eigene Seite zeigt, wie Rollen, Kanalregeln, private Kanäle, Rang und Eigentümer zusammenspielen.
-- **Kanaleinstellungen:** Name, Thema, Slow Mode, Sichtbarkeit (Standard, Spoiler, 18+), privat schalten, und für Sprachkanäle Bitrate (8 bis 96 kbps), Videoqualität, Personenlimit und Region.
-- **Kanalrechte pro Rolle:** erlauben, sperren oder übernehmen.
-- **Die Rechte greifen wirklich:** versteckte Kanäle bleiben unsichtbar, ohne Schreibrecht ist die Leiste gesperrt, GIFs und Sticker brauchen "Dateien anhängen", @everyone braucht ein eigenes Recht, Slow Mode lässt dich warten, Sprachkanäle brauchen "Beitreten".
-- **Moderation:** Kick und Bann nur mit Bestätigung und Begründung, alles landet im Audit-Log. Banns lassen sich aufheben. Der Eigentümer kann den Server weitergeben.
-- **Einladungen** (`subnet://join/…`) und **Entdecken** für öffentliche Communitys sind vorbereitet und gehen mit dem Netzwerk-Update live.
+**Server im SUBNET Netzwerk**
 
-![Rechte, die man versteht](docs/promo/rights.png)
+- Leer anfangen oder mit einer Vorlage: Gaming, Freunde, Lerngruppe, Schulklub, Creator und Community, Musik.
+- Alle Mitglieder sehen dieselben Kanäle, Rollen und Nachrichten, auf jedem PC.
+- Einladen per Link oder direkt aus der Freundesliste.
+- Unter **Entdecken** stehen öffentliche Server mit Banner, Beschreibung und Mitgliederzahl.
+- Server können **verifiziert** oder **Partner** werden und tragen dann ihr Zeichen vor dem Namen.
 
-### Chat, GIFs, Sticker und Geschenke
+**Kanäle**
 
-![Chat, Sticker und Geschenke](docs/promo/chat.png)
+- Text- und Sprachkanäle in Kategorien, mit der Maus verschiebbar. Kanäle und Kategorien gibt es auch privat.
+- In Sprachkanälen redet ihr zu mehreren, mit grünem Rand beim Sprechen, Rauschfilter und Soundboard.
+- Kanal-Menü mit Favoriten, Anpinnen, Stummschalten auf Zeit, eigenen Benachrichtigungen, Verschieben und Duplizieren.
+- Einstellungen pro Kanal: Thema, Slow Mode, Sichtbarkeit (Standard, Spoiler, 18+) und Personenlimit.
 
-- **Nachrichten** mit Tagestrennern, gruppiert nach Absender, bearbeiten mit Pfeil hoch, löschen, Nachrichtenton nur, wenn du nicht schon im Chat bist.
+**Rollen**
+
+- Frei wählbare Farbe, eigene Gruppe in der Mitgliederliste, auf Wunsch für alle erwähnbar.
+- **Server als Rolle ansehen** zeigt dir deinen Server so, wie ihn diese Rolle sieht.
+- Die Mitgliederliste ist nach Rollen sortiert, mit den Abzeichen direkt hinter dem Namen.
+
+![Rechte, die man versteht](docs/readme/rechte.webp)
+
+**Moderation auf deinem Server**
+
+- **AutoMod:** Links und fremde Einladungen sperren, Großbuchstaben, Wiederholungen, zu viele Erwähnungen, zu junge Konten und eigene Sperrwörter.
+- Kick und Bann nur mit Begründung. Alles steht im Audit-Log, Banns lassen sich aufheben.
+- Wer den Server erstellt hat, behält immer alle Rechte und kann ihn an jemand anderen weitergeben.
+
+### Chat, Sticker und GIFs
+
+![Chat, Sticker und GIFs](docs/readme/chat.webp)
+
+- **Ein Fenster für alles:** GIFs mit Suche und Favoriten, das kostenlose Pippa-Paket und über 500 Emojis mit deutscher Suche.
+- **Eigene Emojis** hochladen oder von emoji.gg holen.
+- **Nachrichten** beantworten, weiterleiten, bearbeiten, mit Emojis darauf reagieren, vorlesen lassen, als ungelesen markieren, mit Lesezeichen oder Erinnerung versehen.
 - **Formatierung:** `**fett**`, `*kursiv*`, `~~durchgestrichen~~` und `` `Code` ``.
 - **Leises Tippen:** andere sehen nicht, dass du gerade schreibst.
-- **Ein Fenster für alles:** GIFs mit Favoriten (Herz) und Suche, das kostenlose **Pippa-Stickerpaket** mit 12 Stickern und über 500 Emojis mit deutscher Suche, Favoriten und "Häufig verwendet". Nachrichten nur aus Emojis erscheinen groß.
-- **GIFs im Chat** spielen direkt in der Nachricht ab.
-- **Geschenke:** Fiber oder Fiber Classic für einen Monat oder ein Jahr verschenken, mit eigener Nachricht und Konfetti oder Sternenregen. Bis jemand es einlöst, kannst du es zurücknehmen und bekommst das Guthaben zurück.
-- **Link-Schutz:** gefälschte Marken-Domains, Kurz-Links und Lockwörter bekommen eine Warnung, bevor sie sich öffnen.
+- **Besondere Schriften** und Symbole kommen richtig an.
+- **Link-Schutz:** gefälschte Marken-Adressen, Kurz-Links und Lockwörter bekommen eine Warnung, bevor sie sich öffnen. Geprüft wird auf deinem PC.
 
 ### Profil, Status und Abzeichen
 
-![Profil, Status und Abzeichen](docs/promo/profile.png)
+![Profil, Status und Abzeichen](docs/readme/profil.webp)
 
-- **Profilbild und Banner** als PNG, JPG, WEBP oder GIF, kostenlos für alle. Beim Drüberfahren: "Ändern" und ein Mülleimer.
-- **Profilfarbe** aus festen Farben oder einem freien Farbfeld, **Pronomen** hinter dem Namen, **Biografie** mit bis zu 1000 Zeichen und "Mehr anzeigen".
-- **Status in einer Sprechblase** neben dem Profilbild.
-- **Fünf Status:** Online, Beschäftigt, Nicht stören, Offline, jeweils für 15 Minuten bis "für immer", und ein fünfter, den du selbst zeichnest.
-- **Status-Studio:** ein runder 16×16-Punkt mit Stift, Radierer, Füllen und Pipette, bis zu 60 Bilder mit Zwiebelhaut, Vorlagen, eigener Name und eine Hover-Bubble im eigenen Stil.
-- **46 Abzeichen**, alle neu gezeichnet: 16 für das Konto-Alter, Fiber und Fiber Classic bis 4 Jahre, Uplinks von schlicht bis wild, dazu Alpha-Tester (animiert), Founder, Moderator, Early Supporter, Bug Hunter in drei Stufen und ein Abzeichen für verifizierte Server.
-- **Fälschungssicher:** Team-Abzeichen sind mit Ed25519 signiert und gelten nur für eine SUBNET-ID. Founder und Moderatoren bekommen eine eigene Moderations-Ansicht.
-- **Ungespeicherte Änderungen:** eine Leiste klebt unten, und wer trotzdem gehen will, sieht sie wackeln und rot leuchten.
+**Profil**
 
-### Wallet, Fiber und Zweitkonto
+- Profilbild und Banner als PNG, JPG, WEBP oder GIF, kostenlos für alle. Deine letzten sechs Bilder bleiben griffbereit.
+- Großes Profil mit Über mich, gemeinsamen Freunden und Servern, Aktivität und einem **Board** für Lieblingsspiele.
+- Verknüpfungen mit X, Spotify, Steam, Xbox, Twitch, YouTube, GitHub, Battle.net, Epic Games und Reddit.
 
-![Wallet und Zweitkonto](docs/promo/wallet.png)
+**Status**
 
-- **Wallet** als animierte Karte mit deiner SUBNET-ID als Kontonummer.
-- **SUBNET Guthaben** per Geschenkcode im Format `XXXX-XXXX-XXXX-XXXX`. Jeder Code ist signiert und funktioniert nur einmal.
-- **Guthaben an Freunde senden:** erst nach drei Monaten Freundschaft und wenn beide Konten ab 18 verifiziert sind. Guthaben wird nie ausgezahlt.
-- **Fiber:** Dateien bis 5 GB, 4 Uplinks, Profil-Themes, animierte Profilkante, eigene Emojis und das Zweitkonto. Kaufen geht schon mit Guthaben über einen Checkout.
-- **Fiber Classic:** Dateien bis 500 MB, eigene Emojis und ein Classic-Rahmen.
-- **Uplinks:** Fiber-Mitglieder geben Servern Uplinks. Ab 2, 7 und 14 Uplinks steigt ein Server eine Stufe: bis 250 Emojis, 384 kbps, Bildschirm teilen in 4K, 500 MB Uploads für alle, Banner, Rollen-Icons und eine eigene Einladung.
-- **Shop:** Profilrahmen, Effekte, Namensfarben und Pakete, mit 20 % Rabatt für Fiber. Gekauftes liegt im Inventar.
-- **Aufgaben:** kleine Ziele mit Guthaben oder Abzeichen als Belohnung.
-- **Zweitkonto:** mit Fiber bekommst du ein zweites Konto, das Guthaben und Aufgaben mit dem Hauptkonto teilt. Ohne Fiber wird es gesperrt und lässt sich mit dem Hauptkonto zusammenlegen. Gewechselt wird unten links bei "Konten".
-- **Zahlungsarten:** Kreditkarte, Visa, Mastercard, PayPal, Stripe und Sofort sind vorbereitet. Echte Zahlungen starten mit dem offiziellen Start.
+- Online, Beschäftigt, Nicht stören und Offline, jeweils für 15 Minuten bis "für immer".
+- Der fünfte gehört dir: Im **Status-Studio** zeichnest du ihn selbst, Punkt für Punkt, mit bis zu 60 Bildern als Animation.
+- Dazu ein Satz mit Emoji in einer Gedankenblase neben deinem Bild.
 
-### Aussehen, Sprache und Ton
+**Abzeichen**
 
-![Aussehen und Ton](docs/promo/look.png)
+<table>
+<tr>
+<td align="center"><img src="crates/subnet-native/ui/badges/alpha.png" width="72" alt="Alpha-Tester"><br><sub>Alpha-Tester</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/supporter.png" width="72" alt="Early Supporter"><br><sub>Early Supporter</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/tiers/fiber-4.png" width="72" alt="Fiber Gold"><br><sub>Fiber Gold</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/tiers/fiber-9.png" width="72" alt="Fiber Opal"><br><sub>Fiber Opal</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/tiers/age-5.png" width="72" alt="5. Jahr"><br><sub>Aetherblüte</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/tiers/age-10.png" width="72" alt="10. Jahr"><br><sub>Gezeitenbaum</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/verified.png" width="72" alt="Verifizierter Server"><br><sub>Verifiziert</sub></td>
+<td align="center"><img src="crates/subnet-native/ui/badges/schwimmer.png" width="72" alt="Kleiner Schwimmer"><br><sub>Kleiner Schwimmer</sub></td>
+</tr>
+</table>
 
-- **12 Farbthemen:** Mitternacht, Sakura, Tiefsee, Wald, Code Dunkel, Code Gedimmt, Zuckerwatte, Erdbeermilch, Lavendel, Minze, Pfirsich und Code Hell. Gespeichert pro Konto.
-- **Darstellung:** Textgröße im Chat, kompakter Modus, Abstände zwischen Nachrichten, "Bewegung reduzieren".
-- **Einstellungen mit Unterkategorien:** anklicken springt hin, beim Scrollen wandert die Markierung mit.
-- **Titelleiste:** in der Mitte steht immer, wo du gerade bist. Rechts Posteingang, Hilfe und im Entwicklermodus die Entwickler-Werkzeuge.
-- **Rauschunterdrückung:** ein neuronales Netz läuft komplett auf deinem PC und filtert Lüfter, Tastatur und Straßenlärm. "Stark" nutzt zwei Durchgänge und ein Sprach-Gate.
-- **Mikrofontest** mit rohem und gefiltertem Signal und Mithören, automatische Eingabeempfindlichkeit, Lautsprecher-Test, Geräte frei wählbar.
-- **Eigene Sounds:** tief, ruhig und gedämpft für Stumm, Ton aus, Nachrichten und den Start, jeweils mit eigener Lautstärke.
-- **Animierte Knöpfe** für Mikrofon und Ton, Tastenkürzel Strg+Shift+M und Strg+Shift+D.
-- **Sprache und Zeit:** Deutsch, Englisch kommt als Nächstes. 12- oder 24-Stunden-Uhr und Datumsformat.
+- **51 Abzeichen:** zehn Bäume für dein Konto-Alter, neun Fiber-Stufen von Grau bis Opal, 13 Uplink-Stufen, Bug Hunter in drei Stufen und die Abzeichen vom Team.
+- Viele bewegen sich. Fährst du darüber, öffnet sich eine Karte mit Seltenheit, Fortschritt, dem Tag der nächsten Stufe und wie viele Leute es haben.
+- Reihenfolge per Ziehen ändern, einzelne ausblenden.
+- Team-Abzeichen vergibt nur der SUBNET-Server oder ein signierter Code. Fälschen geht nicht.
 
-### Konto, Start und Installation
+### Finde deinen Teampartner
 
-- **Lokale Konten** mit Benutzername, E-Mail und Passwort, "Angemeldet bleiben" und mehrere Konten auf einem PC.
-- **Start-Animation:** Sterne, das SUBNET-Zeichen und ein Satellit, der einmal seine Bahn zieht und in Funken zerfällt. Ein Klick überspringt sie.
-- **Im Hintergrund:** Schließen lässt SUBNET unten rechts im Tray weiterlaufen, mit eigenem Menü und "Nach Updates suchen".
-- **Installer:** installiert in deinen Programme-Ordner, mit Verknüpfungen und einem Eintrag zum Deinstallieren. Deine Daten bleiben dabei erhalten.
-- **Rechtliches:** Nutzungsbedingungen, Datenschutz, Wallet-, Geschenkcode-, Abo-, Shop- und Aufgabenbedingungen, Community-Regeln, Impressum und Lizenzen, alles in der App lesbar.
+Für eine Runde fehlt genau eine Person? Stell eine **Quest** ein: Spiel, Plattform, Sprache, Stil und wie du reden willst.
+
+- Genau ein Mate pro Quest, und du entscheidest, wen du annimmst.
+- Suche und Filter: nach Spiel, nur Text, erst Text, Voice oder mit Bounty.
+- Ein ruhiger **1-on-1-Raum** und auf Wunsch ein eigener Sprachkanal nur für euch zwei.
+- **Ruhe-Status:** Nur Text, kein Smalltalk, kurze Pause. Dein Mate sieht es, ohne dass du etwas erklären musst.
+- Belohnungen in **Shards** liegen sicher in der Treuhand, bis ihr fertig seid. Danach kannst du deinen Mate loben.
+
+### Fiber und Uplinks
+
+![Fiber](docs/readme/fiber.webp)
+
+Fiber ist Unterstützung. Nichts Wichtiges steckt dahinter, aber ein paar schöne Extras.
+
+| | Fiber Classic | Fiber | Fiber Lifetime |
+|---|:---:|:---:|:---:|
+| Preis | 2,99 € im Monat | 7,99 € im Monat | 295,95 € einmalig |
+| Eigene Emojis überall | ja | ja | ja |
+| Abzeichen | eigenes | neun Stufen | eigenes |
+| Uplinks | | 4 im Monat | 4, die für immer bleiben |
+| Zweitkonto | | ja | ja |
+
+- **Uplinks:** Damit linkst du einen Server. Ab 2, 7 und 14 Uplinks steigt er eine Stufe und bekommt mehr Emojis, bessere Stimmen, Banner und Rollen-Icons.
+- **Zweitkonto:** ein zweites echtes Konto, das sich Guthaben mit dem Hauptkonto teilt.
+
+Echte Zahlungen starten erst mit dem offiziellen Start. Bis dahin gibt es Guthaben über Codes.
+
+### Geschenke und Wallet
+
+![Geschenke und Wallet](docs/readme/wallet.webp)
+
+<table>
+<tr>
+<td width="220" align="center"><img src="docs/readme/pippa-geschenk.webp" width="200" alt="Pippa springt aus der Geschenkbox"></td>
+<td>
+
+- **Fiber verschenken**, für einen Monat oder ein Jahr, mit eigener Nachricht und Konfetti oder Sternenregen. Pippa springt direkt im Chat aus der Box.
+- **Noch nicht eingelöst?** Dann kannst du das Geschenk zurücknehmen und bekommst dein Guthaben wieder.
+- **Wallet-Karte** mit deinem Guthaben und deiner SUBNET-ID.
+- **Codes** im Format `XXXX-XXXX-XXXX-XXXX` für Guthaben, Fiber, Uplinks oder Abzeichen.
+- **Guthaben an Freunde senden:** erst nach drei Monaten Freundschaft und wenn beide ab 18 sind. Ausgezahlt wird nie.
+
+</td>
+</tr>
+</table>
+
+### Aussehen und Ton
+
+![Aussehen und Ton](docs/readme/look.webp)
+
+- **12 Farbthemen:** Mitternacht, Sakura, Tiefsee, Wald, Code Dunkel, Code Gedimmt, Zuckerwatte, Erdbeermilch, Lavendel, Minze, Pfirsich und Code Hell.
+- **So, wie du es magst:** Textgröße, kompakter Modus, Abstände, hoher Kontrast und "Bewegung reduzieren".
+- **Rauschunterdrückung:** Ein neuronales Netz filtert Lüfter, Tastatur und Straßenlärm, komplett auf deinem PC. Im Mikrofontest siehst du vorher und nachher.
+- **Eigene Sounds** für Start, Nachrichten, Anrufe, Mikro und Ton, dazu ein Soundboard. Alles passt zusammen und klingt wie in einem echten Raum.
+
+### Konto, Start und Updates
+
+- **Überall anmelden:** Dein Konto geht auf jedem PC. Mehrere Konten bleiben gespeichert, du wechselst mit einem Klick.
+- **Der Start:** Der Stern aus dem Logo fliegt einmal um den Planeten und zeichnet dabei den Ring. Ein Klick überspringt es.
+- **Updates** lädt SUBNET beim Start von selbst.
+- **Im Hintergrund:** Nach dem Schließen läuft SUBNET unten rechts weiter, wenn du willst.
+- **Installer** mit Verknüpfungen und sauberem Deinstallieren. Deine Daten bleiben dabei erhalten.
+
+### Sicherheit und Moderation
+
+- **Kontostatus in fünf Stufen:** Du siehst jede Verwarnung mit Grund und Datum, statt plötzlich vor einer Sperre zu stehen.
+- **Melden** geht direkt in der App, das Team prüft.
+- **Feedback & Bugs:** Fehler melden oder Ideen teilen, auf Wunsch mit Video. Für gute Funde gibt es das Bug-Hunter-Abzeichen.
+- **Regeln und Datenschutz** stehen lesbar in der App.
 
 ## Changelog
 
@@ -179,7 +271,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
-| [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Neue Fiber-Abzeichen und viel flüssiger |
+| [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Eine neue Pippa, Fiber-Abzeichen und viel flüssiger |
 | [**v0.4.006**](docs/changelog/v0.4.006.md) | 19.12.2026 | Updates kommen von selbst |
 | [**v0.4.005**](docs/changelog/v0.4.005.md) | 19.12.2026 | Der Ring zeichnet sich selbst |
 | [**v0.4.004**](docs/changelog/v0.4.004.md) | 19.12.2026 | Bäume, Hintergründe und ein neuer Start |
@@ -225,49 +317,54 @@ Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 
 ## Woran ich gerade arbeite
 
-- **Netzwerk-Update:** Nachrichten gehen über die SUBNET-Server, aber Ende-zu-Ende verschlüsselt. Die Server reichen nur weiter und können nichts mitlesen. Dann kommen Anfragen, Nachrichten, Einladungen, Geschenke und Guthaben auch auf anderen PCs an. Zwischen Konten auf einem PC klappt das schon.
-- **Sprach- und Videokanäle:** Bitrate, Videoqualität, Personenlimit und Region sind schon einstellbar, die Anrufe kommen mit dem Netzwerk-Update.
-- **Weitere Sprachen:** zuerst Englisch, danach Japanisch, Russisch, Spanisch und mehr.
-- **Altersprüfung:** für Guthaben an Freunde und für Kanäle ab 18.
-- **Echte Zahlungen:** Kreditkarte, PayPal und Co. kommen mit dem offiziellen Start. Bis dahin gibt es Guthaben über Geschenkcodes.
-- **Moderation fürs Team:** Meldungen und Nutzer-Prüfung.
+- **Dateien im Chat:** Bilder und Dateien verschicken, mit Fiber in groß.
+- **Bildschirm teilen** und Kamera in Sprachkanälen.
+- **Anrufe** Ende-zu-Ende verschlüsseln.
+- **Profil-Themes** und die animierte Kante für Fiber.
+- **Shop und Shards:** Profil-Designs, Dankeschöns und Bounties. Der Shop öffnet mit SUBNET 1.0.
+- **Englisch** als zweite Sprache, danach weitere.
+- **Altersprüfung** und **echte Zahlungen** zum offiziellen Start.
 
 ## Roadmap
 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | v0.0.x | Fundament, Anmeldung, Start-Animation, Updater | fertig |
-| v0.1.x | Haupt-App: Server, Rollen und Rechte, Chat, Freunde, Profile, Abzeichen, Wallet, Fiber | läuft |
-| v0.2.x | Netzwerk: Geräte direkt verbinden | geplant |
-| v0.3.x | Sprach- und Videokanäle, Anrufe | geplant |
+| v0.1.x | Haupt-App: Server, Rollen und Rechte, Chat, Freunde, Profile, Wallet, Fiber | fertig |
+| v0.2.x | Online-Konten, verschlüsselte Nachrichten, Anrufe, Moderation, Teampartner | fertig |
+| v0.3.x | Shards, eigener Sprachkanal für Mates, Anrufe, die durchkommen | fertig |
+| v0.4.x | Server im Netzwerk, AutoMod, neue Abzeichen, neue Pippa, Feinschliff | läuft |
+| v0.5 und weiter | Beta, Dateien im Chat, Bildschirm teilen, weitere Sprachen | geplant |
 | **v1.0.000** | **offizielle Veröffentlichung** | **geplant für Q2 2027** |
 
 ## Entwickeln
 
-SUBNET ist in Rust geschrieben und zeichnet seine Oberfläche selbst über die GPU, ohne Browser und ohne Web-View.
+SUBNET ist in Rust geschrieben. Die Oberfläche ist mit Slint gebaut und wird direkt über die Grafikkarte gezeichnet, ohne Browser.
 
 ```
 assets/                  Logo, App-Icon und UI-Sounds
 crates/subnet-core/      Kern ohne Oberfläche: Konten, Daten, Rechte, Medien
 crates/subnet-native/    die App (Oberfläche in ui/, Logik in src/)
 crates/subnet-installer/ der Installer
-docs/                    Designsystem, Bilder, rechtliche Texte
-scripts/                 Build-Helfer, Sounds, Geschenkcodes
+crates/subnet-server/    der SUBNET-Server: Konten, Freunde, Server, Codes, Anrufe
+docs/                    Changelog, Bilder, rechtliche Texte
+scripts/                 Build-Helfer, Sounds, Codes und die Bilder für diese Seite
 ```
 
-Voraussetzung ist Rust (stable), für die Sounds Node 20+.
+Voraussetzung ist Rust (stable), für die Sounds Node 20+, für die Bilder Python mit Pillow und Chrome.
 
 ```powershell
 cargo run -p subnet-native
 cargo test -p subnet-core -p subnet-native
 .\scripts\build-native.ps1
+py scripts\promo\gen.py
 ```
 
 Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordner. Der Installer
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.2.0`) und werden als `v0.2.000` angezeigt.
+Versionen laufen intern als SemVer (`0.4.7`) und werden als `v0.4.007` angezeigt.
 
 ---
 
@@ -281,7 +378,7 @@ Versionen laufen intern als SemVer (`0.2.0`) und werden als `v0.2.000` angezeigt
 
 | Angefangen | Versionen | Code (grob) | Sprache |
 |:---:|:---:|:---:|:---:|
-| 9.12.2026 | 15 | ~338.000 Zeilen | Rust |
+| 9.12.2026 | 33 | ~40.000 Zeilen | Rust und Slint |
 
 <sub>Gezählt ist nur Programmcode, ohne Texte, Bilder und Sounds.</sub>
 

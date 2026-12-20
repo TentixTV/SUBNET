@@ -1,3 +1,4 @@
+import { Pippa } from "pippa.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
@@ -474,7 +475,7 @@ export component InviteDialog inherits Rectangle {
             height: 250px;
             border-radius: 14px;
             background: Theme.raised;
-            Image { x: (parent.width - 96px) / 2; y: 20px; width: 96px; height: 96px; source: @image-url("stickers/orbi-traurig.svg"); }
+            Pippa { x: (parent.width - 104px) / 2; y: 14px; size: 104px; mood: "traurig"; }
             Text { y: 126px; width: parent.width; text: "Noch keine Freunde hier"; color: Theme.starlight; font-size: 16px; font-weight: 800; horizontal-alignment: center; }
             Text {
                 x: 30px; y: 152px; width: parent.width - 60px;
