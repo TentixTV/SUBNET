@@ -14,6 +14,7 @@ component RowBadge inherits Rectangle {
     height: size;
     property <bool> over: ta.has-hover;
     function open() {
+        Ui.tip-front = true;
         Ui.tip = b;
         Ui.tip-x = root.absolute-position.x;
         Ui.tip-y = root.absolute-position.y;
@@ -85,6 +86,7 @@ export component BadgeRow inherits Rectangle {
             clicked => {
                 Ui.tip-on = false;
                 Ui.badge-list = items;
+                Ui.card-over = false;
                 Ui.badge-list-open = true;
             }
         }
@@ -133,12 +135,13 @@ export component BadgeOverview inherits Rectangle {
             cx := TouchArea { mouse-cursor: pointer; clicked => { Ui.badge-list-open = false; } }
         }
         Flickable {
-            x: 24px; y: 78px; width: parent.width - 48px; height: parent.height - 90px;
-            viewport-height: ceil(items.length / cols) * (card-h + gap);
+            x: 24px; y: 74px; width: parent.width - 48px; height: parent.height - 86px;
+            viewport-height: ceil(items.length / cols) * (card-h + gap) + 4px;
             for b[i] in items: Rectangle {
                 property <bool> over: ct.has-hover;
                 x: Math.mod(i, cols) * (card-w + gap);
-                y: floor(i / cols) * (card-h + gap) - (over ? 3px : 0px);
+                // room above the first row: a card rises under the mouse and must not lose its edge
+                y: 4px + floor(i / cols) * (card-h + gap) - (over ? 3px : 0px);
                 animate y { duration: Theme.fast; easing: ease-out; }
                 width: card-w;
                 height: card-h;
@@ -173,7 +176,9 @@ export component BadgeOverview inherits Rectangle {
 // moving, a small kicker, the name and since when. Trees and everything from
 // Episch on stand in front of their own scene.
 export component BadgeTip inherits Rectangle {
-    property <bool> on: Ui.tip-on;
+    // there are two of it, under and over the profile cards; only one shows
+    in property <bool> front: true;
+    property <bool> on: Ui.tip-on && front;
     property <float> pop: on ? 1 : 0;
     animate pop { duration: Theme.calm ? 0ms : (on ? 260ms : 140ms); easing: cubic-bezier(0.34, 1.45, 0.64, 1); }
     in property <length> area-w: 2000px;
@@ -287,7 +292,7 @@ export component BadgeTip inherits Rectangle {
                     border-color: #ffb8e6a0;
                     own := Text { x: 11px; width: parent.width - 22px; height: parent.height; text: Ui.tip.owner; color: white; font-size: 13px; font-weight: 700; overflow: elide; vertical-alignment: center; }
                     who := TouchArea {
-                        function show() { if Ui.tip.owner-id != "" { Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + self.width + 10px, self.absolute-position.y - 120px); } }
+                        function show() { if Ui.tip.owner-id != "" { Ui.tip-front = false; Ui.card-over = true; Ui.open-card(Ui.tip.owner-id, self.absolute-position.x + self.width + 10px, self.absolute-position.y - 120px); } }
                         mouse-cursor: pointer;
                         changed has-hover => { if self.has-hover { self.show(); } }
                         clicked => { self.show(); }
@@ -308,6 +313,7 @@ export component PeekEye inherits Rectangle {
     background: ta.has-hover ? Theme.orbit.with-alpha(0.35) : transparent;
     Icon { x: 4px; y: 2px; size: 14px; d: Icons.eye; tint: ta.has-hover ? Theme.starlight : Theme.mist; }
     function peek() {
+        Ui.tip-front = true;
         Ui.tip = b;
         Ui.tip-x = root.absolute-position.x;
         Ui.tip-y = root.absolute-position.y;

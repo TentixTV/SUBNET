@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-33-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-34-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.008**](docs/changelog/v0.4.008.md) | 20.12.2026 | Anrufe gehen wieder, und Emojis haben Farbe |
 | klein | [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Eine neue Pippa, Fiber-Abzeichen und viel flüssiger |
 | klein | [**v0.4.006**](docs/changelog/v0.4.006.md) | 19.12.2026 | Updates kommen von selbst |
 | klein | [**v0.4.005**](docs/changelog/v0.4.005.md) | 19.12.2026 | Der Ring zeichnet sich selbst |
@@ -147,6 +148,33 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.008](docs/changelog/v0.4.008.md)
+
+### Anrufe
+- **Anrufe annehmen geht wieder.** Bisher ist SUBNET beim Annehmen abgestürzt.
+- Bist du gerade in einem Sprachkanal, verlässt SUBNET ihn vor dem Anruf von selbst.
+- Ist das Fenster zu oder minimiert, kommt es bei einem Anruf nach vorn.
+- Bist du stumm oder hast den Ton aus, gilt das jetzt auch im Anruf. Bisher ging dein Mikrofon dort trotzdem an.
+- Meldest du dich während eines Anrufs ab, legt SUBNET sauber auf.
+- Notizen über verpasste Anrufe kann niemand mehr bearbeiten.
+
+### Chat und Leute
+- Emojis haben wieder Farbe.
+- In der Stickerauswahl bewegt sich nur noch der Sticker unter der Maus. Das Fenster läuft damit ruhiger.
+- In der Mitgliederliste rechts stehen keine Abzeichen mehr neben den Namen. Du findest sie im Profil.
+- Fährst du bei Kleiner Schwimmer über den Namen, liegt die Profilkarte jetzt ganz oben.
+- Unten links reagiert dein ganzes Profil auf die Maus, auch das kleine Zeichen für Musik und Spiele.
+- In der Abzeichen-Vorschau ist der Rand der oberen Reihe nicht mehr abgeschnitten.
+
+### Einstellungen, Start und Sounds
+- Die Unterpunkte links wechseln auch, wenn du mit der Maus in einen Bereich fährst.
+- Schalter blenden ihre Farbe weich über.
+- Mikro aus und an, Ton aus und an, Beitreten, Verlassen und Nachrichten klingen neu: kurz, tief und trocken.
+- Nach der Startanimation bleibt das Logo noch 1,5 Sekunden stehen.
+
+### Behoben
+- „Anderes Konto hinzufügen“ hat SUBNET abstürzen lassen. Das ist weg.
 
 ## [v0.4.007](docs/changelog/v0.4.007.md)
 

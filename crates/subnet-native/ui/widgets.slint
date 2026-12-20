@@ -284,8 +284,15 @@ export component Toggle inherits Rectangle {
     width: 44px;
     height: 26px;
     border-radius: 13px;
-    background: checked ? @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%) : (t.has-hover ? #ffffff26 : #ffffff1a);
+    background: t.has-hover ? #ffffff26 : #ffffff1a;
     animate background { duration: Theme.med; }
+    // a gradient cannot blend into a plain colour, so it fades in on top
+    Rectangle {
+        border-radius: 13px;
+        background: @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
+        opacity: checked ? 1 : 0;
+        animate opacity { duration: Theme.med; easing: ease-in-out; }
+    }
     Rectangle {
         x: checked ? parent.width - self.width - 3px : 3px;
         y: 3px;

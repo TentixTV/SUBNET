@@ -1038,7 +1038,12 @@ export component Settings inherits Rectangle {
             Spy.offset = self.content-y;
             Spy.at-end = self.content-height > self.height + 4px && self.content-y <= self.height - self.content-height + 2px;
         }
-        flicked => { Spy.pinned = ""; }
+        // the nav follows the mouse as well as the wheel
+        TouchArea {
+        height: body.preferred-height;
+        function track() { Spy.mouse = self.has-hover ? self.mouse-y + page.content-y : -100000px; }
+        changed mouse-y => { self.track(); }
+        changed has-hover => { self.track(); }
         body := VerticalLayout {
             opacity: fresh ? 0 : 1;
             animate opacity { duration: fresh || Theme.calm ? 0ms : 260ms; easing: ease-out; }
@@ -1081,6 +1086,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "admin" && Ui.is-admin: AdminPage { }
                 if Ui.settings-section == "about": AboutPage { }
             }
+        }
         }
     }
 

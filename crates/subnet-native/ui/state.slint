@@ -217,6 +217,9 @@ export global Ui {
     callback reset-badge-order();
     // the floating badge tooltip, drawn above everything
     in-out property <bool> tip-on;
+    // the profile card was opened from the tooltip and lies on top of it
+    in-out property <bool> card-over;
+    in-out property <bool> tip-front: true;
     in-out property <ProfileBadge> tip;
     in-out property <length> tip-x;
     in-out property <length> tip-y;

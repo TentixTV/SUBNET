@@ -178,13 +178,15 @@ export component UserBar inherits Rectangle {
         y: parent.height - 58px;
         width: bar-width;
         height: 58px;
+        // the mouse is on the small activity sign, which lies over the name
+        property <bool> chip;
         Rectangle {
             x: 5px;
             y: 5px;
             width: parent.width - 162px;
             height: 48px;
             border-radius: 10px;
-            background: me.has-hover || menu-open ? Theme.hover : transparent;
+            background: me.has-hover || bar.chip || menu-open ? Theme.hover : transparent;
         }
         me := TouchArea {
             width: parent.width - 158px;
@@ -216,6 +218,7 @@ export component UserBar inherits Rectangle {
                 am := Text { x: 20px; height: parent.height; visible: Ui.act-more > 0; text: "+" + Ui.act-more; color: Theme.starlight; font-size: 10.5px; font-weight: 800; vertical-alignment: center; }
                 TouchArea {
                     mouse-cursor: pointer;
+                    changed has-hover => { bar.chip = self.has-hover; }
                     clicked => { Ui.settings-section = "connections"; Ui.overlay = "settings"; }
                 }
             }
@@ -226,7 +229,7 @@ export component UserBar inherits Rectangle {
             width: parent.width - 60px - 162px;
             height: 17px;
             clip: true;
-            property <bool> up: me.has-hover;
+            property <bool> up: me.has-hover || bar.chip;
             Text {
                 y: up ? -17px : 0px;
                 width: parent.width;

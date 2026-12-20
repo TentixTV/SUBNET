@@ -106,7 +106,8 @@ pub struct Event {
 /// Sends one event to a friend. Runs on a worker thread.
 pub fn send(dir: &Path, me: &str, token: &str, to: &str, body: Value) -> Result<(), NetError> {
     let mine = secret(dir, me);
-    let theirs = their_key(token, to, false).ok_or(NetError::Said(0, "Dein Freund hat die neue Version von SUBNET noch nicht geöffnet. Die Nachricht kommt an, sobald er online war.".into()))?;
+    // a call locked with an old key would never ring, so it always asks for the current one
+    let theirs = their_key(token, to, body["k"] == "call").ok_or(NetError::Said(0, "Dein Freund hat die neue Version von SUBNET noch nicht geöffnet. Die Nachricht kommt an, sobald er online war.".into()))?;
     let payload = seal(&mine, theirs, body.to_string().as_bytes());
     net::call("POST", "/v1/mail", Some(token), Some(json!({ "to": to, "payload": payload }))).map(|_| ())
 }

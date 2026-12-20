@@ -1287,8 +1287,9 @@ fn all_signs() {
     use slint::fontique_012::{fontique::{FallbackKey, GenericFamily, Script}, shared_collection};
     let mut c = shared_collection();
     let mut find = |names: &[&str]| names.iter().filter_map(|n| c.family_id(n)).collect::<Vec<_>>();
+    // the colour font comes first: Segoe UI Symbol has the same emoji in black and white
     let signs = find(&[
-        "Segoe UI Symbol", "Segoe UI Historic", "Cambria Math", "Sans Serif Collection", "Microsoft Himalaya", "Mongolian Baiti", "Ebrima", "Gadugi",
+        "Segoe UI Emoji", "Segoe UI Symbol", "Segoe UI Historic", "Cambria Math", "Sans Serif Collection", "Microsoft Himalaya", "Mongolian Baiti", "Ebrima", "Gadugi",
         "Nirmala UI", "Leelawadee UI", "Javanese Text", "Myanmar Text", "Microsoft Yi Baiti", "Microsoft PhagsPa", "Microsoft Tai Le", "Microsoft New Tai Lue", "Microsoft Sans Serif",
     ]);
     // only next to Latin text: Chinese, Japanese and Korean keep the font Windows picks for them
@@ -1913,6 +1914,15 @@ fn call_peer_item(app: &App, peer: &str) -> Option<FriendItem> {
     Some(friends::item(app, f, &d, &[]))
 }
 
+/// Leaves the voice channel first (both would hold the microphone), then joins the call.
+/// Must run while nobody holds the app: leaving the channel borrows it too.
+fn join_call(ui: &AppWindow) {
+    ui.global::<Ui>().invoke_voice_leave();
+    if let Some(a) = APP.with(|a| a.borrow().clone()) {
+        begin_call(ui, &mut a.borrow_mut());
+    }
+}
+
 /// Joins the call's room: for the caller right away, for the other side on "Annehmen".
 fn begin_call(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
@@ -1946,10 +1956,8 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
             g.set_call_state(if info.outgoing { "out".into() } else { "join".into() });
             if !mic {
                 g.set_toast("Kein Mikrofon gefunden. Die anderen hören dich nicht.".into());
-            }
-            if !info.outgoing && !info.mate {
-                // open the chat with the caller, the call sits on top of it
-                g.invoke_open_dm(info.peer.clone().into());
+            } else {
+                call_quiet(ui, &d.settings);
             }
         }
         Err(_) => {
@@ -1958,6 +1966,23 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
             g.set_call_state("".into());
         }
     }
+}
+
+/// Muting and turning the sound off count in a call too, not only in a voice channel.
+fn call_quiet(ui: &AppWindow, s: &subnet_core::userdata::Settings) {
+    let mic = !s.mic_muted && !s.deafened;
+    CALL.with(|c| if let Some(c) = c.borrow().as_ref() {
+        c.set_mic(mic);
+        c.volume.store(if s.deafened { 0.0f32 } else { s.output_volume.clamp(0.0, 2.0) }.to_bits(), std::sync::atomic::Ordering::Relaxed);
+        ui.global::<Ui>().set_call_mic(mic);
+    });
+}
+
+/// Lets go of microphone and speaker before SUBNET ends; left to Windows they crash on the way out.
+fn quit() -> ! {
+    let _ = CALL.try_with(|c| c.take());
+    let _ = VOICE_CALL.try_with(|c| c.take());
+    std::process::exit(0)
 }
 
 /// Hangs up; `note` goes into the chat as a line both sides see.
@@ -2106,7 +2131,7 @@ fn call_event(ui: &AppWindow, app: &mut App, from: &str, b: &serde_json::Value) 
             g.set_call_peer(p);
             g.set_call_video(video);
             g.set_call_state("in".into());
-            ui.window().request_redraw();
+            tray::ring(ui);
         }
         "call-end" if cur.room == room && cur.peer == from => {
             if cur.outgoing {
@@ -2194,7 +2219,7 @@ fn poll_mail(ui: &AppWindow) {
                             fresh_from.push(e.from.clone());
                         }
                         "edit" => {
-                            if let Some(m) = d.dms.iter_mut().find(|m| m.id == id && m.author_id == e.from) {
+                            if let Some(m) = d.dms.iter_mut().find(|m| m.id == id && m.author_id == e.from && view::call_note(&m.content, false).0.is_empty()) {
                                 m.content = b["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect();
                                 m.edited_at = Some(subnet_core::account::now_secs());
                             }
@@ -3402,7 +3427,7 @@ fn start_update_check(ui: &AppWindow) {
                     t.start(slint::TimerMode::SingleShot, std::time::Duration::from_millis(700), move || {
                         let _ = std::process::Command::new(&exe).spawn();
                         let _ = slint::quit_event_loop();
-                        std::process::exit(0);
+                        quit();
                     });
                     std::mem::forget(t);
                 }
@@ -3678,6 +3703,8 @@ fn main() -> Result<(), slint::PlatformError> {
             live::leave(&app.dir, &me.id);
         }
         app.voice_mic = None;
+        end_call(&ui, &mut app, None);
+        VOICE_CALL.with(|v| *v.borrow_mut() = None);
         CAM.with(|c| *c.borrow_mut() = None);
         ui.global::<Ui>().set_is_admin(false);
         USERNAME_NEXT.with(|n| n.set(0));
@@ -3911,6 +3938,10 @@ fn main() -> Result<(), slint::PlatformError> {
         bump_scroll(&ui);
     });
     on!(ui, app, on_edit_message, |ui, app, id, text| {
+        // a note about a call stays as it is
+        if app.data().is_some_and(|d| d.dms.iter().any(|m| m.id == id.as_str() && !view::call_note(&m.content, true).0.is_empty())) {
+            return;
+        }
         if ui.global::<Ui>().get_view() == "dm" {
             let t = text.trim().to_string();
             let t2 = t.clone();
@@ -4155,7 +4186,8 @@ fn main() -> Result<(), slint::PlatformError> {
         let room = call::new_room();
         send_event(&ui, &app, &peer, serde_json::json!({ "k": "call", "id": room, "v": video, "ts": subnet_core::account::now_secs() }));
         CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room, peer, video, outgoing: true, rang: Some(std::time::Instant::now()), ..Default::default() });
-        begin_call(&ui, &mut app);
+        drop(app);
+        join_call(&ui);
     });
     on!(ui, app, on_mate_voice, |ui, app, room| {
         let g = ui.global::<Ui>();
@@ -4168,10 +4200,18 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let peer = g.get_mate_room().partner_id.to_string();
         CALL_INFO.with(|c| *c.borrow_mut() = CallInfo { room: room.to_string(), peer, video: false, outgoing: false, mate: true, rang: Some(std::time::Instant::now()), ..Default::default() });
-        begin_call(&ui, &mut app);
+        drop(app);
+        join_call(&ui);
     });
     on!(ui, app, on_call_accept, |ui, app| {
-        begin_call(&ui, &mut app);
+        drop(app);
+        join_call(&ui);
+        let g = ui.global::<Ui>();
+        if g.get_call_state() == "join" {
+            // the chat with the caller, the call sits on top of it
+            g.set_overlay("".into());
+            g.invoke_open_dm(g.get_call_peer().id);
+        }
     });
     on!(ui, app, on_call_decline, |ui, app| {
         let info = CALL_INFO.with(|c| c.borrow().clone());
@@ -4193,14 +4233,10 @@ fn main() -> Result<(), slint::PlatformError> {
         };
         end_call(&ui, &mut app, note);
     });
+    // the same switch as the one next to your name
     on!(ui, app, on_call_toggle_mic, |ui, app| {
-        let g = ui.global::<Ui>();
-        let on = !g.get_call_mic();
-        CALL.with(|c| if let Some(c) = c.borrow().as_ref() { c.set_mic(on) });
-        g.set_call_mic(on);
-        if let Some(s) = app.data().map(|d| d.settings) {
-            if s.ui_sounds { app.sound.play(if on { "unmute" } else { "mute" }, s.sound_volume); }
-        }
+        drop(app);
+        ui.global::<Ui>().invoke_toggle_mic();
     });
     on!(ui, app, on_call_toggle_cam, |ui, app| {
         let g = ui.global::<Ui>();
@@ -5010,6 +5046,7 @@ fn main() -> Result<(), slint::PlatformError> {
             d.settings.deafened = false;
             Ok(())
         });
+        if let Some(d) = app.data() { call_quiet(&ui, &d.settings); }
         let seat = VOICE_CALL.with(|v| v.borrow().as_ref().map(|(c, gid, ch)| {
             c.set_mic(!muted);
             c.volume.store(s.output_volume.clamp(0.0, 2.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
@@ -5031,6 +5068,7 @@ fn main() -> Result<(), slint::PlatformError> {
             d.settings.deafened = deaf;
             Ok(())
         });
+        if let Some(d) = app.data() { call_quiet(&ui, &d.settings); }
         let seat = VOICE_CALL.with(|v| v.borrow().as_ref().map(|(c, gid, ch)| {
             c.set_mic(!deaf && !s.mic_muted);
             c.volume.store(if deaf { 0.0f32 } else { s.output_volume.clamp(0.0, 2.0) }.to_bits(), std::sync::atomic::Ordering::Relaxed);
@@ -5998,6 +6036,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(me) = &app.me {
             live::leave(&app.dir, &me.id);
         }
+        drop(app);
         let g = ui.global::<Ui>();
         g.set_overlay("".into());
         g.invoke_sign_out();
@@ -7608,7 +7647,7 @@ fn main() -> Result<(), slint::PlatformError> {
             live::leave(&a.dir, &me.id);
         }
     }
-    std::process::exit(0)
+    quit()
 }
 
 #[cfg(test)]

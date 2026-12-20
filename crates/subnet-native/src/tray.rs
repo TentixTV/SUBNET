@@ -38,6 +38,14 @@ fn bring_back(ui: &AppWindow) {
     ui.window().with_winit_window(|win| win.focus_window());
 }
 
+/// Someone calls: a window in the tray or the taskbar comes up, an open one blinks.
+pub fn ring(ui: &AppWindow) {
+    if !ui.window().is_visible() || ui.window().is_minimized() {
+        bring_back(ui);
+    }
+    ui.window().with_winit_window(|win| win.request_user_attention(Some(slint::winit_030::winit::window::UserAttentionType::Critical)));
+}
+
 fn semver(tag: &str) -> Option<(u32, u32, u32)> {
     let t = tag.trim_start_matches(['v', 'V']);
     let mut p = t.split(['.', '-', '+']).map(|x| x.parse::<u32>().ok());

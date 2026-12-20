@@ -62,7 +62,8 @@ export component OrbitIntro inherits Rectangle {
     property <float> out: switched ? max(0, min(1, (animation-tick() - cut) / 1s * 3.6 - 0.2)) : 0;
     property <float> fly-at: 0.75;
     property <float> land: 2.75;
-    property <float> end: 3.7;
+    // the whole logo stays for a second and a half before the window opens
+    property <float> end: 5.2;
 
     // the logo keeps its size when the window gets bigger
     property <length> mark: 250px;
