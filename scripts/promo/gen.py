@@ -133,7 +133,7 @@ page("profil", stars(5) + orbit(1100, 470, 600, 140, -18, "a", front=False) + FL
      + crop("profil", (800, 148, 320, 392), 650, 440, 1.05, "rotateY(8deg) rotateZ(-5deg)", 22) + "</div>"
      + orbit(1100, 470, 600, 140, -18, "b", spark_at=45)
      + "".join(badge(f"tiers/{n}.png", x, y, z, r) for n, x, y, z, r in TIERS)
-     + badge("tiers/age-10.png", 1420, 610, 170, 6) + badge("tiers/uplink-9.svg", 1300, 730, 130, -8)
+     + badge("tiers/age-10.png", 1420, 610, 170, 6) + badge("tiers/uplink-9.png", 1300, 730, 130, -8)
      + spark(1080, 840, 24, 0, True) + spark(1540, 330, 20, 15), RIGHT)
 
 page("fiber", stars(6) + orbit(460, 430, 480, 150, 14, "a", front=False) + FLOOR_L

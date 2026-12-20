@@ -61,6 +61,8 @@ pub struct Profile {
     pub badge_codes: Vec<String>,
     /// Badges the SUBNET server gave this account (team badges, Fiber Lifetime).
     pub server_badges: Vec<String>,
+    /// Bugs you reported that the SUBNET team confirmed.
+    pub bugs: u32,
     /// Which picture and banner the SUBNET server holds for this profile (0: none yet).
     pub avatar_v: i64,
     pub banner_v: i64,

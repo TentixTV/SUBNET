@@ -621,8 +621,8 @@ component FeedbackRow inherits Rectangle {
             alignment: start;
             spacing: 8px;
             if f.video: Btn { text: "Video ansehen (" + f.size + ")"; icon: Icons.video; kind: "ghost"; clicked => { Ui.fb-watch(f.id); } }
-            // accepting a bug gives the Bug Hunter badge, which only admins can do
-            if f.open && (f.kind != "bug" || Ui.is-admin): Btn { text: "Annehmen"; icon: Icons.check; clicked => { Ui.fb-reward(f.kind == "bug" ? f.account : "", f.id); } }
+            // accepting a bug counts towards the Bug Hunter badge, which only admins can do
+            if f.open && (f.kind != "bug" || Ui.is-admin): Btn { text: "Annehmen"; icon: Icons.check; clicked => { Ui.fb-reward(f.id); } }
             if f.open: Btn { text: "Ablehnen"; kind: "danger-ghost"; clicked => { Ui.fb-close(f.id); } }
         }
     }

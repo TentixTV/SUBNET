@@ -1,4 +1,4 @@
-"""The light behind the Fiber and Uplink badges: 96 pictures each, white with alpha, coloured in
+"""The light behind the Fiber badges: 96 pictures, white with alpha, coloured in
 the app. A cell is 240x120 and the badge sits in its middle, 100 wide.
 Run from the repository root: py scripts/badges/light.py"""
 import numpy as np
@@ -54,33 +54,7 @@ def fiber():
         yield a
 
 
-def uplink():
-    sparks = [(rnd.uniform(-88, 88), rnd.random(), rnd.integers(1, 3), rnd.uniform(0.5, 1), rnd.uniform(9, 24)) for _ in range(34)]
-    for f in range(N):
-        t, a = f / N, np.zeros((H, W))
-        # arrows of light climb out of the depth, wider and brighter as they come up
-        for j in range(4):
-            q = (t + j / 4) % 1
-            s = 0.35 + 0.85 * q
-            top = 112 - 112 * q**0.9
-            dx = np.abs(X - CX)
-            d = np.abs((Y - top) - dx * 0.56) * 0.872
-            reach = np.clip((96 * s - dx) / (40 * s), 0, 1)
-            # the light runs from the tip to both ends
-            run = 0.55 + 0.45 * np.cos(np.clip(dx / (96 * s), 0, 1) * np.pi)
-            a += np.sin(np.pi * q) ** 0.8 * reach * run * glow(d, 1.1 + 0.8 * s, 7 * s) * 0.95
-        for x0, ph, turns, power, long in sparks:
-            q = (t * turns + ph) % 1
-            x = CX + x0 * (0.75 + 0.35 * q)
-            b = Y - (122 - 128 * q)
-            tail = np.where(b >= 0, np.exp(-b / long), np.exp(-((b / 1.1) ** 2)))
-            a += 0.7 * power * np.sin(np.pi * q) * tail * glow(X - x, 0.75, 3)
-        r = np.hypot((X - CX) / 1.1, Y - CY)
-        a += (0.32 + 0.08 * np.sin(2 * np.pi * t)) * np.exp(-((r / 38) ** 2))
-        yield a
-
-
-for name, make in (("fiber", fiber), ("uplink", uplink)):
+for name, make in (("fiber", fiber),):
     sheet = np.zeros((H * N // COLS, W * COLS), np.uint8)
     for i, a in enumerate(make()):
         y, x = i // COLS * H, i % COLS * W

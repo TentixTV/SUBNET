@@ -30,10 +30,11 @@ export global Ui {
     in-out property <image> founder-sheet;
     in-out property <image> admin-sheet;
     in-out property <image> shine-sheet;
+    in-out property <image> stage-light;
+    in-out property <image> stage-parts;
     in-out property <image> creator-sheet;
     in-out property <image> swimmer-sheet;
     in-out property <image> fiber-light;
-    in-out property <image> uplink-light;
 
     // ---- navigation
     in-out property <string> view: "home"; // home | server | discover | dm
@@ -815,7 +816,7 @@ export global Ui {
     callback fb-refresh();
     callback fb-close(string); // turn it down
     callback fb-watch(string);
-    callback fb-reward(string, string); // account, report
+    callback fb-reward(string); // report
     in-out property <[image]> ap-recent;
     in-out property <[string]> ap-suggest;
     in-out property <bool> ap-busy;

@@ -87,3 +87,73 @@ export component RarityTag inherits HorizontalLayout {
     RarityMark { y: (parent.height - self.height) / 2; rarity: rarity; size: font; }
     Text { text: rarity; color: Rarity.tone(rarity); font-size: font; font-weight: 700; vertical-alignment: center; }
 }
+
+// The frame of a badge card. Every level keeps what the one below has and adds to it: a line, gems in the
+// corners, brackets, then scrolls with a gem at the top and a light that runs around the edge, thorns,
+// and at Kosmisch colours that wander and stars.
+export component RarityFrame inherits Rectangle {
+    in property <string> rarity;
+    in property <length> r: 16px;
+    in property <bool> live;
+    property <int> level: rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
+    property <color> tone: Rarity.tone(rarity);
+    property <color> light: tone.mix(white, 0.35);
+    property <float> clock: live && !Theme.calm && level >= 4 ? animation-tick() / 1ms : 0;
+    Rectangle {
+        border-radius: r;
+        border-width: level >= 3 ? 2px : 1px;
+        border-color: level == 1 ? tone.with-alpha(0.45) : level == 2 ? @linear-gradient(160deg, light 0%, tone.with-alpha(0.35) 50%, light 100%)
+            : level == 6 ? @linear-gradient(clock * 0.04deg, #6ff0ff 0%, #a77bff 30%, #ff7fdc 55%, #ffe08a 78%, #6ff0ff 100%)
+            : @linear-gradient(160deg, light 0%, tone.darker(45%) 30%, tone 50%, tone.darker(45%) 70%, light 100%);
+    }
+    if level >= 4: Rectangle {
+        x: 5px; y: 5px; width: root.width - 10px; height: root.height - 10px;
+        border-radius: r - 4px; border-width: 1px; border-color: tone.with-alpha(0.4);
+    }
+    // lights that run along the edge
+    for i in (clock > 0 ? (level - 3) * 6 : 0): Rectangle {
+        property <int> line: Math.floor(i / 6);
+        property <length> way: 2 * (root.width + root.height);
+        property <length> at: Math.mod(clock / 5200 + line / (level - 3) - Math.mod(i, 6) * 0.008, 1) * way;
+        property <length> s: 13px - 1.6px * Math.mod(i, 6);
+        x: (at < root.width ? at : at < root.width + root.height ? root.width : at < 2 * root.width + root.height ? 2 * root.width + root.height - at : 0px) - s;
+        y: (at < root.width ? 0px : at < root.width + root.height ? at - root.width : at < 2 * root.width + root.height ? root.height : way - at) - s;
+        width: s * 2; height: s * 2; border-radius: s;
+        background: @radial-gradient(circle, white 0%, light.with-alpha(0.55) 25%, tone.with-alpha(0) 70%);
+        opacity: 1 - Math.mod(i, 6) / 7;
+    }
+    for i in (level >= 2 ? 4 : 0): Rectangle {
+        width: 44px; height: 44px;
+        x: i == 1 || i == 2 ? root.width - 44px : 0px;
+        y: i >= 2 ? root.height - 44px : 0px;
+        transform-rotation: i * 90deg;
+        if level >= 3: Path {
+            width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
+            commands: level == 3 ? "M6 26 L6 15 Q6 6 15 6 L26 6" : "M6 42 L6 17 Q6 6 17 6 L42 6 M6 42 Q13 37 11 29 Q10 11 29 11 Q37 13 42 6";
+            stroke: light; stroke-width: 1.6px; fill: transparent;
+        }
+        if level >= 5: Path {
+            width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
+            commands: "M5 24 L17 27 L7 31 Z M24 5 L27 17 L31 7 Z M7 7 L20 14 L23 23 L14 20 Z";
+            fill: level == 6 ? @linear-gradient(135deg, #6ff0ff 0%, #ff9be6 100%) : @linear-gradient(135deg, light 0%, tone 100%);
+        }
+        if level < 5: Path {
+            width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
+            commands: level == 2 ? "M10 6 L14 10 L10 14 L6 10 Z" : "M14 8.5 L19.5 14 L14 19.5 L8.5 14 Z";
+            fill: @linear-gradient(135deg, white 0%, tone 60%);
+        }
+        if level == 6: Path {
+            property <float> k: 0.55 + 0.45 * Math.sin(clock * 0.16deg + i * 90deg);
+            width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
+            commands: "M31 22 L32.3 29.7 L40 31 L32.3 32.3 L31 40 L29.7 32.3 L22 31 L29.7 29.7 Z";
+            fill: white; opacity: k;
+        }
+    }
+    // the gem in the middle of the upper edge
+    if level >= 4: Path {
+        x: (root.width - 84px) / 2; y: 1px; width: 84px; height: 16px;
+        viewbox-width: 84; viewbox-height: 16;
+        commands: "M42 0 L50 8 L42 16 L34 8 Z M31 5 L4 4.5 L31 11 L28 8 Z M53 5 L80 4.5 L53 11 L56 8 Z";
+        fill: @linear-gradient(180deg, white 0%, light 30%, tone 100%);
+    }
+}

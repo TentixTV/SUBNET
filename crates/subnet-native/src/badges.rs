@@ -26,10 +26,10 @@ pub const BADGES: [Badge; 18] = [
     Badge { id: "alpha", name: "Alpha-Tester", desc: "War in der Alpha von SUBNET dabei.", how: "Bekommt jedes Konto, das vor v0.5 entstanden ist.", rarity: "Kosmisch" },
     Badge { id: "beta", name: "Beta-Tester", desc: "War in der Beta von SUBNET dabei.", how: "Bekommt jedes Konto, das ab v0.5 entsteht.", rarity: "Mythisch" },
     Badge { id: "founder-friend", name: "Mit t3x befreundet", desc: "Ist mit t3x befreundet, dem Gründer von SUBNET.", how: "Mit t3x befreundet sein.", rarity: "Episch" },
-    Badge { id: "bughunter1", name: "Bug Hunter", desc: "Hat einen Fehler in SUBNET gefunden und gemeldet.", how: "Einen bestätigten Fehler melden.", rarity: "Besonders" },
-    Badge { id: "bughunter2", name: "Bug Hunter Elite", desc: "Hat mehrere Fehler gefunden und gemeldet.", how: "Mehrere bestätigte Fehler melden.", rarity: "Selten" },
+    Badge { id: "bughunter1", name: "Bug Hunter", desc: "Hat Fehler in SUBNET gefunden und gemeldet.", how: "3 bestätigte Fehler melden.", rarity: "Besonders" },
+    Badge { id: "bughunter2", name: "Bug Hunter Elite", desc: "Hat mehrere Fehler gefunden und gemeldet.", how: "10 bestätigte Fehler melden.", rarity: "Episch" },
     Badge { id: "verified", name: "Verifizierter Server", desc: "Besitzt einen vom SUBNET-Team verifizierten Community-Server.", how: "Einen Community-Server beim SUBNET-Team verifizieren lassen.", rarity: "Selten" },
-    Badge { id: "bughunter3", name: "Bug Hunter Legende", desc: "Hat SUBNET mit vielen Funden stabiler gemacht.", how: "Viele bestätigte Fehler melden.", rarity: "Episch" },
+    Badge { id: "bughunter3", name: "Bug Hunter Legende", desc: "Hat SUBNET mit vielen Funden stabiler gemacht.", how: "20 bestätigte Fehler melden.", rarity: "Legendär" },
     Badge { id: "partner", name: "Partner-Server", desc: "Besitzt einen Partner-Server von SUBNET.", how: "Mit einem Community-Server Partner von SUBNET werden.", rarity: "Episch" },
     Badge { id: "fiber-lifetime", name: "Fiber Lifetime", desc: "Hat Fiber für immer.", how: "Fiber Lifetime kaufen oder vom SUBNET-Team geschenkt bekommen.", rarity: "Legendär" },
     Badge { id: "schwimmer", name: "Kleiner Schwimmer", desc: "Schwimmt bei SUBNET von Anfang an mit.", how: "Vom SUBNET-Team vergeben.", rarity: "Legendär" },
@@ -39,9 +39,9 @@ pub const BADGES: [Badge; 18] = [
 /// Art of the Bug Hunter stages, for the stage ladder on the badge page.
 pub fn art(id: &str) -> Option<&'static [u8]> {
     Some(match id {
-        "bughunter1" => include_bytes!("../ui/badges/bughunter1.svg"),
-        "bughunter2" => include_bytes!("../ui/badges/bughunter2.svg"),
-        "bughunter3" => include_bytes!("../ui/badges/bughunter3.svg"),
+        "bughunter1" => include_bytes!("../ui/badges/bughunter1.png"),
+        "bughunter2" => include_bytes!("../ui/badges/bughunter2.png"),
+        "bughunter3" => include_bytes!("../ui/badges/bughunter3.png"),
         _ => return None,
     })
 }

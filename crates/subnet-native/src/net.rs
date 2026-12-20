@@ -380,6 +380,7 @@ pub struct Me {
     pub admin: bool,
     pub moderator: bool,
     pub badges: Vec<String>,
+    pub bugs: u32,
     /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
     pub grants: Vec<(String, String, u32)>,
     pub lifetime_fiber: bool,
@@ -407,6 +408,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         admin: v["admin"].as_bool().unwrap_or(false),
         moderator: v["moderator"].as_bool().unwrap_or(false),
         badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
+        bugs: v["bugs"].as_u64().unwrap_or(0) as u32,
         lifetime_fiber: v["lifetime_fiber"].as_bool().unwrap_or(false),
         lifetime_uplinks: v["lifetime_uplinks"].as_u64().unwrap_or(0) as u32,
         shards: v["shards"].as_i64().unwrap_or(0),

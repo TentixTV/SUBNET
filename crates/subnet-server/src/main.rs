@@ -383,7 +383,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
 }
 
 #[derive(Deserialize)]
@@ -742,11 +742,48 @@ async fn feedback_get_video(State(app): State<App>, headers: HeaderMap, Path(id)
 }
 
 async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, body: Option<Json<Value>>) -> Res {
-    let (by, _) = staff(&app.db, &headers).await?;
+    let (by, is_admin) = staff(&app.db, &headers).await?;
     // older apps only close a report, without saying yes or no
     let state = match body.and_then(|b| b["ok"].as_bool()) { Some(true) => "accepted", Some(false) => "rejected", None => "closed" };
-    sqlx::query("UPDATE feedback SET state = $3, closed_by = $2 WHERE id = $1").bind(&id).bind(&by).bind(state).execute(&app.db).await.ok();
-    Ok(Json(json!({ "ok": true })))
+    let row = sqlx::query("SELECT account, kind FROM feedback WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
+    let (account, kind): (String, String) = row.map(|r| (r.get(0), r.get(1))).ok_or_else(|| err(StatusCode::NOT_FOUND, "Meldung fehlt."))?;
+    let found = state == "accepted" && kind == "bug";
+    if found && !is_admin {
+        return Err(err(StatusCode::FORBIDDEN, "Bugs bestätigen nur Admins."));
+    }
+    sqlx::query("UPDATE feedback SET state = $3, closed_by = $2 WHERE id = $1").bind(&id).bind(&by).bind(state).execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    if !found {
+        return Ok(Json(json!({ "ok": true })));
+    }
+    let bugs = bug_count(&app.db, &account).await;
+    if let Some(badge) = bug_badge(bugs) {
+        sqlx::query("UPDATE accounts SET badges = CASE WHEN $2 = ANY(badges) THEN badges ELSE array_append(badges, $2) END WHERE id = $1")
+            .bind(&account).bind(badge).execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Abzeichen konnte nicht vergeben werden."))?;
+    }
+    Ok(Json(json!({ "ok": true, "bugs": bugs })))
+}
+
+/// How many bugs of this account the team confirmed.
+async fn bug_count(db: &PgPool, account: &str) -> i64 {
+    sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND kind = 'bug' AND state = 'accepted'").bind(account).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0)
+}
+
+/// The Bug Hunter badge for that many confirmed bugs.
+fn bug_badge(bugs: i64) -> Option<&'static str> {
+    match bugs {
+        ..3 => None,
+        3..10 => Some("bughunter1"),
+        10..20 => Some("bughunter2"),
+        _ => Some("bughunter3"),
+    }
+}
+
+#[cfg(test)]
+mod bug_tests {
+    #[test]
+    fn bug_hunter_steps() {
+        assert_eq!([0, 2, 3, 9, 10, 19, 20, 99].map(super::bug_badge), [None, None, Some("bughunter1"), Some("bughunter1"), Some("bughunter2"), Some("bughunter2"), Some("bughunter3"), Some("bughunter3")]);
+    }
 }
 
 async fn user(State(app): State<App>, Path(username): Path<String>) -> Res {

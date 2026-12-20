@@ -13,25 +13,46 @@ export component BadgeIcon inherits Rectangle {
     // badges made from a picture: they hold still, glow along their outline and have their own motion
     // the row of this badge in the sheet of light steps
     property <int> lane: id == "alpha" ? 0 : id == "beta" ? 1 : id == "supporter" ? 2 : id == "founder-friend" ? 3 : id == "partner" ? 4 : id == "verified" ? 5 : id == "team-supporter" ? 6 : -1;
+    // the row of a stage badge in its sheets (scripts/badges/stages.py): Uplink, Bug Hunter, Moderator, Fiber Classic
+    property <int> stage: fx >= 80 ? fx - 67 : fx >= 40 ? fx - 40 : fx >= 30 ? 17 : id == "moderator" ? 16 : id == "bughunter3" ? 15 : id == "bughunter2" ? 14 : id == "bughunter1" ? 13 : -1;
+    property <bool> staged: stage >= 0 && !Theme.calm && Ui.stage-light.width > 0 && Ui.stage-parts.width > 0;
+    // small badges use a quarter size sheet, which stays clean
+    property <int> part: size <= 48px ? 4 : 1;
+    property <image> lights: staged ? Ui.crisp(Ui.stage-light, 2048 / part) : @image-url("");
+    property <image> parts: staged ? Ui.crisp(Ui.stage-parts, 1344 / part) : @image-url("");
+    // the first five Uplinks carry a loose stone, which floats
+    property <bool> loose: staged && stage < 5;
+    // how long one round of the first and of the second light takes, and how much of it is light
+    property <[{a: duration, b: duration, on: float}]> pace: [
+        { a: 4200ms, b: 5200ms, on: 0.55 }, { a: 3800ms, b: 2600ms, on: 0.6 }, { a: 2900ms, b: 2300ms, on: 0.9 }, { a: 3600ms, b: 4700ms, on: 0.5 }, { a: 4100ms, b: 3900ms, on: 0.6 },
+        { a: 1800ms, b: 4600ms, on: 0.75 }, { a: 3400ms, b: 4300ms, on: 0.6 }, { a: 2600ms, b: 5200ms, on: 0.45 }, { a: 3000ms, b: 4400ms, on: 0.7 }, { a: 3100ms, b: 3100ms, on: 0.35 },
+        { a: 2400ms, b: 3700ms, on: 1 }, { a: 2800ms, b: 3500ms, on: 0.7 }, { a: 3200ms, b: 4100ms, on: 0.85 },
+        { a: 4600ms, b: 3400ms, on: 0.4 }, { a: 4000ms, b: 2700ms, on: 0.45 }, { a: 3500ms, b: 5200ms, on: 0.5 }, { a: 4400ms, b: 2900ms, on: 0.5 }, { a: 4800ms, b: 5200ms, on: 0.4 }];
+    // Fiber Classic misfires: it coughs twice, then goes off with a bang. How strong, from 0 to 1
+    property <float> bang-at: stage == 17 && staged ? Math.mod(clock, 5200) : 0;
+    property <float> misfire: bang-at < 3000 ? 0 : bang-at < 3070 ? 0.6 : bang-at < 3150 ? 0 : bang-at < 3200 ? 0.8 : bang-at < 3420 ? 0 : bang-at < 4000 ? Math.pow((4000 - bang-at) / 580, 2) * (Math.mod(bang-at, 90) < 60 ? 1 : 0.45) : 0;
+    // Uplink 10: lightning strikes it, twice in a row
+    property <float> bolt-at: stage == 9 && staged ? Math.mod(clock, 3100) : 3000;
+    property <float> strike: bolt-at < 70 ? 1 : bolt-at < 130 ? 0.15 : bolt-at < 420 ? (420 - bolt-at) / 290 : 0;
     property <bool> sheen: id == "founder" || id == "admin" || id == "creator" || lane >= 0;
     property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime" || id == "shard" || sheen) && !has-img && !Theme.calm;
     property <bool> show: live && !Theme.calm;
     // every badge starts somewhere else and takes its own time, so a row of them never moves in step
-    property <float> clock: show || alive ? animation-tick() / 1ms + (id == "admin" ? 2300 : id == "creator" ? 3700 : id == "fiber-lifetime" ? 1300 : id == "shard" ? 900 : (lane + 1) * 1130) : 0;
+    property <float> clock: show || alive || staged ? animation-tick() / 1ms + (id == "admin" ? 2300 : id == "creator" ? 3700 : id == "fiber-lifetime" ? 1300 : id == "shard" ? 900 : (lane + 1) * 1130 + max(0, stage) * 770) : 0;
     // without its sheet the whole picture stays, so it never shows up without a face
     property <bool> swims: id == "schwimmer" && alive && Ui.swimmer-sheet.width > 0;
     property <length> bob: size * 0.03 * Math.sin(clock * 0.09deg);
     property <int> lvl: Math.mod(fx, 10);
     // which background animation fits this badge
     property <string> fam: fx >= 80 ? "bugs" : fx >= 40 ? "uplink" : fx >= 30 ? "silver" : fx >= 20 ? "fiber" : fx >= 10 ? "stars"
-        : sheen ? "sheen" : id == "moderator" || id == "developer" ? "pulse"
+        : sheen ? "sheen" : id == "developer" ? "pulse"
         : id == "bughunter1" || id == "bughunter2" || id == "bughunter3" ? "bugs"
         : id == "fiber-lifetime" ? "fiber" : id == "schwimmer" ? "water" : "stars";
-    // Fiber and Uplink: light streams in from both sides, or climbs up behind the badge
-    property <bool> light: fam == "fiber" || fam == "silver" || fam == "uplink";
-    property <[color]> steps: fam == "uplink" ? [#ff7fa6, #ff6fbf, #ff8a5c, #ffab2e, #f2b234, #a6e23a, #3ddc97, #2fd8c4, #3fd4ff, #5b9bff, #7a6bff, #9b6cff, #c9b6ff] : [#8d929c, #e08a52, #b9cbe6, #ffc233, #c9c6ff, #6fb4ff, #2fd48a, #ff3158, #c79bff];
+    // Fiber: light streams in from both sides
+    property <bool> light: fam == "fiber" || fam == "silver";
+    property <[color]> steps: fam == "uplink" ? [#ff8fa8, #ff3d98, #ff7a30, #ffc02a, #ffdca6, #45e468, #33e2b4, #58d8f4, #4585ff, #8c5cff, #e64dff, #9a5cff, #e8daff] : [#8d929c, #e08a52, #b9cbe6, #ffc233, #c9c6ff, #6fb4ff, #2fd48a, #ff3158, #c79bff];
     property <int> bugs: fx >= 80 ? lvl + 1 : id == "bughunter3" ? 3 : id == "bughunter2" ? 2 : 1;
-    property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffd166 : bugs == 2 ? #8fe3ff : #3df0a0)
+    property <color> tone: fam == "bugs" ? (bugs == 3 ? #ffc23d : bugs == 2 ? #5cb0ff : #3df08c)
         : id == "founder" ? #a66bff
         : id == "moderator" ? #7c6cff
         : id == "admin" ? #ff3d5a
@@ -44,8 +65,6 @@ export component BadgeIcon inherits Rectangle {
         : id == "founder-friend" ? #b99cff
         : id == "partner" ? #b03dff
         : id == "verified" ? #3f8cff
-        : id == "bughunter1" ? #3df0a0
-        : id == "bughunter2" ? #8fe3ff
         : id == "fiber-lifetime" ? #d96bff
         : id == "schwimmer" ? #ff8fd8
         : id == "shard" ? #8f7bff
@@ -97,7 +116,7 @@ export component BadgeIcon inherits Rectangle {
         source-clip-width: cell;
         source-clip-height: cell;
     }
-    // Moderator: rings that go out like a shield pulse
+    // Developer: rings that go out like a pulse
     for i in (show && fam == "pulse" ? 3 : 0): Rectangle {
         property <float> ph: Math.mod(clock / 2400 + i / 3, 1);
         x: (size - self.width) / 2;
@@ -108,35 +127,11 @@ export component BadgeIcon inherits Rectangle {
         border-width: max(1px, size * 0.025);
         border-color: tone.with-alpha(0.7 * (1 - ph));
     }
-    // Bug Hunter: little butterflies flutter around it, one more per stage
-    for i in (show && fam == "bugs" ? bugs + 1 : 0): Rectangle {
-        property <float> t: clock / (5200 + 900 * i) + i * 0.31;
-        property <angle> a: t * 360deg;
-        // a lazy figure of eight around the badge
-        property <length> cx: size / 2 + size * 0.66 * Math.sin(a);
-        property <length> cy: size / 2 + size * 0.42 * Math.sin(a * 2) - size * 0.08;
-        property <float> flap: Math.abs(Math.sin(clock * (1.1 + 0.15 * i) * 1deg));
-        property <length> s: size * (0.2 - 0.025 * Math.mod(i, 2));
-        x: cx - s / 2;
-        y: cy - s / 2;
-        width: s;
-        height: s;
-        opacity: 0.55 + 0.45 * Math.abs(Math.cos(a));
-        Path {
-            x: (s - self.width) / 2;
-            width: s * (0.25 + 0.75 * flap);
-            height: s;
-            viewbox-x: -1; viewbox-y: -1; viewbox-width: 2; viewbox-height: 2;
-            commands: "M 0 -0.1 C 0.3 -0.9 0.95 -0.95 0.95 -0.45 C 0.95 -0.05 0.4 0.05 0 0.05 C 0.35 0.15 0.75 0.4 0.6 0.75 C 0.45 1 0.12 0.6 0 0.2 C -0.12 0.6 -0.45 1 -0.6 0.75 C -0.75 0.4 -0.35 0.15 0 0.05 C -0.4 0.05 -0.95 -0.05 -0.95 -0.45 C -0.95 -0.95 -0.3 -0.9 0 -0.1 Z";
-            fill: @linear-gradient(180deg, #ffffff 0%, tone 70%);
-            stroke: transparent;
-        }
-    }
-    // and a soft trail of pollen drifting up
-    for i in (show && fam == "bugs" ? 2 + bugs : 0): Rectangle {
+    // Bug Hunter: fireflies drift up behind the net, more per stage
+    for i in (show && fam == "bugs" ? 3 + 3 * bugs : 0): Rectangle {
         property <float> ph: Math.mod(clock / (3000 + 500 * Math.mod(i, 3)) + i * 0.23, 1);
-        property <length> r: size * 0.025;
-        x: size * (0.15 + 0.7 * Math.mod(i * 0.37, 1)) - r;
+        property <length> r: size * (0.018 + 0.012 * Math.mod(i, 2));
+        x: size * (0.02 + 0.96 * Math.mod(i * 0.37, 1) + 0.05 * Math.sin(clock * 0.1deg + i * 80deg)) - r;
         y: size * (0.9 - 0.8 * ph) - r;
         width: r * 2;
         height: r * 2;
@@ -153,7 +148,7 @@ export component BadgeIcon inherits Rectangle {
         y: (size - self.height) / 2;
         width: size * 2.4;
         height: size * 1.2;
-        source: fam == "uplink" ? Ui.uplink-light : Ui.fiber-light;
+        source: Ui.fiber-light;
         source-clip-x: Math.mod(n, 12) * 240;
         source-clip-y: Math.floor(n / 12) * 120;
         source-clip-width: 240;
@@ -202,24 +197,27 @@ export component BadgeIcon inherits Rectangle {
         background: @radial-gradient(circle, #8f7bff.with-alpha(0.32 + 0.18 * k) 0%, #45b4ff.with-alpha(0.08) 45%, #8f7bff.with-alpha(0) 70%);
     }
     Image {
-        visible: (!sheen || lane >= 0 || !alive) ;
+        visible: !loose && (!sheen || lane >= 0 || !alive);
+        x: size * 0.02 * misfire * Math.sin(clock * 9deg);
         // breathes a little while it is shown big and live; the sheen badges hold still for their effects
-        property <float> breath: show && id != "schwimmer" && !sheen && !light ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
+        property <float> breath: show && id != "schwimmer" && !sheen && !light && !staged ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
-        y: id == "schwimmer" && alive ? bob : show && !sheen && !light ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
+        y: id == "schwimmer" && alive ? bob : show && !sheen && !light && !staged ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
-        source: has-img && size <= 48px ? Ui.crisp(img, Math.round(size / 1phx)) : has-img ? img : id == "founder" ? @image-url("badges/founder.png")
-            : id == "moderator" ? @image-url("badges/moderator.svg")
+        source: img-src;
+    }
+    property <image> img-src: has-img && size <= 48px ? Ui.crisp(img, Math.round(size / 1phx)) : has-img ? img : id == "founder" ? @image-url("badges/founder.png")
+            : id == "moderator" ? @image-url("badges/moderator.png")
             : id == "admin" ? @image-url("badges/admin.png")
             : id == "developer" ? @image-url("badges/developer.svg")
             : id == "team-supporter" ? @image-url("badges/team-supporter.png")
             : id == "creator" ? @image-url("badges/creator.png")
             : id == "supporter" ? @image-url("badges/supporter.png")
-            : id == "bughunter1" ? @image-url("badges/bughunter1.svg")
-            : id == "bughunter2" ? @image-url("badges/bughunter2.svg")
-            : id == "bughunter3" ? @image-url("badges/bughunter3.svg")
+            : id == "bughunter1" ? @image-url("badges/bughunter1.png")
+            : id == "bughunter2" ? @image-url("badges/bughunter2.png")
+            : id == "bughunter3" ? @image-url("badges/bughunter3.png")
             : id == "verified" ? @image-url("badges/verified.png")
             : id == "partner" ? @image-url("badges/partner.png")
             : id == "fiber-lifetime" ? @image-url("badges/fiber-lifetime.png")
@@ -230,6 +228,136 @@ export component BadgeIcon inherits Rectangle {
             : id == "founder-friend" ? @image-url("badges/founder-friend.png")
             : id == "shard" ? @image-url("badges/shard.png")
             : @image-url("badges/alpha.png");
+    // Uplink 1 to 5: body and stone apart. 1 and 2 hover, 3 rises like a spark, 4 turns on its axis, 5 does both
+    for i in (loose ? 2 : 0): Image {
+        property <bool> top: i == 1;
+        property <float> spin: top && stage >= 3 ? Math.cos(Math.pow(Math.mod(clock, 5200) / 5200, 3) * 720deg) : 1;
+        width: size; height: size;
+        y: !top ? 0 : stage == 2 ? -size * 0.05 * Math.pow(Math.abs(Math.sin(clock * 0.065deg)), 3) : size * (0.018 + 0.006 * stage) * Math.sin(clock * (0.1deg - 0.012deg * stage));
+        source: parts;
+        source-clip-x: (stage * 2 + i) * 192 / part - (stage * 2 + i >= 7 ? 1344 / part : 0);
+        source-clip-y: (stage * 2 + i >= 7 ? 192 : 0) / part;
+        source-clip-width: 192 / part;
+        source-clip-height: 192 / part;
+        transform-origin: { x: size / 2, y: size * 0.12 };
+        transform-scale-x: max(0.06, Math.abs(spin));
+    }
+    // Light runs over the badge, each one along its own way: two neighbouring steps fade into each other.
+    for i in (staged ? 4 : 0): Image {
+        property <bool> second: i >= 2;
+        property <float> round: Math.mod(clock * 1ms / (second ? pace[stage].b : pace[stage].a) + (second ? 0.5 : 0), 1);
+        property <float> at: round / pace[stage].on * 9 - 1;
+        property <int> n: Math.floor(at) + Math.mod(i, 2);
+        property <float> k: Math.mod(i, 2) == 0 ? 1 - (at - Math.floor(at)) : at - Math.floor(at);
+        // the facets of a crystal never rest, the rest waits for its next round
+        width: size; height: size;
+        source: lights;
+        source-clip-x: (max(0, min(7, n)) + (second ? 8 : 0)) * 128 / part;
+        source-clip-y: stage * 128 / part;
+        source-clip-width: 128 / part;
+        source-clip-height: 128 / part;
+        opacity: n < 0 || n > 7 ? 0 : k * (second ? 0.75 : 1) * (stage == 2 ? 0.7 + 0.3 * Math.sin(clock * 1.3deg + i * 90deg) : 1);
+        visible: self.opacity > 0.01;
+    }
+    // The heart of the badge, each with its own beat. Uplink 6 beats twice, 10 is struck by lightning,
+    // 13 and the Moderator's star swell slowly.
+    if staged && ((stage >= 5 && stage <= 12) || stage == 16): Image {
+        property <int> cell: stage == 16 ? 18 : stage + 5;
+        property <float> t: Math.mod(clock, stage == 5 ? 1800 : 2600) / (stage == 5 ? 1800 : 2600);
+        property <float> beat: stage == 5 || stage == 11 ? (t < 0.12 ? Math.sin(t / 0.12 * 180deg) : t > 0.18 && t < 0.32 ? 0.7 * Math.sin((t - 0.18) / 0.14 * 180deg) : 0)
+            : stage == 9 ? strike : Math.pow(0.5 + 0.5 * Math.sin(clock * (0.09deg + 0.008deg * stage)), 2);
+        width: size; height: size;
+        source: parts;
+        source-clip-x: Math.mod(cell, 7) * 192 / part;
+        source-clip-y: Math.floor(cell / 7) * 192 / part;
+        source-clip-width: 192 / part;
+        source-clip-height: 192 / part;
+        transform-origin: { x: size * (stage == 16 ? 0.48 : 0.5), y: size * (stage == 5 ? 0.425 : stage == 16 ? 0.49 : 0.46) };
+        transform-scale: 1 + (stage == 7 ? 0.06 : 0.11) * beat;
+        opacity: min(1, beat * 6);
+        // and lights up with it
+        Image {
+            width: size; height: size;
+            source: parts;
+            source-clip-x: parent.source-clip-x; source-clip-y: parent.source-clip-y; source-clip-width: 192 / part; source-clip-height: 192 / part;
+            colorize: white;
+            opacity: (stage == 9 ? 0.5 : stage == 16 ? 0.3 : 0.22) * beat;
+        }
+    }
+    // Bug Hunter: the catch is alive. One after the other they kick, and then hold still again
+    for b[i] in (!staged ? [] : stage == 13 ? [{ c: 19, x: 0.70, y: 0.78 }] : stage == 14 ? [{ c: 20, x: 0.50, y: 0.75 }, { c: 21, x: 0.77, y: 0.63 }, { c: 22, x: 0.65, y: 0.84 }]
+        : stage == 15 ? [{ c: 23, x: 0.41, y: 0.71 }, { c: 24, x: 0.59, y: 0.70 }, { c: 25, x: 0.76, y: 0.61 }, { c: 26, x: 0.73, y: 0.81 }, { c: 27, x: 0.505, y: 0.86 }] : []): Image {
+        property <float> t: Math.mod(clock / (2100 + 330 * i) + i * 0.29, 1);
+        property <float> kick: t < 0.45 ? Math.sin(t / 0.45 * 180deg) : 0;
+        x: size * 0.012 * kick * Math.sin(clock * 1.7deg);
+        y: -size * 0.02 * kick;
+        width: size; height: size;
+        source: parts;
+        source-clip-x: Math.mod(b.c, 7) * 192 / part;
+        source-clip-y: Math.floor(b.c / 7) * 192 / part;
+        source-clip-width: 192 / part;
+        source-clip-height: 192 / part;
+        transform-origin: { x: size * b.x, y: size * b.y };
+        transform-rotation: 11deg * kick * Math.sin(clock * 1.1deg + i * 60deg);
+        transform-scale: 1 + 0.07 * kick;
+        visible: kick > 0.02;
+    }
+    // Uplink 3: sparks climb out of the flame. 8 to 13: glints, more with every step
+    for i in (!staged ? 0 : stage == 2 ? 6 : stage >= 7 && stage <= 12 ? stage - 3 : 0): Path {
+        property <bool> ember: stage == 2;
+        property <float> ph: Math.mod(clock / (1500 + 270 * Math.mod(i * 3, 5)) + i * 0.37, 1);
+        property <float> far: Math.sin(ph * 180deg);
+        property <length> s: size * (ember ? 0.055 : 0.1 + 0.03 * Math.mod(i, 3)) * (0.4 + 0.6 * far);
+        x: (ember ? size * (0.2 + 0.12 * i + 0.04 * Math.sin(ph * 400deg + i * 70deg)) : size * (0.5 + (0.26 + 0.06 * Math.mod(i, 4)) * Math.cos(i * 137.5deg))) - s / 2;
+        y: (ember ? size * (0.8 - 0.8 * ph) : size * (0.48 + (0.26 + 0.05 * Math.mod(i, 4)) * Math.sin(i * 137.5deg))) - s / 2;
+        width: s; height: s;
+        viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z";
+        fill: ember ? #ffd08a : white;
+        opacity: far * (Math.mod(Math.floor(clock / (1500 + 270 * Math.mod(i * 3, 5)) + i * 0.37), 2) == 0 || ember ? 0.95 : 0);
+        visible: self.opacity > 0.01;
+    }
+    // Uplink 7 to 12: a light runs along the rings that are drawn around the crystal, and passes behind it
+    for o[j] in (!staged ? [] : stage == 6 ? [{ x: 0.5, y: 0.43, rx: 0.3, ry: 0.055, tilt: 0deg }] : stage == 7 ? [{ x: 0.525, y: 0.462, rx: 0.265, ry: 0.06, tilt: -20deg }]
+        : stage == 8 ? [{ x: 0.513, y: 0.477, rx: 0.266, ry: 0.045, tilt: -26deg }] : stage == 9 ? [{ x: 0.506, y: 0.489, rx: 0.267, ry: 0.055, tilt: -26deg }]
+        : stage == 10 ? [{ x: 0.5, y: 0.48, rx: 0.28, ry: 0.045, tilt: -23deg }, { x: 0.5, y: 0.48, rx: 0.28, ry: 0.045, tilt: 23deg }]
+        : stage == 11 ? [{ x: 0.502, y: 0.489, rx: 0.283, ry: 0.04, tilt: -22.5deg }, { x: 0.502, y: 0.489, rx: 0.283, ry: 0.04, tilt: 22.5deg }] : []): Rectangle {
+        for i in 7: Rectangle {
+            property <angle> a: clock * (0.13deg + 0.012deg * stage) * (j == 0 ? 1 : -1) + j * 160deg - i * 9deg * (j == 0 ? 1 : -1);
+            property <float> u: o.rx * Math.cos(a);
+            property <float> v: o.ry * Math.sin(a);
+            property <length> r: size * (0.026 - 0.0028 * i);
+            x: size * (o.x + u * Math.cos(o.tilt) - v * Math.sin(o.tilt)) - r;
+            y: size * (o.y + u * Math.sin(o.tilt) + v * Math.cos(o.tilt)) - r;
+            width: r * 2; height: r * 2; border-radius: r;
+            background: i == 0 ? white : tone.brighter(60%);
+            opacity: (1 - i / 7) * (Math.sin(a) < 0 && Math.abs(Math.cos(a)) < 0.5 ? 0 : 1);
+        }
+    }
+    // Uplink 10: the lightning itself, a wide glow and a thin white core
+    for i in (stage == 9 && staged ? 6 : 0): Path {
+        property <int> n: Math.mod(i, 3);
+        width: size; height: size;
+        viewbox-width: 100; viewbox-height: 100;
+        commands: n == 0 ? "M 50 46 L 45 38 L 40 31 L 33 25 L 25 24 L 19 16 L 8 14 L 4 8" : n == 1 ? "M 50 46 L 57 41 L 59 34 L 69 36 L 71 24 L 78 18 L 84 12 L 94 14 L 95 4" : "M 50 46 L 49 57 L 50 64 L 56 71 L 55 78 L 58 86 L 68 93 L 71 100";
+        stroke: i < 3 ? #a67bff80 : white;
+        stroke-width: size * (i < 3 ? 0.045 : 0.014);
+        opacity: n == Math.mod(Math.floor(clock / 3100) + 1, 3) ? 0 : strike;
+        visible: strike > 0.01;
+    }
+    // Fiber Classic: the bang lights all three blades at once and throws sparks out along them
+    if misfire > 0: Image { width: size; height: size; x: size * 0.02 * misfire * Math.sin(clock * 9deg); source: img-src; colorize: #fff3dc; opacity: 0.8 * misfire; }
+    for i in (bang-at > 3000 && bang-at < 4300 ? 9 : 0): Rectangle {
+        property <bool> cough: i < 3;
+        property <float> ph: max(0, min(1, (bang-at - (cough ? 3000 + 70 * i : 3420 + 20 * i)) / (cough ? 420 : 800)));
+        property <angle> a: 12deg + 56deg * Math.mod(i * 0.381, 1);
+        property <length> d: size * (cough ? 0.5 : 1) * (1 - Math.pow(1 - ph, 3));
+        property <length> r: size * (0.028 - 0.018 * ph);
+        x: size * 0.06 + d * Math.cos(a) - r;
+        y: size * (0.92 + 0.18 * ph * ph) - d * Math.sin(a) - r;
+        width: r * 2; height: r * 2; border-radius: r;
+        background: Math.mod(i, 3) == 0 ? white : Math.mod(i, 3) == 1 ? #ffd79a : #ff9c4a;
+        opacity: ph > 0 && ph < 1 ? 1 - ph * ph : 0;
     }
     // Kleiner Schwimmer: its face is a sheet of finished pictures, 60 a second (scripts/badges/schwimmer.py).
     // A blink, then it beams and wags its tongue. Small badges use a quarter size sheet, which stays clean.

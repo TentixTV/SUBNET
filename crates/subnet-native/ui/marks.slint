@@ -1,4 +1,5 @@
 import { Theme } from "theme.slint";
+import { BadgeIcon } from "badge.slint";
 
 // The SUBNET app icon, exactly as on the taskbar.
 export component AppIcon inherits Image {
@@ -18,13 +19,14 @@ export component FiberMark inherits Rectangle {
     property <float> clock: live ? animation-tick() / 1ms : 0;
     width: size;
     height: size;
-    Image {
+    if classic: BadgeIcon { size: root.size; has-img: true; img: @image-url("badges/tiers/classic-1.png"); fx: live ? 30 : 0; }
+    if !classic: Image {
         width: size;
         height: size;
-        source: classic ? @image-url("marks/fiber-classic.svg") : @image-url("marks/fiber.svg");
+        source: @image-url("marks/fiber.svg");
     }
     // the tip breathes
-    if live: Rectangle {
+    if live && !classic: Rectangle {
         property <float> k: 1 + 0.35 * Math.sin(clock * 0.36deg);
         property <length> r: 3.4 * u * k;
         x: 18.6 * u - r;
@@ -45,7 +47,7 @@ export component FiberMark inherits Rectangle {
         property <float> bx: q * q * q * s.x0 + 3 * q * q * ph * s.x1 + 3 * q * ph * ph * s.x2 + ph * ph * ph * s.x3;
         property <float> by: q * q * q * s.y0 + 3 * q * q * ph * s.y1 + 3 * q * ph * ph * s.y2 + ph * ph * ph * s.y3;
         property <length> r: (i == 0 ? 1.6 : 1.3) * u;
-        visible: live && !(classic && i > 0);
+        visible: live && !classic;
         x: bx * u - r;
         y: by * u - r;
         width: r * 2;

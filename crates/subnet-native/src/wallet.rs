@@ -391,7 +391,6 @@ const FIBER_MONTHS: [u32; 9] = [0, 1, 3, 6, 12, 18, 24, 36, 48];
 /// Fiber Classic has one badge and no ladder.
 const CLASSIC_NAMES: [&str; 1] = ["Fiber Classic"];
 const CLASSIC_MONTHS: [u32; 1] = [0];
-const UPLINK_MONTHS: [u32; 13] = [1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 21, 24];
 
 pub fn span(months: u32) -> String {
     if months == 0 {
@@ -421,7 +420,8 @@ pub fn classic_tiers() -> Vec<Tier> {
 }
 
 pub fn uplink_tiers() -> Vec<Tier> {
-    UPLINK_MONTHS.iter().enumerate().map(|(i, m)| Tier { id: format!("uplink-{}", i + 1), name: format!("Uplink {}", span(*m)), need: span(*m), months: *m, rarity: "" }).collect()
+    // the first step at once, then one more every month
+    (0..13).map(|m| Tier { id: format!("uplink-{}", m + 1), name: format!("Uplink {}", m + 1), need: span(m), months: m, rarity: "" }).collect()
 }
 
 fn local(ts: u64) -> chrono::DateTime<chrono::Local> {
@@ -484,10 +484,7 @@ pub fn pixels(bytes: &[u8]) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel
 }
 
 pub fn badge_image(id: &str) -> slint::Image {
-    if let Some(b) = crate::tier_art::small(id) {
-        return picture(b);
-    }
-    crate::tier_art::svg(id).or_else(|| crate::badges::art(id)).and_then(|b| slint::Image::load_from_svg_data(b).ok()).unwrap_or_default()
+    crate::tier_art::small(id).or_else(|| crate::badges::art(id)).map(picture).unwrap_or_default()
 }
 
 #[cfg(test)]

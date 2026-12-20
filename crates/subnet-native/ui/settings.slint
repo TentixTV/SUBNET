@@ -352,12 +352,6 @@ component BadgesPage inherits VerticalLayout {
                         }
                     }
                 }
-                if is-ladder && lad.key != "age" && lad.key != "fiber": Rectangle {
-                    x: parent.width - self.width - 16px; y: 16px;
-                    width: rw.preferred-width + 24px; height: 28px; border-radius: 14px;
-                    background: #ffc24d24; border-width: 1px; border-color: #ffc24d70;
-                    rw := Text { text: "Rework bald"; color: #ffc24d; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                }
                 ll := VerticalLayout {
                     visible: is-ladder;
                     y: 0;
@@ -431,7 +425,7 @@ component BadgesPage inherits VerticalLayout {
                             if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
                             Text { x: 4px; y: 48px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
                             if lad.key == "age": Text { x: 4px; y: 63px; width: parent.width - 8px; text: "(" + t.need + ")"; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: center; overflow: elide; }
-                            Text { x: 4px; y: lad.key == "age" ? 76px : 65px; width: parent.width - 8px; text: t.when != "" ? t.when : lad.key == "age" ? "" : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                            Text { x: 4px; y: lad.key == "age" ? 76px : 65px; width: parent.width - 8px; text: t.when != "" ? t.when : lad.key == "age" ? "" : lad.key == "bug" ? t.need : t.need == "Sofort" ? "sofort" : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
                         }
                     }
                 }

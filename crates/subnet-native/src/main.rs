@@ -1594,7 +1594,8 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         g.set_staff(true);
                     }
                     let changed = app.update(move |d, _| {
-                        let before = (d.profile.server_badges.clone(), d.wallet.subscriptions.len());
+                        let before = (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len());
+                        d.profile.bugs = info.bugs;
                         d.profile.server_badges = info.badges.clone();
                         if info.looks.badges.iter().any(|b| b == "founder-friend") {
                             d.profile.server_badges.push("founder-friend".into());
@@ -1613,7 +1614,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                                 d.wallet.log("redeem", &format!("Geschenk vom SUBNET-Team: Fiber, {months} {}", if *months == 1 { "Monat" } else { "Monate" }), 0);
                             }
                         }
-                        Ok(before != (d.profile.server_badges.clone(), d.wallet.subscriptions.len()))
+                        Ok(before != (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len()))
                     });
                     if changed.unwrap_or(false) {
                         refresh(&ui, &mut app);
@@ -2615,32 +2616,38 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
 
     let t = wallet::uplink_tiers();
     let us = since_of("uplink").filter(|_| uplink.is_some() || upl > 0);
-    let (items, cur, r) = tier_items(&t, |_, x| upl >= x.months, us);
-    g.set_uplink_next(next_text(&t, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.").into());
+    let (items, cur, r) = tier_items(&t, |_, x| (uplink.is_some() || upl > 0) && upl >= x.months, us);
+    g.set_uplink_next(next_text(&t, r, upl, "Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste.").into());
     if cur.owned && uplink.is_some() {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: nach einem Monat gibt es die erste Stufe.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
+    ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
     g.set_uplink_tiers(keep(g.get_uplink_tiers(), items));
     g.set_uplink_cur(cur);
     // Bug Hunter: three stages the SUBNET team gives for confirmed finds
     let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[], me.created_at).contains(&id);
     let stage = if found("bughunter3") { 3 } else if found("bughunter2") { 2 } else if found("bughunter1") { 1 } else { 0 };
-    let steps = [("bughunter1", "Bug Hunter", "1 bestätigter Fund"), ("bughunter2", "Bug Hunter Elite", "Mehrere Funde"), ("bughunter3", "Bug Hunter Legende", "Viele Funde")];
+    let steps = [("bughunter1", "Bug Hunter", "3 Bugs", 3), ("bughunter2", "Bug Hunter Elite", "10 Bugs", 10), ("bughunter3", "Bug Hunter Legende", "20 Bugs", 20)];
     let items: Vec<TierItem> = steps
         .iter()
         .enumerate()
-        .map(|(i, (id, name, need))| TierItem {
+        .map(|(i, (id, name, need, _))| TierItem {
             rarity: badges::info(id).rarity.into(),
             id: (*id).into(), name: (*name).into(), need: (*need).into(),
-            when: if i < stage { "freigeschaltet".into() } else { "vom SUBNET-Team".into() },
+            when: if i < stage { "freigeschaltet".into() } else { "".into() },
             months: i as i32 + 1, owned: i < stage, current: i + 1 == stage, img: tier_image(id), fx: 80 + i as i32,
         })
         .collect();
-    let mut l = ladder("bug", "Bug Hunter", "#ffb35c", &items, stage, stage as u32, "Melde einen Fehler über Rechtsklick oder im Support. Bestätigt ihn das SUBNET-Team, gibt es die erste Stufe.", String::new());
-    l.progress = stage as f32 / 3.0;
-    l.left = if stage >= 3 { "Höchste Stufe erreicht".into() } else if stage == 0 { "Noch kein bestätigter Fund".into() } else { "Nächste Stufe mit weiteren bestätigten Funden".into() };
-    l.sub = if stage > 0 { format!("Stufe {stage} von 3").into() } else { "".into() };
+    let mut l = ladder("bug", "Bug Hunter", "#ffb35c", &items, stage, stage as u32, "", String::new());
+    // the bar fills from one badge to the next
+    let bugs = d.profile.bugs;
+    let from = if stage > 0 { steps[stage - 1].3 } else { 0 };
+    (l.progress, l.left) = match steps.get(stage) {
+        Some(next) => (bugs.saturating_sub(from) as f32 / (next.3 - from) as f32, format!("{bugs} von {} Bugs bestätigt", next.3).into()),
+        None => (1.0, format!("Höchste Stufe erreicht, {} Bugs bestätigt", bugs.max(from)).into()),
+    };
+    l.progress = l.progress.min(1.0);
+    l.sub = if stage > 0 { format!("Stufe {stage} von 3").into() } else { "Melde einen Fehler über Rechtsklick oder im Support.".into() };
     if stage > 0 {
         mine.push(items[stage - 1].clone());
     }
@@ -2804,6 +2811,7 @@ fn push_shown(app: &App, d: &UserData, badges: &[ProfileBadge]) {
 
 /// How rare a ladder step is, by how far up the ladder it sits.
 fn tier_rarity(pos: usize, len: usize) -> &'static str {
+    if len == 1 { return "Besonders"; } // Fiber Classic has a single stage
     let share = (pos + 1) as f32 / len.max(1) as f32;
     if share > 0.85 { "Legendär" } else if share > 0.6 { "Episch" } else if share > 0.3 { "Selten" } else { "Besonders" }
 }
@@ -6894,19 +6902,16 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         });
         let w = ui.as_weak();
-        ui.global::<Ui>().on_fb_reward(move |account, report| {
+        ui.global::<Ui>().on_fb_reward(move |report| {
             let Some(token) = my_token() else { return };
-            let have: Vec<String> = ADMIN_ALL.with(|a| a.borrow().iter().find(|u| u.id == account).map(|u| u.badges.iter().map(|b| b.to_string()).collect()).unwrap_or_default());
-            let next = if have.iter().any(|b| b == "bughunter2" || b == "bughunter3") { "bughunter3" } else if have.iter().any(|b| b == "bughunter1") { "bughunter2" } else { "bughunter1" };
-            let (account, report, w) = (account.to_string(), report.to_string(), w.clone());
+            let (report, w) = (report.to_string(), w.clone());
             std::thread::spawn(move || {
-                let badge = !account.is_empty();
-                let r = if badge { net::admin_act(&token, &account, "badge_add", next, 0, "") } else { Ok(()) };
-                let r = r.and_then(|_| net::call("POST", &format!("/v1/mod/feedback/{report}/close"), Some(&token), Some(serde_json::json!({ "ok": true }))).map(|_| ()));
+                // the server counts confirmed bugs and gives the badge at 3, 10 and 20
+                let r = net::call("POST", &format!("/v1/mod/feedback/{report}/close"), Some(&token), Some(serde_json::json!({ "ok": true })));
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
-                    g.set_toast(match r { Ok(()) if badge => "Angenommen. Das Bug-Hunter-Abzeichen ist vergeben.".into(), Ok(()) => "Angenommen.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.set_toast(match r { Ok(v) if v["bugs"].is_u64() => format!("Angenommen. Das ist Bug Nummer {} von diesem Account.", v["bugs"]).into(), Ok(_) => "Angenommen.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
                     g.invoke_fb_refresh();
                     g.invoke_admin_refresh();
                 });
@@ -7612,14 +7617,15 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let w = ui.as_weak();
         std::thread::spawn(move || {
-            let sheets: [(&[u8], fn(&Ui, Image)); 7] = [
+            let sheets: [(&[u8], fn(&Ui, Image)); 8] = [
                 (include_bytes!("../ui/badges/founder-flow.png"), |g, i| g.set_founder_sheet(i)),
                 (include_bytes!("../ui/badges/admin-flow.png"), |g, i| g.set_admin_sheet(i)),
                 (include_bytes!("../ui/badges/shine.png"), |g, i| g.set_shine_sheet(i)),
+                (include_bytes!("../ui/badges/stage-light.png"), |g, i| g.set_stage_light(i)),
+                (include_bytes!("../ui/badges/stage-parts.png"), |g, i| g.set_stage_parts(i)),
                 (include_bytes!("../ui/badges/creator-flow.png"), |g, i| g.set_creator_sheet(i)),
                 (include_bytes!("../ui/badges/schwimmer-face.png"), |g, i| g.set_swimmer_sheet(i)),
                 (include_bytes!("../ui/badges/fx/fiber-light.png"), |g, i| g.set_fiber_light(i)),
-                (include_bytes!("../ui/badges/fx/uplink-light.png"), |g, i| g.set_uplink_light(i)),
             ];
             for (bytes, set) in sheets {
                 let Some(px) = wallet::pixels(bytes) else { continue };

@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-34-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-35-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.009**](docs/changelog/v0.4.009.md) | 20.12.2026 | 18 neue Abzeichen, und jedes lebt auf seine Art |
 | klein | [**v0.4.008**](docs/changelog/v0.4.008.md) | 20.12.2026 | Anrufe gehen wieder, und Emojis haben Farbe |
 | klein | [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Eine neue Pippa, Fiber-Abzeichen und viel flüssiger |
 | klein | [**v0.4.006**](docs/changelog/v0.4.006.md) | 19.12.2026 | Updates kommen von selbst |
@@ -148,6 +149,26 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.009](docs/changelog/v0.4.009.md)
+
+### Uplink-Abzeichen
+- Alle 13 Stufen sind neu gezeichnet und jede bewegt sich anders: Bei Stufe 1 schwebt der Stein, Stufe 3 sprüht Funken, Stufe 4 dreht ihren Goldstein, Stufe 6 hat einen Herzschlag, in Stufe 10 schlägt der Blitz ein und über Stufe 13 läuft ein Regenbogen.
+- Um die Kristalle von Stufe 7 bis 12 kreist ein Licht und verschwindet hinter dem Stein.
+- **Stufe 1 bekommst du jetzt sofort**, Stufe 2 ab dem zweiten Monat und dann jeden Monat die nächste.
+
+### Bug Hunter
+- Drei neue Kescher: grün mit einem Käfer, blau mit drei und golden mit fünf. Die Käfer zappeln im Netz.
+- Die Stufen gibt es ab **3, 10 und 20 bestätigten Bugs**. Ein Balken zeigt dir, wie weit du bist.
+- Das Abzeichen kommt von selbst, sobald das SUBNET-Team genug Bugs bestätigt hat. Wer schon eins hat, behält es.
+
+### Moderator und Fiber Classic
+- Moderator ist neu: Licht läuft das Band entlang, und der Stern in der Mitte pulsiert.
+- Fiber Classic hat ein neues Zeichen mit Fehlzündungen. Es hustet zweimal, dann knallt es und Funken fliegen.
+
+### Karten
+- 26 neue Hintergründe für Uplink, Fiber, Bug Hunter und Moderator. Die erste Stufe ist ganz ruhig, jede weitere legt etwas drauf.
+- Der Rahmen einer Karte zeigt, wie selten das Abzeichen ist: von der einfachen Linie bei Besonders bis zu wandernden Farben und Sternen bei Kosmisch.
 
 ## [v0.4.008](docs/changelog/v0.4.008.md)
 

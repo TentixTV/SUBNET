@@ -3,7 +3,7 @@ import { Icons, Icon } from "icons.slint";
 import { Ui } from "state.slint";
 import { ProfileBadge } from "types.slint";
 import { BadgeIcon } from "badge.slint";
-import { RarityTag, RarityMark, Rarity } from "rarity.slint";
+import { RarityTag, RarityMark, RarityFrame, Rarity } from "rarity.slint";
 
 // One badge in a profile row. It lifts a little under the mouse and asks
 // for the floating tooltip.
@@ -203,7 +203,7 @@ export component BadgeTip inherits Rectangle {
     visible: pop > 0.01;
     border-radius: big ? 16px : 12px;
     background: #111018;
-    border-width: big ? 0px : 1px;
+    border-width: big || Ui.tip.rarity != "" ? 0px : 1px;
     border-color: Theme.line-strong;
     drop-shadow-blur: 22px;
     drop-shadow-color: #000000a0;
@@ -240,7 +240,12 @@ export component BadgeTip inherits Rectangle {
                 border-color: white;
                 opacity: 0.75 * Math.sin(way * 180deg) * (0.6 + 0.4 * Math.sin(clock * 0.2deg + i * 50deg));
             }
-            Rectangle { border-radius: 16px; border-width: 1px; border-color: #ffffff38; }
+            if Ui.tip.rarity == "": Rectangle { border-radius: 16px; border-width: 1px; border-color: #ffffff38; }
+        }
+        if Ui.tip.rarity != "": Rectangle {
+            border-radius: big ? 16px : 12px;
+            clip: true;
+            RarityFrame { rarity: Ui.tip.rarity; r: big ? 16px : 12px; live: on; }
         }
         col := VerticalLayout {
             padding: 14px;
