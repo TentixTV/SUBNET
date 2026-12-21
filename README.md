@@ -394,4 +394,12 @@ Versionen laufen intern als SemVer (`0.4.14`) und werden als `v0.4.014` angezeig
 
 SUBNET ist proprietäre Software, siehe [LICENSE](LICENSE) (deutsch: [LIZENZ](LIZENZ.md)). Mitmachen: [CONTRIBUTING](.github/CONTRIBUTING.md) · Sicherheit: [SECURITY](.github/SECURITY.md) · Regeln: [Verhaltensregeln](.github/CODE_OF_CONDUCT.md). © SUBNET
 
+<br>
+
+### macOS-Alpha herunterladen
+
+[![SUBNET für macOS herunterladen](https://img.shields.io/badge/macOS-SUBNET.dmg-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/TentixTV/SUBNET/actions/runs/50801851447)
+
+<sub>Nach Abschluss des Builds unter **Artifacts** das ZIP **SUBNET-Mac** herunterladen und entpacken; darin liegt `SUBNET.dmg`. Der Download erscheint, sobald der Build erfolgreich fertig ist.</sub>
+
 </div>
