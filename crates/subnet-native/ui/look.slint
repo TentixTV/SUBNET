@@ -13,7 +13,9 @@ component ThemeTile inherits Rectangle {
     in property <color> b;
     in property <color> c;
     in property <bool> light;
-    property <bool> on: Ui.s-theme == id;
+    in property <bool> live;
+    property <bool> locked: live && !Theme.fiber;
+    property <bool> on: Ui.s-theme == id && !locked;
     width: 132px;
     height: 112px;
     VerticalLayout {
@@ -26,6 +28,15 @@ component ThemeTile inherits Rectangle {
             border-color: on ? Theme.orbit : (t.has-hover ? Theme.line-strong : Theme.line);
             clip: true;
             animate border-color { duration: Theme.fast; }
+            if live: Rectangle {
+                property <float> tk: Theme.calm || (!t.has-hover && !on) ? 0 : animation-tick() / 1ms;
+                for k in 2: Rectangle {
+                    width: 120px; height: 120px;
+                    x: 50px + 40px * Math.sin(tk * 0.05deg + k * 180deg) - 60px;
+                    y: 40px + 25px * Math.cos(tk * 0.04deg + k * 140deg) - 60px;
+                    background: @radial-gradient(circle, (k == 0 ? b : c).with-alpha(0.55) 0%, (k == 0 ? b : c).with-alpha(0) 60%);
+                }
+            }
             // sidebar strip
             Rectangle { x: 0; width: 30px; background: light ? a.darker(6%) : a.brighter(12%); }
             Rectangle { x: 8px; y: 12px; width: 14px; height: 14px; border-radius: 7px; background: b; }
@@ -39,10 +50,14 @@ component ThemeTile inherits Rectangle {
                 x: parent.width - 26px; y: 6px; width: 20px; height: 20px; border-radius: 10px; background: Theme.orbit;
                 Icon { d: Icons.check; size: 14px; tint: white; }
             }
+            if locked: Rectangle {
+                x: parent.width - 26px; y: 6px; width: 20px; height: 20px; border-radius: 10px; background: #000000a0;
+                Icon { d: Icons.lock; size: 12px; tint: white; }
+            }
         }
         Text { text: name; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
     }
-    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-text("theme", id); } }
+    t := TouchArea { mouse-cursor: pointer; clicked => { if locked { Ui.go-home("fiber"); Ui.overlay = ""; } else { Ui.set-text("theme", id); } } }
 }
 
 // A sample chat to see text size, spacing and density at once.
@@ -97,11 +112,33 @@ export component AppearancePage inherits VerticalLayout {
             property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
             height: Math.ceil(6 / cols) * 124px - 12px;
             for t[i] in Theme.themes: ThemeTile {
-                visible: !t.light;
+                visible: !t.light && !t.live;
                 x: Math.mod(i - 0, cols) * 144px;
                 y: Math.floor((i - 0) / cols) * 124px;
                 width: 132px;
                 id: t.id; name: t.name; a: t.swatch-a; b: t.swatch-b; c: t.swatch-c; light: t.light;
+            }
+        }
+        Rectangle { height: 18px; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text { text: "Lebendig"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+            Rectangle {
+                width: fl.preferred-width + 14px; height: 18px; border-radius: 9px; background: #ff7fd626;
+                fl := Text { text: Theme.fiber ? "Mit deinem Fiber" : "Nur mit Fiber"; color: #ffb3e6; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+        Rectangle { height: 10px; }
+        Rectangle {
+            property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
+            height: Math.ceil(4 / cols) * 124px - 12px;
+            for t[i] in Theme.themes: ThemeTile {
+                visible: t.live;
+                x: Math.mod(i - 12, cols) * 144px;
+                y: Math.floor((i - 12) / cols) * 124px;
+                width: 132px;
+                id: t.id; name: t.name; a: t.swatch-a; b: t.swatch-b; c: t.swatch-c; light: t.light; live: true;
             }
         }
         Rectangle { height: 18px; }

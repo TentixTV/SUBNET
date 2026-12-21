@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Theme, LiveSky } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { UnreadBadge, OrbitRing, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
@@ -78,6 +78,7 @@ export component Rail inherits Rectangle {
     property <length> menu-x;
     property <length> menu-y;
     background: Theme.rail;
+    if Theme.live: LiveSky { strength: 0.28; }
 
     function hover(on: bool, label: string, y: length) {
         if on { tip-text = label; tip-y = y; tip-mark = ""; } else if tip-text == label { tip-text = ""; }

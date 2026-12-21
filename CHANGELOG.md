@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-37-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-38-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.012**](docs/changelog/v0.4.012.md) | 21.12.2026 | Fiber, Shop und Wunschliste |
 | klein | [**v0.4.011**](docs/changelog/v0.4.011.md) | 21.12.2026 | Große Momente |
 | klein | [**v0.4.010**](docs/changelog/v0.4.010.md) | 21.12.2026 | Dein Profil, wie du es willst |
 | klein | [**v0.4.009**](docs/changelog/v0.4.009.md) | 20.12.2026 | 18 neue Abzeichen, und jedes lebt auf seine Art |
@@ -151,6 +152,27 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.012](docs/changelog/v0.4.012.md)
+
+### Fiber-Startseite
+- Ganz neuer, großer Kopf: das FIBER-Zeichen, Lichter, die langsam wandern, blinkende Sterne und alle **neun Abzeichen-Stufen**, die auf einer Welle schwimmen.
+
+### Lebendige Farbthemen
+- Vier neue Themen, die sich **bewegen**: **Polarlicht**, **Galaxie**, **Abendrot** und **Synthwave**. Sanfte Lichter ziehen durch die Seitenleiste und die Titelleiste.
+- Die gibt es **nur mit Fiber**. Ohne Fiber zeigen sie ein Schloss und führen zur Fiber-Startseite.
+
+### Shop und Wunschliste
+- Im Shop siehst du schon jetzt **alles, was kommt**: Profilrahmen, Effekte, Namensfarben und Pakete.
+- Mit dem **Herz** setzt du etwas auf deine **Wunschliste**. Kaufst du es später, verschwindet es von selbst wieder davon.
+
+### Abzeichen
+- **Fiber Classic** hat jetzt einen eigenen Hintergrund: Silber mit blauem Licht und einem Ring, der knistert.
+- Die **ersten Stufen** von Fiber und Uplink sehen nicht mehr so leer aus: Licht, ein Ring und etwas Glitzer.
+- Die **Seltenheits-Rahmen** legen mit jeder Stufe zu: ab Episch fällt Licht von oben ein, ab Mythisch zieht ein Glanz darüber, und Kosmisch hat eine zweite Kante in allen Farben.
+
+### Uplinks
+- Der Kopf der Uplinks-Seite **lebt**: Der Kristall schwebt zwischen zwei Ringen, Licht steigt an ihm vorbei.
 
 ## [v0.4.011](docs/changelog/v0.4.011.md)
 

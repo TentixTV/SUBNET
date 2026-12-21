@@ -636,6 +636,8 @@ pub struct Wallet {
     /// Quest progress counters by quest id.
     pub quest_progress: std::collections::BTreeMap<String, u32>,
     pub sent_gifts: Vec<SentGift>,
+    /// Shop item ids the account wishes for.
+    pub wishlist: Vec<String>,
 }
 
 impl Wallet {

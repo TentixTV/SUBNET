@@ -81,6 +81,7 @@ pub fn buy(w: &mut Wallet, id: &str, fiber: bool) -> Result<String, &'static str
     }
     w.balance_cents -= price;
     w.inventory.push(id.into());
+    w.wishlist.retain(|x| x != id);
     for extra in bundle(id) {
         if !w.inventory.iter().any(|i| i == extra) {
             w.inventory.push((*extra).into());
@@ -526,6 +527,13 @@ mod gift_tests {
         buy_plan(&mut w, "fiber", 1).unwrap();
         assert_eq!(w.balance_cents, 1);
         assert!(w.active("fiber").is_some());
+    }
+
+    #[test]
+    fn buying_takes_it_off_the_wishlist() {
+        let mut w = Wallet { balance_cents: 1000, wishlist: vec!["ring-ember".into(), "ring-mono".into()], ..Default::default() };
+        buy(&mut w, "ring-ember", false).unwrap();
+        assert_eq!(w.wishlist, vec!["ring-mono".to_string()]);
     }
 
     #[test]

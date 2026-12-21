@@ -273,8 +273,10 @@ export component GiftsPage inherits VerticalLayout {
 
 // ------------------------------------------------------------------ shop
 
-component ShopCard inherits Rectangle {
+export component ShopCard inherits Rectangle {
     in property <ShopItem> it;
+    // a look ahead: no price, no buying yet
+    in property <bool> soon;
     property <bool> confirm;
     width: 228px;
     height: 286px;
@@ -287,6 +289,14 @@ component ShopCard inherits Rectangle {
     animate border-color, drop-shadow-blur { duration: Theme.med; }
     t := TouchArea { }
     ItemPreview { x: 10px; y: 10px; width: parent.width - 20px; height: 120px; it: root.it; }
+    if !it.owned: Rectangle {
+        x: parent.width - 48px; y: 18px; width: 30px; height: 30px; border-radius: 15px;
+        background: wt.has-hover ? #000000c0 : #00000090;
+        transform-scale: wt.pressed ? 0.88 : 1;
+        animate transform-scale { duration: 120ms; }
+        Icon { x: 6px; y: 6px; size: 18px; d: Icons.heart; tint: it.wished ? #ff5f8f : white; fill: it.wished ? #ff5f8f : transparent; }
+        wt := TouchArea { mouse-cursor: pointer; clicked => { Ui.wish-item(it.id); } }
+    }
     if it.fiber-only: Rectangle {
         x: 18px; y: 18px; width: fl.preferred-width + 30px; height: 22px; border-radius: 11px; background: #000000a0;
         FiberMark { x: 6px; y: 3px; size: 16px; }
@@ -303,8 +313,9 @@ component ShopCard inherits Rectangle {
         Text { text: it.desc; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; vertical-stretch: 1; }
         HorizontalLayout {
             spacing: 8px;
-            Text { text: it.owned ? "Gehört dir" : it.price; color: it.owned ? Theme.online : Theme.starlight; font-size: 15px; font-weight: 800; vertical-alignment: center; }
-            if !it.owned: Btn {
+            if soon: Text { text: it.wished ? "Auf deiner Wunschliste" : "Bald im Shop"; color: it.wished ? #ff8fb0 : Theme.mist; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+            if !soon: Text { text: it.owned ? "Gehört dir" : it.price; color: it.owned ? Theme.online : Theme.starlight; font-size: 15px; font-weight: 800; vertical-alignment: center; }
+            if !it.owned && !soon: Btn {
                 width: self.min-width;
                 kind: confirm ? "primary" : "ghost";
                 text: confirm ? "Bestätigen" : "Kaufen";

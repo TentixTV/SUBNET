@@ -17,7 +17,7 @@ import "fonts/pacifico.ttf";
 import "fonts/caveat.ttf";
 import "fonts/terminal.ttf";
 import "fonts/glitch.ttf";
-import { Theme } from "theme.slint";
+import { Theme, LiveSky } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
@@ -258,6 +258,7 @@ export component AppWindow inherits Window {
             y: 0;
             height: 36px;
             background: Theme.rail;
+            if Theme.live: LiveSky { strength: 0.3; }
             property <string> place:
                 Ui.overlay == "settings" ? "Einstellungen"
                 : Ui.overlay == "studio" ? "Status-Studio"

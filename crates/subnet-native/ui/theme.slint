@@ -9,7 +9,7 @@ export struct ThemePalette {
     orbit: color, nebula: color, link: color,
 }
 
-export struct ThemeInfo { id: string, name: string, swatch-a: color, swatch-b: color, swatch-c: color, light: bool }
+export struct ThemeInfo { id: string, name: string, swatch-a: color, swatch-b: color, swatch-c: color, light: bool, live: bool }
 
 export global Theme {
     // Set from Rust: the account's theme, text size, density and so on.
@@ -22,24 +22,52 @@ export global Theme {
     in-out property <bool> high-contrast;
     in-out property <bool> compact-messages;
     in-out property <bool> calm;
+    // the living themes are part of Fiber; without it they fall back to Mitternacht
+    in-out property <bool> fiber;
+    out property <bool> live: fiber && (mode == "aurora" || mode == "galaxy" || mode == "sunset" || mode == "synth");
+    out property <[color]> live-colors:
+        mode == "aurora" ? [#3ddc97, #8b5cff, #59e1d4]
+        : mode == "galaxy" ? [#ff4fd8, #7c4dff, #3fa7ff]
+        : mode == "sunset" ? [#ff8a3d, #ff4f9a, #8b5cff]
+        : [#ff3fd0, #3fd4ff, #ffd25e];
 
     out property <[ThemeInfo]> themes: [
-        { id: "night", name: "Mitternacht", swatch-a: #141120, swatch-b: #7c4dff, swatch-c: #b44cf2, light: false },
-        { id: "sakura", name: "Sakura", swatch-a: #1d1218, swatch-b: #ff6fae, swatch-c: #ffb3d6, light: false },
-        { id: "ocean", name: "Tiefsee", swatch-a: #0d1620, swatch-b: #3fa7ff, swatch-c: #59e1d4, light: false },
-        { id: "forest", name: "Wald", swatch-a: #101814, swatch-b: #48c78e, swatch-c: #b4e36b, light: false },
-        { id: "github-dark", name: "Code Dunkel", swatch-a: #0d1117, swatch-b: #2f81f7, swatch-c: #30363d, light: false },
-        { id: "github-dimmed", name: "Code Gedimmt", swatch-a: #22272e, swatch-b: #539bf5, swatch-c: #444c56, light: false },
-        { id: "candy", name: "Zuckerwatte", swatch-a: #ffffff, swatch-b: #ff5fa2, swatch-c: #ffd1e6, light: true },
-        { id: "milk", name: "Erdbeermilch", swatch-a: #fff6f9, swatch-b: #e8578f, swatch-c: #ffffff, light: true },
-        { id: "lavender", name: "Lavendel", swatch-a: #f6f3ff, swatch-b: #8b6cff, swatch-c: #e4dcff, light: true },
-        { id: "mint", name: "Minze", swatch-a: #f1fbf7, swatch-b: #1fa97a, swatch-c: #c9f1e1, light: true },
-        { id: "peach", name: "Pfirsich", swatch-a: #fff6ef, swatch-b: #f07b4f, swatch-c: #ffd9c4, light: true },
-        { id: "github-light", name: "Code Hell", swatch-a: #ffffff, swatch-b: #0969da, swatch-c: #d0d7de, light: true },
+        { id: "night", name: "Mitternacht", swatch-a: #141120, swatch-b: #7c4dff, swatch-c: #b44cf2, light: false, live: false },
+        { id: "sakura", name: "Sakura", swatch-a: #1d1218, swatch-b: #ff6fae, swatch-c: #ffb3d6, light: false, live: false },
+        { id: "ocean", name: "Tiefsee", swatch-a: #0d1620, swatch-b: #3fa7ff, swatch-c: #59e1d4, light: false, live: false },
+        { id: "forest", name: "Wald", swatch-a: #101814, swatch-b: #48c78e, swatch-c: #b4e36b, light: false, live: false },
+        { id: "github-dark", name: "Code Dunkel", swatch-a: #0d1117, swatch-b: #2f81f7, swatch-c: #30363d, light: false, live: false },
+        { id: "github-dimmed", name: "Code Gedimmt", swatch-a: #22272e, swatch-b: #539bf5, swatch-c: #444c56, light: false, live: false },
+        { id: "candy", name: "Zuckerwatte", swatch-a: #ffffff, swatch-b: #ff5fa2, swatch-c: #ffd1e6, light: true, live: false },
+        { id: "milk", name: "Erdbeermilch", swatch-a: #fff6f9, swatch-b: #e8578f, swatch-c: #ffffff, light: true, live: false },
+        { id: "lavender", name: "Lavendel", swatch-a: #f6f3ff, swatch-b: #8b6cff, swatch-c: #e4dcff, light: true, live: false },
+        { id: "mint", name: "Minze", swatch-a: #f1fbf7, swatch-b: #1fa97a, swatch-c: #c9f1e1, light: true, live: false },
+        { id: "peach", name: "Pfirsich", swatch-a: #fff6ef, swatch-b: #f07b4f, swatch-c: #ffd9c4, light: true, live: false },
+        { id: "github-light", name: "Code Hell", swatch-a: #ffffff, swatch-b: #0969da, swatch-c: #d0d7de, light: true, live: false },
+        { id: "aurora", name: "Polarlicht", swatch-a: #07130f, swatch-b: #3ddc97, swatch-c: #8b5cff, light: false, live: true },
+        { id: "galaxy", name: "Galaxie", swatch-a: #0c0818, swatch-b: #ff4fd8, swatch-c: #3fa7ff, light: false, live: true },
+        { id: "sunset", name: "Abendrot", swatch-a: #160c10, swatch-b: #ff8a3d, swatch-c: #ff4f9a, light: false, live: true },
+        { id: "synth", name: "Synthwave", swatch-a: #10091c, swatch-b: #ff3fd0, swatch-c: #3fd4ff, light: false, live: true },
     ];
 
     property <ThemePalette> p:
-        mode == "sakura" ? {
+        live && mode == "aurora" ? {
+            light: false, ink: #050d0a, rail: #040b08, side: #08130f, main: #0b1813, raised: #11221b, float: #142820,
+            hover: #c8ffe60f, active: #3ddc9726, dusk: #0a1510, haze: #15281f, line: #c8ffe617, line-strong: #c8ffe62e,
+            starlight: #ecfff6, mist: #8fb3a4, mist-dim: #5e8273, orbit: #3ddc97, nebula: #8b5cff, link: #7fe8c0 }
+        : live && mode == "galaxy" ? {
+            light: false, ink: #08051a, rail: #060414, side: #0c0820, main: #100b28, raised: #181136, float: #1c143e,
+            hover: #e6c8ff10, active: #ff4fd826, dusk: #0e0924, haze: #1e1640, line: #e6c8ff17, line-strong: #e6c8ff2e,
+            starlight: #f6efff, mist: #a69bc8, mist-dim: #6f6593, orbit: #ff4fd8, nebula: #7c4dff, link: #8fc4ff }
+        : live && mode == "sunset" ? {
+            light: false, ink: #110809, rail: #0e0607, side: #170b0e, main: #1d0e12, raised: #28141a, float: #2e171e,
+            hover: #ffd8c80f, active: #ff8a3d26, dusk: #190c10, haze: #2c1820, line: #ffd8c817, line-strong: #ffd8c82e,
+            starlight: #fff2ec, mist: #c49f9a, mist-dim: #8c6a68, orbit: #ff8a3d, nebula: #ff4f9a, link: #ffb27f }
+        : live && mode == "synth" ? {
+            light: false, ink: #0b0614, rail: #090510, side: #0f0819, main: #140b21, raised: #1d112f, float: #221436,
+            hover: #f0c8ff10, active: #ff3fd026, dusk: #120a1e, haze: #24163a, line: #f0c8ff17, line-strong: #f0c8ff2e,
+            starlight: #fbefff, mist: #b09cc4, mist-dim: #75658c, orbit: #ff3fd0, nebula: #3fd4ff, link: #7fe4ff }
+        : mode == "sakura" ? {
             light: false, ink: #120b10, rail: #110a0e, side: #180f15, main: #1d1218, raised: #26171f, float: #2b1a24,
             hover: #ffc0dc10, active: #ff6fae26, dusk: #1a1016, haze: #2a1922, line: #ffc0dc17, line-strong: #ffc0dc2e,
             starlight: #fff0f6, mist: #c29bb0, mist-dim: #8a6878, orbit: #ff6fae, nebula: #ffb3d6, link: #ff9fca }
@@ -141,5 +169,20 @@ export global Theme {
         if kind == "offline" { return offline; }
         if kind == "custom" { return nebula; }
         return online;
+    }
+}
+
+// The light of a living theme: soft colour clouds that drift slowly.
+export component LiveSky inherits Rectangle {
+    in property <float> strength: 0.35;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    clip: true;
+    for c[i] in Theme.live-colors: Rectangle {
+        property <length> d: max(root.width, root.height) * 1.1;
+        width: d;
+        height: d;
+        x: root.width * (0.5 + 0.45 * Math.sin(t * (0.004 + i * 0.0013) * 1deg + i * 120deg)) - d / 2;
+        y: root.height * (0.5 + 0.5 * Math.cos(t * (0.003 + i * 0.0011) * 1deg + i * 90deg)) - d / 2;
+        background: @radial-gradient(circle, c.with-alpha(root.strength) 0%, c.with-alpha(0) 60%);
     }
 }

@@ -98,7 +98,32 @@ export component RarityFrame inherits Rectangle {
     property <int> level: rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
     property <color> tone: Rarity.tone(rarity);
     property <color> light: tone.mix(white, 0.35);
-    property <float> clock: live && !Theme.calm && level >= 4 ? animation-tick() / 1ms : 0;
+    property <float> clock: live && !Theme.calm && level >= 3 ? animation-tick() / 1ms : 0;
+    // light that falls in from the top edge: barely there at Episch, a whole sky at Kosmisch
+    if level >= 3: Rectangle {
+        border-radius: r;
+        background: @linear-gradient(180deg, tone.with-alpha(0.08 * (level - 2)) 0%, tone.with-alpha(0) 38%);
+    }
+    if level >= 3: Rectangle {
+        property <length> d: root.width * (0.5 + 0.1 * level);
+        x: (root.width - d) / 2; y: -d * 0.62; width: d; height: d;
+        background: @radial-gradient(circle, light.with-alpha(0.06 * (level - 1) * (0.8 + 0.2 * Math.sin(clock * 0.09deg))) 0%, tone.with-alpha(0) 70%);
+    }
+    // a sheen that sweeps across now and then
+    if level >= 5 && clock > 0: Rectangle {
+        property <float> p: Math.mod(clock / (level == 6 ? 3600 : 5200), 1);
+        x: (root.width + 240px) * p * 1.6 - 240px; y: -40px; width: 90px; height: root.height + 80px;
+        transform-rotation: 20deg;
+        background: @linear-gradient(90deg, #ffffff00 0%, light.with-alpha(0.22) 50%, #ffffff00 100%);
+        opacity: p < 0.62 ? 1 : 0;
+    }
+    // Kosmisch: a second edge in every colour, drifting the other way
+    if level == 6: Rectangle {
+        x: 4px; y: 4px; width: root.width - 8px; height: root.height - 8px;
+        border-radius: r - 3px; border-width: 1px;
+        border-color: @linear-gradient(-clock * 0.06deg, #ff7fdc 0%, #6ff0ff 33%, #ffe08a 66%, #ff7fdc 100%);
+        opacity: 0.7;
+    }
     Rectangle {
         border-radius: r;
         border-width: level >= 3 ? 2px : 1px;
@@ -106,12 +131,12 @@ export component RarityFrame inherits Rectangle {
             : level == 6 ? @linear-gradient(clock * 0.04deg, #6ff0ff 0%, #a77bff 30%, #ff7fdc 55%, #ffe08a 78%, #6ff0ff 100%)
             : @linear-gradient(160deg, light 0%, tone.darker(45%) 30%, tone 50%, tone.darker(45%) 70%, light 100%);
     }
-    if level >= 4: Rectangle {
+    if level >= 4 && level < 6: Rectangle {
         x: 5px; y: 5px; width: root.width - 10px; height: root.height - 10px;
         border-radius: r - 4px; border-width: 1px; border-color: tone.with-alpha(0.4);
     }
     // lights that run along the edge
-    for i in (clock > 0 ? (level - 3) * 6 : 0): Rectangle {
+    for i in (clock > 0 && level >= 4 ? (level - 3) * 6 : 0): Rectangle {
         property <int> line: Math.floor(i / 6);
         property <length> way: 2 * (root.width + root.height);
         property <length> at: Math.mod(clock / 5200 + line / (level - 3) - Math.mod(i, 6) * 0.008, 1) * way;

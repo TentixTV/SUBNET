@@ -881,6 +881,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
         }
     }
     fill_wallet(&g, &me, &data);
+    ui.global::<Theme>().set_fiber(has_fiber(&data));
     let all_badges = arrange(profile_badges(&me, &data, &mine), &data.profile.badge_order, &data.profile.badge_hidden);
     push_shown(app, &data, &all_badges);
     g.set_badge_arrange(keep(g.get_badge_arrange(), all_badges.clone()));
@@ -2801,10 +2802,13 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
                 fiber_only: i.fiber_only,
                 owned: w.inventory.iter().any(|x| x == i.id),
                 slot: wallet::SHOP.iter().take_while(|x| x.id != i.id).filter(|x| x.kind == i.kind).count() as i32,
+                wished: w.wishlist.iter().any(|x| x == i.id),
+                wslot: wallet::SHOP.iter().take_while(|x| x.id != i.id).filter(|x| w.wishlist.iter().any(|y| y == x.id)).count() as i32,
             })
             .collect(),
     ));
     g.set_shop_owned_count(w.inventory.len() as i32);
+    g.set_wish_count(w.wishlist.iter().filter(|id| wallet::item(id).is_some()).count() as i32);
     g.set_equipped(w.equipped.clone().unwrap_or_default().into());
     g.set_pay_methods(model(w.payment_methods.iter().map(|m| SharedString::from(m.as_str())).collect()));
     let progress = wallet::quest_progress(d);
@@ -7005,6 +7009,18 @@ fn main() -> Result<(), slint::PlatformError> {
         if let (true, Some(v)) = (ok, shown) {
             reveal(&ui, v["g"].as_str().unwrap_or(""), &v, "Vom SUBNET-Team");
         }
+    });
+    on!(ui, app, on_wish_item, |ui, app, id| {
+        let id = id.to_string();
+        if wallet::item(&id).is_none() {
+            return;
+        }
+        let _ = app.update(move |d, _| {
+            let l = &mut d.wallet.wishlist;
+            if let Some(i) = l.iter().position(|x| *x == id) { l.remove(i); } else { l.push(id); }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
     });
     on!(ui, app, on_buy_item, |ui, app, id| {
         let g = ui.global::<Ui>();

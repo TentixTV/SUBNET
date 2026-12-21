@@ -6,6 +6,7 @@ import { FriendItem, NetServer } from "types.slint";
 import { FiberPlans } from "fiber.slint";
 import { FiberMark, ShardMark, ShardPill, ServerMark } from "marks.slint";
 import { FriendRow, ActivityCard } from "social.slint";
+import { ShopCard } from "billing.slint";
 
 component Tab inherits Rectangle {
     in property <string> text;
@@ -468,7 +469,23 @@ component ShardShop inherits Rectangle {
                     Rectangle { x: 16px; y: 16px; width: 30px; height: 30px; border-radius: 10px; background: it.c.with-alpha(0.18); ShardMark { x: 6px; y: 6px; size: 18px; tint: it.c; still: true; } }
                     Text { x: 16px; y: 56px; text: it.t; color: Theme.starlight; font-size: 14.5px; font-weight: 800; }
                     Text { x: 16px; y: 80px; width: parent.width - 32px; text: it.d; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
-                    Rectangle { x: parent.width - 70px; y: 18px; width: 56px; height: 20px; border-radius: 10px; background: #ffffff10; Text { text: "Bald"; color: Theme.mist; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                    Rectangle { x: parent.width - 70px; y: 18px; width: 56px; height: 20px; border-radius: 10px; background: it.c.with-alpha(0.14); border-width: 1px; border-color: it.c.with-alpha(0.4); Text { text: "Bald"; color: it.c.mix(white, 0.5); font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                }
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                Text { text: "Schon mal reinschauen"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 800; vertical-alignment: center; }
+                Text { text: Ui.wish-count > 0 ? Ui.wish-count + " auf deiner Wunschliste" : "Mit dem Herz merkst du dir, was du willst."; color: Ui.wish-count > 0 ? #ff8fb0 : Theme.mist; font-size: 13px; horizontal-alignment: right; vertical-alignment: center; }
+            }
+            Rectangle {
+                property <length> cw: (self.width - 2 * 14px) / 3;
+                height: Math.ceil(Ui.shop.length / 3) * 300px - 14px;
+                for it[i] in Ui.shop: ShopCard {
+                    it: it;
+                    soon: true;
+                    width: cw;
+                    x: Math.mod(i, 3) * (cw + 14px);
+                    y: Math.floor(i / 3) * 300px;
                 }
             }
         }
