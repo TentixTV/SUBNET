@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-38-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-39-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.013**](docs/changelog/v0.4.013.md) | 21.12.2026 | Rubbeln wie echt |
 | klein | [**v0.4.012**](docs/changelog/v0.4.012.md) | 21.12.2026 | Fiber, Shop und Wunschliste |
 | klein | [**v0.4.011**](docs/changelog/v0.4.011.md) | 21.12.2026 | Große Momente |
 | klein | [**v0.4.010**](docs/changelog/v0.4.010.md) | 21.12.2026 | Dein Profil, wie du es willst |
@@ -152,6 +153,17 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.013](docs/changelog/v0.4.013.md)
+
+### Rubbellos
+- Das Silber ist jetzt eine **echte Schicht**: Die Münze rubbelt sie weich weg, mit unruhigem Rand und kleinen Resten, wie bei einem Los aus Papier. Keine Vierecke mehr.
+- Auch schnelle Striche bleiben eine durchgehende Spur. Ist gut die Hälfte frei, blendet der Rest aus.
+
+### Wenn du etwas bekommst
+- Die Karten sind **neu gestaltet**: Sie schwingen von unten herein. Hinter dem Zeichen atmen Lichtstrahlen, Funken steigen auf, und ein Glanz läuft darüber, sobald die Karte landet und wenn du mit der Maus drauf zeigst.
+- Jede Karte sagt oben, **was** es ist: Neuer Rang, Abzeichen, Fiber, Uplinks, Guthaben, Team, Verwarnung.
+- Hinter den Karten leuchtet ein Licht in ihrer Farbe.
 
 ## [v0.4.012](docs/changelog/v0.4.012.md)
 

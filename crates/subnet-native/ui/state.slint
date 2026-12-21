@@ -344,6 +344,9 @@ export global Ui {
     callback redeem-gift(string);
     callback buy-item(string);
     callback wish-item(string);
+    callback scratch-reset() -> image;
+    callback scratch-rub(float, float, bool) -> image;
+    callback scratch-cleared() -> float;
     in-out property <int> wish-count;
     callback subscribe(string);
     callback claim-quest(string);

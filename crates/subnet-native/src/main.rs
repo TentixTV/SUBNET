@@ -17,6 +17,7 @@ mod view;
 mod tray;
 mod wallet;
 mod tier_art;
+mod scratch;
 mod gifs;
 mod emojigg;
 mod camera;
@@ -8103,6 +8104,9 @@ fn main() -> Result<(), slint::PlatformError> {
     g.on_intro_trail(intro::trail);
     g.on_crisp(|img, px| wallet::crisp(img, px));
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());
+    g.on_scratch_reset(scratch::reset);
+    g.on_scratch_rub(|x, y, start| scratch::rub(x, y, start));
+    g.on_scratch_cleared(scratch::cleared);
     g.on_badge_card(|id, rarity| tier_art::card(&id, &rarity).map(wallet::picture).unwrap_or_default());
     devshot::start(&ui);
     let _tray = tray::start(&ui);

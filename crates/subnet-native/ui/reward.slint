@@ -27,42 +27,81 @@ component Burst inherits Rectangle {
     }
 }
 
-// One thing you got: a card that pops in and lifts when you point at it.
+// One thing you got: a card that swings up into place, light breathing behind its sign,
+// a sheen running over it once it lands and again when you point at it.
 component NoticeCard inherits Rectangle {
     in property <NoticeItem> n;
     in property <bool> on;
     property <bool> bad: n.kind == "warn" || n.kind == "down" || n.kind == "ban";
-    width: 220px;
-    height: 300px;
-    border-radius: 22px;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    property <duration> since;
+    changed on => { since = animation-tick(); }
+    property <float> sweep: Theme.calm ? 1 : Math.min(1, (animation-tick() - since - 350ms) / 900ms);
+    property <string> label: n.kind == "fiber" ? "FIBER" : n.kind == "uplinks" ? "UPLINKS" : n.kind == "credit" ? "GUTHABEN"
+        : n.kind == "warn" ? "VERWARNUNG" : n.kind == "down" ? "RANG" : n.kind == "up" ? "NEUER RANG" : n.kind == "team" ? "TEAM"
+        : n.kind == "ban" ? "SPERRE" : n.badge != "" ? "ABZEICHEN" : "GESCHENK";
+    width: 236px;
+    height: 326px;
+    border-radius: 24px;
     clip: true;
     opacity: on ? 1 : 0;
-    transform-origin: { x: self.width / 2, y: self.height / 2 };
-    transform-scale: !on ? 0.6 : (t.has-hover ? 1.07 : 1);
-    animate opacity { duration: 260ms; }
-    animate transform-scale { duration: 320ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
-    background: @linear-gradient(160deg, n.tone.brighter(35%) 0%, n.tone.darker(10%) 55%, n.tone.darker(55%) 100%);
-    drop-shadow-blur: t.has-hover ? 40px : 22px;
-    drop-shadow-color: n.tone.with-alpha(0.55);
-    // soft glow behind the sign
-    Rectangle { x: (parent.width - 170px) / 2; y: 22px; width: 170px; height: 170px; border-radius: 85px; background: @radial-gradient(circle, #ffffff55 0%, #ffffff00 70%); }
-    Burst { y: 20px; height: 170px; go: on && !bad; tint: n.tone.brighter(60%); reach: 110px; }
-    if n.badge != "": BadgeIcon { x: (parent.width - 96px) / 2; y: 60px; size: 96px; id: n.badge; live: true; }
+    transform-origin: { x: self.width / 2, y: self.height };
+    transform-scale: !on ? 0.7 : (ta.has-hover ? 1.06 : 1);
+    transform-rotation: on ? 0deg : -9deg;
+    animate opacity { duration: 300ms; }
+    animate transform-scale, transform-rotation { duration: 520ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    background: bad ? @linear-gradient(165deg, n.tone.darker(5%) 0%, n.tone.darker(55%) 60%, #0c0610 100%)
+        : @linear-gradient(165deg, n.tone.brighter(45%) 0%, n.tone 38%, n.tone.darker(60%) 100%);
+    drop-shadow-blur: ta.has-hover ? 48px : 26px;
+    drop-shadow-color: n.tone.with-alpha(0.6);
+    // rays standing behind the sign, breathing
+    for i in (bad ? 0 : 12): Rectangle {
+        x: root.width / 2 - 1.5px; y: 108px - 150px; width: 3px; height: 150px;
+        transform-origin: { x: 1.5px, y: 150px };
+        transform-rotation: i * 30deg + 15deg * Math.sin(t * 0.01deg);
+        background: @linear-gradient(0deg, #ffffff00 0%, #ffffff00 30%, #ffffff.with-alpha(0.22 + 0.12 * Math.sin(t * 0.12deg + i * 60deg)) 100%);
+    }
+    Rectangle {
+        x: (parent.width - 190px) / 2; y: 13px; width: 190px; height: 190px; border-radius: 95px;
+        background: @radial-gradient(circle, #ffffff.with-alpha(bad ? 0.18 : 0.5 + 0.1 * Math.sin(t * 0.15deg)) 0%, #ffffff00 68%);
+    }
+    // sparkles drifting up
+    for i in (bad ? 0 : 10): Rectangle {
+        property <float> ph: Math.mod(t / (2600 + i * 290) + i * 0.31, 1);
+        x: 20px + Math.mod(i * 53, 196) * 1px; y: root.height * (0.95 - 0.9 * ph);
+        width: Math.mod(i, 3) == 0 ? 4px : 2.5px; height: self.width; border-radius: self.width / 2;
+        background: white; opacity: 0.8 * Math.sin(ph * 180deg);
+    }
+    Burst { y: 20px; height: 176px; go: on && !bad; tint: n.tone.brighter(60%); reach: 120px; }
+    if n.badge != "": BadgeIcon { x: (parent.width - 104px) / 2; y: 56px + 4px * Math.sin(t * 0.09deg); size: 104px; id: n.badge; live: true; }
     if n.badge == "": Rectangle {
-        x: (parent.width - 96px) / 2; y: 60px; width: 96px; height: 96px; border-radius: 48px;
-        background: #ffffff26;
+        x: (parent.width - 100px) / 2; y: 56px + 4px * Math.sin(t * 0.09deg); width: 100px; height: 100px; border-radius: 50px;
+        background: @linear-gradient(160deg, #ffffff40 0%, #ffffff10 100%);
         border-width: 2px;
-        border-color: #ffffff55;
+        border-color: #ffffff70;
+        drop-shadow-blur: 18px; drop-shadow-color: #00000040;
         Icon {
-            size: 48px; tint: white; stroke-width: 2.2px;
+            size: 50px; tint: white; stroke-width: 2.2px;
             d: n.kind == "fiber" ? Icons.fiber : n.kind == "uplinks" ? Icons.rocket : n.kind == "credit" ? Icons.coin
                 : n.kind == "warn" ? Icons.info : n.kind == "down" ? Icons.shield : n.kind == "up" ? Icons.sparkles
                 : n.kind == "bug" ? Icons.bug : n.kind == "team" ? Icons.key : n.kind == "ban" ? Icons.hammer : Icons.gift;
         }
     }
-    Text { x: 16px; y: 182px; width: parent.width - 32px; text: n.title; color: white; font-family: Theme.display; font-size: 19px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
-    Text { x: 18px; y: 232px; width: parent.width - 36px; height: 56px; text: n.detail; color: #ffffffd0; font-size: 12.5px; horizontal-alignment: center; wrap: word-wrap; overflow: elide; }
-    t := TouchArea { }
+    Rectangle {
+        x: (parent.width - self.width) / 2; y: 178px; width: lb.preferred-width + 20px; height: 20px; border-radius: 10px;
+        background: #00000040; border-width: 1px; border-color: #ffffff45;
+        lb := Text { x: 10px; height: parent.height; text: label; color: white; font-size: 10.5px; font-weight: 900; letter-spacing: 1.5px; vertical-alignment: center; }
+    }
+    Text { x: 16px; y: 206px; width: parent.width - 32px; text: n.title; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+    Text { x: 18px; y: 258px; width: parent.width - 36px; height: 58px; text: n.detail; color: #ffffffd8; font-size: 12.5px; horizontal-alignment: center; wrap: word-wrap; overflow: elide; }
+    // the glass edge, and the sheen
+    Rectangle { border-radius: 24px; border-width: 1.5px; border-color: @linear-gradient(170deg, #ffffffa0 0%, #ffffff18 40%, #ffffff10 70%, #ffffff50 100%); }
+    if sweep > 0 && sweep < 1: Rectangle {
+        x: (root.width + 260px) * sweep - 200px; y: -60px; width: 70px; height: root.height + 120px;
+        transform-rotation: 18deg;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff60 50%, #ffffff00 100%);
+    }
+    ta := TouchArea { changed has-hover => { if self.has-hover { since = animation-tick() - 350ms; } } }
 }
 
 // Everything that just came in, one card after another; Ui.notices empties it.
@@ -72,6 +111,11 @@ export component NoticeShow inherits Rectangle {
     background: #05030bd8;
     TouchArea { }
     Timer { interval: 420ms; running: shown < Ui.notices.length; triggered => { shown += 1; } }
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    Rectangle {
+        x: (parent.width - 900px) / 2; y: (parent.height - 700px) / 2; width: 900px; height: 700px;
+        background: @radial-gradient(circle, (bad ? #ff5f6d : Ui.notices.length > 0 ? Ui.notices[0].tone : #7c4dff).with-alpha(0.22 + 0.05 * Math.sin(t * 0.08deg)) 0%, #00000000 65%);
+    }
     VerticalLayout {
         alignment: center;
         spacing: 26px;
@@ -95,27 +139,12 @@ export component NoticeShow inherits Rectangle {
     }
 }
 
-// One bit of the silver layer; it goes once the coin passes over it.
-component ScratchBit inherits Rectangle {
-    in property <length> cx;
-    in property <length> cy;
-    in property <bool> down;
-    in property <bool> all;
-    out property <bool> gone;
-    callback cleared();
-    property <bool> hit: down && cx > self.x - 16px && cx < self.x + self.width + 16px && cy > self.y - 16px && cy < self.y + self.height + 16px;
-    changed hit => { if hit && !gone { gone = true; root.cleared(); } }
-    background: #c6c3d4;
-    opacity: gone || all ? 0 : 1;
-    animate opacity { duration: 160ms; }
-}
-
 // Credit you got: a voucher you scratch free with a coin.
 export component ScratchShow inherits Rectangle {
-    property <int> cols: 16;
-    property <int> rows: 7;
-    property <int> cleared;
-    property <bool> open: cleared > cols * rows * 0.55;
+    property <image> silver;
+    property <float> cleared;
+    property <bool> open: cleared > 0.5;
+    init => { silver = Ui.scratch-reset(); }
     background: #05030bd8;
     TouchArea { }
     VerticalLayout {
@@ -136,18 +165,26 @@ export component ScratchShow inherits Rectangle {
                 Burst { go: open; reach: 220px; }
                 // the silver layer
                 layer := Rectangle {
-                    x: 0; y: 0; width: parent.width; height: parent.height;
-                    for i in cols * rows: ScratchBit {
-                        x: Math.mod(i, cols) * (layer.width / cols);
-                        y: Math.floor(i / cols) * (layer.height / rows);
-                        width: layer.width / cols + 1px;
-                        height: layer.height / rows + 1px;
-                        cx: ta.mouse-x; cy: ta.mouse-y; down: ta.pressed; all: open;
-                        cleared => { root.cleared += 1; }
-                    }
-                    if cleared == 0: Text { width: parent.width; height: parent.height; text: "Hier rubbeln"; color: #6b6680; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    opacity: open ? 0 : 1;
+                    animate opacity { duration: 600ms; easing: ease-out; }
+                    Image { width: parent.width; height: parent.height; source: silver; image-fit: fill; }
+                    Text { width: parent.width; height: parent.height; text: "Hier rubbeln"; color: #6b6680; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; opacity: cleared > 0 ? 0 : 1; animate opacity { duration: 300ms; } }
                 }
-                ta := TouchArea { mouse-cursor: open ? default : none; }
+                ta := TouchArea {
+                    mouse-cursor: open ? default : none;
+                    pointer-event(e) => {
+                        if !open && e.kind == PointerEventKind.down {
+                            silver = Ui.scratch-rub(self.mouse-x / 1px, self.mouse-y / 1px, true);
+                            cleared = Ui.scratch-cleared();
+                        }
+                    }
+                    moved => {
+                        if !open && self.pressed {
+                            silver = Ui.scratch-rub(self.mouse-x / 1px, self.mouse-y / 1px, false);
+                            cleared = Ui.scratch-cleared();
+                        }
+                    }
+                }
                 // the coin follows the mouse
                 if !open && ta.has-hover: Rectangle {
                     x: ta.mouse-x - 22px; y: ta.mouse-y - 22px; width: 44px; height: 44px; border-radius: 22px;
