@@ -156,6 +156,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
     } else if let (true, Ok(theirs)) = (app.accounts.get(&f.id).is_ok(), app.data.load(&f.id)) {
         // Another account on this PC: its picture and status.
         it.status = with_emoji(&theirs.profile).into();
+        it.status_gg = theirs.profile.status_emoji.strip_prefix("gg:").unwrap_or_default().into();
         if !theirs.profile.accent_color.is_empty() {
             it.accent = view::color(&theirs.profile.accent_color);
         }
@@ -216,6 +217,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
         presence: code.into(),
         presence_label: view::presence_label(kind, d).into(),
         status: with_emoji(&d.profile).into(),
+        status_gg: d.profile.status_emoji.strip_prefix("gg:").unwrap_or_default().into(),
         state: "friend".into(),
         me: true,
         badges,

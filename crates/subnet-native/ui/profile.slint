@@ -55,9 +55,41 @@ export component StatusPage inherits VerticalLayout {
 }
 
 
+// Your profile as others will see it, with what you have not saved yet.
+component PreviewCard inherits VerticalLayout {
+    width: 340px;
+    spacing: 8px;
+    alignment: start;
+            FormLabel { text: "Vorschau"; }
+    Rectangle {
+        width: 340px;
+        height: 600px;
+        border-radius: 18px;
+        border-width: 1px;
+        border-color: Theme.line;
+        clip: true;
+        ProfileSide {
+            height: parent.height;
+            f: Ui.me-item;
+            preview: true;
+            editable: true;
+            name: Ui.d-name; bio: Ui.d-bio; status: Ui.d-status; pronouns: Ui.d-pronouns;
+            accent: Ui.d-accent; accent2: Ui.d-accent2; grad: Ui.d-grad;
+            font: Ui.d-font; frame: Ui.d-frame;
+            has-image: Ui.d-has-avatar; img: Ui.d-avatar; anim: Ui.d-anim; anim-ms: Ui.d-anim-ms;
+            has-banner: Ui.d-has-banner; banner: Ui.d-banner; banim: Ui.d-banim; banim-ms: Ui.d-banim-ms;
+            pick-avatar => { Ui.ap-open(); }
+            pick-banner => { Ui.draft-pick("banner"); }
+        }
+    }
+}
+
 export component ProfilePage inherits Rectangle {
     property <bool> own-color;
     property <bool> own-color2;
+    property <bool> emote-open;
+    // too narrow for both side by side: the preview goes on top
+    property <bool> narrow: self.width < 980px;
     height: max(row.preferred-height, 10px) + (Ui.d-dirty ? 80px : 0px);
     row := HorizontalLayout {
         y: 0;
@@ -67,6 +99,8 @@ export component ProfilePage inherits Rectangle {
         VerticalLayout {
             spacing: 0px;
             horizontal-stretch: 1;
+            if root.narrow: PreviewCard { }
+            if root.narrow: Rectangle { height: 20px; }
             Section {
                 sid: "p-name"; first: true; title: "Name & Pronomen";
                 FormLabel { text: "Anzeigename"; }
@@ -245,7 +279,7 @@ export component ProfilePage inherits Rectangle {
             }
             Section {
                 sid: "p-bio"; prev: "p-status"; title: "Über mich";
-                hint: "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code` und Links gehen.";
+                hint: "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen.";
                 HorizontalLayout {
                     spacing: 2px;
                     alignment: start;
@@ -254,8 +288,33 @@ export component ProfilePage inherits Rectangle {
                     BioTool { label: "S"; clicked => { Ui.d-bio += "~~weg~~"; } }
                     BioTool { label: "</>"; clicked => { Ui.d-bio += "`code`"; } }
                     BioTool { label: "Link"; clicked => { Ui.d-bio += "[Text](https://)"; } }
+                    if Ui.emoji-packs.length > 0: BioTool { label: "Emote"; clicked => { emote-open = !emote-open; } }
                     Rectangle { horizontal-stretch: 1; }
                     Text { text: (1000 - Ui.d-bio.character-count) + " übrig"; color: Ui.d-bio.character-count > 1000 ? Theme.danger : Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+                }
+                if emote-open: Rectangle {
+                    height: min(200px, el.preferred-height + 16px);
+                    border-radius: 10px;
+                    background: Theme.raised;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    Flickable {
+                        x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px;
+                        content-height: el.preferred-height;
+                        el := VerticalLayout {
+                            for p in Ui.emoji-packs: VerticalLayout {
+                                Text { height: 22px; text: p.name; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                                FlexboxLayout {
+                                    for oe in p.items: Rectangle {
+                                        width: 36px; height: 36px; border-radius: 8px;
+                                        background: ot.has-hover ? Theme.hover : transparent;
+                                        Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
+                                        ot := TouchArea { mouse-cursor: pointer; clicked => { Ui.d-bio += "{e:" + oe.slug + "}"; } }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 Rectangle { height: 6px; }
                 Rectangle {
@@ -300,32 +359,6 @@ export component ProfilePage inherits Rectangle {
                 StatusPage { }
             }
         }
-        VerticalLayout {
-            width: 340px;
-            spacing: 8px;
-            alignment: start;
-            FormLabel { text: "Vorschau"; }
-            Rectangle {
-                width: 340px;
-                height: 600px;
-                border-radius: 18px;
-                border-width: 1px;
-                border-color: Theme.line;
-                clip: true;
-                ProfileSide {
-                    height: parent.height;
-                    f: Ui.me-item;
-                    preview: true;
-                    editable: true;
-                    name: Ui.d-name; bio: Ui.d-bio; status: Ui.d-status; pronouns: Ui.d-pronouns;
-                    accent: Ui.d-accent; accent2: Ui.d-accent2; grad: Ui.d-grad;
-                    font: Ui.d-font; frame: Ui.d-frame;
-                    has-image: Ui.d-has-avatar; img: Ui.d-avatar; anim: Ui.d-anim; anim-ms: Ui.d-anim-ms;
-                    has-banner: Ui.d-has-banner; banner: Ui.d-banner; banim: Ui.d-banim; banim-ms: Ui.d-banim-ms;
-                    pick-avatar => { Ui.ap-open(); }
-                    pick-banner => { Ui.draft-pick("banner"); }
-                }
-            }
-        }
+        if !root.narrow: PreviewCard { }
     }
 }

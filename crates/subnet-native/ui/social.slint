@@ -3,6 +3,7 @@ import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
+import { BioText } from "profileside.slint";
 import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
@@ -256,7 +257,7 @@ export component UserCard inherits Rectangle {
             HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; } if f.test: Text { text: "  •  Testfreund"; color: Theme.starlight; font-size: 14px; } }
             if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 4px; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
             Rectangle { height: 6px; }
-            if f.bio != "": StyledText { text: Ui.rich(f.bio); default-color: Theme.starlight; default-font-size: 13.5px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
+            if f.bio != "": BioText { text: f.bio; }
             if f.bio == "": Text { text: "Hier gibt es noch nichts zu sehen."; color: Theme.mist; font-size: 13.5px; font-italic: true; }
             if f.act-kind != "": Rectangle { height: 8px; }
             if f.act-kind != "": ActivityCard { compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
@@ -317,9 +318,9 @@ export component DmProfile inherits Rectangle {
                 Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
                 if f.frame != "": AvatarFrame { x: 16px - 84px * 0.12; y: 66px - 84px * 0.12; size: 84px; kind: f.frame; }
             }
-            if f.status != "": Rectangle {
+            if f.status != "" || f.status-gg != "": Rectangle {
                 height: 0px;
-                StatusBubble { x: 116px; y: 6px; text: f.status; max-w: parent.width - 128px; }
+                StatusBubble { x: 116px; y: 6px; text: f.status; gg: f.status-gg; max-w: parent.width - 128px; }
             }
             VerticalLayout {
                 padding: 16px;

@@ -307,6 +307,37 @@ fn gg_image(app: &App, data: &UserData, slug: &str) -> Option<Image> {
     None
 }
 
+/// A bio cut into words and emotes ("{e:slug}"); empty when it has none, so the markdown view is used.
+fn bio_parts(text: &str, img: impl Fn(&str) -> Option<Image>) -> Vec<BioPart> {
+    if !text.contains("{e:") {
+        return Vec::new();
+    }
+    let word = |w: &str| BioPart { text: w.into(), ..Default::default() };
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("{e:") {
+        out.extend(rest[..i].split_whitespace().map(word));
+        let tail = &rest[i + 3..];
+        let Some(j) = tail.find('}') else { rest = &rest[i..]; break };
+        let slug = &tail[..j];
+        match img(slug) {
+            Some(img) => out.push(BioPart { gg: true, img, ..Default::default() }),
+            None => out.push(word(&rest[i..i + 4 + j])),
+        }
+        rest = &tail[j + 1..];
+    }
+    out.extend(rest.split_whitespace().map(word));
+    out
+}
+
+/// An emote's picture for the UI, while the app is free to look.
+fn emote_now(slug: &str) -> Option<Image> {
+    let a = APP.with(|a| a.borrow().clone())?;
+    let app = a.try_borrow().ok()?;
+    let data = app.data()?;
+    gg_image(&app, &data, slug)
+}
+
 /// The frames of a GIF profile picture or banner; empty for a still picture.
 fn moving(app: &App, file: &Option<String>) -> (ModelRc<Image>, i32) {
     let Some(name) = file.as_ref().filter(|f| f.ends_with(".gif")) else { return (ModelRc::default(), 0) };
@@ -3649,6 +3680,8 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let ui = AppWindow::new()?;
     WIN.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
+    ui.global::<Ui>().on_bio_parts(|t| model(bio_parts(&t, emote_now)));
+    ui.global::<Ui>().on_emote(|s| emote_now(&s).unwrap_or_default());
     all_signs();
     start_update_check(&ui);
     {
@@ -7859,6 +7892,14 @@ fn main() -> Result<(), slint::PlatformError> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn bio_emotes_split_into_words() {
+        let img = |s: &str| (s == "cat").then(slint::Image::default);
+        assert!(super::bio_parts("nur Text", img).is_empty());
+        let p = super::bio_parts("hallo {e:cat} du {e:nix} {e:", img);
+        let words: Vec<(String, bool)> = p.iter().map(|b| (b.text.to_string(), b.gg)).collect();
+        assert_eq!(words, [("hallo".into(), false), ("".into(), true), ("du".into(), false), ("{e:nix}".into(), false), ("{e:".into(), false)]);
+    }
     #[test]
     fn windows_start_in_the_middle() {
         assert_eq!(super::centered((3440.0, 1440.0, 1.0), 600.0, 800.0), (1420, 320, 600, 800));

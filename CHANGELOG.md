@@ -174,6 +174,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 - Server können jetzt **bis zu 50 eigene Emojis** von emoji.gg haben. Du stellst sie in den Servereinstellungen unter Emojis ein.
 - Die Emoji-Auswahl hat links eine Leiste mit deinen Emojis und deinen Servern. Ein weißer Strich zeigt, wo du gerade bist, und die Leiste läuft mit.
 - Mit deinen eigenen Emojis und denen deiner Server kannst du jetzt auch **reagieren**.
+- Deine Emotes gehen jetzt auch **in "Über mich"** (neuer Emote-Knopf im Editor) und als Emoji in deinem **Status**.
 
 ### Spiele
 - Spiele in deinem Board und in deiner Aktivität zeigen jetzt **das Bild vom Spiel**.
