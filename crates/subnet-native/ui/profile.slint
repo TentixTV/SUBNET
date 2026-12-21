@@ -89,7 +89,7 @@ export component ProfilePage inherits Rectangle {
     property <bool> own-color2;
     property <bool> emote-open;
     // too narrow for both side by side: the preview goes on top
-    property <bool> narrow: self.width < 980px;
+    property <bool> narrow: self.width < 760px;
     height: max(row.preferred-height, 10px) + (Ui.d-dirty ? 80px : 0px);
     row := HorizontalLayout {
         y: 0;
@@ -115,7 +115,7 @@ export component ProfilePage inherits Rectangle {
             }
             Section {
                 sid: "p-pics"; prev: "p-name"; title: "Profilbild & Banner";
-                hint: "Klick in der Vorschau auf Bild oder Banner, um es zu ändern. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still.";
+                hint: "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still.";
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;

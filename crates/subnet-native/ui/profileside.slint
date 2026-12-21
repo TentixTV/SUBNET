@@ -92,6 +92,44 @@ export component Heading inherits Text {
 }
 
 // Darkens on hover and says what a click does.
+// The small menu on your own picture or banner: choose a file, paste one, or take it away.
+component EditMenu inherits Rectangle {
+    in property <string> which;
+    in property <bool> has;
+    callback done();
+    callback chosen(string);
+    width: 236px;
+    height: col.preferred-height;
+    border-radius: 10px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: Theme.line;
+    drop-shadow-blur: 18px;
+    drop-shadow-color: #00000080;
+    col := VerticalLayout {
+        padding: 6px;
+        for o in [
+            { id: "pick", label: which == "avatar" ? "Profilbild ändern" : "Banner ändern", danger: false, on: true },
+            { id: "paste", label: "Aus Zwischenablage einfügen", danger: false, on: true },
+            { id: "clear", label: which == "avatar" ? "Profilbild entfernen" : "Banner entfernen", danger: true, on: has },
+        ]: Rectangle {
+            height: o.on ? 34px : 0px;
+            visible: o.on;
+            border-radius: 6px;
+            background: oa.has-hover ? (o.danger ? #ff4d6d22 : Theme.hover) : transparent;
+            Text { x: 10px; text: o.label; color: o.danger ? #ff6b85 : Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+            if o.id == "paste": Text { x: parent.width - self.width - 10px; text: "Strg+V"; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            oa := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.done();
+                    root.chosen(o.id);
+                }
+            }
+        }
+    }
+}
+
 component EditHint inherits Rectangle {
     in property <bool> on;
     in property <string> text;
@@ -116,12 +154,26 @@ export component ProfileSide inherits Rectangle {
     in property <bool> editable;
     callback pick-avatar();
     callback pick-banner();
+    // the profile card keeps a change right away; the settings preview puts it in the draft
+    in property <bool> instant;
+    function act(id: string, which: string) {
+        if instant {
+            if id == "pick" { Ui.quick-pick(which); }
+            if id == "paste" { Ui.quick-paste(which); }
+            if id == "clear" { Ui.quick-clear(which); }
+        } else {
+            if id == "pick" && which == "avatar" { root.pick-avatar(); }
+            if id == "pick" && which == "banner" { root.pick-banner(); }
+            if id == "paste" { Ui.paste-draft(which); }
+            if id == "clear" { Ui.draft-clear(which); }
+        }
+    }
     // what the preview shows before it is saved
     in property <string> name: f.name;
     in property <string> bio: f.bio;
     in property <string> status: f.status;
     in property <string> status-gg: f.status-gg;
-    in property <string> pronouns;
+    in property <string> pronouns: f.pronouns;
     in property <color> accent: f.accent;
     in property <color> accent2: f.accent2;
     in property <bool> grad: f.grad;
@@ -136,6 +188,8 @@ export component ProfileSide inherits Rectangle {
     in property <[image]> banim: f.banim;
     in property <int> banim-ms: f.banim-ms;
     property <string> note-text: f.note;
+    // which edit menu is open on your own card: "avatar", "banner" or none
+    property <string> menu;
     property <bool> note-dirty;
     width: 340px;
     background: Theme.rail;
@@ -154,7 +208,7 @@ export component ProfileSide inherits Rectangle {
         accent: root.accent; accent2: root.accent2; grad: root.grad;
         has-banner: root.has-banner; banner: root.banner; banim: root.banim; banim-ms: root.banim-ms;
         if editable: EditHint { on: bt.has-hover; text: "Banner ändern"; }
-        bt := TouchArea { enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { root.pick-banner(); } }
+        bt := TouchArea { enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { menu = menu == "banner" ? "" : "banner"; ks.focus(); } }
     }
     Rectangle {
         x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
@@ -162,7 +216,7 @@ export component ProfileSide inherits Rectangle {
         Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: root.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: root.has-image; image: root.img; frames: root.anim; ms: root.anim-ms; }
         if frame != "": AvatarFrame { x: 6px - 92px * 0.12; y: 6px - 92px * 0.12; size: 92px; kind: root.frame; }
         if editable: EditHint { x: 6px; y: 6px; width: 92px; height: 92px; round: true; on: at.has-hover; text: "Ändern"; }
-        at := TouchArea { x: 6px; y: 6px; width: 92px; height: 92px; enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { root.pick-avatar(); } }
+        at := TouchArea { x: 6px; y: 6px; width: 92px; height: 92px; enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { menu = menu == "avatar" ? "" : "avatar"; ks.focus(); } }
     }
     if f.banned: BanMark { x: 136px; y: 132px; }
     if !f.banned && (status != "" || status-gg != ""): StatusBubble { x: 136px; y: 132px; text: status; gg: status-gg; max-w: parent.width - 150px; }
@@ -268,4 +322,21 @@ export component ProfileSide inherits Rectangle {
             }
         }
     }
+    // Strg+V on your own card: the picture lands as profile picture, or as banner while its menu is open
+    ks := FocusScope {
+        width: 0; height: 0;
+        enabled: editable;
+        init => { if editable { self.focus(); } }
+        capture-key-pressed(e) => {
+            if (e.modifiers.control || e.modifiers.meta) && (e.text == "v" || e.text == "V") {
+                act("paste", menu == "banner" ? "banner" : "avatar");
+                menu = "";
+                return accept;
+            }
+            return reject;
+        }
+    }
+    if menu != "": TouchArea { clicked => { menu = ""; } }
+    if menu == "banner": EditMenu { x: parent.width - self.width - 12px; y: 96px; which: "banner"; has: root.has-banner; done => { menu = ""; } chosen(id) => { act(id, "banner"); } }
+    if menu == "avatar": EditMenu { x: 24px; y: 184px; which: "avatar"; has: root.has-image; done => { menu = ""; } chosen(id) => { act(id, "avatar"); } }
 }

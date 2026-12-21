@@ -52,6 +52,9 @@ export struct MessageItem {
     reply-author: string,
     reply-text: string,
     has-cemoji: bool,
+    // a picture sent in a direct message
+    has-pic: bool,
+    pic: image,
     cemoji: image,
     pinned: bool,
 }
@@ -128,6 +131,7 @@ export struct GameItem { name: string, initials: string, tone: color, has-art: b
 export struct HistItem { kind: string, name: string, detail: string, when: string, span: string }
 export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool, available: bool, url: string }
 export struct FriendItem {
+    pronouns: string,
     remote: bool,
     joined: string,
     has-fav: bool,

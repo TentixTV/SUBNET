@@ -425,6 +425,10 @@ export global Ui {
     callback change-password(string, string, string);
     callback delete-account(string);
     callback draft-pick(string);
+    // the profile card: pick, paste from the clipboard or take away, and keep it right away
+    callback quick-pick(string);
+    callback quick-paste(string);
+    callback quick-clear(string);
     callback draft-clear(string);
     callback draft-reset();
     callback save-profile();
@@ -438,6 +442,10 @@ export global Ui {
     callback go-home(string);
     callback go-discover();
     callback send(string);
+    // Strg+V with a picture on the clipboard: true when it was taken as a picture
+    callback paste-pic() -> bool;
+    // Strg+V on the profile page: the picture becomes the profile picture or banner
+    callback paste-draft(string) -> bool;
     callback edit-message(string, string);
     callback delete-message(string);
     // asks before a message goes; Shift skips the question
@@ -866,6 +874,9 @@ export global Ui {
     in-out property <string> fb-note;
     callback fb-pick-video();
     callback fb-send();
+    // your own bugs and ideas, with their state
+    in-out property <[FeedbackItem]> fb-mine;
+    callback fb-mine-refresh();
     callback fb-refresh();
     callback fb-close(string); // turn it down
     callback fb-watch(string);

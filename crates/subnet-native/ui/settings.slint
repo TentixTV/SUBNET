@@ -1050,7 +1050,8 @@ export component Settings inherits Rectangle {
             Text { text: title; font-family: Theme.display; font-size: 26px; font-weight: 700; color: Theme.starlight; }
             Rectangle { height: fresh ? 40px : 26px; animate height { duration: fresh || Theme.calm ? 0ms : 300ms; easing: ease-out; } }
             VerticalLayout {
-                max-width: 820px;
+                // the profile page has room for its preview on the right
+                max-width: Ui.settings-section == "profile" ? 1220px : 820px;
                 if Ui.settings-section == "account": AccountPage { }
                 if Ui.settings-section == "profile": ProfilePage { }
                 if Ui.settings-section == "badges": BadgesPage { }

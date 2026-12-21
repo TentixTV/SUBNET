@@ -7,6 +7,45 @@ import { BadgeIcon } from "badge.slint";
 import { AdminUser, ReportItem, StatItem, AdminGuild, FeedbackItem } from "types.slint";
 import { Toggle } from "widgets.slint";
 import { Standing, StandingTrack } from "standing.slint";
+import { Panel } from "parts.slint";
+
+// A choice of badges, each with its picture in small, in the list and in the field.
+component BadgeSelect inherits Rectangle {
+    in property <string> value;
+    in property <[{ name: string, id: string }]> options;
+    callback picked(string);
+    width: 260px;
+    height: 40px;
+    border-radius: Theme.r-sm;
+    background: Theme.rail;
+    border-width: 1px;
+    border-color: t.has-hover ? Theme.line-strong : Theme.line;
+    for o in options: BadgeIcon { visible: o.name == value; x: 10px; y: 10px; id: o.id; size: 20px; }
+    Text { x: 38px; width: parent.width - 66px; height: parent.height; text: value; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    Icon { x: parent.width - 28px; y: 11px; d: Icons.chevron-down; size: 18px; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { pop.show(); } }
+    pop := PopupWindow {
+        y: root.height + 4px;
+        width: root.width;
+        Panel {
+            height: min(rows.preferred-height, 320px);
+            Flickable {
+                content-height: rows.preferred-height;
+                rows := VerticalLayout {
+                    padding: 6px;
+                    for o in options: Rectangle {
+                        height: 34px;
+                        border-radius: 6px;
+                        background: ra.has-hover ? Theme.hover : o.name == value ? Theme.active : transparent;
+                        BadgeIcon { x: 8px; y: 7px; id: o.id; size: 20px; }
+                        Text { x: 36px; width: parent.width - 44px; text: o.name; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
+                        ra := TouchArea { mouse-cursor: pointer; clicked => { root.picked(o.name); pop.close(); } }
+                    }
+                }
+            }
+        }
+    }
+}
 
 component Fact inherits VerticalLayout {
     in property <string> label;
@@ -144,11 +183,11 @@ component UserDetail inherits Rectangle {
     property <string> note;
     property <string> new-pass;
     property <string> new-name;
-    property <[string]> badge-names: ["Founder", "Administrator", "Developer", "Supporter", "Creator", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet"];
+    property <[string]> badge-names: ["Founder", "Administrator", "Developer", "Supporter", "Creator", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet", "Data Distributor"];
     pure function badge-id(name: string) -> string {
         name == "Founder" ? "founder" : name == "Administrator" ? "admin" : name == "Developer" ? "developer" : name == "Supporter" ? "team-supporter" : name == "Creator" ? "creator" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
-        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : "schwimmer"
+        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : name == "Data Distributor" ? "distributor" : "schwimmer"
     }
     pure function uplink-count(pick: string) -> int {
         pick == "10 Lifetime-Uplinks" ? 10 : pick == "5 Lifetime-Uplinks" ? 5 : pick == "3 Lifetime-Uplinks" ? 3 : pick == "2 Lifetime-Uplinks" ? 2 : 1
@@ -286,7 +325,17 @@ component UserDetail inherits Rectangle {
                 spacing: 12px;
                 Tool {
                     label: "Abzeichen";
-                    Select { width: 220px; value: badge-pick; options: badge-names; picked(v) => { badge-pick = v == "" ? "Kleiner Schwimmer" : v; } }
+                    BadgeSelect {
+                        width: 240px; value: badge-pick;
+                        options: [
+                            { name: "Founder", id: "founder" }, { name: "Administrator", id: "admin" }, { name: "Developer", id: "developer" }, { name: "Supporter", id: "team-supporter" },
+                            { name: "Creator", id: "creator" }, { name: "Moderator", id: "moderator" }, { name: "Early Supporter", id: "supporter" }, { name: "Bug Hunter", id: "bughunter1" },
+                            { name: "Bug Hunter Elite", id: "bughunter2" }, { name: "Bug Hunter Legende", id: "bughunter3" }, { name: "Verifizierter Server", id: "verified" },
+                            { name: "Partner-Server", id: "partner" }, { name: "Kleiner Schwimmer", id: "schwimmer" }, { name: "Fiber Lifetime", id: "fiber-lifetime" },
+                            { name: "Mit t3x befreundet", id: "founder-friend" }, { name: "Data Distributor", id: "distributor" },
+                        ];
+                        picked(v) => { badge-pick = v == "" ? "Kleiner Schwimmer" : v; }
+                    }
                     Btn { text: "Vergeben"; clicked => { Ui.admin-act(u.id, "badge_add", badge-id(badge-pick), 0, ""); } }
                     Btn { text: "Entfernen"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "badge_remove", badge-id(badge-pick), 0, ""); } }
                 }
@@ -340,8 +389,8 @@ component UserDetail inherits Rectangle {
                 spacing: 12px;
                 Tool {
                     label: "Rang";
-                    Btn { text: "Admin"; kind: u.admin ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "admin", 0, ""); } }
-                    Btn { text: "Moderator"; kind: !u.admin && u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "moderator", 0, ""); } }
+                    HorizontalLayout { spacing: 6px; BadgeIcon { y: 8px; id: "admin"; size: 22px; } Btn { text: "Admin"; kind: u.admin ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "admin", 0, ""); } } }
+                    HorizontalLayout { spacing: 6px; BadgeIcon { y: 8px; id: "moderator"; size: 22px; } Btn { text: "Moderator"; kind: !u.admin && u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "moderator", 0, ""); } } }
                     Btn { text: "Kein Rang"; kind: !u.admin && !u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "none", 0, ""); } }
                 }
                 Tool {
@@ -692,6 +741,48 @@ export component FeedbackPage inherits VerticalLayout {
             alignment: start;
             Btn { text: Ui.fb-busy ? "Wird gesendet …" : "Absenden"; icon: Icons.send; enabled: !Ui.fb-busy && Ui.fb-body.character-count >= 5; clicked => { Ui.fb-send(); } }
             if Ui.fb-note != "": Text { text: Ui.fb-note; color: Theme.mist; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
+        }
+    }
+    Rectangle { height: 30px; }
+    Section {
+        sid: "fb-mine"; prev: "fb-main"; title: "Deine Meldungen";
+        hint: "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat.";
+        init => { Ui.fb-mine-refresh(); }
+        HorizontalLayout { alignment: start; Btn { text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.fb-mine-refresh(); } } }
+        Rectangle { height: 10px; }
+        if Ui.fb-mine.length == 0: Text { text: "Du hast noch nichts eingeschickt."; color: Theme.mist; font-size: 13.5px; }
+        for f in Ui.fb-mine: VerticalLayout {
+            Rectangle {
+                height: fl.preferred-height + 24px;
+                border-radius: 12px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                fl := VerticalLayout {
+                    x: 14px; y: 12px; width: parent.width - 28px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Icon { y: 2px; d: f.kind == "bug" ? Icons.bug : Icons.bulb; size: 15px; tint: f.kind == "bug" ? #ff8a5c : #ffd36b; }
+                        Text { text: f.kind == "bug" ? "Bug" : "Idee"; color: Theme.starlight; font-size: 13.5px; font-weight: 700; vertical-alignment: center; }
+                        Text { text: "·  " + f.when; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            property <color> tone: f.state == "accepted" ? #3ddc97 : f.state == "rejected" ? #ff6b85 : f.state == "closed" ? #8a849e : #ffc24d;
+                            width: st.preferred-width + 18px; height: 22px; border-radius: 11px;
+                            background: tone.with-alpha(0.16);
+                            border-width: 1px; border-color: tone.with-alpha(0.5);
+                            st := Text {
+                                text: f.state == "accepted" ? (f.kind == "bug" ? "Bestätigt" : "Angenommen") : f.state == "rejected" ? "Abgelehnt" : f.state == "closed" ? "Erledigt" : "Offen";
+                                color: tone; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Text { text: f.body; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                }
+            }
+            Rectangle { height: 8px; }
         }
     }
 }

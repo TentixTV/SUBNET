@@ -110,8 +110,9 @@ export component ProfileView inherits Rectangle {
             height: parent.height;
             f: root.f;
             editable: f.me;
-            pick-avatar => { Ui.draft-reset(); Ui.draft-pick("avatar"); if Ui.d-media-dirty { Ui.save-profile(); Ui.pv = Ui.me-item; } }
-            pick-banner => { Ui.draft-reset(); Ui.draft-pick("banner"); if Ui.d-media-dirty { Ui.save-profile(); Ui.pv = Ui.me-item; } }
+            instant: true;
+            pick-avatar => { Ui.quick-pick("avatar"); }
+            pick-banner => { Ui.quick-pick("banner"); }
         }
 
         // --------------------------------------------------------------- right

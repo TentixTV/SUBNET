@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-40-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-41-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.015**](docs/changelog/v0.4.015.md) | 21.12.2026 | Ideen, Bilder und ein Visionär |
 | klein | [**v0.4.014**](docs/changelog/v0.4.014.md) | 21.12.2026 | Updates von selbst |
 | klein | [**v0.4.013**](docs/changelog/v0.4.013.md) | 21.12.2026 | Rubbeln wie echt |
 | klein | [**v0.4.012**](docs/changelog/v0.4.012.md) | 21.12.2026 | Fiber, Shop und Wunschliste |
@@ -154,6 +155,32 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.015](docs/changelog/v0.4.015.md)
+
+### Neues Abzeichen: Data Distributor
+- Für alle, die eigene **Ideen in SUBNET** bringen. Ein Prisma aus Bernstein schwebt, Datenpakete kreisen auf einem Ring darum, und kleine Splitter fliegen davon.
+- Dazu ein ganz neuer Seltenheitsgrad: **Visionär**. Er hat einen eigenen Rand in Bernstein und Rosa, Funken, die aufsteigen, und ein Prisma als Zeichen. Auf der Karte liegt eine eigene orangene Szene dahinter.
+
+### Bilder und Profil
+- Bilder einfach mit **Strg+V** in eine Direktnachricht einfügen: Screenshots, kopierte Bilder und kopierte Bilddateien.
+- Profilbilder stehen jetzt neben **allen Nachrichten**, nicht nur neben deinen eigenen.
+- Klick auf deiner Profilkarte auf Bild oder Banner: Ein kleines Menü bietet **Ändern**, **Aus Zwischenablage einfügen** und **Entfernen**. Mit Strg+V geht es auch direkt.
+- In den Einstellungen steht die Profilvorschau jetzt **rechts** neben dem Formular, nicht mehr ganz oben.
+- **Pronomen** sehen jetzt auch alle anderen.
+
+### Status und Einstellungen
+- Der Status-Punkt deiner Freunde ist **live**: Beschäftigt und Nicht stören sehen jetzt alle, und wer sich offline zeigt, bleibt offline.
+- Schalter und Regler federn beim Klicken mit einem kleinen **Bounce**.
+- Unter **Feedback & Bugs** siehst du alle deine Meldungen und Ideen mit ihrem Stand: Offen, Bestätigt, Angenommen, Abgelehnt oder Erledigt.
+
+### Mac
+- Auf dem Mac kann man wieder ein **Profilbild** und einen Banner wählen.
+- Der **Hilfe-Knopf** und andere Links öffnen sich jetzt auch auf dem Mac.
+
+### Für das Team
+- Gutscheincodes haben jetzt **16 Zeichen** (XXXX-XXXX-XXXX-XXXX) statt einer langen Zeichenkette.
+- Bei Abzeichen und Rängen steht in der Auswahl jetzt das **Abzeichen klein daneben**.
 
 ## [v0.4.014](docs/changelog/v0.4.014.md)
 

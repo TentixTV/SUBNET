@@ -35,10 +35,10 @@ export component BadgeIcon inherits Rectangle {
     property <float> bolt-at: stage == 9 && staged ? Math.mod(clock, 3100) : 3000;
     property <float> strike: bolt-at < 70 ? 1 : bolt-at < 130 ? 0.15 : bolt-at < 420 ? (420 - bolt-at) / 290 : 0;
     property <bool> sheen: id == "founder" || id == "admin" || id == "creator" || lane >= 0;
-    property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime" || id == "shard" || sheen) && !has-img && !Theme.calm;
+    property <bool> alive: (id == "schwimmer" || id == "fiber-lifetime" || id == "shard" || id == "distributor" || sheen) && !has-img && !Theme.calm;
     property <bool> show: live && !Theme.calm;
     // every badge starts somewhere else and takes its own time, so a row of them never moves in step
-    property <float> clock: show || alive || staged ? animation-tick() / 1ms + (id == "admin" ? 2300 : id == "creator" ? 3700 : id == "fiber-lifetime" ? 1300 : id == "shard" ? 900 : (lane + 1) * 1130 + max(0, stage) * 770) : 0;
+    property <float> clock: show || alive || staged ? animation-tick() / 1ms + (id == "admin" ? 2300 : id == "creator" ? 3700 : id == "fiber-lifetime" ? 1300 : id == "shard" ? 900 : id == "distributor" ? 1700 : (lane + 1) * 1130 + max(0, stage) * 770) : 0;
     // without its sheet the whole picture stays, so it never shows up without a face
     property <bool> swims: id == "schwimmer" && alive && Ui.swimmer-sheet.width > 0;
     property <length> bob: size * 0.03 * Math.sin(clock * 0.09deg);
@@ -68,6 +68,7 @@ export component BadgeIcon inherits Rectangle {
         : id == "fiber-lifetime" ? #d96bff
         : id == "schwimmer" ? #ff8fd8
         : id == "shard" ? #8f7bff
+        : id == "distributor" ? #ff8a2a
         : fam == "fiber" ? steps[fx - 20]
         : fam == "silver" ? #dfe6f2
         : fam == "uplink" ? steps[fx - 40]
@@ -196,6 +197,32 @@ export component BadgeIcon inherits Rectangle {
         border-radius: self.width / 2;
         background: @radial-gradient(circle, #8f7bff.with-alpha(0.32 + 0.18 * k) 0%, #45b4ff.with-alpha(0.08) 45%, #8f7bff.with-alpha(0) 70%);
     }
+    // Data Distributor: an amber glow that breathes, warmer at its peak
+    property <bool> dist: id == "distributor" && alive;
+    if dist: Rectangle {
+        property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.085deg);
+        x: (size - self.width) / 2;
+        y: (size - self.height) / 2;
+        width: size * 1.35;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: @radial-gradient(circle, #ffb347.with-alpha(0.34 + 0.2 * k) 0%, #ff5a3d.with-alpha(0.12 + 0.08 * k) 42%, #ff8a2a.with-alpha(0) 70%);
+    }
+    // packets of data circle the prism on a tilted ring; this is the half behind it
+    for i in (dist ? 7 : 0): Rectangle {
+        property <angle> a: clock * 0.11deg + i * 51.4deg;
+        property <float> u: 0.46 * Math.cos(a);
+        property <float> v: 0.13 * Math.sin(a);
+        property <length> r: size * (0.022 + 0.008 * Math.mod(i, 3));
+        x: size * (0.5 + u * Math.cos(-18deg) - v * Math.sin(-18deg)) - r;
+        y: size * (0.5 + u * Math.sin(-18deg) + v * Math.cos(-18deg)) - r;
+        width: r * 2; height: r * 2;
+        border-radius: r * 0.35;
+        transform-rotation: 45deg;
+        background: Math.mod(i, 3) == 0 ? #ffe7b8 : #ff9a3a;
+        opacity: 0.55;
+        visible: Math.sin(a) < 0;
+    }
     Image {
         visible: !loose && (!sheen || lane >= 0 || !alive);
         x: size * 0.02 * misfire * Math.sin(clock * 9deg);
@@ -203,7 +230,8 @@ export component BadgeIcon inherits Rectangle {
         property <float> breath: show && id != "schwimmer" && !sheen && !light && !staged ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
-        y: id == "schwimmer" && alive ? bob : show && !sheen && !light && !staged ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
+        transform-rotation: dist ? 3deg * Math.sin(clock * 0.05deg) : 0deg;
+        y: dist ? size * 0.025 * Math.sin(clock * 0.07deg) : id == "schwimmer" && alive ? bob : show && !sheen && !light && !staged ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
         source: img-src;
@@ -227,6 +255,7 @@ export component BadgeIcon inherits Rectangle {
             : id == "beta" ? @image-url("badges/beta.png")
             : id == "founder-friend" ? @image-url("badges/founder-friend.png")
             : id == "shard" ? @image-url("badges/shard.png")
+            : id == "distributor" ? @image-url("badges/distributor.png")
             : @image-url("badges/alpha.png");
     // Uplink 1 to 5: body and stone apart. 1 and 2 hover, 3 rises like a spark, 4 turns on its axis, 5 does both
     for i in (loose ? 2 : 0): Image {
@@ -409,6 +438,49 @@ export component BadgeIcon inherits Rectangle {
         colorize: white;
         opacity: ph < 0.16 ? 0.55 * Math.sin(ph / 0.16 * 180deg) : 0;
     }
+    // Data Distributor: a warm flash runs over the prism every few seconds
+    if dist: Image {
+        property <float> ph: Math.mod(clock, 4200) / 4200;
+        width: size;
+        height: size;
+        y: size * 0.025 * Math.sin(clock * 0.07deg);
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        transform-rotation: 3deg * Math.sin(clock * 0.05deg);
+        source: @image-url("badges/distributor.png");
+        colorize: #fff4e0;
+        opacity: ph < 0.14 ? 0.6 * Math.sin(ph / 0.14 * 180deg) : 0;
+        visible: self.opacity > 0.01;
+    }
+    // the front half of the ring, brighter, each packet with a short tail
+    for i in (dist ? 21 : 0): Rectangle {
+        property <int> p: Math.floor(i / 3);
+        property <int> t: Math.mod(i, 3);
+        property <angle> a: clock * 0.11deg + p * 51.4deg - t * 7deg;
+        property <float> u: 0.46 * Math.cos(a);
+        property <float> v: 0.13 * Math.sin(a);
+        property <length> r: size * (0.022 + 0.008 * Math.mod(p, 3)) * (1 - 0.25 * t);
+        x: size * (0.5 + u * Math.cos(-18deg) - v * Math.sin(-18deg)) - r;
+        y: size * (0.5 + u * Math.sin(-18deg) + v * Math.cos(-18deg)) - r;
+        width: r * 2; height: r * 2;
+        border-radius: r * 0.35;
+        transform-rotation: 45deg;
+        background: t == 0 ? (Math.mod(p, 3) == 0 ? white : #ffd08a) : #ff8a2a;
+        opacity: (1 - 0.35 * t) * (0.6 + 0.4 * Math.sin(a));
+        visible: Math.sin(a) >= 0;
+    }
+    // and now and then a shard is sent off to the upper right, where the small ones fly
+    for i in (dist ? 3 : 0): Path {
+        property <float> ph: Math.mod(clock / 2700 + i / 3, 1);
+        property <length> s: size * (0.09 - 0.02 * i) * (1 - 0.5 * ph);
+        x: size * (0.78 + 0.3 * ph + 0.03 * i) - s / 2;
+        y: size * (0.2 - 0.22 * ph + 0.05 * i) - s / 2;
+        width: s; height: s;
+        viewbox-width: 2; viewbox-height: 2;
+        commands: "M 1 0 L 2 1 L 1 2 L 0 1 Z";
+        fill: @linear-gradient(135deg, #ffe0a0 0%, #ff8a2a 55%, #e0306a 100%);
+        stroke: transparent;
+        opacity: Math.sin(ph * 180deg) * 0.9;
+    }
     for s[i] in [{ x: 0.16, y: 0.2, d: 0 }, { x: 0.86, y: 0.3, d: 900 }, { x: 0.78, y: 0.86, d: 1800 }, { x: 0.1, y: 0.72, d: 2700 }]: Path {
         property <float> tw: Math.mod(clock + s.d, 3600) / 3600;
         property <float> on: tw < 0.25 ? Math.sin(tw / 0.25 * 180deg) : 0;
@@ -419,8 +491,8 @@ export component BadgeIcon inherits Rectangle {
         viewbox-width: 16;
         viewbox-height: 16;
         commands: "M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z";
-        fill: #f4f0ff;
-        opacity: (id == "shard" || lane == 0) && alive ? on : 0;
-        visible: (id == "shard" || lane == 0) && alive;
+        fill: dist ? #fff1d6 : #f4f0ff;
+        opacity: (id == "shard" || dist || lane == 0) && alive ? on : 0;
+        visible: (id == "shard" || dist || lane == 0) && alive;
     }
 }

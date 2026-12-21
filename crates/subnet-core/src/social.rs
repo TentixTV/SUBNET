@@ -55,6 +55,8 @@ pub struct Friend {
     /// Their profile board.
     #[serde(default)]
     pub fav_game: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pronouns: String,
     #[serde(default)]
     pub rotation: Vec<String>,
     #[serde(default)]

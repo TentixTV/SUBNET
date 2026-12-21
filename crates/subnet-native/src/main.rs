@@ -415,9 +415,25 @@ pub fn keep<T: Clone + PartialEq + 'static>(old: ModelRc<T>, v: Vec<T>) -> Model
     }
 }
 
+/// Opens a file with the program the system picks for it.
+fn open_file(path: &std::path::Path) {
+    #[cfg(windows)]
+    let _ = std::process::Command::new("rundll32").arg("url.dll,FileProtocolHandler").arg(path).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(path).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
 pub fn open_url(url: &str) {
     if url.starts_with("http://") || url.starts_with("https://") {
+        // a Mac has no rundll32: there the links did nothing
+        #[cfg(windows)]
         let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
+        #[cfg(target_os = "macos")]
+        let _ = std::process::Command::new("open").arg(url).spawn();
+        #[cfg(all(unix, not(target_os = "macos")))]
+        let _ = std::process::Command::new("xdg-open").arg(url).spawn();
     }
 }
 
@@ -1128,7 +1144,7 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
     ui.global::<Ui>().set_switch_items(model(app.switch_shown.clone()));
 }
 
-/// Profile pictures next to the messages: yours and, for accounts on this PC, theirs.
+/// Profile pictures next to the messages: yours and everyone else's this PC knows.
 fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -> Vec<MessageItem> {
     let mut seen: HashMap<String, Option<Image>> = HashMap::new();
     let mut emo: HashMap<String, Option<Image>> = HashMap::new();
@@ -1163,15 +1179,26 @@ fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -
                 .collect();
             m.reactions = model(list);
         }
+        if let Some(name) = m.raw.strip_prefix("pic:").filter(|n| media_name(n)) {
+            if let Some(i) = app.image(&Some(name.to_string())) {
+                (m.has_pic, m.pic) = (true, i);
+            }
+        }
         let id = m.author_id.to_string();
         let img = seen
             .entry(id.clone())
             .or_insert_with(|| {
                 if id == me.id {
-                    app.image(&data.profile.avatar)
-                } else {
-                    app.data.load(&id).ok().and_then(|d| app.image(&d.profile.avatar))
+                    return app.image(&data.profile.avatar);
                 }
+                // an account on this PC, a friend, someone from a shared server, or a face the network sent
+                app.data
+                    .load(&id)
+                    .ok()
+                    .and_then(|d| app.image(&d.profile.avatar))
+                    .or_else(|| data.friends.iter().find(|f| f.id == id).and_then(|f| app.image(&f.avatar)))
+                    .or_else(|| OTHERS.with(|o| o.borrow().get(&id).and_then(|f| app.image(&f.avatar))))
+                    .or_else(|| guildsync::face(&id).and_then(|f| app.image(&Some(f))))
             })
             .clone();
         if let Some(i) = img {
@@ -1567,7 +1594,7 @@ fn stranger(acc: net::Account, l: net::Looks) -> social::Friend {
     social::Friend {
         id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "member".into(),
         bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
-        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes, look: l.look, banned: l.banned,
+        fav_game: l.fav_game, pronouns: l.pronouns, rotation: l.rotation, likes: l.likes, look: l.look, banned: l.banned,
         ..Default::default()
     }
 }
@@ -2001,7 +2028,7 @@ fn push_looks(ui: &AppWindow, app: &mut App, before: (Option<String>, Option<Str
     let (w, id) = (ui.as_weak(), me.id.clone());
     std::thread::spawn(move || {
         let _ = net::set_profile(&token, &me.display_name, &p.bio, &p.accent_color, &p.look);
-        let _ = net::set_board(&token, &p.fav_game, &p.rotation, &p.likes);
+        let _ = net::set_board(&token, &p.fav_game, &p.rotation, &p.likes, &p.pronouns);
         let done: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
         let _ = slint::invoke_from_event_loop(move || {
             let (Some(_ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
@@ -2057,6 +2084,8 @@ fn fetch_friend_pictures(ui: &AppWindow, me: &str, jobs: Vec<(String, &'static s
 thread_local! {
     /// Friends the server says are online right now.
     static ONLINE: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// The dot each online friend chose: busy, dnd, custom or online.
+    static DOTS: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
     /// Whose key was handed to the server in this run.
     static KEY_SENT: RefCell<String> = const { RefCell::new(String::new()) };
     /// Chat events that could not go out yet; tried again on the next round.
@@ -2105,6 +2134,15 @@ pub fn is_online(id: &str) -> bool {
     ONLINE.with(|o| o.borrow().iter().any(|x| x == id))
 }
 
+/// The dot an online friend shows, with its label.
+pub fn dot_of(id: &str) -> (&'static str, &'static str) {
+    match DOTS.with(|d| d.borrow().get(id).cloned()).as_deref() {
+        Some("busy") => ("busy", "Beschäftigt"),
+        Some("dnd") => ("dnd", "Nicht stören"),
+        _ => ("online", "Online"),
+    }
+}
+
 /// True when this chat partner lives on another PC and gets messages over the network.
 /// Whether a person can be reached over the SUBNET server: anyone with a SUBNET
 /// account who is not blocked, also a second account on this PC (it can be signed
@@ -2123,6 +2161,119 @@ fn remote_peer(app: &App, peer: &str) -> bool {
 }
 
 /// Sends one chat event to a friend on another PC, in the background.
+/// Saves the profile a moment later, once nothing holds the app, and shows the card anew.
+fn save_now(ui: &AppWindow) {
+    let w = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        let Some(ui) = w.upgrade() else { return };
+        let g = ui.global::<Ui>();
+        g.invoke_save_profile();
+        g.set_pv(g.get_me_item());
+    });
+}
+
+/// A new profile picture or banner, from a file or the clipboard, goes into the draft.
+fn draft_picture(ui: &AppWindow, app: &mut App, which: &str, bytes: Vec<u8>) {
+    let g = ui.global::<Ui>();
+    match app.media.save(&bytes).map_err(|e| e.code().to_string()) {
+        Ok(name) => {
+            if which == "avatar" {
+                use_avatar(ui, app, name);
+                return;
+            }
+            app.draft_banner = Some(name);
+            draft_pictures(ui, app);
+            g.set_d_media_dirty(true);
+            g.set_d_error("".into());
+        }
+        Err(code) => g.set_d_error(media_error(&code).into()),
+    }
+}
+
+/// Asks for a picture file, then hands it on. On a Mac the dialog must not open while the
+/// window is busy with the click, or it never shows: there it opens a moment later.
+fn pick_picture(ui: &AppWindow, title: &str, then: impl FnOnce(&AppWindow, &mut App, PathBuf) + 'static) {
+    let w = ui.as_weak();
+    let give = move |file: PathBuf| {
+        let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
+        let Ok(mut app) = a.try_borrow_mut() else { return };
+        then(&ui, &mut app, file);
+    };
+    #[cfg(target_os = "macos")]
+    {
+        let ask = rfd::AsyncFileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file();
+        let _ = slint::spawn_local(async move {
+            if let Some(f) = ask.await {
+                give(f.path().to_path_buf());
+            }
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    if let Some(f) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() {
+        give(f);
+    }
+}
+
+/// How big a picture in a message may be.
+const PIC_MAX: usize = 650_000;
+
+/// A file name the media folder gave out, so a message cannot point anywhere else.
+fn media_name(n: &str) -> bool {
+    !n.is_empty() && n.len() <= 80 && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_') && !n.starts_with('.')
+}
+
+/// Makes a picture small enough to send: a JPEG of at most PIC_MAX bytes.
+fn shrink_picture(img: image::DynamicImage) -> Vec<u8> {
+    let (mut side, mut q) = (1600u32, 86u8);
+    loop {
+        let i = if img.width().max(img.height()) > side { img.resize(side, side, image::imageops::FilterType::Triangle) } else { img.clone() };
+        let mut out = Vec::new();
+        let _ = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, q).encode_image(&i.to_rgb8());
+        if out.len() <= PIC_MAX || side <= 320 {
+            return out;
+        }
+        side = side * 3 / 4;
+        q = q.saturating_sub(6).max(62);
+    }
+}
+
+/// The picture on the clipboard, ready to send: a screenshot, a copied picture or a copied picture file.
+fn clipboard_picture() -> Option<Vec<u8>> {
+    let mut c = arboard::Clipboard::new().ok()?;
+    if let Ok(img) = c.get_image() {
+        let buf = image::RgbaImage::from_raw(img.width as u32, img.height as u32, img.bytes.into_owned())?;
+        return Some(shrink_picture(image::DynamicImage::ImageRgba8(buf)));
+    }
+    let files = c.get().file_list().ok()?;
+    let file = files.into_iter().find(|f| f.extension().map(|e| e.to_string_lossy().to_lowercase()).is_some_and(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp")))?;
+    let b = fs::read(&file).ok()?;
+    // a small GIF stays as it is, so it keeps moving
+    if (b.starts_with(b"GIF8") || b.starts_with(&[0xFF, 0xD8, 0xFF])) && b.len() <= PIC_MAX {
+        return Some(b);
+    }
+    image::load_from_memory(&b).ok().map(shrink_picture)
+}
+
+/// Sends a picture into the open direct message.
+fn send_picture(ui: &AppWindow, app: &mut App, bytes: Vec<u8>) {
+    let g = ui.global::<Ui>();
+    let peer = app.dm.clone();
+    let name = match app.media.save(&bytes) {
+        Ok(n) => n,
+        Err(e) => {
+            g.set_toast(media_error(e.code()).into());
+            return;
+        }
+    };
+    let content = format!("pic:{name}");
+    if let Ok(Some(m)) = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &content))) {
+        let img = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &bytes);
+        send_event(ui, app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at, "img": img }));
+    }
+    refresh(ui, app);
+    bump_scroll(ui);
+}
+
 fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
     if !remote_peer(app, peer) {
         return;
@@ -2441,6 +2592,18 @@ fn poll_mail(ui: &AppWindow) {
             if app.me.as_ref().map(|m| m.id != me).unwrap_or(true) {
                 return;
             }
+            // a picture in a message is kept as a file, the message only names it
+            let got: Vec<mail::Event> = got
+                .into_iter()
+                .map(|mut e| {
+                    if e.body["k"] == "msg" {
+                        if let Some(name) = e.body["img"].as_str().and_then(|b| base64::Engine::decode(&base64::engine::general_purpose::STANDARD, b).ok()).filter(|b| b.len() <= PIC_MAX).and_then(|b| app.media.save(&b).ok()) {
+                            e.body["t"] = serde_json::json!(format!("pic:{name}"));
+                        }
+                    }
+                    e
+                })
+                .collect();
             let mut fresh_from: Vec<String> = Vec::new();
             let calls: Vec<(String, serde_json::Value)> = got
                 .iter()
@@ -2528,6 +2691,7 @@ fn sync_friends(ui: &AppWindow) {
     };
     let Some(token) = net::token(&dir, &me) else { return };
     sync_me(ui, &me, &token);
+    let dot = APP.with(|a| a.borrow().as_ref().and_then(|a| a.borrow().data().map(|d| view::presence_code(view::presence_kind(&d)).to_string()))).unwrap_or_else(|| "online".into());
     if KEY_SENT.with(|k| k.replace(me.clone())) != me {
         let (dir, me, token) = (dir.clone(), me.clone(), token.clone());
         std::thread::spawn(move || mail::publish(&dir, &me, &token));
@@ -2544,6 +2708,7 @@ fn sync_friends(ui: &AppWindow) {
         if !local.is_empty() {
             let _ = net::restore_friends(&token, &local);
         }
+        let _ = net::set_presence(&token, &dot);
         let Ok(list) = net::friends(&token) else { return };
         let _ = slint::invoke_from_event_loop(move || {
             let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
@@ -2553,12 +2718,19 @@ fn sync_friends(ui: &AppWindow) {
             }
             let ids: Vec<String> = list.iter().map(|(acc, _, _, _)| acc.id.clone()).collect();
             let online: Vec<String> = list.iter().filter(|(_, _, on, _)| *on).map(|(acc, _, _, _)| acc.id.clone()).collect();
+            let dots: HashMap<String, String> = list.iter().filter(|(_, _, on, _)| *on).map(|(acc, _, _, l)| (acc.id.clone(), l.presence.clone())).collect();
+            let dots_changed = DOTS.with(|d| {
+                let mut d = d.borrow_mut();
+                let changed = *d != dots;
+                *d = dots;
+                changed
+            });
             let online_changed = ONLINE.with(|o| {
                 let mut o = o.borrow_mut();
                 let changed = *o != online;
                 *o = online;
                 changed
-            });
+            }) || dots_changed;
             let mut jobs: Vec<(String, &'static str, i64)> = Vec::new();
             if let Some(d) = app.data() {
                 for (acc, _, _, l) in &list {
@@ -2575,6 +2747,7 @@ fn sync_friends(ui: &AppWindow) {
                         x.badges = l.badges.clone();
                         x.created = l.created_at;
                         x.fav_game = l.fav_game.clone();
+                        x.pronouns = l.pronouns.clone();
                         x.rotation = l.rotation.clone();
                         x.likes = l.likes.clone();
                         x.connections = l.connections.clone();
@@ -3011,6 +3184,7 @@ fn badge_hue(b: &ProfileBadge) -> u16 {
         "beta" => 272,
         "fiber-lifetime" => 262,
         "schwimmer" => 318,
+        "distributor" => 24,
         "founder-friend" => 338,
         "supporter" => 330,
         "tier:Fiber" => 266,
@@ -3029,7 +3203,7 @@ fn badge_weight(b: &ProfileBadge) -> u8 {
         "founder" => 0,
         "admin" | "developer" => 1,
         "moderator" | "team-supporter" | "partner" | "verified" | "creator" => 1,
-        "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" => 2,
+        "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" | "distributor" => 2,
         x if x.starts_with("bughunter") => 2,
         "alpha" | "beta" => 3,
         _ => 4,
@@ -5456,6 +5630,13 @@ fn main() -> Result<(), slint::PlatformError> {
         let dur = if secs > 0 { Some(secs as u64) } else { None };
         let _ = app.update(|d, _| userdata::set_presence(d, kind, dur));
         refresh(&ui, &mut app);
+        // friends see the new dot right away, not only at the next round
+        let w = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(ui) = w.upgrade() {
+                sync_friends(&ui);
+            }
+        });
     });
 
     // ------------------------------------------------------------ settings
@@ -5906,24 +6087,73 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     });
     on!(ui, app, on_draft_pick, |ui, app, which| {
+        drop(app);
         let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
-        let Some(file) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() else { return };
-        let g = ui.global::<Ui>();
-        let saved = fs::read(&file).map_err(|_| "storage".to_string()).and_then(|b| app.media.save(&b).map_err(|e| e.code().to_string()));
-        match saved {
-            Ok(name) => {
-                if which == "avatar" {
-                    use_avatar(&ui, &mut app, name);
-                    return;
-                }
-                app.draft_banner = Some(name);
-                draft_pictures(&ui, &app);
-                g.set_d_media_dirty(true);
-                g.set_d_error("".into());
+        pick_picture(&ui, title, move |ui, app, file| {
+            let b = fs::read(&file).unwrap_or_default();
+            draft_picture(ui, app, &which, b);
+        });
+    });
+    // the profile card: pick a picture and keep it right away
+    on!(ui, app, on_quick_pick, |ui, app, which| {
+        drop(app);
+        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        pick_picture(&ui, title, move |ui, app, file| {
+            let g = ui.global::<Ui>();
+            reset_draft(ui, app);
+            draft_picture(ui, app, &which, fs::read(&file).unwrap_or_default());
+            if g.get_d_media_dirty() {
+                save_now(ui);
             }
-            Err(code) => g.set_d_error(media_error(&code).into()),
+        });
+    });
+    on!(ui, app, on_quick_paste, |ui, app, which| {
+        let Some(bytes) = clipboard_picture() else {
+            ui.global::<Ui>().set_toast("In der Zwischenablage ist kein Bild.".into());
+            return;
+        };
+        reset_draft(&ui, &mut app);
+        draft_picture(&ui, &mut app, &which, bytes);
+        if ui.global::<Ui>().get_d_media_dirty() {
+            save_now(&ui);
         }
     });
+    on!(ui, app, on_quick_clear, |ui, app, which| {
+        reset_draft(&ui, &mut app);
+        if which == "avatar" {
+            app.draft_avatar = None;
+        } else {
+            app.draft_banner = None;
+        }
+        draft_pictures(&ui, &app);
+        ui.global::<Ui>().set_d_media_dirty(true);
+        save_now(&ui);
+    });
+    {
+        let (w, a) = (ui.as_weak(), app.clone());
+        ui.global::<Ui>().on_paste_pic(move || {
+            let Some(ui) = w.upgrade() else { return false };
+            let Ok(mut app) = a.try_borrow_mut() else { return false };
+            let Some(bytes) = clipboard_picture() else { return false };
+            let g = ui.global::<Ui>();
+            if g.get_view() != "dm" || app.dm.is_empty() || groups::is_group(&app.dm) {
+                g.set_toast("Bilder kannst du bisher in Direktnachrichten schicken.".into());
+                return true;
+            }
+            send_picture(&ui, &mut app, bytes);
+            true
+        });
+    }
+    {
+        let (w, a) = (ui.as_weak(), app.clone());
+        ui.global::<Ui>().on_paste_draft(move |which| {
+            let Some(ui) = w.upgrade() else { return false };
+            let Ok(mut app) = a.try_borrow_mut() else { return false };
+            let Some(bytes) = clipboard_picture() else { return false };
+            draft_picture(&ui, &mut app, &which, bytes);
+            true
+        });
+    }
     on!(ui, app, on_draft_clear, |ui, app, which| {
         let g = ui.global::<Ui>();
         if which == "avatar" {
@@ -7348,10 +7578,38 @@ fn main() -> Result<(), slint::PlatformError> {
                             g.set_fb_body("".into());
                             g.set_fb_video("".into());
                             g.set_fb_note(if video_failed { "Danke! Deine Meldung ist da, nur das Video kam nicht an. Nur MP4 bis 100 MB geht." } else { "Danke! Das SUBNET-Team schaut es sich an." }.into());
+                            g.invoke_fb_mine_refresh();
                         }
                         Err(net::NetError::Said(_, m)) => g.set_fb_note(m.into()),
                         Err(_) => g.set_fb_note("Keine Verbindung zum SUBNET-Server.".into()),
                     }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_mine_refresh(move || {
+            let Some(token) = my_token() else { return };
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::call("GET", "/v1/feedback/mine", Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let (Some(ui), Ok(v)) = (w.upgrade(), r) else { return };
+                    let list: Vec<FeedbackItem> = v["feedback"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|f| FeedbackItem {
+                            id: f["id"].as_str().unwrap_or_default().into(),
+                            kind: f["kind"].as_str().unwrap_or("bug").into(),
+                            body: f["body"].as_str().unwrap_or_default().into(),
+                            state: f["state"].as_str().unwrap_or("open").into(),
+                            open: f["state"].as_str().unwrap_or("open") == "open",
+                            when: date_label(f["created_at"].as_u64().unwrap_or(0)).into(),
+                            ..Default::default()
+                        })
+                        .collect();
+                    ui.global::<Ui>().set_fb_mine(model(list));
                 });
             });
         });
@@ -7408,7 +7666,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     if ok {
-                        let _ = std::process::Command::new("rundll32").arg("url.dll,FileProtocolHandler").arg(&path).spawn();
+                        open_file(&path);
                         ui.global::<Ui>().set_toast("".into());
                     } else {
                         ui.global::<Ui>().set_toast("Das Video konnte nicht geladen werden.".into());
@@ -7560,7 +7818,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
             let g = ui.global::<Ui>();
             g.set_admin_busy(true);
-            g.set_admin_can_codes(teamcodes::available());
+            g.set_admin_can_codes(teamcodes::available() || g.get_is_admin());
             let w = w.clone();
             std::thread::spawn(move || {
                 let r = net::admin_users(&token);
@@ -7687,18 +7945,37 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_admin_msg(if kind == "credit" { "Guthaben-Codes gehen von 0,01 € bis 1000 €." } else { "Codes gehen von 1 bis 12 Monaten." }.into());
                 return;
             }
-            match teamcodes::gift(&id, &kind, amount as i64) {
-                Some(code) => {
-                    let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(code.clone()));
-                    g.set_admin_code(code.into());
-                    g.set_admin_ok(true);
-                    g.set_admin_msg("Code erstellt und kopiert. Er gilt nur für dieses Konto.".into());
-                }
-                None => {
-                    g.set_admin_ok(false);
-                    g.set_admin_msg("Auf diesem PC fehlt der Team-Schlüssel, darum geht hier kein Code.".into());
-                }
-            }
+            // the server makes it: 16 characters, XXXX-XXXX-XXXX-XXXX, instead of a long signed one
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            g.set_admin_msg("Code wird erstellt …".into());
+            let (w, id, kind) = (ui.as_weak(), id.to_string(), kind.to_string());
+            std::thread::spawn(move || {
+                let r = net::admin_code(&token, &id, &kind, amount as i64);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(code) if !code.is_empty() => {
+                            let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(code.clone()));
+                            g.set_admin_code(code.into());
+                            g.set_admin_ok(true);
+                            g.set_admin_msg("Code erstellt und kopiert. Er gilt nur für dieses Konto.".into());
+                        }
+                        Ok(_) => {
+                            g.set_admin_ok(false);
+                            g.set_admin_msg("Der Server hat keinen Code geschickt.".into());
+                        }
+                        Err(net::NetError::Said(_, m)) => {
+                            g.set_admin_ok(false);
+                            g.set_admin_msg(m.into());
+                        }
+                        Err(_) => {
+                            g.set_admin_ok(false);
+                            g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into());
+                        }
+                    }
+                });
+            });
         });
     }
 

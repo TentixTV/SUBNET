@@ -88,6 +88,9 @@ pub struct Looks {
     pub badges: Vec<String>,
     pub created_at: u64,
     pub fav_game: String,
+    pub pronouns: String,
+    /// online, busy, dnd, custom or offline, as the friend list says
+    pub presence: String,
     pub rotation: Vec<String>,
     pub likes: Vec<String>,
     pub connections: Vec<subnet_core::social::Connection>,
@@ -183,6 +186,8 @@ fn looks(v: &Value) -> Looks {
         },
         created_at: a["created_at"].as_u64().unwrap_or(0),
         fav_game: a["board"]["fav"].as_str().unwrap_or_default().to_string(),
+        pronouns: a["board"]["pronouns"].as_str().unwrap_or_default().chars().take(40).collect(),
+        presence: String::new(),
         rotation: strings(&a["board"]["rotation"]),
         likes: strings(&a["board"]["likes"]),
         connections: conns(&a["connections"]),
@@ -198,7 +203,23 @@ fn looks(v: &Value) -> Looks {
 /// Friends with their state, whether they are online right now, and their looks.
 pub fn friends(token: &str) -> Result<Vec<(Account, String, bool, Looks)>, NetError> {
     let v = call("GET", "/v1/friends", Some(token), None)?;
-    Ok(v["friends"].as_array().map(|l| l.iter().filter_map(|f| Some((account(f, "")?, f["state"].as_str()?.to_string(), f["online"].as_bool().unwrap_or(false), looks(f)))).collect()).unwrap_or_default())
+    Ok(v["friends"]
+        .as_array()
+        .map(|l| {
+            l.iter()
+                .filter_map(|f| {
+                    let mut lk = looks(f);
+                    lk.presence = f["presence"].as_str().unwrap_or("online").to_string();
+                    Some((account(f, "")?, f["state"].as_str()?.to_string(), f["online"].as_bool().unwrap_or(false), lk))
+                })
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+/// Tells the server which dot your friends should see.
+pub fn set_presence(token: &str, presence: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/presence", Some(token), Some(json!({ "presence": presence }))).map(|_| ())
 }
 
 /// Downloads someone's profile picture or banner.
@@ -332,8 +353,8 @@ pub fn set_profile(token: &str, display_name: &str, bio: &str, accent: &str, loo
     call("POST", "/v1/me/profile", Some(token), Some(json!({ "display_name": display_name, "bio": bio, "accent": accent, "look": look }))).map(|_| ())
 }
 
-pub fn set_board(token: &str, fav: &str, rotation: &[String], likes: &[String]) -> Result<(), NetError> {
-    call("POST", "/v1/me/board", Some(token), Some(json!({ "fav": fav, "rotation": rotation, "likes": likes }))).map(|_| ())
+pub fn set_board(token: &str, fav: &str, rotation: &[String], likes: &[String], pronouns: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/board", Some(token), Some(json!({ "fav": fav, "rotation": rotation, "likes": likes, "pronouns": pronouns }))).map(|_| ())
 }
 
 /// Friends you share with someone: id, display name, username, accent.
@@ -518,6 +539,13 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
 
 pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str, days: i32) -> Result<(), NetError> {
     call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text, "days": days }))).map(|_| ())
+}
+
+/// A redeem code from the server in the short form XXXX-XXXX-XXXX-XXXX, only for this account.
+pub fn admin_code(token: &str, account: &str, kind: &str, amount: i64) -> Result<String, NetError> {
+    let value = if kind == "credit" { json!({ "c": amount }) } else { json!({ "m": amount }) };
+    let v = call("POST", "/v1/admin/codes", Some(token), Some(json!({ "kind": kind, "value": value, "account": account })))?;
+    Ok(v["code"].as_str().unwrap_or_default().to_string())
 }
 
 /// The team overview: counters by name.

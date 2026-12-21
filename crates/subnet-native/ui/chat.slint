@@ -530,11 +530,23 @@ component MessageRow inherits Rectangle {
                             ct := Text { x: 46px; height: parent.height; text: m.call-text; color: Theme.starlight; font-size: 14px; font-weight: 600; vertical-alignment: center; }
                         }
                     }
+                    if !editing && m.has-pic: HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            property <float> ratio: m.pic.width / Math.max(1, m.pic.height);
+                            width: Math.min(360px, 260px * ratio);
+                            height: self.width / Math.max(0.2, ratio);
+                            border-radius: 12px;
+                            clip: true;
+                            background: Theme.raised;
+                            Image { width: parent.width; height: parent.height; source: m.pic; image-fit: cover; }
+                        }
+                    }
                     if !editing && m.has-cemoji: HorizontalLayout {
                         alignment: start;
                         Image { width: 56px; height: 56px; source: m.cemoji; image-fit: contain; }
                     }
-                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && m.call-kind == "": Rectangle {
+                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": Rectangle {
                       height: stx.preferred-height;
                       stx := StyledText {
                         width: parent.width;
@@ -937,6 +949,10 @@ export component ChannelView inherits Rectangle {
         if draft == "": Text { x: 16px; height: parent.height; text: dm ? "Nachricht an @" + Ui.dm.name : "Nachricht an #" + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
         FocusScope {
             capture-key-pressed(e) => {
+                // a picture on the clipboard goes out as a picture, text is pasted as usual
+                if (e.modifiers.control || e.modifiers.meta) && (e.text == "v" || e.text == "V") && Ui.paste-pic() {
+                    return accept;
+                }
                 if e.text == Key.UpArrow && draft == "" {
                     if Ui.messages.length > 0 {
                         // Edit the newest own message, like the old app.

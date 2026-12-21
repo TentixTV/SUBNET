@@ -61,6 +61,7 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_earned BIGINT NOT NULL DEFA
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_spent BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shards_first_at BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS presence TEXT NOT NULL DEFAULT 'online';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS e2e_key TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS mail (
@@ -550,7 +551,7 @@ async fn restand(db: &PgPool, id: &str) {
     let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
 
-const GRANTABLE: [&str; 16] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend"];
+const GRANTABLE: [&str; 17] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend", "distributor"];
 
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;
@@ -841,6 +842,17 @@ async fn feedback_list(State(app): State<App>, headers: HeaderMap) -> Res {
     Ok(Json(json!({ "feedback": list })))
 }
 
+/// Your own bugs and ideas, with what became of them.
+async fn feedback_mine(State(app): State<App>, headers: HeaderMap) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT id, kind, body, state, created_at FROM feedback WHERE account = $1 ORDER BY created_at DESC LIMIT 100")
+        .bind(&me_id).fetch_all(&app.db).await.unwrap_or_default();
+    let list: Vec<Value> = rows.iter().map(|r| json!({
+        "id": r.get::<String, _>(0), "kind": r.get::<String, _>(1), "body": r.get::<String, _>(2), "state": r.get::<String, _>(3), "created_at": r.get::<i64, _>(4),
+    })).collect();
+    Ok(Json(json!({ "feedback": list })))
+}
+
 async fn feedback_get_video(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Result<Vec<u8>, (StatusCode, Json<Value>)> {
     staff(&app.db, &headers).await?;
     if !id.chars().all(|c| c.is_ascii_hexdigit()) {
@@ -983,8 +995,10 @@ async fn friends(State(app): State<App>, headers: HeaderMap) -> Res {
             _ => "incoming",
         };
         if let Some(p) = profile(&app.db, other).await {
-            let seen = sqlx::query("SELECT last_seen FROM accounts WHERE id = $1").bind(other).fetch_optional(&app.db).await.ok().flatten().map(|r| r.get::<i64, _>(0)).unwrap_or(0);
-            list.push(json!({ "account": p, "state": state, "online": now() - seen < 40 }));
+            let (seen, presence) = sqlx::query("SELECT last_seen, presence FROM accounts WHERE id = $1").bind(other).fetch_optional(&app.db).await.ok().flatten().map(|r| (r.get::<i64, _>(0), r.get::<String, _>(1))).unwrap_or_default();
+            // someone who shows as offline stays offline for everyone
+            let online = now() - seen < 40 && presence != "offline";
+            list.push(json!({ "account": p, "state": state, "online": online, "presence": if online { presence.as_str() } else { "offline" } }));
         }
     }
     Ok(Json(json!({ "friends": list })))
@@ -1162,6 +1176,7 @@ async fn main() {
         .route("/v1/me/username", post(change_username))
         .route("/v1/me/profile", post(set_profile))
         .route("/v1/me/board", post(set_board))
+        .route("/v1/me/presence", post(set_presence))
         .route("/v1/me/shown", post(set_shown))
         .route("/v1/codes/redeem", post(codes::redeem))
         .route("/v1/admin/codes", post(codes::create))
@@ -1184,6 +1199,7 @@ async fn main() {
         .route("/v1/mail/ack", post(ack_mail))
         .route("/v1/mod/reports", get(reports))
         .route("/v1/feedback", post(feedback))
+        .route("/v1/feedback/mine", get(feedback_mine))
         .route("/v1/feedback/{id}/video", axum::routing::put(feedback_video).layer(axum::extract::DefaultBodyLimit::max(100 * 1024 * 1024)))
         .route("/v1/mod/feedback", get(feedback_list))
         .route("/v1/mod/feedback/{id}/video", get(feedback_get_video))
@@ -1453,14 +1469,32 @@ struct Board {
     rotation: Vec<String>,
     #[serde(default)]
     likes: Vec<String>,
+    #[serde(default)]
+    pronouns: String,
 }
 
-/// The games on your profile board.
+#[derive(Deserialize)]
+struct Presence {
+    presence: String,
+}
+
+/// Online, busy, do not disturb, offline or your own status, as your friends see the dot.
+async fn set_presence(State(app): State<App>, headers: HeaderMap, Json(p): Json<Presence>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let p = match p.presence.as_str() {
+        x @ ("online" | "busy" | "dnd" | "offline" | "custom") => x,
+        _ => "online",
+    };
+    sqlx::query("UPDATE accounts SET presence = $2 WHERE id = $1").bind(&id).bind(p).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// The games on your profile board, and the pronouns.
 async fn set_board(State(app): State<App>, headers: HeaderMap, Json(b): Json<Board>) -> Res {
     let id = me(&app.db, &headers).await?;
     let clean = |s: &str| s.trim().chars().filter(|c| !c.is_control()).take(48).collect::<String>();
     let list = |l: &[String]| l.iter().map(|s| clean(s)).filter(|s| !s.is_empty()).take(8).collect::<Vec<_>>();
-    let v = json!({ "fav": clean(&b.fav), "rotation": list(&b.rotation), "likes": list(&b.likes) });
+    let v = json!({ "fav": clean(&b.fav), "rotation": list(&b.rotation), "likes": list(&b.likes), "pronouns": b.pronouns.trim().chars().filter(|c| !c.is_control()).take(40).collect::<String>() });
     sqlx::query("UPDATE accounts SET board = $2 WHERE id = $1").bind(&id).bind(v.to_string()).execute(&app.db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true })))
 }

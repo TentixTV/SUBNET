@@ -118,6 +118,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         role: if server_members.contains(&f.id) { "member".into() } else { SharedString::new() },
         badges: crate::badge_model(f),
         joined: if f.created > 0 { crate::member_since(f.created).into() } else { SharedString::new() },
+        pronouns: f.pronouns.clone().into(),
         has_fav: !f.fav_game.is_empty(),
         fav: game(&f.fav_game),
         rotation: games(&f.rotation),
@@ -137,8 +138,9 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.banner = img;
     }
     if !f.test && crate::is_online(&f.id) {
-        it.presence = "online".into();
-        it.presence_label = "Online".into();
+        let (dot, label) = crate::dot_of(&f.id);
+        it.presence = dot.into();
+        it.presence_label = label.into();
     }
     if f.test {
         it.presence = "online".into();
@@ -224,6 +226,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
         badges,
         role: if owner { "owner".into() } else { SharedString::new() },
         joined: crate::member_since(me.created_at).into(),
+        pronouns: d.profile.pronouns.clone().into(),
         has_fav: !d.profile.fav_game.is_empty(),
         fav: game(&d.profile.fav_game),
         rotation: games(&d.profile.rotation),

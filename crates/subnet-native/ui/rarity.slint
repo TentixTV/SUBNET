@@ -3,10 +3,11 @@ import { Theme } from "theme.slint";
 // How rare something is, as a small mark: the rarer, the more detailed.
 // Besonders a square, Selten a diamond with a core, Episch a hexagon with a
 // gem inside, Legendär an eight-pointed star around a ring, Mythisch a woven
-// six-pointed star with a glowing heart, Kosmisch a ringed planet with a spark.
+// six-pointed star with a glowing heart, Kosmisch a ringed planet with a spark,
+// Visionär a prism that splits a ray of light into amber and rose.
 export global Rarity {
     public pure function tone(r: string) -> color {
-        return r == "Kosmisch" ? #6ff0ff : r == "Mythisch" ? #ff5c8a : r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
+        return r == "Visionär" ? #ff9a3a : r == "Kosmisch" ? #6ff0ff : r == "Mythisch" ? #ff5c8a : r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
     }
 }
 
@@ -76,6 +77,23 @@ export component RarityMark inherits Rectangle {
         commands: "M13.4 0 L14 1.6 L15.6 2.2 L14 2.8 L13.4 4.4 L12.8 2.8 L11.2 2.2 L12.8 1.6 Z";
         fill: #ffffff;
     }
+    // Visionär: a ray comes in from the left, the prism breaks it into a fan of warm colours
+    if rarity == "Visionär": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M0 9.4 L6.2 8.2";
+        fill: transparent; stroke: #fff3dc; stroke-width: 1.1px; stroke-line-cap: round;
+    }
+    if rarity == "Visionär": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M9.6 7.4 L16 3.6 L16 7 Z M9.8 8.6 L16 8.4 L16 11.6 Z";
+        fill: @linear-gradient(180deg, #ffd36b 0%, #ff8a2a 50%, #ff4f8a 100%);
+    }
+    if rarity == "Visionär": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M7.6 1.2 L12.8 13.6 L2.4 13.6 Z";
+        fill: @linear-gradient(135deg, #fff1d0 0%, #ffb347 40%, #ff6a3d 75%, #e0306a 100%);
+        stroke: #fff6e6; stroke-width: 0.8px;
+    }
 }
 
 // The mark with its word, in the rarity's colour.
@@ -90,12 +108,12 @@ export component RarityTag inherits HorizontalLayout {
 
 // The frame of a badge card. Every level keeps what the one below has and adds to it: a line, gems in the
 // corners, brackets, then scrolls with a gem at the top and a light that runs around the edge, thorns,
-// and at Kosmisch colours that wander and stars.
+// at Kosmisch colours that wander and stars, and at Visionär an amber prism edge with sparks that rise.
 export component RarityFrame inherits Rectangle {
     in property <string> rarity;
     in property <length> r: 16px;
     in property <bool> live;
-    property <int> level: rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
+    property <int> level: rarity == "Visionär" ? 7 : rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
     property <color> tone: Rarity.tone(rarity);
     property <color> light: tone.mix(white, 0.35);
     property <float> clock: live && !Theme.calm && level >= 3 ? animation-tick() / 1ms : 0;
@@ -111,24 +129,36 @@ export component RarityFrame inherits Rectangle {
     }
     // a sheen that sweeps across now and then
     if level >= 5 && clock > 0: Rectangle {
-        property <float> p: Math.mod(clock / (level == 6 ? 3600 : 5200), 1);
+        property <float> p: Math.mod(clock / (level >= 6 ? 3600 : 5200), 1);
         x: (root.width + 240px) * p * 1.6 - 240px; y: -40px; width: 90px; height: root.height + 80px;
         transform-rotation: 20deg;
         background: @linear-gradient(90deg, #ffffff00 0%, light.with-alpha(0.22) 50%, #ffffff00 100%);
         opacity: p < 0.62 ? 1 : 0;
     }
-    // Kosmisch: a second edge in every colour, drifting the other way
-    if level == 6: Rectangle {
+    // Kosmisch: a second edge in every colour, drifting the other way. Visionär: in amber and rose
+    if level >= 6: Rectangle {
         x: 4px; y: 4px; width: root.width - 8px; height: root.height - 8px;
         border-radius: r - 3px; border-width: 1px;
-        border-color: @linear-gradient(-clock * 0.06deg, #ff7fdc 0%, #6ff0ff 33%, #ffe08a 66%, #ff7fdc 100%);
-        opacity: 0.7;
+        border-color: level == 7 ? @linear-gradient(-clock * 0.06deg, #ff4f8a 0%, #ffd36b 33%, #ff8a2a 66%, #ff4f8a 100%)
+            : @linear-gradient(-clock * 0.06deg, #ff7fdc 0%, #6ff0ff 33%, #ffe08a 66%, #ff7fdc 100%);
+        opacity: 0.75;
+    }
+    // Visionär: ideas rise like sparks from the lower edge and go out on their way up
+    for i in (level == 7 && clock > 0 ? 12 : 0): Rectangle {
+        property <float> ph: Math.mod(clock / (3800 + 700 * Math.mod(i, 4)) + i * 0.29, 1);
+        property <length> s: (2px + 1.2px * Math.mod(i, 3)) * (1 - 0.6 * ph);
+        x: root.width * Math.mod(0.07 + i * 0.381, 0.86) + 8px * Math.sin(ph * 300deg + i * 40deg) - s;
+        y: root.height * (1 - 0.75 * ph) - s;
+        width: s * 2; height: s * 2; border-radius: s;
+        background: Math.mod(i, 3) == 0 ? #fff1d6 : Math.mod(i, 3) == 1 ? #ffb347 : #ff6a8a;
+        opacity: Math.sin(ph * 180deg) * 0.85;
     }
     Rectangle {
         border-radius: r;
-        border-width: level >= 3 ? 2px : 1px;
+        border-width: level == 7 ? 2.5px : level >= 3 ? 2px : 1px;
         border-color: level == 1 ? tone.with-alpha(0.45) : level == 2 ? @linear-gradient(160deg, light 0%, tone.with-alpha(0.35) 50%, light 100%)
             : level == 6 ? @linear-gradient(clock * 0.04deg, #6ff0ff 0%, #a77bff 30%, #ff7fdc 55%, #ffe08a 78%, #6ff0ff 100%)
+            : level == 7 ? @linear-gradient(clock * 0.05deg, #ffe7b0 0%, #ff9a3a 25%, #ff4f8a 50%, #ff9a3a 75%, #ffe7b0 100%)
             : @linear-gradient(160deg, light 0%, tone.darker(45%) 30%, tone 50%, tone.darker(45%) 70%, light 100%);
     }
     if level >= 4 && level < 6: Rectangle {
@@ -160,14 +190,14 @@ export component RarityFrame inherits Rectangle {
         if level >= 5: Path {
             width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
             commands: "M5 24 L17 27 L7 31 Z M24 5 L27 17 L31 7 Z M7 7 L20 14 L23 23 L14 20 Z";
-            fill: level == 6 ? @linear-gradient(135deg, #6ff0ff 0%, #ff9be6 100%) : @linear-gradient(135deg, light 0%, tone 100%);
+            fill: level == 7 ? @linear-gradient(135deg, #ffe0a0 0%, #ff8a2a 55%, #e0306a 100%) : level == 6 ? @linear-gradient(135deg, #6ff0ff 0%, #ff9be6 100%) : @linear-gradient(135deg, light 0%, tone 100%);
         }
         if level < 5: Path {
             width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
             commands: level == 2 ? "M10 6 L14 10 L10 14 L6 10 Z" : "M14 8.5 L19.5 14 L14 19.5 L8.5 14 Z";
             fill: @linear-gradient(135deg, white 0%, tone 60%);
         }
-        if level == 6: Path {
+        if level >= 6: Path {
             property <float> k: 0.55 + 0.45 * Math.sin(clock * 0.16deg + i * 90deg);
             width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
             commands: "M31 22 L32.3 29.7 L40 31 L32.3 32.3 L31 40 L29.7 32.3 L22 31 L29.7 29.7 Z";

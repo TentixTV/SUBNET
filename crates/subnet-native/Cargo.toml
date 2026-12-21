@@ -17,7 +17,7 @@ slint = { version = "1.19", default-features = false, features = ["std", "backen
 rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 png = "0.17"
-arboard = { version = "3", default-features = false }
+arboard = { version = "3", default-features = false, features = ["image-data"] }
 rfd = "0.15"
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 base64 = "0.22"

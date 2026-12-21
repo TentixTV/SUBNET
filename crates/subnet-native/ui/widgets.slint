@@ -285,6 +285,13 @@ export component NameCopy inherits Rectangle {
 export component Toggle inherits Rectangle {
     in property <bool> checked;
     callback toggled(bool);
+    // a click squeezes the switch for a moment, then it springs back and the knob overshoots: zack
+    property <bool> squeezed;
+    property <float> pop: squeezed ? 0.86 : 1;
+    animate pop { duration: squeezed ? 70ms : 380ms; easing: cubic-bezier(0.34, 1.9, 0.5, 1); }
+    back := Timer { interval: 80ms; running: false; triggered => { self.running = false; squeezed = false; } }
+    transform-origin: { x: self.width / 2, y: self.height / 2 };
+    transform-scale: pop;
     width: 44px;
     height: 26px;
     border-radius: 13px;
@@ -300,15 +307,22 @@ export component Toggle inherits Rectangle {
     Rectangle {
         x: checked ? parent.width - self.width - 3px : 3px;
         y: 3px;
-        width: t.pressed ? 24px : 20px;
+        width: t.pressed ? 26px : 20px;
         height: 20px;
         border-radius: 10px;
         background: white;
         drop-shadow-blur: 6px;
         drop-shadow-color: #00000060;
-        animate x, width { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate x { duration: Theme.calm ? 0ms : 360ms; easing: cubic-bezier(0.34, 1.75, 0.5, 1); }
+        animate width { duration: Theme.calm ? 0ms : 260ms; easing: cubic-bezier(0.34, 1.6, 0.5, 1); }
     }
-    t := TouchArea { mouse-cursor: pointer; clicked => { root.toggled(!checked); } }
+    t := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if !Theme.calm { squeezed = true; back.running = true; }
+            root.toggled(!checked);
+        }
+    }
 }
 
 // Horizontal slider from 0 to 1.
@@ -321,11 +335,14 @@ export component Slider inherits Rectangle {
     Rectangle { y: 10px; height: 4px; border-radius: 2px; background: #ffffff1a; }
     Rectangle { x: 0; y: 10px; width: parent.width * value; height: 4px; border-radius: 2px; background: @linear-gradient(90deg, Theme.orbit 0%, Theme.nebula 100%); }
     Rectangle {
-        x: parent.width * value - 8px;
-        y: 4px;
-        width: 16px;
-        height: 16px;
-        border-radius: 8px;
+        // the knob springs up while you hold it, and settles back with a bounce
+        property <length> s: t.pressed ? 22px : 16px;
+        animate s { duration: Theme.calm ? 0ms : 320ms; easing: cubic-bezier(0.34, 1.9, 0.5, 1); }
+        x: parent.width * value - self.s / 2;
+        y: 12px - self.s / 2;
+        width: self.s;
+        height: self.s;
+        border-radius: self.s / 2;
         background: white;
         border-width: 3px;
         border-color: Theme.orbit;

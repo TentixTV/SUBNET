@@ -15,7 +15,7 @@ pub struct Badge {
     pub rarity: &'static str,
 }
 
-pub const BADGES: [Badge; 18] = [
+pub const BADGES: [Badge; 19] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
     Badge { id: "admin", name: "Administrator", desc: "Leitet SUBNET mit und hat den Schlüssel zu allem.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
     Badge { id: "developer", name: "Developer", desc: "Baut SUBNET mit.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
@@ -34,6 +34,7 @@ pub const BADGES: [Badge; 18] = [
     Badge { id: "fiber-lifetime", name: "Fiber Lifetime", desc: "Hat Fiber für immer.", how: "Fiber Lifetime kaufen oder vom SUBNET-Team geschenkt bekommen.", rarity: "Legendär" },
     Badge { id: "schwimmer", name: "Kleiner Schwimmer", desc: "Schwimmt bei SUBNET von Anfang an mit.", how: "Vom SUBNET-Team vergeben.", rarity: "Legendär" },
     Badge { id: "shard", name: "Shard-Pionier", desc: "Gehört zu den Ersten, die in SUBNET Shards gesammelt haben.", how: "Bekommt jeder, der zum ersten Mal Shards erhält, egal wie. Wird ab SUBNET 1.0 vergeben.", rarity: "Kosmisch" },
+    Badge { id: "distributor", name: "Data Distributor", desc: "Hat eigene Ideen in die SUBNET-App gebracht.", how: "Eine Idee einbringen, die in SUBNET eingebaut wird. Vom SUBNET-Team vergeben.", rarity: "Visionär" },
 ];
 
 /// Art of the Bug Hunter stages, for the stage ladder on the badge page.
