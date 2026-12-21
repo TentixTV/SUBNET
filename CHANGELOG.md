@@ -158,6 +158,9 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 - Die Vorschau in den Einstellungen ist jetzt **genau dein echtes Profil**, mit allem, was andere sehen.
 - Die Profilfarbe färbt dein **Banner**, nicht mehr den Kreis hinter dem Bild. Mit einer zweiten Farbe wird es ein **Verlauf**. Fertige Designs fürs Banner kommen bald.
 
+### Schriften für deinen Namen
+- **12 Schriften** für deinen Anzeigenamen im Profil, jede mit Vorschau: Plakat, Orbit, Retro, Block, Neon, **8-Bit**, Terminal, Glitch, Welle, Handschrift und mehr.
+
 ### Rahmen und Namensschilder
 - **8 Rahmen** fürs Profilbild: Aura, Neon, Gold, Blüten, Flamme, Frost, Pixel und Galaxie. Jeder bewegt sich.
 - **6 Namensschilder** hinter deinem Namen: Polarlicht, Abendrot, Tiefsee, Kirschblüte, Sternennacht und Glut.

@@ -13,7 +13,9 @@ export global Flair {
         { id: "righteous", name: "Retro" },
         { id: "bungee", name: "Block" },
         { id: "monoton", name: "Neon" },
-        { id: "pixel", name: "Pixel" },
+        { id: "pixel", name: "8-Bit" },
+        { id: "terminal", name: "Terminal" },
+        { id: "glitch", name: "Glitch" },
         { id: "pacifico", name: "Welle" },
         { id: "caveat", name: "Handschrift" },
     ];
@@ -40,11 +42,11 @@ export global Flair {
     pure public function family(id: string) -> string {
         id == "manrope" ? "Manrope" : id == "bebas" ? "Bebas Neue" : id == "orbitron" ? "Orbitron" : id == "righteous" ? "Righteous"
             : id == "bungee" ? "Bungee" : id == "monoton" ? "Monoton" : id == "pixel" ? "Press Start 2P" : id == "pacifico" ? "Pacifico"
-            : id == "caveat" ? "Caveat" : Theme.display
+            : id == "caveat" ? "Caveat" : id == "terminal" ? "VT323" : id == "glitch" ? "Rubik Glitch" : Theme.display
     }
     // fonts that are drawn small or large next to the others get a nudge
     pure public function scale(id: string) -> float {
-        id == "pixel" ? 0.72 : id == "bebas" ? 1.18 : id == "caveat" ? 1.22 : id == "monoton" ? 0.9 : id == "orbitron" ? 0.92 : 1
+        id == "pixel" ? 0.72 : id == "bebas" ? 1.18 : id == "caveat" ? 1.22 : id == "monoton" ? 0.9 : id == "orbitron" ? 0.92 : id == "terminal" ? 1.3 : 1
     }
 }
 

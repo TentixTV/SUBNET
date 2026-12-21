@@ -63,8 +63,18 @@ Die oben genannten Bibliotheken verwenden ihrerseits weitere Open-Source-Bibliot
 |---|---|
 | Manrope | SIL Open Font License 1.1 (© The Manrope Project Authors) |
 | Sora | SIL Open Font License 1.1 (© The Sora Project Authors) |
+| Bebas Neue | SIL Open Font License 1.1 (© 2010 Dharma Type) |
+| Bungee | SIL Open Font License 1.1 (© The Bungee Project Authors) |
+| Caveat | SIL Open Font License 1.1 (© The Caveat Project Authors) |
+| Monoton | SIL Open Font License 1.1 (© 2011 Vernon Adams) |
+| Orbitron | SIL Open Font License 1.1 (© The Orbitron Project Authors) |
+| Pacifico | SIL Open Font License 1.1 (© The Pacifico Project Authors) |
+| Press Start 2P | SIL Open Font License 1.1 (© The Press Start 2P Project Authors) |
+| Righteous | SIL Open Font License 1.1 (© 2011 Brian J. Bonislawsky, Astigmatic) |
+| Rubik Glitch | SIL Open Font License 1.1 (© The Rubik Filtered Project Authors) |
+| VT323 | SIL Open Font License 1.1 (© The VT323 Project Authors) |
 
-Die SIL Open Font License 1.1 erlaubt die Verwendung, Einbettung und Weitergabe der Schriften zusammen mit Software. Die Schriften selbst dürfen nicht einzeln verkauft werden.
+Die SIL Open Font License 1.1 erlaubt die Verwendung, Einbettung und Weitergabe der Schriften zusammen mit Software. Die Schriften selbst dürfen nicht einzeln verkauft werden. Die Lizenztexte liegen im Quellcode unter `crates/subnet-native/ui/fonts/licenses`.
 
 ## 6. Lizenztexte
 
