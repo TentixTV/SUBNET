@@ -4,21 +4,43 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/mac.yml]
+    paths: [.github/workflows/mac.yml, scripts/mac-dmg.sh]
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  dmg:
     runs-on: macos-15
     timeout-minutes: 60
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Compile
+      - name: Build
         run: |
           set -o pipefail
-          cargo check -p subnet-native --release --message-format short 2>&1 | tee check.txt || {
-            grep -E "error|panicked" check.txt | head -9 | sed 's/^/::error::/'
+          cargo build -p subnet-native --release --message-format short 2>&1 | tee build.txt || {
+            grep -E "error|panicked" build.txt | head -9 | sed 's/^/::error::/'
             exit 1
           }
+      - name: Pack
+        run: bash scripts/mac-dmg.sh 2>&1 | tee pack.txt || { tail -5 pack.txt | sed 's/^/::error::/'; exit 1; }
+      - name: Starts
+        run: |
+          hdiutil attach target/mac/SUBNET.dmg -mountpoint /tmp/subnet
+          SUBNET_UPDATE_URL= SUBNET_SERVER=http://127.0.0.1:9 /tmp/subnet/SUBNET.app/Contents/MacOS/SUBNET > run.txt 2>&1 &
+          pid=$!
+          sleep 20
+          if ! kill -0 $pid; then tail -5 run.txt | sed 's/^/::error::/'; exit 1; fi
+          kill $pid
+          echo "::notice::SUBNET.dmg $(du -h target/mac/SUBNET.dmg | cut -f1), starts"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SUBNET-Mac
+          path: target/mac/SUBNET.dmg
+          retention-days: 3
+          if-no-files-found: error
