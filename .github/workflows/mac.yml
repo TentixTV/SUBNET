@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/mac.yml, scripts/mac-dmg.sh]
+    # Cargo.toml carries the version, so every new one gets its .dmg
+    paths: [Cargo.toml, .github/workflows/mac.yml, scripts/mac-dmg.sh]
 
 concurrency:
   group: mac

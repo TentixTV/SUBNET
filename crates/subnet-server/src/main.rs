@@ -990,7 +990,7 @@ async fn friends(State(app): State<App>, headers: HeaderMap) -> Res {
     Ok(Json(json!({ "friends": list })))
 }
 
-/// Puts a new SUBNET.exe or latest.json into the update folder. Needs the
+/// Puts a new SUBNET.exe, SUBNET.dmg or latest.json into the update folder. Needs the
 /// ADMIN_TOKEN that only the team has.
 async fn upload_update(Path(file): Path<String>, headers: HeaderMap, body: axum::body::Bytes) -> Res {
     let admin = std::env::var("ADMIN_TOKEN").unwrap_or_default();
@@ -998,8 +998,8 @@ async fn upload_update(Path(file): Path<String>, headers: HeaderMap, body: axum:
     if admin.len() < 24 || token_hash(given) != token_hash(&admin) {
         return Err(err(StatusCode::UNAUTHORIZED, "Kein Zugriff."));
     }
-    if file != "SUBNET.exe" && file != "latest.json" {
-        return Err(err(StatusCode::BAD_REQUEST, "Nur SUBNET.exe und latest.json."));
+    if !["SUBNET.exe", "SUBNET.dmg", "latest.json"].contains(&file.as_str()) {
+        return Err(err(StatusCode::BAD_REQUEST, "Nur SUBNET.exe, SUBNET.dmg und latest.json."));
     }
     let dir = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let tmp = format!("{dir}/.{file}.part");
