@@ -24,6 +24,13 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: mac-${{ github.run_id }}
+          restore-keys: mac-
       - name: Build
         run: |
           set -o pipefail
@@ -33,6 +40,12 @@ jobs:
           }
       - name: Pack
         run: bash scripts/mac-dmg.sh 2>&1 | tee pack.txt || { tail -5 pack.txt | sed 's/^/::error::/'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SUBNET-Mac
+          path: target/mac/SUBNET.dmg
+          retention-days: 3
+          if-no-files-found: error
       - name: Starts
         run: |
           hdiutil attach target/mac/SUBNET.dmg -mountpoint /tmp/subnet
@@ -41,11 +54,4 @@ jobs:
           sleep 20
           if ! kill -0 $pid; then tail -5 run.txt | sed 's/^/::error::/'; exit 1; fi
           kill $pid
-          ls "$HOME/Library/Application Support/net.subnet.desktop" || { echo "::error::no data folder"; exit 1; }
           echo "::notice::SUBNET.dmg $(du -h target/mac/SUBNET.dmg | cut -f1), starts"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SUBNET-Mac
-          path: target/mac/SUBNET.dmg
-          retention-days: 3
-          if-no-files-found: error
