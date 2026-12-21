@@ -126,6 +126,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         ..Default::default()
     };
     it.remote = f.from_server && !f.test && app.accounts.get(&f.id).is_err();
+    it.banned = f.banned;
     put_look(app, &mut it, &f.look, &f.avatar, &f.banner);
     if let Some(img) = app.image(&f.avatar) {
         it.has_image = true;

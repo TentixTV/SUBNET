@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-36-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-37-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.011**](docs/changelog/v0.4.011.md) | 21.12.2026 | Große Momente |
 | klein | [**v0.4.010**](docs/changelog/v0.4.010.md) | 21.12.2026 | Dein Profil, wie du es willst |
 | klein | [**v0.4.009**](docs/changelog/v0.4.009.md) | 20.12.2026 | 18 neue Abzeichen, und jedes lebt auf seine Art |
 | klein | [**v0.4.008**](docs/changelog/v0.4.008.md) | 20.12.2026 | Anrufe gehen wieder, und Emojis haben Farbe |
@@ -150,6 +151,30 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.011](docs/changelog/v0.4.011.md)
+
+### Wenn du etwas bekommst
+- Schenkt dir das Team etwas, ein Abzeichen, Fiber oder Uplinks, springt eine **Karte** auf und sagt dir, was dir gutgeschrieben wurde. Kommt mehr auf einmal, erscheinen die Karten **nacheinander** nebeneinander. Fahr mit der Maus drüber, dann heben sie sich.
+- **Guthaben** bekommst du als **Rubbellos**: Du rubbelst es mit einer Münze frei.
+- Etwas aus dem **Shop** kommt als **Paket**, das wackelt, bis du es aufmachst.
+- Für **Bug Hunter** gibt es eine eigene Karte mit einem Dankeschön.
+
+### Verwarnungen und Kontostatus
+- Eine **Verwarnung** zeigt dir das Team jetzt auch als Karte, mit Grund. Wird dein Kontostatus besser oder schlechter, siehst du das genauso.
+- Verwarnungen können **ablaufen**. Wann, sieht nur das Team.
+
+### Sperren
+- Ein gesperrtes Konto kann sich **weiter anmelden**, aber nichts tun. Es sieht die ganze Zeit eine eigene Ansicht, mit Grund und bis wann die Sperre gilt.
+- Von dort aus stellst du direkt in SUBNET einen **Entbannungsantrag**.
+- Eine Sperre gilt **dauerhaft oder bis zu einem Datum**.
+- Wer gesperrt ist, zeigt im Profil statt des Status einen **roten Hammer**. Den kann sich niemand aussuchen.
+
+### Ins Team
+- Bietet dir das Team einen Rang an, kannst du **annehmen oder ablehnen**. Wer annimmt, gibt seinen echten Namen, sein Geburtsdatum und seinen Wohnort an. Das sieht nur das Team.
+
+### Für Entwickler
+- Im Entwickler-Menü lassen sich alle diese Animationen **ansehen**.
 
 ## [v0.4.010](docs/changelog/v0.4.010.md)
 

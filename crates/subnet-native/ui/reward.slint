@@ -1,0 +1,342 @@
+// The big moments: what you got from the team, credit to scratch free,
+// a gift to unwrap, a team rank to answer, and the view of a banned account.
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Btn, Input } from "widgets.slint";
+import { Ui } from "state.slint";
+import { BadgeIcon } from "badge.slint";
+import { NoticeItem } from "types.slint";
+
+// Light dots that fly out from the middle once.
+component Burst inherits Rectangle {
+    in property <bool> go;
+    in property <color> tint: #ffd25e;
+    in property <length> reach: 160px;
+    for i in 18: Rectangle {
+        property <angle> a: i * 20deg + (Math.mod(i, 2) == 0 ? 6deg : -4deg);
+        property <length> r: go ? reach * (0.7 + Math.mod(i * 7, 5) / 10) : 0px;
+        x: root.width / 2 + r * Math.cos(a) - self.width / 2;
+        y: root.height / 2 + r * Math.sin(a) - self.height / 2;
+        width: Math.mod(i, 3) == 0 ? 10px : 6px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Math.mod(i, 3) == 1 ? white : tint;
+        opacity: go ? 0 : 1;
+        animate r { duration: 900ms; easing: ease-out; }
+        animate opacity { duration: 1100ms; easing: ease-in; }
+    }
+}
+
+// One thing you got: a card that pops in and lifts when you point at it.
+component NoticeCard inherits Rectangle {
+    in property <NoticeItem> n;
+    in property <bool> on;
+    property <bool> bad: n.kind == "warn" || n.kind == "down" || n.kind == "ban";
+    width: 220px;
+    height: 300px;
+    border-radius: 22px;
+    clip: true;
+    opacity: on ? 1 : 0;
+    transform-origin: { x: self.width / 2, y: self.height / 2 };
+    transform-scale: !on ? 0.6 : (t.has-hover ? 1.07 : 1);
+    animate opacity { duration: 260ms; }
+    animate transform-scale { duration: 320ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    background: @linear-gradient(160deg, n.tone.brighter(35%) 0%, n.tone.darker(10%) 55%, n.tone.darker(55%) 100%);
+    drop-shadow-blur: t.has-hover ? 40px : 22px;
+    drop-shadow-color: n.tone.with-alpha(0.55);
+    // soft glow behind the sign
+    Rectangle { x: (parent.width - 170px) / 2; y: 22px; width: 170px; height: 170px; border-radius: 85px; background: @radial-gradient(circle, #ffffff55 0%, #ffffff00 70%); }
+    Burst { y: 20px; height: 170px; go: on && !bad; tint: n.tone.brighter(60%); reach: 110px; }
+    if n.badge != "": BadgeIcon { x: (parent.width - 96px) / 2; y: 60px; size: 96px; id: n.badge; live: true; }
+    if n.badge == "": Rectangle {
+        x: (parent.width - 96px) / 2; y: 60px; width: 96px; height: 96px; border-radius: 48px;
+        background: #ffffff26;
+        border-width: 2px;
+        border-color: #ffffff55;
+        Icon {
+            size: 48px; tint: white; stroke-width: 2.2px;
+            d: n.kind == "fiber" ? Icons.fiber : n.kind == "uplinks" ? Icons.rocket : n.kind == "credit" ? Icons.coin
+                : n.kind == "warn" ? Icons.info : n.kind == "down" ? Icons.shield : n.kind == "up" ? Icons.sparkles
+                : n.kind == "bug" ? Icons.bug : n.kind == "team" ? Icons.key : n.kind == "ban" ? Icons.hammer : Icons.gift;
+        }
+    }
+    Text { x: 16px; y: 182px; width: parent.width - 32px; text: n.title; color: white; font-family: Theme.display; font-size: 19px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+    Text { x: 18px; y: 232px; width: parent.width - 36px; height: 56px; text: n.detail; color: #ffffffd0; font-size: 12.5px; horizontal-alignment: center; wrap: word-wrap; overflow: elide; }
+    t := TouchArea { }
+}
+
+// Everything that just came in, one card after another; Ui.notices empties it.
+export component NoticeShow inherits Rectangle {
+    property <int> shown;
+    property <bool> bad: Ui.notices.length > 0 && (Ui.notices[0].kind == "warn" || Ui.notices[0].kind == "down");
+    background: #05030bd8;
+    TouchArea { }
+    Timer { interval: 420ms; running: shown < Ui.notices.length; triggered => { shown += 1; } }
+    VerticalLayout {
+        alignment: center;
+        spacing: 26px;
+        Text {
+            text: bad ? "Eine Nachricht vom SUBNET-Team" : Ui.notices.length > 1 ? "Das ist alles für dich" : "Das ist für dich";
+            color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center;
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 18px;
+            for n[i] in Ui.notices: NoticeCard { n: n; on: i < shown; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            Btn {
+                text: bad ? "Verstanden" : "Danke!";
+                enabled: shown >= Ui.notices.length;
+                clicked => { Ui.notices = []; }
+            }
+        }
+    }
+}
+
+// One bit of the silver layer; it goes once the coin passes over it.
+component ScratchBit inherits Rectangle {
+    in property <length> cx;
+    in property <length> cy;
+    in property <bool> down;
+    in property <bool> all;
+    out property <bool> gone;
+    callback cleared();
+    property <bool> hit: down && cx > self.x - 16px && cx < self.x + self.width + 16px && cy > self.y - 16px && cy < self.y + self.height + 16px;
+    changed hit => { if hit && !gone { gone = true; root.cleared(); } }
+    background: #c6c3d4;
+    opacity: gone || all ? 0 : 1;
+    animate opacity { duration: 160ms; }
+}
+
+// Credit you got: a voucher you scratch free with a coin.
+export component ScratchShow inherits Rectangle {
+    property <int> cols: 16;
+    property <int> rows: 7;
+    property <int> cleared;
+    property <bool> open: cleared > cols * rows * 0.55;
+    background: #05030bd8;
+    TouchArea { }
+    VerticalLayout {
+        alignment: center;
+        spacing: 22px;
+        Text { text: open ? "Gehört dir!" : "Rubbel mit der Münze frei"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
+        HorizontalLayout {
+            alignment: center;
+            card := Rectangle {
+                width: 480px; height: 260px; border-radius: 22px; clip: true;
+                background: @linear-gradient(135deg, #2b1a5e 0%, #6a3df0 55%, #ff5fa2 100%);
+                drop-shadow-blur: 40px; drop-shadow-color: #7c4dff90;
+                // the voucher under the silver
+                Rectangle { x: 18px; y: 18px; width: parent.width - 36px; height: parent.height - 36px; border-radius: 14px; border-width: 2px; border-color: #ffffff40; }
+                Text { x: 34px; y: 30px; text: "SUBNET GUTSCHEIN"; color: #ffffffb0; font-size: 12px; font-weight: 900; letter-spacing: 2px; }
+                Text { y: 70px; width: parent.width; text: Ui.scratch-amount; color: white; font-family: Theme.display; font-size: 64px; font-weight: 800; horizontal-alignment: center; }
+                Text { y: 160px; width: parent.width; text: Ui.scratch-from == "" ? "SUBNET-Guthaben" : Ui.scratch-from; color: #ffffffd0; font-size: 15px; font-weight: 700; horizontal-alignment: center; }
+                Burst { go: open; reach: 220px; }
+                // the silver layer
+                layer := Rectangle {
+                    x: 0; y: 0; width: parent.width; height: parent.height;
+                    for i in cols * rows: ScratchBit {
+                        x: Math.mod(i, cols) * (layer.width / cols);
+                        y: Math.floor(i / cols) * (layer.height / rows);
+                        width: layer.width / cols + 1px;
+                        height: layer.height / rows + 1px;
+                        cx: ta.mouse-x; cy: ta.mouse-y; down: ta.pressed; all: open;
+                        cleared => { root.cleared += 1; }
+                    }
+                    if cleared == 0: Text { width: parent.width; height: parent.height; text: "Hier rubbeln"; color: #6b6680; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                ta := TouchArea { mouse-cursor: open ? default : none; }
+                // the coin follows the mouse
+                if !open && ta.has-hover: Rectangle {
+                    x: ta.mouse-x - 22px; y: ta.mouse-y - 22px; width: 44px; height: 44px; border-radius: 22px;
+                    background: @linear-gradient(135deg, #fff1a8 0%, #ffc63d 50%, #c98a12 100%);
+                    border-width: 2px; border-color: #a86f0c;
+                    transform-rotation: ta.pressed ? -18deg : 0deg;
+                    animate transform-rotation { duration: 90ms; }
+                    drop-shadow-blur: 8px; drop-shadow-color: #00000080;
+                    Text { text: "S"; color: #8a5a06; font-size: 20px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            Btn { text: open ? "Einsacken" : "Später"; kind: open ? "primary" : "ghost"; clicked => { Ui.scratch-amount = ""; } }
+        }
+    }
+}
+
+// A gift to unwrap: it wiggles until you open it.
+export component GiftShow inherits Rectangle {
+    property <bool> open;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    background: #05030bd8;
+    TouchArea { }
+    VerticalLayout {
+        alignment: center;
+        spacing: 24px;
+        Text { text: open ? "Das ist für dich!" : "Du hast ein Geschenk bekommen"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 340px; height: 300px;
+                Burst { go: open; reach: 200px; tint: #ff7ab8; }
+                // what was inside
+                Rectangle {
+                    x: 20px; y: 30px; width: parent.width - 40px; height: 190px; border-radius: 20px;
+                    background: @linear-gradient(160deg, #3b2a7a 0%, #1b1340 100%);
+                    border-width: 1px; border-color: #ffffff30;
+                    opacity: open ? 1 : 0;
+                    transform-origin: { x: self.width / 2, y: self.height };
+                    transform-scale: open ? 1 : 0.3;
+                    animate opacity { duration: 300ms; delay: 250ms; }
+                    animate transform-scale { duration: 520ms; delay: 250ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+                    Icon { x: (parent.width - 44px) / 2; y: 20px; size: 44px; d: Icons.gift; tint: #ff9fd0; stroke-width: 2px; }
+                    VerticalLayout {
+                        x: 16px; y: 72px; width: parent.width - 32px; height: parent.height - 84px;
+                        spacing: 6px;
+                        Text { text: Ui.gift-name; color: white; font-family: Theme.display; font-size: 21px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+                        Text { text: Ui.gift-detail; color: #ffffffb0; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+                    }
+                }
+                // the box
+                box := Rectangle {
+                    x: (parent.width - 180px) / 2; y: 130px; width: 180px; height: 150px;
+                    transform-origin: { x: self.width / 2, y: self.height };
+                    transform-rotation: open ? 0deg : 4deg * Math.sin(t * 0.9deg) * (Math.mod(Math.floor(t / 1600), 2) == 0 ? 1 : 0.2);
+                    opacity: open ? 0 : 1;
+                    animate opacity { duration: 300ms; delay: 200ms; }
+                    Rectangle { y: 30px; height: 120px; border-radius: 12px; background: @linear-gradient(180deg, #ff5fa2 0%, #c2306f 100%); }
+                    Rectangle { x: (parent.width - 26px) / 2; y: 30px; width: 26px; height: 120px; background: #ffd25e; }
+                    lid := Rectangle {
+                        x: -8px; width: parent.width + 16px; height: 38px; border-radius: 10px;
+                        y: open ? -140px : 0px;
+                        transform-rotation: open ? -28deg : 0deg;
+                        background: @linear-gradient(180deg, #ff7ab8 0%, #e2418a 100%);
+                        animate y, transform-rotation { duration: 450ms; easing: ease-out; }
+                        Rectangle { x: (parent.width - 26px) / 2; width: 26px; background: #ffd25e; }
+                        Rectangle { x: parent.width / 2 - 40px; y: -22px; width: 36px; height: 26px; border-radius: 13px; border-width: 7px; border-color: #ffd25e; transform-rotation: -20deg; }
+                        Rectangle { x: parent.width / 2 + 4px; y: -22px; width: 36px; height: 26px; border-radius: 13px; border-width: 7px; border-color: #ffd25e; transform-rotation: 20deg; }
+                    }
+                    TouchArea { mouse-cursor: pointer; clicked => { open = true; } }
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            if !open: Btn { text: "Aufmachen"; clicked => { open = true; } }
+            if open: Btn { text: "Super!"; clicked => { Ui.gift-name = ""; } }
+        }
+    }
+}
+
+// The team offers you a rank: yes asks who you really are.
+export component TeamOfferShow inherits Rectangle {
+    property <bool> form;
+    property <string> full-name;
+    property <string> birthday;
+    property <string> location;
+    property <string> why;
+    background: #05030bd8;
+    TouchArea { }
+    Rectangle {
+        width: 480px;
+        height: col.preferred-height;
+        border-radius: 22px;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: #7c4dff80;
+        drop-shadow-blur: 40px;
+        drop-shadow-color: #7c4dff60;
+        col := VerticalLayout {
+            padding: 28px;
+            spacing: 12px;
+            HorizontalLayout { alignment: center; BadgeIcon { size: 84px; id: "moderator"; live: true; } }
+            Text { text: Ui.team-offer == "admin" ? "Willkommen im Team, als Admin?" : "Willkommen im Team, als Moderator?"; color: white; font-family: Theme.display; font-size: 23px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: !form ? "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen." : "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            if form: Input { placeholder: "Vor- und Nachname"; text <=> full-name; max: 80; }
+            if form: Input { placeholder: "Geburtsdatum, z. B. 14.03.2004"; text <=> birthday; max: 20; }
+            if form: Input { placeholder: "Wohnort und Land"; text <=> location; max: 80; }
+            if form: Input { placeholder: "Warum willst du ins Team? (freiwillig)"; text <=> why; max: 800; }
+            if Ui.team-msg != "": Text { text: Ui.team-msg; color: Theme.danger; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 10px;
+                if !form: Btn { kind: "ghost"; text: "Ablehnen"; clicked => { Ui.team-answer(false, "", "", "", ""); } }
+                if !form: Btn { text: "Annehmen"; clicked => { form = true; } }
+                if form: Btn { kind: "ghost"; text: "Zurück"; clicked => { form = false; } }
+                if form: Btn { text: "Ins Team"; enabled: full-name != "" && birthday != "" && location != ""; clicked => { Ui.team-answer(true, full-name, birthday, location, why); } }
+            }
+        }
+    }
+}
+
+// A banned account: it can look, but not do anything, and may ask to be unbanned.
+export component BanShow inherits Rectangle {
+    property <string> text;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    background: @linear-gradient(180deg, #0c0a14 0%, #151020 60%, #1d0d16 100%);
+    TouchArea { }
+    // slow rain
+    for i in 40: Rectangle {
+        property <float> speed: 0.06 + Math.mod(i * 13, 7) / 100;
+        x: Math.mod(i * 97, 100) / 100 * root.width;
+        y: Math.mod(t * speed + i * 211, root.height / 1px + 60) * 1px - 60px;
+        width: 1.5px;
+        height: 18px + Math.mod(i * 5, 3) * 6px;
+        background: @linear-gradient(180deg, #8a9ad000 0%, #8a9ad055 100%);
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 14px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 120px; height: 120px; border-radius: 60px;
+                background: #ff3d6e1c;
+                border-width: 2px; border-color: #ff3d6e60;
+                Icon { x: 29px; y: 29px; size: 62px; d: Icons.hammer; tint: #ff5c7f; stroke-width: 1.8px; transform-origin: { x: 31px, y: 31px }; transform-rotation: -35deg + 4deg * Math.sin(t * 0.06deg); }
+            }
+        }
+        Text { text: "Dein Konto ist gesperrt"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
+        Text { text: Ui.banned-until == "" ? "Die Sperre gilt dauerhaft." : "Die Sperre gilt bis " + Ui.banned-until + "."; color: #c9c2dc; font-size: 15px; horizontal-alignment: center; }
+        if Ui.ban-reason != "": Text { text: "Grund: " + Ui.ban-reason; color: #9d95b9; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+        Text { text: "Du kannst dich weiter anmelden, aber nichts schreiben, anrufen oder ändern. Andere sehen bei dir den Hammer."; color: #9d95b9; font-size: 13.5px; horizontal-alignment: center; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 520px;
+                height: ac.preferred-height;
+                border-radius: 18px;
+                background: #ffffff0a;
+                border-width: 1px;
+                border-color: #ffffff18;
+                ac := VerticalLayout {
+                    padding: 20px;
+                    spacing: 10px;
+                    Text { text: Ui.appeal-sent ? "Dein Antrag liegt beim Team" : "Entbannungsantrag"; color: white; font-size: 16px; font-weight: 800; }
+                    if !Ui.appeal-sent: Text { text: "Erklär in ein paar Sätzen, was passiert ist und warum du wieder mitmachen möchtest."; color: #9d95b9; font-size: 13px; wrap: word-wrap; }
+                    if !Ui.appeal-sent: Rectangle {
+                        height: 110px;
+                        border-radius: 10px;
+                        background: #00000040;
+                        border-width: 1px;
+                        border-color: ti.has-focus ? #ff5c7f : #ffffff20;
+                        if text == "": Text { x: 12px; y: 10px; text: "Dein Antrag"; color: #6f6788; font-size: 13.5px; }
+                        ti := TextInput { x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 20px; text <=> text; color: white; font-size: 13.5px; wrap: word-wrap; single-line: false; }
+                    }
+                    if Ui.appeal-sent: Text { text: "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."; color: #9d95b9; font-size: 13px; wrap: word-wrap; }
+                    if Ui.appeal-msg != "": Text { text: Ui.appeal-msg; color: #ff8fa0; font-size: 13px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 10px;
+                        if Ui.ban-preview: Btn { kind: "ghost"; text: "Vorschau schließen"; clicked => { Ui.banned = false; Ui.ban-preview = false; } }
+                        if !Ui.ban-preview: Btn { kind: "ghost"; text: "Abmelden"; clicked => { Ui.sign-out(); } }
+                        if !Ui.appeal-sent: Btn { kind: "danger"; text: "Antrag senden"; enabled: text.character-count >= 20; clicked => { Ui.ban-appeal(text); } }
+                    }
+                }
+            }
+        }
+    }
+}

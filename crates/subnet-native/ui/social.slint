@@ -3,7 +3,7 @@ import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
-import { BioText } from "profileside.slint";
+import { BioText, BanMark } from "profileside.slint";
 import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
@@ -318,7 +318,11 @@ export component DmProfile inherits Rectangle {
                 Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
                 if f.frame != "": AvatarFrame { x: 16px - 84px * 0.12; y: 66px - 84px * 0.12; size: 84px; kind: f.frame; }
             }
-            if f.status != "" || f.status-gg != "": Rectangle {
+            if f.banned: Rectangle {
+                height: 0px;
+                BanMark { x: 116px; y: 6px; }
+            }
+            if !f.banned && (f.status != "" || f.status-gg != ""): Rectangle {
                 height: 0px;
                 StatusBubble { x: 116px; y: 6px; text: f.status; gg: f.status-gg; max-w: parent.width - 128px; }
             }

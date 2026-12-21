@@ -96,6 +96,7 @@ pub struct Looks {
     pub badge_order: Vec<String>,
     pub badge_hidden: Vec<String>,
     pub look: subnet_core::userdata::Look,
+    pub banned: bool,
 }
 
 fn conns(v: &Value) -> Vec<subnet_core::social::Connection> {
@@ -190,6 +191,7 @@ fn looks(v: &Value) -> Looks {
         badge_order: strings(&a["shown"]["order"]),
         badge_hidden: strings(&a["shown"]["hidden"]),
         look: serde_json::from_value::<subnet_core::userdata::Look>(a["look"].clone()).unwrap_or_default().clean(),
+        banned: a["banned"].as_bool().unwrap_or(false),
     }
 }
 
@@ -402,6 +404,12 @@ pub struct Me {
     pub muted_until: u64,
     /// Warnings: reason, weight, when.
     pub strikes: Vec<(String, i32, u64)>,
+    /// Banned: until when (0 for always) and why.
+    pub banned: bool,
+    pub banned_until: u64,
+    pub ban_reason: String,
+    /// "moderator" or "admin" when the team offers you a rank.
+    pub team_offer: String,
 }
 
 pub fn me(token: &str) -> Result<Me, NetError> {
@@ -426,7 +434,21 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         muted_until: v["muted_until"].as_u64().unwrap_or(0),
         strikes: v["strikes"].as_array().map(|a| a.iter().map(|s| (s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
+        banned: v["banned"].as_bool().unwrap_or(false),
+        banned_until: v["banned_until"].as_u64().unwrap_or(0),
+        ban_reason: v["ban_reason"].as_str().unwrap_or_default().to_string(),
+        team_offer: v["team_offer"].as_str().unwrap_or_default().to_string(),
     })
+}
+
+/// Asks the team to lift your ban.
+pub fn appeal(token: &str, text: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/appeal", Some(token), Some(json!({ "text": text }))).map(|_| ())
+}
+
+/// Yes (with who you really are) or no to a team rank.
+pub fn team_answer(token: &str, accept: bool, full_name: &str, birthday: &str, location: &str, why: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/team", Some(token), Some(json!({ "accept": accept, "full_name": full_name, "birthday": birthday, "location": location, "why": why }))).map(|_| ())
 }
 
 pub fn report_balance(token: &str, cents: i64) {
@@ -453,7 +475,8 @@ pub struct AdminUser {
     pub standing: i32,
     pub muted_until: u64,
     /// id, reason, weight, when
-    pub strikes: Vec<(String, String, i32, u64)>,
+    /// id, reason, weight, when, until when (0: always; only the team sees it)
+    pub strikes: Vec<(String, String, i32, u64, u64)>,
     /// text, when, by whom
     pub notes: Vec<(String, u64, String)>,
 }
@@ -484,7 +507,7 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         phone: u["phone"].as_str().unwrap_or_default().to_string(),
                         standing: u["standing"].as_i64().unwrap_or(5) as i32,
                         muted_until: u["muted_until"].as_u64().unwrap_or(0),
-                        strikes: u["strikes"].as_array().map(|a| a.iter().map(|s| (s["id"].as_str().unwrap_or_default().to_string(), s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
+                        strikes: u["strikes"].as_array().map(|a| a.iter().map(|s| (s["id"].as_str().unwrap_or_default().to_string(), s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0), s["until"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
                         notes: u["notes"].as_array().map(|a| a.iter().map(|n| (n["text"].as_str().unwrap_or_default().to_string(), n["at"].as_u64().unwrap_or(0), n["by"].as_str().unwrap_or_default().to_string())).collect()).unwrap_or_default(),
                     })
                 })
@@ -493,8 +516,8 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
         .unwrap_or_default())
 }
 
-pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str) -> Result<(), NetError> {
-    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text }))).map(|_| ())
+pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str, days: i32) -> Result<(), NetError> {
+    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text, "days": days }))).map(|_| ())
 }
 
 /// The team overview: counters by name.

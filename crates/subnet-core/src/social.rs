@@ -65,6 +65,9 @@ pub struct Friend {
     /// Banner gradient, name font, picture frame and name plate.
     #[serde(default)]
     pub look: crate::userdata::Look,
+    /// Banned by the SUBNET team: the profile shows the hammer.
+    #[serde(default)]
+    pub banned: bool,
     /// Signed badge codes and subscription steps their app shows.
     #[serde(default)]
     pub badge_codes: Vec<String>,

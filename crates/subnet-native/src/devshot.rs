@@ -162,6 +162,10 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
             }
             // shows the eyes on the badge page
             "admin" => ui.global::<crate::Ui>().set_is_admin(true),
+            "dev" => {
+                ui.global::<crate::Ui>().invoke_dev_action(arg.into());
+                wait = 600;
+            }
             "w" => wait = arg.parse().unwrap_or(500),
             "s" => {
                 if let Ok(buf) = win.take_snapshot() {

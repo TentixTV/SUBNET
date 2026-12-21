@@ -1565,7 +1565,7 @@ fn stranger(acc: net::Account, l: net::Looks) -> social::Friend {
     social::Friend {
         id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "member".into(),
         bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
-        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes, look: l.look,
+        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes, look: l.look, banned: l.banned,
         ..Default::default()
     }
 }
@@ -1615,12 +1615,16 @@ fn redeem_online(ui: &AppWindow, app: &App, code: &str, badge_page: bool) {
             let (ok, msg) = match r {
                 Ok((kind, value, mark)) => {
                     let badge = (kind == "badge").then(|| value["b"].as_str().unwrap_or_default().to_string());
+                    let (k2, v2) = (kind.clone(), value.clone());
                     let out = app.update(move |d, _| {
                         if let Some(b) = &badge {
                             if !d.profile.server_badges.contains(b) { d.profile.server_badges.push(b.clone()); }
                         }
                         Ok(wallet::apply_gift(d, &kind, &value, &mark))
                     });
+                    if matches!(out, Ok(Ok(_))) {
+                        reveal(&ui, &k2, &v2, "");
+                    }
                     match out { Ok(Ok(m)) => (true, m), Ok(Err(e)) => (false, e.to_string()), Err(e) => (false, e) }
                 }
                 Err(net::NetError::Said(_, m)) => (false, m),
@@ -1706,6 +1710,64 @@ fn admin_filter(ui: &AppWindow) {
     g.set_admin_users(model(list));
 }
 
+thread_local! {
+    /// Cards waiting to be shown, gathered while the account data is changed.
+    static NEWS: RefCell<Vec<NoticeItem>> = RefCell::new(Vec::new());
+    /// You answered a team offer this session: don't ask again before the server knows.
+    static TEAM_SAID: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+fn notice(kind: &str, title: &str, detail: &str, badge: &str, tone: &str) -> NoticeItem {
+    NoticeItem { kind: kind.into(), title: title.into(), detail: detail.into(), badge: badge.into(), tone: view::color(tone) }
+}
+
+fn badge_notice(id: &str) -> NoticeItem {
+    let name = badges::BADGES.iter().find(|b| b.id == id).map(|b| b.name).unwrap_or("Abzeichen");
+    if id.starts_with("bughunter") {
+        notice("bug", &format!("Danke! {name}"), "Du hast einen Fehler gefunden und SUBNET besser gemacht. Das Abzeichen gehört jetzt dir.", id, "#2fae6a")
+    } else {
+        notice("badge", name, "Dir wurde ein neues Abzeichen gutgeschrieben. Es steht jetzt auf deinem Profil.", id, "#e2418a")
+    }
+}
+
+/// Puts the waiting cards on screen, after the ones already showing.
+fn show_news(ui: &AppWindow) {
+    let news = NEWS.with(|n| std::mem::take(&mut *n.borrow_mut()));
+    if news.is_empty() {
+        return;
+    }
+    let g = ui.global::<Ui>();
+    let mut all: Vec<NoticeItem> = g.get_notices().iter().collect();
+    all.extend(news);
+    g.set_notices(model(all));
+}
+
+/// What a gift code held, shown big: credit to scratch, a parcel to open, or a card.
+fn reveal(ui: &AppWindow, kind: &str, value: &serde_json::Value, from: &str) {
+    let g = ui.global::<Ui>();
+    match kind {
+        "credit" => {
+            g.set_scratch_from(from.into());
+            g.set_scratch_amount(wallet::euro(value["c"].as_i64().unwrap_or(0).clamp(1, 100_000)).into());
+        }
+        "item" => {
+            let name = wallet::item(value["i"].as_str().unwrap_or("")).map(|i| i.name.to_string()).unwrap_or_default();
+            g.set_gift_detail("Liegt jetzt in deinem Inventar.".into());
+            g.set_gift_name(name.into());
+        }
+        "badge" => NEWS.with(|n| n.borrow_mut().push(badge_notice(value["b"].as_str().unwrap_or("")))),
+        "fiber-lifetime" => NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", "Für immer, dazu 25 € SUBNET-Guthaben und 4 Uplinks.", "", "#7c4dff"))),
+        "fiber" | "fiber-classic" | "uplink" => {
+            let m = value["m"].as_u64().unwrap_or(1).clamp(1, 120);
+            let name = match kind { "fiber" => "Fiber", "fiber-classic" => "Fiber Classic", _ => "Uplink" };
+            let (k, tone) = if kind == "uplink" { ("uplinks", "#2f8fff") } else { ("fiber", "#7c4dff") };
+            NEWS.with(|n| n.borrow_mut().push(notice(k, &format!("{name}, {m} {}", if m == 1 { "Monat" } else { "Monate" }), "Dir wurde das gutgeschrieben. Es ist sofort aktiv.", "", tone)));
+        }
+        _ => {}
+    }
+    show_news(ui);
+}
+
 /// Fetches admin flag, team badges and Fiber gifts from the SUBNET server,
 /// and reports the balance back. A banned account is signed out.
 fn sync_me(ui: &AppWindow, me: &str, token: &str) {
@@ -1741,12 +1803,52 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     let skew = info.now as i64 - subnet_core::account::now_secs() as i64;
                     USERNAME_NEXT.with(|n| n.set(if info.username_next > 0 { (info.username_next as i64 - skew).max(0) as u64 } else { 0 }));
                     update_username_wait(&ui);
+                    if !g.get_ban_preview() {
+                        g.set_banned(info.banned);
+                        g.set_banned_until(if info.banned_until > 0 { stamp_label(info.banned_until) } else { String::new() }.into());
+                        g.set_ban_reason(info.ban_reason.clone().into());
+                    }
+                    if g.get_team_offer().is_empty() && !TEAM_SAID.with(|t| t.get()) {
+                        g.set_team_offer(info.team_offer.clone().into());
+                    }
                     g.set_is_admin(info.admin);
                     g.set_is_mod(info.moderator || info.admin);
                     if info.admin || info.moderator {
                         g.set_staff(true);
                     }
+                    let (standing, strikes) = (info.standing, info.strikes.clone());
                     let changed = app.update(move |d, _| {
+                        let mut news: Vec<NoticeItem> = Vec::new();
+                        // the very first sync only takes note, so old badges and warnings don't pop up again
+                        let first = !d.wallet.redeemed.iter().any(|r| r == "seen:init");
+                        if !first {
+                            for b in info.badges.iter().filter(|b| !d.profile.server_badges.contains(b)) {
+                                news.push(badge_notice(b));
+                            }
+                        }
+                        for (reason, _, at) in &strikes {
+                            let mark = format!("strike:{at}");
+                            if !d.wallet.redeemed.contains(&mark) {
+                                if !first {
+                                    news.push(notice("warn", "Verwarnung", &format!("Grund: {reason}"), "", "#d9822b"));
+                                }
+                                d.wallet.redeemed.push(mark);
+                            }
+                        }
+                        let old = d.wallet.redeemed.iter().find_map(|r| r.strip_prefix("stand:").and_then(|n| n.parse::<i32>().ok()));
+                        if let Some(old) = old.filter(|o| *o != standing) {
+                            if standing > old {
+                                news.push(notice("up", "Dein Kontostatus ist besser", &format!("Er steht jetzt bei {standing} von 5. Danke, dass du fair bleibst."), "", "#2fae6a"));
+                            } else if !news.iter().any(|n| n.kind == "warn") && standing > 1 {
+                                news.push(notice("down", "Dein Kontostatus ist gesunken", &format!("Er steht jetzt bei {standing} von 5."), "", "#c23a5a"));
+                            }
+                        }
+                        d.wallet.redeemed.retain(|r| !r.starts_with("stand:"));
+                        d.wallet.redeemed.push(format!("stand:{standing}"));
+                        if first {
+                            d.wallet.redeemed.push("seen:init".into());
+                        }
+                        NEWS.with(|n| n.borrow_mut().extend(news));
                         let before = (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len());
                         d.profile.bugs = info.bugs;
                         d.profile.server_badges = info.badges.clone();
@@ -1762,9 +1864,12 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                             if kind == "fiber-lifetime" {
                                 wallet::grant_lifetime(&mut d.wallet);
                                 d.wallet.log("redeem", "Geschenk vom SUBNET-Team: Fiber Lifetime", 0);
+                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", "Dir wurde Fiber Lifetime gutgeschrieben, für immer. Vom SUBNET-Team.", "", "#7c4dff")));
                             } else {
                                 d.wallet.add_months("fiber", *months);
-                                d.wallet.log("redeem", &format!("Geschenk vom SUBNET-Team: Fiber, {months} {}", if *months == 1 { "Monat" } else { "Monate" }), 0);
+                                let label = format!("{months} {}", if *months == 1 { "Monat" } else { "Monate" });
+                                d.wallet.log("redeem", &format!("Geschenk vom SUBNET-Team: Fiber, {label}"), 0);
+                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", &format!("Fiber, {label}"), "Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team.", "", "#7c4dff")));
                             }
                         }
                         Ok(before != (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len()))
@@ -1772,6 +1877,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     if changed.unwrap_or(false) {
                         refresh(&ui, &mut app);
                     }
+                    show_news(&ui);
                     sync_looks(&ui, &mut app, &me, &tok2, server_looks);
                     sync_connections(&ui, &tok2);
                     sync_holders(&ui, &tok2);
@@ -2475,6 +2581,7 @@ fn sync_friends(ui: &AppWindow) {
                         x.badge_hidden = l.badge_hidden.clone();
                         x.tiers = l.tiers.clone();
                         x.look = l.look.clone();
+                        x.banned = l.banned;
                         x.username = acc.username.clone();
                         x.display_name = acc.display_name.clone();
                         if !l.accent.is_empty() { x.accent = l.accent.clone(); }
@@ -6885,6 +6992,7 @@ fn main() -> Result<(), slint::PlatformError> {
             redeem_online(&ui, &app, &code, false);
             return;
         }
+        let shown = wallet::payload(&code);
         let r = app.update(move |d, _| Ok(wallet::redeem(d, &code, &id)));
         let (ok, msg) = match r {
             Ok(Ok(m)) => (true, m),
@@ -6894,6 +7002,9 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_wallet_ok(ok);
         g.set_wallet_msg(msg.into());
         refresh(&ui, &mut app);
+        if let (true, Some(v)) = (ok, shown) {
+            reveal(&ui, v["g"].as_str().unwrap_or(""), &v, "Vom SUBNET-Team");
+        }
     });
     on!(ui, app, on_buy_item, |ui, app, id| {
         let g = ui.global::<Ui>();
@@ -6995,6 +7106,42 @@ fn main() -> Result<(), slint::PlatformError> {
             "intro" => {
                 ui.set_intro(true);
             }
+            "show-notices" => {
+                NEWS.with(|n| n.borrow_mut().extend([
+                    badge_notice("bughunter1"),
+                    notice("fiber", "Fiber, 3 Monate", "Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team.", "", "#7c4dff"),
+                    notice("uplinks", "2 Lifetime-Uplinks", "Dir wurde das gutgeschrieben. Es ist sofort aktiv.", "", "#2f8fff"),
+                    notice("up", "Dein Kontostatus ist besser", "Er steht jetzt bei 5 von 5. Danke, dass du fair bleibst.", "", "#2fae6a"),
+                ]));
+                show_news(&ui);
+            }
+            "show-warn" => {
+                NEWS.with(|n| n.borrow_mut().extend([
+                    notice("warn", "Verwarnung", "Grund: Beleidigungen im Chat. Bitte bleib freundlich.", "", "#d9822b"),
+                    notice("down", "Dein Kontostatus ist gesunken", "Er steht jetzt bei 3 von 5.", "", "#c23a5a"),
+                ]));
+                show_news(&ui);
+            }
+            "show-scratch" => {
+                g.set_scratch_from("Von t3x".into());
+                g.set_scratch_amount(wallet::euro(2500).into());
+            }
+            "show-gift" => {
+                g.set_gift_detail("Liegt jetzt in deinem Inventar.".into());
+                g.set_gift_name("Ein Geschenk aus dem Shop".into());
+            }
+            "show-team" => {
+                g.set_team_msg("".into());
+                g.set_team_offer("preview".into());
+            }
+            "show-ban" => {
+                g.set_ban_preview(true);
+                g.set_appeal_sent(false);
+                g.set_appeal_msg("".into());
+                g.set_banned_until(stamp_label(subnet_core::account::now_secs() + 7 * 86_400).into());
+                g.set_ban_reason("Spam in mehreren Servern".into());
+                g.set_banned(true);
+            }
             "quit" => {
                 let _ = slint::quit_event_loop();
             }
@@ -7002,6 +7149,73 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         g.set_dev_info(dev_info(&ui, &app).into());
     });
+
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_team_answer(move |accept, name, birthday, location, why| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            if g.get_team_offer() == "preview" {
+                g.set_team_offer("".into());
+                if accept {
+                    NEWS.with(|n| n.borrow_mut().push(notice("team", "Willkommen im Team", "Du bist jetzt Moderator. Deine Werkzeuge findest du unter Moderation.", "moderator", "#7c4dff")));
+                    show_news(&ui);
+                }
+                return;
+            }
+            let Some(token) = my_token() else { return };
+            let (w, name, birthday, location, why) = (w.clone(), name.to_string(), birthday.to_string(), location.to_string(), why.to_string());
+            std::thread::spawn(move || {
+                let r = net::team_answer(&token, accept, &name, &birthday, &location, &why);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(()) => {
+                            TEAM_SAID.with(|t| t.set(true));
+                            if accept {
+                                let admin = g.get_team_offer() == "admin";
+                                NEWS.with(|n| n.borrow_mut().push(notice("team", "Willkommen im Team", if admin { "Du bist jetzt Admin. Deine Werkzeuge findest du unter Moderation." } else { "Du bist jetzt Moderator. Deine Werkzeuge findest du unter Moderation." }, "moderator", "#7c4dff")));
+                                g.set_is_mod(true);
+                                g.set_staff(true);
+                                g.set_is_admin(admin || g.get_is_admin());
+                            }
+                            g.set_team_offer("".into());
+                            show_news(&ui);
+                        }
+                        Err(net::NetError::Said(_, m)) => g.set_team_msg(m.into()),
+                        Err(_) => g.set_team_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_ban_appeal(move |text| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            if g.get_ban_preview() {
+                g.set_appeal_sent(true);
+                return;
+            }
+            let Some(token) = my_token() else { return };
+            let (w, text) = (w.clone(), text.to_string());
+            std::thread::spawn(move || {
+                let r = net::appeal(&token, &text);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(()) => { g.set_appeal_msg("".into()); g.set_appeal_sent(true); }
+                        Err(net::NetError::Said(409, _)) => { g.set_appeal_msg("".into()); g.set_appeal_sent(true); }
+                        Err(net::NetError::Said(_, m)) => g.set_appeal_msg(m.into()),
+                        Err(_) => g.set_appeal_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                    }
+                });
+            });
+        });
+    }
 
     // ------------------------------------------------------------ moderation
     {
@@ -7308,7 +7522,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             shards: u.shards.min(i32::MAX as i64) as i32,
                             standing: u.standing,
                             muted: if u.muted_until > wallet::now() { format!("bis {}", stamp_label(u.muted_until)).into() } else { "".into() },
-                            strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: stamp_label(at).into() }).collect()),
+                            strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at, until)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: if until > 0 { format!("{}, läuft ab {}", stamp_label(at), stamp_label(until)) } else { stamp_label(at) }.into() }).collect()),
                             notes: model(u.notes.into_iter().map(|(text, at, by)| NoteItem { text: text.into(), when: stamp_label(at).into(), by: by.into() }).collect()),
                             phone: u.phone.into(),
                         }).collect()); admin_filter(&ui); }
@@ -7324,8 +7538,9 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_admin_act(move |id, action, badge, months, text| {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
             let (id, action, badge, text, w) = (id.to_string(), action.to_string(), badge.to_string(), text.to_string(), w.clone());
+            let days = w.upgrade().map(|ui| ui.global::<Ui>().get_admin_days()).unwrap_or(0);
             std::thread::spawn(move || {
-                let r = net::admin_act(&token, &id, &action, &badge, months, &text);
+                let r = net::admin_act(&token, &id, &action, &badge, months, &text, days);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
@@ -7352,7 +7567,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "logout_all" => "Das Konto ist jetzt überall abgemeldet.".to_string(),
                                 "set_password" => "Neues Passwort gesetzt. Das Konto ist überall abgemeldet.".to_string(),
                                 "rename" => format!("Umbenannt in @{}.", text.trim().trim_start_matches('@').to_lowercase()),
-                                "role" => "Rang geändert.".to_string(),
+                                "role" => "Rang geändert. Ein neuer Rang gilt, sobald die Person ihn annimmt.".to_string(),
                                 _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
                                 _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
                             }.into());

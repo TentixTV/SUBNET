@@ -288,6 +288,11 @@ fn b64(s: &str) -> Option<Vec<u8>> {
     URL_SAFE_NO_PAD.decode(s.trim_end_matches('=').replace('+', "-").replace('/', "_")).ok()
 }
 
+/// What a gift code holds, read without checking it: only to show what was just redeemed.
+pub fn payload(code: &str) -> Option<serde_json::Value> {
+    b64(code.trim().split('.').nth(1)?).and_then(|p| serde_json::from_slice(&p).ok())
+}
+
 /// Redeems a signed gift code (`SNG1.<payload>.<sig>`) for this account.
 pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, &'static str> {
     let code = code.trim();

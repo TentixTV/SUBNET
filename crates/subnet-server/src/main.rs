@@ -109,6 +109,11 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS board TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shown TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS look TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned_until BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS ban_reason TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS team_offer TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS team_info TEXT NOT NULL DEFAULT '';
+ALTER TABLE strikes ADD COLUMN IF NOT EXISTS until BIGINT NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
     reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -231,6 +236,8 @@ struct Profile {
     shown: Value,
     /// Banner gradient, name font, picture frame and name plate.
     look: Value,
+    /// Banned right now: the profile shows the hammer.
+    banned: bool,
 }
 
 /// Keeps only a second colour and three short ids, so a look can carry nothing else.
@@ -251,8 +258,16 @@ async fn seed_staff(db: &PgPool) {
     }
 }
 
+/// Banned right now; a ban whose end has passed is lifted here.
 async fn is_banned(db: &PgPool, id: &str) -> bool {
-    sqlx::query("SELECT banned FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false)
+    let r = sqlx::query("SELECT banned, banned_until FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten();
+    let Some((banned, until)) = r.map(|r| (r.get::<bool, _>(0), r.get::<i64, _>(1))) else { return false };
+    if banned && until > 0 && until <= now() {
+        let _ = sqlx::query("UPDATE accounts SET banned = false, banned_until = 0, ban_reason = '' WHERE id = $1").bind(id).execute(db).await;
+        restand(db, id).await;
+        return false;
+    }
+    banned
 }
 
 const BANNED: &str = "Dieses Konto ist gesperrt.";
@@ -270,12 +285,18 @@ async fn new_session(db: &PgPool, account: &str) -> Result<String, (StatusCode, 
 }
 
 async fn me(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
-    let t = headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or("");
-    let row = sqlx::query("SELECT account FROM sessions WHERE token = $1").bind(token_hash(t)).fetch_optional(db).await.ok().flatten();
-    let id = row.map(|r| r.get::<String, _>(0)).ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Bitte melde dich neu an."))?;
+    let id = me_even_banned(db, headers).await?;
     if is_banned(db, &id).await {
         return Err(err(StatusCode::FORBIDDEN, BANNED));
     }
+    Ok(id)
+}
+
+/// Signed in, banned or not: a banned account still sees itself and may ask to be unbanned.
+async fn me_even_banned(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
+    let t = headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or("");
+    let row = sqlx::query("SELECT account FROM sessions WHERE token = $1").bind(token_hash(t)).fetch_optional(db).await.ok().flatten();
+    let id = row.map(|r| r.get::<String, _>(0)).ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Bitte melde dich neu an."))?;
     let _ = sqlx::query("UPDATE accounts SET last_seen = $2 WHERE id = $1").bind(&id).bind(now()).execute(db).await;
     Ok(id)
 }
@@ -303,13 +324,15 @@ async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
             ('founder-friend' = ANY(badges)) OR (NOT ('founder' = ANY(badges)) AND EXISTS (
                 SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = accounts.id THEN f.b ELSE f.a END
                 WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges)))
+            , banned AND (banned_until = 0 OR banned_until > $2)
          FROM accounts WHERE id = $1",
     )
     .bind(id)
+    .bind(now())
     .fetch_optional(db)
     .await
     .ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), look: serde_json::from_str(&r.get::<String, _>(11)).unwrap_or(Value::Null), founder_friend: r.get(12), connections: oauth::list(db, id, true).await })
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), look: serde_json::from_str(&r.get::<String, _>(11)).unwrap_or(Value::Null), founder_friend: r.get(12), banned: r.get(13), connections: oauth::list(db, id, true).await })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -364,11 +387,70 @@ async fn login(State(app): State<App>, Json(l): Json<Login>) -> Res {
     let (id, stored): (String, String) = (row.get(0), row.get(1));
     let parsed = PasswordHash::new(&stored).map_err(|_| wrong())?;
     Argon2::default().verify_password(l.password.as_bytes(), &parsed).map_err(|_| wrong())?;
-    if is_banned(&app.db, &id).await {
-        return Err(err(StatusCode::FORBIDDEN, BANNED));
-    }
     let token = new_session(&app.db, &id).await?;
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
+}
+
+#[derive(Deserialize)]
+struct Appeal {
+    text: String,
+}
+
+/// A banned account asks to be unbanned; the team sees it with the reports.
+async fn appeal(State(app): State<App>, headers: HeaderMap, Json(a): Json<Appeal>) -> Res {
+    let id = me_even_banned(&app.db, &headers).await?;
+    if !is_banned(&app.db, &id).await {
+        return Err(err(StatusCode::BAD_REQUEST, "Dein Konto ist nicht gesperrt."));
+    }
+    let text: String = a.text.trim().chars().take(1500).collect();
+    if text.chars().count() < 20 {
+        return Err(err(StatusCode::BAD_REQUEST, "Schreib in ein paar Sätzen, warum du entsperrt werden möchtest."));
+    }
+    let open = sqlx::query("SELECT 1 FROM reports WHERE target = $1 AND reporter = $1 AND state = 'open' AND reason LIKE 'Entbannungsantrag%'").bind(&id).fetch_optional(&app.db).await.ok().flatten().is_some();
+    if open {
+        return Err(err(StatusCode::CONFLICT, "Dein Antrag liegt schon beim Team."));
+    }
+    sqlx::query("INSERT INTO reports (id, reporter, target, reason, excerpt, created_at) VALUES ($1, $2, $2, $3, '', $4)")
+        .bind(random_hex(8)).bind(&id).bind(format!("Entbannungsantrag: {text}")).bind(now())
+        .execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+#[derive(Deserialize)]
+struct TeamAnswer {
+    accept: bool,
+    #[serde(default)]
+    full_name: String,
+    #[serde(default)]
+    birthday: String,
+    #[serde(default)]
+    location: String,
+    #[serde(default)]
+    why: String,
+}
+
+/// Yes or no to a team rank the team offered; a yes needs who you really are.
+async fn team_answer(State(app): State<App>, headers: HeaderMap, Json(t): Json<TeamAnswer>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let offer: String = sqlx::query("SELECT team_offer FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get(0)).map_err(db_fail)?;
+    if offer.is_empty() {
+        return Err(err(StatusCode::BAD_REQUEST, "Für dich liegt kein Angebot vor."));
+    }
+    if !t.accept {
+        sqlx::query("UPDATE accounts SET team_offer = '' WHERE id = $1").bind(&id).execute(&app.db).await.map_err(db_fail)?;
+        return Ok(Json(json!({ "ok": true })));
+    }
+    let clip = |s: &str, n: usize| s.trim().chars().take(n).collect::<String>();
+    let (name, birthday, location, why) = (clip(&t.full_name, 80), clip(&t.birthday, 20), clip(&t.location, 80), clip(&t.why, 800));
+    if name.split_whitespace().count() < 2 || birthday.is_empty() || location.is_empty() {
+        return Err(err(StatusCode::BAD_REQUEST, "Bitte gib deinen vollen Namen, dein Geburtsdatum und deinen Wohnort an."));
+    }
+    let info = json!({ "full_name": name, "birthday": birthday, "location": location, "why": why, "at": now() }).to_string();
+    let adm = offer == "admin";
+    let q = "UPDATE accounts SET admin = $2, moderator = true, team_offer = '', team_info = $3,
+        badges = CASE WHEN 'moderator' = ANY(badges) THEN badges ELSE array_append(badges, 'moderator') END WHERE id = $1";
+    sqlx::query(q).bind(&id).bind(adm).bind(info).execute(&app.db).await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
 }
 
 async fn logout(State(app): State<App>, headers: HeaderMap) -> Res {
@@ -378,7 +460,10 @@ async fn logout(State(app): State<App>, headers: HeaderMap) -> Res {
 }
 
 async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
-    let id = me(&app.db, &headers).await?;
+    let id = me_even_banned(&app.db, &headers).await?;
+    let banned = is_banned(&app.db, &id).await;
+    let b = sqlx::query("SELECT banned_until, ban_reason, team_offer FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
+    let (banned_until, ban_reason, team_offer): (i64, String, String) = b.map(|r| (r.get(0), r.get(1), r.get(2))).unwrap_or_default();
     let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
@@ -390,10 +475,11 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
     let st = sqlx::query("SELECT standing, muted_until FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
     let (standing, muted_until): (i32, i64) = st.map(|r| (r.get(0), r.get(1))).unwrap_or((5, 0));
-    let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+    // ended warnings are gone for you; when one ends only the team knows
+    let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
 #[derive(Deserialize)]
@@ -421,8 +507,10 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
         let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
-        let strikes = sqlx::query("SELECT id, reason, weight, created_at FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
-        let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3) })).collect();
+        let strikes = sqlx::query("SELECT id, reason, weight, created_at, until FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+        let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3), "until": s.get::<i64, _>(4) })).collect();
+        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+        let (team_offer, team_info, banned_until, ban_reason): (String, String, i64, String) = t.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).unwrap_or_default();
         let notes = sqlx::query("SELECT n.text, n.created_at, COALESCE(a.username, '') FROM staff_notes n LEFT JOIN accounts a ON a.id = n.by_id WHERE n.account = $1 ORDER BY n.created_at DESC LIMIT 20").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let notes: Vec<Value> = notes.iter().map(|n| json!({ "text": n.get::<String, _>(0), "at": n.get::<i64, _>(1), "by": n.get::<String, _>(2) })).collect();
         users.push(json!({
@@ -430,6 +518,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
             "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
+            "team_offer": team_offer, "team_info": serde_json::from_str::<Value>(&team_info).unwrap_or(Value::Null), "banned_until": banned_until, "ban_reason": ban_reason,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -445,6 +534,9 @@ struct AdminAction {
     /// reason, note, new password or new username, depending on the action
     #[serde(default)]
     text: String,
+    /// how long a warning or ban lasts; 0 for always
+    #[serde(default)]
+    days: i32,
 }
 
 /// What moderators may do; everything else is for admins.
@@ -452,8 +544,8 @@ const MOD_ACTIONS: [&str; 7] = ["ban", "unban", "warn", "pardon", "mute", "unmut
 
 /// Recomputes the account standing from its strikes: 5 all good, 1 banned.
 async fn restand(db: &PgPool, id: &str) {
-    let w: i64 = sqlx::query("SELECT COALESCE(SUM(weight), 0)::BIGINT FROM strikes WHERE account = $1").bind(id).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
-    let banned = is_banned(db, id).await;
+    let w: i64 = sqlx::query("SELECT COALESCE(SUM(weight), 0)::BIGINT FROM strikes WHERE account = $1 AND (until = 0 OR until > $2)").bind(id).bind(now()).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0);
+    let banned = sqlx::query("SELECT banned FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten().is_some_and(|r| r.get::<bool, _>(0));
     let standing = if banned { 1 } else { (5 - w).clamp(2, 5) as i32 };
     let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
@@ -485,10 +577,10 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if id == by {
                 return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst sperren."));
             }
-            sqlx::query("UPDATE accounts SET banned = $2 WHERE id = $1").bind(&id).bind(a.action == "ban").execute(db).await.map_err(fail)?;
-            if a.action == "ban" {
-                sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
-            }
+            // a banned account stays signed in: it sees the ban and may ask to be unbanned
+            let until = if a.action == "ban" && a.days > 0 { now() + a.days.min(3650) as i64 * 86_400 } else { 0 };
+            let reason = if a.action == "ban" { a.text.trim().to_string() } else { String::new() };
+            sqlx::query("UPDATE accounts SET banned = $2, banned_until = $3, ban_reason = $4 WHERE id = $1").bind(&id).bind(a.action == "ban").bind(until).bind(reason).execute(db).await.map_err(fail)?;
             restand(db, &id).await;
         }
         "warn" => {
@@ -498,8 +590,9 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if a.text.trim().is_empty() {
                 return Err(err(StatusCode::BAD_REQUEST, "Schreib einen Grund für die Verwarnung."));
             }
-            sqlx::query("INSERT INTO strikes (id, account, by_id, reason, weight, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
-                .bind(random_hex(8)).bind(&id).bind(&by).bind(a.text.trim()).bind(a.months.clamp(1, 2)).bind(now())
+            let until = if a.days > 0 { now() + a.days.min(3650) as i64 * 86_400 } else { 0 };
+            sqlx::query("INSERT INTO strikes (id, account, by_id, reason, weight, created_at, until) VALUES ($1, $2, $3, $4, $5, $6, $7)")
+                .bind(random_hex(8)).bind(&id).bind(&by).bind(a.text.trim()).bind(a.months.clamp(1, 2)).bind(now()).bind(until)
                 .execute(db).await.map_err(fail)?;
             restand(db, &id).await;
         }
@@ -627,14 +720,19 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if id == by {
                 return Err(err(StatusCode::BAD_REQUEST, "Deinen eigenen Rang kannst du nicht ändern."));
             }
-            let (adm, m) = match a.badge.as_str() { "admin" => (true, true), "moderator" => (false, true), _ => (false, false) };
-            sqlx::query("UPDATE accounts SET admin = $2, moderator = $3 WHERE id = $1").bind(&id).bind(adm).bind(m).execute(db).await.map_err(fail)?;
-            let q = if m {
-                "UPDATE accounts SET badges = CASE WHEN 'moderator' = ANY(badges) THEN badges ELSE array_append(badges, 'moderator') END WHERE id = $1"
-            } else {
-                "UPDATE accounts SET badges = array_remove(badges, 'moderator') WHERE id = $1"
-            };
-            sqlx::query(q).bind(&id).execute(db).await.map_err(fail)?;
+            // a new team rank is an offer the person answers; taking a rank away happens at once
+            let m = sqlx::query("SELECT moderator OR admin FROM accounts WHERE id = $1").bind(&id).fetch_one(db).await.map(|r| r.get::<bool, _>(0)).map_err(fail)?;
+            match a.badge.as_str() {
+                "admin" | "moderator" if !m => {
+                    sqlx::query("UPDATE accounts SET team_offer = $2 WHERE id = $1").bind(&id).bind(&a.badge).execute(db).await.map_err(fail)?;
+                }
+                "admin" | "moderator" => {
+                    sqlx::query("UPDATE accounts SET admin = $2 WHERE id = $1").bind(&id).bind(a.badge == "admin").execute(db).await.map_err(fail)?;
+                }
+                _ => {
+                    sqlx::query("UPDATE accounts SET admin = false, moderator = false, team_offer = '', badges = array_remove(badges, 'moderator') WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+                }
+            }
         }
         _ => return Err(err(StatusCode::BAD_REQUEST, "Unbekannte Aktion.")),
     }
@@ -1053,6 +1151,8 @@ async fn main() {
         .route("/v1/logout", post(logout))
         .route("/v1/me", get(whoami))
         .route("/v1/me/state", post(report_state))
+        .route("/v1/me/appeal", post(appeal))
+        .route("/v1/me/team", post(team_answer))
         .route("/v1/admin/users", get(admin_users))
         .route("/v1/reports", post(report))
         .route("/v1/gifs", get(gifs))

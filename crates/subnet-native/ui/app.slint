@@ -3,6 +3,7 @@ import { BadgeTip, BadgeOverview } from "badgerow.slint";
 import { ProfileView } from "profileview.slint";
 import { IncomingCall, CallPill } from "callview.slint";
 import { DeleteAsk } from "deleteask.slint";
+import { NoticeShow, ScratchShow, GiftShow, TeamOfferShow, BanShow } from "reward.slint";
 import { UserCard, AddToChatDialog } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
@@ -130,6 +131,22 @@ component DevPanel inherits Rectangle {
             spacing: 8px;
             Btn { kind: "ghost"; text: "Intro abspielen"; clicked => { Ui.dev-action("intro"); Ui.devtools-open = false; } }
             Btn { kind: "ghost"; text: "Ton testen"; clicked => { Ui.preview-sound("message"); } }
+        }
+        Text { text: "Animationen ansehen"; color: Theme.mist; font-size: 12px; font-weight: 700; }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Geschenke"; clicked => { Ui.dev-action("show-notices"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: "Verwarnung"; clicked => { Ui.dev-action("show-warn"); Ui.devtools-open = false; } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Rubbellos"; clicked => { Ui.dev-action("show-scratch"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: "Paket"; clicked => { Ui.dev-action("show-gift"); Ui.devtools-open = false; } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Team-Angebot"; clicked => { Ui.dev-action("show-team"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: "Bann"; clicked => { Ui.dev-action("show-ban"); Ui.devtools-open = false; } }
         }
     }
 }
@@ -355,6 +372,11 @@ export component AppWindow inherits Window {
         }
         if signed-in && Ui.dm-menu-open: DmMenu { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.dm-edit != "": DmEditDialog { }
+        if signed-in && Ui.banned: BanShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.team-offer != "": TeamOfferShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.notices.length > 0: NoticeShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.notices.length == 0 && Ui.scratch-amount != "": ScratchShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.notices.length == 0 && Ui.scratch-amount == "" && Ui.gift-name != "": GiftShow { y: 36px; height: parent.height - 36px; }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
         if !root.is-maximized: Rectangle {

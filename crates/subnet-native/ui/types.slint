@@ -8,6 +8,9 @@ export struct UplinkItem { id: string, server: string, linked: bool, since: stri
 export struct ReactItem { emoji: string, count: int, mine: bool, gg: bool, img: image }
 export struct OwnEmoji { name: string, slug: string, img: image, animated: bool }
 // Your own emojis or a server's, with where the group starts in the picker.
+// something you just got, or a word from the team, shown as a card
+export struct NoticeItem { kind: string, title: string, detail: string, badge: string, tone: color }
+
 // a piece of a bio: a word, or an emote from emoji.gg
 export struct BioPart { text: string, gg: bool, img: image }
 
@@ -181,7 +184,7 @@ export struct FriendItem {
     anim: [image],
     anim-ms: int,
     banim: [image],
-    banim-ms: int, status-gg: string }
+    banim-ms: int, status-gg: string, banned: bool }
 // A bug report or idea from "Feedback & Bugs".
 export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string }
 // A server as the SUBNET team sees it.

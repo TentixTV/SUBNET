@@ -1,4 +1,4 @@
-import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -171,6 +171,28 @@ export global Ui {
     in-out property <int> d-anim-ms;
     in-out property <[image]> d-banim;
     in-out property <int> d-banim-ms;
+    // what you just got (or a warning), one card after another
+    in-out property <[NoticeItem]> notices;
+    // credit to scratch free with a coin: the amount and who sent it
+    in-out property <string> scratch-amount;
+    in-out property <string> scratch-from;
+    // a gift to unwrap: what it is
+    in-out property <string> gift-name;
+    in-out property <string> gift-detail;
+    // the team offers you a rank: "moderator" or "admin"
+    in-out property <string> team-offer;
+    in-out property <string> team-msg;
+    callback team-answer(bool, string, string, string, string);
+    // your account is banned: until when ("" for always), why, and asking to be unbanned
+    in-out property <bool> banned;
+    in-out property <string> banned-until;
+    in-out property <string> ban-reason;
+    in-out property <string> appeal-msg;
+    in-out property <bool> appeal-sent;
+    in-out property <bool> ban-preview;
+    callback ban-appeal(string);
+    // days a warning or ban lasts in the admin tools; 0 for always
+    in-out property <int> admin-days;
     // you as a profile, with your look
     in-out property <FriendItem> me-item;
     out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty
