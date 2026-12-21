@@ -4,6 +4,7 @@ import { ProfileView } from "profileview.slint";
 import { IncomingCall, CallPill } from "callview.slint";
 import { DeleteAsk } from "deleteask.slint";
 import { NoticeShow, ScratchShow, GiftShow, TeamOfferShow, BanShow } from "reward.slint";
+import { StreamPicker } from "dock.slint";
 import { UserCard, AddToChatDialog } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
@@ -384,6 +385,7 @@ export component AppWindow inherits Window {
         }
         if signed-in && Ui.dm-menu-open: DmMenu { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.dm-edit != "": DmEditDialog { }
+        if signed-in && Ui.stream-open: StreamPicker { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.banned: BanShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.team-offer != "": TeamOfferShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.notices.length > 0: NoticeShow { y: 36px; height: parent.height - 36px; }

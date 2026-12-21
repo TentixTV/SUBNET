@@ -6,6 +6,7 @@ import { MessageItem, GifItem, EmojiItem, EmojiCat } from "types.slint";
 import { Stickers } from "stickers.slint";
 import { Pippa } from "pippa.slint";
 import { GiftArt } from "gift.slint";
+import { ChatGift } from "gifts.slint";
 import { StatusEmojiPicker } from "userbar.slint";
 import { Panel, MenuItem } from "parts.slint";
 import { CallStage } from "callview.slint";
@@ -567,6 +568,12 @@ component MessageRow inherits Rectangle {
                             }
                         }
                       }
+                    }
+                    // a gift code or gift link in the text gets its own card
+                    if !editing && !m.gift && m.call-kind == "" && Ui.gift-in(m.raw) != "": HorizontalLayout {
+                        alignment: start;
+                        padding-top: 4px;
+                        ChatGift { brand: Ui.gift-in(m.raw); code: Ui.gift-code(m.raw); mine: m.mine; }
                     }
                     // reactions: click one to join in or take yours back
                     if !editing && m.reactions.length > 0: HorizontalLayout {

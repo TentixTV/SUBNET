@@ -53,7 +53,8 @@ async fn is_admin(app: &App, headers: &HeaderMap) -> bool {
         return true;
     }
     let Ok(id) = me(&app.db, headers).await else { return false };
-    sqlx::query("SELECT admin FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false)
+    // developers stand level with admins
+    sqlx::query("SELECT admin OR 'developer' = ANY(badges) FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false)
 }
 
 #[derive(Deserialize)]
@@ -90,6 +91,21 @@ pub async fn create(State(app): State<App>, headers: HeaderMap, Json(b): Json<Ne
         }
     }
     Err(err(StatusCode::INTERNAL_SERVER_ERROR, "Bitte nochmal versuchen."))
+}
+
+/// A fresh code for one account, made for a gift in its inventory.
+pub async fn make(db: &sqlx::PgPool, kind: &str, value: &Value, account: &str) -> Option<String> {
+    let owner: String = account.chars().filter(|c| c.is_ascii_hexdigit()).take(16).collect::<String>().to_lowercase();
+    for _ in 0..5 {
+        let code = fresh();
+        let r = sqlx::query("INSERT INTO codes (code, kind, value, for_account, uses_left, expires_at, created_at) VALUES ($1, $2, $3, $4, 1, 0, $5) ON CONFLICT DO NOTHING")
+            .bind(&code).bind(kind).bind(value.to_string()).bind(&owner).bind(now())
+            .execute(db).await.ok()?;
+        if r.rows_affected() == 1 {
+            return Some(pretty(&code));
+        }
+    }
+    None
 }
 
 #[derive(Deserialize)]

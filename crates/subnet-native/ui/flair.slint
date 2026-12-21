@@ -74,6 +74,25 @@ export component Banner inherits Rectangle {
     if has-banner: Moving { width: parent.width; height: parent.height; still: banner; frames: banim; ms: banim-ms; }
 }
 
+// With two colours the whole profile card wears them: a gradient from top to
+// bottom, darkened so the writing stays easy to read.
+export component CardTint inherits Rectangle {
+    in property <color> accent;
+    in property <color> accent2;
+    in property <bool> grad;
+    visible: grad;
+    background: @linear-gradient(180deg, accent.darker(35%) 0%, accent.mix(accent2, 0.5).darker(55%) 45%, accent2.darker(60%) 100%);
+    Rectangle { background: @linear-gradient(180deg, #00000000 0%, #00000040 100%); }
+}
+
+// The colour right behind the profile picture on a tinted card, so the ring
+// around it melts into the gradient.
+export global CardTone {
+    pure public function under(accent: color, accent2: color, grad: bool, base: color) -> color {
+        grad ? accent.mix(accent2, 0.82).darker(42%) : base
+    }
+}
+
 // A frame around a round picture. Lay it over the picture: it is a bit larger
 // than `size` and centred on it.
 export component AvatarFrame inherits Rectangle {

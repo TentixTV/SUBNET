@@ -4,7 +4,7 @@ import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
 import { BioText, BanMark } from "profileside.slint";
-import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
+import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone } from "flair.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip, NameCopy } from "widgets.slint";
@@ -220,6 +220,7 @@ export component UserCard inherits Rectangle {
     init => { self.opacity = 1; }
     animate opacity { duration: Theme.calm ? 0ms : 140ms; }
     TouchArea { }
+    CardTint { accent: f.accent; accent2: f.accent2; grad: f.grad; }
     col := VerticalLayout {
         Rectangle {
             height: 108px;
@@ -228,8 +229,8 @@ export component UserCard inherits Rectangle {
         Rectangle {
             height: 54px;
             Rectangle {
-                x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
-                Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
+                x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(f.accent, f.accent2, f.grad, Theme.float);
+                Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: CardTone.under(f.accent, f.accent2, f.grad, Theme.float); has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
                 if f.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: f.frame; }
             }
             if f.status != "": BubbleTail { x: 114px; y: 6px; z: 3; }
@@ -254,7 +255,12 @@ export component UserCard inherits Rectangle {
             padding-top: 0px;
             spacing: 4px;
             Text { text: f.name; color: Theme.starlight; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; }
-            HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; } if f.test: Text { text: "  •  Testfreund"; color: Theme.starlight; font-size: 14px; } }
+            HorizontalLayout {
+                alignment: start; spacing: 0;
+                Handle { text: f.username; id: f.test ? "" : f.id; }
+                if f.pronouns != "": Text { text: "  •  " + f.pronouns; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                if f.test: Text { text: "  •  Testfreund"; color: Theme.starlight; font-size: 14px; }
+            }
             if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 4px; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
             Rectangle { height: 6px; }
             if f.bio != "": BioText { text: f.bio; }
@@ -284,7 +290,7 @@ export component UserCard inherits Rectangle {
             if !f.me && f.days > 0: Rectangle {
                 height: 58px;
                 border-radius: 12px;
-                background: Theme.raised;
+                background: f.grad ? #00000045 : Theme.raised;
                 Text { x: 14px; y: 10px; text: "Befreundet seit"; color: Theme.mist; font-size: 12px; font-weight: 800; }
                 Text { x: 14px; y: 30px; text: f.since + "  (" + f.days + (f.days == 1 ? " Tag)" : " Tage)"); color: Theme.starlight; font-size: 14px; }
             }

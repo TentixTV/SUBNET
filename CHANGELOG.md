@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-41-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-42-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.016**](docs/changelog/v0.4.016.md) | 21.12.2026 | Geschenke, Streams und echte Funken |
 | klein | [**v0.4.015**](docs/changelog/v0.4.015.md) | 21.12.2026 | Ideen, Bilder und ein Visionär |
 | klein | [**v0.4.014**](docs/changelog/v0.4.014.md) | 21.12.2026 | Updates von selbst |
 | klein | [**v0.4.013**](docs/changelog/v0.4.013.md) | 21.12.2026 | Rubbeln wie echt |
@@ -155,6 +156,46 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.016](docs/changelog/v0.4.016.md)
+
+### Geschenke und Guthaben
+- Neu im **Geschenkinventar**: Was dir das SUBNET-Team schenkt, liegt hier als schöne Karte. SUBNET-Codes löst du mit einem Klick ein, Codes anderer Marken wie Steam, PlayStation, Xbox oder Amazon deckst du auf und kopierst sie.
+- Gutscheincodes haben **16 Zeichen** (XXXX-XXXX-XXXX-XXXX). Ein Code in einer Nachricht wird **blau** und bekommt eine eigene Geschenkkarte zum Einlösen, Geschenk-Links auch.
+- Bekommst du **Guthaben** vom Team, rubbelst du es frei. Wird dir etwas abgezogen, siehst du es mit Grund.
+- Die **SUBNET-Karte** in der Wallet sieht aus wie eine echte Karte: Chip, Kontaktlos-Zeichen, ein Hologramm-Streifen und ein Licht, das deiner Maus folgt.
+
+### Zahlungsarten
+- Karten, **PayPal** und **Bankkonto (SEPA)** lassen sich jetzt richtig hinterlegen, mit Vorschau der Karte beim Tippen. Die Nummer wird geprüft, die Marke erkannt.
+- Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Die ganze Nummer und die Prüfnummer nie. Kaufen geht noch nicht.
+
+### Anrufe und Streams
+- **Bildschirm übertragen** im Anruf und im Sprachkanal, mit Stream-Modus: Gaming, Bildschirm oder Benutzerdefiniert. Ohne Fiber 720p mit 60 FPS oder 1080p mit 30 FPS, mit Fiber 1080p und 1440p mit 60 FPS oder 4K mit 30 FPS. Bei langsamer Leitung lässt SUBNET Bilder aus, statt hinterherzuhinken.
+- Die **Stimme** klingt deutlich klarer: doppelt so viel Klang wie am Telefon, sauber gefiltert, ohne Rauschen.
+- Über deinem Profil steht klein, **wie lange** du schon im Anruf oder Sprachkanal bist, auch bei Anrufen mit Freunden.
+- Zahnrad, Mikrofon und Kopfhörer sind neu gezeichnet und blenden sanft ein und aus.
+
+### Profil
+- **Pronomen** stehen jetzt auch auf der Profilkarte im Chat und auf Servern.
+- Ein **Farbverlauf** liegt über der ganzen Profilkarte, auch hinter dem Profilbild.
+- Namensschilder und Avatarrahmen sind raus, Banner-Designs kommen später.
+- Das Abzeichen **Data Distributor** gibt es jetzt automatisch ab **10 angenommenen Ideen**, alte zählen mit. Es ruckelt nicht mehr, der Stern bei Moderator auch nicht.
+- **Fiber Classic** sprüht echte Funken: Sie fliegen, fallen und glühen von Weiß über Gelb zu Rot aus.
+
+### Feedback
+- An Bugs und Ideen hängst du jetzt **jede Datei** bis 100 MB, nicht nur Videos.
+- Eine Meldung alle **10 Minuten**. Das Team und verifizierte Leute dürfen öfter.
+
+### Bann
+- Die **Bann-Ansicht** ist ganz neu: Grund, wie lange es noch dauert, was noch geht, und ein Antrag in drei Schritten.
+
+### Team
+- Jeder Rang sieht, was zu ihm passt: **Supporter** Meldungen, Bugs und Ideen, **Moderator** dazu die Konten, **Admin und Developer** gleichgestellt alles, **Founder** noch mehr.
+- Admins verschicken **Geschenke** an ein Konto oder an alle, mit eigenem Bild und Marken-Erkennung, buchen **Guthaben** gut oder ab und setzen das Häkchen für verifizierte Leute.
+- Das **Team-Protokoll** hat Seiten, die Bugs-Liste zeigt erst 4 und auf Wunsch alle, mit Löschen. Neue Codes erscheinen als Geschenkkarte.
+
+### Deine Daten
+- SUBNET erkennt dein System und zeigt den passenden Ordner, unter Windows im Explorer, auf dem Mac im Finder.
 
 ## [v0.4.015](docs/changelog/v0.4.015.md)
 

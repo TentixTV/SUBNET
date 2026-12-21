@@ -1,9 +1,9 @@
 import { ShardMark } from "marks.slint";
 import { BubbleTail } from "profile.slint";
-import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
+import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone } from "flair.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
-import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
+import { Icons, Icon, MicIcon, HeadphoneIcon, GearIcon } from "icons.slint";
 import { Avatar, IconBtn, Tip, Slider } from "widgets.slint";
 import { MenuItem, Panel } from "parts.slint";
 import { Ui } from "state.slint";
@@ -169,9 +169,9 @@ export component UserBar inherits Rectangle {
         animate y, height { duration: Theme.calm ? 0ms : 240ms; easing: ease-out; }
         Rectangle { x: 0; y: 0; width: parent.width; height: 1px; background: Theme.line; }
         if Ui.listening: MusicPanel { x: 0; y: 0; width: parent.width; }
-        call := CallPanel { visible: Ui.voice-on; x: 0; y: Ui.listening ? 146px : 0px; width: parent.width; }
+        call := CallPanel { visible: Ui.voice-on || Ui.dm-call; x: 0; y: Ui.listening ? 146px : 0px; width: parent.width; }
     }
-    if Ui.voice-on && call.tip != "": Tip { x: dock.x + call.tip-x; y: dock.y + call.y - 26px; text: call.tip; }
+    if (Ui.voice-on || Ui.dm-call) && call.tip != "": Tip { x: dock.x + call.tip-x; y: dock.y + call.y - 26px; text: call.tip; }
     if Ui.voice-on && Ui.voice-board: TouchArea { clicked => { Ui.voice-board = false; } }
     if Ui.voice-on && Ui.voice-board: Soundboard { x: bar-width + 6px; y: max(8px, dock.y + (Ui.listening ? 146px : 0px) + 112px - self.height); }
 
@@ -270,6 +270,7 @@ export component UserBar inherits Rectangle {
                 hot: mt.has-hover;
                 off: Ui.mic-muted || Ui.deafened;
                 tint: Ui.mic-muted || Ui.deafened ? #ff8197 : (mt.has-hover ? Theme.starlight : Theme.mist);
+                animate tint { duration: 220ms; easing: ease-in-out; }
                 cut: Theme.rail;
             }
             mt := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-mic(); } }
@@ -296,6 +297,7 @@ export component UserBar inherits Rectangle {
                 hot: ht.has-hover;
                 off: Ui.deafened;
                 tint: Ui.deafened ? #ff8197 : (ht.has-hover ? Theme.starlight : Theme.mist);
+                animate tint { duration: 220ms; easing: ease-in-out; }
                 cut: Theme.rail;
             }
             ht := TouchArea { width: 34px; mouse-cursor: pointer; clicked => { Ui.toggle-deafen(); } }
@@ -317,12 +319,11 @@ export component UserBar inherits Rectangle {
             background: stt.has-hover ? Theme.hover : transparent;
             animate background { duration: Theme.fast; }
             out property <bool> hovered: stt.has-hover;
-            property <float> ph: stt.has-hover && !Theme.calm ? animation-tick() / 1ms : 0;
-            Image {
-                x: 7px; y: 7px; width: 22px; height: 22px;
-                source: @image-url("marks/gear.svg");
-                colorize: stt.has-hover ? Theme.starlight : Theme.mist;
-                transform-rotation: ph * 0.12deg;
+            GearIcon {
+                x: 7px; y: 7px; size: 22px;
+                hot: stt.has-hover;
+                tint: stt.has-hover ? Theme.starlight : Theme.mist;
+                animate tint { duration: 220ms; easing: ease-in-out; }
             }
             stt := TouchArea { mouse-cursor: pointer; clicked => { Ui.settings-section = "account"; Ui.overlay = "settings"; } }
         }
@@ -409,6 +410,7 @@ export component UserBar inherits Rectangle {
         init => { root.pm-h = self.height; }
         changed height => { root.pm-h = self.height; }
         TouchArea { }
+        CardTint { accent: Ui.accent; accent2: Ui.me-item.accent2; grad: Ui.me-item.grad; }
         pcol := VerticalLayout {
             Rectangle {
                 height: 84px;
@@ -417,8 +419,8 @@ export component UserBar inherits Rectangle {
             Rectangle {
                 height: 54px;
                 Rectangle {
-                    x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
-                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
+                    x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float);
+                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float); frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
                     if Ui.me-item.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: Ui.me-item.frame; }
                 }
                 // the little thought dots leading to the picture

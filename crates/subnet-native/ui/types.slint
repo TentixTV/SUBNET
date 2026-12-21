@@ -123,7 +123,15 @@ export struct AdminUser {
     muted: string,
     strikes: [StrikeItem],
     notes: [NoteItem],
+    // may send feedback without the ten minute wait (internal, for verified people)
+    fb-bypass: bool,
+    // ideas of theirs the team took on
+    ideas: int,
 }
+// Something in your gift inventory: a SUBNET code made for you, or a code of another brand.
+export struct GiftBoxItem { id: string, brand: string, title: string, value: string, code: string, note: string, when: string, opened: bool, subnet: bool, has-art: bool, art: image }
+// A payment method: only what is safe to keep (brand, the last four digits, expiry, holder).
+export struct PayItem { id: string, kind: string, title: string, sub: string, holder: string, expiry: string, last4: string, main: bool }
 
 // A game on a profile board, with a tile colour made from its name.
 export struct GameItem { name: string, initials: string, tone: color, has-art: bool, art: image }
@@ -190,7 +198,7 @@ export struct FriendItem {
     banim: [image],
     banim-ms: int, status-gg: string, banned: bool }
 // A bug report or idea from "Feedback & Bugs".
-export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string }
+export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string, file: string }
 // A server as the SUBNET team sees it.
 export struct AdminGuild { id: string, name: string, owner: string, members: int, verified: bool, partner: bool, listed: bool, apply: string, created: string }
 // A server in the SUBNET Netzwerk list.

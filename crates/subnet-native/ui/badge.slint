@@ -199,6 +199,9 @@ export component BadgeIcon inherits Rectangle {
     }
     // Data Distributor: an amber glow that breathes, warmer at its peak
     property <bool> dist: id == "distributor" && alive;
+    // moving parts this small would hop from pixel to pixel, so small badges only glow and flash
+    property <bool> roomy: size > 48px;
+    property <bool> dist-move: dist && roomy;
     if dist: Rectangle {
         property <float> k: 0.5 + 0.5 * Math.sin(clock * 0.085deg);
         x: (size - self.width) / 2;
@@ -209,7 +212,7 @@ export component BadgeIcon inherits Rectangle {
         background: @radial-gradient(circle, #ffb347.with-alpha(0.34 + 0.2 * k) 0%, #ff5a3d.with-alpha(0.12 + 0.08 * k) 42%, #ff8a2a.with-alpha(0) 70%);
     }
     // packets of data circle the prism on a tilted ring; this is the half behind it
-    for i in (dist ? 7 : 0): Rectangle {
+    for i in (dist-move ? 7 : 0): Rectangle {
         property <angle> a: clock * 0.11deg + i * 51.4deg;
         property <float> u: 0.46 * Math.cos(a);
         property <float> v: 0.13 * Math.sin(a);
@@ -230,8 +233,8 @@ export component BadgeIcon inherits Rectangle {
         property <float> breath: show && id != "schwimmer" && !sheen && !light && !staged ? 1 + 0.035 * Math.sin(clock * 0.09deg) : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
         transform-scale: breath;
-        transform-rotation: dist ? 3deg * Math.sin(clock * 0.05deg) : 0deg;
-        y: dist ? size * 0.025 * Math.sin(clock * 0.07deg) : id == "schwimmer" && alive ? bob : show && !sheen && !light && !staged ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
+        transform-rotation: dist-move ? 3deg * Math.sin(clock * 0.05deg) : 0deg;
+        y: dist-move ? size * 0.025 * Math.sin(clock * 0.07deg) : id == "schwimmer" && alive ? bob : show && !sheen && !light && !staged ? size * 0.02 * Math.sin(clock * 0.12deg) : 0;
         width: size;
         height: size;
         source: img-src;
@@ -272,7 +275,7 @@ export component BadgeIcon inherits Rectangle {
         transform-scale-x: max(0.06, Math.abs(spin));
     }
     // Light runs over the badge, each one along its own way: two neighbouring steps fade into each other.
-    for i in (staged ? 4 : 0): Image {
+    for i in (staged && stage != 16 ? 4 : 0): Image {
         property <bool> second: i >= 2;
         property <float> round: Math.mod(clock * 1ms / (second ? pace[stage].b : pace[stage].a) + (second ? 0.5 : 0), 1);
         property <float> at: round / pace[stage].on * 9 - 1;
@@ -376,17 +379,51 @@ export component BadgeIcon inherits Rectangle {
     }
     // Fiber Classic: the bang lights all three blades at once and throws sparks out along them
     if misfire > 0: Image { width: size; height: size; x: size * 0.02 * misfire * Math.sin(clock * 9deg); source: img-src; colorize: #fff3dc; opacity: 0.8 * misfire; }
-    for i in (bang-at > 3000 && bang-at < 4300 ? 9 : 0): Rectangle {
-        property <bool> cough: i < 3;
-        property <float> ph: max(0, min(1, (bang-at - (cough ? 3000 + 70 * i : 3420 + 20 * i)) / (cough ? 420 : 800)));
-        property <angle> a: 12deg + 56deg * Math.mod(i * 0.381, 1);
-        property <length> d: size * (cough ? 0.5 : 1) * (1 - Math.pow(1 - ph, 3));
-        property <length> r: size * (0.028 - 0.018 * ph);
-        x: size * 0.06 + d * Math.cos(a) - r;
-        y: size * (0.92 + 0.18 * ph * ph) - d * Math.sin(a) - r;
-        width: r * 2; height: r * 2; border-radius: r;
-        background: Math.mod(i, 3) == 0 ? white : Math.mod(i, 3) == 1 ? #ffd79a : #ff9c4a;
-        opacity: ph > 0 && ph < 1 ? 1 - ph * ph : 0;
+    // the muzzle flash where it goes off
+    if bang-at > 3000 && bang-at < 3700: Rectangle {
+        property <float> f: bang-at < 3420 ? misfire : max(0, 1 - (bang-at - 3420) / 280);
+        x: size * 0.06 - size * 0.3; y: size * 0.92 - size * 0.3; width: size * 0.6; height: size * 0.6;
+        background: @radial-gradient(circle, #fff8e8 0%, #ffd27a88 25%, #ff8a2a33 55%, #ff8a2a00 75%);
+        opacity: f;
+    }
+    // Sparks as they really fly: thrown out fast, slowed by the air, pulled down,
+    // drawn as streaks along their path that cool from white over yellow to a red ember.
+    // The two coughs spit a few short ones, the bang a whole shower; some embers glow on as they fall.
+    for i in (bang-at > 3000 && bang-at < 4700 ? (roomy ? 26 : 8) : 0): Rectangle {
+        property <float> rnd: Math.mod(i * 0.6180339, 1);
+        property <float> rnd2: Math.mod(i * 0.4142135 + 0.17, 1);
+        property <bool> cough: i < (roomy ? 6 : 2);
+        property <float> start: cough ? (Math.mod(i, 2) == 0 ? 3000 : 3150) + rnd * 30 : 3420 + rnd2 * 60;
+        property <float> life: cough ? 260 + rnd * 180 : 520 + rnd2 * 640;
+        property <float> tt: (bang-at - start) / 1000;
+        property <float> ph: max(0, min(1, (bang-at - start) / life));
+        // aimed up and to the right along the blades, with some spread
+        property <angle> a: (cough ? 30deg : 8deg) + (cough ? 40deg : 74deg) * rnd2;
+        property <float> v: (cough ? 0.9 : 1.6 + 1.6 * rnd) * size / 1px;
+        // drag: the distance grows ever slower
+        property <float> k: 3.2;
+        property <float> s: (1 - Math.exp(-k * tt)) / k;
+        property <float> g: 2.4 * size / 1px;
+        property <float> px: size / 1px * 0.06 + v * Math.cos(a) * s;
+        property <float> py: size / 1px * 0.92 - v * Math.sin(a) * s + 0.5 * g * tt * tt;
+        // the velocity now, for the streak
+        property <float> vx: v * Math.cos(a) * Math.exp(-k * tt);
+        property <float> vy: -v * Math.sin(a) * Math.exp(-k * tt) + g * tt;
+        property <float> speed: Math.sqrt(vx * vx + vy * vy);
+        property <length> len: max(size * 0.02, min(size * 0.3, speed * 0.045 * 1px));
+        property <length> thick: size * (roomy ? 0.016 : 0.03) * (1 - ph * 0.5);
+        x: px * 1px - len / 2;
+        y: py * 1px - thick / 2;
+        width: len;
+        height: thick;
+        border-radius: thick / 2;
+        transform-rotation: Math.atan2(vy, vx);
+        // white hot, then yellow, orange, a dull red at the end
+        background: @linear-gradient(90deg, (ph < 0.25 ? #ffd27a : ph < 0.6 ? #ff9a3a : #c8401e).with-alpha(0) 0%, ph < 0.2 ? #ffffff : ph < 0.45 ? #ffe6a8 : ph < 0.75 ? #ffae4a : #e2552a 100%);
+        // a spark flickers as it burns out
+        opacity: ph <= 0 || ph >= 1 ? 0 : (1 - ph * ph) * (ph > 0.55 && Math.mod(bang-at + i * 37, 70) < 22 ? 0.35 : 1);
+        drop-shadow-blur: roomy ? thick * 2.5 : 0px;
+        drop-shadow-color: #ffb24a90;
     }
     // Kleiner Schwimmer: its face is a sheet of finished pictures, 60 a second (scripts/badges/schwimmer.py).
     // A blink, then it beams and wags its tongue. Small badges use a quarter size sheet, which stays clean.
@@ -429,6 +466,15 @@ export component BadgeIcon inherits Rectangle {
         background: @radial-gradient(circle, #ffffff 0%, #ffffffc0 35%, tone.with-alpha(0.5) 55%, tone.with-alpha(0) 72%);
         opacity: 0.85 * k;
     }
+    // Moderator: the star glows softly and a gentle shine swells over it, without steps
+    if staged && stage == 16: Image {
+        property <float> w: 0.5 + 0.5 * Math.sin(clock * 0.075deg);
+        width: size;
+        height: size;
+        source: img-src;
+        colorize: #e9e4ff;
+        opacity: 0.32 * w * w;
+    }
     // Shard: every few seconds a flash of light runs over the crystal
     if id == "shard" && alive: Image {
         property <float> ph: Math.mod(clock, 3600) / 3600;
@@ -443,16 +489,16 @@ export component BadgeIcon inherits Rectangle {
         property <float> ph: Math.mod(clock, 4200) / 4200;
         width: size;
         height: size;
-        y: size * 0.025 * Math.sin(clock * 0.07deg);
+        y: dist-move ? size * 0.025 * Math.sin(clock * 0.07deg) : 0;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
-        transform-rotation: 3deg * Math.sin(clock * 0.05deg);
+        transform-rotation: dist-move ? 3deg * Math.sin(clock * 0.05deg) : 0deg;
         source: @image-url("badges/distributor.png");
         colorize: #fff4e0;
         opacity: ph < 0.14 ? 0.6 * Math.sin(ph / 0.14 * 180deg) : 0;
         visible: self.opacity > 0.01;
     }
     // the front half of the ring, brighter, each packet with a short tail
-    for i in (dist ? 21 : 0): Rectangle {
+    for i in (dist-move ? 21 : 0): Rectangle {
         property <int> p: Math.floor(i / 3);
         property <int> t: Math.mod(i, 3);
         property <angle> a: clock * 0.11deg + p * 51.4deg - t * 7deg;
@@ -469,7 +515,7 @@ export component BadgeIcon inherits Rectangle {
         visible: Math.sin(a) >= 0;
     }
     // and now and then a shard is sent off to the upper right, where the small ones fly
-    for i in (dist ? 3 : 0): Path {
+    for i in (dist-move ? 3 : 0): Path {
         property <float> ph: Math.mod(clock / 2700 + i / 3, 1);
         property <length> s: size * (0.09 - 0.02 * i) * (1 - 0.5 * ph);
         x: size * (0.78 + 0.3 * ph + 0.03 * i) - s / 2;

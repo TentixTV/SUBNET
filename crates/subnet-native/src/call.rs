@@ -2,8 +2,9 @@
 //! as small packets through a call room on the SUBNET server; only the two
 //! sides know the room's name.
 //!
-//! Packets: 'A' + 20 ms of voice (16 kHz, G.711 mu-law), 'V' + a JPEG of the
-//! camera, 'S' + two bytes (microphone on, camera on).
+//! Packets: 'W' + 20 ms of voice (24 kHz, mu-law, cleanly filtered: voice up to
+//! about 11 kHz instead of the telephone's 8), 'A' the same at 16 kHz from older
+//! versions, 'V' + a JPEG of the camera, 'S' + two bytes (microphone on, camera on).
 
 use std::{
     collections::VecDeque,
@@ -48,6 +49,8 @@ pub struct Shared {
     pub peers: Mutex<std::collections::HashMap<u64, Peer>>,
     /// Your own account, sent along in group calls so the others know who talks.
     pub account: Mutex<String>,
+    /// Screen pictures handed to the line and not yet written out.
+    pub video_pending: AtomicU32,
 }
 
 /// Someone else in a group call.
@@ -87,11 +90,16 @@ pub struct Call {
     cam: Option<camera::Stream>,
     cam_index: u32,
     pub volume: Arc<AtomicU32>,
+    /// the screen share, while it runs: its stop switch
+    screen: Option<Arc<AtomicBool>>,
 }
 
 impl Drop for Call {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
+        if let Some(s) = &self.screen {
+            s.store(true, Ordering::Relaxed);
+        }
     }
 }
 
@@ -134,6 +142,7 @@ impl Call {
         let mic = {
             let (out, shared) = (out.clone(), shared.clone());
             let mut buf: Vec<f32> = Vec::with_capacity(960);
+            let mut down = HalfBand::new();
             let tap: audio::Tap = Box::new(move |frame: &[f32]| {
                 buf.extend_from_slice(frame);
                 if buf.len() < 960 {
@@ -143,11 +152,14 @@ impl Call {
                 shared.my_level.store(rms.to_bits(), Ordering::Relaxed);
                 // silence and a muted microphone are not sent
                 if shared.mic.load(Ordering::Relaxed) && buf.iter().any(|s| s.abs() > 1e-4) {
-                    let mut pkt = Vec::with_capacity(321);
-                    pkt.push(b'A');
-                    for c in buf.chunks(3) {
-                        let x = c.iter().sum::<f32>() / c.len() as f32;
-                        pkt.push(mulaw_encode((x.clamp(-1.0, 1.0) * 32767.0) as i16));
+                    // halved to 24 kHz behind a proper low-pass, so nothing folds back as hiss
+                    let mut pkt = Vec::with_capacity(481);
+                    pkt.push(b'W');
+                    for (i, s) in buf.iter().enumerate() {
+                        let x = down.push(*s);
+                        if i % 2 == 1 {
+                            pkt.push(mulaw_encode((x.clamp(-1.0, 1.0) * 32767.0) as i16));
+                        }
                     }
                     let _ = out.try_send(pkt);
                 }
@@ -159,7 +171,7 @@ impl Call {
             shared.mic.store(false, Ordering::Relaxed);
         }
 
-        let mut call = Self { shared, stop, out, _mic: mic, _speaker: speaker, cam: None, cam_index, volume };
+        let mut call = Self { shared, stop, out, _mic: mic, _speaker: speaker, cam: None, cam_index, volume, screen: None };
         if video {
             call.set_cam(true);
         }
@@ -208,6 +220,127 @@ impl Call {
     pub fn send_state(&self) {
         let _ = self.out.try_send(self.shared.state_packet());
     }
+
+    /// Shares the screen in place of the camera: `width` pixels wide, at most `fps`
+    /// pictures a second. A picture only goes out when the line has room for it,
+    /// so a slow line drops pictures instead of falling behind.
+    pub fn set_screen(&mut self, on: bool, width: u32, fps: u32) -> Result<(), String> {
+        if let Some(s) = self.screen.take() {
+            s.store(true, Ordering::Relaxed);
+        }
+        if !on {
+            self.shared.cam.store(self.cam.is_some(), Ordering::Relaxed);
+            self.send_state();
+            return Ok(());
+        }
+        if !screen::available() {
+            return Err("Bildschirm übertragen geht bisher nur unter Windows.".into());
+        }
+        self.cam = None;
+        let stop = Arc::new(AtomicBool::new(false));
+        self.screen = Some(stop.clone());
+        let (out, shared) = (self.out.clone(), self.shared.clone());
+        let gap = Duration::from_micros(1_000_000 / fps.clamp(1, 60) as u64);
+        std::thread::spawn(move || {
+            let mut next = Instant::now();
+            while !stop.load(Ordering::Relaxed) {
+                next += gap;
+                // the line is still busy with the last picture: skip this one, so it never lags behind
+                if shared.video_pending.load(Ordering::Relaxed) >= 2 {
+                    let now = Instant::now();
+                    if next > now { std::thread::sleep(next - now); } else { next = now; }
+                    continue;
+                }
+                if let Some((w, h, rgb)) = screen::grab(width) {
+                    if let Some(img) = image::RgbImage::from_raw(w, h, rgb) {
+                        let mut jpg = vec![b'V'];
+                        if image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 72).encode_image(&img).is_ok() {
+                            if out.try_send(jpg).is_ok() {
+                                shared.video_pending.fetch_add(1, Ordering::Relaxed);
+                            }
+                        }
+                        // the small preview of what you share
+                        let pw = 320u32.min(w);
+                        let ph = (h as u64 * pw as u64 / w.max(1) as u64).max(1) as u32;
+                        let small = image::imageops::resize(&img, pw, ph, image::imageops::FilterType::Triangle);
+                        *shared.my_frame.lock().unwrap() = (small.width(), small.height(), small.into_raw());
+                        shared.my_seq.fetch_add(1, Ordering::Relaxed);
+                    }
+                }
+                let now = Instant::now();
+                if next > now {
+                    std::thread::sleep(next - now);
+                } else {
+                    next = now;
+                }
+            }
+        });
+        self.shared.cam.store(true, Ordering::Relaxed);
+        self.send_state();
+        Ok(())
+    }
+
+    pub fn sharing(&self) -> bool {
+        self.screen.is_some()
+    }
+}
+
+/// Pictures of the whole main screen.
+mod screen {
+    #[cfg(windows)]
+    pub fn available() -> bool {
+        true
+    }
+    #[cfg(not(windows))]
+    pub fn available() -> bool {
+        false
+    }
+
+    /// The main screen as RGB, scaled to `width` pixels (never wider than the screen).
+    #[cfg(windows)]
+    pub fn grab(width: u32) -> Option<(u32, u32, Vec<u8>)> {
+        use windows::Win32::Graphics::Gdi::*;
+        use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
+        unsafe {
+            let (sw, sh) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+            if sw <= 0 || sh <= 0 {
+                return None;
+            }
+            let w = (width as i32).clamp(160, sw);
+            let h = ((sh as i64 * w as i64) / sw as i64) as i32 & !1;
+            let screen = GetDC(None);
+            let mem = CreateCompatibleDC(Some(screen));
+            let bmp = CreateCompatibleBitmap(screen, w, h);
+            let old = SelectObject(mem, bmp.into());
+            // the graphics card scales it down, which is fast and smooth
+            SetStretchBltMode(mem, HALFTONE);
+            let ok = StretchBlt(mem, 0, 0, w, h, Some(screen), 0, 0, sw, sh, SRCCOPY | CAPTUREBLT).as_bool();
+            let mut info = BITMAPINFO::default();
+            info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+            info.bmiHeader.biWidth = w;
+            info.bmiHeader.biHeight = -h;
+            info.bmiHeader.biPlanes = 1;
+            info.bmiHeader.biBitCount = 32;
+            let mut bgra = vec![0u8; (w * h * 4) as usize];
+            let rows = if ok { GetDIBits(mem, bmp, 0, h as u32, Some(bgra.as_mut_ptr() as *mut _), &mut info, DIB_RGB_COLORS) } else { 0 };
+            SelectObject(mem, old);
+            let _ = DeleteObject(bmp.into());
+            let _ = DeleteDC(mem);
+            ReleaseDC(None, screen);
+            if rows == 0 {
+                return None;
+            }
+            let mut rgb = Vec::with_capacity((w * h * 3) as usize);
+            for p in bgra.chunks_exact(4) {
+                rgb.extend_from_slice(&[p[2], p[1], p[0]]);
+            }
+            Some((w as u32, h as u32, rgb))
+        }
+    }
+    #[cfg(not(windows))]
+    pub fn grab(_width: u32) -> Option<(u32, u32, Vec<u8>)> {
+        None
+    }
 }
 
 static QUEUE: Mutex<Option<Arc<Mutex<VecDeque<f32>>>>> = Mutex::new(None);
@@ -252,7 +385,12 @@ fn run(req: tungstenite::http::Request<()>, rx: mpsc::Receiver<Vec<u8>>, shared:
         }
         let mut sent = false;
         while let Ok(pkt) = rx.try_recv() {
-            if !soft(ws.write(Message::Binary(pkt.into()))) {
+            let video = pkt.first() == Some(&b'V');
+            let ok = soft(ws.write(Message::Binary(pkt.into())));
+            if video {
+                let _ = shared.video_pending.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n.saturating_sub(1)));
+            }
+            if !ok {
                 shared.broken.store(true, Ordering::Relaxed);
                 return;
             }
@@ -324,6 +462,51 @@ struct Mixer {
     /// absolute position of the end of the queue
     end: usize,
     cursors: std::collections::HashMap<u64, usize>,
+    /// each sender's filter for doubling 24 kHz back to 48
+    ups: std::collections::HashMap<u64, HalfBand>,
+}
+
+/// A windowed-sinc low-pass at 48 kHz that lets voice through up to about
+/// 10.5 kHz: before halving the rate it keeps high tones from folding back,
+/// after doubling it smooths the steps away.
+struct HalfBand {
+    taps: [f32; 31],
+    hist: [f32; 31],
+    at: usize,
+}
+
+impl HalfBand {
+    fn new() -> Self {
+        use std::f32::consts::PI;
+        let n = 31usize;
+        let fc = 10_500.0 / RATE as f32;
+        let mut taps = [0.0f32; 31];
+        for (i, t) in taps.iter_mut().enumerate() {
+            let m = i as f32 - (n - 1) as f32 / 2.0;
+            let sinc = if m == 0.0 { 2.0 * fc } else { (2.0 * PI * fc * m).sin() / (PI * m) };
+            let w = 0.42 - 0.5 * (2.0 * PI * i as f32 / (n - 1) as f32).cos() + 0.08 * (4.0 * PI * i as f32 / (n - 1) as f32).cos();
+            *t = sinc * w;
+        }
+        let sum: f32 = taps.iter().sum();
+        taps.iter_mut().for_each(|t| *t /= sum);
+        Self { taps, hist: [0.0; 31], at: 0 }
+    }
+
+    fn push(&mut self, x: f32) -> f32 {
+        self.hist[self.at] = x;
+        self.at = (self.at + 1) % 31;
+        let mut y = 0.0;
+        for (k, t) in self.taps.iter().enumerate() {
+            y += t * self.hist[(self.at + k) % 31];
+        }
+        y
+    }
+}
+
+impl Default for HalfBand {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Mixer {
@@ -354,6 +537,34 @@ impl Mixer {
 
 fn handle(shared: &Shared, queue: &Option<Arc<Mutex<VecDeque<f32>>>>, mix: &mut Mixer, tag: u64, b: &[u8]) {
     match b.first() {
+        Some(b'W') => {
+            let mut sum = 0.0f32;
+            let mut up = Vec::with_capacity((b.len() - 1) * 2);
+            let f = mix.ups.entry(tag).or_default();
+            for &c in &b[1..] {
+                let x = mulaw_decode(c) as f32 / 32768.0;
+                sum += x * x;
+                // doubled: every other sample a zero, the filter fills it in
+                up.push(f.push(x * 2.0));
+                up.push(f.push(0.0));
+            }
+            let rms = (sum / (b.len().max(2) - 1) as f32).sqrt();
+            shared.their_level.store(rms.to_bits(), Ordering::Relaxed);
+            if tag != 0 {
+                if let Ok(mut p) = shared.peers.lock() {
+                    let e = p.entry(tag).or_default();
+                    e.level = rms;
+                    if rms > 0.02 {
+                        e.spoke = Some(Instant::now());
+                    }
+                }
+            }
+            if let Some(q) = queue {
+                if let Ok(mut q) = q.lock() {
+                    mix.add(&mut q, tag, &up);
+                }
+            }
+        }
         Some(b'A') => {
             let mut sum = 0.0f32;
             let mut up = Vec::with_capacity((b.len() - 1) * 3);
@@ -469,6 +680,23 @@ mod tests {
         assert!(sa.here.load(Ordering::Relaxed) && sb.here.load(Ordering::Relaxed));
         assert!(level(&sa.their_level) > 0.0);
         assert!(!sa.broken.load(Ordering::Relaxed) && !sb.broken.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn voice_filter_keeps_voice_and_cuts_hiss() {
+        let gain = |hz: f32| {
+            let mut f = HalfBand::new();
+            let mut peak = 0.0f32;
+            for i in 0..4800 {
+                let y = f.push((2.0 * std::f32::consts::PI * hz * i as f32 / RATE as f32).sin());
+                if i > 200 {
+                    peak = peak.max(y.abs());
+                }
+            }
+            peak
+        };
+        assert!(gain(1000.0) > 0.95, "{}", gain(1000.0));
+        assert!(gain(18_000.0) < 0.05, "{}", gain(18_000.0));
     }
 
     #[test]

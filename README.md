@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Was du schreibst, wird auf deinem PC verschlüsselt.**
 
-![Version](https://img.shields.io/badge/version-v0.4.015-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.016-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.015, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.016, Alpha. Es gibt noch keinen öffentlichen Download. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -272,6 +272,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.016**](docs/changelog/v0.4.016.md) | 21.12.2026 | Geschenke, Streams und echte Funken |
 | [**v0.4.015**](docs/changelog/v0.4.015.md) | 21.12.2026 | Ideen, Bilder und ein Visionär |
 | [**v0.4.014**](docs/changelog/v0.4.014.md) | 21.12.2026 | Updates von selbst |
 | [**v0.4.013**](docs/changelog/v0.4.013.md) | 21.12.2026 | Rubbeln wie echt |

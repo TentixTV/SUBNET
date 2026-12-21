@@ -3,6 +3,7 @@
 //! keeps what it needs to find people and connect them.
 
 mod codes;
+mod gifts;
 mod guilds;
 mod quests;
 mod oauth;
@@ -64,6 +65,7 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS presence TEXT NOT NULL DEFAULT 'online';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS moderator BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS e2e_key TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS fb_bypass BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS mail (
     id TEXT PRIMARY KEY,
     sender TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -143,6 +145,8 @@ CREATE TABLE IF NOT EXISTS grants (
     months INT NOT NULL,
     created_at BIGINT NOT NULL
 );
+ALTER TABLE grants ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';
+ALTER TABLE feedback ADD COLUMN IF NOT EXISTS file_name TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS uplinks (
     id TEXT PRIMARY KEY,
     owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -305,7 +309,8 @@ async fn me_even_banned(db: &PgPool, headers: &HeaderMap) -> Result<String, (Sta
 /// Admins and moderators: they can look people up, ban and handle reports.
 async fn staff(db: &PgPool, headers: &HeaderMap) -> Result<(String, bool), (StatusCode, Json<Value>)> {
     let id = me(db, headers).await?;
-    let r = sqlx::query("SELECT admin, moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten();
+    // developers stand level with admins
+    let r = sqlx::query("SELECT admin OR 'developer' = ANY(badges), moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten();
     match r.map(|r| (r.get::<bool, _>(0), r.get::<bool, _>(1))) {
         Some((true, _)) => Ok((id, true)),
         Some((false, true)) => Ok((id, false)),
@@ -313,9 +318,22 @@ async fn staff(db: &PgPool, headers: &HeaderMap) -> Result<(String, bool), (Stat
     }
 }
 
+/// The whole team, Supporters too: they read reports, bugs and ideas and answer them.
+async fn helper(db: &PgPool, headers: &HeaderMap) -> Result<(String, bool), (StatusCode, Json<Value>)> {
+    if let Ok(s) = staff(db, headers).await {
+        return Ok(s);
+    }
+    let id = me(db, headers).await?;
+    let r = sqlx::query("SELECT 'team-supporter' = ANY(badges) FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten();
+    match r.map(|r| r.get::<bool, _>(0)) {
+        Some(true) => Ok((id, false)),
+        _ => Err(err(StatusCode::FORBIDDEN, "Nur für das SUBNET-Team.")),
+    }
+}
+
 async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, Json<Value>)> {
     let id = me(db, headers).await?;
-    let ok = sqlx::query("SELECT admin FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
+    let ok = sqlx::query("SELECT admin OR 'developer' = ANY(badges) FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
     if ok { Ok(id) } else { Err(err(StatusCode::FORBIDDEN, "Nur für Admins.")) }
 }
 
@@ -466,7 +484,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let b = sqlx::query("SELECT banned_until, ban_reason, team_offer FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (banned_until, ban_reason, team_offer): (i64, String, String) = b.map(|r| (r.get(0), r.get(1), r.get(2))).unwrap_or_default();
     let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
-    let grants = sqlx::query("SELECT id, kind, months FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
+    let grants = sqlx::query("SELECT id, kind, months, note FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
     let sh = sqlx::query("SELECT shards, shards_earned, shards_spent, shards_first_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
@@ -479,7 +497,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     // ended warnings are gone for you; when one ends only the team knows
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
-    let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2) })).collect();
+    let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2), "note": g.get::<String, _>(3) })).collect();
     Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
@@ -510,8 +528,9 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
         let strikes = sqlx::query("SELECT id, reason, weight, created_at, until FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3), "until": s.get::<i64, _>(4) })).collect();
-        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
-        let (team_offer, team_info, banned_until, ban_reason): (String, String, i64, String) = t.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).unwrap_or_default();
+        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason, fb_bypass FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+        let (team_offer, team_info, banned_until, ban_reason, fb_bypass): (String, String, i64, String, bool) = t.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4))).unwrap_or_default();
+        let ideas: i64 = sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND kind = 'idea' AND state = 'accepted'").bind(&id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
         let notes = sqlx::query("SELECT n.text, n.created_at, COALESCE(a.username, '') FROM staff_notes n LEFT JOIN accounts a ON a.id = n.by_id WHERE n.account = $1 ORDER BY n.created_at DESC LIMIT 20").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let notes: Vec<Value> = notes.iter().map(|n| json!({ "text": n.get::<String, _>(0), "at": n.get::<i64, _>(1), "by": n.get::<String, _>(2) })).collect();
         users.push(json!({
@@ -520,6 +539,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
             "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
             "team_offer": team_offer, "team_info": serde_json::from_str::<Value>(&team_info).unwrap_or(Value::Null), "banned_until": banned_until, "ban_reason": ban_reason,
+            "fb_bypass": fb_bypass, "ideas": ideas,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -714,6 +734,21 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
                 quests::earned(db, &id, n).await;
             }
         }
+        "credit" => {
+            // SUBNET balance in cent: plus to give, minus to take away; it arrives with the next sync
+            let cents = (a.months as i64).clamp(-10_000_000, 10_000_000);
+            if cents == 0 {
+                return Err(err(StatusCode::BAD_REQUEST, "Trag einen Betrag ein."));
+            }
+            let kind = if cents > 0 { "credit" } else { "debit" };
+            sqlx::query("INSERT INTO grants (id, account, kind, months, created_at, note) VALUES ($1, $2, $3, $4, $5, $6)")
+                .bind(random_hex(8)).bind(&id).bind(kind).bind(cents.abs() as i32).bind(now()).bind(a.text.trim())
+                .execute(db).await.map_err(fail)?;
+        }
+        "fb_bypass" => {
+            // internal: this account may send feedback without waiting
+            sqlx::query("UPDATE accounts SET fb_bypass = $2 WHERE id = $1").bind(&id).bind(a.text == "on").execute(db).await.map_err(fail)?;
+        }
         "uplinks_revoke" => {
             sqlx::query("DELETE FROM uplinks WHERE owner = $1").bind(&id).execute(db).await.map_err(fail)?;
         }
@@ -762,7 +797,7 @@ async fn report(State(app): State<App>, headers: HeaderMap, Json(r): Json<NewRep
 }
 
 async fn reports(State(app): State<App>, headers: HeaderMap) -> Res {
-    staff(&app.db, &headers).await?;
+    helper(&app.db, &headers).await?;
     let rows = sqlx::query(
         "SELECT r.id, r.reason, r.excerpt, r.state, r.created_at, a.id, a.username, a.display_name, b.username, a.banned          FROM reports r JOIN accounts a ON a.id = r.target JOIN accounts b ON b.id = r.reporter ORDER BY (r.state = 'open') DESC, r.created_at DESC LIMIT 300",
     )
@@ -778,7 +813,7 @@ async fn reports(State(app): State<App>, headers: HeaderMap) -> Res {
 }
 
 async fn close_report(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
-    let (by, _) = staff(&app.db, &headers).await?;
+    let (by, _) = helper(&app.db, &headers).await?;
     sqlx::query("UPDATE reports SET state = 'closed', closed_by = $2 WHERE id = $1").bind(&id).bind(&by).execute(&app.db).await.ok();
     Ok(Json(json!({ "ok": true })))
 }
@@ -802,9 +837,16 @@ async fn feedback(State(app): State<App>, headers: HeaderMap, Json(f): Json<NewF
     if body.chars().count() < 5 {
         return Err(err(StatusCode::BAD_REQUEST, "Schreib bitte etwas mehr dazu."));
     }
-    let recent: i64 = sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND created_at > $2").bind(&me_id).bind(now() - 3600).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
-    if recent >= 10 {
-        return Err(err(StatusCode::TOO_MANY_REQUESTS, "Du hast gerade schon viel gemeldet. Versuch es später nochmal."));
+    // one report every ten minutes; the team and accounts with the tick in the admin panel send freely
+    let free = sqlx::query("SELECT admin OR moderator OR fb_bypass OR 'developer' = ANY(badges) OR 'team-supporter' = ANY(badges) FROM accounts WHERE id = $1")
+        .bind(&me_id).fetch_one(&app.db).await.map(|r| r.get::<bool, _>(0)).unwrap_or(false);
+    if !free {
+        let last: i64 = sqlx::query("SELECT COALESCE(MAX(created_at), 0) FROM feedback WHERE account = $1").bind(&me_id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+        let wait = last + 600 - now();
+        if wait > 0 {
+            let min = (wait + 59) / 60;
+            return Err(err(StatusCode::TOO_MANY_REQUESTS, &format!("Du kannst alle 10 Minuten etwas schicken. Noch {min} {}.", if min == 1 { "Minute" } else { "Minuten" })));
+        }
     }
     let kind = if f.kind == "idea" { "idea" } else { "bug" };
     let id = random_hex(8);
@@ -831,13 +873,57 @@ async fn feedback_video(State(app): State<App>, headers: HeaderMap, Path(id): Pa
     Ok(Json(json!({ "ok": true })))
 }
 
+#[derive(Deserialize)]
+struct FileName {
+    #[serde(default)]
+    name: String,
+}
+
+/// Any file to a report, up to 100 MB, from the person who wrote it.
+async fn feedback_file(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<FileName>, body: axum::body::Bytes) -> Res {
+    let me_id = me(&app.db, &headers).await?;
+    let mine = sqlx::query("SELECT 1 FROM feedback WHERE id = $1 AND account = $2").bind(&id).bind(&me_id).fetch_optional(&app.db).await.ok().flatten().is_some();
+    if !mine || !id.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(err(StatusCode::NOT_FOUND, "Meldung fehlt."));
+    }
+    if body.is_empty() {
+        return Err(err(StatusCode::BAD_REQUEST, "Die Datei ist leer."));
+    }
+    let name: String = q.name.chars().filter(|c| !c.is_control() && !matches!(c, '/' | '\\' | ':')).take(120).collect();
+    let dir = feedback_dir();
+    let _ = tokio::fs::create_dir_all(&dir).await;
+    tokio::fs::write(format!("{dir}/{id}.bin"), &body).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    sqlx::query("UPDATE feedback SET video = $2, file_name = $3 WHERE id = $1").bind(&id).bind(body.len() as i64).bind(if name.is_empty() { "datei".to_string() } else { name })
+        .execute(&app.db).await.ok();
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// Gone for good, with its file.
+async fn delete_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Res {
+    let (by, is_admin) = staff(&app.db, &headers).await?;
+    if !is_admin {
+        return Err(err(StatusCode::FORBIDDEN, "Löschen dürfen nur Admins."));
+    }
+    if !id.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(err(StatusCode::NOT_FOUND, "Meldung fehlt."));
+    }
+    sqlx::query("DELETE FROM feedback WHERE id = $1").bind(&id).execute(&app.db).await.map_err(db_fail)?;
+    for ext in ["mp4", "bin"] {
+        let _ = tokio::fs::remove_file(format!("{}/{id}.{ext}", feedback_dir())).await;
+    }
+    let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, '', 'feedback_delete', $3, $4)")
+        .bind(random_hex(8)).bind(&by).bind(&id).bind(now()).execute(&app.db).await;
+    Ok(Json(json!({ "ok": true })))
+}
+
 async fn feedback_list(State(app): State<App>, headers: HeaderMap) -> Res {
-    staff(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT f.id, f.kind, f.body, f.video, f.version, f.state, f.created_at, a.id, a.username FROM feedback f JOIN accounts a ON a.id = f.account ORDER BY (f.state = 'open') DESC, f.created_at DESC LIMIT 300")
+    helper(&app.db, &headers).await?;
+    let rows = sqlx::query("SELECT f.id, f.kind, f.body, f.video, f.version, f.state, f.created_at, a.id, a.username, f.file_name FROM feedback f JOIN accounts a ON a.id = f.account ORDER BY (f.state = 'open') DESC, f.created_at DESC LIMIT 500")
         .fetch_all(&app.db).await.unwrap_or_default();
     let list: Vec<Value> = rows.iter().map(|r| json!({
         "id": r.get::<String, _>(0), "kind": r.get::<String, _>(1), "body": r.get::<String, _>(2), "video": r.get::<i64, _>(3),
         "version": r.get::<String, _>(4), "state": r.get::<String, _>(5), "created_at": r.get::<i64, _>(6), "account": r.get::<String, _>(7), "username": r.get::<String, _>(8),
+        "file": r.get::<String, _>(9),
     })).collect();
     Ok(Json(json!({ "feedback": list })))
 }
@@ -854,15 +940,18 @@ async fn feedback_mine(State(app): State<App>, headers: HeaderMap) -> Res {
 }
 
 async fn feedback_get_video(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Result<Vec<u8>, (StatusCode, Json<Value>)> {
-    staff(&app.db, &headers).await?;
+    helper(&app.db, &headers).await?;
     if !id.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err(err(StatusCode::NOT_FOUND, "Fehlt."));
     }
-    tokio::fs::read(format!("{}/{id}.mp4", feedback_dir())).await.map_err(|_| err(StatusCode::NOT_FOUND, "Kein Video."))
+    match tokio::fs::read(format!("{}/{id}.bin", feedback_dir())).await {
+        Ok(b) => Ok(b),
+        Err(_) => tokio::fs::read(format!("{}/{id}.mp4", feedback_dir())).await.map_err(|_| err(StatusCode::NOT_FOUND, "Keine Datei.")),
+    }
 }
 
 async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, body: Option<Json<Value>>) -> Res {
-    let (by, is_admin) = staff(&app.db, &headers).await?;
+    let (by, is_admin) = helper(&app.db, &headers).await?;
     // older apps only close a report, without saying yes or no
     let state = match body.and_then(|b| b["ok"].as_bool()) { Some(true) => "accepted", Some(false) => "rejected", None => "closed" };
     let row = sqlx::query("SELECT account, kind FROM feedback WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
@@ -872,6 +961,9 @@ async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Pa
         return Err(err(StatusCode::FORBIDDEN, "Bugs bestätigen nur Admins."));
     }
     sqlx::query("UPDATE feedback SET state = $3, closed_by = $2 WHERE id = $1").bind(&id).bind(&by).bind(state).execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Speichern fehlgeschlagen."))?;
+    if state == "accepted" && kind == "idea" {
+        distribute(&app.db).await;
+    }
     if !found {
         return Ok(Json(json!({ "ok": true })));
     }
@@ -881,6 +973,19 @@ async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Pa
             .bind(&account).bind(badge).execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das Abzeichen konnte nicht vergeben werden."))?;
     }
     Ok(Json(json!({ "ok": true, "bugs": bugs })))
+}
+
+/// Ten ideas the team took on bring the Data Distributor badge, counting every idea ever accepted.
+const IDEAS_FOR_DISTRIBUTOR: i64 = 10;
+
+async fn distribute(db: &PgPool) {
+    let _ = sqlx::query(
+        "UPDATE accounts a SET badges = array_append(a.badges, 'distributor') WHERE NOT ('distributor' = ANY(a.badges)) \
+         AND (SELECT COUNT(*) FROM feedback f WHERE f.account = a.id AND f.kind = 'idea' AND f.state = 'accepted') >= $1",
+    )
+    .bind(IDEAS_FOR_DISTRIBUTOR)
+    .execute(db)
+    .await;
 }
 
 /// How many bugs of this account the team confirmed.
@@ -1130,6 +1235,9 @@ async fn main() {
         quests::pioneers(&db).await;
     }
     seed_staff(&db).await;
+    sqlx::raw_sql(gifts::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    // ideas accepted before the badge existed count too
+    distribute(&db).await;
     let updates = std::env::var("UPDATES_DIR").unwrap_or_else(|_| "/data/updates".into());
     let _ = std::fs::create_dir_all(&updates);
 
@@ -1139,6 +1247,14 @@ async fn main() {
         .route("/v1/me/picture/{kind}", axum::routing::put(put_picture))
         .route("/v1/admin/users/{id}/picture/{kind}", axum::routing::put(admin_picture))
         .layer(axum::extract::DefaultBodyLimit::max(12 * 1024 * 1024))
+        .with_state(App { db: db.clone(), rooms: rooms.clone() });
+    // files to a report, gift pictures and pictures in direct messages: too big for the small limit
+    let uploads = Router::new()
+        .route("/v1/feedback/{id}/file", axum::routing::put(feedback_file))
+        .route("/v1/feedback/{id}/video", axum::routing::put(feedback_video))
+        .route("/v1/admin/gift-art", axum::routing::put(gifts::put_art))
+        .route("/v1/mail", post(send_mail))
+        .layer(axum::extract::DefaultBodyLimit::max(100 * 1024 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() });
     // servers carry big documents and pictures
     let guildr = Router::new()
@@ -1195,12 +1311,16 @@ async fn main() {
         .route("/v1/servers/{id}/uplinks", get(server_uplinks))
         .route("/v1/media/{id}/{kind}", get(get_picture))
         .route("/v1/keys/{id}", get(get_key))
-        .route("/v1/mail", get(fetch_mail).post(send_mail))
+        .route("/v1/mail", get(fetch_mail))
         .route("/v1/mail/ack", post(ack_mail))
         .route("/v1/mod/reports", get(reports))
         .route("/v1/feedback", post(feedback))
         .route("/v1/feedback/mine", get(feedback_mine))
-        .route("/v1/feedback/{id}/video", axum::routing::put(feedback_video).layer(axum::extract::DefaultBodyLimit::max(100 * 1024 * 1024)))
+        .route("/v1/mod/feedback/{id}/delete", post(delete_feedback))
+        .route("/v1/admin/gifts", post(gifts::send))
+        .route("/v1/gift-art/{id}", get(gifts::get_art))
+        .route("/v1/me/gifts", get(gifts::mine))
+        .route("/v1/me/gifts/{id}/{what}", post(gifts::act))
         .route("/v1/mod/feedback", get(feedback_list))
         .route("/v1/mod/feedback/{id}/video", get(feedback_get_video))
         .route("/v1/mod/feedback/{id}/close", post(close_feedback))
@@ -1218,6 +1338,7 @@ async fn main() {
         .layer(RequestBodyLimitLayer::new(64 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() })
         .merge(pictures)
+        .merge(uploads)
         .merge(guildr)
         .route("/v1/call/{room}", get(call_ws))
         .with_state(App { db, rooms })
@@ -1296,7 +1417,8 @@ struct MailBody {
 /// Hands a locked message to the server. It waits there until the other PC picks it up.
 async fn send_mail(State(app): State<App>, headers: HeaderMap, Json(m): Json<MailBody>) -> Res {
     let me_id = me(&app.db, &headers).await?;
-    if m.payload.len() > 64_000 {
+    // a picture in a direct message travels in the sealed box too
+    if m.payload.len() > 1_500_000 {
         return Err(err(StatusCode::PAYLOAD_TOO_LARGE, "Die Nachricht ist zu groß."));
     }
     let muted: i64 = sqlx::query("SELECT muted_until FROM accounts WHERE id = $1").bind(&me_id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
@@ -1762,15 +1884,28 @@ async fn admin_stats(State(app): State<App>, headers: HeaderMap) -> Res {
 }
 
 /// The newest team actions, who did what to whom.
-async fn admin_log(State(app): State<App>, headers: HeaderMap) -> Res {
+#[derive(Deserialize)]
+struct Page {
+    #[serde(default)]
+    page: i64,
+}
+
+/// The team log, a page of 25 at a time, with how many pages there are.
+async fn admin_log(State(app): State<App>, headers: HeaderMap, axum::extract::Query(p): axum::extract::Query<Page>) -> Res {
     staff(&app.db, &headers).await?;
+    const PER: i64 = 25;
+    let total: i64 = sqlx::query("SELECT COUNT(*) FROM staff_log").fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
+    let pages = ((total + PER - 1) / PER).max(1);
+    let page = p.page.clamp(0, pages - 1);
     let rows = sqlx::query(
         "SELECT l.action, l.detail, l.created_at, COALESCE(b.username, ''), COALESCE(t.username, '') FROM staff_log l \
-         LEFT JOIN accounts b ON b.id = l.by_id LEFT JOIN accounts t ON t.id = l.target ORDER BY l.created_at DESC LIMIT 100",
+         LEFT JOIN accounts b ON b.id = l.by_id LEFT JOIN accounts t ON t.id = l.target ORDER BY l.created_at DESC LIMIT $1 OFFSET $2",
     )
+    .bind(PER)
+    .bind(page * PER)
     .fetch_all(&app.db)
     .await
     .map_err(db_fail)?;
     let list: Vec<Value> = rows.iter().map(|r| json!({ "action": r.get::<String, _>(0), "detail": r.get::<String, _>(1), "at": r.get::<i64, _>(2), "by": r.get::<String, _>(3), "target": r.get::<String, _>(4) })).collect();
-    Ok(Json(json!({ "log": list })))
+    Ok(Json(json!({ "log": list, "page": page, "pages": pages, "total": total })))
 }

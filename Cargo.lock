@@ -6164,7 +6164,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-core"
-version = "0.4.15"
+version = "0.4.16"
 dependencies = [
  "argon2",
  "rand_core 0.6.4",
@@ -6176,7 +6176,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-installer"
-version = "0.4.15"
+version = "0.4.16"
 dependencies = [
  "embed-resource",
  "slint",
@@ -6185,7 +6185,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-native"
-version = "0.4.15"
+version = "0.4.16"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -6215,7 +6215,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-server"
-version = "0.4.15"
+version = "0.4.16"
 dependencies = [
  "argon2",
  "axum",

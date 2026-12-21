@@ -725,7 +725,11 @@ component AboutPage inherits VerticalLayout {
             Btn { kind: "ghost"; text: "Versionen ansehen"; clicked => { Ui.open-url("https://github.com/TentixTV/SUBNET/releases"); } }
         }
         Row { title: "Lizenz"; desc: "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."; }
-        Row { title: "Deine Daten"; desc: "Liegen unter %APPDATA%\\net.subnet.desktop auf diesem PC."; }
+        Row {
+            title: "Deine Daten";
+            desc: "Liegen verschlüsselt " + (Ui.data-os == "mac" ? "auf diesem Mac" : Ui.data-os == "linux" ? "auf diesem Linux-Rechner" : "auf diesem PC") + " unter " + Ui.data-place;
+            Btn { kind: "ghost"; text: Ui.data-os == "mac" ? "Im Finder zeigen" : Ui.data-os == "linux" ? "Ordner öffnen" : "Im Explorer zeigen"; clicked => { Ui.open-data(); } }
+        }
         Row { title: "Gebaut von T3x"; desc: "Idee, Design und Entwicklung von SUBNET."; last: true; }
     }
 }
@@ -861,7 +865,7 @@ export component Settings inherits Rectangle {
             { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
               subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-standing", label: "Kontostatus" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
-              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Bannerfarbe" }, { id: "p-font", label: "Schrift" }, { id: "p-frame", label: "Rahmen" }, { id: "p-plate", label: "Namensschild" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Board" }, { id: "p-studio", label: "Status-Studio" }] },
+              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Bannerfarbe" }, { id: "p-font", label: "Schrift" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Board" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-order", label: "Auf deinem Profil" }, { id: "b-code", label: "Code einlösen" }] },
             { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",
@@ -877,13 +881,13 @@ export component Settings inherits Rectangle {
             { id: "wallet", label: "Wallet & Guthaben", icon: Icons.wallet, tint: #3ddc97, keywords: "guthaben zahlungsarten kreditkarte visa mastercard paypal stripe sofort transaktionen aufladen",
               subs: [{ id: "w-balance", label: "Guthaben" }, { id: "w-send", label: "An Freunde senden" }, { id: "w-topup", label: "Aufladen" }, { id: "w-methods", label: "Zahlungsarten" }, { id: "w-history", label: "Transaktionen" }] },
             { id: "gifts", label: "Geschenkinventar", icon: Icons.gift, tint: #ff5fa2, keywords: "geschenk code einlösen inventar",
-              subs: [{ id: "g-redeem", label: "Code einlösen" }] },
+              subs: [{ id: "g-redeem", label: "Code einlösen" }, { id: "g-box", label: "Deine Geschenke" }] },
         ] },
         { title: "Team", items: [
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: "Server" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
+              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-gifts", label: "Geschenke verschicken" }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
@@ -1003,8 +1007,9 @@ export component Settings inherits Rectangle {
                         if gi > 0: Rectangle { y: 4px; height: 1px; background: Theme.line; }
                         Text { x: 10px; y: 16px; text: g.title; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
                     }
+                    // team pages by rank: Supporter and Moderator see Moderation, Admin and Developer also Admin
                     for e in g.items: VerticalLayout {
-                        if q == "" || Ui.matches(e.label + " " + e.keywords, q): NavLink { e: e; }
+                        if (q == "" || Ui.matches(e.label + " " + e.keywords, q)) && (e.id != "admin" || Ui.is-admin): NavLink { e: e; }
                     }
                 }
                 Rectangle { height: 12px; Rectangle { y: 6px; height: 1px; background: Theme.line; } }
@@ -1055,8 +1060,8 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "account": AccountPage { }
                 if Ui.settings-section == "profile": ProfilePage { }
                 if Ui.settings-section == "badges": BadgesPage { }
-                if Ui.settings-section == "moderation" && (Ui.is-admin || Ui.is-mod): ModerationPage { }
-                if (Ui.settings-section == "moderation" || Ui.settings-section == "admin") && !Ui.is-admin && !Ui.is-mod: Text {
+                if Ui.settings-section == "moderation" && Ui.team-level > 0: ModerationPage { }
+                if (Ui.settings-section == "moderation" && Ui.team-level == 0) || (Ui.settings-section == "admin" && !Ui.is-admin): Text {
                     text: "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er.";
                     color: Theme.mist; font-size: 14px; wrap: word-wrap;
                 }

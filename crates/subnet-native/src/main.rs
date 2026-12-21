@@ -38,6 +38,8 @@ mod mate;
 mod netguild;
 mod guildsync;
 mod gameart;
+mod pay;
+mod giftbrand;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -415,6 +417,24 @@ pub fn keep<T: Clone + PartialEq + 'static>(old: ModelRc<T>, v: Vec<T>) -> Model
     }
 }
 
+/// Where the data folder is, written the way this system writes it, and which system it is.
+fn data_place() -> (String, &'static str) {
+    let dir = app_dir();
+    let os = if cfg!(target_os = "macos") { "mac" } else if cfg!(windows) { "windows" } else { "linux" };
+    let shown = if cfg!(windows) {
+        match std::env::var_os("APPDATA").map(PathBuf::from) {
+            Some(base) if dir.starts_with(&base) => format!("%APPDATA%\\{}", dir.strip_prefix(&base).unwrap_or(&dir).display()),
+            _ => dir.display().to_string(),
+        }
+    } else {
+        match std::env::var_os("HOME").map(PathBuf::from) {
+            Some(home) if dir.starts_with(&home) => format!("~/{}", dir.strip_prefix(&home).unwrap_or(&dir).display()),
+            _ => dir.display().to_string(),
+        }
+    };
+    (shown, os)
+}
+
 /// Opens a file with the program the system picks for it.
 fn open_file(path: &std::path::Path) {
     #[cfg(windows)]
@@ -727,8 +747,8 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_grad(!l.accent2.is_empty());
     g.set_d_accent2(view::color(if l.accent2.is_empty() { &d.profile.accent_color } else { &l.accent2 }));
     g.set_d_font(l.font.clone().into());
-    g.set_d_frame(l.frame.clone().into());
-    g.set_d_plate(l.plate.clone().into());
+    g.set_d_frame("".into());
+    g.set_d_plate("".into());
     app.draft_avatar = d.profile.avatar.clone();
     app.draft_banner = d.profile.banner.clone();
     draft_pictures(ui, app);
@@ -1771,6 +1791,15 @@ fn show_news(ui: &AppWindow) {
     g.set_notices(model(all));
 }
 
+thread_local! {
+    /// Pictures of gifts in the inventory, by their id on the server.
+    static GIFT_ART: RefCell<HashMap<String, Image>> = RefCell::new(HashMap::new());
+    /// The file names of the reports in the team list, by report.
+    static FB_NAMES: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
+    /// Credit from the team that came in with the last sync: amount and why.
+    static CREDITS: RefCell<Vec<(i64, String)>> = const { RefCell::new(Vec::new()) };
+}
+
 /// What a gift code held, shown big: credit to scratch, a parcel to open, or a card.
 fn reveal(ui: &AppWindow, kind: &str, value: &serde_json::Value, from: &str) {
     let g = ui.global::<Ui>();
@@ -1836,13 +1865,19 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         g.set_banned(info.banned);
                         g.set_banned_until(if info.banned_until > 0 { stamp_label(info.banned_until) } else { String::new() }.into());
                         g.set_ban_reason(info.ban_reason.clone().into());
+                        g.set_ban_left(if info.banned_until > info.now { time_left(info.banned_until - info.now) } else { String::new() }.into());
                     }
                     if g.get_team_offer().is_empty() && !TEAM_SAID.with(|t| t.get()) {
                         g.set_team_offer(info.team_offer.clone().into());
                     }
-                    g.set_is_admin(info.admin);
-                    g.set_is_mod(info.moderator || info.admin);
-                    if info.admin || info.moderator {
+                    // developers stand level with admins; supporters see the team pages that fit them
+                    let dev = info.badges.iter().any(|b| b == "developer");
+                    let support = info.badges.iter().any(|b| b == "team-supporter");
+                    g.set_is_dev(dev);
+                    g.set_is_admin(info.admin || dev);
+                    g.set_is_mod(info.moderator || info.admin || dev);
+                    g.set_is_support(support || info.moderator || info.admin || dev);
+                    if info.admin || info.moderator || dev || support {
                         g.set_staff(true);
                     }
                     let (standing, strikes) = (info.standing, info.strikes.clone());
@@ -1890,6 +1925,22 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                                 continue;
                             }
                             d.wallet.redeemed.push(mark);
+                            let note = info.grant_notes.iter().find(|(g, _)| g == id).map(|(_, n)| n.clone()).unwrap_or_default();
+                            if kind == "credit" || kind == "debit" {
+                                let cents = (*months as i64).min(10_000_000);
+                                if kind == "credit" {
+                                    d.wallet.balance_cents += cents;
+                                    d.wallet.log("reward", &if note.is_empty() { "Gutschrift vom SUBNET-Team".to_string() } else { format!("Gutschrift vom SUBNET-Team: {note}") }, cents);
+                                    CREDITS.with(|c| c.borrow_mut().push((cents, note)));
+                                } else {
+                                    let taken = cents.min(d.wallet.balance_cents.max(0));
+                                    d.wallet.balance_cents -= taken;
+                                    d.wallet.log("purchase", &if note.is_empty() { "Abbuchung durch das SUBNET-Team".to_string() } else { format!("Abbuchung durch das SUBNET-Team: {note}") }, -taken);
+                                    let why = if note.is_empty() { String::new() } else { format!(" Grund: {note}") };
+                                    NEWS.with(|n| n.borrow_mut().push(notice("debit", &format!("−{}", wallet::euro(taken)), &format!("Das SUBNET-Team hat dir Guthaben abgezogen.{why}"), "", "#c23a5a")));
+                                }
+                                continue;
+                            }
                             if kind == "fiber-lifetime" {
                                 wallet::grant_lifetime(&mut d.wallet);
                                 d.wallet.log("redeem", "Geschenk vom SUBNET-Team: Fiber Lifetime", 0);
@@ -1905,6 +1956,13 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     });
                     if changed.unwrap_or(false) {
                         refresh(&ui, &mut app);
+                    }
+                    // credit from the team: shown big, as a voucher to scratch free
+                    if let Some((cents, note)) = CREDITS.with(|c| c.borrow_mut().drain(..).reduce(|a, b| (a.0 + b.0, if b.1.is_empty() { a.1 } else { b.1 }))) {
+                        refresh(&ui, &mut app);
+                        let g = ui.global::<Ui>();
+                        g.set_scratch_from(if note.is_empty() { "Vom SUBNET-Team".into() } else { format!("Vom SUBNET-Team · {note}").into() });
+                        g.set_scratch_amount(wallet::euro(cents).into());
                     }
                     show_news(&ui);
                     sync_looks(&ui, &mut app, &me, &tok2, server_looks);
@@ -2402,6 +2460,7 @@ fn quit() -> ! {
 fn end_call(ui: &AppWindow, app: &mut App, note: Option<String>) {
     let g = ui.global::<Ui>();
     let was = CALL.with(|c| c.borrow_mut().take()).is_some();
+    g.set_stream_on(false);
     let info = CALL_INFO.with(|c| std::mem::take(&mut *c.borrow_mut()));
     g.set_call_state("".into());
     g.set_call_has_their_img(false);
@@ -2900,6 +2959,19 @@ fn speak(text: &str) {
 }
 
 /// "14.12.2026, 18:30"
+/// How long something still lasts, in words: "noch 6 Tage und 4 Stunden".
+fn time_left(secs: u64) -> String {
+    let (d, h, m) = (secs / 86_400, secs % 86_400 / 3600, secs % 3600 / 60);
+    let unit = |n: u64, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+    if d > 0 {
+        if h > 0 { format!("noch {} und {}", unit(d, "Tag", "Tage"), unit(h, "Stunde", "Stunden")) } else { format!("noch {}", unit(d, "Tag", "Tage")) }
+    } else if h > 0 {
+        format!("noch {} und {}", unit(h, "Stunde", "Stunden"), unit(m, "Minute", "Minuten"))
+    } else {
+        format!("noch {}", unit(m.max(1), "Minute", "Minuten"))
+    }
+}
+
 fn stamp_label(ts: u64) -> String {
     use chrono::TimeZone;
     chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| d.format("%d.%m.%Y, %H:%M").to_string()).unwrap_or_default()
@@ -2985,6 +3057,31 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     g.set_wish_count(w.wishlist.iter().filter(|id| wallet::item(id).is_some()).count() as i32);
     g.set_equipped(w.equipped.clone().unwrap_or_default().into());
     g.set_pay_methods(model(w.payment_methods.iter().map(|m| SharedString::from(m.as_str())).collect()));
+    g.set_pay_items(model(
+        w.payment_methods
+            .iter()
+            .enumerate()
+            .map(|(i, raw)| {
+                let m = pay::parse(raw);
+                let sub = match m.kind.as_str() {
+                    "paypal" => if m.detail.is_empty() { "PayPal-Konto".to_string() } else { m.detail.clone() },
+                    "sepa" | "sofort" => if m.last4.is_empty() { "Lastschrift".to_string() } else { format!("{} •••• {}", if m.detail.is_empty() { "IBAN" } else { &m.detail }, m.last4) },
+                    _ if !m.last4.is_empty() => format!("•••• {}{}", m.last4, if m.expiry.is_empty() { String::new() } else { format!("  ·  bis {}", m.expiry) }),
+                    _ => "Beim ersten Bezahlen bestätigt".to_string(),
+                };
+                PayItem {
+                    id: m.raw.clone().into(),
+                    kind: if m.kind == "sofort" { "sepa".into() } else { m.kind.clone().into() },
+                    title: pay::brand_title(&m.kind).into(),
+                    sub: sub.into(),
+                    holder: m.holder.clone().into(),
+                    expiry: m.expiry.clone().into(),
+                    last4: m.last4.clone().into(),
+                    main: i == 0,
+                }
+            })
+            .collect(),
+    ));
     let progress = wallet::quest_progress(d);
     g.set_quests(model(
         wallet::QUESTS
@@ -4085,6 +4182,10 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let g = ui.global::<Ui>();
         g.set_version(version);
+        let (place, os) = data_place();
+        g.set_data_place(place.into());
+        g.set_data_os(os.into());
+        g.on_open_data(|| open_file(&app_dir()));
         g.set_templates(model(view::templates()));
         g.set_durations(model(view::durations()));
         g.set_sample_activity(model(view::sample_activity()));
@@ -4242,8 +4343,11 @@ fn main() -> Result<(), slint::PlatformError> {
         app.voice_mic = None;
         end_call(&ui, &mut app, None);
         VOICE_CALL.with(|v| *v.borrow_mut() = None);
+            ui.global::<Ui>().set_stream_on(false);
         CAM.with(|c| *c.borrow_mut() = None);
         ui.global::<Ui>().set_is_admin(false);
+        ui.global::<Ui>().set_is_support(false);
+        ui.global::<Ui>().set_is_dev(false);
         USERNAME_NEXT.with(|n| n.set(0));
         ui.global::<Ui>().set_is_founder(false);
         ui.global::<Ui>().set_is_mod(false);
@@ -4786,6 +4890,37 @@ fn main() -> Result<(), slint::PlatformError> {
         CALL.with(|c| if let Some(c) = c.borrow_mut().as_mut() { c.set_cam(on) });
         g.set_call_cam(on);
         if !on { g.set_call_has_my_img(false); }
+    });
+    // ------------------------------------------------------------ screen share
+    on!(ui, app, on_stream_start, |ui, app, res, fps| {
+        let g = ui.global::<Ui>();
+        // what Fiber allows: 1080p and 1440p at 60, 4K at 30; without it 720p at 60 or 1080p at 30
+        let fiber = g.get_fiber_active();
+        let fps = fps.clamp(1, 60);
+        let allowed = if fiber { res != "4K" || fps <= 30 } else { res == "720p" || (res == "1080p" && fps <= 30) };
+        if !allowed {
+            g.set_toast("Diese Einstellung gibt es mit Fiber.".into());
+            return;
+        }
+        let width = match res.as_str() { "1080p" => 1920, "1440p" => 2560, "4K" => 3840, _ => 1280 };
+        let r = CALL.with(|c| c.borrow_mut().as_mut().map(|c| c.set_screen(true, width, fps as u32)))
+            .or_else(|| VOICE_CALL.with(|v| v.borrow_mut().as_mut().map(|(c, _, _)| c.set_screen(true, width, fps as u32))));
+        match r {
+            Some(Ok(())) => {
+                g.set_stream_on(true);
+                g.set_stream_res(res.clone());
+                g.set_stream_fps(fps);
+                g.set_call_cam(false);
+                g.set_toast(format!("Du überträgst deinen Bildschirm in {res} mit {fps} FPS.").into());
+            }
+            Some(Err(e)) => g.set_toast(e.into()),
+            None => g.set_toast("Dafür musst du in einem Anruf oder Sprachkanal sein.".into()),
+        }
+    });
+    on!(ui, app, on_stream_stop, |ui, app| {
+        CALL.with(|c| if let Some(c) = c.borrow_mut().as_mut() { let _ = c.set_screen(false, 0, 0); });
+        VOICE_CALL.with(|v| if let Some((c, _, _)) = v.borrow_mut().as_mut() { let _ = c.set_screen(false, 0, 0); });
+        ui.global::<Ui>().set_stream_on(false);
     });
     // ------------------------------------------------------------ own emojis
     on!(ui, app, on_gg_search, |ui, app, q| {
@@ -5451,6 +5586,7 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_voice_level(0.0);
             // a server on the network: real voice with everyone in the channel
             VOICE_CALL.with(|v| *v.borrow_mut() = None);
+            ui.global::<Ui>().set_stream_on(false);
             let token = if s.net { net::token(&app.dir, &me.id) } else { None };
             match token.and_then(|t| call::Call::join_channel(&t, &s.id, &c.id, &me.id, &d.settings).ok()) {
                 Some(vc) => {
@@ -5511,6 +5647,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut app = a.borrow_mut();
             t.stop();
             app.voice_mic = None;
+            ui.global::<Ui>().set_stream_on(false);
             if let Some((_, gid, _)) = VOICE_CALL.with(|v| v.borrow_mut().take()) {
                 guildsync::act(&ui, &app, &gid, serde_json::json!({ "action": "voice", "channel": "" }), "");
             }
@@ -7437,6 +7574,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_appeal_msg("".into());
                 g.set_banned_until(stamp_label(subnet_core::account::now_secs() + 7 * 86_400).into());
                 g.set_ban_reason("Spam in mehreren Servern".into());
+                g.set_ban_left(time_left(7 * 86_400).into());
                 g.set_banned(true);
             }
             "quit" => {
@@ -7538,6 +7676,20 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         thread_local! { static FB_FILE: RefCell<Option<PathBuf>> = const { RefCell::new(None) }; }
         let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_pick_file(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let Some(f) = rfd::FileDialog::new().set_title("Datei anhängen").pick_file() else { return };
+            let size = fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
+            if size > 100 * 1024 * 1024 {
+                g.set_fb_note("Die Datei ist größer als 100 MB.".into());
+                return;
+            }
+            g.set_fb_note("".into());
+            g.set_fb_video(f.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default().into());
+            FB_FILE.with(|x| *x.borrow_mut() = Some(f));
+        });
+        let w = ui.as_weak();
         ui.global::<Ui>().on_fb_pick_video(move || {
             let Some(ui) = w.upgrade() else { return };
             let g = ui.global::<Ui>();
@@ -7559,14 +7711,15 @@ fn main() -> Result<(), slint::PlatformError> {
             let video = if g.get_fb_video().is_empty() { None } else { FB_FILE.with(|x| x.borrow().clone()) };
             let (kind, body) = (g.get_fb_kind().to_string(), g.get_fb_body().to_string());
             g.set_fb_busy(true);
-            g.set_fb_note(if video.is_some() { "Wird gesendet, das Video kann etwas dauern …".into() } else { "".into() });
+            g.set_fb_note(if video.is_some() { "Wird gesendet, die Datei kann etwas dauern …".into() } else { "".into() });
             let w = w.clone();
             std::thread::spawn(move || {
                 let r = net::call("POST", "/v1/feedback", Some(&token), Some(serde_json::json!({ "kind": kind, "body": body, "version": env!("CARGO_PKG_VERSION") })));
                 let mut video_failed = false;
                 if let (Ok(v), Some(path)) = (&r, video) {
                     let id = v["id"].as_str().unwrap_or_default().to_string();
-                    let ok = fs::read(&path).ok().map(|b| net::big_put(&token, &format!("/v1/feedback/{id}/video"), &b).is_ok()).unwrap_or(false);
+                    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                    let ok = fs::read(&path).ok().map(|b| net::big_put(&token, &format!("/v1/feedback/{id}/file?name={}", net::url_part(&name)), &b).is_ok()).unwrap_or(false);
                     video_failed = !ok;
                 }
                 let _ = slint::invoke_from_event_loop(move || {
@@ -7577,7 +7730,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(_) => {
                             g.set_fb_body("".into());
                             g.set_fb_video("".into());
-                            g.set_fb_note(if video_failed { "Danke! Deine Meldung ist da, nur das Video kam nicht an. Nur MP4 bis 100 MB geht." } else { "Danke! Das SUBNET-Team schaut es sich an." }.into());
+                            g.set_fb_note(if video_failed { "Danke! Deine Meldung ist da, nur die Datei kam nicht an. Es gehen Dateien bis 100 MB." } else { "Danke! Das SUBNET-Team schaut es sich an." }.into());
                             g.invoke_fb_mine_refresh();
                         }
                         Err(net::NetError::Said(_, m)) => g.set_fb_note(m.into()),
@@ -7624,6 +7777,9 @@ fn main() -> Result<(), slint::PlatformError> {
                     let Ok(v) = r else { return };
                     let list: Vec<FeedbackItem> = v["feedback"].as_array().cloned().unwrap_or_default().iter().map(|f| {
                         let size = f["video"].as_i64().unwrap_or(0);
+                        if let (Some(id), Some(name)) = (f["id"].as_str(), f["file"].as_str().filter(|n| !n.is_empty())) {
+                            FB_NAMES.with(|n| n.borrow_mut().insert(id.to_string(), name.to_string()));
+                        }
                         FeedbackItem {
                             id: f["id"].as_str().unwrap_or_default().into(),
                             kind: f["kind"].as_str().unwrap_or("bug").into(),
@@ -7636,6 +7792,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             state: f["state"].as_str().unwrap_or_default().into(),
                             video: size > 0,
                             size: format!("{:.1} MB", size as f64 / 1_048_576.0).replace('.', ",").into(),
+                            file: f["file"].as_str().unwrap_or_default().into(),
                         }
                     }).collect();
                     ui.global::<Ui>().set_feedback_list(model(list));
@@ -7657,11 +7814,14 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_fb_watch(move |id| {
             let Some(ui) = w.upgrade() else { return };
             let Some(token) = my_token() else { return };
-            ui.global::<Ui>().set_toast("Video wird geladen …".into());
+            ui.global::<Ui>().set_toast("Datei wird geladen …".into());
             let (id, w) = (id.to_string(), w.clone());
+            // the file keeps its name and kind, so the system opens it with the right program
+            let name = FB_NAMES.with(|n| n.borrow().get(&id).cloned()).unwrap_or_default();
+            let name: String = name.chars().filter(|c| c.is_alphanumeric() || "._- ".contains(*c)).collect();
             std::thread::spawn(move || {
                 let b = net::big_get(&token, &format!("/v1/mod/feedback/{id}/video"));
-                let path = std::env::temp_dir().join(format!("subnet-bug-{id}.mp4"));
+                let path = std::env::temp_dir().join(if name.is_empty() { format!("subnet-bug-{id}.mp4") } else { format!("subnet-{id}-{name}") });
                 let ok = b.map(|b| fs::write(&path, b).is_ok()).unwrap_or(false);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
@@ -7669,7 +7829,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         open_file(&path);
                         ui.global::<Ui>().set_toast("".into());
                     } else {
-                        ui.global::<Ui>().set_toast("Das Video konnte nicht geladen werden.".into());
+                        ui.global::<Ui>().set_toast("Die Datei konnte nicht geladen werden.".into());
                     }
                 });
             });
@@ -7687,6 +7847,255 @@ fn main() -> Result<(), slint::PlatformError> {
                     g.set_toast(match r { Ok(v) if v["bugs"].is_u64() => format!("Angenommen. Das ist Bug Nummer {} von diesem Account.", v["bugs"]).into(), Ok(_) => "Angenommen.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
                     g.invoke_fb_refresh();
                     g.invoke_admin_refresh();
+                });
+            });
+        });
+    }
+    // ---------------------------------------------------------------- payment methods
+    {
+        let g = ui.global::<Ui>();
+        g.on_card_brand(|n| pay::card_brand(&n).into());
+        g.on_format_card(|n| pay::format_card(&n).into());
+        g.on_format_expiry(|n| pay::format_expiry(&n).into());
+        g.on_format_iban(|n| pay::format_iban(&n).into());
+        g.on_brand_guess(|t| giftbrand::guess(&t, &t).into());
+        g.on_brand_name(|b| giftbrand::name(&b).into());
+        g.on_gift_in(|t| giftbrand::find(&t).map(|g| g.0).unwrap_or("").into());
+        g.on_gift_code(|t| giftbrand::find(&t).map(|g| g.1).unwrap_or_default().into());
+        let w = ui.as_weak();
+        g.on_pay_save(move |kind, holder, number, expiry, cvc| {
+            let Some(ui) = w.upgrade() else { return false };
+            let g = ui.global::<Ui>();
+            use chrono::Datelike;
+            let today = chrono::Local::now();
+            let line = match pay::make(&kind, &holder, &number, &expiry, &cvc, today.year() as u32, today.month()) {
+                Ok(l) => l,
+                Err(e) => {
+                    g.set_pay_err(e.into());
+                    return false;
+                }
+            };
+            let Some(a) = APP.with(|a| a.borrow().clone()) else { return false };
+            let Ok(mut app) = a.try_borrow_mut() else { return false };
+            let mut full = false;
+            let _ = app.update(|d, _| {
+                // the same card or account twice is one entry
+                let key = |l: &str| { let m = pay::parse(l); (m.kind, m.last4, m.detail) };
+                d.wallet.payment_methods.retain(|m| key(m) != key(&line));
+                if d.wallet.payment_methods.len() >= 8 {
+                    full = true;
+                } else {
+                    d.wallet.payment_methods.push(line.clone());
+                }
+                Ok(())
+            });
+            if full {
+                g.set_pay_err("Mehr als 8 Zahlungsarten gehen nicht. Entfern zuerst eine.".into());
+                return false;
+            }
+            g.set_pay_err("".into());
+            g.set_wallet_ok(true);
+            g.set_wallet_msg("Hinterlegt. Gespeichert sind nur Art, die letzten vier Ziffern und das Ablaufdatum, nie die ganze Nummer oder die Prüfnummer.".into());
+            refresh(&ui, &mut app);
+            true
+        });
+    }
+    on!(ui, app, on_pay_main, |ui, app, id| {
+        let id = id.to_string();
+        let _ = app.update(move |d, _| {
+            if let Some(i) = d.wallet.payment_methods.iter().position(|m| *m == id) {
+                let m = d.wallet.payment_methods.remove(i);
+                d.wallet.payment_methods.insert(0, m);
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_pay_remove, |ui, app, id| {
+        let id = id.to_string();
+        let _ = app.update(move |d, _| {
+            d.wallet.payment_methods.retain(|m| *m != id);
+            Ok(())
+        });
+        ui.global::<Ui>().set_wallet_msg("".into());
+        refresh(&ui, &mut app);
+    });
+
+    // ---------------------------------------------------------------- gift inventory
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_gifts_refresh(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = my_token() else { return };
+            ui.global::<Ui>().set_gifts_busy(true);
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::call("GET", "/v1/me/gifts", Some(&token), None);
+                // pictures come along once and stay in the cache
+                let mut arts: Vec<(String, Vec<u8>)> = Vec::new();
+                if let Ok(v) = &r {
+                    for g in v["gifts"].as_array().cloned().unwrap_or_default() {
+                        let art = g["art"].as_str().unwrap_or_default().to_string();
+                        if !art.is_empty() && !arts.iter().any(|(a, _)| *a == art) {
+                            if let Some(b) = net::raw_get(&format!("/v1/gift-art/{art}")) {
+                                arts.push((art, b));
+                            }
+                        }
+                    }
+                }
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_gifts_busy(false);
+                    let Ok(v) = r else { return };
+                    for (id, bytes) in arts {
+                        if let Ok(img) = image::load_from_memory(&bytes) {
+                            let rgba = img.to_rgba8();
+                            let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+                            GIFT_ART.with(|a| a.borrow_mut().insert(id, Image::from_rgba8(buf)));
+                        }
+                    }
+                    let list: Vec<GiftBoxItem> = v["gifts"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|x| {
+                            let art = x["art"].as_str().unwrap_or_default().to_string();
+                            let img = GIFT_ART.with(|a| a.borrow().get(&art).cloned());
+                            let brand = x["brand"].as_str().unwrap_or("subnet").to_string();
+                            GiftBoxItem {
+                                id: x["id"].as_str().unwrap_or_default().into(),
+                                subnet: brand == "subnet",
+                                brand: brand.into(),
+                                title: x["title"].as_str().unwrap_or_default().into(),
+                                value: x["value"].as_str().unwrap_or_default().into(),
+                                code: x["code"].as_str().unwrap_or_default().into(),
+                                note: x["note"].as_str().unwrap_or_default().into(),
+                                when: date_label(x["created_at"].as_u64().unwrap_or(0)).into(),
+                                opened: x["opened"].as_bool().unwrap_or(false),
+                                has_art: img.is_some(),
+                                art: img.unwrap_or_default(),
+                            }
+                        })
+                        .collect();
+                    g.set_my_gifts(model(list));
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_gift_act(move |id, what| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = my_token() else { return };
+            let g = ui.global::<Ui>();
+            if what == "redeem" {
+                // a SUBNET gift: its code is redeemed right here, then it counts as opened
+                if let Some(code) = g.get_my_gifts().iter().find(|x| x.id == id).map(|x| x.code.to_string()) {
+                    g.invoke_redeem_gift(code.into());
+                }
+            }
+            let (id, what, w) = (id.to_string(), if what == "hide" { "hide" } else { "open" }, w.clone());
+            std::thread::spawn(move || {
+                let _ = net::call("POST", &format!("/v1/me/gifts/{id}/{what}"), Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = w.upgrade() { ui.global::<Ui>().invoke_gifts_refresh(); }
+                });
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------- the team sends gifts
+    {
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_ag_pick_art(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = my_token() else { return };
+            let Some(f) = rfd::FileDialog::new().set_title("Bild für das Geschenk").add_filter("Bild", &["png", "jpg", "jpeg", "gif", "webp"]).pick_file() else { return };
+            let Ok(bytes) = fs::read(&f) else { return };
+            let g = ui.global::<Ui>();
+            if bytes.len() > 4 * 1024 * 1024 {
+                g.set_ag_ok(false);
+                g.set_ag_msg("Das Bild ist größer als 4 MB.".into());
+                return;
+            }
+            if let Ok(img) = image::load_from_memory(&bytes) {
+                let rgba = img.to_rgba8();
+                let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height());
+                g.set_ag_art_img(Image::from_rgba8(buf));
+                g.set_ag_has_art(true);
+            }
+            g.set_ag_msg("Bild wird hochgeladen …".into());
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::put_json(&token, "/v1/admin/gift-art", &bytes);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    match r {
+                        Ok(v) => {
+                            g.set_ag_art(v["id"].as_str().unwrap_or_default().into());
+                            g.set_ag_ok(true);
+                            g.set_ag_msg("Bild ist drin.".into());
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_ag_ok(false); g.set_ag_msg(m.into()); g.set_ag_has_art(false); }
+                        Err(_) => { g.set_ag_ok(false); g.set_ag_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); g.set_ag_has_art(false); }
+                    }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_ag_clear_art(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            g.set_ag_art("".into());
+            g.set_ag_has_art(false);
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_ag_send(move |to, brand, title, value, code, note, kind, amount| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(token) = my_token() else { return };
+            let g = ui.global::<Ui>();
+            let art = g.get_ag_art().to_string();
+            g.set_ag_busy(true);
+            g.set_ag_msg(if to == "*" { "Wird an alle verschickt …".into() } else { "Wird verschickt …".into() });
+            let body = serde_json::json!({ "to": to.as_str(), "brand": brand.as_str(), "title": title.as_str(), "value": value.as_str(), "code": code.as_str(), "note": note.as_str(), "kind": kind.as_str(), "amount": amount, "art": art });
+            let w = w.clone();
+            std::thread::spawn(move || {
+                let r = net::call("POST", "/v1/admin/gifts", Some(&token), Some(body));
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_ag_busy(false);
+                    match r {
+                        Ok(v) => {
+                            let n = v["sent"].as_i64().unwrap_or(0);
+                            g.set_ag_ok(true);
+                            g.set_ag_msg(if n == 1 { "Verschickt. Es liegt jetzt im Geschenkinventar.".to_string() } else { format!("An {n} Konten verschickt. Es liegt jetzt in ihrem Geschenkinventar.") }.into());
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_ag_ok(false); g.set_ag_msg(m.into()); }
+                        Err(_) => { g.set_ag_ok(false); g.set_ag_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_log_go(move |page| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            g.set_admin_log_page(page.clamp(0, g.get_admin_log_pages() - 1));
+            g.invoke_admin_overview();
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_fb_delete(move |id| {
+            let Some(token) = my_token() else { return };
+            let (id, w) = (id.to_string(), w.clone());
+            std::thread::spawn(move || {
+                let r = net::call("POST", &format!("/v1/mod/feedback/{id}/delete"), Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_toast(match r { Ok(_) => "Gelöscht.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.invoke_fb_refresh();
                 });
             });
         });
@@ -7850,6 +8259,8 @@ fn main() -> Result<(), slint::PlatformError> {
                             strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at, until)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: if until > 0 { format!("{}, läuft ab {}", stamp_label(at), stamp_label(until)) } else { stamp_label(at) }.into() }).collect()),
                             notes: model(u.notes.into_iter().map(|(text, at, by)| NoteItem { text: text.into(), when: stamp_label(at).into(), by: by.into() }).collect()),
                             phone: u.phone.into(),
+                            fb_bypass: u.fb_bypass,
+                            ideas: u.ideas as i32,
                         }).collect()); admin_filter(&ui); }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
                         Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
@@ -7893,6 +8304,10 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "set_password" => "Neues Passwort gesetzt. Das Konto ist überall abgemeldet.".to_string(),
                                 "rename" => format!("Umbenannt in @{}.", text.trim().trim_start_matches('@').to_lowercase()),
                                 "role" => "Rang geändert. Ein neuer Rang gilt, sobald die Person ihn annimmt.".to_string(),
+                                "credit" if months < 0 => format!("{} abgezogen. Die Person sieht es beim nächsten Abgleich.", wallet::euro(-(months as i64))),
+                                "credit" => format!("{} gutgeschrieben. Die Person sieht es beim nächsten Abgleich.", wallet::euro(months as i64)),
+                                "fb_bypass" if text == "on" => "Darf jetzt ohne Wartezeit Feedback schicken.".to_string(),
+                                "fb_bypass" => "Wartet wieder 10 Minuten zwischen Meldungen.".to_string(),
                                 _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
                                 _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
                             }.into());
@@ -7912,7 +8327,8 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
             let w = w.clone();
             std::thread::spawn(move || {
-                let (stats, log) = (net::admin_stats(&token), net::admin_log(&token));
+                let page = w.upgrade().map(|ui| ui.global::<Ui>().get_admin_log_page()).unwrap_or(0);
+                let (stats, log) = (net::admin_stats(&token), net::admin_log(&token, page));
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
@@ -7924,7 +8340,9 @@ fn main() -> Result<(), slint::PlatformError> {
                         ];
                         g.set_admin_stats(model(tiles.iter().map(|(label, k, tone)| StatItem { label: (*label).into(), value: get(k).to_string().into(), tone: view::color(tone) }).collect()));
                     }
-                    if let Ok(log) = log {
+                    if let Ok((log, at, pages)) = log {
+                        g.set_admin_log_page(at);
+                        g.set_admin_log_pages(pages);
                         g.set_admin_log(model(log.into_iter().map(|(action, detail, at, by, target)| {
                             let (what, tone) = log_words(&action);
                             LogItem { what: what.into(), detail: detail.into(), by: by.into(), target: target.into(), when: stamp_label(at).into(), tone: view::color(tone) }

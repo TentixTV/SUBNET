@@ -223,13 +223,27 @@ mod bio_tests {
     }
 }
 
+/// Plain text with SUBNET gift codes drawn blue and bold, so they stand out like a link.
+fn gift_codes(t: &str) -> String {
+    let mut out = String::new();
+    let mut rest = t;
+    while let Some(code) = crate::giftbrand::subnet_code(rest) {
+        let Some(i) = rest.to_uppercase().find(&code) else { break };
+        out.push_str(&links::escape_inline(&rest[..i]));
+        out.push_str(&format!("<font color=\"#5aa9ff\">**{}**</font>", code.replace('-', "\\-")));
+        rest = &rest[i + code.len()..];
+    }
+    out.push_str(&links::escape_inline(rest));
+    out
+}
+
 /// Message text as styled text: links become clickable, risky ones are drawn
 /// red (danger) or amber (caution) and struck through, like the old link pills.
 pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
     let mut md = String::new();
     for part in links::split(text) {
         match part {
-            links::Part::Text(t) => md.push_str(&links::escape_inline(t)),
+            links::Part::Text(t) => md.push_str(&gift_codes(t)),
             links::Part::Link(l) => md.push_str(&link(&l, &l.url, protect)),
         }
     }

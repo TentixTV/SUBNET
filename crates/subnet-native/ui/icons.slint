@@ -34,9 +34,12 @@ export component MicIcon inherits Rectangle {
     animate wave { duration: 520ms; easing: ease-out; }
     // while hovered the capsule hops inside its holder, the holder stays still
     in property <bool> hot;
-    property <bool> play: hot && !off && !Theme.calm;
+    // the hop fades in when hovered and fades out again, it never jumps
+    property <float> amp: hot && !off && !Theme.calm ? 1 : 0;
+    animate amp { duration: 340ms; easing: ease-in-out; }
+    property <bool> play: amp > 0.002;
     property <float> clock: play ? animation-tick() / 1ms : 0;
-    property <float> hop: play ? Math.abs(Math.sin(clock * 0.42deg)) : 0;
+    property <float> hop: play ? amp * Math.abs(Math.sin(clock * 0.42deg)) : 0;
     property <float> lift: hot && !off ? 1 : 0;
     animate lift { duration: 220ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
     width: size;
@@ -44,7 +47,7 @@ export component MicIcon inherits Rectangle {
     // sound rings that open while the capsule hops
     if play: Path {
         width: size; height: size; viewbox-width: 20; viewbox-height: 20;
-        opacity: 0.25 + 0.55 * hop;
+        opacity: 0.25 * amp + 0.55 * hop;
         fill: transparent; stroke: tint; stroke-width: 1.2px; stroke-line-cap: round;
         commands: "M2.6 6.8c-.6 1.6-.6 3.4 0 5M17.4 6.8c.6 1.6.6 3.4 0 5";
     }
@@ -89,10 +92,12 @@ export component HeadphoneIcon inherits Rectangle {
     animate squeeze { duration: 320ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
     // while hovered the ear cups bounce to a beat, the band stays still
     in property <bool> hot;
-    property <bool> play: hot && !off && !Theme.calm;
+    property <float> amp: hot && !off && !Theme.calm ? 1 : 0;
+    animate amp { duration: 340ms; easing: ease-in-out; }
+    property <bool> play: amp > 0.002;
     property <float> clock: play ? animation-tick() / 1ms : 0;
-    property <float> beat-l: play ? Math.abs(Math.sin(clock * 0.42deg)) : 0;
-    property <float> beat-r: play ? Math.abs(Math.sin(clock * 0.42deg + 90deg)) : 0;
+    property <float> beat-l: play ? amp * Math.abs(Math.sin(clock * 0.42deg)) : 0;
+    property <float> beat-r: play ? amp * Math.abs(Math.sin(clock * 0.42deg + 90deg)) : 0;
     width: size;
     height: size;
     Path {
@@ -123,6 +128,35 @@ export component HeadphoneIcon inherits Rectangle {
         width: size; height: size; viewbox-width: 20; viewbox-height: 20;
         fill: transparent; stroke: tint; stroke-width: 1.6px; stroke-line-cap: round;
         commands: "M3.5 3.5L" + (3.5 + 13 * t) + " " + (3.5 + 13 * t);
+    }
+}
+
+// The settings gear: eight teeth and a hub. Hovered it turns half a round,
+// starting and stopping softly, and turns back the same way.
+export component GearIcon inherits Rectangle {
+    in property <bool> hot;
+    in property <color> tint: Theme.mist;
+    in property <length> size: 20px;
+    property <angle> turn: hot && !Theme.calm ? 120deg : 0deg;
+    animate turn { duration: 620ms; easing: cubic-bezier(0.45, 0, 0.25, 1); }
+    property <float> glow: hot ? 1 : 0;
+    animate glow { duration: 260ms; easing: ease-in-out; }
+    width: size;
+    height: size;
+    Rectangle {
+        width: size; height: size;
+        transform-origin: { x: size / 2, y: size / 2 };
+        transform-rotation: turn;
+        Path {
+            width: size; height: size; viewbox-width: 20; viewbox-height: 20;
+            fill: tint.with-alpha(0.12 * glow); stroke: tint; stroke-width: 1.6px; stroke-line-join: round;
+            commands: "M16.18 8.35 L18.19 8.68 L18.19 11.32 L16.18 11.65 L15.54 13.21 L16.73 14.86 L14.86 16.73 L13.21 15.54 L11.65 16.18 L11.32 18.19 L8.68 18.19 L8.35 16.18 L6.79 15.54 L5.14 16.73 L3.27 14.86 L4.46 13.21 L3.82 11.65 L1.81 11.32 L1.81 8.68 L3.82 8.35 L4.46 6.79 L3.27 5.14 L5.14 3.27 L6.79 4.46 L8.35 3.82 L8.68 1.81 L11.32 1.81 L11.65 3.82 L13.21 4.46 L14.86 3.27 L16.73 5.14 L15.54 6.79 Z";
+        }
+        Path {
+            width: size; height: size; viewbox-width: 20; viewbox-height: 20;
+            fill: transparent; stroke: tint; stroke-width: 1.6px;
+            commands: "M12.6 10a2.6 2.6 0 1 1 -5.2 0a2.6 2.6 0 1 1 5.2 0z";
+        }
     }
 }
 

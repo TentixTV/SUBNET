@@ -28,8 +28,9 @@ pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look,
         it.accent2 = view::color(&l.accent2);
     }
     it.font = l.font.clone().into();
-    it.frame = l.frame.clone().into();
-    it.plate = l.plate.clone().into();
+    // picture frames and name plates are switched off for now
+    it.frame = "".into();
+    it.plate = "".into();
     (it.anim, it.anim_ms) = crate::moving(app, avatar);
     (it.banim, it.banim_ms) = crate::moving(app, banner);
 }

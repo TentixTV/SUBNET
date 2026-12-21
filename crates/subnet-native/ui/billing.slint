@@ -6,6 +6,7 @@ import { ShopItem, QuestItem, TierItem } from "types.slint";
 import { Section, Card, Row, Chip } from "skit.slint";
 import { FiberMark, UplinkMark, AppIcon } from "marks.slint";
 import { Pippa, PippaGift, FiberLines } from "pippa.slint";
+import { GiftBoxCard } from "gifts.slint";
 
 // ------------------------------------------------------------------ brand marks
 
@@ -15,7 +16,8 @@ export component PayMark inherits Rectangle {
     width: 46px;
     height: 30px;
     border-radius: 6px;
-    background: kind == "visa" ? #1a1f71 : kind == "mastercard" ? #0e0e10 : kind == "paypal" ? #ffffff : kind == "stripe" ? #635bff : kind == "sofort" ? #ef809f : Theme.raised;
+    background: kind == "visa" ? #1a1f71 : kind == "mastercard" ? #0e0e10 : kind == "paypal" ? #ffffff : kind == "stripe" ? #635bff : kind == "sofort" ? #ef809f
+        : kind == "amex" ? #2e77bc : kind == "discover" ? #ffffff : kind == "jcb" ? #0b4ea2 : kind == "maestro" ? #0e0e10 : kind == "sepa" ? #10298e : Theme.raised;
     border-width: 1px;
     border-color: Theme.line;
     clip: true;
@@ -32,6 +34,18 @@ export component PayMark inherits Rectangle {
     if kind == "stripe": Text { text: "stripe"; color: white; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
     if kind == "sofort": Text { text: "SOFORT"; color: white; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
     if kind == "card": Icon { d: Icons.card; size: 20px; tint: Theme.starlight; }
+    if kind == "amex": Text { text: "AMEX"; color: white; font-size: 11.5px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
+    if kind == "discover": Text { text: "DISCOVER"; color: #ff6000; font-size: 8px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
+    if kind == "jcb": Text { text: "JCB"; color: white; font-size: 12px; font-weight: 900; font-italic: true; horizontal-alignment: center; vertical-alignment: center; }
+    if kind == "maestro": Rectangle {
+        Rectangle { x: 9px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #0099df; }
+        Rectangle { x: 19px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #e60012; opacity: 0.92; }
+    }
+    if kind == "sepa": VerticalLayout {
+        alignment: center;
+        Text { text: "SEPA"; color: white; font-size: 11px; font-weight: 900; letter-spacing: 1px; horizontal-alignment: center; }
+        Rectangle { height: 2px; Rectangle { x: (parent.width - 22px) / 2; width: 22px; background: #ffcc00; } }
+    }
 }
 
 component MethodChoice inherits Rectangle {
@@ -51,30 +65,183 @@ component MethodChoice inherits Rectangle {
 
 // ------------------------------------------------------------------ wallet
 
-// The balance as a card: strands of light run across it. The number at the bottom is the account number.
+// The balance as a card you could hold: a deep violet card with a holographic
+// strip, an embossed chip, contactless waves and a light that follows the mouse.
+// Every few seconds a sheen runs across it. The number is your SUBNET-ID.
 component BalanceCard inherits Rectangle {
     property <bool> lift: ht.has-hover;
-    height: 206px;
-    border-radius: 22px;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    // where the mouse is on the card, 0..1, softly followed
+    property <float> mx: ht.has-hover ? ht.mouse-x / max(1px, self.width) : 0.7;
+    property <float> my: ht.has-hover ? ht.mouse-y / max(1px, self.height) : 0.2;
+    animate mx, my { duration: 260ms; easing: ease-out; }
+    property <float> sweep: Math.mod(t, 6400) / 6400;
+    height: 224px;
+    border-radius: 24px;
     clip: true;
-    background: @linear-gradient(125deg, #2a1660 0%, #6a3dff 60%, #c14dd8 120%);
-    drop-shadow-blur: lift ? 40px : 30px;
-    drop-shadow-color: lift ? #6a3dff88 : #6a3dff55;
-    animate drop-shadow-blur, drop-shadow-color { duration: Theme.med; }
-    ht := TouchArea { }
-    FiberLines { a: #ffb3e6; b: #b9c8ff; }
-    AppIcon { x: 24px; y: 22px; size: 30px; }
-    Text { x: 62px; y: 26px; text: "SUBNET Guthaben"; color: white; font-family: Theme.display; font-size: 15px; font-weight: 700; letter-spacing: 1px; }
-    Rectangle {
-        x: parent.width - 66px; y: 24px; width: 42px; height: 30px; border-radius: 6px;
-        background: @linear-gradient(135deg, #fff2c2 0%, #e0b44d 100%);
-        for i in 3: Rectangle { x: 6px + i * 10px; y: 6px; width: 1px; height: 18px; background: #00000030; }
+    background: @linear-gradient(128deg, #1a0e44 0%, #3c1fa8 38%, #7a3cff 68%, #d14fd6 100%);
+    border-width: 1px;
+    border-color: #ffffff2a;
+    drop-shadow-blur: lift ? 46px : 32px;
+    drop-shadow-offset-x: (mx - 0.5) * -14px;
+    drop-shadow-offset-y: lift ? 16px : 10px;
+    drop-shadow-color: lift ? #7a3cff99 : #6a3dff60;
+    animate drop-shadow-blur, drop-shadow-color, drop-shadow-offset-y { duration: Theme.med; }
+    // fine diagonal guilloche lines, like on a bank note
+    for i in 14: Rectangle {
+        x: -40px + i * 46px; y: -60px; width: 1px; height: root.height + 120px;
+        transform-rotation: 32deg;
+        background: @linear-gradient(180deg, #ffffff00 0%, #ffffff12 50%, #ffffff00 100%);
     }
-    Text { x: 24px; y: 68px; text: Ui.wallet-balance; color: white; font-family: Theme.display; font-size: 44px; font-weight: 800; }
-    Text { x: 24px; y: parent.height - 62px; text: "Kontonummer"; color: #ffffffa0; font-size: 11.5px; font-weight: 700; }
-    Text { x: 24px; y: parent.height - 44px; text: Ui.subnet-id; color: #ffffffdd; font-size: 16px; font-weight: 700; letter-spacing: 2.5px; font-family: "Consolas"; }
-    Text { x: parent.width - self.width - 24px; y: parent.height - 62px; text: "Inhaber"; color: #ffffffa0; font-size: 11.5px; font-weight: 700; horizontal-alignment: right; }
-    Text { x: parent.width - self.width - 24px; y: parent.height - 44px; text: Ui.display-name; color: #ffffffdd; font-size: 14px; font-weight: 700; }
+    FiberLines { a: #ffb3e6; b: #b9c8ff; count: 5; opacity: 0.75; }
+    // two big orbit rings, the SUBNET mark as a watermark
+    Rectangle {
+        x: parent.width - 210px; y: 40px; width: 300px; height: 300px; border-radius: 150px;
+        border-width: 1.5px; border-color: #ffffff18;
+    }
+    Rectangle {
+        x: parent.width - 170px; y: 80px; width: 220px; height: 220px; border-radius: 110px;
+        border-width: 1px; border-color: #ffffff12;
+    }
+    // the light that follows the mouse
+    Rectangle {
+        x: mx * parent.width - 260px; y: my * parent.height - 260px; width: 520px; height: 520px;
+        background: @radial-gradient(circle, #ffffff2e 0%, #ffffff0a 35%, #ffffff00 65%);
+        opacity: lift ? 1 : 0.55;
+        animate opacity { duration: Theme.med; }
+    }
+    // the sheen running across
+    Rectangle {
+        x: (root.width + 360px) * sweep - 220px; y: -80px; width: 90px; height: root.height + 160px;
+        transform-rotation: 20deg;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff40 50%, #ffffff00 100%);
+        visible: sweep < 0.45 && !Theme.calm;
+    }
+    AppIcon { x: 24px; y: 22px; size: 30px; }
+    Text { x: 62px; y: 21px; text: "SUBNET"; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; letter-spacing: 3px; }
+    Text { x: 62px; y: 41px; text: Ui.fiber-active ? "FIBER  ·  GUTHABEN" : "GUTHABEN"; color: #ffffffa8; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+    // chip, embossed, with its contacts
+    Rectangle {
+        x: parent.width - 76px; y: 22px; width: 50px; height: 38px; border-radius: 8px;
+        background: @linear-gradient(135deg, #fff6d0 0%, #f0c95a 40%, #b8862a 100%);
+        border-width: 1px; border-color: #00000030;
+        drop-shadow-blur: 6px; drop-shadow-color: #00000050;
+        Rectangle { x: 16px; y: 0; width: 1px; height: parent.height; background: #00000038; }
+        Rectangle { x: 33px; y: 0; width: 1px; height: parent.height; background: #00000038; }
+        Rectangle { x: 0; y: 12px; width: 16px; height: 1px; background: #00000038; }
+        Rectangle { x: 0; y: 25px; width: 16px; height: 1px; background: #00000038; }
+        Rectangle { x: 34px; y: 12px; width: 16px; height: 1px; background: #00000038; }
+        Rectangle { x: 34px; y: 25px; width: 16px; height: 1px; background: #00000038; }
+        Rectangle { x: 17px; y: 9px; width: 16px; height: 20px; border-radius: 4px; border-width: 1px; border-color: #00000038; }
+    }
+    // contactless
+    Path {
+        x: parent.width - 106px; y: 28px; width: 22px; height: 26px; viewbox-width: 22; viewbox-height: 26;
+        fill: transparent; stroke: #ffffffc0; stroke-width: 1.8px; stroke-line-cap: round;
+        commands: "M3 8c2.4 3 2.4 7 0 10M8 5c4 4.5 4 11.5 0 16M13 2c5.6 6.4 5.6 15.6 0 22";
+    }
+    Text { x: 24px; y: 78px; text: "Guthaben"; color: #ffffffa0; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; }
+    // the balance, with a soft embossed shadow
+    Text { x: 25px; y: 95px; text: Ui.wallet-balance; color: #00000040; font-family: Theme.display; font-size: 46px; font-weight: 800; }
+    Text { x: 24px; y: 93px; text: Ui.wallet-balance; color: white; font-family: Theme.display; font-size: 46px; font-weight: 800; }
+    // the holographic strip, its colours move with the mouse
+    Rectangle {
+        x: parent.width - 120px; y: 98px; width: 94px; height: 34px; border-radius: 6px;
+        clip: true;
+        background: @linear-gradient((40 + mx * 100) * 1deg, #ff9ad5 0%, #ffe28a 20%, #8affc1 40%, #8ad8ff 60%, #c08aff 80%, #ff9ad5 100%);
+        opacity: 0.85;
+        for i in 6: Rectangle { x: i * 16px - 4px; y: -10px; width: 6px; height: 60px; transform-rotation: 35deg; background: #ffffff38; }
+        Text { text: "S"; color: #ffffffd0; font-family: Theme.display; font-size: 20px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
+    }
+    Text { x: 24px; y: parent.height - 60px; text: "Kontonummer"; color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; }
+    Text { x: 25px; y: parent.height - 41px; text: Ui.subnet-id; color: #00000045; font-size: 17px; font-weight: 700; letter-spacing: 2.8px; font-family: "Consolas"; }
+    Text { x: 24px; y: parent.height - 42px; text: Ui.subnet-id; color: #ffffffee; font-size: 17px; font-weight: 700; letter-spacing: 2.8px; font-family: "Consolas"; }
+    Text { x: parent.width - self.width - 24px; y: parent.height - 60px; text: "Inhaber"; color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; horizontal-alignment: right; }
+    Text { x: parent.width - self.width - 24px; y: parent.height - 42px; text: Ui.display-name; color: #ffffffee; font-size: 15px; font-weight: 800; }
+    ht := TouchArea { }
+}
+
+// A new payment method: a card with a live preview, PayPal or a bank account.
+component PayForm inherits VerticalLayout {
+    callback done();
+    property <string> kind: "card";
+    property <string> holder;
+    property <string> number;
+    property <string> expiry;
+    property <string> cvc;
+    property <string> brand: Ui.card-brand(number);
+    padding-bottom: 16px;
+    spacing: 12px;
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        for k in [{ id: "card", l: "Karte", i: Icons.card }, { id: "paypal", l: "PayPal", i: Icons.wallet }, { id: "sepa", l: "Bankkonto", i: Icons.coin }]: Btn {
+            width: self.min-width; icon: k.i; text: k.l; kind: kind == k.id ? "primary" : "ghost";
+            clicked => { kind = k.id; number = ""; Ui.pay-err = ""; }
+        }
+    }
+    if kind == "card": HorizontalLayout {
+        spacing: 18px;
+        // the card as you type it
+        Rectangle {
+            width: 280px; height: 172px; border-radius: 16px; clip: true;
+            background: brand == "visa" ? @linear-gradient(135deg, #1a1f71 0%, #3d4bd6 100%) : brand == "mastercard" ? @linear-gradient(135deg, #1b1b1f 0%, #4a3a2a 100%)
+                : brand == "amex" ? @linear-gradient(135deg, #1f5f9e 0%, #5aa9e6 100%) : @linear-gradient(135deg, #2b2244 0%, #5a4a8a 100%);
+            drop-shadow-blur: 22px; drop-shadow-color: #00000070;
+            animate background { duration: 300ms; }
+            Rectangle {
+                x: 20px; y: 22px; width: 40px; height: 30px; border-radius: 6px;
+                background: @linear-gradient(135deg, #fff6d0 0%, #e0b44d 100%);
+            }
+            PayMark { x: parent.width - 66px; y: 20px; kind: brand == "card" ? "card" : brand; }
+            Text { x: 20px; y: 76px; text: number == "" ? "•••• •••• •••• ••••" : number; color: white; font-family: "Consolas"; font-size: 17px; font-weight: 700; letter-spacing: 1.5px; }
+            Text { x: 20px; y: 122px; text: "INHABER"; color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+            Text { x: 20px; y: 136px; width: 170px; text: holder == "" ? "DEIN NAME" : holder; color: white; font-size: 13px; font-weight: 700; overflow: elide; }
+            Text { x: 200px; y: 122px; text: "GÜLTIG BIS"; color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+            Text { x: 200px; y: 136px; text: expiry == "" ? "MM/JJ" : expiry; color: white; font-size: 13px; font-weight: 700; font-family: "Consolas"; }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            horizontal-stretch: 1;
+            FormLabel { text: "Name auf der Karte"; }
+            Input { placeholder: "Max Mustermann"; text <=> holder; }
+            FormLabel { text: "Kartennummer"; }
+            Input { placeholder: "1234 5678 9012 3456"; text <=> number; edited(t) => { number = Ui.format-card(t); } }
+            HorizontalLayout {
+                spacing: 10px;
+                VerticalLayout { spacing: 8px; FormLabel { text: "Gültig bis"; } Input { placeholder: "MM/JJ"; text <=> expiry; edited(t) => { expiry = Ui.format-expiry(t); } } }
+                VerticalLayout { spacing: 8px; FormLabel { text: "Prüfnummer"; } Input { placeholder: brand == "amex" ? "4 Ziffern" : "3 Ziffern"; password: true; text <=> cvc; } }
+            }
+        }
+    }
+    if kind == "paypal": VerticalLayout {
+        spacing: 8px;
+        FormLabel { text: "E-Mail deines PayPal-Kontos"; }
+        Input { placeholder: "du@beispiel.de"; text <=> number; }
+        Text { text: "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."; color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
+    }
+    if kind == "sepa": VerticalLayout {
+        spacing: 8px;
+        FormLabel { text: "Kontoinhaber"; }
+        Input { placeholder: "Max Mustermann"; text <=> holder; }
+        FormLabel { text: "IBAN"; }
+        Input { placeholder: "DE00 0000 0000 0000 0000 00"; text <=> number; edited(t) => { number = Ui.format-iban(t); } }
+    }
+    if Ui.pay-err != "": Text { text: Ui.pay-err; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        Btn {
+            width: self.min-width; icon: Icons.check; text: "Speichern";
+            clicked => {
+                if Ui.pay-save(kind, holder, number, expiry, cvc) {
+                    holder = ""; number = ""; expiry = ""; cvc = "";
+                    root.done();
+                }
+            }
+        }
+        Text { text: "Die Prüfnummer wird nur geprüft und nie gespeichert."; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+    }
 }
 
 export component WalletPage inherits VerticalLayout {
@@ -130,29 +297,31 @@ export component WalletPage inherits VerticalLayout {
             HorizontalLayout {
                 spacing: 12px;
                 Text { text: "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."; color: Theme.mist; font-size: 13px; wrap: word-wrap; vertical-alignment: center; }
-                Btn { width: self.min-width; text: "Weiter zur Zahlung"; enabled: Ui.pay-methods.length > 0; clicked => { Ui.add-method("topup:" + topup); } }
+                Btn { width: self.min-width; text: "Weiter zur Zahlung"; enabled: Ui.pay-items.length > 0; clicked => { Ui.add-method("topup:" + topup); } }
             }
-            if Ui.pay-methods.length == 0: Text { text: "Leg zuerst eine Zahlungsart an."; color: Theme.mist-dim; font-size: 12.5px; }
+            if Ui.pay-items.length == 0: Text { text: "Leg zuerst eine Zahlungsart an."; color: Theme.mist-dim; font-size: 12.5px; }
             Rectangle { height: 14px; }
         }
     }
     Section {
         sid: "w-methods"; prev: "w-topup"; title: "Zahlungsarten";
-        hint: "Kreditkarte, PayPal, Stripe und Sofort. Die Zahlung selbst läuft immer über den Anbieter.";
+        hint: "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen.";
         Card {
-            for m[i] in Ui.pay-methods: Rectangle {
-                height: 64px;
-                PayMark { x: 0; y: 17px; kind: m; }
-                Text {
-                    x: 62px; y: 14px;
-                    text: m == "visa" ? "Visa" : m == "mastercard" ? "Mastercard" : m == "paypal" ? "PayPal" : m == "stripe" ? "Stripe" : m == "sofort" ? "Sofort" : "Kreditkarte";
-                    color: Theme.starlight; font-size: 15px; font-weight: 700;
+            for m in Ui.pay-items: Rectangle {
+                height: 68px;
+                PayMark { x: 0; y: 19px; kind: m.kind; }
+                Text { x: 62px; y: 14px; text: m.title + (m.holder != "" ? "  ·  " + m.holder : ""); color: Theme.starlight; font-size: 15px; font-weight: 700; overflow: elide; width: parent.width - 300px; }
+                Text { x: 62px; y: 36px; text: m.sub; color: Theme.mist; font-size: 12.5px; font-family: m.last4 != "" ? "Consolas" : Theme.body; }
+                if m.main: Rectangle {
+                    x: parent.width - 236px; y: 23px; width: 70px; height: 22px; border-radius: 11px;
+                    background: Theme.online.with-alpha(0.15); border-width: 1px; border-color: Theme.online.with-alpha(0.45);
+                    Text { text: "Standard"; color: Theme.online; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                 }
-                Text { x: 62px; y: 35px; text: i == 0 ? "Standard" : "Hinterlegt"; color: i == 0 ? Theme.online : Theme.mist; font-size: 12.5px; }
-                Btn { x: parent.width - self.width; y: 14px; width: self.min-width; kind: "ghost"; text: "Entfernen"; clicked => { Ui.remove-method(m); } }
+                if !m.main: Btn { x: parent.width - 260px; y: 16px; width: self.min-width; kind: "ghost"; text: "Als Standard"; clicked => { Ui.pay-main(m.id); } }
+                Btn { x: parent.width - self.width; y: 16px; width: self.min-width; kind: "ghost"; text: "Entfernen"; clicked => { Ui.pay-remove(m.id); } }
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
             }
-            if Ui.pay-methods.length == 0: Rectangle {
+            if Ui.pay-items.length == 0: Rectangle {
                 height: 64px;
                 Icon { x: 0; y: 22px; d: Icons.card; size: 20px; }
                 Text { x: 32px; height: parent.height; text: "Noch keine Zahlungsart hinterlegt."; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
@@ -160,18 +329,11 @@ export component WalletPage inherits VerticalLayout {
             }
             Rectangle {
                 height: 56px;
-                Text { height: parent.height; text: adding ? "Zahlungsart wählen" : "Zahlungsart hinzufügen"; color: at.has-hover ? Theme.starlight : Theme.link; font-size: 14.5px; font-weight: 700; vertical-alignment: center; }
-                at := TouchArea { mouse-cursor: pointer; clicked => { adding = !adding; } }
+                Icon { x: 0; y: 19px; d: adding ? Icons.close : Icons.plus; size: 18px; tint: at.has-hover ? Theme.starlight : Theme.link; }
+                Text { x: 28px; height: parent.height; text: adding ? "Abbrechen" : "Zahlungsart hinzufügen"; color: at.has-hover ? Theme.starlight : Theme.link; font-size: 14.5px; font-weight: 700; vertical-alignment: center; }
+                at := TouchArea { mouse-cursor: pointer; clicked => { adding = !adding; Ui.pay-err = ""; } }
             }
-            if adding: VerticalLayout {
-                padding-bottom: 12px;
-                MethodChoice { kind: "visa"; label: "Visa"; sub: "Kreditkarte oder Debitkarte"; clicked => { Ui.add-method("visa"); adding = false; } }
-                MethodChoice { kind: "mastercard"; label: "Mastercard"; sub: "Kreditkarte oder Debitkarte"; clicked => { Ui.add-method("mastercard"); adding = false; } }
-                MethodChoice { kind: "card"; label: "Andere Kreditkarte"; sub: "Weitere Karten, die der Anbieter annimmt"; clicked => { Ui.add-method("card"); adding = false; } }
-                MethodChoice { kind: "paypal"; label: "PayPal"; sub: "Mit deinem PayPal-Konto"; clicked => { Ui.add-method("paypal"); adding = false; } }
-                MethodChoice { kind: "stripe"; label: "Stripe"; sub: "Schneller Checkout im Browser"; clicked => { Ui.add-method("stripe"); adding = false; } }
-                MethodChoice { kind: "sofort"; label: "Sofort"; sub: "Direkt vom Bankkonto"; clicked => { Ui.add-method("sofort"); adding = false; } }
-            }
+            if adding: PayForm { done => { adding = false; } }
         }
     }
     if Ui.wallet-msg != "": Rectangle { height: 12px; }
@@ -248,17 +410,23 @@ export component GiftsPage inherits VerticalLayout {
             height: 170px;
             border-radius: 20px;
             clip: true;
-            background: @linear-gradient(120deg, Theme.orbit.with-alpha(0.35) 0%, Theme.nebula.with-alpha(0.18) 60%, Theme.raised 100%);
+            background: @linear-gradient(120deg, #3c1fa8 0%, #7a3cff 45%, #d14fd6 100%);
             border-width: 1px;
-            border-color: Theme.line-strong;
-            FiberLines { count: 4; opacity: 0.7; }
+            border-color: #ffffff30;
+            drop-shadow-blur: 26px;
+            drop-shadow-color: #7a3cff55;
+            // a ribbon across the card, like on a wrapped present
+            Rectangle { x: parent.width - 236px; width: 22px; height: parent.height; background: @linear-gradient(90deg, #ffd27a 0%, #fff1c4 50%, #e0a640 100%); opacity: 0.9; }
+            Rectangle { y: 116px; width: parent.width; height: 14px; background: @linear-gradient(180deg, #ffd27a 0%, #fff1c4 50%, #e0a640 100%); opacity: 0.55; }
+            FiberLines { count: 4; opacity: 0.8; a: #ffb3e6; b: #b9c8ff; }
             PippaGift { x: parent.width - 166px; y: 12px; size: 146px; }
             VerticalLayout {
                 padding: 22px;
                 padding-right: 182px;
                 alignment: center;
                 spacing: 12px;
-                Text { text: "Hast du einen Code bekommen?"; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 700; }
+                Text { text: "Hast du einen Code bekommen?"; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."; color: #ffffffb0; font-size: 12.5px; }
                 HorizontalLayout {
                     spacing: 10px;
                     Input { placeholder: "XXXX-XXXX-XXXX-XXXX"; text <=> code; edited(t) => { code = Ui.format-code(t); } accepted => { Ui.redeem-gift(code); } }
@@ -269,6 +437,24 @@ export component GiftsPage inherits VerticalLayout {
         if Ui.wallet-msg != "": Rectangle { height: 10px; }
         if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
     }
+    Section {
+        sid: "g-box"; prev: "g-redeem"; title: "Deine Geschenke";
+        hint: "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst.";
+        VerticalLayout {
+            spacing: 10px;
+            for g in Ui.my-gifts: GiftBoxCard { it: g; }
+            if Ui.my-gifts.length == 0: Rectangle {
+                height: 120px;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: Theme.line;
+                background: Theme.raised.with-alpha(0.5);
+                Icon { x: (parent.width - 28px) / 2; y: 26px; d: Icons.gift; size: 28px; tint: Theme.mist-dim; }
+                Text { y: 66px; width: parent.width; text: Ui.gifts-busy ? "Wird geladen …" : "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."; color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; }
+            }
+        }
+    }
+    init => { Ui.gifts-refresh(); }
 }
 
 // ------------------------------------------------------------------ shop

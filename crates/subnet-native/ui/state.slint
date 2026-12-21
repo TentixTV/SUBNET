@@ -1,4 +1,4 @@
-import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -190,6 +190,7 @@ export global Ui {
     in-out property <bool> banned;
     in-out property <string> banned-until;
     in-out property <string> ban-reason;
+    in-out property <string> ban-left;
     in-out property <string> appeal-msg;
     in-out property <bool> appeal-sent;
     in-out property <bool> ban-preview;
@@ -276,6 +277,45 @@ export global Ui {
     // admin area: only for accounts the SUBNET server marks as admin
     in-out property <bool> is-admin;
     in-out property <bool> is-mod;
+    // team ranks, from small to big: Supporter, Moderator, Admin and Developer (level with each other), Founder
+    in-out property <bool> is-support;
+    out property <int> team-level: is-founder ? 4 : is-admin ? 3 : is-mod ? 2 : is-support ? 1 : 0;
+    out property <string> team-rank: is-founder ? "Founder" : is-admin ? (is-dev ? "Developer" : "Admin") : is-mod ? "Moderator" : is-support ? "Supporter" : "";
+    in-out property <bool> is-dev;
+    // the team log, a page at a time
+    in-out property <int> admin-log-page;
+    in-out property <int> admin-log-pages: 1;
+    callback admin-log-go(int);
+    // the gift inventory
+    in-out property <[GiftBoxItem]> my-gifts;
+    in-out property <bool> gifts-busy;
+    callback gifts-refresh();
+    callback gift-act(string, string); // id, "open" | "hide" | "redeem"
+    // the team sends gifts: to one account or to everyone
+    in-out property <string> ag-art;
+    in-out property <image> ag-art-img;
+    in-out property <bool> ag-has-art;
+    in-out property <string> ag-msg;
+    in-out property <bool> ag-ok;
+    in-out property <bool> ag-busy;
+    callback ag-pick-art();
+    callback ag-clear-art();
+    callback ag-send(string, string, string, string, string, string, string, int); // to, brand, title, value, code, note, kind, amount
+    pure callback brand-guess(string) -> string;
+    pure callback brand-name(string) -> string;
+    // a gift code or gift link in a message: the brand it belongs to, or ""
+    pure callback gift-in(string) -> string;
+    pure callback gift-code(string) -> string;
+    // payment methods with their details
+    in-out property <[PayItem]> pay-items;
+    in-out property <string> pay-err;
+    pure callback card-brand(string) -> string;
+    pure callback format-card(string) -> string;
+    pure callback format-expiry(string) -> string;
+    pure callback format-iban(string) -> string;
+    callback pay-save(string, string, string, string, string) -> bool; // kind, holder, number or e-mail, expiry, check code
+    callback pay-main(string);
+    callback pay-remove(string);
     in-out property <[ReportItem]> reports;
     callback reports-refresh();
     callback report-close(string);
@@ -520,7 +560,17 @@ export global Ui {
     callback voice-leave();
     callback board-play(string);
     // height the player and the call bar take above the profile bar
-    out property <length> dock-h: (voice-on ? 112px : 0px) + (listening ? 146px : 0px);
+    // a call with a friend shows the same bar above your profile as a voice channel
+    out property <bool> dm-call: !voice-on && (call-state == "live" || call-state == "out" || call-state == "join");
+    out property <length> dock-h: (voice-on || dm-call ? 112px : 0px) + (listening ? 146px : 0px);
+    // the stream picker for sharing your screen
+    in-out property <bool> stream-open;
+    // your screen share: on, and how (e.g. "1080p" and 60)
+    in-out property <bool> stream-on;
+    in-out property <string> stream-res: "720p";
+    in-out property <int> stream-fps: 60;
+    callback stream-start(string, int);
+    callback stream-stop();
     in-out property <bool> hide-muted;
     callback set-hide-muted(bool);
     in-out property <string> invite-link;
@@ -542,6 +592,10 @@ export global Ui {
     callback sign-out();
     callback open-link(string);
     callback open-url(string);
+    // where this device keeps your data, written the way the system names it
+    in-out property <string> data-place;
+    in-out property <string> data-os;
+    callback open-data();
     callback copy(string);
     callback filter-switch(string);
     callback switch-go(int);
@@ -873,6 +927,11 @@ export global Ui {
     in-out property <bool> fb-busy;
     in-out property <string> fb-note;
     callback fb-pick-video();
+    // any file goes with a report now
+    callback fb-pick-file();
+    callback fb-delete(string);
+    // how many of the team's list show before "Alle ansehen"
+    in-out property <bool> fb-all;
     callback fb-send();
     // your own bugs and ideas, with their state
     in-out property <[FeedbackItem]> fb-mine;

@@ -127,7 +127,7 @@ export component ProfilePage inherits Rectangle {
             }
             Section {
                 sid: "p-color"; prev: "p-pics"; title: "Bannerfarbe";
-                hint: "Färbt dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird es ein Verlauf.";
+                hint: "Färbt dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe liegt ein Verlauf über deiner ganzen Profilkarte, auch hinter deinem Profilbild.";
                 HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
@@ -227,53 +227,7 @@ export component ProfilePage inherits Rectangle {
                 }
             }
             Section {
-                sid: "p-frame"; prev: "p-font"; title: "Rahmen fürs Profilbild";
-                hint: "Liegt um dein Bild im Profil, in der Freundesliste und in der Mitgliederliste.";
-                Rectangle {
-                    property <int> cols: max(1, floor((self.width + 10px) / 110px));
-                    height: ceil(Flair.frames.length / cols) * 120px - 10px;
-                    for o[i] in Flair.frames: Rectangle {
-                        x: mod(i, cols) * (parent.width + 10px) / cols;
-                        y: floor(i / cols) * 120px;
-                        width: (parent.width + 10px) / cols - 10px;
-                        height: 110px;
-                        border-radius: 12px;
-                        background: fr.has-hover ? Theme.hover : Theme.raised;
-                        border-width: Ui.d-frame == o.id ? 2px : 1px;
-                        border-color: Ui.d-frame == o.id ? Theme.orbit : Theme.line;
-                        Avatar { x: (parent.width - 52px) / 2; y: 16px; size: 52px; name: Ui.initials; accent: Ui.d-accent; has-image: Ui.d-has-avatar; image: Ui.d-avatar; }
-                        if o.id != "": AvatarFrame { x: (parent.width - 52px) / 2 - 52px * 0.12; y: 16px - 52px * 0.12; size: 52px; kind: o.id; live: fr.has-hover || Ui.d-frame == o.id; }
-                        Text { y: 84px; width: parent.width; text: o.name; color: Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; }
-                        fr := TouchArea { mouse-cursor: pointer; clicked => { Ui.d-frame = o.id; } }
-                    }
-                }
-            }
-            Section {
-                sid: "p-plate"; prev: "p-frame"; title: "Namensschild";
-                hint: "Liegt hinter deinem Namen unten links, in der Freundesliste und in der Mitgliederliste eines Servers.";
-                Rectangle {
-                    property <int> cols: max(1, floor((self.width + 10px) / 230px));
-                    height: ceil(Flair.plates.length / cols) * 62px - 10px;
-                    for o[i] in Flair.plates: Rectangle {
-                        x: mod(i, cols) * (parent.width + 10px) / cols;
-                        y: floor(i / cols) * 62px;
-                        width: (parent.width + 10px) / cols - 10px;
-                        height: 52px;
-                        border-radius: 10px;
-                        background: Theme.side;
-                        border-width: Ui.d-plate == o.id ? 2px : 1px;
-                        border-color: Ui.d-plate == o.id ? Theme.orbit : Theme.line;
-                        clip: true;
-                        if o.id != "": NamePlate { kind: o.id; live: pl.has-hover || Ui.d-plate == o.id; }
-                        Avatar { x: 10px; y: 10px; size: 32px; name: Ui.initials; accent: Ui.d-accent; has-image: Ui.d-has-avatar; image: Ui.d-avatar; }
-                        Text { x: 52px; y: 9px; width: parent.width - 60px; text: Ui.d-name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
-                        Text { x: 52px; y: 27px; text: o.name; color: Theme.mist; font-size: 11.5px; }
-                        pl := TouchArea { mouse-cursor: pointer; clicked => { Ui.d-plate = o.id; } }
-                    }
-                }
-            }
-            Section {
-                sid: "p-status"; prev: "p-plate"; title: "Status";
+                sid: "p-status"; prev: "p-font"; title: "Status";
                 hint: "Erscheint als Sprechblase neben deinem Profilbild.";
                 Input { placeholder: "Woran arbeitest du gerade?"; text <=> Ui.d-status; }
             }

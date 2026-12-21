@@ -8,7 +8,7 @@ import { Ui } from "state.slint";
 import { FriendItem, BioPart } from "types.slint";
 import { BadgeRow } from "badgerow.slint";
 import { BrandTile } from "brand.slint";
-import { Flair, Banner, AvatarFrame } from "flair.slint";
+import { Flair, Banner, AvatarFrame, CardTint, CardTone } from "flair.slint";
 
 // The tail of a thought bubble: a round bump grown out of its top-left edge and one
 // small dot further up toward the picture. Place it at the bubble's top-left corner.
@@ -202,6 +202,7 @@ export component ProfileSide inherits Rectangle {
             if note-dirty { note-dirty = false; Ui.dm-action(f.id, "note", note-text); }
         }
     }
+    CardTint { accent: root.accent; accent2: root.accent2; grad: root.grad; }
     Banner {
         y: 0;
         height: 128px;
@@ -212,8 +213,8 @@ export component ProfileSide inherits Rectangle {
     }
     Rectangle {
         x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
-        background: Theme.rail;
-        Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: root.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: root.has-image; image: root.img; frames: root.anim; ms: root.anim-ms; }
+        background: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail);
+        Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: root.accent; presence: f.presence; ring: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail); under: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail); has-image: root.has-image; image: root.img; frames: root.anim; ms: root.anim-ms; }
         if frame != "": AvatarFrame { x: 6px - 92px * 0.12; y: 6px - 92px * 0.12; size: 92px; kind: root.frame; }
         if editable: EditHint { x: 6px; y: 6px; width: 92px; height: 92px; round: true; on: at.has-hover; text: "Ändern"; }
         at := TouchArea { x: 6px; y: 6px; width: 92px; height: 92px; enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { menu = menu == "avatar" ? "" : "avatar"; ks.focus(); } }
@@ -260,7 +261,7 @@ export component ProfileSide inherits Rectangle {
             Rectangle {
                 height: facts.preferred-height;
                 border-radius: 12px;
-                background: Theme.raised;
+                background: root.grad ? #00000045 : Theme.raised;
                 border-width: 1px;
                 border-color: Theme.line;
                 facts := VerticalLayout {

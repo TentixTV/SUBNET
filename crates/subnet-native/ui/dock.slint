@@ -1,6 +1,7 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Tip } from "widgets.slint";
+import { Tip, Btn } from "widgets.slint";
+import { FiberMark } from "marks.slint";
 import { Panel } from "parts.slint";
 import { Ui } from "state.slint";
 
@@ -148,12 +149,30 @@ export component CallPanel inherits Rectangle {
         animate background { duration: 120ms; }
         Icon { d: Icons.signal; size: 18px; tint: Theme.online; }
     }
-    Text { x: 50px; y: 9px; width: parent.width - 50px - 84px; text: "Sprachchat verbunden"; color: Theme.online; font-size: 14px; font-weight: 800; overflow: elide; }
-    Text { x: 50px; y: 28px; width: parent.width - 50px - 84px; text: Ui.voice-name + " / " + Ui.voice-where; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    property <bool> dm: Ui.dm-call;
+    property <bool> live: !dm || Ui.call-state == "live";
+    property <length> tm-w: 74px;
     Text {
-        x: 50px; y: 45px;
-        text: two(floor(Ui.voice-secs / 3600)) + ":" + two(mod(floor(Ui.voice-secs / 60), 60)) + ":" + two(mod(Ui.voice-secs, 60));
-        color: Theme.online.with-alpha(0.85); font-size: 12px; font-weight: 700;
+        x: 50px; y: 6px; width: parent.width - 50px - 84px;
+        text: !dm ? "Sprachchat verbunden" : live ? "Anruf verbunden" : Ui.call-state == "out" ? "Klingelt …" : "Verbinde …";
+        color: live ? Theme.online : #ffc24d; font-size: 14px; font-weight: 800; overflow: elide;
+    }
+    Text { x: 50px; y: 25px; width: parent.width - 50px - 130px; text: dm ? Ui.call-peer.name : Ui.voice-name + " / " + Ui.voice-where; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    // how long you are in it, small, like a stopwatch
+    if live: Rectangle {
+        x: 50px; y: 43px; width: tm.preferred-width + 16px; height: 16px; border-radius: 8px;
+        background: Theme.online.with-alpha(0.12);
+        Rectangle { x: 6px; y: 5px; width: 6px; height: 6px; border-radius: 3px; background: Theme.online; opacity: 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.18deg); }
+        tm := Text {
+            x: 15px; height: parent.height;
+            text: dm ? Ui.call-time : two(floor(Ui.voice-secs / 3600)) + ":" + two(mod(floor(Ui.voice-secs / 60), 60)) + ":" + two(mod(Ui.voice-secs, 60));
+            color: Theme.online; font-size: 10.5px; font-weight: 800; vertical-alignment: center;
+        }
+    }
+    if live && Ui.stream-on: Rectangle {
+        x: 50px + tm-w + 6px; y: 43px; width: 40px; height: 16px; border-radius: 4px;
+        background: #ff3d5a;
+        Text { text: "LIVE"; color: white; font-size: 9.5px; font-weight: 900; letter-spacing: 0.6px; horizontal-alignment: center; vertical-alignment: center; }
     }
     nz := Rectangle {
         x: parent.width - 80px; y: 12px; width: 34px; height: 34px; border-radius: 9px;
@@ -168,16 +187,139 @@ export component CallPanel inherits Rectangle {
         background: ht.has-hover ? #ff4d6d40 : transparent;
         animate background { duration: Theme.fast; }
         Icon { d: Icons.hangup; size: 19px; tint: ht.has-hover ? #ff8197 : Theme.starlight; }
-        ht := TouchArea { mouse-cursor: pointer; clicked => { Ui.voice-leave(); } }
+        ht := TouchArea { mouse-cursor: pointer; clicked => { if dm { Ui.call-hangup(); } else { Ui.voice-leave(); } } }
     }
     property <length> bw: (root.width - 24px - 18px) / 4;
-    c1 := CallBtn { x: 12px; y: 64px; width: bw; icon: Icons.video; on: Ui.cam-on; clicked => { Ui.cam-toggle(); } }
-    c2 := CallBtn { x: 12px + (bw + 6px); y: 64px; width: bw; icon: Icons.share; clicked => { Ui.toast = "Kamera und Bildschirm werden mit dem Netzwerk-Update übertragen."; } }
+    c1 := CallBtn { x: 12px; y: 64px; width: bw; icon: Icons.video; on: dm ? Ui.call-cam : Ui.cam-on; clicked => { if dm { Ui.call-toggle-cam(); } else { Ui.cam-toggle(); } } }
+    c2 := CallBtn { x: 12px + (bw + 6px); y: 64px; width: bw; icon: Icons.share; on: Ui.stream-on || Ui.stream-open; clicked => { if Ui.stream-on { Ui.stream-stop(); } else { Ui.stream-open = !Ui.stream-open; } } }
     c3 := CallBtn { x: 12px + (bw + 6px) * 2; y: 64px; width: bw; icon: Icons.rocket; clicked => { Ui.toast = "Aktivitäten kommen mit dem Netzwerk-Update."; } }
     c4 := CallBtn { x: 12px + (bw + 6px) * 3; y: 64px; width: bw; icon: Icons.board; on: Ui.voice-board; clicked => { Ui.voice-board = !Ui.voice-board; } }
-    tip: nt.has-hover ? (nz.on ? "Rauschunterdrückung aus" : "Rauschunterdrückung an") : ht.has-hover ? "Verbindung trennen" : c1.hovered ? (Ui.cam-on ? "Kamera aus" : "Kamera an") : c2.hovered ? "Bildschirm teilen" : c3.hovered ? "Aktivitäten" : c4.hovered ? "Soundboard" : "";
+    tip: nt.has-hover ? (nz.on ? "Rauschunterdrückung aus" : "Rauschunterdrückung an") : ht.has-hover ? (dm ? "Auflegen" : "Verbindung trennen") : c1.hovered ? ((dm ? Ui.call-cam : Ui.cam-on) ? "Kamera aus" : "Kamera an") : c2.hovered ? (Ui.stream-on ? "Übertragung beenden (" + Ui.stream-res + " " + Ui.stream-fps + ")" : "Bildschirm teilen") : c3.hovered ? "Aktivitäten" : c4.hovered ? "Soundboard" : "";
     tip-x: nt.has-hover ? nz.x - 40px : ht.has-hover ? hu.x - 50px : c1.hovered ? c1.x : c2.hovered ? c2.x - 10px : c3.hovered ? c3.x - 6px : c4.x - 10px;
     Rectangle { x: 10px; y: parent.height - 1px; width: parent.width - 20px; height: 1px; background: Theme.line; }
+}
+
+
+// Pick how to share your screen, like a streaming app: what, in which mode, how sharp and how smooth.
+// With Fiber: 1080p and 1440p at 60 pictures a second, or 4K at 30. Without: 720p at 60 or 1080p at 30.
+export component StreamPicker inherits Rectangle {
+    property <string> mode: "gaming";
+    property <string> res: Ui.fiber-active ? "1080p" : "720p";
+    property <int> fps: 60;
+    pure function ok(r: string, f: int) -> bool {
+        return Ui.fiber-active ? (r == "4K" ? f <= 30 : true) : (r == "720p" ? true : r == "1080p" ? f <= 30 : false);
+    }
+    pure function needs-fiber(r: string, f: int) -> bool { return !Ui.fiber-active && !ok(r, f) && (r == "1080p" || r == "1440p" || (r == "4K" && f <= 30)); }
+    background: #000000a0;
+    TouchArea { clicked => { Ui.stream-open = false; } }
+    Panel {
+        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        width: 560px; height: col.preferred-height;
+        TouchArea { }
+        col := VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+            HorizontalLayout {
+                Text { text: "Bildschirm übertragen"; color: Theme.starlight; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: 8px; background: xt.has-hover ? Theme.hover : transparent;
+                    Icon { x: 6px; y: 6px; d: Icons.close; size: 16px; }
+                    xt := TouchArea { mouse-cursor: pointer; clicked => { Ui.stream-open = false; } }
+                }
+            }
+            // what: the whole screen
+            Rectangle {
+                height: 112px; border-radius: 14px;
+                background: Theme.raised; border-width: 2px; border-color: Theme.orbit;
+                Rectangle {
+                    x: 16px; y: 16px; width: 136px; height: 80px; border-radius: 8px;
+                    background: @linear-gradient(135deg, #2b2050 0%, #4a2f9a 100%);
+                    Rectangle { x: 8px; y: 8px; width: 40px; height: 6px; border-radius: 3px; background: #ffffff40; }
+                    Rectangle { x: 8px; y: 20px; width: 120px; height: 50px; border-radius: 4px; background: #ffffff14; }
+                    Icon { x: 56px; y: 30px; d: Icons.monitor; size: 24px; tint: white; }
+                }
+                Text { x: 168px; y: 30px; text: "Gesamter Bildschirm"; color: Theme.starlight; font-size: 15px; font-weight: 800; }
+                Text { x: 168px; y: 52px; width: parent.width - 184px; text: "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+            }
+            Text { text: "Stream-Modus"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            HorizontalLayout {
+                spacing: 8px;
+                for m in [{ id: "gaming", l: "Gaming", d: "Flüssig, 60 Bilder", i: Icons.gamepad }, { id: "screen", l: "Bildschirm", d: "Scharfer Text", i: Icons.monitor }, { id: "custom", l: "Benutzerdefiniert", d: "Du entscheidest", i: Icons.sliders }]: Rectangle {
+                    height: 74px; border-radius: 12px;
+                    background: mode == m.id ? Theme.orbit.with-alpha(0.18) : mt.has-hover ? Theme.hover : Theme.raised;
+                    border-width: 1px; border-color: mode == m.id ? Theme.orbit : Theme.line;
+                    animate background, border-color { duration: Theme.fast; }
+                    Icon { x: 12px; y: 12px; d: m.i; size: 18px; tint: mode == m.id ? Theme.starlight : Theme.mist; }
+                    Text { x: 12px; y: 36px; text: m.l; color: Theme.starlight; font-size: 13.5px; font-weight: 800; }
+                    Text { x: 12px; y: 54px; text: m.d; color: Theme.mist-dim; font-size: 11.5px; }
+                    mt := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            mode = m.id;
+                            if m.id == "gaming" { res = Ui.fiber-active ? "1080p" : "720p"; fps = 60; }
+                            if m.id == "screen" { res = Ui.fiber-active ? "1440p" : "1080p"; fps = Ui.fiber-active ? 60 : 30; }
+                        }
+                    }
+                }
+            }
+            Text { text: "Auflösung"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                for r in ["720p", "1080p", "1440p", "4K"]: Rectangle {
+                    property <bool> can: ok(r, 30) || ok(r, 60);
+                    width: 92px; height: 36px; border-radius: 10px;
+                    background: res == r ? Theme.orbit : rt.has-hover && can ? Theme.hover : Theme.raised;
+                    border-width: 1px; border-color: res == r ? Theme.orbit : Theme.line;
+                    opacity: can ? 1 : 0.55;
+                    Text { text: r; color: res == r ? white : Theme.starlight; font-size: 13.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    if !can: Rectangle {
+                        x: parent.width - 18px; y: -6px; width: 22px; height: 22px; border-radius: 11px; background: Theme.float;
+                        border-width: 1px; border-color: Theme.line-strong;
+                        FiberMark { x: 3px; y: 3px; size: 16px; }
+                    }
+                    rt := TouchArea {
+                        mouse-cursor: can ? pointer : default;
+                        clicked => { if can { res = r; mode = "custom"; if !ok(r, fps) { fps = 30; } } }
+                    }
+                }
+            }
+            Text { text: "Bilder pro Sekunde"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                for f in [30, 60]: Rectangle {
+                    property <bool> can: ok(res, f);
+                    width: 92px; height: 36px; border-radius: 10px;
+                    background: fps == f ? Theme.orbit : ft.has-hover && can ? Theme.hover : Theme.raised;
+                    border-width: 1px; border-color: fps == f ? Theme.orbit : Theme.line;
+                    opacity: can ? 1 : 0.55;
+                    Text { text: f + " FPS"; color: fps == f ? white : Theme.starlight; font-size: 13.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    if !can: Rectangle {
+                        x: parent.width - 18px; y: -6px; width: 22px; height: 22px; border-radius: 11px; background: Theme.float;
+                        border-width: 1px; border-color: Theme.line-strong;
+                        if needs-fiber(res, f): FiberMark { x: 3px; y: 3px; size: 16px; }
+                        if !needs-fiber(res, f): Icon { x: 4px; y: 4px; d: Icons.lock; size: 13px; }
+                    }
+                    ft := TouchArea { mouse-cursor: can ? pointer : default; clicked => { if can { fps = f; mode = "custom"; } } }
+                }
+            }
+            if !Ui.fiber-active: Rectangle {
+                height: 44px; border-radius: 12px;
+                background: @linear-gradient(90deg, #ff7fd622 0%, #7c9bff22 100%);
+                border-width: 1px; border-color: #ff7fd650;
+                FiberMark { x: 12px; y: 12px; size: 20px; }
+                Text { x: 42px; height: parent.height; width: parent.width - 54px; text: "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."; color: Theme.starlight; font-size: 13px; vertical-alignment: center; }
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: end;
+                Btn { width: self.min-width; kind: "ghost"; text: "Abbrechen"; clicked => { Ui.stream-open = false; } }
+                Btn { width: self.min-width; icon: Icons.share; text: "Live gehen · " + res + " " + fps; enabled: ok(res, fps); clicked => { Ui.stream-open = false; Ui.stream-start(res, fps); } }
+            }
+        }
+    }
 }
 
 // A grid of short sounds for the voice channel.

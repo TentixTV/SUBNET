@@ -408,6 +408,8 @@ pub struct Me {
     pub bugs: u32,
     /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
     pub grants: Vec<(String, String, u32)>,
+    /// a word from the team to a grant, like why credit was added
+    pub grant_notes: Vec<(String, String)>,
     pub lifetime_fiber: bool,
     pub lifetime_uplinks: u32,
     pub shards: i64,
@@ -455,6 +457,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         muted_until: v["muted_until"].as_u64().unwrap_or(0),
         strikes: v["strikes"].as_array().map(|a| a.iter().map(|s| (s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
+        grant_notes: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["note"].as_str().unwrap_or_default().to_string()))).collect()).unwrap_or_default(),
         banned: v["banned"].as_bool().unwrap_or(false),
         banned_until: v["banned_until"].as_u64().unwrap_or(0),
         ban_reason: v["ban_reason"].as_str().unwrap_or_default().to_string(),
@@ -500,6 +503,8 @@ pub struct AdminUser {
     pub strikes: Vec<(String, String, i32, u64, u64)>,
     /// text, when, by whom
     pub notes: Vec<(String, u64, String)>,
+    pub fb_bypass: bool,
+    pub ideas: u32,
 }
 
 pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
@@ -530,6 +535,8 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         muted_until: u["muted_until"].as_u64().unwrap_or(0),
                         strikes: u["strikes"].as_array().map(|a| a.iter().map(|s| (s["id"].as_str().unwrap_or_default().to_string(), s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0), s["until"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
                         notes: u["notes"].as_array().map(|a| a.iter().map(|n| (n["text"].as_str().unwrap_or_default().to_string(), n["at"].as_u64().unwrap_or(0), n["by"].as_str().unwrap_or_default().to_string())).collect()).unwrap_or_default(),
+                        fb_bypass: u["fb_bypass"].as_bool().unwrap_or(false),
+                        ideas: u["ideas"].as_u64().unwrap_or(0) as u32,
                     })
                 })
                 .collect()
@@ -555,15 +562,36 @@ pub fn admin_stats(token: &str) -> Result<Vec<(String, i64)>, NetError> {
 }
 
 /// The newest team actions: action, detail, when, by, target.
-pub fn admin_log(token: &str) -> Result<Vec<(String, String, u64, String, String)>, NetError> {
-    let v = call("GET", "/v1/admin/log", Some(token), None)?;
-    Ok(v["log"].as_array().map(|l| l.iter().map(|e| (
+/// One page of the team log, and how many pages there are.
+pub fn admin_log(token: &str, page: i32) -> Result<(Vec<(String, String, u64, String, String)>, i32, i32), NetError> {
+    let v = call("GET", &format!("/v1/admin/log?page={}", page.max(0)), Some(token), None)?;
+    let (at, pages) = (v["page"].as_i64().unwrap_or(0) as i32, v["pages"].as_i64().unwrap_or(1).max(1) as i32);
+    Ok((v["log"].as_array().map(|l| l.iter().map(|e| (
         e["action"].as_str().unwrap_or_default().to_string(),
         e["detail"].as_str().unwrap_or_default().to_string(),
         e["at"].as_u64().unwrap_or(0),
         e["by"].as_str().unwrap_or_default().to_string(),
         e["target"].as_str().unwrap_or_default().to_string(),
-    )).collect()).unwrap_or_default())
+    )).collect()).unwrap_or_default(), at, pages))
+}
+
+/// A put that answers with JSON, such as a gift picture and its new id.
+pub(crate) fn put_json(token: &str, path: &str, bytes: &[u8]) -> Result<Value, NetError> {
+    let a: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(300))).http_status_as_error(false).build().into();
+    let mut res = a
+        .put(&format!("{}{path}", base()))
+        .header("Authorization", &format!("Bearer {token}"))
+        .header("Content-Type", "application/octet-stream")
+        .send(bytes)
+        .map_err(|_| NetError::Offline)?;
+    let ok = res.status().is_success();
+    let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+    if ok { Ok(v) } else { Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string())) }
+}
+
+/// Letters and digits stay, everything else is written as %XX, for a value in an address.
+pub fn url_part(s: &str) -> String {
+    s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
 }
 
 pub fn report(token: &str, target: &str, reason: &str, excerpt: &str) -> Result<(), NetError> {
