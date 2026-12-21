@@ -1,6 +1,7 @@
 import { Theme } from "theme.slint";
 import { Icon, Icons } from "icons.slint";
 import { Ui } from "state.slint";
+import { Moving } from "flair.slint";
 
 export component Btn inherits Rectangle {
     in property <string> text;
@@ -186,13 +187,16 @@ export component Avatar inherits Rectangle {
     in property <color> under: Theme.side;
     in property <image> image;
     in property <bool> has-image;
+    // a GIF picture moves where these are given
+    in property <[image]> frames;
+    in property <int> ms: 100;
     width: size;
     height: size;
     Rectangle {
         border-radius: size / 2;
         background: @linear-gradient(135deg, accent.brighter(25%) 0%, accent 100%);
         clip: true;
-        if has-image: Image { width: parent.width; height: parent.height; source: image; image-fit: cover; }
+        if has-image: Moving { width: parent.width; height: parent.height; still: image; frames: root.frames; ms: root.ms; }
         if !has-image: Text {
             text: name == "" ? "?" : name.to-uppercase();
             color: white;

@@ -147,6 +147,18 @@ pub fn bytes(url: &str) -> Option<Vec<u8>> {
 }
 
 /// Turns GIF bytes into full frames, scaled down and thinned out if needed.
+/// The first picture of a GIF as a PNG.
+pub fn still_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    let d = decode(bytes)?;
+    let f = d.frames.first()?;
+    let mut out = Vec::new();
+    let mut enc = png::Encoder::new(&mut out, f.width(), f.height());
+    enc.set_color(png::ColorType::Rgba);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().ok()?.write_image_data(f.as_bytes()).ok()?;
+    Some(out)
+}
+
 pub fn decode(bytes: &[u8]) -> Option<Decoded> {
     let mut opts = gif::DecodeOptions::new();
     opts.set_color_output(gif::ColorOutput::RGBA);

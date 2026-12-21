@@ -17,7 +17,21 @@ const SONG_SECS: u64 = 200;
 pub fn game(name: &str) -> crate::GameItem {
     let h = name.to_lowercase().bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
     const TONES: [&str; 10] = ["#7c4dff", "#ff5fa2", "#2ec4d6", "#ffb020", "#3ddc97", "#ff6b4a", "#5b8cff", "#c86bff", "#e0508f", "#1db9a0"];
-    crate::GameItem { name: name.into(), initials: view::initials(name).into(), tone: view::color(TONES[(h % 10) as usize]) }
+    let art = crate::gameart::art(name);
+    crate::GameItem { name: name.into(), initials: view::initials(name).into(), tone: view::color(TONES[(h % 10) as usize]), has_art: art.is_some(), art: art.unwrap_or_default() }
+}
+
+/// Banner gradient, font, frame and plate of a profile, and its pictures as frames when they are GIFs.
+pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look, avatar: &Option<String>, banner: &Option<String>) {
+    it.grad = !l.accent2.is_empty();
+    if it.grad {
+        it.accent2 = view::color(&l.accent2);
+    }
+    it.font = l.font.clone().into();
+    it.frame = l.frame.clone().into();
+    it.plate = l.plate.clone().into();
+    (it.anim, it.anim_ms) = crate::moving(app, avatar);
+    (it.banim, it.banim_ms) = crate::moving(app, banner);
 }
 
 fn games(list: &[String]) -> slint::ModelRc<crate::GameItem> {
@@ -58,6 +72,10 @@ fn put_activity(it: &mut FriendItem, a: &Activity) {
     it.act_time = if a.kind == "music" { mmss(subnet_core::account::now_secs().saturating_sub(a.since)) } else { elapsed(a.since) }.into();
     it.act_progress = -1.0;
     it.act_song = crate::song_of(a);
+    if let Some(art) = (a.kind == "game").then(|| crate::gameart::art(&a.name)).flatten() {
+        it.act_song.has_cover = true;
+        it.act_song.cover = art;
+    }
 }
 
 /// Your own activity, filtered by the settings.
@@ -108,6 +126,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         ..Default::default()
     };
     it.remote = f.from_server && !f.test && app.accounts.get(&f.id).is_err();
+    put_look(app, &mut it, &f.look, &f.avatar, &f.banner);
     if let Some(img) = app.image(&f.avatar) {
         it.has_image = true;
         it.img = img;
@@ -149,6 +168,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
             it.banner = img;
         }
         it.bio = theirs.profile.bio.clone().into();
+        put_look(app, &mut it, &theirs.profile.look, &theirs.profile.avatar, &theirs.profile.banner);
         // their SUBNET is open: how they set themselves and what they do
         if let Some(act) = crate::live::read(&app.dir, &f.id) {
             let kind = view::presence_kind(&theirs);
@@ -216,6 +236,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
         it.has_banner = true;
         it.banner = img;
     }
+    put_look(app, &mut it, &d.profile.look, &d.profile.avatar, &d.profile.banner);
     if let Some(a) = mine(app, d) {
         put_activity(&mut it, &a);
     }

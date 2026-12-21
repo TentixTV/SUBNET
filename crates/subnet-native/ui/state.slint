@@ -1,4 +1,4 @@
-import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -161,7 +161,20 @@ export global Ui {
     in-out property <bool> d-has-banner;
     in-out property <image> d-banner;
     in-out property <bool> d-media-dirty;
-    out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty;
+    // second banner colour, name font, picture frame and name plate while editing
+    in-out property <bool> d-grad;
+    in-out property <color> d-accent2;
+    in-out property <string> d-font;
+    in-out property <string> d-frame;
+    in-out property <string> d-plate;
+    in-out property <[image]> d-anim;
+    in-out property <int> d-anim-ms;
+    in-out property <[image]> d-banim;
+    in-out property <int> d-banim-ms;
+    // you as a profile, with your look
+    in-out property <FriendItem> me-item;
+    out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty
+        || d-grad != me-item.grad || (d-grad && d-accent2 != me-item.accent2) || d-font != me-item.font || d-frame != me-item.frame || d-plate != me-item.plate;
     // bumps when someone tries to leave the profile with unsaved changes
     in-out property <int> nag;
     in-out property <string> d-error;
@@ -411,6 +424,13 @@ export global Ui {
     callback gg-search(string);
     callback gg-add(string);
     callback own-emoji-remove(string);
+    // your own emojis and those of your servers, for the pickers
+    in-out property <[EmojiPack]> emoji-packs;
+    in-out property <float> emoji-packs-h;
+    // the open server's emojis, and adding or removing one there
+    in-out property <[OwnEmoji]> server-emojis;
+    callback server-emoji-add(string);
+    callback server-emoji-remove(string);
     in-out property <string> react-for;
     // right-click menu on a message
     in-out property <MessageItem> msg-menu;

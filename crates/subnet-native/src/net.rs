@@ -95,6 +95,7 @@ pub struct Looks {
     pub tiers: Vec<String>,
     pub badge_order: Vec<String>,
     pub badge_hidden: Vec<String>,
+    pub look: subnet_core::userdata::Look,
 }
 
 fn conns(v: &Value) -> Vec<subnet_core::social::Connection> {
@@ -188,6 +189,7 @@ fn looks(v: &Value) -> Looks {
         tiers: strings(&a["shown"]["tiers"]),
         badge_order: strings(&a["shown"]["order"]),
         badge_hidden: strings(&a["shown"]["hidden"]),
+        look: serde_json::from_value::<subnet_core::userdata::Look>(a["look"].clone()).unwrap_or_default().clean(),
     }
 }
 
@@ -324,8 +326,8 @@ pub fn set_contact(token: &str, email: &str, phone: &str) -> Result<(), NetError
     call("POST", "/v1/me/contact", Some(token), Some(json!({ "email": email, "phone": phone }))).map(|_| ())
 }
 
-pub fn set_profile(token: &str, display_name: &str, bio: &str, accent: &str) -> Result<(), NetError> {
-    call("POST", "/v1/me/profile", Some(token), Some(json!({ "display_name": display_name, "bio": bio, "accent": accent }))).map(|_| ())
+pub fn set_profile(token: &str, display_name: &str, bio: &str, accent: &str, look: &subnet_core::userdata::Look) -> Result<(), NetError> {
+    call("POST", "/v1/me/profile", Some(token), Some(json!({ "display_name": display_name, "bio": bio, "accent": accent, "look": look }))).map(|_| ())
 }
 
 pub fn set_board(token: &str, fav: &str, rotation: &[String], likes: &[String]) -> Result<(), NetError> {

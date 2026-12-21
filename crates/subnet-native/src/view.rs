@@ -129,7 +129,7 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
             reactions: slint::ModelRc::new(slint::VecModel::from(
                 m.reactions
                     .iter()
-                    .map(|r| crate::ReactItem { emoji: r.emoji.clone().into(), count: r.users.len() as i32, mine: r.users.iter().any(|u| *u == me.id) })
+                    .map(|r| crate::ReactItem { emoji: r.emoji.clone().into(), count: r.users.len() as i32, mine: r.users.iter().any(|u| *u == me.id), ..Default::default() })
                     .collect::<Vec<_>>(),
             )),
             pinned: data.pins.iter().any(|p| *p == m.id),

@@ -74,6 +74,37 @@ pub struct Profile {
     pub badge_order: Vec<String>,
     /// Badges you chose not to show on your profile.
     pub badge_hidden: Vec<String>,
+    /// Second banner colour, name font, picture frame and name plate.
+    pub look: Look,
+}
+
+/// How a profile is dressed beyond its colour. Every field is a short id or a colour.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Look {
+    /// Second colour of the banner gradient, empty for a plain banner.
+    pub accent2: String,
+    pub font: String,
+    pub frame: String,
+    pub plate: String,
+}
+
+impl Look {
+    /// Drops anything that is not a colour or a short id, so a look from the network can not carry anything else.
+    pub fn clean(mut self) -> Look {
+        let id = |s: &mut String| {
+            if s.len() > 24 || !s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
+                s.clear();
+            }
+        };
+        if !is_hex_color(&self.accent2) {
+            self.accent2.clear();
+        }
+        id(&mut self.font);
+        id(&mut self.frame);
+        id(&mut self.plate);
+        self
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -430,6 +461,9 @@ pub struct Server {
     /// Automatic moderation for everyone without "manage messages".
     #[serde(default)]
     pub automod: AutoMod,
+    /// Emojis from emoji.gg everyone on the server can use.
+    #[serde(default)]
+    pub emojis: Vec<ServerEmoji>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -481,6 +515,27 @@ pub struct UserData {
     pub pins: Vec<String>,
 }
 
+/// An emoji of a server, by its emoji.gg name and picture.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ServerEmoji {
+    pub name: String,
+    pub slug: String,
+    /// The picture on emoji.gg; members load it from there.
+    pub image: String,
+}
+
+impl ServerEmoji {
+    /// Only pictures from emoji.gg itself, so a server can not make members load anything else.
+    pub fn safe(&self) -> bool {
+        let host = self.image.strip_prefix("https://").and_then(|r| r.split('/').next()).unwrap_or("");
+        (host == "emoji.gg" || host.ends_with(".emoji.gg")) && !self.slug.is_empty() && self.slug.len() <= 96 && self.name.len() <= 32
+    }
+}
+
+/// How many emojis a server can hold.
+pub const SERVER_EMOJI_MAX: usize = 50;
+
 /// An emoji of your own: the picture lies in the media folder.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(rename_all = "camelCase", default)]
@@ -492,6 +547,8 @@ pub struct CustomEmoji {
     /// File name in the media folder.
     pub file: String,
     pub animated: bool,
+    /// The picture on emoji.gg, so the emoji can also go to a server.
+    pub image: String,
 }
 
 /// How many own emojis an account may keep: 250 with Fiber Lifetime, 150 with Fiber, 50 with Fiber Classic, 20 without.
@@ -733,6 +790,9 @@ pub fn set_profile(data: &mut UserData, profile: Profile) -> Result<()> {
     if !is_hex_color(&profile.accent_color) {
         return Err(DataError::Invalid("color"));
     }
+    if profile.look != profile.look.clone().clean() {
+        return Err(DataError::Invalid("color"));
+    }
     if profile.badge_codes.len() > BADGE_CODES_MAX || profile.badge_codes.iter().any(|c| c.len() > BADGE_CODE_LEN_MAX) {
         return Err(DataError::Invalid("badge_codes"));
     }
@@ -941,6 +1001,17 @@ mod tests {
     use super::*;
 
     const ME: &str = "0123abcd";
+
+    #[test]
+    fn looks_and_server_emojis_stay_clean() {
+        let l = Look { accent2: "#12AB9f".into(), font: "bebas".into(), frame: "a b".into(), plate: "<x>".into() }.clean();
+        assert_eq!((l.accent2.as_str(), l.font.as_str(), l.frame.as_str(), l.plate.as_str()), ("#12AB9f", "bebas", "", ""));
+        let e = |img: &str| ServerEmoji { name: "pepe".into(), slug: "1_pepe".into(), image: img.into() };
+        assert!(e("https://cdn3.emoji.gg/emojis/1_pepe.png").safe());
+        assert!(!e("https://evil.com/emoji.gg/x.png").safe());
+        assert!(!e("http://cdn.emoji.gg/x.png").safe());
+        assert!(!e("https://emoji.gg.evil.com/x.png").safe());
+    }
 
     #[test]
     fn server_lifecycle_and_messages() {

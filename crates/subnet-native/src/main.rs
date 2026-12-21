@@ -36,6 +36,7 @@ mod servers;
 mod mate;
 mod netguild;
 mod guildsync;
+mod gameart;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
 
@@ -256,6 +257,85 @@ thread_local! {
     static APP: RefCell<Option<Rc<RefCell<App>>>> = const { RefCell::new(None) };
 }
 
+thread_local! {
+    /// The window, for pictures that arrive later and redraw it.
+    static WIN: RefCell<Option<slint::Weak<AppWindow>>> = const { RefCell::new(None) };
+    /// emoji.gg pictures by name: None while one loads or when there is none.
+    static GG_IMG: RefCell<HashMap<String, Option<Image>>> = RefCell::new(HashMap::new());
+    /// GIF profile pictures and banners as frames, by file name.
+    static MOVING: RefCell<HashMap<String, (Vec<Image>, i32)>> = RefCell::new(HashMap::new());
+}
+
+/// Redraws with fresh data a moment later, once whatever runs now is done.
+pub fn refresh_later() {
+    slint::Timer::single_shot(std::time::Duration::from_millis(40), || {
+        let (Some(ui), Some(a)) = (WIN.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade())), APP.with(|a| a.borrow().clone())) else { return };
+        let Ok(mut app) = a.try_borrow_mut() else { return };
+        refresh(&ui, &mut app);
+        drop(app);
+    });
+}
+
+/// Fiber in any form: GIFs move and may be uploaded.
+fn has_fiber(d: &UserData) -> bool {
+    let w = &d.wallet;
+    w.active("fiber").is_some() || w.active("fiber-classic").is_some() || w.redeemed.iter().any(|r| r == "fiber-lifetime")
+}
+
+/// An emoji.gg emoji by its name: your own file, or the picture loaded once from emoji.gg.
+fn gg_image(app: &App, data: &UserData, slug: &str) -> Option<Image> {
+    if let Some(i) = data.custom_emojis.iter().find(|e| e.slug == slug).and_then(|e| app.image(&Some(e.file.clone()))) {
+        return Some(i);
+    }
+    if let Some(v) = GG_IMG.with(|c| c.borrow().get(slug).cloned()) {
+        return v;
+    }
+    GG_IMG.with(|c| c.borrow_mut().insert(slug.to_string(), None));
+    let known = data.servers.iter().flat_map(|s| s.emojis.iter()).find(|e| e.slug == slug && e.safe()).map(|e| e.image.clone());
+    let slug = slug.to_string();
+    std::thread::spawn(move || {
+        // a friend's own emoji: its picture is found in the emoji.gg list
+        let image = known.or_else(|| emojigg::list().ok()?.into_iter().find(|e| e.slug == slug).map(|e| e.image));
+        let path = image.and_then(|image| emojigg::image(&emojigg::Entry { category: 0, title: String::new(), slug: slug.clone(), image, faves: 0 }));
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(img) = path.and_then(|p| Image::load_from_path(&p).ok()) {
+                GG_IMG.with(|c| c.borrow_mut().insert(slug, Some(img)));
+                refresh_later();
+            }
+        });
+    });
+    None
+}
+
+/// The frames of a GIF profile picture or banner; empty for a still picture.
+fn moving(app: &App, file: &Option<String>) -> (ModelRc<Image>, i32) {
+    let Some(name) = file.as_ref().filter(|f| f.ends_with(".gif")) else { return (ModelRc::default(), 0) };
+    if let Some((f, ms)) = MOVING.with(|m| m.borrow().get(name).cloned()) {
+        return (model(f), ms);
+    }
+    // shortcut: decodes on the UI thread once per file, move it to a thread if big GIFs make profiles open slowly
+    let got = fs::read(app.media.dir().join(name))
+        .ok()
+        .filter(|b| b.len() <= 4 * 1024 * 1024)
+        .and_then(|b| gifs::decode(&b))
+        // no more than about 96 MB of frames in memory
+        .filter(|d| d.frames.len() > 1 && d.frames.len() * (d.frames[0].width() * d.frames[0].height()) as usize * 4 <= 96 * 1024 * 1024)
+        .map(|d| (d.frames.into_iter().map(Image::from_rgba8).collect::<Vec<_>>(), d.frame_ms.max(20) as i32))
+        .unwrap_or_default();
+    MOVING.with(|m| m.borrow_mut().insert(name.clone(), got.clone()));
+    (model(got.0), got.1)
+}
+
+/// Without Fiber a GIF becomes its first picture, so it stands still for everyone.
+fn still_if_needed(app: &App, file: Option<String>) -> Option<String> {
+    let name = file?;
+    if !name.ends_with(".gif") || app.data().is_some_and(|d| has_fiber(&d)) {
+        return Some(name);
+    }
+    let png = fs::read(app.media.dir().join(&name)).ok().and_then(|b| gifs::still_png(&b));
+    Some(png.and_then(|p| app.media.save(&p).ok()).unwrap_or(name))
+}
+
 /// A song for the activity card, with the cover decoded once.
 pub fn song_of(a: &activity::Activity) -> Song {
     let mut song = Song { pos: a.pos_ms as f32 / 1000.0, len: a.len_ms as f32 / 1000.0, stamp: a.stamp, playing: a.playing, ..Default::default() };
@@ -377,10 +457,8 @@ fn server_mark(s: &userdata::Server) -> String {
 /// Puts a picture into the profile draft and remembers it for next time.
 fn use_avatar(ui: &AppWindow, app: &mut App, file: String) {
     let g = ui.global::<Ui>();
-    let img = app.image(&Some(file.clone())).unwrap_or_default();
     app.draft_avatar = Some(file.clone());
-    g.set_d_has_avatar(true);
-    g.set_d_avatar(img);
+    draft_pictures(ui, app);
     g.set_d_media_dirty(true);
     g.set_d_error("".into());
     let _ = app.update(move |d, _| {
@@ -597,16 +675,35 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_status(d.profile.status_text.clone().into());
     g.set_d_pronouns(d.profile.pronouns.clone().into());
     g.set_d_accent(view::color(&d.profile.accent_color));
+    let l = &d.profile.look;
+    g.set_d_grad(!l.accent2.is_empty());
+    g.set_d_accent2(view::color(if l.accent2.is_empty() { &d.profile.accent_color } else { &l.accent2 }));
+    g.set_d_font(l.font.clone().into());
+    g.set_d_frame(l.frame.clone().into());
+    g.set_d_plate(l.plate.clone().into());
     app.draft_avatar = d.profile.avatar.clone();
     app.draft_banner = d.profile.banner.clone();
+    draft_pictures(ui, app);
+    g.set_d_media_dirty(false);
+    g.set_d_error("".into());
+}
+
+/// The draft picture and banner in the preview, moving with Fiber.
+fn draft_pictures(ui: &AppWindow, app: &App) {
+    let g = ui.global::<Ui>();
+    let fiber = app.data().is_some_and(|d| has_fiber(&d));
     let av = app.image(&app.draft_avatar);
     g.set_d_has_avatar(av.is_some());
     g.set_d_avatar(av.unwrap_or_default());
     let bn = app.image(&app.draft_banner);
     g.set_d_has_banner(bn.is_some());
     g.set_d_banner(bn.unwrap_or_default());
-    g.set_d_media_dirty(false);
-    g.set_d_error("".into());
+    let (a, ams) = if fiber { moving(app, &app.draft_avatar) } else { (ModelRc::default(), 0) };
+    let (b, bms) = if fiber { moving(app, &app.draft_banner) } else { (ModelRc::default(), 0) };
+    g.set_d_anim(a);
+    g.set_d_anim_ms(ams);
+    g.set_d_banim(b);
+    g.set_d_banim_ms(bms);
 }
 
 fn media_error(code: &str) -> &'static str {
@@ -689,6 +786,8 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
             .filter_map(|e| app.image(&Some(e.file.clone())).map(|img| OwnEmoji { name: e.name.clone().into(), slug: e.slug.clone().into(), img, animated: e.animated }))
             .collect(),
     ));
+    fill_emoji_packs(app, &data, &g);
+    g.set_me_item(friends::me_item(app, &me, &data, false, g.get_profile_badges()));
     g.set_status_emoji(data.profile.status_emoji.clone().into());
     {
         let slug = data.profile.status_emoji.strip_prefix("gg:").unwrap_or_default();
@@ -1010,11 +1109,26 @@ fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -
                     let theirs = if author == me.id { Some(data.clone()) } else { app.data.load(&author).ok() };
                     theirs.and_then(|d| d.custom_emojis.iter().find(|e| e.slug == slug).and_then(|e| app.image(&Some(e.file.clone()))))
                 })
-                .clone();
+                .clone()
+                .or_else(|| gg_image(app, data, slug));
             if let Some(i) = img {
                 m.has_cemoji = true;
                 m.cemoji = i;
             }
+        }
+        // reactions with an emoji.gg emoji show its picture
+        if m.reactions.iter().any(|r| r.emoji.starts_with("gg:")) {
+            let list: Vec<ReactItem> = m
+                .reactions
+                .iter()
+                .map(|mut r| {
+                    if let Some(img) = r.emoji.strip_prefix("gg:").and_then(|s| gg_image(app, data, s)) {
+                        (r.gg, r.img) = (true, img);
+                    }
+                    r
+                })
+                .collect();
+            m.reactions = model(list);
         }
         let id = m.author_id.to_string();
         let img = seen
@@ -1191,9 +1305,17 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                 } else {
                     unknown.push((id.clone(), it.username.to_string()));
                 }
-                if let Some(img) = guildsync::face(id).and_then(|f| app.image(&Some(f))) {
-                    it.has_image = true;
-                    it.img = img;
+                if !it.grad && it.font.is_empty() && it.frame.is_empty() && it.plate.is_empty() {
+                    if let Some(l) = netguild::look_of(id) {
+                        friends::put_look(app, &mut it, &l, &None, &None);
+                    }
+                }
+                if let Some(face) = guildsync::face(id) {
+                    if let Some(img) = app.image(&Some(face.clone())) {
+                        it.has_image = true;
+                        it.img = img;
+                    }
+                    (it.anim, it.anim_ms) = moving(app, &Some(face));
                 }
                 m.push(it);
             }
@@ -1412,7 +1534,7 @@ fn stranger(acc: net::Account, l: net::Looks) -> social::Friend {
     social::Friend {
         id: acc.id, username: acc.username, display_name: acc.display_name, accent: l.accent, state: "member".into(),
         bio: l.bio, badges: l.badges, created: l.created_at, badge_codes: l.badge_codes, tiers: l.tiers, connections: l.connections, badge_order: l.badge_order, badge_hidden: l.badge_hidden,
-        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes,
+        fav_game: l.fav_game, rotation: l.rotation, likes: l.likes, look: l.look,
         ..Default::default()
     }
 }
@@ -1654,7 +1776,7 @@ fn sync_looks(ui: &AppWindow, app: &mut App, me: &str, token: &str, server: net:
             }
         }
     }
-    let text_differs = server.bio != p.bio || (!p.accent_color.is_empty() && server.accent != p.accent_color);
+    let text_differs = server.bio != p.bio || (!p.accent_color.is_empty() && server.accent != p.accent_color) || server.look != p.look;
     if down.is_empty() && up.is_empty() && !text_differs {
         return;
     }
@@ -1662,7 +1784,7 @@ fn sync_looks(ui: &AppWindow, app: &mut App, me: &str, token: &str, server: net:
     let (w, me, token) = (ui.as_weak(), me.to_string(), token.to_string());
     std::thread::spawn(move || {
         if text_differs {
-            let _ = net::set_profile(&token, &display, &p.bio, &p.accent_color);
+            let _ = net::set_profile(&token, &display, &p.bio, &p.accent_color, &p.look);
         }
         let ups: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
         let downs: Vec<(&'static str, i64, Vec<u8>)> = down.into_iter().filter_map(|(id, k, v)| net::picture(&id, k).map(|b| (k, v, b))).collect();
@@ -1739,7 +1861,7 @@ fn push_looks(ui: &AppWindow, app: &mut App, before: (Option<String>, Option<Str
     if p.banner != before.1 { up.push(("banner", read(&p.banner))); }
     let (w, id) = (ui.as_weak(), me.id.clone());
     std::thread::spawn(move || {
-        let _ = net::set_profile(&token, &me.display_name, &p.bio, &p.accent_color);
+        let _ = net::set_profile(&token, &me.display_name, &p.bio, &p.accent_color, &p.look);
         let _ = net::set_board(&token, &p.fav_game, &p.rotation, &p.likes);
         let done: Vec<(&'static str, i64)> = up.into_iter().filter_map(|(k, b)| net::put_picture(&token, k, b).ok().map(|v| (k, v))).collect();
         let _ = slint::invoke_from_event_loop(move || {
@@ -2321,6 +2443,7 @@ fn sync_friends(ui: &AppWindow) {
                         x.badge_order = l.badge_order.clone();
                         x.badge_hidden = l.badge_hidden.clone();
                         x.tiers = l.tiers.clone();
+                        x.look = l.look.clone();
                         x.username = acc.username.clone();
                         x.display_name = acc.display_name.clone();
                         if !l.accent.is_empty() { x.accent = l.accent.clone(); }
@@ -3279,6 +3402,43 @@ fn fill_emoji(g: &Ui, s: &userdata::Settings) {
     g.on_emoji_is_fav(move |e, _| list.iter().any(|f| f.as_str() == e.as_str()));
 }
 
+/// Your own emojis and those of your servers as groups for the pickers, and the open server's for its settings.
+fn fill_emoji_packs(app: &App, data: &UserData, g: &Ui) {
+    let item = |name: &str, slug: &str, img: Image| OwnEmoji { name: name.into(), slug: slug.into(), img, animated: false };
+    let mut packs: Vec<EmojiPack> = Vec::new();
+    let own: Vec<OwnEmoji> = data.custom_emojis.iter().filter_map(|e| app.image(&Some(e.file.clone())).map(|i| item(&e.name, &e.slug, i))).collect();
+    if !own.is_empty() {
+        packs.push(EmojiPack { id: "mine".into(), name: "Deine Emojis".into(), initials: "".into(), items: model(own), ..Default::default() });
+    }
+    for s in data.servers.iter().filter(|s| !s.emojis.is_empty()) {
+        let items: Vec<OwnEmoji> = s.emojis.iter().filter(|e| e.safe()).filter_map(|e| gg_image(app, data, &e.slug).map(|i| item(&e.name, &e.slug, i))).collect();
+        if items.is_empty() {
+            continue;
+        }
+        let icon = app.image(&s.icon);
+        packs.push(EmojiPack {
+            id: s.id.clone().into(),
+            name: s.name.clone().into(),
+            initials: view::initials(&s.name).into(),
+            color: view::color(if s.color.is_empty() { "#6f63d9" } else { &s.color }),
+            has_icon: icon.is_some(),
+            icon: icon.unwrap_or_default(),
+            items: model(items),
+            top: 0.0,
+        });
+    }
+    // where each group starts in a picker 9 emojis wide: a 32 px head, rows of 40 px and 8 px below
+    let mut top = 0.0f32;
+    for p in packs.iter_mut() {
+        p.top = top;
+        top += 32.0 + (p.items.row_count() as f32 / 9.0).ceil() * 40.0 + 8.0;
+    }
+    g.set_emoji_packs(model(packs));
+    g.set_emoji_packs_h(top);
+    let here: Vec<OwnEmoji> = data.servers.iter().find(|s| s.id == app.server).map(|s| s.emojis.iter().filter(|e| e.safe()).map(|e| item(&e.name, &e.slug, gg_image(app, data, &e.slug).unwrap_or_default())).collect()).unwrap_or_default();
+    g.set_server_emojis(model(here));
+}
+
 fn fill_gif_favs(ui: &AppWindow, favs: &[String]) {
     let items: Vec<GifItem> = favs.iter().map(|u| gif_item(ui, u, u, true)).collect();
     ui.global::<Ui>().set_gif_favs(model(items));
@@ -3488,6 +3648,7 @@ fn main() -> Result<(), slint::PlatformError> {
     app.borrow_mut().load_read();
 
     let ui = AppWindow::new()?;
+    WIN.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     all_signs();
     start_update_check(&ui);
     {
@@ -4344,7 +4505,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     }
                 };
                 let name: String = entry.title.chars().filter(|c| c.is_alphanumeric() || *c == '_').take(32).collect();
-                let e = userdata::CustomEmoji { name, slug: entry.slug.clone(), file, animated: entry.animated() };
+                let e = userdata::CustomEmoji { name, slug: entry.slug.clone(), file, animated: entry.animated(), image: entry.image.clone() };
                 match app.update(|d, _| userdata::add_custom_emoji(d, e)) {
                     Ok(()) => {
                         let hits = g.get_gg_hits();
@@ -5472,6 +5633,43 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         refresh(&ui, &mut app);
     });
+    on!(ui, app, on_server_emoji_add, |ui, app, slug| {
+        let g = ui.global::<Ui>();
+        let sid = app.server.clone();
+        let Some(entry) = GG.with(|c| c.borrow().iter().find(|e| e.slug == slug.as_str()).cloned()) else { return };
+        let name: String = entry.title.chars().filter(|c| c.is_alphanumeric() || *c == '_').take(32).collect();
+        let e = userdata::ServerEmoji { name, slug: entry.slug.clone(), image: entry.image.clone() };
+        let r = app.update(|d, me| {
+            let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok("") };
+            if !(s.owner_id == me || subnet_core::guild::can(s, me, subnet_core::guild::perm::MANAGE_SERVER)) {
+                return Ok("Dafür fehlt dir das Recht.");
+            }
+            if s.emojis.len() >= userdata::SERVER_EMOJI_MAX {
+                return Ok("Der Server hat schon 50 Emojis.");
+            }
+            if !e.safe() || s.emojis.iter().any(|x| x.slug == e.slug) {
+                return Ok("");
+            }
+            s.emojis.push(e);
+            Ok("ok")
+        });
+        match r {
+            Ok("ok") => g.set_gg_msg(format!(":{}: gehört jetzt zum Server.", entry.title).into()),
+            Ok(m) if !m.is_empty() => g.set_gg_msg(m.into()),
+            _ => {}
+        }
+        refresh(&ui, &mut app);
+    });
+    on!(ui, app, on_server_emoji_remove, |ui, app, slug| {
+        let sid = app.server.clone();
+        let _ = app.update(|d, me| {
+            if let Some(s) = d.servers.iter_mut().find(|s| s.id == sid && (s.owner_id == me || subnet_core::guild::can(s, me, subnet_core::guild::perm::MANAGE_SERVER))) {
+                s.emojis.retain(|e| e.slug != slug.as_str());
+            }
+            Ok(())
+        });
+        refresh(&ui, &mut app);
+    });
     on!(ui, app, on_ap_open, |ui, app| {
         let g = ui.global::<Ui>();
         let recent = app.data().map(|d| d.settings.recent_avatars).unwrap_or_default();
@@ -5520,16 +5718,12 @@ fn main() -> Result<(), slint::PlatformError> {
         let saved = fs::read(&file).map_err(|_| "storage".to_string()).and_then(|b| app.media.save(&b).map_err(|e| e.code().to_string()));
         match saved {
             Ok(name) => {
-                let img = app.image(&Some(name.clone())).unwrap_or_default();
                 if which == "avatar" {
-                    let _ = img;
                     use_avatar(&ui, &mut app, name);
                     return;
-                } else {
-                    app.draft_banner = Some(name);
-                    g.set_d_has_banner(true);
-                    g.set_d_banner(img);
                 }
+                app.draft_banner = Some(name);
+                draft_pictures(&ui, &app);
                 g.set_d_media_dirty(true);
                 g.set_d_error("".into());
             }
@@ -5540,11 +5734,10 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         if which == "avatar" {
             app.draft_avatar = None;
-            g.set_d_has_avatar(false);
         } else {
             app.draft_banner = None;
-            g.set_d_has_banner(false);
         }
+        draft_pictures(&ui, &app);
         g.set_d_media_dirty(true);
     });
     on!(ui, app, on_draft_reset, |ui, app| {
@@ -5563,7 +5756,14 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
             }
         }
-        let (avatar, banner) = (app.draft_avatar.clone(), app.draft_banner.clone());
+        let (avatar, banner) = (still_if_needed(&app, app.draft_avatar.clone()), still_if_needed(&app, app.draft_banner.clone()));
+        let look = userdata::Look {
+            accent2: if g.get_d_grad() { hex(g.get_d_accent2()) } else { String::new() },
+            font: g.get_d_font().to_string(),
+            frame: g.get_d_frame().to_string(),
+            plate: g.get_d_plate().to_string(),
+        }
+        .clean();
         let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
         let (bio, status, accent) = (g.get_d_bio().trim().to_string(), g.get_d_status().trim().to_string(), hex(g.get_d_accent()));
         let pronouns = g.get_d_pronouns().trim().to_string();
@@ -5580,6 +5780,7 @@ fn main() -> Result<(), slint::PlatformError> {
             p.accent_color = accent;
             p.avatar = avatar;
             p.banner = banner;
+            p.look = look;
             userdata::set_profile(d, p)
         });
         refresh(&ui, &mut app);

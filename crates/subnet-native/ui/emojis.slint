@@ -3,12 +3,14 @@ import { Icons, Icon } from "icons.slint";
 import { Input, Tip } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section } from "skit.slint";
+import { OwnEmoji } from "types.slint";
 
 // One of your emojis: hover shows its name and a bin to take it out.
 component OwnTile inherits Rectangle {
     in property <image> img;
     in property <string> name;
     in property <string> slug;
+    in property <bool> server;
     width: 64px;
     height: 64px;
     border-radius: 12px;
@@ -22,7 +24,7 @@ component OwnTile inherits Rectangle {
         x: parent.width - 24px; y: 2px; width: 22px; height: 22px; border-radius: 11px;
         background: bt.has-hover ? Theme.danger : #000000a0;
         Icon { x: 4px; y: 4px; d: Icons.close; size: 14px; tint: white; }
-        bt := TouchArea { mouse-cursor: pointer; clicked => { Ui.own-emoji-remove(slug); } }
+        bt := TouchArea { mouse-cursor: pointer; clicked => { if server { Ui.server-emoji-remove(slug); } else { Ui.own-emoji-remove(slug); } } }
     }
     if t.has-hover: Tip { x: (parent.width - self.width) / 2; y: -34px; text: ":" + name + ":"; }
 }
@@ -35,6 +37,7 @@ component HitTile inherits Rectangle {
     in property <bool> animated;
     in property <string> title;
     in property <string> slug;
+    in property <bool> server;
     property <float> ph: !loaded && !Theme.calm ? animation-tick() / 1ms : 0;
     width: 64px;
     height: 64px;
@@ -53,17 +56,21 @@ component HitTile inherits Rectangle {
         x: parent.width - 20px; y: 4px; width: 16px; height: 16px; border-radius: 8px; background: Theme.orbit;
         Icon { x: 2px; y: 2px; d: Icons.check; size: 12px; tint: white; }
     }
-    t := TouchArea { mouse-cursor: added ? default : pointer; clicked => { if !added { Ui.gg-add(slug); } } }
+    t := TouchArea { mouse-cursor: added ? default : pointer; clicked => { if server { Ui.server-emoji-add(slug); } else if !added { Ui.gg-add(slug); } } }
     if t.has-hover: Tip { x: (parent.width - self.width) / 2; y: -34px; text: added ? ":" + title + ": ist schon dabei" : ":" + title + ": hinzufügen"; }
 }
 
 export component EmojisPage inherits VerticalLayout {
+    // the emojis of the open server instead of your own
+    in property <bool> server;
+    property <[OwnEmoji]> list: server ? Ui.server-emojis : Ui.own-emojis;
+    property <int> limit: server ? 50 : Ui.emoji-limit;
     property <string> q;
     property <int> per-row: max(1, floor((self.width + 10px) / 74px));
     init => { if Ui.gg-hits.length == 0 && !Ui.gg-busy { Ui.gg-search(""); } }
     Section {
-        sid: "e-mine"; first: true; title: "Deine Emojis";
-        hint: "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht.";
+        sid: "e-mine"; first: true; title: server ? "Emojis des Servers" : "Deine Emojis";
+        hint: server ? "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server." : "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht.";
         HorizontalLayout {
             spacing: 12px;
             Rectangle {
@@ -72,26 +79,26 @@ export component EmojisPage inherits VerticalLayout {
                 background: Theme.line;
                 Rectangle {
                     x: 0;
-                    width: parent.width * min(1, Ui.own-emojis.length / max(1, Ui.emoji-limit));
+                    width: parent.width * min(1, list.length / max(1, limit));
                     border-radius: 4px;
                     background: @linear-gradient(90deg, #7c4dff 0%, #ff5fa2 100%);
                     animate width { duration: 300ms; easing: ease-out; }
                 }
             }
-            Text { text: Ui.own-emojis.length + " / " + Ui.emoji-limit; color: Theme.starlight; font-size: 13.5px; font-weight: 800; horizontal-stretch: 0; vertical-alignment: center; }
+            Text { text: list.length + " / " + limit; color: Theme.starlight; font-size: 13.5px; font-weight: 800; horizontal-stretch: 0; vertical-alignment: center; }
         }
         Rectangle { height: 14px; }
-        if Ui.own-emojis.length == 0: Rectangle {
+        if list.length == 0: Rectangle {
             height: 72px; border-radius: 14px; background: Theme.raised; border-width: 1px; border-color: Theme.line;
             Icon { x: 18px; y: 26px; d: Icons.smile; size: 20px; }
-            Text { x: 50px; height: parent.height; text: "Noch keine eigenen Emojis. Such dir unten welche aus."; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+            Text { x: 50px; height: parent.height; text: server ? "Der Server hat noch keine Emojis. Such unten welche aus." : "Noch keine eigenen Emojis. Such dir unten welche aus."; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
         }
-        if Ui.own-emojis.length > 0: Rectangle {
-            height: ceil(Ui.own-emojis.length / per-row) * 74px - 10px;
-            for e[i] in Ui.own-emojis: OwnTile {
+        if list.length > 0: Rectangle {
+            height: ceil(list.length / per-row) * 74px - 10px;
+            for e[i] in list: OwnTile {
                 x: mod(i, per-row) * 74px;
                 y: floor(i / per-row) * 74px;
-                img: e.img; name: e.name; slug: e.slug;
+                img: e.img; name: e.name; slug: e.slug; server: root.server;
             }
         }
     }
@@ -121,7 +128,7 @@ export component EmojisPage inherits VerticalLayout {
             for h[i] in Ui.gg-hits: HitTile {
                 x: mod(i, per-row) * 74px;
                 y: floor(i / per-row) * 74px;
-                img: h.img; loaded: h.loaded; added: h.added; animated: h.animated; title: h.title; slug: h.slug;
+                img: h.img; loaded: h.loaded; added: !server && h.added; server: root.server; animated: h.animated; title: h.title; slug: h.slug;
             }
         }
         Rectangle { height: 10px; }

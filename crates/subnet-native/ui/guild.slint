@@ -5,6 +5,7 @@ import { Modal, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { Segmented, Select, Card, Row } from "skit.slint";
 import { RoleItem, PermRow, ModMember, ChannelItem } from "types.slint";
+import { EmojisPage } from "emojis.slint";
 
 // Left navigation entry of a settings screen.
 component NavItem inherits Rectangle {
@@ -122,6 +123,7 @@ export component ServerSettings inherits Rectangle {
             NavItem { text: "Übersicht"; icon: Icons.info; tint: #5b8cff; on: Ui.ss-tab == "overview"; clicked => { Ui.ss-tab = "overview"; } }
             if Ui.can-manage-server && Ui.server-net: NavItem { text: "Netzwerk"; icon: Icons.globe; tint: #3ddc97; on: Ui.ss-tab == "network"; clicked => { Ui.ss-tab = "network"; } }
             if Ui.can-manage-server: NavItem { text: "AutoMod"; icon: Icons.bolt; tint: #ffb35c; on: Ui.ss-tab == "automod"; clicked => { Ui.ss-tab = "automod"; } }
+            if Ui.can-manage-server: NavItem { text: "Emojis"; icon: Icons.smile; tint: #ffd24d; count: Ui.server-emojis.length > 0 ? Ui.server-emojis.length : ""; on: Ui.ss-tab == "emojis"; clicked => { Ui.ss-tab = "emojis"; } }
             if Ui.can-manage-roles: NavItem { text: "Rollen"; icon: Icons.shield; tint: #8b6cff; count: Ui.roles.length; on: Ui.ss-tab == "roles"; clicked => { Ui.ss-tab = "roles"; } }
             NavItem { text: "Rechte erklärt"; icon: Icons.help; tint: #2ec4d6; on: Ui.ss-tab == "help"; clicked => { Ui.ss-tab = "help"; } }
             if Ui.can-mod || Ui.can-manage-roles: NavHead { text: "Leute"; }
@@ -154,6 +156,8 @@ export component ServerSettings inherits Rectangle {
             width: min(740px, parent.width - 60px);
             spacing: 0px;
             alignment: start;
+
+            if Ui.ss-tab == "emojis": EmojisPage { server: true; }
 
             // ---------------- overview
             if Ui.ss-tab == "overview": VerticalLayout {

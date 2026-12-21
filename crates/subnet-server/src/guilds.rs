@@ -243,14 +243,14 @@ pub async fn get(State(app): State<App>, headers: HeaderMap, Path(gid): Path<Str
     let id = me(&app.db, &headers).await?;
     let g = may(&app.db, &gid, &id, 0).await?;
     let r = sqlx::query("SELECT ver, verified, partner, listed, blurb, avatar_v, banner_v, open_key FROM guilds WHERE id = $1").bind(&gid).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Fehlt."))?;
-    let members = sqlx::query("SELECT m.account, a.username, a.display_name, a.avatar_v, a.accent, m.joined_at FROM guild_members m JOIN accounts a ON a.id = m.account WHERE m.guild = $1 ORDER BY m.joined_at")
+    let members = sqlx::query("SELECT m.account, a.username, a.display_name, a.avatar_v, a.accent, m.joined_at, a.look FROM guild_members m JOIN accounts a ON a.id = m.account WHERE m.guild = $1 ORDER BY m.joined_at")
         .bind(&gid)
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
     let people: Vec<Value> = members
         .iter()
-        .map(|m| json!({ "id": m.get::<String, _>(0), "username": m.get::<String, _>(1), "name": m.get::<String, _>(2), "avatar_v": m.get::<i64, _>(3), "accent": m.get::<String, _>(4), "joined": m.get::<i64, _>(5) }))
+        .map(|m| json!({ "id": m.get::<String, _>(0), "username": m.get::<String, _>(1), "name": m.get::<String, _>(2), "avatar_v": m.get::<i64, _>(3), "accent": m.get::<String, _>(4), "joined": m.get::<i64, _>(5), "look": serde_json::from_str::<Value>(&m.get::<String, _>(6)).unwrap_or(Value::Null) }))
         .collect();
     let bans = sqlx::query("SELECT b.account, COALESCE(a.display_name, ''), b.reason, b.created_at FROM guild_bans b LEFT JOIN accounts a ON a.id = b.account WHERE b.guild = $1")
         .bind(&gid)

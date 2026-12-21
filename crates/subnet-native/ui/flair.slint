@@ -1,0 +1,285 @@
+// How a profile can be dressed: fonts for the name, frames around the
+// picture, name plates behind the name and the banner with its gradient.
+import { Theme } from "theme.slint";
+
+export struct LookOption { id: string, name: string }
+
+export global Flair {
+    out property <[LookOption]> fonts: [
+        { id: "", name: "Standard" },
+        { id: "manrope", name: "Klar" },
+        { id: "bebas", name: "Plakat" },
+        { id: "orbitron", name: "Orbit" },
+        { id: "righteous", name: "Retro" },
+        { id: "bungee", name: "Block" },
+        { id: "monoton", name: "Neon" },
+        { id: "pixel", name: "Pixel" },
+        { id: "pacifico", name: "Welle" },
+        { id: "caveat", name: "Handschrift" },
+    ];
+    out property <[LookOption]> frames: [
+        { id: "", name: "Keiner" },
+        { id: "aura", name: "Aura" },
+        { id: "neon", name: "Neon" },
+        { id: "gold", name: "Gold" },
+        { id: "petals", name: "Blüten" },
+        { id: "flame", name: "Flamme" },
+        { id: "frost", name: "Frost" },
+        { id: "pixel", name: "Pixel" },
+        { id: "galaxy", name: "Galaxie" },
+    ];
+    out property <[LookOption]> plates: [
+        { id: "", name: "Keins" },
+        { id: "aurora", name: "Polarlicht" },
+        { id: "sunset", name: "Abendrot" },
+        { id: "ocean", name: "Tiefsee" },
+        { id: "sakura", name: "Kirschblüte" },
+        { id: "night", name: "Sternennacht" },
+        { id: "ember", name: "Glut" },
+    ];
+    pure public function family(id: string) -> string {
+        id == "manrope" ? "Manrope" : id == "bebas" ? "Bebas Neue" : id == "orbitron" ? "Orbitron" : id == "righteous" ? "Righteous"
+            : id == "bungee" ? "Bungee" : id == "monoton" ? "Monoton" : id == "pixel" ? "Press Start 2P" : id == "pacifico" ? "Pacifico"
+            : id == "caveat" ? "Caveat" : Theme.display
+    }
+    // fonts that are drawn small or large next to the others get a nudge
+    pure public function scale(id: string) -> float {
+        id == "pixel" ? 0.72 : id == "bebas" ? 1.18 : id == "caveat" ? 1.22 : id == "monoton" ? 0.9 : id == "orbitron" ? 0.92 : 1
+    }
+}
+
+// A picture that moves when it has frames (a GIF), else stands still.
+export component Moving inherits Rectangle {
+    in property <image> still;
+    in property <[image]> frames;
+    in property <int> ms: 100;
+    in property <ImageFit> fit: cover;
+    property <int> at: frames.length > 1 && !Theme.calm ? Math.mod(floor(animation-tick() / 1ms / max(20, ms)), frames.length) : 0;
+    Image { width: parent.width; height: parent.height; source: frames.length > 1 ? frames[at] : still; image-fit: fit; }
+}
+
+// The banner: their picture, or their colour, or a gradient of two colours.
+export component Banner inherits Rectangle {
+    in property <color> accent;
+    in property <color> accent2;
+    in property <bool> grad;
+    in property <bool> has-banner;
+    in property <image> banner;
+    in property <[image]> banim;
+    in property <int> banim-ms: 100;
+    clip: true;
+    background: grad ? @linear-gradient(120deg, accent 0%, accent2 100%) : @linear-gradient(135deg, accent.brighter(20%) 0%, accent.darker(40%) 100%);
+    if has-banner: Moving { width: parent.width; height: parent.height; still: banner; frames: banim; ms: banim-ms; }
+}
+
+// A frame around a round picture. Lay it over the picture: it is a bit larger
+// than `size` and centred on it.
+export component AvatarFrame inherits Rectangle {
+    in property <string> kind;
+    in property <length> size;
+    in property <bool> live: true;
+    property <float> t: live && !Theme.calm && kind != "" ? animation-tick() / 1ms : 0;
+    property <length> pad: size * 0.12;
+    property <length> s: size + pad * 2;
+    property <length> line: max(2px, size * 0.055);
+    width: s;
+    height: s;
+    // a soft glow that breathes
+    if kind == "aura": Rectangle {
+        property <float> b: 0.5 + 0.5 * Math.sin(t / 1400 * 1rad);
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line;
+        border-color: @linear-gradient(160deg, #b9a4ff 0%, #ff8fd0 100%);
+        drop-shadow-blur: size * (0.10 + 0.08 * b);
+        drop-shadow-color: #c78bff.with-alpha(0.45 + 0.35 * b);
+    }
+    if kind == "neon": Rectangle {
+        property <float> b: 0.5 + 0.5 * Math.sin(t / 900 * 1rad);
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line;
+        border-color: @linear-gradient(90deg, #ff3fb4 0%, #3fe7ff 100%);
+        drop-shadow-blur: size * 0.14;
+        drop-shadow-color: (b > 0.5 ? #ff3fb4 : #3fe7ff).with-alpha(0.55);
+        Rectangle {
+            x: line * 0.5; y: line * 0.5; width: parent.width - line; height: self.width; border-radius: self.width / 2;
+            border-width: 1px; border-color: #ffffff.with-alpha(0.35 + 0.3 * b);
+        }
+    }
+    if kind == "gold": Rectangle {
+        x: pad - line * 1.6; y: pad - line * 1.6; width: size + line * 3.2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line * 0.7;
+        border-color: @linear-gradient(140deg, #fff1b8 0%, #e0a92e 45%, #8a5a12 100%);
+        Rectangle {
+            x: line; y: line; width: parent.width - line * 2; height: self.width; border-radius: self.width / 2;
+            border-width: line * 0.45; border-color: #f7cf62;
+        }
+        // four gems that light up one after the other
+        for g[i] in [0, 1, 2, 3]: Rectangle {
+            property <float> a: i * 90deg / 1deg;
+            property <float> on: 0.5 + 0.5 * Math.sin((t / 700 - i * 1.6) * 1rad);
+            property <length> r: parent.width / 2;
+            x: r + r * Math.cos(a * 1deg) - line * 1.1;
+            y: r + r * Math.sin(a * 1deg) - line * 1.1;
+            width: line * 2.2; height: line * 2.2;
+            border-radius: line * 0.4;
+            transform-rotation: 45deg;
+            background: @linear-gradient(135deg, #ffffff 0%, i == 0 ? #ff5f8a : i == 1 ? #5fd4ff : i == 2 ? #7dff9c : #c08bff 100%);
+            drop-shadow-blur: line * 2 * on;
+            drop-shadow-color: #ffffff.with-alpha(0.7 * on);
+        }
+    }
+    if kind == "petals": Rectangle {
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line * 0.6;
+        border-color: #ffb3d1;
+        for p[i] in [0, 1, 2, 3, 4, 5, 6, 7]: Rectangle {
+            property <float> a: i * 45 + t / 120;
+            property <length> r: parent.width / 2;
+            x: r + r * Math.cos(a * 1deg) - line * 1.3;
+            y: r + r * Math.sin(a * 1deg) - line * 0.8;
+            width: line * 2.6; height: line * 1.6;
+            border-radius: line * 0.8;
+            transform-rotation: (a + 90) * 1deg;
+            background: Math.mod(i, 2) == 0 ? #ff8fbf : #ffd1e4;
+        }
+    }
+    if kind == "flame": Rectangle {
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line;
+        border-color: @linear-gradient(0deg, #ffcf3f 0%, #ff6a1f 55%, #c4161c 100%);
+        drop-shadow-blur: size * 0.12;
+        drop-shadow-color: #ff5a1f80;
+        // tongues of fire along the top half, each flickering on its own
+        for f[i] in [0, 1, 2, 3, 4, 5, 6]: Path {
+            property <float> a: 200 + i * 23;
+            property <float> h: 0.55 + 0.45 * Math.abs(Math.sin((t / 230 + i * 1.9) * 1rad));
+            property <length> r: parent.width / 2;
+            x: r + r * Math.cos(a * 1deg) - line * 1.2;
+            y: r + r * Math.sin(a * 1deg) - line * 3.4 * h;
+            width: line * 2.4; height: line * 3.6 * h;
+            viewbox-width: 24; viewbox-height: 36;
+            commands: "M12 0 C 16 10 24 16 22 26 C 20 33 15 36 12 36 C 8 36 3 33 2 26 C 0 17 9 12 12 0 Z";
+            fill: @linear-gradient(0deg, #ff6a1f 0%, #ffd35c 100%);
+            transform-rotation: (a + 90) * 1deg;
+        }
+    }
+    if kind == "frost": Rectangle {
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line * 0.8;
+        border-color: @linear-gradient(160deg, #ffffff 0%, #9fe6ff 50%, #4aa3ff 100%);
+        drop-shadow-blur: size * 0.08;
+        drop-shadow-color: #9fe6ff90;
+        for c[i] in [0, 1, 2, 3, 4, 5]: Path {
+            property <float> a: i * 60 - 90;
+            property <float> on: 0.55 + 0.45 * Math.sin((t / 1100 + i) * 1rad);
+            property <length> r: parent.width / 2;
+            x: r + r * Math.cos(a * 1deg) - line * 1.6;
+            y: r + r * Math.sin(a * 1deg) - line * 1.6;
+            width: line * 3.2; height: line * 3.2;
+            viewbox-width: 20; viewbox-height: 20;
+            commands: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z";
+            fill: #ffffff;
+            opacity: on;
+        }
+    }
+    if kind == "pixel": Rectangle {
+        // a stepped ring of little squares that light up in turn
+        property <int> n: 24;
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        for q[i] in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]: Rectangle {
+            property <float> a: i * 15;
+            property <length> r: parent.width / 2 - line * 0.5;
+            property <bool> lit: Math.mod(floor(t / 110), 24) == i || Math.mod(floor(t / 110) + 12, 24) == i;
+            x: round((r + line * 0.5 + r * Math.cos(a * 1deg) - line * 0.6) / 2px) * 2px;
+            y: round((r + line * 0.5 + r * Math.sin(a * 1deg) - line * 0.6) / 2px) * 2px;
+            width: line * 1.2; height: line * 1.2;
+            background: lit ? #d8ffb0 : Math.mod(i, 2) == 0 ? #3ddc6a : #24a84d;
+        }
+    }
+    if kind == "galaxy": Rectangle {
+        x: pad - line; y: pad - line; width: size + line * 2; height: self.width;
+        border-radius: self.width / 2;
+        border-width: line;
+        border-color: @linear-gradient(200deg, #3a1c8c 0%, #8b5cff 50%, #ff7ad9 100%);
+        drop-shadow-blur: size * 0.1;
+        drop-shadow-color: #8b5cff80;
+        for st[i] in [0, 1, 2, 3, 4]: Rectangle {
+            property <float> a: i * 72 + 20 + t / 400;
+            property <float> on: 0.5 + 0.5 * Math.sin((t / 500 + i * 2.3) * 1rad);
+            property <length> r: parent.width / 2 + line * 0.9;
+            x: parent.width / 2 + r * Math.cos(a * 1deg) - line * 0.5;
+            y: parent.width / 2 + r * Math.sin(a * 1deg) - line * 0.5;
+            width: line; height: line; border-radius: line / 2;
+            background: #ffffff;
+            opacity: on;
+            drop-shadow-blur: line * 2;
+            drop-shadow-color: #ffffff;
+        }
+    }
+}
+
+// A name plate: colour behind a name, strong on the right and fading out to
+// the left, so the name stays easy to read.
+export component NamePlate inherits Rectangle {
+    in property <string> kind;
+    in property <bool> live: true;
+    property <float> t: live && !Theme.calm && kind != "" ? animation-tick() / 1ms : 0;
+    border-radius: 8px;
+    clip: true;
+    property <float> drift: 0.5 + 0.5 * Math.sin(t / 2600 * 1rad);
+    if kind == "aurora": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #1fd1b2.with-alpha(0.25 + 0.15 * drift) 45%, #7c4dff.with-alpha(0.55) 100%);
+    }
+    if kind == "sunset": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #ff9a3c.with-alpha(0.30) 40%, #ff4f8b.with-alpha(0.45 + 0.1 * drift) 75%, #8b3cff.with-alpha(0.55) 100%);
+    }
+    if kind == "ocean": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #1f6fff.with-alpha(0.30) 50%, #0a2a6b.with-alpha(0.75) 100%);
+        Path {
+            x: parent.width * 0.35; width: parent.width * 0.65; height: parent.height;
+            viewbox-width: 200; viewbox-height: 40;
+            commands: "M0 " + (26 + 4 * Math.sin(t / 700 * 1rad)) + " C 30 " + (18 + 3 * drift) + " 60 32 100 24 C 140 16 170 30 200 22 L200 40 L0 40 Z";
+            fill: #3fd0ff38;
+        }
+    }
+    if kind == "sakura": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #ff9fc8.with-alpha(0.30) 50%, #ff6fae.with-alpha(0.50) 100%);
+        for p[i] in [0, 1, 2, 3, 4]: Rectangle {
+            property <float> k: Math.mod(t / 6000 + i * 0.2, 1);
+            x: parent.width * (0.98 - k * 0.6) - 4px;
+            y: parent.height * (0.15 + 0.7 * Math.mod(i * 0.37 + k * 0.5, 1));
+            width: 7px; height: 5px; border-radius: 3px;
+            transform-rotation: (k * 360) * 1deg;
+            background: #ffe1ee;
+            opacity: 0.8 * (1 - k);
+        }
+    }
+    if kind == "night": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #233a8a.with-alpha(0.45) 50%, #120b3a.with-alpha(0.85) 100%);
+        for s[i] in [0, 1, 2, 3, 4, 5]: Rectangle {
+            property <float> on: 0.4 + 0.6 * Math.abs(Math.sin((t / 900 + i * 1.7) * 1rad));
+            x: parent.width * (0.55 + Math.mod(i * 0.173, 0.42));
+            y: parent.height * Math.mod(0.2 + i * 0.29, 0.8);
+            width: 2px + Math.mod(i, 2) * 1px; height: self.width; border-radius: 1.5px;
+            background: white;
+            opacity: on;
+        }
+    }
+    if kind == "ember": Rectangle {
+        background: @linear-gradient(90deg, transparent 0%, #a3200f.with-alpha(0.35) 50%, #3a0905.with-alpha(0.8) 100%);
+        for s[i] in [0, 1, 2, 3, 4]: Rectangle {
+            property <float> k: Math.mod(t / 2400 + i * 0.23, 1);
+            x: parent.width * (0.62 + Math.mod(i * 0.21, 0.34)) + 6px * Math.sin((t / 400 + i) * 1rad);
+            y: parent.height * (1 - k) - 3px;
+            width: 3px; height: 3px; border-radius: 1.5px;
+            background: k < 0.5 ? #ffd35c : #ff7a2f;
+            opacity: 1 - k;
+        }
+    }
+}

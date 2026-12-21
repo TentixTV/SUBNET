@@ -3,6 +3,7 @@ import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
+import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
 import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip, NameCopy } from "widgets.slint";
@@ -102,8 +103,10 @@ export component FriendRow inherits Rectangle {
     border-radius: 10px;
     background: t.has-hover ? Theme.hover : transparent;
     t := TouchArea { mouse-cursor: pointer; clicked => { if f.state == "friend" { Ui.open-dm(f.id); } } }
+    if f.plate != "": NamePlate { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; kind: f.plate; live: t.has-hover; }
     Rectangle { x: 10px; y: 0; width: parent.width - 20px; height: 1px; background: t.has-hover ? transparent : Theme.line; }
     Avatar { x: 12px; y: 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; under: Theme.main; has-image: f.has-image; image: f.img; }
+    if f.frame != "": AvatarFrame { x: 12px - 36px * 0.12; y: 13px - 36px * 0.12; size: 36px; kind: f.frame; live: t.has-hover; }
     Text { x: 60px; y: 12px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
     Text { x: 60px + nm.width + 6px; y: 13px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
     nm := Text { visible: false; text: f.name; font-size: 15px; font-weight: 700; }
@@ -144,7 +147,9 @@ component MemberRow inherits Rectangle {
             }
         }
     }
+    if m.plate != "": NamePlate { kind: m.plate; live: t.has-hover; }
     Avatar { x: 8px; y: 6px; size: 32px; name: m.initials; accent: m.accent; presence: m.presence; ring: t.has-hover ? Theme.hover : Theme.side; has-image: m.has-image; image: m.img; }
+    if m.frame != "": AvatarFrame { x: 8px - 32px * 0.12; y: 6px - 32px * 0.12; size: 32px; kind: m.frame; live: t.has-hover; }
     Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: min(nm.preferred-width + 1px, parent.width - 58px); text: m.name; color: m.has-role-color ? m.role-color : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
     nm := Text { visible: false; text: m.name; font-size: 14px; font-weight: 700; }
     if m.act-kind != "" || m.status != "": Text {
@@ -217,14 +222,14 @@ export component UserCard inherits Rectangle {
     col := VerticalLayout {
         Rectangle {
             height: 108px;
-            background: @linear-gradient(160deg, f.accent.brighter(25%) 0%, f.accent.darker(25%) 100%);
-            if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
+            Banner { accent: f.accent; accent2: f.accent2; grad: f.grad; has-banner: f.has-banner; banner: f.banner; banim: f.banim; banim-ms: f.banim-ms; }
         }
         Rectangle {
             height: 54px;
             Rectangle {
                 x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
-                Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; }
+                Avatar { x: 5px; y: 5px; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.float; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
+                if f.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: f.frame; }
             }
             if f.status != "": BubbleTail { x: 114px; y: 6px; z: 3; }
             if f.status != "": Rectangle {
@@ -247,7 +252,7 @@ export component UserCard inherits Rectangle {
             padding: 18px;
             padding-top: 0px;
             spacing: 4px;
-            Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 20px; wrap: word-wrap; }
+            Text { text: f.name; color: Theme.starlight; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; }
             HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; } if f.test: Text { text: "  •  Testfreund"; color: Theme.starlight; font-size: 14px; } }
             if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 4px; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
             Rectangle { height: 6px; }
@@ -308,9 +313,9 @@ export component DmProfile inherits Rectangle {
             spacing: 0px;
             Rectangle {
                 height: 120px;
-                background: @linear-gradient(135deg, f.accent.brighter(20%) 0%, f.accent.darker(30%) 100%);
-                if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
-                Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
+                Banner { height: 120px; accent: f.accent; accent2: f.accent2; grad: f.grad; has-banner: f.has-banner; banner: f.banner; banim: f.banim; banim-ms: f.banim-ms; }
+                Avatar { x: 16px; y: 66px; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
+                if f.frame != "": AvatarFrame { x: 16px - 84px * 0.12; y: 66px - 84px * 0.12; size: 84px; kind: f.frame; }
             }
             if f.status != "": Rectangle {
                 height: 0px;
@@ -323,7 +328,7 @@ export component DmProfile inherits Rectangle {
                 HorizontalLayout {
                     alignment: start;
                     spacing: 6px;
-                    Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 21px; font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                    Text { text: f.name; color: Theme.starlight; font-family: Flair.family(f.font); font-size: 21px * Flair.scale(f.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
                     if !f.test: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
                 }
                 HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; tint: Theme.mist; font: 13.5px; } if f.test: Text { text: "  •  Testfreund"; color: Theme.mist; font-size: 13.5px; } }

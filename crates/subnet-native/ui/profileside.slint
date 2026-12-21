@@ -1,0 +1,226 @@
+// The left side of a big profile: banner, picture, name and what they tell
+// about themselves. The profile settings show the very same thing as preview.
+import { Handle } from "handle.slint";
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Avatar, Btn, NameCopy } from "widgets.slint";
+import { Ui } from "state.slint";
+import { FriendItem } from "types.slint";
+import { BadgeRow } from "badgerow.slint";
+import { BrandTile } from "brand.slint";
+import { Flair, Banner, AvatarFrame } from "flair.slint";
+
+// The tail of a thought bubble: a round bump grown out of its top-left edge and one
+// small dot further up toward the picture. Place it at the bubble's top-left corner.
+export component BubbleTail inherits Rectangle {
+    in property <color> fill: Theme.raised;
+    in property <color> edge: Theme.line-strong;
+    width: 0;
+    height: 0;
+    Rectangle { x: -4px; y: -16px; width: 10px; height: 10px; border-radius: 5px; background: fill; border-width: 1px; border-color: edge; }
+    Rectangle {
+        x: 9px; y: -10px; width: 18px; height: 11px;
+        clip: true;
+        Rectangle { x: 0; y: 0; width: 18px; height: 18px; border-radius: 9px; background: fill; border-width: 1px; border-color: edge; }
+    }
+}
+
+// The status note that floats next to the avatar, like a thought bubble.
+export component StatusBubble inherits Rectangle {
+    in property <string> text;
+    in property <length> max-w: 200px;
+    width: min(max-w, t.preferred-width + 24px);
+    // up to two lines, then "..."
+    height: min(t.preferred-height, 36px) + 16px;
+    border-radius: 14px;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 10px;
+    drop-shadow-color: #00000040;
+    t := Text { x: 12px; y: 8px; width: parent.width - 24px; height: parent.height - 16px; text: root.text; color: white; font-size: 13px; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
+    BubbleTail { x: 0; y: 0; }
+}
+
+export component Heading inherits Text {
+    color: Theme.mist;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+// Darkens on hover and says what a click does.
+component EditHint inherits Rectangle {
+    in property <bool> on;
+    in property <string> text;
+    in property <bool> round;
+    border-radius: round ? self.width / 2 : 0;
+    background: #000000;
+    opacity: on ? 0.55 : 0;
+    animate opacity { duration: Theme.fast; }
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        HorizontalLayout { alignment: center; Icon { d: round ? Icons.camera : Icons.image; size: 18px; tint: white; } }
+        Text { text: root.text; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; }
+    }
+}
+
+export component ProfileSide inherits Rectangle {
+    in property <FriendItem> f;
+    // the settings preview: same look, nothing to click
+    in property <bool> preview;
+    // your own profile: banner and picture change on click
+    in property <bool> editable;
+    callback pick-avatar();
+    callback pick-banner();
+    // what the preview shows before it is saved
+    in property <string> name: f.name;
+    in property <string> bio: f.bio;
+    in property <string> status: f.status;
+    in property <string> pronouns;
+    in property <color> accent: f.accent;
+    in property <color> accent2: f.accent2;
+    in property <bool> grad: f.grad;
+    in property <string> font: f.font;
+    in property <string> frame: f.frame;
+    in property <bool> has-image: f.has-image;
+    in property <image> img: f.img;
+    in property <[image]> anim: f.anim;
+    in property <int> anim-ms: f.anim-ms;
+    in property <bool> has-banner: f.has-banner;
+    in property <image> banner: f.banner;
+    in property <[image]> banim: f.banim;
+    in property <int> banim-ms: f.banim-ms;
+    property <string> note-text: f.note;
+    property <bool> note-dirty;
+    width: 340px;
+    background: Theme.rail;
+    // the note saves a moment after you stop typing
+    saver := Timer {
+        interval: 700ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if note-dirty { note-dirty = false; Ui.dm-action(f.id, "note", note-text); }
+        }
+    }
+    Banner {
+        y: 0;
+        height: 128px;
+        accent: root.accent; accent2: root.accent2; grad: root.grad;
+        has-banner: root.has-banner; banner: root.banner; banim: root.banim; banim-ms: root.banim-ms;
+        if editable: EditHint { on: bt.has-hover; text: "Banner ändern"; }
+        bt := TouchArea { enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { root.pick-banner(); } }
+    }
+    Rectangle {
+        x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
+        background: Theme.rail;
+        Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: root.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: root.has-image; image: root.img; frames: root.anim; ms: root.anim-ms; }
+        if frame != "": AvatarFrame { x: 6px - 92px * 0.12; y: 6px - 92px * 0.12; size: 92px; kind: root.frame; }
+        if editable: EditHint { x: 6px; y: 6px; width: 92px; height: 92px; round: true; on: at.has-hover; text: "Ändern"; }
+        at := TouchArea { x: 6px; y: 6px; width: 92px; height: 92px; enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { root.pick-avatar(); } }
+    }
+    if status != "": StatusBubble { x: 136px; y: 132px; text: status; max-w: parent.width - 150px; }
+    Flickable {
+        y: 188px;
+        height: parent.height - 188px;
+        viewport-height: lc.preferred-height;
+        lc := VerticalLayout {
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 20px;
+            spacing: 4px;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 6px;
+                Text { text: root.name; color: Theme.starlight; font-family: Flair.family(root.font); font-size: 23px * Flair.scale(root.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                if !preview: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 6px;
+                Handle { text: "@" + f.username; id: f.id; tint: Theme.mist; font: 13.5px; }
+                if pronouns != "": Text { text: "·  " + pronouns; color: Theme.mist; font-size: 13.5px; vertical-alignment: center; }
+                if f.nickname != "": Text { text: "  ·  von dir „" + f.nickname + "“ genannt"; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            }
+            if f.badges.length > 0: Rectangle { height: 4px; }
+            if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
+            Rectangle { height: 10px; }
+            if !preview && f.state == "member": Btn { icon: Icons.user; text: "Freundschaftsanfrage senden"; clicked => { Ui.add-friend(f.username); } }
+            if !preview && f.state == "member" && Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 12.5px; wrap: word-wrap; }
+            if !preview && !f.me && f.state != "member": HorizontalLayout {
+                spacing: 8px;
+                Btn { icon: Icons.chat; text: "Nachricht"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); } }
+                Btn { kind: "ghost"; icon: Icons.phone; text: "Anrufen"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); Ui.start-call(false); } }
+            }
+            if f.me: HorizontalLayout {
+                alignment: start;
+                Btn { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { if !preview { Ui.pv-open = false; Ui.settings-section = "profile"; Ui.overlay = "settings"; } } }
+            }
+            Rectangle { height: 14px; }
+            Rectangle {
+                height: facts.preferred-height;
+                border-radius: 12px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: Theme.line;
+                facts := VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+                    if bio != "": VerticalLayout {
+                        spacing: 4px;
+                        Heading { text: "Über mich"; }
+                        StyledText { text: Ui.rich(bio); default-color: Theme.starlight; default-font-size: 13.5px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
+                    }
+                    HorizontalLayout {
+                        spacing: 18px;
+                        if f.joined != "": VerticalLayout {
+                            spacing: 3px;
+                            Heading { text: "Mitglied seit"; }
+                            Text { text: f.joined; color: Theme.starlight; font-size: 13.5px; }
+                        }
+                        if !f.me && f.state == "friend" && f.since != "": VerticalLayout {
+                            spacing: 3px;
+                            Heading { text: "Befreundet seit"; }
+                            Text { text: f.since; color: Theme.starlight; font-size: 13.5px; }
+                        }
+                        Rectangle { }
+                    }
+                }
+            }
+            if f.conns.length > 0: Rectangle { height: 12px; }
+            if f.conns.length > 0: Heading { text: "Verknüpfungen"; }
+            if f.conns.length > 0: VerticalLayout {
+                spacing: 6px;
+                for c in f.conns: Rectangle {
+                    height: 44px;
+                    border-radius: 10px;
+                    background: ct.has-hover && c.url != "" ? Theme.hover : Theme.raised;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    BrandTile { x: 8px; y: 8px; size: 28px; service: c.service; }
+                    Text { x: 46px; y: 6px; width: parent.width - 80px; text: c.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
+                    Text { x: 46px; y: 24px; text: c.label; color: Theme.mist; font-size: 11.5px; }
+                    if c.url != "": Icon { x: parent.width - 28px; y: 14px; d: Icons.link; size: 15px; tint: Theme.mist; }
+                    ct := TouchArea { mouse-cursor: c.url != "" && !preview ? pointer : default; clicked => { if c.url != "" && !preview { Ui.open-link(c.url); } } }
+                }
+            }
+            if !preview && f.state == "friend" && !f.me: Rectangle { height: 12px; }
+            if !preview && f.state == "friend" && !f.me: Heading { text: "Notiz (nur für dich sichtbar)"; }
+            if !preview && f.state == "friend" && !f.me: Rectangle {
+                height: max(64px, note.preferred-height + 20px);
+                border-radius: 10px;
+                background: Theme.raised;
+                border-width: 1px;
+                border-color: note.has-focus ? Theme.orbit : Theme.line;
+                if note-text == "": Text { x: 12px; y: 10px; text: "Klick hier, um eine Notiz zu schreiben"; color: Theme.mist-dim; font-size: 13px; }
+                note := TextInput {
+                    x: 12px; y: 10px; width: parent.width - 24px;
+                    text <=> note-text;
+                    color: Theme.starlight; font-size: 13px; wrap: word-wrap; single-line: false;
+                    edited => { note-dirty = true; saver.running = false; saver.running = true; }
+                }
+            }
+        }
+    }
+}

@@ -5,8 +5,10 @@ export struct VoicePerson { id: string, name: string, initials: string, accent: 
 export struct ChannelItem { people: [VoicePerson], id: string, name: string, voice: bool, unread: int, head: bool, cat: string, private: bool, muted: bool, collapsed: bool, hidden: bool, favorite: bool, pinned: bool, notify: string, mute-label: string }
 // One uplink: where it is linked, who holds it, when it can move again.
 export struct UplinkItem { id: string, server: string, linked: bool, since: string, free: string, can-move: bool, mine: bool, held: bool, who: string }
-export struct ReactItem { emoji: string, count: int, mine: bool }
+export struct ReactItem { emoji: string, count: int, mine: bool, gg: bool, img: image }
 export struct OwnEmoji { name: string, slug: string, img: image, animated: bool }
+// Your own emojis or a server's, with where the group starts in the picker.
+export struct EmojiPack { id: string, name: string, initials: string, color: color, has-icon: bool, icon: image, items: [OwnEmoji], top: float }
 export struct GgHit { slug: string, title: string, img: image, loaded: bool, animated: bool, added: bool }
 export struct MessageItem {
     // a call note: "missed" or "done", and what it says
@@ -115,7 +117,7 @@ export struct AdminUser {
 }
 
 // A game on a profile board, with a tile colour made from its name.
-export struct GameItem { name: string, initials: string, tone: color }
+export struct GameItem { name: string, initials: string, tone: color, has-art: bool, art: image }
 // One line of what someone did: playing, listening, when and how long.
 export struct HistItem { kind: string, name: string, detail: string, when: string, span: string }
 export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool, available: bool, url: string }
@@ -166,6 +168,17 @@ export struct FriendItem {
     // the colour of the highest coloured role in the open server
     has-role-color: bool,
     role-color: color,
+    // how the profile is dressed: banner gradient, name font, picture frame, name plate
+    grad: bool,
+    accent2: color,
+    font: string,
+    frame: string,
+    plate: string,
+    // a GIF picture and banner as frames (empty when they stand still)
+    anim: [image],
+    anim-ms: int,
+    banim: [image],
+    banim-ms: int,
 }
 // A bug report or idea from "Feedback & Bugs".
 export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string }

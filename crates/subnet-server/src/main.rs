@@ -108,6 +108,7 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS accent TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS board TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS shown TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS look TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
     reporter TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -228,6 +229,15 @@ struct Profile {
     connections: Value,
     /// Badges the app shows for itself: signed codes (anyone can check them) and subscription steps.
     shown: Value,
+    /// Banner gradient, name font, picture frame and name plate.
+    look: Value,
+}
+
+/// Keeps only a second colour and three short ids, so a look can carry nothing else.
+fn clean_look(v: &Value) -> Value {
+    let id = |k: &str| v[k].as_str().filter(|s| s.len() <= 24 && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')).unwrap_or("").to_string();
+    let c = v["accent2"].as_str().filter(|s| s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())).unwrap_or("");
+    json!({ "accent2": c, "font": id("font"), "frame": id("frame"), "plate": id("plate") })
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -289,7 +299,7 @@ async fn admin(db: &PgPool, headers: &HeaderMap) -> Result<String, (StatusCode, 
 
 async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
     let r = sqlx::query(
-        "SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio, badges, board, shown,
+        "SELECT id, username, display_name, created_at, avatar_v, banner_v, accent, bio, badges, board, shown, look,
             ('founder-friend' = ANY(badges)) OR (NOT ('founder' = ANY(badges)) AND EXISTS (
                 SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = accounts.id THEN f.b ELSE f.a END
                 WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges)))
@@ -299,7 +309,7 @@ async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
     .fetch_optional(db)
     .await
     .ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), founder_friend: r.get(11), connections: oauth::list(db, id, true).await })
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), look: serde_json::from_str(&r.get::<String, _>(11)).unwrap_or(Value::Null), founder_friend: r.get(12), connections: oauth::list(db, id, true).await })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -783,6 +793,13 @@ mod bug_tests {
     #[test]
     fn bug_hunter_steps() {
         assert_eq!([0, 2, 3, 9, 10, 19, 20, 99].map(super::bug_badge), [None, None, Some("bughunter1"), Some("bughunter1"), Some("bughunter2"), Some("bughunter2"), Some("bughunter3"), Some("bughunter3")]);
+    }
+
+    #[test]
+    fn looks_carry_only_ids_and_a_colour() {
+        let l = super::clean_look(&serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "<b>", "plate": "x".repeat(30), "extra": 1 }));
+        assert_eq!(l, serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "", "plate": "" }));
+        assert_eq!(super::clean_look(&serde_json::json!({ "accent2": "red" }))["accent2"], "");
     }
 }
 
@@ -1309,6 +1326,9 @@ struct ProfileText {
     bio: String,
     #[serde(default)]
     accent: String,
+    /// Left out by older apps: then the look stays as it is.
+    #[serde(default)]
+    look: Option<Value>,
 }
 
 async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<ProfileText>) -> Res {
@@ -1319,6 +1339,9 @@ async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<P
     }
     let accent = if p.accent.len() == 7 && p.accent.starts_with('#') { p.accent.clone() } else { String::new() };
     sqlx::query("UPDATE accounts SET bio = $2, accent = $3 WHERE id = $1").bind(&id).bind(p.bio.chars().take(190).collect::<String>()).bind(accent).execute(&app.db).await.map_err(db_fail)?;
+    if let Some(l) = &p.look {
+        sqlx::query("UPDATE accounts SET look = $2 WHERE id = $1").bind(&id).bind(clean_look(l).to_string()).execute(&app.db).await.map_err(db_fail)?;
+    }
     Ok(Json(json!({ "ok": true })))
 }
 

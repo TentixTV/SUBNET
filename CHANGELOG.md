@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-35-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-36-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.010**](docs/changelog/v0.4.010.md) | 21.12.2026 | Dein Profil, wie du es willst |
 | klein | [**v0.4.009**](docs/changelog/v0.4.009.md) | 20.12.2026 | 18 neue Abzeichen, und jedes lebt auf seine Art |
 | klein | [**v0.4.008**](docs/changelog/v0.4.008.md) | 20.12.2026 | Anrufe gehen wieder, und Emojis haben Farbe |
 | klein | [**v0.4.007**](docs/changelog/v0.4.007.md) | 19.12.2026 | Eine neue Pippa, Fiber-Abzeichen und viel flüssiger |
@@ -149,6 +150,30 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.010](docs/changelog/v0.4.010.md)
+
+### Dein Profil
+- Im offenen Profil klickst du direkt auf **Banner oder Bild**, um es zu ändern. Beim Drüberfahren wird es etwas dunkler.
+- Die Vorschau in den Einstellungen ist jetzt **genau dein echtes Profil**, mit allem, was andere sehen.
+- Die Profilfarbe färbt dein **Banner**, nicht mehr den Kreis hinter dem Bild. Mit einer zweiten Farbe wird es ein **Verlauf**. Fertige Designs fürs Banner kommen bald.
+
+### Rahmen und Namensschilder
+- **8 Rahmen** fürs Profilbild: Aura, Neon, Gold, Blüten, Flamme, Frost, Pixel und Galaxie. Jeder bewegt sich.
+- **6 Namensschilder** hinter deinem Namen: Polarlicht, Abendrot, Tiefsee, Kirschblüte, Sternennacht und Glut.
+- Beides siehst du unten links, in der Freundesliste und in der Mitgliederliste eines Servers.
+
+### GIFs
+- Mit **Fiber** bewegen sich GIFs als Profilbild und Banner.
+- Ohne Fiber bleibt vom GIF das erste Bild stehen.
+
+### Emojis
+- Server können jetzt **bis zu 50 eigene Emojis** von emoji.gg haben. Du stellst sie in den Servereinstellungen unter Emojis ein.
+- Die Emoji-Auswahl hat links eine Leiste mit deinen Emojis und deinen Servern. Ein weißer Strich zeigt, wo du gerade bist, und die Leiste läuft mit.
+- Mit deinen eigenen Emojis und denen deiner Server kannst du jetzt auch **reagieren**.
+
+### Spiele
+- Spiele in deinem Board und in deiner Aktivität zeigen jetzt **das Bild vom Spiel**.
 
 ## [v0.4.009](docs/changelog/v0.4.009.md)
 

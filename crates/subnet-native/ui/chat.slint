@@ -220,22 +220,44 @@ component Picker inherits Rectangle {
             edited(q) => { Ui.emoji-search(q); }
             init => { self.grab(); }
         }
-        // categories
-        Rectangle {
+        // your emoji groups and servers, then the categories; a white stripe marks where you are
+        rail := Flickable {
             x: 0; y: 52px; width: 52px; height: parent.height - 52px - 50px;
-            background: Theme.rail;
-            VerticalLayout {
+            viewport-height: rl.preferred-height;
+            Rectangle { background: Theme.rail; height: max(parent.height, rl.preferred-height); }
+            rl := VerticalLayout {
                 padding-top: 6px;
+                padding-bottom: 6px;
                 alignment: start;
+                for p in Ui.emoji-packs: Rectangle {
+                    height: 42px;
+                    property <bool> cur: eq == "" && grid.content-y <= -p.top * 1px + 20px && grid.content-y > -p.top * 1px - (Math.ceil(p.items.length / 9) * 40px + 40px) + 20px;
+                    changed cur => { if cur { rail.viewport-y = max(min(0px, rail.height / 2 - self.y - 21px), min(0px, rail.height - rail.viewport-height)); } }
+                    Rectangle { x: 0; width: 4px; height: cur ? 24px : (pa.has-hover ? 10px : 0px); border-radius: 2px; background: white; animate height { duration: Theme.fast; } }
+                    Rectangle {
+                        x: 9px; width: 34px; height: 34px; border-radius: cur || pa.has-hover ? 11px : 17px;
+                        background: p.id == "mine" ? Theme.raised : p.color;
+                        clip: true;
+                        animate border-radius { duration: Theme.fast; }
+                        if p.id == "mine": Icon { d: Icons.star; size: 17px; tint: cur ? Theme.starlight : Theme.mist; }
+                        if p.id != "mine" && !p.has-icon: Text { text: p.initials; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                        if p.has-icon: Image { width: parent.width; height: parent.height; source: p.icon; image-fit: cover; }
+                    }
+                    pa := TouchArea { mouse-cursor: pointer; clicked => { eq = ""; Ui.emoji-search(""); grid.content-y = -min(p.top * 1px, max(0px, grid.content-height - grid.height)); } }
+                }
+                if Ui.emoji-packs.length > 0: Rectangle { height: 9px; Rectangle { x: 12px; width: 28px; height: 1px; background: Theme.line-strong; } }
                 for c in Ui.emoji-cats: Rectangle {
                     height: 38px;
-                    property <bool> cur: grid.content-y <= -c.top * 1px + 20px && grid.content-y > -c.top * 1px - (Math.ceil(c.items.length / 9) * 40px + 40px) + 20px;
+                    property <float> at: Ui.emoji-packs-h + c.top;
+                    property <bool> cur: eq == "" && grid.content-y <= -at * 1px + 20px && grid.content-y > -at * 1px - (Math.ceil(c.items.length / 9) * 40px + 40px) + 20px;
+                    changed cur => { if cur { rail.viewport-y = max(min(0px, rail.height / 2 - self.y - 19px), min(0px, rail.height - rail.viewport-height)); } }
+                    Rectangle { x: 0; width: 4px; height: cur ? 20px : 0px; border-radius: 2px; background: white; animate height { duration: Theme.fast; } }
                     Rectangle {
-                        width: 36px; height: 34px; border-radius: 9px;
+                        x: 8px; width: 36px; height: 34px; border-radius: 9px;
                         background: ca.has-hover ? Theme.hover : transparent;
-                        Icon { d: c.icon; size: 19px; tint: cur && eq == "" ? Theme.starlight : Theme.mist; }
+                        Icon { d: c.icon; size: 19px; tint: cur ? Theme.starlight : Theme.mist; }
                     }
-                    ca := TouchArea { mouse-cursor: pointer; clicked => { eq = ""; Ui.emoji-search(""); grid.content-y = -min(c.top * 1px, max(0px, grid.content-height - grid.height)); } }
+                    ca := TouchArea { mouse-cursor: pointer; clicked => { eq = ""; Ui.emoji-search(""); grid.content-y = -min(at * 1px, max(0px, grid.content-height - grid.height)); } }
                 }
             }
         }
@@ -263,26 +285,23 @@ component Picker inherits Rectangle {
             list := VerticalLayout {
                 visible: eq == "";
                 alignment: start;
-                if Ui.own-emojis.length > 0: Rectangle {
-                    height: 32px;
-                    HorizontalLayout {
-                        spacing: 6px;
-                        alignment: start;
-                        Icon { y: 9px; d: Icons.star; size: 14px; tint: Theme.mist; }
-                        Text { text: "Deine Emojis"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+                for p in Ui.emoji-packs: VerticalLayout {
+                    Rectangle {
+                        height: 32px;
+                        Text { width: parent.width; text: p.name; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; overflow: elide; }
                     }
-                }
-                if Ui.own-emojis.length > 0: Rectangle {
-                    height: Math.ceil(Ui.own-emojis.length / 9) * 40px + 8px;
-                    for oe[i] in Ui.own-emojis: Rectangle {
-                        x: Math.mod(i, 9) * 40px; y: Math.floor(i / 9) * 40px; width: 40px; height: 40px;
-                        border-radius: 8px;
-                        background: oa.has-hover ? Theme.hover : transparent;
-                        Image { width: oa.has-hover ? 32px : 28px; height: self.width; source: oe.img; image-fit: contain; animate width { duration: Theme.fast; easing: ease-out; } }
-                        oa := TouchArea {
-                            mouse-cursor: pointer;
-                            changed has-hover => { if self.has-hover { hover-e = ""; hover-name = oe.name; } }
-                            clicked => { Ui.send("emoji:" + oe.slug); Ui.gif-open = false; }
+                    Rectangle {
+                        height: Math.ceil(p.items.length / 9) * 40px + 8px;
+                        for oe[i] in p.items: Rectangle {
+                            x: Math.mod(i, 9) * 40px; y: Math.floor(i / 9) * 40px; width: 40px; height: 40px;
+                            border-radius: 8px;
+                            background: oa.has-hover ? Theme.hover : transparent;
+                            Image { width: oa.has-hover ? 32px : 28px; height: self.width; source: oe.img; image-fit: contain; animate width { duration: Theme.fast; easing: ease-out; } }
+                            oa := TouchArea {
+                                mouse-cursor: pointer;
+                                changed has-hover => { if self.has-hover { hover-e = ""; hover-name = oe.name; } }
+                                clicked => { Ui.send("emoji:" + oe.slug); Ui.gif-open = false; }
+                            }
                         }
                     }
                 }
@@ -554,7 +573,8 @@ component MessageRow inherits Rectangle {
                                 padding-left: 9px;
                                 padding-right: 10px;
                                 spacing: 6px;
-                                Text { text: r.emoji; font-size: 15px; vertical-alignment: center; }
+                                if !r.gg: Text { text: r.emoji; font-size: 15px; vertical-alignment: center; }
+                                if r.gg: Image { y: 5px; width: 18px; height: 18px; source: r.img; image-fit: contain; }
                                 Text { text: r.count; color: r.mine ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 800; vertical-alignment: center; }
                             }
                             rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(m.id, r.emoji); } }

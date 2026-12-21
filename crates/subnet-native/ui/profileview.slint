@@ -7,7 +7,7 @@ import { FriendItem, AccItem, GameItem, HistItem } from "types.slint";
 import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
 import { BrandTile } from "brand.slint";
-import { StatusBubble } from "profile.slint";
+import { ProfileSide, Heading } from "profileside.slint";
 
 component Tab inherits Rectangle {
     in property <string> key;
@@ -33,16 +33,13 @@ component GameTile inherits Rectangle {
     Rectangle {
         x: 6px; y: 6px; width: tile; height: tile; border-radius: 10px;
         background: @linear-gradient(140deg, g.tone.brighter(30%) 0%, g.tone 60%, g.tone.darker(35%) 100%);
-        Text { text: g.initials; color: white; font-family: Theme.display; font-size: tile * 0.36; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        clip: true;
+        if !g.has-art: Text { text: g.initials; color: white; font-family: Theme.display; font-size: tile * 0.36; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        if g.has-art: Image { width: parent.width; height: parent.height; source: g.art; image-fit: cover; }
     }
     Text { x: tile + 16px; width: parent.width - tile - 24px; height: parent.height; text: g.name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; overflow: elide; }
 }
 
-component Heading inherits Text {
-    color: Theme.mist;
-    font-size: 12.5px;
-    font-weight: 800;
-}
 
 component PersonRow inherits Rectangle {
     in property <AccItem> a;
@@ -81,8 +78,6 @@ component Empty inherits VerticalLayout {
 export component ProfileView inherits Rectangle {
     property <FriendItem> f: Ui.pv;
     property <float> pop: 0;
-    property <string> note-text: f.note;
-    property <bool> note-dirty;
     init => { pop = 1; }
     animate pop { duration: Theme.calm ? 0ms : 200ms; easing: ease-out; }
     background: #000000b0;
@@ -93,15 +88,6 @@ export component ProfileView inherits Rectangle {
         key-pressed(e) => {
             if e.text == Key.Escape { Ui.pv-open = false; return accept; }
             return reject;
-        }
-    }
-    // the note saves a moment after you stop typing
-    saver := Timer {
-        interval: 700ms;
-        running: false;
-        triggered => {
-            self.running = false;
-            if note-dirty { note-dirty = false; Ui.dm-action(f.id, "note", note-text); }
         }
     }
     box := Rectangle {
@@ -119,125 +105,13 @@ export component ProfileView inherits Rectangle {
         TouchArea { }
 
         // ---------------------------------------------------------------- left
-        left := Rectangle {
+        left := ProfileSide {
             x: 0; y: 0;
-            width: 340px;
             height: parent.height;
-            background: Theme.rail;
-            // banner, or a soft wash in their colour
-            Rectangle {
-                y: 0;
-                height: 128px;
-                background: @linear-gradient(135deg, f.accent.brighter(20%) 0%, f.accent.darker(40%) 100%);
-                clip: true;
-                if f.has-banner: Image { width: parent.width; height: parent.height; source: f.banner; image-fit: cover; }
-            }
-            Rectangle {
-                x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
-                background: Theme.rail;
-                Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.rail; under: Theme.rail; has-image: f.has-image; image: f.img; }
-            }
-            if f.status != "": StatusBubble { x: 136px; y: 132px; text: f.status; max-w: parent.width - 150px; }
-            Flickable {
-                y: 188px;
-                height: parent.height - 188px;
-                viewport-height: lc.preferred-height;
-                lc := VerticalLayout {
-                    padding-left: 20px;
-                    padding-right: 20px;
-                    padding-bottom: 20px;
-                    spacing: 4px;
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 6px;
-                        Text { text: f.name; color: Theme.starlight; font-family: Theme.display; font-size: 23px; font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
-                        VerticalLayout { alignment: center; NameCopy { username: f.username; } }
-                    }
-                    HorizontalLayout {
-                        alignment: start;
-                        Handle { text: "@" + f.username; id: f.id; tint: Theme.mist; font: 13.5px; }
-                        if f.nickname != "": Text { text: "  ·  von dir „" + f.nickname + "“ genannt"; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
-                    }
-                    if f.badges.length > 0: Rectangle { height: 4px; }
-                    if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
-                    Rectangle { height: 10px; }
-                    if f.state == "member": Btn { icon: Icons.user; text: "Freundschaftsanfrage senden"; clicked => { Ui.add-friend(f.username); } }
-                    if f.state == "member" && Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 12.5px; wrap: word-wrap; }
-                    if !f.me && f.state != "member": HorizontalLayout {
-                        spacing: 8px;
-                        Btn { icon: Icons.chat; text: "Nachricht"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); } }
-                        Btn { kind: "ghost"; icon: Icons.phone; text: "Anrufen"; clicked => { Ui.pv-open = false; Ui.open-dm(f.id); Ui.start-call(false); } }
-                    }
-                    if f.me: HorizontalLayout {
-                        alignment: start;
-                        Btn { icon: Icons.edit; text: "Profil bearbeiten"; clicked => { Ui.pv-open = false; Ui.settings-section = "profile"; Ui.overlay = "settings"; } }
-                    }
-                    Rectangle { height: 14px; }
-                    Rectangle {
-                        height: facts.preferred-height;
-                        border-radius: 12px;
-                        background: Theme.raised;
-                        border-width: 1px;
-                        border-color: Theme.line;
-                        facts := VerticalLayout {
-                            padding: 14px;
-                            spacing: 10px;
-                            if f.bio != "": VerticalLayout {
-                                spacing: 4px;
-                                Heading { text: "Über mich"; }
-                                StyledText { text: Ui.rich(f.bio); default-color: Theme.starlight; default-font-size: 13.5px; link-color: Theme.link; link-clicked(url) => { Ui.open-link(url); } }
-                            }
-                            HorizontalLayout {
-                                spacing: 18px;
-                                if f.joined != "": VerticalLayout {
-                                    spacing: 3px;
-                                    Heading { text: "Mitglied seit"; }
-                                    Text { text: f.joined; color: Theme.starlight; font-size: 13.5px; }
-                                }
-                                if !f.me && f.state == "friend" && f.since != "": VerticalLayout {
-                                    spacing: 3px;
-                                    Heading { text: "Befreundet seit"; }
-                                    Text { text: f.since; color: Theme.starlight; font-size: 13.5px; }
-                                }
-                                Rectangle { }
-                            }
-                        }
-                    }
-                    if f.conns.length > 0: Rectangle { height: 12px; }
-                    if f.conns.length > 0: Heading { text: "Verknüpfungen"; }
-                    if f.conns.length > 0: VerticalLayout {
-                        spacing: 6px;
-                        for c in f.conns: Rectangle {
-                            height: 44px;
-                            border-radius: 10px;
-                            background: ct.has-hover && c.url != "" ? Theme.hover : Theme.raised;
-                            border-width: 1px;
-                            border-color: Theme.line;
-                            BrandTile { x: 8px; y: 8px; size: 28px; service: c.service; }
-                            Text { x: 46px; y: 6px; width: parent.width - 80px; text: c.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
-                            Text { x: 46px; y: 24px; text: c.label; color: Theme.mist; font-size: 11.5px; }
-                            if c.url != "": Icon { x: parent.width - 28px; y: 14px; d: Icons.link; size: 15px; tint: Theme.mist; }
-                            ct := TouchArea { mouse-cursor: c.url != "" ? pointer : default; clicked => { if c.url != "" { Ui.open-link(c.url); } } }
-                        }
-                    }
-                    if f.state == "friend" && !f.me: Rectangle { height: 12px; }
-                    if f.state == "friend" && !f.me: Heading { text: "Notiz (nur für dich sichtbar)"; }
-                    if f.state == "friend" && !f.me: Rectangle {
-                        height: max(64px, note.preferred-height + 20px);
-                        border-radius: 10px;
-                        background: Theme.raised;
-                        border-width: 1px;
-                        border-color: note.has-focus ? Theme.orbit : Theme.line;
-                        if note-text == "": Text { x: 12px; y: 10px; text: "Klick hier, um eine Notiz zu schreiben"; color: Theme.mist-dim; font-size: 13px; }
-                        note := TextInput {
-                            x: 12px; y: 10px; width: parent.width - 24px;
-                            text <=> note-text;
-                            color: Theme.starlight; font-size: 13px; wrap: word-wrap; single-line: false;
-                            edited => { note-dirty = true; saver.running = false; saver.running = true; }
-                        }
-                    }
-                }
-            }
+            f: root.f;
+            editable: f.me;
+            pick-avatar => { Ui.draft-reset(); Ui.draft-pick("avatar"); if Ui.d-media-dirty { Ui.save-profile(); Ui.pv = Ui.me-item; } }
+            pick-banner => { Ui.draft-reset(); Ui.draft-pick("banner"); if Ui.d-media-dirty { Ui.save-profile(); Ui.pv = Ui.me-item; } }
         }
 
         // --------------------------------------------------------------- right
@@ -280,12 +154,17 @@ export component ProfileView inherits Rectangle {
                         background: @linear-gradient(120deg, f.fav.tone.darker(20%) 0%, f.fav.tone.darker(65%) 100%);
                         border-width: 1px;
                         border-color: f.fav.tone.with-alpha(0.5);
+                        // the game's own picture fills the card, darkened toward the text
+                        if f.fav.has-art: Image { width: parent.width; height: parent.height; source: f.fav.art; image-fit: cover; }
+                        if f.fav.has-art: Rectangle { background: @linear-gradient(90deg, #000000d0 0%, #00000080 60%, #00000030 100%); }
                         Rectangle {
                             x: 18px; y: 18px; width: 74px; height: 74px; border-radius: 16px;
                             background: @linear-gradient(140deg, f.fav.tone.brighter(40%) 0%, f.fav.tone 70%);
                             drop-shadow-blur: 14px;
                             drop-shadow-color: #00000070;
-                            Text { text: f.fav.initials; color: white; font-family: Theme.display; font-size: 28px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            clip: true;
+                            if !f.fav.has-art: Text { text: f.fav.initials; color: white; font-family: Theme.display; font-size: 28px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            if f.fav.has-art: Image { width: parent.width; height: parent.height; source: f.fav.art; image-fit: cover; }
                         }
                         Text { x: 110px; y: 30px; width: parent.width - 126px; text: f.fav.name; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; overflow: elide; }
                         Text { x: 110px; y: 60px; text: "Lieblingsspiel von " + f.name; color: #ffffffb0; font-size: 13px; }

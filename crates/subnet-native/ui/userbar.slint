@@ -1,5 +1,6 @@
 import { ShardMark } from "marks.slint";
 import { BubbleTail } from "profile.slint";
+import { Flair, Banner, AvatarFrame, NamePlate } from "flair.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon } from "icons.slint";
@@ -10,8 +11,7 @@ import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
 import { MusicPanel, CallPanel, Soundboard } from "dock.slint";
 
-// Emoji for the status: the full set, searchable. Own server emojis join
-// here once servers can carry them.
+// Emoji for the status and for reactions: the full set, searchable, with your own and your servers' emojis.
 export component StatusEmojiPicker inherits Panel {
     in property <bool> allow-none: true;
     // also offer your own emojis (as "gg:" and their name)
@@ -39,19 +39,21 @@ export component StatusEmojiPicker inherits Panel {
     Flickable {
         x: 10px; y: 52px; width: parent.width - 20px; height: parent.height - 52px - 46px;
         content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height + own.preferred-height;
-        // your own emojis (from emoji.gg) first
+        // your own emojis and those of your servers (from emoji.gg) first
         own := VerticalLayout {
             visible: q == "" && with-own;
-            height: q == "" && with-own && Ui.own-emojis.length > 0 ? self.preferred-height : 0;
-            if Ui.own-emojis.length > 0: Text { height: 26px; text: "Deine Emojis"; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
-            Rectangle {
-                height: Math.ceil(Ui.own-emojis.length / 8) * 36px;
-                for oe[i] in Ui.own-emojis: Rectangle {
-                    x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
-                    border-radius: 8px;
-                    background: oa.has-hover ? Theme.hover : transparent;
-                    Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
-                    oa := TouchArea { mouse-cursor: pointer; clicked => { root.picked("gg:" + oe.slug); } }
+            height: q == "" && with-own && Ui.emoji-packs.length > 0 ? self.preferred-height : 0;
+            for p in Ui.emoji-packs: VerticalLayout {
+                Text { height: 26px; text: p.name; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                Rectangle {
+                    height: Math.ceil(p.items.length / 8) * 36px;
+                    for oe[i] in p.items: Rectangle {
+                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                        border-radius: 8px;
+                        background: oa.has-hover ? Theme.hover : transparent;
+                        Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
+                        oa := TouchArea { mouse-cursor: pointer; clicked => { root.picked("gg:" + oe.slug); } }
+                    }
                 }
             }
         }
@@ -187,6 +189,8 @@ export component UserBar inherits Rectangle {
             height: 48px;
             border-radius: 10px;
             background: me.has-hover || bar.chip || menu-open ? Theme.hover : transparent;
+            clip: true;
+            if Ui.me-item.plate != "": NamePlate { kind: Ui.me-item.plate; live: me.has-hover; }
         }
         me := TouchArea {
             width: parent.width - 158px;
@@ -202,6 +206,7 @@ export component UserBar inherits Rectangle {
             }
         }
         Avatar { x: 11px; y: 10px; name: Ui.initials; accent: Ui.accent; size: 38px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
+        if Ui.me-item.frame != "": AvatarFrame { x: 11px - 38px * 0.12; y: 10px - 38px * 0.12; size: 38px; kind: Ui.me-item.frame; live: me.has-hover; }
         HorizontalLayout {
             x: 60px; y: 11px; width: parent.width - 60px - 162px; height: 19px;
             spacing: 5px;
@@ -407,14 +412,14 @@ export component UserBar inherits Rectangle {
         pcol := VerticalLayout {
             Rectangle {
                 height: 84px;
-                background: @linear-gradient(160deg, Ui.accent.brighter(25%) 0%, Ui.accent.darker(25%) 100%);
-                if Ui.has-banner: Image { width: parent.width; height: parent.height; source: Ui.banner; image-fit: cover; }
+                Banner { accent: Ui.accent; accent2: Ui.me-item.accent2; grad: Ui.me-item.grad; has-banner: Ui.has-banner; banner: Ui.banner; banim: Ui.me-item.banim; banim-ms: Ui.me-item.banim-ms; }
             }
             Rectangle {
                 height: 54px;
                 Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: Theme.float;
-                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; }
+                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.float; frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
+                    if Ui.me-item.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: Ui.me-item.frame; }
                 }
                 // the little thought dots leading to the picture
                 BubbleTail { x: bub.x; y: bub.y; z: 3; edge: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong; }
@@ -465,7 +470,7 @@ export component UserBar inherits Rectangle {
                 padding-left: 18px;
                 padding-right: 18px;
                 spacing: 4px;
-                Text { text: Ui.display-name; color: Theme.starlight; font-family: Theme.display; font-weight: 700; font-size: 20px; }
+                Text { text: Ui.display-name; color: Theme.starlight; font-family: Flair.family(Ui.me-item.font); font-weight: 700; font-size: 20px * Flair.scale(Ui.me-item.font); }
                 HorizontalLayout {
                     spacing: 6px;
                     alignment: start;

@@ -20,6 +20,13 @@ use crate::net::{self, NetError};
 /// People seen in servers who are not friends: id -> (name, username, accent, picture version).
 pub static PEOPLE: Mutex<Option<HashMap<String, (String, String, String, i64)>>> = Mutex::new(None);
 
+/// Profile looks (banner gradient, font, frame, plate) of people seen in servers.
+pub static LOOKS: Mutex<Option<HashMap<String, subnet_core::userdata::Look>>> = Mutex::new(None);
+
+pub fn look_of(id: &str) -> Option<subnet_core::userdata::Look> {
+    LOOKS.lock().ok()?.as_ref()?.get(id).cloned()
+}
+
 pub fn person(id: &str) -> Option<(String, String, String, i64)> {
     PEOPLE.lock().ok()?.as_ref()?.get(id).cloned()
 }
@@ -144,6 +151,8 @@ pub fn apply_doc(local: &mut Server, doc: &Value, me: &str) {
     fresh.partner = local.partner;
     fresh.listed = local.listed;
     fresh.banner = local.banner.clone();
+    fresh.emojis.retain(|e| e.safe());
+    fresh.emojis.truncate(subnet_core::userdata::SERVER_EMOJI_MAX);
     if fresh.id.is_empty() {
         fresh.id = local.id.clone();
     }
@@ -226,6 +235,9 @@ pub fn fetch(token: &str, id: &str) -> Result<Full, NetError> {
         for m in v["members"].as_array().into_iter().flatten() {
             let mid = m["id"].as_str().unwrap_or_default().to_string();
             map.insert(mid.clone(), (m["name"].as_str().unwrap_or_default().into(), m["username"].as_str().unwrap_or_default().into(), m["accent"].as_str().unwrap_or_default().into(), m["avatar_v"].as_i64().unwrap_or(0)));
+            if let (Ok(l), Ok(mut looks)) = (serde_json::from_value::<subnet_core::userdata::Look>(m["look"].clone()), LOOKS.lock()) {
+                looks.get_or_insert_with(HashMap::new).insert(mid.clone(), l.clean());
+            }
             members.push(mid);
         }
     }
