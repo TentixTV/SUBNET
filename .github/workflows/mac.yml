@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths: [.github/workflows/mac.yml, scripts/mac-dmg.sh]
 
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -19,12 +23,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: |
           set -o pipefail
           cargo build -p subnet-native --release --message-format short 2>&1 | tee build.txt || {
-            grep -E "error|panicked" build.txt | head -9 | sed 's/^/::error::/'
+            grep -E "error(\[|:)|panicked" build.txt | head -9 | sed 's/^/::error::/'
             exit 1
           }
       - name: Pack
@@ -37,6 +41,7 @@ jobs:
           sleep 20
           if ! kill -0 $pid; then tail -5 run.txt | sed 's/^/::error::/'; exit 1; fi
           kill $pid
+          ls "$HOME/Library/Application Support/net.subnet.desktop" || { echo "::error::no data folder"; exit 1; }
           echo "::notice::SUBNET.dmg $(du -h target/mac/SUBNET.dmg | cut -f1), starts"
       - uses: actions/upload-artifact@v4
         with:

@@ -125,6 +125,7 @@ pub fn start(ui: &AppWindow) -> Option<Tray> {
     let tray = TrayIconBuilder::new().with_tooltip("SUBNET").with_icon(icon()?).build().ok()?;
     let menu = TrayMenu::new().ok()?;
     menu.set_version(ui.get_version());
+    #[cfg(windows)]
     menu.window().with_winit_window(|win| {
         use slint::winit_030::winit::platform::windows::WindowExtWindows;
         win.set_skip_taskbar(true);

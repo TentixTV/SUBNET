@@ -3779,6 +3779,11 @@ fn start_update_check(ui: &AppWindow, quiet: bool) {
 }
 
 fn main() -> Result<(), slint::PlatformError> {
+    // a Mac has no APPDATA, and an app opened from the Finder starts in "/", where it may not write
+    #[cfg(target_os = "macos")]
+    if let Some(home) = std::env::var_os("HOME") {
+        std::env::set_var("APPDATA", PathBuf::from(home).join("Library/Application Support"));
+    }
     updater::cleanup();
     let dir = app_dir();
     let accounts = AccountStore::open(&dir);
@@ -7158,7 +7163,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         match what.as_str() {
             "open-data" => {
-                let _ = std::process::Command::new("explorer").arg(&app.dir).spawn();
+                let _ = std::process::Command::new(if cfg!(windows) { "explorer" } else { "open" }).arg(&app.dir).spawn();
             }
             "copy-info" => {
                 let info = dev_info(&ui, &app);
