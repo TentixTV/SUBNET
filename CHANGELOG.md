@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-39-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-40-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.014**](docs/changelog/v0.4.014.md) | 21.12.2026 | Updates von selbst |
 | klein | [**v0.4.013**](docs/changelog/v0.4.013.md) | 21.12.2026 | Rubbeln wie echt |
 | klein | [**v0.4.012**](docs/changelog/v0.4.012.md) | 21.12.2026 | Fiber, Shop und Wunschliste |
 | klein | [**v0.4.011**](docs/changelog/v0.4.011.md) | 21.12.2026 | Große Momente |
@@ -153,6 +154,16 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.014](docs/changelog/v0.4.014.md)
+
+### Updates von selbst
+- Läuft SUBNET, schaut es alle **30 Minuten** nach einer neuen Version und lädt sie still im Hintergrund.
+- Ist sie fertig geladen, erscheint oben rechts ein **grünes Download-Zeichen**. Ein Klick, und SUBNET startet in der neuen Version neu. Beim Start wird wie bisher sofort aktualisiert.
+
+### Auf GitHub
+- Die Lizenz gibt es jetzt auch **auf Deutsch** ([LIZENZ](LIZENZ.md)). SUBNET gehört Sandro, und niemand sonst darf es kopieren, verändern oder weitergeben.
+- Neu: **[Verhaltensregeln](.github/CODE_OF_CONDUCT.md)**, **[Sicherheit](.github/SECURITY.md)** (wie man eine Lücke meldet) und **[Mitmachen](.github/CONTRIBUTING.md)** (Fehler melden, Ideen, Tester).
 
 ## [v0.4.013](docs/changelog/v0.4.013.md)
 

@@ -314,6 +314,17 @@ export component AppWindow inherits Window {
                     padding-right: 10px;
                     if Ui.s-dev-mode: TitleTool { icon: Icons.code; on: Ui.devtools-open; clicked => { Ui.inbox-open = false; Ui.devtools-open = !Ui.devtools-open; if Ui.devtools-open { Ui.dev-action("refresh"); } } }
                     TitleTool { icon: Icons.inbox; on: Ui.inbox-open; clicked => { Ui.devtools-open = false; Ui.inbox-open = !Ui.inbox-open; } }
+                    if Ui.update-ready != "": Rectangle {
+                        y: 4px; width: 32px; height: 28px; border-radius: 7px;
+                        background: ut.has-hover ? #23d18b30 : #23d18b18;
+                        Icon { d: Icons.download; size: 18px; tint: #23d18b; stroke-width: 2px; }
+                        ut := TouchArea { mouse-cursor: pointer; clicked => { Ui.update-now(); } }
+                        if ut.has-hover: Rectangle {
+                            x: parent.width - self.width; y: 34px; width: utl.preferred-width + 20px; height: 28px; border-radius: 7px;
+                            background: Theme.float; border-width: 1px; border-color: Theme.line-strong;
+                            utl := Text { x: 10px; height: parent.height; text: Ui.update-ready + " ist bereit. Klick zum Neustarten."; color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
+                        }
+                    }
                     TitleTool { icon: Icons.help; clicked => { Ui.open-url("https://github.com/TentixTV/SUBNET#readme"); } }
                     Rectangle { width: 1px; Rectangle { y: 9px; height: 18px; background: Theme.line-strong; } }
                 }

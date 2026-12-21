@@ -113,6 +113,9 @@ export global Ui {
     in-out property <string> test-risk;
     in-out property <string> test-reasons;
     in-out property <string> update-state: "idle";
+    // a newer version is loaded and waits: the green sign in the title bar
+    in-out property <string> update-ready;
+    callback update-now();
     in-out property <string> s-theme: "night";
     in-out property <string> s-language: "de";
     in-out property <string> s-time-format: "auto";

@@ -37,6 +37,10 @@ pub fn newer(remote: &str, local: &str) -> bool {
 
 /// What the server offers, if it is newer than this build.
 pub fn check(local: &str) -> Option<Latest> {
+    // the server only offers the Windows EXE
+    if !cfg!(windows) {
+        return None;
+    }
     let url = format!("{}/latest.json", base()?);
     let mut res = agent(6).get(&url).header("User-Agent", "SUBNET").call().ok()?;
     if res.status() != 200 {

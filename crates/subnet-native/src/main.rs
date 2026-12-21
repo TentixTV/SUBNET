@@ -3705,13 +3705,39 @@ fn center_window(ui: &AppWindow, w: f32, h: f32) {
     ui.window().set_size(slint::PhysicalSize::new(w, h));
 }
 
-/// Looks for a newer SUBNET in the background. When one exists the update
-/// screen comes up, loads it with a progress bar and restarts into it.
-fn start_update_check(ui: &AppWindow) {
+thread_local!(static UPDATE_EXE: RefCell<Option<std::path::PathBuf>> = const { RefCell::new(None) });
+static UPDATE_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Looks for a newer SUBNET in the background. At start the update screen comes up, loads it
+/// with a progress bar and restarts into it. While SUBNET runs (`quiet`) it loads in silence and
+/// a green download sign in the title bar restarts into it.
+fn start_update_check(ui: &AppWindow, quiet: bool) {
+    use std::sync::atomic::Ordering;
+    if UPDATE_BUSY.swap(true, Ordering::SeqCst) {
+        return;
+    }
     let weak = ui.as_weak();
     std::thread::spawn(move || {
-        let Some(latest) = updater::check(env!("CARGO_PKG_VERSION")) else { return };
+        let Some(latest) = updater::check(env!("CARGO_PKG_VERSION")) else {
+            UPDATE_BUSY.store(false, Ordering::SeqCst);
+            return;
+        };
         let shown = subnet_core::version::display_version(&latest.version);
+        if quiet {
+            let result = updater::install(&latest, |_| {});
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = weak.upgrade() else { return };
+                match result {
+                    Ok(exe) => {
+                        UPDATE_EXE.with(|e| *e.borrow_mut() = Some(exe));
+                        ui.global::<Ui>().set_update_ready(shown.into());
+                    }
+                    // try again at the next check
+                    Err(_) => UPDATE_BUSY.store(false, Ordering::SeqCst),
+                }
+            });
+            return;
+        }
         let w = weak.clone();
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = w.upgrade() {
@@ -3743,6 +3769,7 @@ fn start_update_check(ui: &AppWindow) {
                     std::mem::forget(t);
                 }
                 Err(e) => {
+                    UPDATE_BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
                     ui.set_update_error(format!("{e} Du kannst SUBNET in dieser Version weiter nutzen.").into());
                     ui.set_update_state("error".into());
                 }
@@ -3795,7 +3822,24 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.global::<Ui>().on_bio_parts(|t| model(bio_parts(&t, emote_now)));
     ui.global::<Ui>().on_emote(|s| emote_now(&s).unwrap_or_default());
     all_signs();
-    start_update_check(&ui);
+    start_update_check(&ui, false);
+    {
+        let weak = ui.as_weak();
+        let t = slint::Timer::default();
+        t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(30 * 60), move || {
+            if let Some(ui) = weak.upgrade() {
+                start_update_check(&ui, true);
+            }
+        });
+        std::mem::forget(t);
+    }
+    ui.global::<Ui>().on_update_now(|| {
+        if let Some(exe) = UPDATE_EXE.with(|e| e.borrow().clone()) {
+            let _ = std::process::Command::new(&exe).spawn();
+            let _ = slint::quit_event_loop();
+            quit();
+        }
+    });
     {
         // signed in from an older version: sign in once more so the account moves to the server
         let mut a = app.borrow_mut();
@@ -7139,6 +7183,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 ]));
                 show_news(&ui);
             }
+            "show-update" => g.set_update_ready("v0.4.999".into()),
             "show-scratch" => {
                 g.set_scratch_from("Von t3x".into());
                 g.set_scratch_amount(wallet::euro(2500).into());
