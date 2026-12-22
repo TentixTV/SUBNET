@@ -1,4 +1,4 @@
-import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
+import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, OpenCode, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -209,6 +209,32 @@ export global Ui {
     callback ban-appeal(string);
     // days a warning or ban lasts in the admin tools; 0 for always
     in-out property <int> admin-days;
+    in-out property <int> uplinks-free;
+    in-out property <int> uplinks-linked;
+    // unread direct messages, for the DM button and the app icon
+    in-out property <int> dm-unread;
+    in-out property <bool> username-locked;
+    // two-factor sign-in
+    in-out property <bool> tf-on;
+    in-out property <string> tf-secret;
+    in-out property <image> tf-qr;
+    in-out property <[string]> tf-backup;
+    in-out property <bool> tf-busy;
+    callback tf-begin();
+    callback tf-all() -> string;
+    callback tf-confirm(string);
+    callback tf-off(string, string);
+    in-out property <int> admin-mins; // beats admin-days
+    callback admin-look(string); // loads the current picture and banner of an account
+    in-out property <bool> ag-bound;
+    in-out property <[OpenCode]> open-codes;
+    in-out property <string> open-code; // the one just made
+    in-out property <string> open-code-msg;
+    in-out property <bool> open-code-ok;
+    in-out property <bool> open-code-busy;
+    callback open-codes-load();
+    callback open-code-make(string, int, int, int, int, string); // kind, amount, uses, per person, days, title
+    callback open-code-switch(string, bool);
     // you as a profile, with your look
     in-out property <FriendItem> me-item;
     out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty
@@ -424,6 +450,19 @@ export global Ui {
 
     // ---- own status (Status-Studio)
     in-out property <bool> has-design;
+    // counts up 15 times a second, for the dots other people drew
+    in-out property <int> dot-step;
+    // the shape of the light above a profile card, and the light of the banner in the draft
+    in-out property <image> glow-plain;
+    in-out property <image> d-glow;
+    in-out property <[image]> d-glows;
+    // the dots you kept, up to three
+    in-out property <[image]> st-saved;
+    in-out property <[string]> st-saved-names;
+    callback studio-keep(int);
+    callback studio-load(int);
+    callback studio-drop(int);
+    callback studio-wear-saved(int);
     in-out property <image> custom-dot;
     in-out property <string> st-name-worn: "Eigener Status";
     in-out property <[color]> st-cells;
@@ -759,6 +798,8 @@ export global Ui {
     callback group-leave();
     // ---- pinned messages and calls
     in-out property <bool> pins-open;
+    // may pin in the open server
+    in-out property <bool> can-pin;
     in-out property <[MessageItem]> pinned;
     callback pin(string);
     callback start-call(bool);

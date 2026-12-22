@@ -67,14 +67,55 @@ const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni"
 
 fn day_label(ts: u64) -> String {
     let d = Local.timestamp_opt(ts as i64, 0).single().unwrap_or_else(Local::now).date_naive();
-    let today = Local::now().date_naive();
-    if d == today {
-        "Heute".into()
-    } else if Some(d) == today.pred_opt() {
-        "Gestern".into()
+    format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year())
+}
+
+/// When a message was written: "heute um 18:22 Uhr", "gestern um 18:22 Uhr", else "20.12.2026 22:16".
+pub fn when(ts: u64, s: &subnet_core::userdata::Settings) -> String {
+    when_from(ts, Local::now().date_naive(), s)
+}
+
+fn when_from(ts: u64, today: chrono::NaiveDate, s: &subnet_core::userdata::Settings) -> String {
+    let Some(t) = Local.timestamp_opt(ts as i64, 0).single() else { return String::new() };
+    let c = clock(ts, s);
+    let word = if t.date_naive() == today {
+        "heute"
+    } else if Some(t.date_naive()) == today.pred_opt() {
+        "gestern"
     } else {
-        format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year())
+        return format!("{} {c}", t.format("%d.%m.%Y"));
+    };
+    format!("{word} um {c}{}", if c.ends_with('M') { "" } else { " Uhr" })
+}
+
+/// Which messages of a chat are pinned: every "pin:<id>" note pins one, "unpin:<id>" takes it
+/// back. Only notes of people who may pin count.
+pub fn pins<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::Message>, may: impl Fn(&str) -> bool) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for m in list {
+        let (id, on) = match (m.content.strip_prefix("pin:"), m.content.strip_prefix("unpin:")) {
+            (Some(id), _) => (id.trim(), true),
+            (_, Some(id)) => (id.trim(), false),
+            _ => continue,
+        };
+        if may(&m.author_id) {
+            out.retain(|x| x != id);
+            if on {
+                out.push(id.to_string());
+            }
+        }
     }
+    out
+}
+
+/// Who may pin messages in a server.
+pub fn may_pin(s: &Server, who: &str) -> bool {
+    who == s.owner_id || subnet_core::guild::can(s, who, subnet_core::guild::perm::MANAGE_MESSAGES)
+}
+
+/// Text without any markup in it, so it looks the same when drawn plainly.
+fn is_plain(t: &str) -> bool {
+    !t.contains(['*', '~', '`']) && crate::giftbrand::subnet_code(t).is_none() && links::split(t).iter().all(|p| matches!(p, links::Part::Text(_)))
 }
 
 /// Clock time in the account's format: "24", "12" or "auto" (12 h for English).
@@ -90,7 +131,15 @@ pub fn clock(ts: u64, s: &subnet_core::userdata::Settings) -> String {
 }
 
 pub fn messages(server: &Server, channel: &str, me: &Account, data: &UserData) -> Vec<MessageItem> {
-    messages_from(server.messages.iter().filter(|m| m.channel_id == channel), me, data, None)
+    let here = || server.messages.iter().filter(|m| m.channel_id == channel);
+    let pinned = pins(here(), |who| may_pin(server, who));
+    let mut out = messages_from(here(), me, data, None);
+    // notes of people who may not pin are not shown
+    out.retain(|m| m.pin_note.is_empty() || may_pin(server, &m.author_id));
+    for m in out.iter_mut() {
+        m.pinned = pinned.iter().any(|p| *p == m.id.as_str());
+    }
+    out
 }
 
 /// Message rows for any list of messages; `peer` names the other side of a direct chat.
@@ -100,21 +149,30 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
     let mut last_day = String::new();
     let mut last_ts = 0u64;
     for m in list {
+        if m.content.starts_with("unpin:") {
+            continue;
+        }
+        let pin_note = m.content.strip_prefix("pin:").map(str::trim).unwrap_or_default();
         let day = day_label(m.created_at);
         let new_day = day != last_day;
         let head = new_day || m.author_id != last_author || m.created_at.saturating_sub(last_ts) > 7 * 60;
         let mine = m.author_id == me.id;
         // in a group the author is looked up among your friends
         let who = peer.filter(|p| p.id == m.author_id).or_else(|| data.friends.iter().find(|f| f.id == m.author_id));
-        let name = if mine { me.display_name.clone() } else { who.map(|p| p.display_name.clone()).unwrap_or_else(|| "Unbekannt".into()) };
-        let time = clock(m.created_at, &data.settings);
+        // in a server also people who are not your friends
+        let other = if mine || who.is_some() { None } else { stranger(&m.author_id) };
+        let name = if mine { me.display_name.clone() } else { who.map(|p| p.display_name.clone()).or_else(|| other.as_ref().map(|o| o.0.clone())).unwrap_or_else(|| "Unbekannt".into()) };
         out.push(MessageItem {
             id: m.id.clone().into(),
             author_id: m.author_id.clone().into(),
             author: name.clone().into(),
             initials: initials(&name).into(),
-            accent: color(if mine { &data.profile.accent_color } else { who.map(|p| p.accent.as_str()).filter(|a| !a.is_empty()).unwrap_or("#8a849e") }),
-            time: time.into(),
+            accent: color(if mine { &data.profile.accent_color } else { who.map(|p| p.accent.as_str()).or(other.as_ref().map(|o| o.1.as_str())).filter(|a| !a.is_empty()).unwrap_or("#8a849e") }),
+            time: when(m.created_at, &data.settings).into(),
+            clock: clock(m.created_at, &data.settings).into(),
+            plain: is_plain(&m.content),
+            edited: m.edited_at.is_some(),
+            pin_note: pin_note.into(),
             content: render(&m.content, m.edited_at.is_some(), data.settings.link_protection),
             raw: m.content.clone().into(),
             head,
@@ -141,11 +199,20 @@ pub fn messages_from<'a>(list: impl Iterator<Item = &'a subnet_core::userdata::M
             sticker: m.content.trim().strip_prefix("sticker:").and_then(|id| crate::STICKERS.iter().position(|s| *s == id)).map(|i| i as i32).unwrap_or(-1),
             ..gift_fields(&m.content, data)
         });
-        last_author = m.author_id.clone();
+        // after a note the next message starts with its head again
+        last_author = if pin_note.is_empty() { m.author_id.clone() } else { String::new() };
         last_day = day;
         last_ts = m.created_at;
     }
     out
+}
+
+/// Name and colour of someone in a shared server who is not a friend.
+fn stranger(id: &str) -> Option<(String, String)> {
+    if let Some(f) = crate::people::other(id) {
+        return Some((f.display_name, f.accent));
+    }
+    crate::netguild::person(id).map(|p| (p.0, p.2))
 }
 
 /// Gift card fields for a "gift:<id>" message, empty for any other.
@@ -228,7 +295,7 @@ fn gift_codes(t: &str) -> String {
     let mut out = String::new();
     let mut rest = t;
     while let Some(code) = crate::giftbrand::subnet_code(rest) {
-        let Some(i) = rest.to_uppercase().find(&code) else { break };
+        let Some(i) = rest.to_ascii_uppercase().find(&code) else { break };
         out.push_str(&links::escape_inline(&rest[..i]));
         out.push_str(&format!("<font color=\"#5aa9ff\">**{}**</font>", code.replace('-', "\\-")));
         rest = &rest[i + code.len()..];
@@ -335,11 +402,45 @@ fn reply_of(m: &subnet_core::userdata::Message, me: &Account, data: &UserData) -
     }
 }
 
+#[cfg(test)]
+mod note_tests {
+    use super::*;
+    use subnet_core::userdata::{Message, Settings};
+
+    #[test]
+    fn pins_follow_the_notes() {
+        let m = |who: &str, t: &str| Message { id: String::new(), channel_id: String::new(), author_id: who.into(), content: t.into(), created_at: 0, edited_at: None, reactions: Vec::new(), reply_to: String::new() };
+        let l = [m("a", "hallo"), m("a", "pin:1"), m("b", "pin:2"), m("a", "pin:3"), m("a", "unpin:1")];
+        assert_eq!(pins(l.iter(), |_| true), ["2", "3"]);
+        assert_eq!(pins(l.iter(), |w| w == "a"), ["3"]);
+    }
+
+    #[test]
+    fn dates_read_like_people_say_them() {
+        let s = Settings { time_format: "24".into(), ..Default::default() };
+        let t = Local.with_ymd_and_hms(2026, 12, 20, 22, 16, 0).unwrap();
+        let (ts, d) = (t.timestamp() as u64, t.date_naive());
+        assert_eq!(when_from(ts, d, &s), "heute um 22:16 Uhr");
+        assert_eq!(when_from(ts, d.succ_opt().unwrap(), &s), "gestern um 22:16 Uhr");
+        assert_eq!(when_from(ts, d + chrono::Days::new(2), &s), "20.12.2026 22:16");
+        let en = Settings { time_format: "12".into(), ..Default::default() };
+        assert_eq!(when_from(ts, d, &en), "heute um 10:16 PM");
+    }
+
+    #[test]
+    fn only_bare_text_can_be_selected_in_place() {
+        assert!(is_plain("Hi, was geht? 5_000 #1"));
+        assert!(!is_plain("**fett**") && !is_plain("schau https://tentix.space"));
+    }
+}
+
 /// A call note in a chat: "call:missed:video" or "call:done:voice:125".
 pub fn call_note(content: &str, mine: bool) -> (String, String) {
     let mut p = content.trim().split(':');
-    if p.next() != Some("call") {
-        return (String::new(), String::new());
+    match p.next() {
+        Some("call") => {}
+        Some("pin") => return ("pin".into(), "Hat eine Nachricht angepinnt".into()),
+        _ => return (String::new(), String::new()),
     }
     let kind = p.next().unwrap_or_default();
     let video = p.next() == Some("video");

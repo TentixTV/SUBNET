@@ -4,6 +4,33 @@ import { Icons, Icon } from "icons.slint";
 import { Tip } from "widgets.slint";
 import { FiberMark } from "marks.slint";
 
+// The way to the Fiber page: calm glass in Fiber's colours, the mark on the left, what you have on the right.
+export component FiberLink inherits Rectangle {
+    in property <bool> active;
+    callback clicked();
+    property <bool> hot: active || t.has-hover;
+    height: 48px;
+    border-radius: 12px;
+    clip: true;
+    background: @linear-gradient(105deg, #5b8cff.with-alpha(hot ? 0.34 : 0.2) 0%, #b44cf2.with-alpha(hot ? 0.34 : 0.2) 55%, #ff8fd8.with-alpha(hot ? 0.38 : 0.22) 100%);
+    border-width: 1px;
+    border-color: @linear-gradient(105deg, #5b8cff.with-alpha(hot ? 0.9 : 0.45) 0%, #b44cf2.with-alpha(hot ? 0.9 : 0.45) 55%, #ff8fd8.with-alpha(hot ? 0.9 : 0.5) 100%);
+    Rectangle { x: parent.width - 110px; y: -46px; width: 140px; height: 140px; background: @radial-gradient(circle, #ff8fd8.with-alpha(hot ? 0.4 : 0.22) 0%, #ff8fd800 68%); }
+    Rectangle {
+        x: 9px; y: 9px; width: 30px; height: 30px; border-radius: 9px;
+        background: @linear-gradient(135deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%);
+        Image { x: 6px; y: 6px; width: 18px; height: 18px; source: @image-url("marks/fiber.svg"); colorize: white; }
+    }
+    Text { x: 49px; y: 7px; text: "Fiber"; color: white; font-size: 15px; font-weight: 800; }
+    Text {
+        x: 49px; y: 26px; width: parent.width - 80px; overflow: elide;
+        text: Ui.fiber-lifetime ? "Lifetime aktiv" : Ui.fiber-active ? "Aktiv" : "Mehr aus SUBNET holen";
+        color: #e9dcffcc; font-size: 11.5px; font-weight: 600;
+    }
+    Icon { x: parent.width - 26px; y: 16px; size: 16px; d: Icons.chevron-right; tint: hot ? white : #ffffff90; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
 export component SideLink inherits Rectangle {
     in property <string> icon;
     in property <string> text;

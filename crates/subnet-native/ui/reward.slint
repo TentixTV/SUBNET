@@ -289,8 +289,8 @@ export component TeamOfferShow inherits Rectangle {
         col := VerticalLayout {
             padding: 28px;
             spacing: 12px;
-            HorizontalLayout { alignment: center; BadgeIcon { size: 84px; id: "moderator"; live: true; } }
-            Text { text: Ui.team-offer == "admin" ? "Willkommen im Team, als Admin?" : "Willkommen im Team, als Moderator?"; color: white; font-family: Theme.display; font-size: 23px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            HorizontalLayout { alignment: center; BadgeIcon { size: 84px; id: Ui.team-offer == "preview" ? "moderator" : Ui.team-offer; live: true; } }
+            Text { text: "Willkommen im Team, als " + (Ui.team-offer == "admin" ? "Admin" : Ui.team-offer == "developer" ? "Developer" : Ui.team-offer == "team-supporter" ? "Supporter" : "Moderator") + "?"; color: white; font-family: Theme.display; font-size: 23px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: !form ? "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen." : "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
             if form: Input { placeholder: "Vor- und Nachname"; text <=> full-name; max: 80; }
             if form: Input { placeholder: "Geburtsdatum, z. B. 14.03.2004"; text <=> birthday; max: 20; }

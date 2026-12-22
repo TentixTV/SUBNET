@@ -1,7 +1,7 @@
 import { ServerMark } from "marks.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { UnreadBadge, MenuRow, Panel, SideLink } from "parts.slint";
+import { UnreadBadge, MenuRow, Panel, SideLink, FiberLink } from "parts.slint";
 import { Ui } from "state.slint";
 import { Avatar, GroupAvatar, Tip } from "widgets.slint";
 import { ChannelItem, VoicePerson } from "types.slint";
@@ -43,7 +43,7 @@ export component HomeSidebar inherits Rectangle {
         SideLink { icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: Theme.busy; active: Ui.view == "home" && Ui.home-page == "requests"; clicked => { Ui.go-home("requests"); } }
         SideLink { icon: Icons.compass; text: "Finde dein"; after: Icons.mate; accent: #2dd4bf; active: Ui.view == "home" && Ui.home-page == "mate"; clicked => { Ui.go-home("mate"); } }
         SideLink { icon: Icons.shop; text: "Shop"; pill: "Bald verfügbar"; art: @image-url("marks/shop.png"); accent: #a78bfa; active: Ui.view == "home" && Ui.home-page == "shop"; clicked => { Ui.go-home("shop"); } }
-        SideLink { icon: Icons.fiber; fiber: true; text: "Fiber-Startseite"; art: @image-url("marks/fiber-card.png"); accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
+        FiberLink { active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
         Rectangle { height: 10px; }
         Rectangle { height: 1px; background: Theme.line; }
         Rectangle {
@@ -82,7 +82,7 @@ export component HomeSidebar inherits Rectangle {
                 Icon { x: 4px; y: 4px; d: Icons.close; size: 14px; tint: xt.has-hover ? Theme.starlight : Theme.mist; }
                 xt := TouchArea { mouse-cursor: pointer; clicked => { Ui.dm-action(f.id, "close", ""); } }
             }
-            if !f.group: Avatar { x: 8px; y: 7px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: on ? Theme.active : (dt.has-hover ? Theme.hover : Theme.side); has-image: f.has-image; image: f.img; }
+            if !f.group: Avatar { x: 8px; y: 7px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; mx: dt.has-hover ? dt.mouse-x - 8px : -1px; my: dt.mouse-y - 7px; size: 32px; name: f.initials; accent: f.accent; presence: f.presence; ring: on ? Theme.active : (dt.has-hover ? Theme.hover : Theme.side); has-image: f.has-image; image: f.img; }
             if f.group: GroupAvatar { x: 8px; y: 7px; size: 32px; }
             Text {
                 x: 50px; y: f.act-kind != "" || f.status != "" ? 6px : 14px; width: parent.width - 80px;

@@ -4,7 +4,7 @@ import { Btn, Input, Avatar, ColorPicker } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Select, Chip } from "skit.slint";
 import { BadgeIcon } from "badge.slint";
-import { AdminUser, ReportItem, StatItem, AdminGuild, FeedbackItem } from "types.slint";
+import { AdminUser, OpenCode, ReportItem, StatItem, AdminGuild, FeedbackItem } from "types.slint";
 import { Toggle } from "widgets.slint";
 import { Standing, StandingTrack } from "standing.slint";
 import { Panel } from "parts.slint";
@@ -82,6 +82,41 @@ component SecretFact inherits VerticalLayout {
     }
 }
 
+// A team rank with its badge in it, as it stands beside a name.
+component RankTag inherits Rectangle {
+    in property <string> rank;
+    in property <string> text;
+    property <color> tone: rank == "founder" ? #ffcc4d : rank == "admin" ? #ff5f7a : rank == "developer" ? #a88bff : rank == "moderator" ? #4dc3ff : #3ddc97;
+    height: 22px;
+    width: 26px + l.preferred-width + 10px;
+    border-radius: 11px;
+    background: tone.with-alpha(0.16);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.45);
+    BadgeIcon { x: 5px; y: 3px; id: rank; size: 16px; }
+    l := Text { x: 26px; width: self.preferred-width; height: parent.height; text: root.text; color: tone.brighter(20%); font-size: 12px; font-weight: 800; vertical-alignment: center; }
+}
+
+// How long something lasts: one of a few steps, or a time of your own.
+component Span inherits HorizontalLayout {
+    in property <[string]> options;
+    in-out property <string> pick;
+    in property <string> first;
+    property <string> amount: "3";
+    property <string> unit: "Tage";
+    property <bool> own: pick == "Eigene Zeit";
+    pure function minutes(p: string) -> int {
+        p == "1 Stunde" ? 60 : p == "6 Stunden" ? 360 : p == "24 Stunden" || p == "1 Tag" ? 1440 : p == "7 Tage" ? 10080 : p == "30 Tage" ? 43200 : p == "90 Tage" ? 129600 : 0
+    }
+    // minutes; 0: for good
+    out property <int> mins: own ? max(1, Math.round(amount.to-float() * (unit == "Minuten" ? 1 : unit == "Stunden" ? 60 : unit == "Tage" ? 1440 : unit == "Wochen" ? 10080 : 43200))) : minutes(pick);
+    out property <bool> valid: !own || (amount.to-float() > 0 && mins <= 5256000);
+    spacing: 6px;
+    Select { width: 140px; value: pick; options: options; picked(v) => { pick = v == "" ? first : v; } }
+    if own: Input { width: 64px; text <=> amount; max: 5; }
+    if own: Select { width: 112px; value: unit; options: ["Minuten", "Stunden", "Tage", "Wochen", "Monate"]; picked(v) => { unit = v == "" ? "Tage" : v; } }
+}
+
 component UserRow inherits Rectangle {
     in property <AdminUser> u;
     in property <bool> open;
@@ -96,7 +131,8 @@ component UserRow inherits Rectangle {
         Rectangle {
             width: 36px; height: 36px; y: (parent.height - 36px) / 2; border-radius: 18px;
             background: u.banned ? Theme.danger.with-alpha(0.25) : @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
-            Text { text: u.initial; font-size: 15px; font-weight: 700; color: white; horizontal-alignment: center; vertical-alignment: center; }
+            if !u.has-img: Text { text: u.initial; font-size: 15px; font-weight: 700; color: white; horizontal-alignment: center; vertical-alignment: center; }
+            if u.has-img: Rectangle { border-radius: 18px; clip: true; opacity: u.banned ? 0.5 : 1; Image { width: parent.width; height: parent.height; source: u.img; image-fit: cover; } }
             // the account standing as a dot on the avatar
             Rectangle {
                 x: parent.width - 11px; y: parent.height - 11px; width: 12px; height: 12px; border-radius: 6px;
@@ -110,9 +146,7 @@ component UserRow inherits Rectangle {
                 spacing: 8px;
                 alignment: start;
                 Text { text: u.name; color: u.banned ? Theme.mist : Theme.starlight; font-size: 14px; font-weight: 600; overflow: elide; }
-                if u.admin: Chip { text: "Admin"; tone: #ffcf6b; }
-                if !u.admin && u.moderator: Chip { text: "Moderator"; tone: #7c6cff; }
-                if u.lifetime: Chip { text: "Lifetime"; tone: #ffcf6b; }
+                if u.rank != "": RankTag { rank: u.rank; text: u.team; }
                 if u.banned: Chip { text: "Gesperrt"; tone: Theme.danger; }
                 if !u.banned && u.muted != "": Chip { text: "Stumm"; tone: #ffa24d; }
                 if !u.banned && u.strikes.length > 0: Chip { text: u.strikes.length == 1 ? "1 Verwarnung" : u.strikes.length + " Verwarnungen"; tone: Standing.tone(u.standing); }
@@ -173,25 +207,28 @@ component LiveTag inherits Rectangle {
     in property <string> text;
     in property <color> tone;
     in property <string> icon;
-    property <float> k: Theme.calm ? 0.5 : 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.2deg);
-    height: 26px;
-    width: lt.preferred-width + (icon != "" ? 44px : 30px);
-    border-radius: 13px;
-    background: @linear-gradient(120deg, tone.with-alpha(0.28) 0%, tone.with-alpha(0.12) 100%);
+    // a badge instead of the icon
+    in property <string> badge;
+    property <bool> dot: icon == "" && badge == "";
+    height: 28px;
+    // room on the right of the words, so nothing is cut
+    width: 34px + lt.preferred-width + 14px;
+    border-radius: 14px;
+    background: @linear-gradient(120deg, tone.with-alpha(0.3) 0%, tone.with-alpha(0.12) 100%);
     border-width: 1px;
-    border-color: tone.with-alpha(0.45 + 0.35 * k);
-    drop-shadow-blur: 6px + 8px * k;
-    drop-shadow-color: tone.with-alpha(0.35);
+    border-color: tone.with-alpha(0.55);
     opacity: 0;
     init => { self.opacity = 1; }
     animate opacity { duration: 260ms; }
     // the live dot
-    Rectangle {
-        x: 10px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: tone;
+    if dot: Rectangle {
+        property <float> k: Theme.calm ? 0.5 : 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.2deg);
+        x: 14px; y: 10px; width: 8px; height: 8px; border-radius: 4px; background: tone;
         Rectangle { x: -3px * k; y: -3px * k; width: 8px + 6px * k; height: self.width; border-radius: self.width / 2; background: tone.with-alpha(0.35 * (1 - k)); }
     }
-    if icon != "": Icon { x: 24px; y: 6px; d: icon; size: 14px; tint: tone.brighter(40%); }
-    lt := Text { x: icon != "" ? 42px : 24px; height: parent.height; text: text; color: Theme.starlight; font-size: 12px; font-weight: 800; vertical-alignment: center; }
+    if badge != "": BadgeIcon { x: 8px; y: 4px; id: badge; size: 20px; }
+    if badge == "" && icon != "": Icon { x: 11px; y: 6px; d: icon; size: 16px; tint: tone.brighter(40%); }
+    lt := Text { x: 34px; width: self.preferred-width; height: parent.height; text: root.text; color: Theme.starlight; font-size: 12px; font-weight: 800; vertical-alignment: center; }
 }
 
 // A big number that counts up to its value when it changes.
@@ -203,7 +240,7 @@ component CountUp inherits Rectangle {
     property <float> shown: value;
     animate shown { duration: Theme.calm ? 0ms : 700ms; easing: ease-out; }
     height: 34px;
-    Text { text: prefix + Math.round(shown) + suffix; color: tone; font-family: Theme.display; font-size: 26px; font-weight: 800; vertical-alignment: center; }
+    Text { x: 0; text: prefix + Math.round(shown) + suffix; color: tone; font-family: Theme.display; font-size: 26px; font-weight: 800; vertical-alignment: center; }
 }
 
 component UserDetail inherits Rectangle {
@@ -218,9 +255,9 @@ component UserDetail inherits Rectangle {
     property <string> credit-amount: "5";
     property <string> credit-why;
     property <string> warn-pick: "Leicht, eine Stufe";
-    property <string> mute-pick: "1 Stunde";
-    property <string> warn-for: "Für immer";
-    property <string> ban-for: "Dauerhaft";
+    // the rank picked in the account tab
+    property <string> rank-pick: u.rank;
+    property <bool> look-asked;
     property <string> reason;
     property <string> note;
     property <string> new-pass;
@@ -242,12 +279,6 @@ component UserDetail inherits Rectangle {
     pure function months(pick: string) -> int {
         pick == "Lifetime" ? 0 : pick == "12 Monate" ? 12 : pick == "6 Monate" ? 6 : pick == "3 Monate" ? 3 : 1
     }
-    pure function days(pick: string) -> int {
-        pick == "1 Tag" ? 1 : pick == "7 Tage" ? 7 : pick == "30 Tage" ? 30 : pick == "90 Tage" ? 90 : 0
-    }
-    pure function hours(pick: string) -> int {
-        pick == "7 Tage" ? 168 : pick == "24 Stunden" ? 24 : pick == "6 Stunden" ? 6 : 1
-    }
     border-radius: 16px;
     background: Theme.raised;
     border-width: 1px;
@@ -266,12 +297,10 @@ component UserDetail inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     LiveTag { text: "LIVE"; tone: #3ddc97; }
-                    if u.admin: LiveTag { text: "Admin"; icon: Icons.shield; tone: #ff3d5a; }
-                    if u.team != "" && !u.admin: LiveTag { text: "Team · " + u.team; icon: Icons.shield; tone: #7c6cff; }
-                    if u.team != "" && u.admin && u.team != "Administrator": LiveTag { text: u.team; icon: Icons.star; tone: #a66bff; }
-                    if u.lifetime: LiveTag { text: "Fiber Lifetime · für immer"; icon: Icons.fiber; tone: #d96bff; }
+                    if u.rank != "": LiveTag { text: u.team; badge: u.rank; tone: u.rank == "founder" ? #ffcc4d : u.rank == "admin" ? #ff5f7a : u.rank == "developer" ? #a88bff : u.rank == "moderator" ? #4dc3ff : #3ddc97; }
+                    if u.lifetime: LiveTag { text: "Fiber Lifetime"; badge: "fiber-lifetime"; tone: #d96bff; }
                     if !u.lifetime && u.fiber != "": LiveTag { text: "Fiber · " + u.fiber; icon: Icons.fiber; tone: #b44cf2; }
-                    if u.banned: LiveTag { text: "Gesperrt"; icon: Icons.block; tone: #ff4d6d; }
+                    if u.banned: LiveTag { text: u.ban-until == "" ? "Dauerhaft gesperrt" : "Gesperrt bis " + u.ban-until; icon: Icons.block; tone: #ff4d6d; }
                     if u.muted != "": LiveTag { text: "Stumm " + u.muted; icon: Icons.mic-off; tone: #ffa24d; }
                     if u.uplinks > 0: LiveTag { text: u.uplinks + (u.uplinks == 1 ? " Uplink" : " Uplinks"); icon: Icons.signal; tone: #2ec4d6; }
                 }
@@ -307,8 +336,8 @@ component UserDetail inherits Rectangle {
             Tab { text: "Moderation"; on: tab == "mod"; count: u.strikes.length; pick => { tab = "mod"; } }
             Tab { text: "Notizen"; on: tab == "notes"; count: u.notes.length; pick => { tab = "notes"; } }
             if Ui.is-admin: Tab { text: "Belohnungen"; on: tab == "gifts"; pick => { tab = "gifts"; } }
-            if Ui.is-admin: Tab { text: "Profil"; on: tab == "profile"; pick => { tab = "profile"; p-name = u.name; p-bio = u.bio; p-accent = u.accent; p-pick = false; } }
-            if Ui.is-admin: Tab { text: "Konto"; on: tab == "account"; pick => { tab = "account"; } }
+            if Ui.is-admin: Tab { text: "Profil"; on: tab == "profile"; pick => { tab = "profile"; p-name = u.name; p-bio = u.bio; p-accent = u.accent; p-pick = false; Ui.admin-look(u.id); } }
+            if Ui.is-admin: Tab { text: "Rang & Konto"; on: tab == "account"; pick => { tab = "account"; rank-pick = u.rank; } }
         }
         VerticalLayout {
             padding: 18px;
@@ -327,19 +356,22 @@ component UserDetail inherits Rectangle {
                     label: "Verwarnen";
                     Input { width: 300px; placeholder: "Grund, den die Person sieht"; text <=> reason; }
                     Select { width: 190px; value: warn-pick; options: ["Leicht, eine Stufe", "Schwer, zwei Stufen"]; picked(v) => { warn-pick = v == "" ? "Leicht, eine Stufe" : v; } }
-                    Select { width: 130px; value: warn-for; options: ["Für immer", "7 Tage", "30 Tage", "90 Tage"]; picked(v) => { warn-for = v == "" ? "Für immer" : v; } }
-                    Btn { text: "Verwarnen"; kind: "danger-ghost"; enabled: reason != ""; clicked => { Ui.admin-days = days(warn-for); Ui.admin-act(u.id, "warn", "", warn-pick == "Schwer, zwei Stufen" ? 2 : 1, reason); Ui.admin-days = 0; reason = ""; } }
+                }
+                Tool {
+                    label: "";
+                    warn-span := Span { first: "Für immer"; pick: "Für immer"; options: ["Für immer", "7 Tage", "30 Tage", "90 Tage", "Eigene Zeit"]; }
+                    Btn { text: "Verwarnen"; kind: "danger-ghost"; enabled: reason != "" && warn-span.valid; clicked => { Ui.admin-mins = warn-span.mins; Ui.admin-act(u.id, "warn", "", warn-pick == "Schwer, zwei Stufen" ? 2 : 1, reason); reason = ""; } }
                 }
                 Tool {
                     label: "Stummschalten";
-                    Select { width: 190px; value: mute-pick; options: ["1 Stunde", "6 Stunden", "24 Stunden", "7 Tage"]; picked(v) => { mute-pick = v == "" ? "1 Stunde" : v; } }
-                    Btn { text: "Stummschalten"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "mute", "", hours(mute-pick), ""); } }
+                    mute-span := Span { first: "1 Stunde"; pick: "1 Stunde"; options: ["1 Stunde", "6 Stunden", "24 Stunden", "7 Tage", "Eigene Zeit"]; }
+                    Btn { text: "Stummschalten"; kind: "ghost"; enabled: mute-span.valid; clicked => { Ui.admin-mins = mute-span.mins; Ui.admin-act(u.id, "mute", "", 1, ""); } }
                     if u.muted != "": Btn { text: "Aufheben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "unmute", "", 0, ""); } }
                 }
                 Tool {
                     label: "Sperre";
-                    if !u.banned: Select { width: 130px; value: ban-for; options: ["Dauerhaft", "1 Tag", "7 Tage", "30 Tage"]; picked(v) => { ban-for = v == "" ? "Dauerhaft" : v; } }
-                    if !u.banned: Btn { text: "Konto sperren"; kind: "danger"; clicked => { Ui.admin-days = days(ban-for); Ui.admin-act(u.id, "ban", "", 0, reason); Ui.admin-days = 0; reason = ""; } }
+                    ban-span := Span { visible: !u.banned; width: u.banned ? 0px : self.preferred-width; first: "Dauerhaft"; pick: "Dauerhaft"; options: ["Dauerhaft", "1 Tag", "7 Tage", "30 Tage", "Eigene Zeit"]; }
+                    if !u.banned: Btn { text: "Konto sperren"; kind: "danger"; enabled: ban-span.valid; clicked => { Ui.admin-mins = ban-span.mins; Ui.admin-act(u.id, "ban", "", 0, reason); reason = ""; } }
                     if u.banned: Btn { text: "Entsperren"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "unban", "", 0, ""); } }
                     Text { text: u.banned ? "Das Konto sieht nur die Sperre und kann einen Antrag stellen." : "Der Grund oben wird der Person gezeigt."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
                 }
@@ -377,15 +409,18 @@ component UserDetail inherits Rectangle {
                     border-width: 1.5px;
                     border-color: p-accent.brighter(35%).with-alpha(0.8);
                     Rectangle {
+                        x: 0; y: 0;
                         height: 80px;
+                        clip: true;
                         background: @linear-gradient(120deg, p-accent.brighter(20%) 0%, p-accent.darker(30%) 100%);
+                        if u.has-bimg: Image { width: parent.width; height: parent.height; source: u.bimg; image-fit: cover; }
                         Rectangle { background: bt.has-hover ? #00000066 : #00000000; animate background { duration: Theme.fast; } }
                         if bt.has-hover || !u.has-banner: Text { text: u.has-banner ? "Banner ersetzen" : "Banner setzen"; color: white; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         bt := TouchArea { mouse-cursor: pointer; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "banner"); } }
                     }
                     Rectangle {
                         x: 18px; y: 40px; width: 92px; height: 92px; border-radius: 46px; background: p-accent.darker(38%);
-                        Avatar { x: 6px; y: 6px; size: 80px; name: u.initial; accent: p-accent; }
+                        Avatar { x: 6px; y: 6px; size: 80px; name: u.initial; accent: p-accent; has-image: u.has-img; image: u.img; }
                         Rectangle { x: 6px; y: 6px; width: 80px; height: 80px; border-radius: 40px; background: at.has-hover ? #000000a0 : #00000000; animate background { duration: Theme.fast; } }
                         if at.has-hover: Icon { x: 34px; y: 34px; d: Icons.camera; size: 24px; tint: white; }
                         at := TouchArea { x: 6px; y: 6px; width: 80px; height: 80px; mouse-cursor: pointer; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "avatar"); } }
@@ -412,7 +447,19 @@ component UserDetail inherits Rectangle {
                 }
                 Tool {
                     label: "Über mich";
-                    Input { width: 420px; placeholder: "Text im Profil"; text <=> p-bio; max: 1000; }
+                    Rectangle {
+                        width: 420px; height: 104px;
+                        border-radius: Theme.r-sm;
+                        background: Theme.rail;
+                        border-width: 1px;
+                        border-color: pbi.has-focus ? Theme.orbit : Theme.line;
+                        if p-bio == "": Text { x: 12px; y: 10px; text: "Text im Profil"; color: Theme.mist-dim; font-size: 14px; }
+                        Flickable {
+                            x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 20px;
+                            content-height: max(self.height, pbi.preferred-height);
+                            pbi := TextInput { width: parent.width; text <=> p-bio; color: Theme.starlight; font-size: 14px; wrap: word-wrap; single-line: false; }
+                        }
+                    }
                     Btn { text: "Ändern"; kind: "ghost"; enabled: p-bio != u.bio; clicked => { Ui.admin-act(u.id, "set_bio", "", 0, p-bio); } }
                 }
                 Tool {
@@ -579,10 +626,28 @@ component UserDetail inherits Rectangle {
                 spacing: 12px;
                 Tool {
                     label: "Rang";
-                    HorizontalLayout { spacing: 6px; BadgeIcon { y: 8px; id: "admin"; size: 22px; } Btn { text: "Admin"; kind: u.admin ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "admin", 0, ""); } } }
-                    HorizontalLayout { spacing: 6px; BadgeIcon { y: 8px; id: "moderator"; size: 22px; } Btn { text: "Moderator"; kind: !u.admin && u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "moderator", 0, ""); } } }
-                    Btn { text: "Kein Rang"; kind: !u.admin && !u.moderator ? "primary" : "ghost"; clicked => { Ui.admin-act(u.id, "role", "none", 0, ""); } }
+                    for r in [{ id: "", t: "Kein Rang" }, { id: "team-supporter", t: "Supporter" }, { id: "moderator", t: "Moderator" }, { id: "developer", t: "Developer" }, { id: "admin", t: "Administrator" }]: Rectangle {
+                        property <bool> on: rank-pick == r.id;
+                        visible: u.rank != "founder";
+                        width: rl.preferred-width + (r.id == "" ? 28px : 52px);
+                        height: 38px;
+                        border-radius: 10px;
+                        background: on ? Theme.orbit.with-alpha(0.28) : rt.has-hover ? Theme.hover : Theme.rail;
+                        border-width: 1px;
+                        border-color: on ? Theme.orbit : Theme.line;
+                        if r.id != "": BadgeIcon { x: 12px; y: 9px; id: r.id; size: 20px; }
+                        rl := Text { x: r.id == "" ? 14px : 38px; width: self.preferred-width; height: parent.height; text: r.t; color: on ? white : Theme.starlight; font-size: 13.5px; font-weight: 700; vertical-alignment: center; }
+                        rt := TouchArea { mouse-cursor: pointer; clicked => { rank-pick = r.id; } }
+                    }
                 }
+                Tool {
+                    label: "";
+                    if u.rank == "founder": Text { text: "Der Founder behält seinen Rang."; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                    if u.rank != "founder": Btn { text: rank-pick == "" ? "Rang entziehen" : "Sofort vergeben"; icon: Icons.check; enabled: rank-pick != u.rank; kind: rank-pick == "" ? "danger-ghost" : "primary"; clicked => { Ui.admin-act(u.id, "role", rank-pick == "" ? "none" : rank-pick, 0, ""); } }
+                    if u.rank != "founder" && rank-pick != "": Btn { text: "Erst anfragen"; kind: "ghost"; enabled: rank-pick != u.rank; clicked => { Ui.admin-act(u.id, "role", rank-pick, 0, "ask"); } }
+                    if u.rank != "founder": Text { text: u.offer != "" ? "Anfrage läuft: " + u.offer : "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."; color: u.offer != "" ? #ffcf6b : Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
                 Tool {
                     label: "Feedback";
                     Toggle { y: 8px; checked: u.fb-bypass; toggled(on) => { Ui.admin-act(u.id, "fb_bypass", "", 0, on ? "on" : "off"); } }
@@ -598,6 +663,19 @@ component UserDetail inherits Rectangle {
                     Input { width: 240px; placeholder: "@" + u.username; text <=> new-name; }
                     Btn { text: "Umbenennen"; kind: "ghost"; enabled: new-name != ""; clicked => { Ui.admin-act(u.id, "rename", "", 0, new-name); new-name = ""; } }
                     Text { text: "Ohne Wartezeit."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
+                }
+                Tool {
+                    label: "Selbst ändern";
+                    Text { text: u.name-locked ? "Für immer gesperrt" : u.name-next == "" ? "Darf sofort" : "Erst wieder ab " + u.name-next; color: u.name-locked ? Theme.danger : u.name-next == "" ? Theme.online : #ffcf6b; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    if !u.name-locked && u.name-next != "": Btn { text: "360 Tage zurücksetzen"; icon: Icons.repeat; kind: "ghost"; clicked => { Ui.admin-act(u.id, "name_reset", "", 0, ""); } }
+                    if !u.name-locked: Btn { text: "Für immer sperren"; icon: Icons.lock; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "name_lock", "", 0, "on"); } }
+                    if u.name-locked: Btn { text: "Sperre aufheben"; kind: "ghost"; clicked => { Ui.admin-act(u.id, "name_lock", "", 0, "off"); } }
+                }
+                if u.twofa: Tool {
+                    label: "Zwei-Faktor";
+                    Text { text: "Eingeschaltet"; color: Theme.online; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    Btn { text: "Ausschalten"; kind: "danger-ghost"; clicked => { Ui.admin-act(u.id, "twofa_off", "", 0, ""); } }
+                    Text { text: "Nur wenn die Person nicht mehr reinkommt."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center; }
                 }
                 Tool {
                     label: "Passwort";
@@ -1012,7 +1090,7 @@ export component FeedbackPage inherits VerticalLayout {
 // another brand with its own picture. To one account or to everyone.
 component GiftSender inherits Section {
     title: "Geschenke verschicken";
-    hint: "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch.";
+    hint: "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch.";
     property <string> to-who: "one";
     property <string> to;
     property <string> kind: "subnet";
@@ -1083,6 +1161,11 @@ component GiftSender inherits Section {
                 label: "Nachricht";
                 Input { width: 300px; placeholder: "Optional, steht auf dem Geschenk"; text <=> note; }
             }
+            if kind == "subnet": Tool {
+                label: "Weitergeben";
+                Toggle { checked: !Ui.ag-bound; toggled(on) => { Ui.ag-bound = !on; } }
+                Text { text: Ui.ag-bound ? "Nur dieses Konto kann den Code einlösen." : "Der Code geht auch bei anderen."; color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
+            }
             HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
@@ -1114,6 +1197,92 @@ component GiftSender inherits Section {
     }
 }
 
+// Codes that belong to nobody: post them anywhere, whoever is fast enough redeems them.
+component OpenCodes inherits Section {
+    title: "Codes zum Weitergeben";
+    hint: "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist.";
+    property <string> what: "Guthaben";
+    property <string> amount: "5";
+    property <string> uses: "100";
+    property <string> per: "1";
+    property <string> days: "0";
+    property <string> name;
+    property <string> kind: what == "Guthaben" ? "credit" : what == "Fiber" ? "fiber" : what == "Fiber Classic" ? "fiber-classic" : what == "Fiber Lifetime" ? "fiber-lifetime" : "uplink";
+    property <bool> fine: uses.to-float() >= 1 && uses.to-float() <= 1000000 && per.to-float() >= 1 && per.to-float() <= uses.to-float() && days.to-float() >= 0
+        && (what == "Fiber Lifetime" || (amount.to-float() > 0 && amount.to-float() <= (what == "Guthaben" ? 1000 : 12)));
+    init => { Ui.open-code = ""; Ui.open-code-msg = ""; Ui.open-codes-load(); }
+    VerticalLayout {
+        spacing: 10px;
+        Tool {
+            label: "Inhalt";
+            Select { width: 160px; value: what; options: ["Guthaben", "Fiber", "Fiber Classic", "Fiber Lifetime", "Uplink"]; picked(v) => { what = v == "" ? "Guthaben" : v; } }
+            if what != "Fiber Lifetime": Input { width: 80px; text <=> amount; }
+            if what != "Fiber Lifetime": Text { text: what == "Guthaben" ? "€ (bis 1000)" : "Monate (1 bis 12)"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+        }
+        Tool {
+            label: "Name";
+            Input { width: 330px; placeholder: "z. B. Weihnachtsgeschenk"; text <=> name; max: 80; }
+        }
+        Tool {
+            label: "Wie oft";
+            Input { width: 100px; text <=> uses; max: 7; }
+            for q in ["1", "10", "100", "1000", "10000"]: Rectangle {
+                width: ql.preferred-width + 22px; height: 42px; border-radius: 10px;
+                background: uses == q ? Theme.orbit.with-alpha(0.28) : qa.has-hover ? Theme.hover : Theme.rail;
+                border-width: 1px; border-color: uses == q ? Theme.orbit : Theme.line;
+                ql := Text { text: (q == "1000" ? "1.000" : q == "10000" ? "10.000" : q) + "x"; color: uses == q ? white : Theme.mist; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                qa := TouchArea { mouse-cursor: pointer; clicked => { uses = q; } }
+            }
+        }
+        Tool {
+            label: "Pro Person";
+            Input { width: 100px; text <=> per; max: 7; }
+            Text { text: "x einlösbar"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+        }
+        Tool {
+            label: "Gültig";
+            Input { width: 100px; text <=> days; max: 4; }
+            Text { text: days.to-float() == 0 ? "Tage, 0 heißt: läuft nie ab" : "Tage"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Btn {
+                text: Ui.open-code-busy ? "Wird erstellt …" : "Code erstellen"; icon: Icons.gift; enabled: fine && !Ui.open-code-busy;
+                clicked => { Ui.open-code-make(kind, Math.round(amount.to-float() * (what == "Guthaben" ? 100 : 1)), Math.round(uses.to-float()), Math.round(per.to-float()), Math.round(days.to-float()), name == "" ? "SUBNET " + what : name); }
+            }
+            if Ui.open-code-msg != "": Text { text: Ui.open-code-msg; color: Ui.open-code-ok ? Theme.online : Theme.danger; font-size: 13px; vertical-alignment: center; }
+        }
+        if Ui.open-codes.length > 0: Rectangle { height: 6px; }
+        for c in Ui.open-codes: Rectangle {
+            property <bool> live: c.state == "ok";
+            height: 72px;
+            border-radius: 14px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: c.code == Ui.open-code ? Theme.orbit : Theme.line;
+            GiftTile { x: 12px; y: 12px; width: 76px; height: 48px; brand: "subnet"; shine: false; opacity: live ? 1 : 0.35; }
+            Text { x: 102px; y: 12px; width: parent.width - 102px - 390px; text: c.title; color: live ? Theme.starlight : Theme.mist; font-size: 14px; font-weight: 800; overflow: elide; }
+            Text { x: 102px; y: 32px; text: c.code; color: live ? #5aa9ff : Theme.mist-dim; font-family: "Consolas"; font-size: 13px; font-weight: 700; }
+            Text { x: 102px; y: 51px; width: parent.width - 102px - 390px; text: c.label + "  ·  " + c.per + "x pro Person" + (c.until == "" ? "" : "  ·  bis " + c.until); color: Theme.mist-dim; font-size: 11.5px; overflow: elide; }
+            // how many are gone
+            Rectangle {
+                x: parent.width - 372px; y: 18px; width: 150px; height: 36px;
+                Text { x: 0; y: 0; text: c.state == "off" ? "Ausgeschaltet" : c.state == "expired" ? "Abgelaufen" : c.state == "gone" ? "Alle eingelöst" : c.used + " von " + c.total + " eingelöst"; color: live ? Theme.starlight : #ff9f8f; font-size: 12px; font-weight: 700; }
+                Rectangle {
+                    y: 22px; height: 6px; border-radius: 3px; background: Theme.rail;
+                    Rectangle { x: 0; width: parent.width * min(1, c.used / max(1, c.total)); border-radius: 3px; background: live ? Theme.orbit : Theme.mist-dim; }
+                }
+            }
+            HorizontalLayout {
+                x: parent.width - 206px; y: 17px; width: 194px; height: 38px; spacing: 8px; alignment: end;
+                Btn { width: self.min-width; kind: "ghost"; icon: Icons.copy; text: "Kopieren"; clicked => { Ui.copy(c.code); Ui.toast = "Code kopiert."; } }
+                if c.state == "ok" || c.state == "off": Btn { width: self.min-width; pad: 10px; kind: c.state == "ok" ? "danger-ghost" : "ghost"; text: c.state == "ok" ? "Aus" : "An"; clicked => { Ui.open-code-switch(c.code, c.state != "ok"); } }
+            }
+        }
+    }
+}
+
 // What your team rank lets you do. Higher ranks can do more; Admin and Developer stand level.
 component RankCard inherits Rectangle {
     property <color> tone: Ui.team-level >= 4 ? #ffcc4d : Ui.team-level == 3 ? #ff5f7a : Ui.team-level == 2 ? #4dc3ff : #3ddc97;
@@ -1141,6 +1310,8 @@ export component AdminPage inherits VerticalLayout {
     Rectangle { height: 30px; }
     GiftSender { sid: "ad-gifts"; prev: "ad-overview"; }
     Rectangle { height: 30px; }
+    if Ui.is-admin: OpenCodes { sid: "ad-codes"; prev: "ad-gifts"; }
+    if Ui.is-admin: Rectangle { height: 30px; }
     if Ui.is-admin: ServersSection { sid: "ad-servers"; prev: "ad-overview"; }
     if Ui.is-admin: Rectangle { height: 30px; }
     FeedbackSection { sid: "ad-bugs"; prev: Ui.is-admin ? "ad-servers" : "ad-gifts"; }

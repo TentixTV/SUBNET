@@ -4974,6 +4974,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
+
+[[package]]
 name = "quick-error"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6164,7 +6170,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-core"
-version = "0.4.37"
+version = "0.4.38"
 dependencies = [
  "argon2",
  "rand_core 0.6.4",
@@ -6176,7 +6182,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-installer"
-version = "0.4.37"
+version = "0.4.38"
 dependencies = [
  "embed-resource",
  "slint",
@@ -6185,7 +6191,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-native"
-version = "0.4.37"
+version = "0.4.38"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -6197,7 +6203,11 @@ dependencies = [
  "image",
  "nnnoiseless",
  "nokhwa",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
  "png 0.17.16",
+ "qrcode",
  "rand_core 0.6.4",
  "rfd",
  "rodio",
@@ -6215,16 +6225,18 @@ dependencies = [
 
 [[package]]
 name = "subnet-server"
-version = "0.4.37"
+version = "0.4.38"
 dependencies = [
  "argon2",
  "axum",
  "base64 0.22.1",
  "futures-util",
  "hex",
+ "hmac",
  "rand 0.8.8",
  "serde",
  "serde_json",
+ "sha1",
  "sha2",
  "sqlx",
  "tokio",

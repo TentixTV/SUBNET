@@ -88,7 +88,8 @@ export component Rail inherits Rectangle {
         x: 12px;
         y: 18px;
         home: true;
-        active: Ui.view == "home";
+        active: Ui.view == "home" || Ui.view == "dm";
+        unread: Ui.dm-unread;
         clicked => { Ui.go-home("friends"); }
         changed hovered => { hover(self.hovered, "Direktnachrichten", self.absolute-position.y + 24px); }
         AppIcon { x: 6px; y: 6px; size: 36px; }

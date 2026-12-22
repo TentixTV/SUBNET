@@ -64,7 +64,12 @@ export component AuthView inherits Rectangle {
     in property <string> error;
     in property <bool> busy;
     in-out property <bool> creating: false;
-    callback login(string, string, bool);
+    callback login(string, string, bool, string);
+    // the account wants a code from an authenticator app
+    in-out property <bool> need-code;
+    property <string> code;
+    changed need-code => { code = ""; }
+    changed username => { if need-code { need-code = false; } }
     callback create(string, string, string, string, string, bool);
     callback clear-error();
 
@@ -187,6 +192,10 @@ export component AuthView inherits Rectangle {
                 open: creating;
                 Field { label: "Passwort wiederholen"; password: true; text <=> root.password2; accepted => { root.submit(); } }
             }
+            Reveal {
+                open: need-code && !creating;
+                Field { label: "Code aus deiner Authenticator-App"; placeholder: "6 Ziffern oder Ersatzcode"; text <=> root.code; accepted => { root.submit(); } }
+            }
             Rectangle { height: creating ? 12px : 16px; }
 
             HorizontalLayout {
@@ -254,7 +263,7 @@ export component AuthView inherits Rectangle {
             if password != password2 { local-error = "Die Passwörter stimmen nicht überein."; return; }
             root.create(username, display-name == "" ? username : display-name, email, phone, password, remember);
         } else {
-            root.login(username, password, remember);
+            root.login(username, password, remember, need-code ? code : "");
         }
     }
 }

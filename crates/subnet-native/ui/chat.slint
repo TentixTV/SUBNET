@@ -417,6 +417,9 @@ component MessageRow inherits Rectangle {
     callback start-edit();
     callback save-edit();
     callback cancel-edit();
+    // the text of a message with links or bold words, laid open for selecting
+    in property <bool> picking;
+    callback picked();
     height: col.preferred-height;
 
     col := VerticalLayout {
@@ -428,7 +431,24 @@ component MessageRow inherits Rectangle {
             Text { text: m.day; color: Theme.mist; font-size: 12.5px; font-weight: 700; horizontal-stretch: 0; vertical-alignment: center; }
             Rectangle { Rectangle { height: 1px; background: Theme.line; } }
         }
-        body := Rectangle {
+        if m.pin-note != "": Rectangle {
+            // next to an open profile there is little room: the link moves to a line of its own
+            property <bool> slim: self.width < 720px;
+            height: slim ? 52px : 34px;
+            border-radius: Theme.r-sm;
+            background: ph.has-hover ? Theme.hover : transparent;
+            ph := TouchArea { }
+            Icon { x: 26px; y: 9px; d: Icons.pin; size: 16px; tint: Theme.mist; }
+            HorizontalLayout {
+                x: 58px; y: slim ? 4px : 0px; width: self.preferred-width; height: slim ? 22px : parent.height;
+                Text { text: m.author; color: pa.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; pa := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-card(m.author-id, self.absolute-position.x + parent.width + 12px, self.absolute-position.y - 10px); } } }
+                Text { text: " hat eine Nachricht an diesen " + (Ui.view == "dm" ? "Chat" : "Kanal") + " angepinnt.  "; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                if !slim: Text { text: "Alle angepinnten Nachrichten anzeigen."; color: pl.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; pl := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
+                Text { text: (slim ? "" : "   ") + m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            }
+            if slim: Text { x: 58px; y: 26px; height: 20px; text: "Alle angepinnten Nachrichten anzeigen."; color: ps.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; ps := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
+        }
+        if m.pin-note == "": body := Rectangle {
             height: row.preferred-height;
             border-radius: Theme.r-sm;
             background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover ? Theme.hover : transparent;
@@ -467,7 +487,7 @@ component MessageRow inherits Rectangle {
                 }
                 if !m.head || Theme.compact-messages: Rectangle {
                     width: 40px;
-                    if mh.has-hover || (Theme.compact-messages && m.head): Text { y: 3px; width: 40px; text: m.time; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
+                    if mh.has-hover || (Theme.compact-messages && m.head): Text { y: 3px; width: 40px; text: m.clock; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
                 }
                 VerticalLayout {
                     spacing: 3px;
@@ -551,7 +571,33 @@ component MessageRow inherits Rectangle {
                         alignment: start;
                         Image { width: 56px; height: 56px; source: m.cemoji; image-fit: contain; }
                     }
-                    if !editing && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": Rectangle {
+                    // bare text: drag over it to select, Strg+C copies
+                    if !editing && m.plain && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": sel := TextInput {
+                        text: m.raw;
+                        read-only: true;
+                        single-line: false;
+                        wrap: word-wrap;
+                        color: Theme.starlight;
+                        font-size: m.jumbo ? 44px : Theme.chat-size * 1px;
+                        selection-background-color: Theme.orbit.with-alpha(0.55);
+                        selection-foreground-color: white;
+                        changed has-focus => { if !self.has-focus { self.clear-selection(); } }
+                    }
+                    if !editing && m.plain && m.edited: Text { text: "(bearbeitet)"; color: Theme.mist-dim; font-size: 11.5px; }
+                    if !editing && !m.plain && picking: Rectangle {
+                        height: plain-in.preferred-height + 12px;
+                        border-radius: 8px;
+                        background: Theme.rail;
+                        plain-in := TextInput {
+                            x: 8px; y: 6px; width: parent.width - 16px; height: self.preferred-height;
+                            text: m.raw; read-only: true; single-line: false; wrap: word-wrap;
+                            color: Theme.starlight; font-size: Theme.chat-size * 1px;
+                            selection-background-color: Theme.orbit.with-alpha(0.55);
+                            init => { self.focus(); self.select-all(); }
+                            changed has-focus => { if !self.has-focus { root.picked(); } }
+                        }
+                    }
+                    if !editing && !m.plain && !picking && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": Rectangle {
                       height: stx.preferred-height;
                       stx := StyledText {
                         width: parent.width;
@@ -577,7 +623,7 @@ component MessageRow inherits Rectangle {
                     if !editing && !m.gift && m.call-kind == "" && Ui.gift-in(m.raw) != "": HorizontalLayout {
                         alignment: start;
                         padding-top: 4px;
-                        ChatGift { brand: Ui.gift-in(m.raw); code: Ui.gift-code(m.raw); mine: m.mine; }
+                        ChatGift { brand: Ui.gift-in(m.raw); code: Ui.gift-code(m.raw); mine: m.mine; state: m.code-state; label: m.code-label; left: m.code-left; total: m.code-total; }
                     }
                     // reactions: click one to join in or take yours back
                     if !editing && m.reactions.length > 0: HorizontalLayout {
@@ -681,6 +727,7 @@ export component ChannelView inherits Rectangle {
     property <string> draft;
     property <string> editing-id;
     property <string> edit-text;
+    property <string> pick-id;
 
     function jump() {
         flick.content-y = min(0px, flick.height - flick.content-height);
@@ -692,7 +739,7 @@ export component ChannelView inherits Rectangle {
         y: 0;
         height: 50px;
         if !dm: Icon { x: 20px; y: 15px; d: Icons.hash; tint: Theme.mist; }
-        if dm && !Ui.dm.group: Avatar { x: 16px; y: 12px; size: 26px; name: Ui.dm.initials; accent: Ui.dm.accent; presence: Ui.dm.presence; ring: Theme.main; has-image: Ui.dm.has-image; image: Ui.dm.img; }
+        if dm && !Ui.dm.group: Avatar { x: 16px; y: 12px; z: 3; dots: Ui.dm.dots; dot-ms: Ui.dm.dot-ms; dot-name: Ui.dm.presence-label; dot-hover: true; size: 26px; name: Ui.dm.initials; accent: Ui.dm.accent; presence: Ui.dm.presence; ring: Theme.main; has-image: Ui.dm.has-image; image: Ui.dm.img; }
         if dm && Ui.dm.group: GroupAvatar { x: 16px; y: 12px; size: 26px; }
         name := Text {
             x: dm ? 54px : 50px;
@@ -734,6 +781,13 @@ export component ChannelView inherits Rectangle {
                 if hb.has-hover: Tip { x: parent.width - self.width; y: 38px; text: b.tip; }
             }
         }
+        if !dm: Rectangle {
+            x: parent.width - 48px; y: 9px; width: 34px; height: 32px; border-radius: 8px;
+            background: sp.has-hover || Ui.pins-open ? Theme.hover : transparent;
+            Icon { d: Icons.pin; size: 20px; tint: sp.has-hover || Ui.pins-open ? Theme.starlight : Theme.mist; }
+            sp := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = !Ui.pins-open; } }
+            if sp.has-hover: Tip { x: parent.width - self.width; y: 38px; text: "Angeheftete Nachrichten"; }
+        }
         Text {
             x: name.x + name.width + 52px;
             height: 50px;
@@ -755,6 +809,7 @@ export component ChannelView inherits Rectangle {
     flick := Flickable {
         y: 50px + stage-h;
         height: parent.height - 50px - 92px - stage-h;
+        content-width: self.width;
         content-height: max(msgs.preferred-height, self.height);
         changed content-y => { stick = self.content-y <= self.height - self.content-height + 60px; }
         changed content-height => { if stick { jump(); } }
@@ -789,6 +844,8 @@ export component ChannelView inherits Rectangle {
             for m in Ui.messages: MessageRow {
                 m: m;
                 editing: editing-id == m.id;
+                picking: pick-id == m.id;
+                picked => { if pick-id == m.id { pick-id = ""; } }
                 edit-text <=> edit-text;
                 start-edit => { editing-id = m.id; edit-text = m.raw; }
                 save-edit => { if edit-text != "" { Ui.edit-message(m.id, edit-text); } editing-id = ""; composer.focus(); }
@@ -840,7 +897,8 @@ export component ChannelView inherits Rectangle {
             Rectangle { height: 1px; background: Theme.line; }
             if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && mm.call-kind == "": MenuItem { icon: Icons.edit; text: "Nachricht bearbeiten"; clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.copy; text: "Text kopieren"; clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
-            if dm: MenuItem { icon: Icons.pin; text: mm.pinned ? "Nicht mehr anpinnen" : "Nachricht anpinnen"; clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
+            if !mm.plain && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && !mm.has-pic: MenuItem { icon: Icons.edit; text: "Text auswählen"; clicked => { pick-id = mm.id; Ui.msg-menu-open = false; } }
+            if dm || Ui.can-pin: MenuItem { icon: Icons.pin; text: mm.pinned ? "Nicht mehr anpinnen" : "Nachricht anpinnen"; clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.star; text: mm.bookmarked ? "Lesezeichen entfernen" : "Nachricht mit Lesezeichen versehen"; clicked => { Ui.msg-action(mm.id, "bookmark", ""); Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.clock; text: "Erinnerung erstellen"; clicked => { remind-open = !remind-open; } }
             if remind-open: VerticalLayout {
@@ -863,8 +921,8 @@ export component ChannelView inherits Rectangle {
 
     // the emoji picker for a reaction
     if Ui.react-for != "": TouchArea { clicked => { Ui.react-for = ""; } }
-    if dm && Ui.pins-open: TouchArea { clicked => { Ui.pins-open = false; } }
-    if dm && Ui.pins-open: Panel {
+    if Ui.pins-open: TouchArea { clicked => { Ui.pins-open = false; } }
+    if Ui.pins-open: Panel {
         x: parent.width - self.width - 20px;
         y: 50px;
         width: min(420px, parent.width - 40px);
@@ -904,7 +962,7 @@ export component ChannelView inherits Rectangle {
                             }
                             Text { text: pm.has-cemoji ? "Emoji" : pm.sticker >= 0 ? "Sticker" : pm.gif ? "GIF" : pm.raw; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
                         }
-                        Rectangle {
+                        if dm || Ui.can-pin: Rectangle {
                             width: 26px; height: 26px; border-radius: 6px;
                             background: ut.has-hover ? Theme.hover : transparent;
                             Icon { x: 5px; y: 5px; d: Icons.close; size: 16px; tint: ut.has-hover ? Theme.starlight : Theme.mist; }

@@ -21,7 +21,7 @@ pub const BUBBLES: [(&str, &str, &str, &str); 5] = [
     ("Wald", "#0d2219", "#c8ffe4", "#3ddc97"),
 ];
 
-pub const PRESETS: [&str; 4] = ["Orbit", "Puls", "Funkeln", "Herz"];
+pub const PRESETS: [&str; 9] = ["Orbit", "Puls", "Funkeln", "Herz", "Katze", "Lagerfeuer", "Radar", "Disco", "Finsternis"];
 
 pub fn blank() -> Vec<u32> {
     vec![0; CELLS]
@@ -118,7 +118,7 @@ fn ring(f: &mut [u32], cx: f32, cy: f32, r: f32, w: f32, hex: &str, alpha: f32) 
     }
 }
 
-/// The four starting points from the old studio: Orbit, Puls, Funkeln, Herz.
+/// The starting points, by the names in PRESETS.
 pub fn preset(name: &str) -> (u32, Vec<Vec<u32>>) {
     use std::f32::consts::PI;
     match name {
@@ -168,6 +168,162 @@ pub fn preset(name: &str) -> (u32, Vec<Vec<u32>>) {
                             }
                         }
                     }
+                    f
+                })
+                .collect(),
+        ),
+        "Katze" => (
+            10,
+            (0..30)
+                .map(|i| {
+                    let mut f = blank();
+                    let dark = hex_to_pixel("#2b2140", 255);
+                    // ears: two triangles, the left one twitches
+                    let twitch = usize::from(i == 20 || i == 22);
+                    for y in 1..6usize {
+                        for x in 0..y {
+                            f[y * N + 2 + twitch + x.min(4)] = hex_to_pixel("#ffb066", 255);
+                            f[y * N + 13 - x.min(4)] = hex_to_pixel("#ffb066", 255);
+                        }
+                    }
+                    disc(&mut f, 8.0, 9.0, 5.9, "#ffb066", 1.0);
+                    disc(&mut f, 8.0, 11.6, 2.3, "#fff1de", 1.0);
+                    // stripes, nose and eyes that blink
+                    for (x, y) in [(7, 3), (8, 3), (7, 4), (8, 4)] {
+                        f[y * N + x] = hex_to_pixel("#e5823a", 255);
+                    }
+                    for x in [7, 8] {
+                        f[11 * N + x] = hex_to_pixel("#ff5fa2", 255);
+                    }
+                    let shut = (10..12).contains(&i) || (14..16).contains(&i);
+                    for x in [4, 5, 10, 11] {
+                        f[9 * N + x] = dark;
+                        if !shut {
+                            f[8 * N + x] = if x == 4 || x == 10 { hex_to_pixel("#ffffff", 255) } else { dark };
+                        }
+                    }
+                    f
+                })
+                .collect(),
+        ),
+        "Lagerfeuer" => (
+            12,
+            (0..20)
+                .map(|i| {
+                    let mut f = blank();
+                    let t = i as f32 / 20.0 * PI * 2.0;
+                    disc(&mut f, 8.0, 8.0, 7.9, "#1a1030", 1.0);
+                    for y in 1..13usize {
+                        for x in 0..N {
+                            // a flame that gets thin towards the top and sways there
+                            let up = (12.0 - y as f32) / 11.0;
+                            let sway = (t + up * 4.0).sin() * 1.6 * up + (t * 2.0 + up * 7.0).sin() * 0.7 * up;
+                            let d = (x as f32 + 0.5 - 8.0 - sway).abs() / (4.6 * (1.0 - up).powf(0.62) + 0.25);
+                            let hex = if d < 0.32 { "#fff3b0" } else if d < 0.62 { "#ffc24d" } else if d < 1.0 { "#ff6a3d" } else { continue };
+                            f[y * N + x] = hex_to_pixel(hex, 255);
+                        }
+                    }
+                    for x in 3..13usize {
+                        f[13 * N + x] = hex_to_pixel(if x % 3 == 0 { "#5d3420" } else { "#8a5230" }, 255);
+                    }
+                    // one spark flies off
+                    let s = i % 10;
+                    let (sx, sy) = (if i < 10 { 4 } else { 11 }, 10 - s);
+                    if s > 3 {
+                        f[sy * N + sx] = hex_to_pixel("#ffc24d", 255 - s as u8 * 20);
+                    }
+                    f
+                })
+                .collect(),
+        ),
+        "Radar" => (
+            15,
+            (0..30)
+                .map(|i| {
+                    let mut f = blank();
+                    let at = i as f32 / 30.0 * PI * 2.0;
+                    for y in 0..N {
+                        for x in 0..N {
+                            let (dx, dy) = (x as f32 + 0.5 - 8.0, y as f32 + 0.5 - 8.0);
+                            let r = dx.hypot(dy);
+                            if r > 8.0 {
+                                continue;
+                            }
+                            // the beam and its tail over a dark screen with rings
+                            let behind = (at - dy.atan2(dx)).rem_euclid(PI * 2.0) / (PI * 2.0);
+                            let glow = (1.0 - behind * 2.2).max(0.0).powi(2);
+                            let line = if (r - 7.3).abs() < 0.6 { 0.55 } else if (r - 3.9).abs() < 0.45 { 0.3 } else { 0.0 };
+                            let v = (glow * 0.9 + line).min(1.0);
+                            f[y * N + x] = pack((8.0 + 90.0 * glow) as u8, (34.0 + 205.0 * v) as u8, (30.0 + 110.0 * v) as u8, 255);
+                        }
+                    }
+                    // two finds that light up when the beam passes
+                    for (x, y) in [(11usize, 5usize), (5, 11)] {
+                        let a = (y as f32 + 0.5 - 8.0).atan2(x as f32 + 0.5 - 8.0);
+                        let since = (at - a).rem_euclid(PI * 2.0) / (PI * 2.0);
+                        if since < 0.6 {
+                            let v = 1.0 - since / 0.6;
+                            f[y * N + x] = pack((60.0 + 195.0 * v) as u8, 255, (120.0 + 120.0 * v) as u8, 255);
+                        }
+                    }
+                    f
+                })
+                .collect(),
+        ),
+        "Disco" => (
+            8,
+            (0..24)
+                .map(|i| {
+                    const C: [&str; 6] = ["#ff5fa2", "#7c4dff", "#2ec4d6", "#ffc24d", "#3ddc97", "#5b8cff"];
+                    let mut f = blank();
+                    for y in 0..N {
+                        for x in 0..N {
+                            let (dx, dy) = ((x as f32 + 0.5 - 8.0) / 8.0, (y as f32 + 0.5 - 8.0) / 8.0);
+                            if dx.hypot(dy) > 1.0 {
+                                continue;
+                            }
+                            // tiles bent around a ball that turns: narrower towards the rim
+                            let row = (dy.asin() / PI * 7.0 + 8.0) as usize;
+                            let wide = (1.0 - dy * dy).sqrt().max(0.05);
+                            let turn = i as f32 / 24.0 * 6.0;
+                            let col = ((dx / wide).clamp(-1.0, 1.0).asin() / PI * 6.0 + 12.0 + turn) as usize;
+                            let tile = (col * 7 + row * 5) % 6;
+                            let shine = (1.0 - (dx + 0.35).hypot(dy + 0.4)).clamp(0.0, 1.0);
+                            let blink = (col * 3 + row * 2 + i / 2) % 7 == 0;
+                            let p = hex_to_pixel(C[tile], 255);
+                            let mix = |s: u32| {
+                                let v = (p >> s & 0xff) as f32 * (0.45 + 0.6 * shine);
+                                if blink { 235 } else { (v + 70.0 * shine * shine).min(255.0) as u8 }
+                            };
+                            f[y * N + x] = pack(mix(24), mix(16), mix(8), 255);
+                        }
+                    }
+                    f
+                })
+                .collect(),
+        ),
+        "Finsternis" => (
+            12,
+            (0..36)
+                .map(|i| {
+                    let mut f = blank();
+                    // the moon slides over the sun, rests, and slides off again
+                    let p = (i as f32 / 36.0 * PI * 2.0).cos();
+                    let away = p.abs().powf(0.7) * p.signum() * 11.0;
+                    let full = (1.0 - away.abs() / 3.0).max(0.0);
+                    disc(&mut f, 8.0, 8.0, 7.9, "#140d28", 1.0);
+                    for y in 0..N {
+                        for x in 0..N {
+                            let r = (x as f32 + 0.5 - 8.0).hypot(y as f32 + 0.5 - 8.0);
+                            if r <= 7.9 && r > 4.6 {
+                                let v = (1.0 - (r - 4.6) / 3.3) * (0.35 + 0.65 * full);
+                                f[y * N + x] = pack((20.0 + 235.0 * v) as u8, (13.0 + 160.0 * v) as u8, (40.0 + 50.0 * v) as u8, 255);
+                            }
+                        }
+                    }
+                    disc(&mut f, 8.0, 8.0, 4.9, "#ffc24d", 1.0);
+                    disc(&mut f, 7.4, 7.4, 2.6, "#fff0b8", 1.0);
+                    disc(&mut f, 8.0 + away, 8.0 - away * 0.15, 4.7, "#1d1338", 1.0);
                     f
                 })
                 .collect(),

@@ -32,7 +32,19 @@ export struct MessageItem {
     author: string,
     initials: string,
     accent: color,
+    // "heute um 18:22 Uhr", and just the clock for lines without a head
     time: string,
+    clock: string,
+    // the text as it is, without markup or links, so it can be selected
+    plain: bool,
+    edited: bool,
+    // a note that someone pinned a message: which one
+    pin-note: string,
+    // a SUBNET gift code in it: "ok", "used", "gone", "expired", "off", "other", "unknown" or "" while asking
+    code-state: string,
+    code-label: string,
+    code-left: int,
+    code-total: int,
     content: styled-text,
     raw: string,
     head: bool,
@@ -137,9 +149,25 @@ export struct AdminUser {
     accent: color,
     has-avatar: bool,
     has-banner: bool,
-    // their rank in the team, empty when they are not in it
+    // their rank in the team, empty when they are not in it, and its badge
     team: string,
+    rank: string,
+    // a rank they were asked to take and did not answer
+    offer: string,
+    // what they look like right now
+    has-img: bool,
+    img: image,
+    has-bimg: bool,
+    bimg: image,
+    // when they may change their username again (empty: now), or never again
+    name-next: string,
+    name-locked: bool,
+    twofa: bool,
+    ban-until: string,
+    ban-reason: string,
 }
+// A gift code the team made to pass on.
+export struct OpenCode { code: string, title: string, label: string, used: int, total: int, per: int, until: string, state: string, when: string }
 // Something in your gift inventory: a SUBNET code made for you, or a code of another brand.
 export struct GiftBoxItem { id: string, brand: string, title: string, value: string, code: string, note: string, when: string, opened: bool, subnet: bool, has-art: bool, art: image }
 // A payment method: only what is safe to keep (brand, the last four digits, expiry, holder).
@@ -214,7 +242,11 @@ export struct FriendItem {
     anim: [image],
     anim-ms: int,
     banim: [image],
-    banim-ms: int, status-gg: string, banned: bool }
+    banim-ms: int, status-gg: string, banned: bool,
+    // the status dot they drew, for presence "custom" (empty: it is your own)
+    dots: [image], dot-ms: int,
+    // Fiber: the light of the banner around the top of the card (empty without a banner)
+    fiber: bool, glow: image, glows: [image] }
 // A bug report or idea from "Feedback & Bugs".
 export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string, file: string }
 // A server as the SUBNET team sees it.

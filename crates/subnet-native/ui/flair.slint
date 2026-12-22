@@ -1,5 +1,6 @@
 // How a profile can be dressed: fonts for the name, frames around the
 // picture, name plates behind the name and the banner with its gradient.
+import { Ui } from "state.slint";
 import { Theme } from "theme.slint";
 
 export struct LookOption { id: string, name: string }
@@ -72,6 +73,35 @@ export component Banner inherits Rectangle {
     clip: true;
     background: grad ? @linear-gradient(120deg, accent 0%, accent2 100%) : @linear-gradient(135deg, accent.brighter(20%) 0%, accent.darker(40%) 100%);
     if has-banner: Moving { width: parent.width; height: parent.height; still: banner; frames: banim; ms: banim-ms; }
+}
+
+// Ambient light for Fiber: lay it behind a profile card with the same x, y and width. The
+// colours of the banner shine over the upper rim and follow a moving one.
+export component Ambient inherits Rectangle {
+    in property <length> card-x;
+    in property <length> card-y;
+    in property <length> card-w;
+    in property <bool> on;
+    in property <color> accent;
+    in property <color> accent2;
+    in property <bool> grad;
+    in property <bool> has-banner;
+    in property <image> still;
+    in property <[image]> frames;
+    in property <int> ms: 100;
+    // src/glow.rs draws 22 of 132 columns past the card on each side and 22 of 40 rows above it
+    property <length> pad: card-w * 22 / 88;
+    property <float> breath: on && !has-banner && !Theme.calm ? 0.85 + 0.15 * Math.sin(animation-tick() / 1800ms * 1rad) : 1;
+    x: card-x - pad;
+    y: card-y - pad;
+    width: card-w + pad * 2;
+    height: pad * 40 / 22;
+    visible: on;
+    if on && has-banner: Moving { width: parent.width; height: parent.height; still: root.still; frames: root.frames; ms: root.ms; fit: fill; }
+    if on && !has-banner: Image {
+        width: parent.width; height: parent.height; source: Ui.glow-plain; image-fit: fill; opacity: breath;
+        colorize: @linear-gradient(90deg, accent.brighter(15%) 20%, (grad ? accent2 : accent).brighter(15%) 80%);
+    }
 }
 
 // With two colours the whole profile card wears them: a gradient from top to

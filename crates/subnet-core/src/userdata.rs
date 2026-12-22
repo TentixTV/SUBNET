@@ -66,8 +66,11 @@ pub struct Profile {
     /// Ideas of yours the SUBNET team took on.
     pub ideas: u32,
     /// Which picture and banner the SUBNET server holds for this profile (0: none yet).
+    /// -1: changed here and not sent yet.
     pub avatar_v: i64,
     pub banner_v: i64,
+    /// Fingerprint of the status dot the server holds, 0 for none.
+    pub dot_sum: u64,
     /// The board on the profile: favourite game, games in rotation, games you like.
     pub fav_game: String,
     pub rotation: Vec<String>,
@@ -97,6 +100,9 @@ pub struct Look {
     /// The status note and its emoji, so friends on other PCs see it exactly as written.
     pub status: String,
     pub semoji: String,
+    /// The name of the status dot they drew, and how fast it runs.
+    pub dname: String,
+    pub dfps: u32,
 }
 
 impl Look {
@@ -122,6 +128,8 @@ impl Look {
         }
         self.status = self.status.chars().filter(|c| !c.is_control()).take(64).collect();
         self.semoji = self.semoji.chars().filter(|c| !c.is_control()).take(40).collect();
+        self.dname = self.dname.chars().filter(|c| !c.is_control()).take(STATUS_NAME_MAX).collect();
+        self.dfps = self.dfps.min(30);
         self
     }
 }
@@ -514,6 +522,9 @@ pub struct UserData {
     pub profile: Profile,
     pub presence: Presence,
     pub status_design: Option<StatusDesign>,
+    /// Up to three dots kept for later.
+    #[serde(default)]
+    pub saved_designs: Vec<StatusDesign>,
     pub settings: Settings,
     pub servers: Vec<Server>,
     pub wallet: Wallet,
@@ -699,6 +710,7 @@ impl Default for UserData {
             profile: Profile { accent_color: "#7c4dff".into(), ..Default::default() },
             presence: Presence::default(),
             status_design: None,
+            saved_designs: Vec::new(),
             settings: Settings::default(),
             servers: Vec::new(),
             wallet: Wallet::default(),
@@ -845,7 +857,27 @@ pub fn set_status_design(data: &mut UserData, design: StatusDesign) -> Result<()
     if ![&b.bg, &b.fg, &b.accent].iter().all(|c| is_hex_color(c)) {
         return Err(DataError::Invalid("bubble"));
     }
+    data.profile.look.dname = design.name.clone();
+    data.profile.look.dfps = design.fps;
     data.status_design = Some(design);
+    Ok(())
+}
+
+/// How many drawn dots someone can keep.
+pub const SAVED_DESIGNS_MAX: usize = 3;
+
+/// Keeps a dot in one of the three slots; a slot past the end is the next free one.
+pub fn keep_design(data: &mut UserData, slot: usize, design: StatusDesign) -> Result<()> {
+    let mut probe = UserData::default();
+    set_status_design(&mut probe, design)?;
+    let Some(design) = probe.status_design else { return Err(DataError::Invalid("frames")) };
+    if slot >= SAVED_DESIGNS_MAX {
+        return Err(DataError::Invalid("slot"));
+    }
+    match data.saved_designs.get_mut(slot) {
+        Some(s) => *s = design,
+        None => data.saved_designs.push(design),
+    }
     Ok(())
 }
 
@@ -1078,6 +1110,13 @@ mod tests {
         assert!(set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![vec![0; 3]], ..Default::default() }).is_err());
         set_status_design(&mut d, StatusDesign { fps: 12, frames: vec![frame; 60], ..Default::default() }).unwrap();
         set_presence(&mut d, PresenceKind::Custom, None).unwrap();
+        // three slots: a new one goes behind the others, a used one is replaced
+        let one = |n: &str| StatusDesign { fps: 12, name: n.into(), frames: vec![vec![0; STATUS_GRID * STATUS_GRID]], ..Default::default() };
+        keep_design(&mut d, 2, one("a")).unwrap();
+        keep_design(&mut d, 1, one("b")).unwrap();
+        keep_design(&mut d, 0, one("c")).unwrap();
+        assert_eq!(d.saved_designs.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["c", "b"]);
+        assert!(keep_design(&mut d, 3, one("x")).is_err());
     }
 
     #[test]

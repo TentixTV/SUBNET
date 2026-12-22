@@ -364,7 +364,9 @@ export component Soundboard inherits Panel {
 export component Toast inherits Rectangle {
     property <bool> up;
     width: min(520px, label.preferred-width + 40px);
-    height: 44px;
+    // a long message gets a second line instead of being cut off
+    height: long.preferred-height > 24px ? 62px : 44px;
+    long := Text { visible: false; width: 480px; text: Ui.toast; font-size: 13.5px; font-weight: 600; wrap: word-wrap; }
     border-radius: 12px;
     background: Theme.float;
     border-width: 1px;
@@ -375,5 +377,5 @@ export component Toast inherits Rectangle {
     animate opacity { duration: Theme.fast; }
     Timer { interval: 20ms; running: !up; triggered => { up = true; } }
     Timer { interval: 3600ms; running: Ui.toast != ""; triggered => { Ui.toast = ""; } }
-    label := Text { x: 20px; width: parent.width - 40px; height: parent.height; text: Ui.toast; color: Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    label := Text { x: 20px; width: parent.width - 40px; height: parent.height; text: Ui.toast; color: Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; wrap: word-wrap; overflow: elide; }
 }

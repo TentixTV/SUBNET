@@ -1,3 +1,4 @@
+import { Ambient } from "flair.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
@@ -89,6 +90,11 @@ export component ProfileView inherits Rectangle {
             if e.text == Key.Escape { Ui.pv-open = false; return accept; }
             return reject;
         }
+    }
+    Ambient {
+        card-x: box.x; card-y: box.y; card-w: left.width;
+        on: f.fiber; accent: f.accent; accent2: f.accent2; grad: f.grad;
+        has-banner: f.has-banner; still: f.glow; frames: f.glows; ms: f.banim-ms;
     }
     box := Rectangle {
         width: min(root.width - 60px, 940px);

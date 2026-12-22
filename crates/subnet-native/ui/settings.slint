@@ -90,9 +90,9 @@ component AccountPage inherits VerticalLayout {
                     Card {
                         Row { title: "Anzeigename"; desc: Ui.display-name; Btn { kind: "ghost"; text: "Bearbeiten"; clicked => { Ui.account-error = ""; Ui.account-dialog = "name"; } } }
                         Row {
-                            title: "Benutzername"; desc: "@" + Ui.username + "  (einmal alle 360 Tage änderbar)";
-                            if Ui.username-wait == "": Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "username"; } }
-                            if Ui.username-wait != "": VerticalLayout {
+                            title: "Benutzername"; desc: "@" + Ui.username + (Ui.username-locked ? "  (vom SUBNET-Team festgelegt)" : "  (einmal alle 360 Tage änderbar)");
+                            if Ui.username-wait == "" && !Ui.username-locked: Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "username"; } }
+                            if Ui.username-wait != "" && !Ui.username-locked: VerticalLayout {
                                 alignment: center;
                                 spacing: 2px;
                                 Text { text: "Wieder änderbar in"; color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: right; }
@@ -182,6 +182,12 @@ component AccountPage inherits VerticalLayout {
         sid: "acc-security"; prev: "acc-standing"; title: "Passwort & Sicherheit";
         Card {
             Row { title: "Passwort"; desc: "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."; Btn { kind: "ghost"; text: "Ändern"; clicked => { Ui.account-error = ""; Ui.account-dialog = "password"; } } }
+            Row {
+                title: "Zwei-Faktor-Anmeldung";
+                desc: Ui.tf-on ? "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App." : "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password.";
+                VerticalLayout { alignment: center; Chip { text: Ui.tf-on ? "Verbunden" : "Noch nicht verbunden"; tone: Ui.tf-on ? Theme.online : #ffcf6b; } }
+                Btn { kind: Ui.tf-on ? "danger-ghost" : "ghost"; text: Ui.tf-on ? "Trennen" : "Verbinden"; clicked => { Ui.account-error = ""; Ui.tf-secret = ""; Ui.tf-backup = []; if Ui.tf-on { Ui.account-dialog = "tf-off"; } else { Ui.account-dialog = "tf"; Ui.tf-begin(); } } }
+            }
             Row { title: "Wo deine Daten liegen"; desc: "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."; last: true; }
         }
     }
@@ -854,6 +860,75 @@ component PasswordDialog inherits Rectangle {
     }
 }
 
+// Connects an authenticator app: scan, type the code, keep the backup codes.
+component TwoFactorDialog inherits Rectangle {
+    property <string> code;
+    property <bool> done: Ui.tf-backup.length > 0;
+    Modal {
+        title: done ? "Zwei-Faktor ist verbunden" : "Zwei-Faktor verbinden";
+        lead: done ? "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt." : "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt.";
+        close => { Ui.account-dialog = ""; }
+        Rectangle { height: 16px; }
+        if !done && Ui.tf-secret != "": Rectangle {
+            height: 196px;
+            Rectangle { y: 0; width: 196px; height: 196px; border-radius: 14px; background: white; Image { x: 8px; y: 8px; width: 180px; height: 180px; source: Ui.tf-qr; image-rendering: pixelated; } }
+        }
+        if !done && Ui.tf-secret != "": Rectangle { height: 12px; }
+        if !done && Ui.tf-secret != "": HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                height: 38px; border-radius: 9px; background: Theme.rail; border-width: 1px; border-color: Theme.line; horizontal-stretch: 1;
+                TextInput { x: 12px; width: parent.width - 24px; height: parent.height; text: Ui.tf-secret; read-only: true; single-line: true; color: Theme.starlight; font-family: "Consolas"; font-size: 12.5px; vertical-alignment: center; }
+            }
+            Btn { width: self.min-width; kind: "ghost"; icon: Icons.copy; text: "Kopieren"; clicked => { Ui.copy(Ui.tf-secret); Ui.toast = "Schlüssel kopiert."; } }
+        }
+        if !done && Ui.tf-secret == "" && Ui.account-error == "": Text { text: "Wird vorbereitet …"; color: Theme.mist; font-size: 13.5px; }
+        if !done && Ui.tf-secret != "": Rectangle { height: 14px; }
+        if !done && Ui.tf-secret != "": Input { placeholder: "6 Ziffern"; max: 8; text <=> code; accepted => { if code != "" { Ui.tf-confirm(code); } } }
+        if done: Rectangle {
+            height: Math.ceil(Ui.tf-backup.length / 2) * 42px;
+            for c[i] in Ui.tf-backup: Rectangle {
+                x: Math.mod(i, 2) * (parent.width + 8px) / 2; y: Math.floor(i / 2) * 42px; width: (parent.width - 8px) / 2; height: 34px;
+                border-radius: 9px; background: Theme.rail; border-width: 1px; border-color: Theme.line;
+                Text { text: c; color: Theme.starlight; font-family: "Consolas"; font-size: 14px; font-weight: 700; letter-spacing: 1px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+        if Ui.account-error != "": Rectangle { height: 10px; }
+        if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        DialogFooter {
+            if !done: Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.account-dialog = ""; } }
+            if !done: Btn { text: Ui.tf-busy ? "Einen Moment …" : "Verbinden"; enabled: !Ui.tf-busy && code != "" && Ui.tf-secret != ""; clicked => { Ui.tf-confirm(code); } }
+            if done: Btn { kind: "ghost"; icon: Icons.copy; text: "Alle kopieren"; clicked => { Ui.copy(Ui.tf-all()); Ui.toast = "Ersatzcodes kopiert."; } }
+            if done: Btn { text: "Hab ich gesichert"; clicked => { Ui.account-dialog = ""; Ui.tf-backup = []; } }
+        }
+    }
+}
+
+component TwoFactorOffDialog inherits Rectangle {
+    property <string> pass;
+    property <string> code;
+    Modal {
+        title: "Zwei-Faktor trennen";
+        lead: "Danach reicht zum Anmelden wieder dein Passwort allein.";
+        tone: "danger";
+        close => { Ui.account-dialog = ""; }
+        Rectangle { height: 16px; }
+        FormLabel { text: "Passwort"; }
+        Rectangle { height: 6px; }
+        Input { password: true; text <=> pass; init => { self.focus(); } }
+        Rectangle { height: 14px; }
+        FormLabel { text: "Code aus der App oder Ersatzcode"; }
+        Rectangle { height: 6px; }
+        Input { text <=> code; accepted => { Ui.tf-off(pass, code); } }
+        if Ui.account-error != "": Rectangle { height: 10px; }
+        if Ui.account-error != "": Text { text: Ui.account-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        DialogFooter {
+            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.account-dialog = ""; } }
+            Btn { kind: "danger"; text: Ui.tf-busy ? "Einen Moment …" : "Trennen"; enabled: !Ui.tf-busy && pass != "" && code != ""; clicked => { Ui.tf-off(pass, code); } }
+        }
+    }
+}
+
 component DeleteAccountDialog inherits Rectangle {
     property <string> password;
     Modal {
@@ -904,7 +979,7 @@ export component Settings inherits Rectangle {
             { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: "Meldungen" }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: "Server" }, { id: "mo-users", label: "Nutzer prüfen" }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-gifts", label: "Geschenke verschicken" }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
+              subs: [{ id: "ad-overview", label: "Übersicht" }, { id: "ad-gifts", label: "Geschenke verschicken" }, { id: "ad-codes", label: "Codes zum Weitergeben" }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: "Alle Konten" }, { id: "ad-new", label: "Konto anlegen" }] },
         ] },
         { title: "App", items: [
             { id: "appearance", label: "Darstellung", icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
@@ -1155,4 +1230,6 @@ export component Settings inherits Rectangle {
     if Ui.account-dialog == "username": UsernameDialog { }
     if Ui.account-dialog == "password": PasswordDialog { }
     if Ui.account-dialog == "delete": DeleteAccountDialog { }
+    if Ui.account-dialog == "tf": TwoFactorDialog { }
+    if Ui.account-dialog == "tf-off": TwoFactorOffDialog { }
 }

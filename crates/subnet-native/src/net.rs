@@ -65,8 +65,11 @@ fn account(v: &Value, email: &str) -> Option<Account> {
     })
 }
 
-pub fn login(username: &str, password: &str) -> Result<(Account, String), NetError> {
-    let v = call("POST", "/v1/login", None, Some(json!({ "username": username, "password": password })))?;
+/// The server wants (or did not like) the second step of a sign-in.
+pub const NEEDS_CODE: u16 = 428;
+
+pub fn login(username: &str, password: &str, code: &str) -> Result<(Account, String), NetError> {
+    let v = call("POST", "/v1/login", None, Some(json!({ "username": username, "password": password, "code": code })))?;
     let acc = account(&v, "").ok_or(NetError::Offline)?;
     Ok((acc, v["token"].as_str().unwrap_or_default().to_string()))
 }
@@ -84,6 +87,8 @@ pub struct Looks {
     pub name: String,
     pub avatar_v: i64,
     pub banner_v: i64,
+    /// Version of the status dot they drew, 0 for none.
+    pub dot_v: i64,
     pub accent: String,
     pub bio: String,
     /// Badges the server shows for this account, with "founder-friend" when it is friends with the founder.
@@ -177,6 +182,7 @@ fn looks(v: &Value) -> Looks {
     Looks {
         avatar_v: a["avatar_v"].as_i64().unwrap_or(0),
         banner_v: a["banner_v"].as_i64().unwrap_or(0),
+        dot_v: a["dot_v"].as_i64().unwrap_or(0),
         accent: a["accent"].as_str().unwrap_or_default().to_string(),
         bio: a["bio"].as_str().unwrap_or_default().to_string(),
         badges: {
@@ -218,6 +224,39 @@ pub fn friends(token: &str) -> Result<Vec<(Account, String, bool, Looks)>, NetEr
                 .collect()
         })
         .unwrap_or_default())
+}
+
+/// Many profiles at once, each with the dot it shows ("offline" when nobody is there).
+pub fn people(token: &str, ids: &[String]) -> Result<Vec<(Account, Looks)>, NetError> {
+    let v = call("POST", "/v1/people", Some(token), Some(json!({ "ids": ids })))?;
+    Ok(v["people"]
+        .as_array()
+        .map(|l| {
+            l.iter()
+                .filter_map(|p| {
+                    let mut lk = looks(p);
+                    lk.presence = p["presence"].as_str().unwrap_or("offline").to_string();
+                    Some((account(p, "")?, lk))
+                })
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+/// Starts two-factor: the secret for the authenticator app, plain and as a link for the QR code.
+pub fn twofa_begin(token: &str) -> Result<(String, String), NetError> {
+    let v = call("POST", "/v1/me/2fa/begin", Some(token), None)?;
+    Ok((v["secret"].as_str().unwrap_or_default().to_string(), v["url"].as_str().unwrap_or_default().to_string()))
+}
+
+/// Switches two-factor on; gives the backup codes, shown this one time.
+pub fn twofa_confirm(token: &str, code: &str) -> Result<Vec<String>, NetError> {
+    let v = call("POST", "/v1/me/2fa/confirm", Some(token), Some(json!({ "code": code })))?;
+    Ok(strings(&v["backup"]))
+}
+
+pub fn twofa_off(token: &str, password: &str, code: &str) -> Result<(), NetError> {
+    call("POST", "/v1/me/2fa/off", Some(token), Some(json!({ "password": password, "code": code }))).map(|_| ())
 }
 
 /// Tells the server which dot your friends should see.
@@ -425,6 +464,10 @@ pub struct Me {
     pub looks: Looks,
     /// When the username may change again (0: any time), and the server's clock.
     pub username_next: u64,
+    /// The team locked the username for good.
+    pub username_locked: bool,
+    /// Two-factor sign-in is on.
+    pub twofa: bool,
     pub now: u64,
     /// 5 all good down to 1 banned, see the account page.
     pub standing: i32,
@@ -457,6 +500,8 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         phone: v["phone"].as_str().unwrap_or_default().to_string(),
         looks: looks(&v),
         username_next: v["username_next"].as_u64().unwrap_or(0),
+        username_locked: v["username_locked"].as_bool().unwrap_or(false),
+        twofa: v["twofa"].as_bool().unwrap_or(false),
         now: v["now"].as_u64().unwrap_or(0),
         standing: v["standing"].as_i64().unwrap_or(5) as i32,
         muted_until: v["muted_until"].as_u64().unwrap_or(0),
@@ -512,8 +557,15 @@ pub struct AdminUser {
     pub ideas: u32,
     pub bio: String,
     pub accent: String,
-    pub has_avatar: bool,
-    pub has_banner: bool,
+    pub avatar_v: i64,
+    pub banner_v: i64,
+    pub username_next: u64,
+    pub username_locked: bool,
+    pub twofa: bool,
+    /// The rank they were offered and did not answer yet.
+    pub team_offer: String,
+    pub banned_until: u64,
+    pub ban_reason: String,
 }
 
 pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
@@ -548,8 +600,14 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         ideas: u["ideas"].as_u64().unwrap_or(0) as u32,
                         bio: u["bio"].as_str().unwrap_or_default().to_string(),
                         accent: u["accent"].as_str().unwrap_or_default().to_string(),
-                        has_avatar: u["avatar_v"].as_i64().unwrap_or(0) > 0,
-                        has_banner: u["banner_v"].as_i64().unwrap_or(0) > 0,
+                        avatar_v: u["avatar_v"].as_i64().unwrap_or(0),
+                        banner_v: u["banner_v"].as_i64().unwrap_or(0),
+                        username_next: u["username_next"].as_u64().unwrap_or(0),
+                        username_locked: u["username_locked"].as_bool().unwrap_or(false),
+                        twofa: u["twofa"].as_bool().unwrap_or(false),
+                        team_offer: u["team_offer"].as_str().unwrap_or_default().to_string(),
+                        banned_until: u["banned_until"].as_u64().unwrap_or(0),
+                        ban_reason: u["ban_reason"].as_str().unwrap_or_default().to_string(),
                     })
                 })
                 .collect()
@@ -557,8 +615,8 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
         .unwrap_or_default())
 }
 
-pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str, days: i32) -> Result<(), NetError> {
-    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text, "days": days }))).map(|_| ())
+pub fn admin_act(token: &str, id: &str, action: &str, badge: &str, months: i32, text: &str, days: i32, mins: i64) -> Result<(), NetError> {
+    call("POST", &format!("/v1/admin/users/{id}"), Some(token), Some(json!({ "action": action, "badge": badge, "months": months, "text": text, "days": days, "mins": mins }))).map(|_| ())
 }
 
 /// A redeem code from the server in the short form XXXX-XXXX-XXXX-XXXX, only for this account.
@@ -566,6 +624,27 @@ pub fn admin_code(token: &str, account: &str, kind: &str, amount: i64) -> Result
     let value = if kind == "credit" { json!({ "c": amount }) } else { json!({ "m": amount }) };
     let v = call("POST", "/v1/admin/codes", Some(token), Some(json!({ "kind": kind, "value": value, "account": account })))?;
     Ok(v["code"].as_str().unwrap_or_default().to_string())
+}
+
+/// A code to pass on: anyone may redeem it, `uses` times in all and `per` times each, for `days` (0: no end).
+pub fn open_code(token: &str, kind: &str, amount: i64, uses: i32, per: i32, days: i64, title: &str) -> Result<String, NetError> {
+    let value = if kind == "credit" { json!({ "c": amount }) } else { json!({ "m": amount }) };
+    let v = call("POST", "/v1/admin/codes", Some(token), Some(json!({ "kind": kind, "value": value, "uses": uses, "per": per, "days": days, "title": title })))?;
+    Ok(v["code"].as_str().unwrap_or_default().to_string())
+}
+
+/// The codes the team made to pass on, as the server lists them.
+pub fn open_codes(token: &str) -> Result<Vec<Value>, NetError> {
+    Ok(call("GET", "/v1/admin/codes", Some(token), None)?["codes"].as_array().cloned().unwrap_or_default())
+}
+
+pub fn switch_code(token: &str, code: &str, on: bool) -> Result<(), NetError> {
+    call("POST", &format!("/v1/admin/codes/{code}/{}", if on { "on" } else { "off" }), Some(token), None).map(|_| ())
+}
+
+/// Whether a gift code still works for you, without redeeming it.
+pub fn peek_code(token: &str, code: &str) -> Result<Value, NetError> {
+    call("POST", "/v1/codes/peek", Some(token), Some(json!({ "code": code })))
 }
 
 /// The team overview: counters by name.
@@ -667,4 +746,14 @@ pub fn quest_say(token: &str, id: &str, text: &str) -> Result<(), NetError> {
 
 pub fn shard_tip(token: &str, to: &str, amount: i64) -> Result<(), NetError> {
     call("POST", "/v1/shards/tip", Some(token), Some(json!({ "to": to, "amount": amount }))).map(|_| ())
+}
+
+impl NetError {
+    /// What to tell the person.
+    pub fn text(&self) -> String {
+        match self {
+            NetError::Said(_, m) => m.clone(),
+            NetError::Offline => "Der SUBNET-Server ist gerade nicht erreichbar.".into(),
+        }
+    }
 }

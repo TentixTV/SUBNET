@@ -294,17 +294,24 @@ component UplinkRow inherits Rectangle {
     property <string> pick;
     property <string> to;
     property <bool> giving;
-    border-radius: 12px;
-    background: Theme.raised;
+    border-radius: 16px;
+    clip: true;
+    background: @linear-gradient(100deg, (u.linked ? #2ec4d6 : #7c4dff).with-alpha(u.linked ? 0.2 : 0.1) 0%, Theme.raised 45%);
     border-width: 1px;
-    border-color: u.linked ? #2ec4d660 : Theme.line;
+    border-color: u.linked ? #2ec4d680 : Theme.line;
     height: row.preferred-height;
     row := VerticalLayout {
-        padding: 12px;
+        padding: 14px;
         spacing: 10px;
         HorizontalLayout {
             spacing: 12px;
-            UplinkMark { size: 26px; live: u.linked; opacity: u.linked ? 1 : 0.5; }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 46px; height: 46px; border-radius: 14px; background: #0a162470; border-width: 1px; border-color: u.linked ? #8fe9ff70 : #ffffff1c;
+                    UplinkMark { x: 9px; y: 9px; size: 28px; opacity: u.linked ? 1 : 0.6; }
+                }
+            }
             VerticalLayout {
                 alignment: center;
                 spacing: 2px;
@@ -425,7 +432,33 @@ export component UplinksPage inherits VerticalLayout {
                 Text { text: Ui.uplinks.length == 0 ? "Noch keine Uplinks" : Ui.uplinks.length == 1 ? "1 Uplink" : Ui.uplinks.length + " Uplinks"; color: Theme.starlight; font-size: 16px; font-weight: 700; vertical-alignment: center; }
                 Btn { width: self.min-width; text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.uplinks-refresh(); } }
             }
-            if Ui.uplinks.length == 0: Text { text: "Uplinks vom SUBNET-Team erscheinen hier. Du kannst sie auf einen Server linken, nach 14 Tagen wieder lösen oder an jemanden übertragen."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            // what you have, at a glance
+            if Ui.uplinks.length > 0: HorizontalLayout {
+                spacing: 10px;
+                for c in [{ n: Ui.uplinks-free, l: "Frei zum Linken", tone: #3ddc97 }, { n: Ui.uplinks-linked, l: "Auf Servern", tone: #2ec4d6 }, { n: Ui.uplinks.length - Ui.uplinks-free - Ui.uplinks-linked, l: "Übertragen", tone: #c79bff }]: Rectangle {
+                    height: 66px; border-radius: 14px; horizontal-stretch: 1;
+                    background: @linear-gradient(140deg, c.tone.with-alpha(0.18) 0%, Theme.raised 70%);
+                    border-width: 1px; border-color: c.tone.with-alpha(0.3);
+                    Text { x: 16px; y: 9px; text: c.n; color: c.tone; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+                    Text { x: 16px; y: 41px; text: c.l; color: Theme.mist; font-size: 12px; font-weight: 600; }
+                }
+            }
+            // none yet: four empty places for crystals
+            if Ui.uplinks.length == 0: Rectangle {
+                height: 172px;
+                border-radius: 16px;
+                background: @linear-gradient(160deg, #2ec4d618 0%, #7c4dff14 100%);
+                border-width: 1px; border-color: #2ec4d633;
+                HorizontalLayout {
+                    y: 22px; height: 64px; spacing: 14px; alignment: center;
+                    for k in 4: Rectangle {
+                        width: 64px; border-radius: 18px; background: #0a162455; border-width: 1px; border-color: #8fe9ff40;
+                        UplinkMark { x: 16px; y: 16px; size: 32px; opacity: 0.3; }
+                    }
+                }
+                Text { x: 24px; y: 100px; width: parent.width - 48px; text: "Hier liegen deine Uplinks"; color: Theme.starlight; font-size: 15px; font-weight: 800; horizontal-alignment: center; }
+                Text { x: 24px; y: 122px; width: parent.width - 48px; text: "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."; color: Theme.mist; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+            }
             if Ui.uplink-msg != "": Text { text: Ui.uplink-msg; color: Ui.uplink-ok ? Theme.online : Theme.danger; font-size: 13px; wrap: word-wrap; }
             for u in Ui.uplinks: UplinkRow { u: u; }
         }
@@ -434,30 +467,29 @@ export component UplinksPage inherits VerticalLayout {
     Text { text: "So funktioniert es"; font-family: Theme.display; font-size: 17px; font-weight: 600; color: Theme.starlight; }
     Rectangle { height: 12px; }
     Rectangle {
-        height: 176px;
+        height: 208px;
         for st[i] in [
-            { t: "Uplinks holen", d: "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald." },
-            { t: "Server linken", d: "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen." },
-            { t: "Stufe steigt", d: "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe." },
+            { t: "Uplinks holen", d: "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald.", icon: Icons.gift, tone: #ff7fd6 },
+            { t: "Server linken", d: "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen.", icon: Icons.link, tone: #2ec4d6 },
+            { t: "Stufe steigt", d: "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe.", icon: Icons.star, tone: #8f7bff },
         ]: Rectangle {
             x: i * (parent.width + 12px) / 3;
             width: (parent.width - 24px) / 3;
-            border-radius: 16px;
-            background: Theme.raised;
+            border-radius: 18px;
+            clip: true;
+            background: @linear-gradient(165deg, st.tone.with-alpha(0.2) 0%, Theme.raised 55%);
             border-width: 1px;
-            border-color: Theme.line;
-            sl := VerticalLayout {
-                alignment: start;
-                padding: 16px;
-                spacing: 6px;
-                Rectangle {
-                    width: 26px; height: 26px; border-radius: 13px;
-                    background: @linear-gradient(135deg, #2ec4d6 0%, #7c4dff 100%);
-                    Text { text: i + 1; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                }
-                Text { text: st.t; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-                Text { text: st.d; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+            border-color: st.tone.with-alpha(0.35);
+            Rectangle { x: parent.width - 110px; y: -60px; width: 170px; height: 170px; background: @radial-gradient(circle, st.tone.with-alpha(0.32) 0%, st.tone.with-alpha(0) 68%); }
+            // the number stands large in the corner
+            Text { x: parent.width - self.width - 16px; y: 8px; text: i + 1; color: st.tone.with-alpha(0.45); font-family: Theme.display; font-size: 46px; font-weight: 900; }
+            Rectangle {
+                x: 18px; y: 18px; width: 46px; height: 46px; border-radius: 14px;
+                background: @linear-gradient(135deg, st.tone 0%, st.tone.darker(45%) 100%);
+                Icon { d: st.icon; size: 23px; tint: white; }
             }
+            Text { x: 18px; y: 78px; text: st.t; color: Theme.starlight; font-size: 15.5px; font-weight: 800; }
+            Text { x: 18px; y: 102px; width: parent.width - 36px; text: st.d; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
         }
     }
     Rectangle { height: 26px; }
@@ -473,17 +505,26 @@ export component UplinksPage inherits VerticalLayout {
     HorizontalLayout {
         spacing: 10px;
         for l[i] in levels: Rectangle {
-            height: 84px;
-            border-radius: 14px;
-            background: level == i ? l.tint.with-alpha(0.16) : (lt.has-hover ? Theme.hover : Theme.raised);
-            border-width: level == i ? 1.5px : 1px;
+            height: 158px;
+            border-radius: 18px;
+            clip: true;
+            background: @linear-gradient(170deg, l.tint.with-alpha(level == i ? 0.34 : lt.has-hover ? 0.2 : 0.1) 0%, Theme.raised 70%);
+            border-width: level == i ? 2px : 1px;
             border-color: level == i ? l.tint : Theme.line;
-            HorizontalLayout {
-                x: 14px; y: 12px; height: 14px; spacing: 3px; alignment: start;
-                for k in i + 1: UplinkMark { size: 14px; }
+            Rectangle { x: (parent.width - 170px) / 2; y: -34px; width: 170px; height: 170px; background: @radial-gradient(circle, l.tint.with-alpha(level == i ? 0.6 : 0.25) 0%, l.tint.with-alpha(0) 66%); }
+            // the crystals grow with the stage
+            for k in max(1, i): UplinkMark {
+                size: i == 0 ? 34px : k == 0 ? 50px : 32px;
+                x: (parent.width - self.size) / 2 + (k == 1 ? -36px : k == 2 ? 36px : 0px);
+                y: k == 0 ? 50px - self.size / 2 : 62px - self.size / 2;
+                opacity: i == 0 ? 0.35 : 1;
+                live: level == i && k == 0 && i > 0;
             }
-            Text { x: 14px; y: 34px; text: l.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-            Text { x: 14px; y: 56px; text: l.need > 0 ? "ab " + l.need + "x gelinkt" : "kostenlos"; color: Theme.mist; font-size: 12.5px; }
+            Text { y: 92px; width: parent.width; horizontal-alignment: center; text: l.name; color: Theme.starlight; font-family: Theme.display; font-size: 16px; font-weight: 800; }
+            Rectangle {
+                y: 120px; height: 24px; width: ln.preferred-width + 20px; border-radius: 12px; background: l.tint.with-alpha(0.2);
+                ln := Text { text: l.need > 0 ? "ab " + l.need + "x gelinkt" : "kostenlos"; color: l.tint.mix(white, 0.6); font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            }
             lt := TouchArea { mouse-cursor: pointer; clicked => { level = i; } }
         }
     }

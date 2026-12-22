@@ -509,10 +509,22 @@ impl Default for HalfBand {
     }
 }
 
+/// How much is kept ahead of the speaker: 60 ms.
+const CUSHION: usize = RATE * 60 / 1000;
+
 impl Mixer {
     fn add(&mut self, q: &mut VecDeque<f32>, tag: u64, samples: &[f32]) {
+        // nothing left to play: start with a short cushion, so packets that come unevenly
+        // over the net do not tear holes into the voice
+        if q.is_empty() {
+            q.extend(std::iter::repeat_n(0.0, CUSHION));
+            self.end += CUSHION;
+        }
         let base = self.end.saturating_sub(q.len());
-        let mut pos = self.cursors.get(&tag).copied().unwrap_or(base).max(base);
+        let mut pos = match self.cursors.get(&tag) {
+            Some(p) if *p > base => *p,
+            _ => base + CUSHION.min(q.len()),
+        };
         // never more than a quarter second behind
         if pos - base > RATE / 4 {
             pos = base + RATE / 10;
@@ -697,6 +709,25 @@ mod tests {
         };
         assert!(gain(1000.0) > 0.95, "{}", gain(1000.0));
         assert!(gain(18_000.0) < 0.05, "{}", gain(18_000.0));
+    }
+
+    #[test]
+    fn uneven_packets_leave_no_holes() {
+        let (mut mix, mut q, mut heard) = (Mixer::default(), VecDeque::new(), Vec::new());
+        // 20 ms packets, but they arrive up to 40 ms late, several at once
+        let arrive = [0usize, 1, 4, 4, 4, 5, 8, 8, 8, 9, 10, 11];
+        for t in 0..14 {
+            for _ in arrive.iter().filter(|a| **a == t) {
+                mix.add(&mut q, 7, &[0.5; 960]);
+            }
+            for _ in 0..960 {
+                heard.push(q.pop_front().unwrap_or(0.0));
+            }
+        }
+        let first = heard.iter().position(|s| *s > 0.0).unwrap();
+        let last = heard.iter().rposition(|s| *s > 0.0).unwrap();
+        assert_eq!(first, CUSHION);
+        assert!(heard[first..last].iter().all(|s| *s == 0.5));
     }
 
     #[test]

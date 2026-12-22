@@ -50,6 +50,34 @@ pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look,
     (it.banim, it.banim_ms) = crate::moving(app, banner);
 }
 
+/// The light around the top of the card, for people with Fiber.
+fn put_glow(it: &mut FriendItem, fiber: bool, banner: &Option<String>) {
+    it.fiber = fiber;
+    if let Some(name) = banner.as_ref().filter(|_| fiber && it.has_banner) {
+        (it.glow, it.glows) = crate::glow::of(name, &it.banner, &it.banim);
+    }
+}
+
+/// The status dot of someone else: one of the four everyone has, or the one they drew,
+/// as soon as its picture is here.
+pub fn put_dot(it: &mut FriendItem, code: &str, name: &str) {
+    let (dot, label) = match code {
+        "busy" => ("busy", "Beschäftigt"),
+        "dnd" => ("dnd", "Nicht stören"),
+        "offline" => ("offline", "Offline"),
+        "custom" => ("custom", if name.is_empty() { "Eigener Status" } else { name }),
+        _ => ("online", "Online"),
+    };
+    it.presence = dot.into();
+    it.presence_label = label.into();
+    if dot == "custom" {
+        match crate::people::dot(it.id.as_str()) {
+            Some((frames, ms)) => (it.dots, it.dot_ms) = (frames, ms),
+            None => it.presence = "online".into(),
+        }
+    }
+}
+
 fn games(list: &[String]) -> slint::ModelRc<crate::GameItem> {
     slint::ModelRc::new(slint::VecModel::from(list.iter().map(|g| game(g)).collect::<Vec<_>>()))
 }
@@ -153,10 +181,10 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.has_banner = true;
         it.banner = img;
     }
+    let fiber = !f.look.fx.is_empty() || f.tiers.iter().any(|t| t.starts_with("fiber")) || f.badges.iter().any(|b| b.starts_with("fiber"));
+    put_glow(&mut it, fiber, &f.banner);
     if !f.test && crate::is_online(&f.id) {
-        let (dot, label) = crate::dot_of(&f.id);
-        it.presence = dot.into();
-        it.presence_label = label.into();
+        put_dot(&mut it, &crate::dot_of(&f.id), &f.look.dname);
     }
     if f.test {
         it.presence = "online".into();
@@ -173,31 +201,30 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         it.act_progress = pos as f32 / SONG_SECS as f32;
         it.act_song = crate::Song { pos: pos as f32, len: SONG_SECS as f32, stamp: crate::clock(), playing: true, ..Default::default() };
     } else if let (true, Ok(theirs)) = (app.accounts.get(&f.id).is_ok(), app.data.load(&f.id)) {
-        // Another account on this PC: its picture and status.
-        it.status = with_emoji(&theirs.profile).into();
-        it.status_gg = theirs.profile.status_emoji.strip_prefix("gg:").unwrap_or_default().into();
-        if !theirs.profile.accent_color.is_empty() {
-            it.accent = view::color(&theirs.profile.accent_color);
+        // Another account on this PC. What the server says about it is newer than what lies
+        // here, since it may be signed in somewhere else too.
+        if !f.from_server {
+            it.status = with_emoji(&theirs.profile).into();
+            it.status_gg = theirs.profile.status_emoji.strip_prefix("gg:").unwrap_or_default().into();
+            if !theirs.profile.accent_color.is_empty() {
+                it.accent = view::color(&theirs.profile.accent_color);
+            }
+            if let Some(img) = app.image(&theirs.profile.avatar) {
+                it.has_image = true;
+                it.img = img;
+            }
+            if let Some(img) = app.image(&theirs.profile.banner) {
+                it.has_banner = true;
+                it.banner = img;
+            }
+            it.bio = theirs.profile.bio.clone().into();
+            put_look(app, &mut it, &theirs.profile.look, &theirs.profile.avatar, &theirs.profile.banner);
+            put_glow(&mut it, crate::has_fiber(&theirs), &theirs.profile.banner);
         }
-        if let Some(img) = app.image(&theirs.profile.avatar) {
-            it.has_image = true;
-            it.img = img;
-        }
-        if let Some(img) = app.image(&theirs.profile.banner) {
-            it.has_banner = true;
-            it.banner = img;
-        }
-        it.bio = theirs.profile.bio.clone().into();
-        put_look(app, &mut it, &theirs.profile.look, &theirs.profile.avatar, &theirs.profile.banner);
         // their SUBNET is open: how they set themselves and what they do
         if let Some(act) = crate::live::read(&app.dir, &f.id) {
             let kind = view::presence_kind(&theirs);
-            it.presence = match view::presence_code(kind) {
-                "custom" => "online",
-                c => c,
-            }
-            .into();
-            it.presence_label = view::presence_label(kind, &theirs).into();
+            put_dot(&mut it, view::presence_code(kind), &theirs.profile.look.dname);
             if let Some(a) = act {
                 put_activity(&mut it, &a);
             }
@@ -222,10 +249,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
 
 pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint::ModelRc<crate::ProfileBadge>) -> FriendItem {
     let kind = view::presence_kind(d);
-    let code = match view::presence_code(kind) {
-        "custom" => "online",
-        c => c,
-    };
+    let code = view::presence_code(kind);
     let mut it = FriendItem {
         id: me.id.clone().into(),
         name: me.display_name.clone().into(),
@@ -259,6 +283,7 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
         it.banner = img;
     }
     put_look(app, &mut it, &d.profile.look, &d.profile.avatar, &d.profile.banner);
+    put_glow(&mut it, crate::has_fiber(d), &d.profile.banner);
     if let Some(a) = mine(app, d) {
         put_activity(&mut it, &a);
     }

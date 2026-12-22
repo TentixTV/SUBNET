@@ -65,6 +65,9 @@ pub struct NewGift {
     kind: String,
     #[serde(default)]
     amount: i64,
+    /// only the account that got it may redeem its code; else it can be passed on
+    #[serde(default)]
+    bound: bool,
 }
 
 pub async fn send(State(app): State<App>, headers: HeaderMap, Json(g): Json<NewGift>) -> Res {
@@ -116,7 +119,7 @@ pub async fn send(State(app): State<App>, headers: HeaderMap, Json(g): Json<NewG
     let mut sent = 0;
     for account in &who {
         let code = if subnet {
-            match super::codes::make(db, &g.kind, &value, account).await {
+            match super::codes::make(db, &g.kind, &value, if g.bound { account } else { "" }).await {
                 Some(c) => c,
                 None => continue,
             }

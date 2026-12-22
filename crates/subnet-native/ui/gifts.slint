@@ -99,7 +99,6 @@ export component GiftBoxCard inherits Rectangle {
     background: Theme.raised;
     border-width: 1px;
     border-color: ht.has-hover ? Brands.b(it.brand).with-alpha(0.55) : Theme.line;
-    animate border-color { duration: Theme.fast; }
     ht := TouchArea { }
     GiftTile { x: 14px; y: 14px; width: 136px; height: 84px; brand: it.brand; has-art: it.has-art; art: it.art; value: it.value; shine: false; }
     if !it.opened: Rectangle {
@@ -141,16 +140,32 @@ export component ChatGift inherits Rectangle {
     in property <string> brand;
     in property <string> code;
     in property <bool> mine;
-    width: 420px;
-    height: 92px;
+    // whether it still works for you: "ok", "used", "gone", "expired", "off", "other", "unknown"; "" while asking
+    in property <string> state;
+    in property <string> label;
+    in property <int> left;
+    in property <int> total;
+    property <bool> subnet: brand == "subnet";
+    property <bool> dead: subnet && state != "" && state != "ok";
+    width: 440px;
+    height: 104px;
     border-radius: 14px;
-    background: Theme.raised;
+    background: dead ? Theme.rail : Theme.raised;
     border-width: 1px;
-    border-color: Brands.b(brand).with-alpha(0.5);
-    GiftTile { x: 12px; y: 12px; width: 108px; height: 68px; brand: brand; value: ""; }
-    Text { x: 134px; y: 14px; text: brand == "subnet" ? "Du hast ein Geschenk bekommen!" : Brands.word(brand) + "-Geschenk"; color: Theme.mist; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; }
-    Text { x: 134px; y: 32px; width: parent.width - 134px - 120px; text: code; color: #5aa9ff; font-family: "Consolas"; font-size: 13.5px; font-weight: 700; overflow: elide; }
-    Text { x: 134px; y: 54px; width: parent.width - 134px - 120px; text: brand == "subnet" ? "Gilt nur für das Konto, für das er gemacht wurde." : "Öffne nur Links, denen du vertraust."; color: Theme.mist-dim; font-size: 11.5px; overflow: elide; }
-    if brand == "subnet": Btn { x: parent.width - self.width - 12px; y: 28px; width: self.min-width; text: "Einlösen"; enabled: !mine; clicked => { Ui.redeem-gift(code); } }
+    border-color: dead ? Theme.line : Brands.b(brand).with-alpha(0.5);
+    GiftTile { x: 12px; y: 12px; width: 108px; height: 80px; brand: brand; value: ""; shine: false; }
+    // the colour goes out of a gift that is gone
+    if dead: Rectangle { x: 12px; y: 12px; width: 108px; height: 80px; border-radius: 12px; background: #2b2836d8; Icon { d: state == "used" ? Icons.check : Icons.gift; size: 28px; tint: Theme.mist; } }
+    Text { x: 134px; y: 13px; width: parent.width - 146px; text: !subnet ? Brands.word(brand) + "-Geschenk" : mine ? "Du hast ein Geschenk verschickt" : "Du hast ein Geschenk bekommen!"; color: dead ? Theme.mist-dim : Theme.mist; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; overflow: elide; }
+    Text { x: 134px; y: 31px; width: parent.width - 134px - 128px; text: subnet && label != "" ? label : code; color: dead ? Theme.mist : Theme.starlight; font-size: 15px; font-weight: 800; overflow: elide; }
+    if subnet: Text { x: 134px; y: 54px; width: parent.width - 134px - 128px; text: code; color: dead ? Theme.mist-dim : #5aa9ff; font-family: "Consolas"; font-size: 12px; font-weight: 700; overflow: elide; }
+    Text {
+        x: 134px; y: subnet ? 75px : 56px; width: parent.width - 146px; overflow: elide; font-size: 12px; font-weight: 600;
+        color: !subnet ? Theme.mist-dim : state == "ok" ? Theme.online : state == "used" ? Theme.mist : dead ? #ff9f8f : Theme.mist-dim;
+        text: !subnet ? "Öffne nur Links, denen du vertraust." : state == "" ? "Wird geprüft …" : state == "ok" ? (total > 1 ? "Noch " + left + "x einlösbar" : "Noch einlösbar")
+            : state == "used" ? "Hast du schon eingelöst." : state == "gone" ? "Schade, kannst du nicht mehr einlösen. Alle sind weg." : state == "expired" ? "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+            : state == "off" ? "Schade, kannst du nicht mehr einlösen. Ausgeschaltet." : state == "other" ? "Gehört zu einem anderen Konto." : "Diesen Code gibt es nicht.";
+    }
+    if subnet: Btn { x: parent.width - self.width - 12px; y: 30px; width: self.min-width; kind: dead ? "ghost" : "primary"; text: state == "used" ? "Eingelöst" : dead ? "Vorbei" : "Einlösen"; enabled: !dead; clicked => { Ui.redeem-gift(code); } }
     if brand != "subnet": Btn { x: parent.width - self.width - 12px; y: 28px; width: self.min-width; kind: "ghost"; icon: Icons.copy; text: "Kopieren"; clicked => { Ui.copy(code); } }
 }

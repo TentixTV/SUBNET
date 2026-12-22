@@ -199,7 +199,7 @@ export component FriendsPage inherits Rectangle {
                 border-width: 1px;
                 border-color: at.has-hover ? Theme.line-strong : Theme.line;
                 at := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
-                Avatar { x: 14px; y: 14px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
+                Avatar { x: 14px; y: 14px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; mx: at.has-hover ? at.mouse-x - 14px : -1px; my: at.mouse-y - 14px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
                 Text { x: 62px; y: 14px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { x: 62px; y: 35px; text: f.act-kind == "music" ? "Hört " + f.act-name : "Spielt gerade"; color: Theme.mist; font-size: 12.5px; }
                 ActivityCard { x: 12px; y: 62px; width: parent.width - 24px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
@@ -311,7 +311,7 @@ export component DiscoverPage inherits Rectangle {
                     property <int> i: r * 2 + k;
                     property <NetServer> n: Ui.net-list[i];
                     property <bool> real: i < Ui.net-list.length;
-                    height: 250px;
+                    height: 256px;
                     horizontal-stretch: 1;
                     if real: Rectangle {
                         border-radius: 16px;
@@ -321,8 +321,14 @@ export component DiscoverPage inherits Rectangle {
                         clip: true;
                         ct := TouchArea { }
                         Rectangle {
-                            height: 116px;
-                            background: @linear-gradient(135deg, n.color.darker(25%) 0%, n.color.brighter(10%) 100%);
+                            x: 0; y: 0;
+                            height: 112px;
+                            clip: true;
+                            background: @linear-gradient(135deg, n.color.mix(#171226, 0.55) 0%, #171226 100%);
+                            // no banner: a soft light in the server's colour instead of a flat bar
+                            if !n.has-banner: Rectangle { x: parent.width * 0.55; y: -110px; width: 320px; height: 320px; background: @radial-gradient(circle, n.color.with-alpha(0.55) 0%, n.color.with-alpha(0) 68%); }
+                            if !n.has-banner: Rectangle { x: parent.width - 150px; y: -40px; width: 190px; height: 190px; border-radius: 95px; border-width: 1px; border-color: #ffffff14; }
+                            if !n.has-banner: Rectangle { x: parent.width - 120px; y: -10px; width: 130px; height: 130px; border-radius: 65px; border-width: 1px; border-color: #ffffff10; }
                             if n.has-banner: Image { width: parent.width; height: parent.height; source: n.banner; image-fit: cover; }
                         }
                         Rectangle {

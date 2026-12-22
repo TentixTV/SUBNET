@@ -44,7 +44,7 @@ export component Btn inherits Rectangle {
     }
     row := HorizontalLayout {
         alignment: center;
-        spacing: 8px;
+        spacing: text == "" ? 0px : 8px;
         if icon != "": Icon {
             d: icon; size: 16px; tint: label.color;
             y: (parent.height - 16px) / 2 - (touch.has-hover && enabled && !Theme.calm ? 1px : 0px);
@@ -176,6 +176,22 @@ export component Field inherits VerticalLayout {
     }
 }
 
+// SUBNET's own tooltip: a small dark bubble with a little arrow.
+export component Tip inherits Rectangle {
+    in property <string> text;
+    in property <color> bg: #241e38;
+    in property <color> fg: Theme.starlight;
+    width: label.preferred-width + 22px;
+    height: 30px;
+    border-radius: 8px;
+    background: bg;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 14px;
+    drop-shadow-color: #00000090;
+    label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+}
+
 // Round profile picture: initials on the profile colour, status dot cut in.
 export component Avatar inherits Rectangle {
     in property <string> name;
@@ -190,6 +206,19 @@ export component Avatar inherits Rectangle {
     // a GIF picture moves where these are given
     in property <[image]> frames;
     in property <int> ms: 100;
+    // the status dot they drew (none: your own), and what the dot is called
+    in property <[image]> dots;
+    in property <int> dot-ms: 100;
+    in property <string> dot-name;
+    // where the pointer is, when a row around the picture catches it; or an area of its own
+    in property <length> mx: -1px;
+    in property <length> my: -1px;
+    in property <bool> dot-hover;
+    // big pictures get a small dot, about the size it has on the profile bar
+    property <length> dot-d: size > 48px ? max(14px, size * 0.2) : size * 0.32;
+    property <length> rim: size > 48px ? 4px : 2px;
+    property <length> dot-at: size > 48px ? size - dot-d - rim * 2 - size * 0.02 : size - dot-d + 2px;
+    property <bool> on-dot: presence != "" && dot-name != "" && (own.has-hover || (mx >= dot-at && my >= dot-at && mx <= dot-at + dot-d + rim * 2 && my <= dot-at + dot-d + rim * 2));
     width: size;
     height: size;
     Rectangle {
@@ -209,11 +238,9 @@ export component Avatar inherits Rectangle {
     // the ring painted solid, so a see-through hover colour still cuts cleanly
     property <color> flat: ring.with-alpha(1).mix(under, ring.to-hsv().alpha);
     if presence != "": Rectangle {
-        // big pictures get a small dot, about the size it has on the profile bar
-        property <length> d: size > 48px ? max(14px, size * 0.2) : size * 0.32;
-        property <length> rim: size > 48px ? 4px : 2px;
-        x: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
-        y: size > 48px ? size - d - rim * 2 - size * 0.02 : size - d + 2px;
+        property <length> d: dot-d;
+        x: dot-at;
+        y: dot-at;
         width: d + rim * 2;
         height: d + rim * 2;
         border-radius: self.width / 2;
@@ -230,10 +257,12 @@ export component Avatar inherits Rectangle {
             // Own status: the drawn pixel dot, animated by the app.
             if presence == "custom": Rectangle {
                 width: d; height: d; border-radius: d / 2; clip: true; background: flat;
-                Image { width: parent.width; height: parent.height; source: Ui.custom-dot; image-rendering: pixelated; }
+                Image { width: parent.width; height: parent.height; source: dots.length == 0 ? Ui.custom-dot : dots.length == 1 ? dots[0] : dots[Math.mod(Math.floor(Ui.dot-step * 66 / max(33, dot-ms)), dots.length)]; image-rendering: pixelated; }
             }
         }
     }
+    own := TouchArea { x: dot-at; y: dot-at; width: dot-hover && presence != "" ? dot-d + rim * 2 : 0px; height: self.width; }
+    if on-dot: Tip { x: dot-at + dot-d + rim * 2 + 6px; y: dot-at + dot-d / 2 + rim - 15px; text: dot-name; }
 }
 
 export component IconBtn inherits Rectangle {
@@ -249,22 +278,6 @@ export component IconBtn inherits Rectangle {
     animate background { duration: Theme.fast; }
     Icon { d: icon; tint: danger ? #ff8197 : (t.has-hover ? Theme.starlight : Theme.mist); size: 19px; }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-// SUBNET's own tooltip: a small dark bubble with a little arrow.
-export component Tip inherits Rectangle {
-    in property <string> text;
-    in property <color> bg: #241e38;
-    in property <color> fg: Theme.starlight;
-    width: label.preferred-width + 22px;
-    height: 30px;
-    border-radius: 8px;
-    background: bg;
-    border-width: 1px;
-    border-color: Theme.line-strong;
-    drop-shadow-blur: 14px;
-    drop-shadow-color: #00000090;
-    label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
 }
 
 // The small copy button right of a name: copies the username.

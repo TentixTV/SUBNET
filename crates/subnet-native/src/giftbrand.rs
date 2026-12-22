@@ -54,13 +54,14 @@ pub fn guess(title: &str, code: &str) -> &'static str {
 
 /// A SUBNET code inside a text, as XXXX-XXXX-XXXX-XXXX.
 pub fn subnet_code(text: &str) -> Option<String> {
-    let up = text.to_uppercase();
+    // only a to z change, so places in the text stay the same
+    let up = text.to_ascii_uppercase();
     let b = up.as_bytes();
     if b.len() < 19 {
         return None;
     }
     for i in 0..=b.len() - 19 {
-        let w = &up[i..i + 19];
+        let Some(w) = up.get(i..i + 19) else { continue };
         let ok = w.char_indices().all(|(j, c)| if j % 5 == 4 { c == '-' } else { SUBNET_ALPHABET.contains(c) });
         let edge_l = i == 0 || !b[i - 1].is_ascii_alphanumeric();
         let edge_r = i + 19 == b.len() || !b[i + 19].is_ascii_alphanumeric();
@@ -105,6 +106,13 @@ pub fn find(text: &str) -> Option<(&'static str, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn codes_between_umlauts() {
+        assert_eq!(subnet_code("schöne größe für süße äpfel überall"), None);
+        assert_eq!(subnet_code("für dich ß: abcd-efgh-jklm-npqr, schön"), Some("ABCD-EFGH-JKLM-NPQR".into()));
+        assert_eq!(find("Größe: ABCD-EFGH-JKLM-NPQR"), Some(("subnet", "ABCD-EFGH-JKLM-NPQR".to_string())));
+    }
 
     #[test]
     fn brands_by_name_and_code() {

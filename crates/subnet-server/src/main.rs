@@ -4,6 +4,7 @@
 
 mod codes;
 mod gifts;
+mod twofa;
 mod guilds;
 mod quests;
 mod oauth;
@@ -116,6 +117,9 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS banned_until BIGINT NOT NULL DEFAU
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS ban_reason TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS team_offer TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS team_info TEXT NOT NULL DEFAULT '';
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS username_locked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS dot BYTEA;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS dot_v BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE strikes ADD COLUMN IF NOT EXISTS until BIGINT NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS reports (
     id TEXT PRIMARY KEY,
@@ -217,6 +221,9 @@ fn clean_phone(p: &str) -> Option<String> {
 struct Login {
     username: String,
     password: String,
+    /// the second step, when two-factor is on
+    #[serde(default)]
+    code: String,
 }
 
 #[derive(Serialize)]
@@ -227,6 +234,8 @@ struct Profile {
     created_at: i64,
     avatar_v: i64,
     banner_v: i64,
+    /// The status dot they drew: a strip of 16x16 frames, and its version.
+    dot_v: i64,
     accent: String,
     bio: String,
     /// Badges everyone may see on the profile.
@@ -250,7 +259,7 @@ fn clean_look(v: &Value) -> Value {
     let id = |k: &str| v[k].as_str().filter(|s| s.len() <= 24 && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')).unwrap_or("").to_string();
     let hex = |k: &str| v[k].as_str().filter(|s| s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())).unwrap_or("").to_string();
     let text = |k: &str, n: usize| v[k].as_str().unwrap_or("").chars().filter(|c| !c.is_control()).take(n).collect::<String>();
-    json!({ "accent2": hex("accent2"), "font": id("font"), "frame": id("frame"), "plate": id("plate"), "fx": id("fx"), "nc1": hex("nc1"), "nc2": hex("nc2"), "status": text("status", 64), "semoji": text("semoji", 40) })
+    json!({ "accent2": hex("accent2"), "font": id("font"), "frame": id("frame"), "plate": id("plate"), "fx": id("fx"), "nc1": hex("nc1"), "nc2": hex("nc2"), "status": text("status", 64), "semoji": text("semoji", 40), "dname": text("dname", 32), "dfps": v["dfps"].as_i64().unwrap_or(0).clamp(0, 30) })
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -344,7 +353,7 @@ async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
             ('founder-friend' = ANY(badges)) OR (NOT ('founder' = ANY(badges)) AND EXISTS (
                 SELECT 1 FROM friends f JOIN accounts x ON x.id = CASE WHEN f.a = accounts.id THEN f.b ELSE f.a END
                 WHERE (f.a = accounts.id OR f.b = accounts.id) AND f.state = 'friends' AND 'founder' = ANY(x.badges)))
-            , banned AND (banned_until = 0 OR banned_until > $2)
+            , banned AND (banned_until = 0 OR banned_until > $2), dot_v
          FROM accounts WHERE id = $1",
     )
     .bind(id)
@@ -352,7 +361,7 @@ async fn profile(db: &PgPool, id: &str) -> Option<Profile> {
     .fetch_optional(db)
     .await
     .ok()??;
-    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), look: serde_json::from_str(&r.get::<String, _>(11)).unwrap_or(Value::Null), founder_friend: r.get(12), banned: r.get(13), connections: oauth::list(db, id, true).await })
+    Some(Profile { id: r.get(0), username: r.get(1), display_name: r.get(2), created_at: r.get(3), avatar_v: r.get(4), banner_v: r.get(5), accent: r.get(6), bio: r.get(7), badges: r.get(8), board: serde_json::from_str(&r.get::<String, _>(9)).unwrap_or(Value::Null), shown: serde_json::from_str(&r.get::<String, _>(10)).unwrap_or(Value::Null), look: serde_json::from_str(&r.get::<String, _>(11)).unwrap_or(Value::Null), founder_friend: r.get(12), banned: r.get(13), dot_v: r.get(14), connections: oauth::list(db, id, true).await })
 }
 
 async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
@@ -407,6 +416,7 @@ async fn login(State(app): State<App>, Json(l): Json<Login>) -> Res {
     let (id, stored): (String, String) = (row.get(0), row.get(1));
     let parsed = PasswordHash::new(&stored).map_err(|_| wrong())?;
     Argon2::default().verify_password(l.password.as_bytes(), &parsed).map_err(|_| wrong())?;
+    twofa::check(&app.db, &id, &l.code).await?;
     let token = new_session(&app.db, &id).await?;
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
 }
@@ -466,10 +476,8 @@ async fn team_answer(State(app): State<App>, headers: HeaderMap, Json(t): Json<T
         return Err(err(StatusCode::BAD_REQUEST, "Bitte gib deinen vollen Namen, dein Geburtsdatum und deinen Wohnort an."));
     }
     let info = json!({ "full_name": name, "birthday": birthday, "location": location, "why": why, "at": now() }).to_string();
-    let adm = offer == "admin";
-    let q = "UPDATE accounts SET admin = $2, moderator = true, team_offer = '', team_info = $3,
-        badges = CASE WHEN 'moderator' = ANY(badges) THEN badges ELSE array_append(badges, 'moderator') END WHERE id = $1";
-    sqlx::query(q).bind(&id).bind(adm).bind(info).execute(&app.db).await.map_err(db_fail)?;
+    give_rank(&app.db, &id, &offer).await.map_err(db_fail)?;
+    sqlx::query("UPDATE accounts SET team_info = $2 WHERE id = $1").bind(&id).bind(info).execute(&app.db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true })))
 }
 
@@ -490,8 +498,8 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
     let sh = sqlx::query("SELECT shards, shards_earned, shards_spent, shards_first_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
     let (shards, shards_earned, shards_spent, shards_first_at): (i64, i64, i64, i64) = sh.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).unwrap_or_default();
-    let contact = sqlx::query("SELECT email, phone, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
-    let (email, phone, renamed): (String, String, i64) = contact.map(|c| (c.get(0), c.get(1), c.get(2))).unwrap_or_default();
+    let contact = sqlx::query("SELECT email, phone, username_changed_at, username_locked FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
+    let (email, phone, renamed, name_locked): (String, String, i64, bool) = contact.map(|c| (c.get(0), c.get(1), c.get(2), c.get(3))).unwrap_or_default();
     let username_next = if renamed > 0 { renamed + 360 * 86_400 } else { 0 };
     let st = sqlx::query("SELECT standing, muted_until FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
     let (standing, muted_until): (i32, i64) = st.map(|r| (r.get(0), r.get(1))).unwrap_or((5, 0));
@@ -499,7 +507,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2), "note": g.get::<String, _>(3) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "username_locked": name_locked, "twofa": twofa::is_on(&app.db, &id).await, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
 #[derive(Deserialize)]
@@ -529,7 +537,9 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
         let strikes = sqlx::query("SELECT id, reason, weight, created_at, until FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3), "until": s.get::<i64, _>(4) })).collect();
-        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason, fb_bypass, bio, accent, avatar_v, banner_v FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason, fb_bypass, bio, accent, avatar_v, banner_v, username_changed_at, username_locked FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+        let (renamed, name_locked): (i64, bool) = t.as_ref().map(|r| (r.get(9), r.get(10))).unwrap_or_default();
+        let twofa = twofa::is_on(&app.db, &id).await;
         let (team_offer, team_info, banned_until, ban_reason, fb_bypass): (String, String, i64, String, bool) = t.as_ref().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4))).unwrap_or_default();
         let (bio, accent, avatar_v, banner_v): (String, String, i64, i64) = t.map(|r| (r.get(5), r.get(6), r.get(7), r.get(8))).unwrap_or_default();
         let ideas: i64 = sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND kind = 'idea' AND state = 'accepted'").bind(&id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
@@ -542,6 +552,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
             "team_offer": team_offer, "team_info": serde_json::from_str::<Value>(&team_info).unwrap_or(Value::Null), "banned_until": banned_until, "ban_reason": ban_reason,
             "fb_bypass": fb_bypass, "ideas": ideas, "bio": bio, "accent": accent, "avatar_v": avatar_v, "banner_v": banner_v,
+            "username_next": if renamed > 0 { renamed + 360 * 86_400 } else { 0 }, "username_locked": name_locked, "twofa": twofa,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -560,6 +571,17 @@ struct AdminAction {
     /// how long a warning or ban lasts; 0 for always
     #[serde(default)]
     days: i32,
+    /// a length typed in by hand, in minutes; beats days and months
+    #[serde(default)]
+    mins: i64,
+}
+
+impl AdminAction {
+    /// When a ban or warning ends, 0 for never.
+    fn until(&self) -> i64 {
+        const MAX: i64 = 3650 * 86_400;
+        if self.mins > 0 { now() + self.mins.min(MAX / 60) * 60 } else if self.days > 0 { now() + (self.days as i64 * 86_400).min(MAX) } else { 0 }
+    }
 }
 
 /// What moderators may do; everything else is for admins.
@@ -573,7 +595,7 @@ async fn restand(db: &PgPool, id: &str) {
     let _ = sqlx::query("UPDATE accounts SET standing = $2 WHERE id = $1").bind(id).bind(standing).execute(db).await;
 }
 
-const GRANTABLE: [&str; 17] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend", "distributor"];
+const GRANTABLE: [&str; 20] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend", "distributor", "distributor2", "distributor3", "distributor4"];
 
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;
@@ -589,7 +611,7 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
         .bind(if a.action == "set_password" { String::new() } else { format!("{} {} {}", a.badge, if a.months != 0 { a.months.to_string() } else { String::new() }, a.text).trim().to_string() })
         .bind(now()).execute(db).await;
     if !is_admin {
-        let target_staff = sqlx::query("SELECT admin OR moderator FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
+        let target_staff = sqlx::query("SELECT admin OR moderator OR badges && ARRAY['developer', 'team-supporter', 'founder'] FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
         if target_staff {
             return Err(err(StatusCode::FORBIDDEN, "Moderatoren können kein Team-Konto sperren."));
         }
@@ -601,7 +623,7 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
                 return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst sperren."));
             }
             // a banned account stays signed in: it sees the ban and may ask to be unbanned
-            let until = if a.action == "ban" && a.days > 0 { now() + a.days.min(3650) as i64 * 86_400 } else { 0 };
+            let until = if a.action == "ban" { a.until() } else { 0 };
             let reason = if a.action == "ban" { a.text.trim().to_string() } else { String::new() };
             sqlx::query("UPDATE accounts SET banned = $2, banned_until = $3, ban_reason = $4 WHERE id = $1").bind(&id).bind(a.action == "ban").bind(until).bind(reason).execute(db).await.map_err(fail)?;
             restand(db, &id).await;
@@ -613,7 +635,7 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if a.text.trim().is_empty() {
                 return Err(err(StatusCode::BAD_REQUEST, "Schreib einen Grund für die Verwarnung."));
             }
-            let until = if a.days > 0 { now() + a.days.min(3650) as i64 * 86_400 } else { 0 };
+            let until = a.until();
             sqlx::query("INSERT INTO strikes (id, account, by_id, reason, weight, created_at, until) VALUES ($1, $2, $3, $4, $5, $6, $7)")
                 .bind(random_hex(8)).bind(&id).bind(&by).bind(a.text.trim()).bind(a.months.clamp(1, 2)).bind(now()).bind(until)
                 .execute(db).await.map_err(fail)?;
@@ -632,8 +654,8 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if id == by {
                 return Err(err(StatusCode::BAD_REQUEST, "Du kannst dich nicht selbst stummschalten."));
             }
-            let hours = a.months.clamp(1, 24 * 28) as i64;
-            sqlx::query("UPDATE accounts SET muted_until = $2 WHERE id = $1").bind(&id).bind(now() + hours * 3600).execute(db).await.map_err(fail)?;
+            let secs = if a.mins > 0 { a.mins.min(3650 * 1440) * 60 } else { a.months.clamp(1, 24 * 28) as i64 * 3600 };
+            sqlx::query("UPDATE accounts SET muted_until = $2 WHERE id = $1").bind(&id).bind(now() + secs).execute(db).await.map_err(fail)?;
         }
         "unmute" => {
             sqlx::query("UPDATE accounts SET muted_until = 0 WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
@@ -667,6 +689,22 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             }
             sqlx::query("UPDATE accounts SET username = $2 WHERE id = $1").bind(&id).bind(&username).execute(db).await
                 .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
+        }
+        "name_reset" => {
+            // the 360 days between two username changes are over right now
+            sqlx::query("UPDATE accounts SET username_changed_at = 0, username_locked = FALSE WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
+            tell(db, &id, "notice", "Du kannst deinen Benutzernamen wieder ändern.").await;
+        }
+        "name_lock" => {
+            sqlx::query("UPDATE accounts SET username_locked = $2 WHERE id = $1").bind(&id).bind(a.text == "on").execute(db).await.map_err(fail)?;
+        }
+        "twofa_off" => {
+            // someone lost their phone and the backup codes
+            if is_founder(db, &id).await && id != by {
+                return Err(err(StatusCode::FORBIDDEN, "Das geht beim Founder nicht."));
+            }
+            sqlx::query("DELETE FROM twofa WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
+            tell(db, &id, "notice", "Das SUBNET-Team hat die Zwei-Faktor-Anmeldung für dein Konto ausgeschaltet.").await;
         }
         "uplinks_remove" => {
             // the given number, free ones first
@@ -792,23 +830,50 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if id == by {
                 return Err(err(StatusCode::BAD_REQUEST, "Deinen eigenen Rang kannst du nicht ändern."));
             }
-            // a new team rank is an offer the person answers; taking a rank away happens at once
-            let m = sqlx::query("SELECT moderator OR admin FROM accounts WHERE id = $1").bind(&id).fetch_one(db).await.map(|r| r.get::<bool, _>(0)).map_err(fail)?;
-            match a.badge.as_str() {
-                "admin" | "moderator" if !m => {
-                    sqlx::query("UPDATE accounts SET team_offer = $2 WHERE id = $1").bind(&id).bind(&a.badge).execute(db).await.map_err(fail)?;
-                }
-                "admin" | "moderator" => {
-                    sqlx::query("UPDATE accounts SET admin = $2 WHERE id = $1").bind(&id).bind(a.badge == "admin").execute(db).await.map_err(fail)?;
-                }
-                _ => {
-                    sqlx::query("UPDATE accounts SET admin = false, moderator = false, team_offer = '', badges = array_remove(badges, 'moderator') WHERE id = $1").bind(&id).execute(db).await.map_err(fail)?;
-                }
+            if is_founder(db, &id).await {
+                return Err(err(StatusCode::FORBIDDEN, "Den Rang des Founders kann niemand ändern."));
+            }
+            // "ask": the person gets an offer and answers it; anything else takes effect at once
+            if !["none", "team-supporter", "moderator", "developer", "admin"].contains(&a.badge.as_str()) {
+                return Err(err(StatusCode::BAD_REQUEST, "Diesen Rang gibt es nicht."));
+            }
+            if a.text == "ask" && a.badge != "none" {
+                sqlx::query("UPDATE accounts SET team_offer = $2 WHERE id = $1").bind(&id).bind(&a.badge).execute(db).await.map_err(fail)?;
+            } else {
+                give_rank(db, &id, &a.badge).await.map_err(fail)?;
+                tell(db, &id, "notice", &if a.badge == "none" { "Du bist nicht mehr im SUBNET-Team.".to_string() } else { format!("Du bist jetzt {} im SUBNET-Team.", rank_name(&a.badge)) }).await;
             }
         }
         _ => return Err(err(StatusCode::BAD_REQUEST, "Unbekannte Aktion.")),
     }
     Ok(Json(json!({ "ok": true })))
+}
+
+fn rank_name(r: &str) -> &'static str {
+    match r {
+        "admin" => "Admin",
+        "developer" => "Developer",
+        "moderator" => "Moderator",
+        _ => "Supporter",
+    }
+}
+
+/// Puts someone on exactly one team rank, or on none.
+async fn give_rank(db: &PgPool, id: &str, rank: &str) -> Result<(), sqlx::Error> {
+    let badge = match rank {
+        "none" => "",
+        "admin" => "admin",
+        r => r,
+    };
+    sqlx::query(
+        "UPDATE accounts SET admin = $2, moderator = $3, team_offer = '',
+            badges = (SELECT COALESCE(array_agg(b), '{}') FROM unnest(badges) b WHERE b NOT IN ('admin', 'moderator', 'developer', 'team-supporter'))
+                || CASE WHEN $4 = '' THEN '{}'::TEXT[] ELSE ARRAY[$4] END
+         WHERE id = $1",
+    )
+    .bind(id).bind(rank == "admin").bind(rank == "admin" || rank == "moderator").bind(badge)
+    .execute(db).await?;
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -1058,7 +1123,7 @@ mod bug_tests {
     #[test]
     fn looks_carry_only_ids_and_a_colour() {
         let l = super::clean_look(&serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "<b>", "plate": "x".repeat(30), "extra": 1 }));
-        assert_eq!(l, serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "", "plate": "" }));
+        assert_eq!(l, serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "", "plate": "", "fx": "", "nc1": "", "nc2": "", "status": "", "semoji": "", "dname": "", "dfps": 0 }));
         assert_eq!(super::clean_look(&serde_json::json!({ "accent2": "red" }))["accent2"], "");
     }
 }
@@ -1067,6 +1132,31 @@ async fn user(State(app): State<App>, Path(username): Path<String>) -> Res {
     let row = sqlx::query("SELECT id FROM accounts WHERE username = $1").bind(username.trim().to_lowercase()).fetch_optional(&app.db).await.ok().flatten();
     let id: String = row.map(|r| r.get(0)).ok_or_else(|| err(StatusCode::NOT_FOUND, "Diesen Namen gibt es nicht."))?;
     Ok(Json(json!({ "account": profile(&app.db, &id).await })))
+}
+
+#[derive(Deserialize)]
+struct Who {
+    ids: Vec<String>,
+}
+
+/// Many profiles at once, with who is online: members of a server and people in a group chat.
+async fn people(State(app): State<App>, headers: HeaderMap, Json(w): Json<Who>) -> Res {
+    me(&app.db, &headers).await?;
+    let mut list = Vec::new();
+    for id in w.ids.iter().filter(|i| i.len() <= 64).take(200) {
+        if let Some(p) = profile(&app.db, id).await {
+            let (online, presence) = seen(&app.db, id).await;
+            list.push(json!({ "account": p, "online": online, "presence": presence }));
+        }
+    }
+    Ok(Json(json!({ "people": list })))
+}
+
+/// Online right now, and the dot others see. Someone who shows as offline stays offline for everyone.
+async fn seen(db: &PgPool, id: &str) -> (bool, String) {
+    let (at, p) = sqlx::query("SELECT last_seen, presence FROM accounts WHERE id = $1").bind(id).fetch_optional(db).await.ok().flatten().map(|r| (r.get::<i64, _>(0), r.get::<String, _>(1))).unwrap_or_default();
+    let online = now() - at < 40 && p != "offline";
+    (online, if online { p } else { "offline".into() })
 }
 
 #[derive(Deserialize)]
@@ -1145,10 +1235,8 @@ async fn friends(State(app): State<App>, headers: HeaderMap) -> Res {
             _ => "incoming",
         };
         if let Some(p) = profile(&app.db, other).await {
-            let (seen, presence) = sqlx::query("SELECT last_seen, presence FROM accounts WHERE id = $1").bind(other).fetch_optional(&app.db).await.ok().flatten().map(|r| (r.get::<i64, _>(0), r.get::<String, _>(1))).unwrap_or_default();
-            // someone who shows as offline stays offline for everyone
-            let online = now() - seen < 40 && presence != "offline";
-            list.push(json!({ "account": p, "state": state, "online": online, "presence": if online { presence.as_str() } else { "offline" } }));
+            let (online, presence) = seen(&app.db, other).await;
+            list.push(json!({ "account": p, "state": state, "online": online, "presence": presence }));
         }
     }
     Ok(Json(json!({ "friends": list })))
@@ -1280,6 +1368,7 @@ async fn main() {
         quests::pioneers(&db).await;
     }
     seed_staff(&db).await;
+    sqlx::raw_sql(twofa::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(gifts::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     // ideas accepted before the badge existed count too
     distribute(&db).await;
@@ -1339,8 +1428,14 @@ async fn main() {
         .route("/v1/me/board", post(set_board))
         .route("/v1/me/presence", post(set_presence))
         .route("/v1/me/shown", post(set_shown))
+        .route("/v1/me/2fa/begin", post(twofa::begin))
+        .route("/v1/me/2fa/confirm", post(twofa::confirm))
+        .route("/v1/me/2fa/off", post(twofa::off))
+        .route("/v1/people", post(people))
         .route("/v1/codes/redeem", post(codes::redeem))
-        .route("/v1/admin/codes", post(codes::create))
+        .route("/v1/codes/peek", post(codes::peek))
+        .route("/v1/admin/codes", post(codes::create).get(codes::list))
+        .route("/v1/admin/codes/{code}/{what}", post(codes::switch))
         .route("/v1/badges/holders", get(codes::holders))
         .route("/v1/users/{id}/mutual", get(mutual))
         .route("/v1/oauth/services", get(oauth::services))
@@ -1557,7 +1652,7 @@ async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<
     let accent = if n.accent.len() == 7 && n.accent.starts_with('#') { n.accent.clone() } else { String::new() };
     sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at, phone, bio, accent) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)")
         .bind(&id).bind(&username).bind(display).bind(n.email.trim().to_lowercase()).bind(hash).bind(now()).bind(phone)
-        .bind(n.bio.chars().take(190).collect::<String>()).bind(accent)
+        .bind(n.bio.chars().take(1000).collect::<String>()).bind(accent)
         .execute(&app.db).await
         .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
     Ok(Json(json!({ "ok": true, "id": id })))
@@ -1621,7 +1716,7 @@ async fn set_profile(State(app): State<App>, headers: HeaderMap, Json(p): Json<P
         sqlx::query("UPDATE accounts SET display_name = $2 WHERE id = $1").bind(&id).bind(display).execute(&app.db).await.map_err(db_fail)?;
     }
     let accent = if p.accent.len() == 7 && p.accent.starts_with('#') { p.accent.clone() } else { String::new() };
-    sqlx::query("UPDATE accounts SET bio = $2, accent = $3 WHERE id = $1").bind(&id).bind(p.bio.chars().take(190).collect::<String>()).bind(accent).execute(&app.db).await.map_err(db_fail)?;
+    sqlx::query("UPDATE accounts SET bio = $2, accent = $3 WHERE id = $1").bind(&id).bind(p.bio.chars().take(1000).collect::<String>()).bind(accent).execute(&app.db).await.map_err(db_fail)?;
     if let Some(l) = &p.look {
         sqlx::query("UPDATE accounts SET look = $2 WHERE id = $1").bind(&id).bind(clean_look(l).to_string()).execute(&app.db).await.map_err(db_fail)?;
     }
@@ -1717,15 +1812,26 @@ fn image_ok(b: &[u8]) -> bool {
 }
 
 async fn store_picture(db: &PgPool, id: &str, kind: &str, body: &[u8]) -> Res {
+    if kind == "dot" && (body.len() > 128 * 1024 || !(body.is_empty() || body.starts_with(&[0x89, b'P', b'N', b'G']))) {
+        return Err(err(StatusCode::BAD_REQUEST, "Dieser Status-Punkt ist zu groß."));
+    }
     if body.is_empty() {
-        let q = if kind == "avatar" { "UPDATE accounts SET avatar = NULL, avatar_v = $2 WHERE id = $1" } else { "UPDATE accounts SET banner = NULL, banner_v = $2 WHERE id = $1" };
+        let q = match kind {
+            "avatar" => "UPDATE accounts SET avatar = NULL, avatar_v = $2 WHERE id = $1",
+            "dot" => "UPDATE accounts SET dot = NULL, dot_v = $2 WHERE id = $1",
+            _ => "UPDATE accounts SET banner = NULL, banner_v = $2 WHERE id = $1",
+        };
         sqlx::query(q).bind(id).bind(0i64).execute(db).await.map_err(db_fail)?;
         return Ok(Json(json!({ "ok": true })));
     }
     if !image_ok(body) {
         return Err(err(StatusCode::BAD_REQUEST, "Nur PNG, JPG, WebP oder GIF."));
     }
-    let q = if kind == "avatar" { "UPDATE accounts SET avatar = $2, avatar_v = $3 WHERE id = $1" } else { "UPDATE accounts SET banner = $2, banner_v = $3 WHERE id = $1" };
+    let q = match kind {
+        "avatar" => "UPDATE accounts SET avatar = $2, avatar_v = $3 WHERE id = $1",
+        "dot" => "UPDATE accounts SET dot = $2, dot_v = $3 WHERE id = $1",
+        _ => "UPDATE accounts SET banner = $2, banner_v = $3 WHERE id = $1",
+    };
     let v = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(1);
     sqlx::query(q).bind(id).bind(body).bind(v).execute(db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true, "v": v })))
@@ -1733,7 +1839,7 @@ async fn store_picture(db: &PgPool, id: &str, kind: &str, body: &[u8]) -> Res {
 
 async fn put_picture(State(app): State<App>, headers: HeaderMap, Path(kind): Path<String>, body: axum::body::Bytes) -> Res {
     let id = me(&app.db, &headers).await?;
-    if kind != "avatar" && kind != "banner" {
+    if kind != "avatar" && kind != "banner" && kind != "dot" {
         return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht."));
     }
     store_picture(&app.db, &id, &kind, &body).await
@@ -1763,7 +1869,7 @@ async fn tell(db: &PgPool, id: &str, kind: &str, note: &str) {
 
 async fn get_picture(State(app): State<App>, Path((id, kind)): Path<(String, String)>) -> axum::response::Response {
     use axum::response::IntoResponse;
-    let q = match kind.as_str() { "avatar" => "SELECT avatar FROM accounts WHERE id = $1", "banner" => "SELECT banner FROM accounts WHERE id = $1", _ => return StatusCode::NOT_FOUND.into_response() };
+    let q = match kind.as_str() { "avatar" => "SELECT avatar FROM accounts WHERE id = $1", "banner" => "SELECT banner FROM accounts WHERE id = $1", "dot" => "SELECT dot FROM accounts WHERE id = $1", _ => return StatusCode::NOT_FOUND.into_response() };
     let bytes: Option<Vec<u8>> = sqlx::query(q).bind(&id).fetch_optional(&app.db).await.ok().flatten().and_then(|r| r.get::<Option<Vec<u8>>, _>(0));
     match bytes {
         Some(b) => {
@@ -1896,10 +2002,13 @@ struct UsernameChange {
 async fn change_username(State(app): State<App>, headers: HeaderMap, Json(u): Json<UsernameChange>) -> Res {
     const GAP: i64 = 360 * 86_400;
     let id = me(&app.db, &headers).await?;
-    let row = sqlx::query("SELECT password, username, username_changed_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(db_fail)?;
+    let row = sqlx::query("SELECT password, username, username_changed_at, username_locked FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(db_fail)?;
     let (stored, old, last): (String, String, i64) = (row.get(0), row.get(1), row.get(2));
     let parsed = PasswordHash::new(&stored).map_err(db_fail)?;
     Argon2::default().verify_password(u.password.as_bytes(), &parsed).map_err(|_| err(StatusCode::UNAUTHORIZED, "Das Passwort stimmt nicht."))?;
+    if row.get::<bool, _>(3) {
+        return Err(err(StatusCode::FORBIDDEN, "Dein Benutzername ist vom SUBNET-Team gesperrt und kann nicht geändert werden."));
+    }
     let username = u.username.trim().trim_start_matches('@').to_lowercase();
     if username == old {
         return Err(err(StatusCode::BAD_REQUEST, "Das ist schon dein Benutzername."));

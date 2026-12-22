@@ -47,7 +47,8 @@ component Dot inherits Rectangle {
 }
 
 export component Studio inherits Rectangle {
-    property <length> cell: 22px;
+    // smaller windows get a smaller canvas, so the buttons below stay inside
+    property <length> cell: self.height < 900px ? 19px : 22px;
     property <[{ name: string, bg: color, fg: color, accent: color }]> bubbles: [
         { name: "Nacht", bg: #1b1530, fg: #ffffff, accent: #7c4dff },
         { name: "Neon", bg: #0b0f1f, fg: #7ef0ff, accent: #2ec4d6 },
@@ -55,8 +56,8 @@ export component Studio inherits Rectangle {
         { name: "Glut", bg: #2a1208, fg: #ffc24d, accent: #ff8a5c },
         { name: "Wald", bg: #0d2219, fg: #c8ffe4, accent: #3ddc97 },
     ];
-    property <[string]> presets: ["Orbit", "Puls", "Funkeln", "Herz"];
-    property <string> name: Ui.st-name;
+    property <[string]> presets: ["Orbit", "Puls", "Funkeln", "Herz", "Katze", "Lagerfeuer", "Radar", "Disco", "Finsternis"];
+    property <string> name <=> Ui.st-name;
     property <bool> picking;
     init => { Ui.studio-open(); keys.focus(); }
 
@@ -74,7 +75,7 @@ export component Studio inherits Rectangle {
 
     Modal {
         title: "Status-Studio";
-        lead: "Zeichne deinen eigenen runden Status-Punkt. Ein Bild für einen festen Punkt, bis zu 60 für eine Animation. Gespeichert werden genau so viele Bilder, wie du anlegst.";
+        lead: "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation.";
         card-width: 960px;
         close => { Ui.overlay = ""; }
         Rectangle { height: 14px; }
@@ -197,9 +198,47 @@ export component Studio inherits Rectangle {
                         }
                     }
                 }
+                Text { text: "Deine Status  " + Ui.st-saved.length + " / 3"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    for i in 3: Rectangle {
+                        property <bool> used: i < Ui.st-saved.length;
+                        height: 56px;
+                        horizontal-stretch: 1;
+                        preferred-width: 0;
+                        border-radius: 12px;
+                        background: sv.has-hover ? Theme.hover : Theme.rail;
+                        border-width: 1px;
+                        border-color: used ? #7c4dff66 : Theme.line;
+                        sv := TouchArea {
+                            enabled: i <= Ui.st-saved.length;
+                            mouse-cursor: self.enabled ? pointer : default;
+                            clicked => { if used { Ui.studio-load(i); } else { Ui.studio-keep(i); } }
+                        }
+                        if used: Dot { x: 9px; size: 30px; source: Ui.st-saved[i]; }
+                        if used: Text { x: 46px; y: 8px; width: parent.width - 50px; text: Ui.st-saved-names[i] == "" ? "Ohne Namen" : Ui.st-saved-names[i]; color: Theme.starlight; font-size: 12px; font-weight: 700; overflow: elide; }
+                        if used: HorizontalLayout {
+                            x: 42px; y: 28px; height: 22px; width: 52px; spacing: 4px;
+                            for a in [{ k: "keep", ic: Icons.repeat, c: Theme.starlight }, { k: "drop", ic: Icons.trash, c: Theme.danger }]: Rectangle {
+                                border-radius: 6px;
+                                background: ac.has-hover ? Theme.line-strong : transparent;
+                                Icon { d: a.ic; size: 13px; tint: ac.has-hover ? a.c : Theme.mist; }
+                                ac := TouchArea { mouse-cursor: pointer; clicked => { if a.k == "keep" { Ui.studio-keep(i); } else { Ui.studio-drop(i); } } }
+                                if ac.has-hover: Tip { x: 0; y: -34px; text: a.k == "keep" ? "Mit dem jetzigen überschreiben" : "Löschen"; }
+                            }
+                        }
+                        if !used: HorizontalLayout {
+                            alignment: center;
+                            spacing: 6px;
+                            opacity: i <= Ui.st-saved.length ? 1 : 0.4;
+                            VerticalLayout { alignment: center; Icon { d: Icons.plus; size: 14px; tint: Theme.mist; } }
+                            Text { text: i <= Ui.st-saved.length ? "Speichern" : "Frei"; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                        }
+                    }
+                }
             }
 
-            // preview and settings
+            // preview and settings (see below); under the frames: what you kept
             VerticalLayout {
                 spacing: 8px;
                 alignment: start;
@@ -270,17 +309,20 @@ export component Studio inherits Rectangle {
                     }
                 }
                 FormLabel { text: "Vorlagen"; }
-                HorizontalLayout {
-                    spacing: 8px;
-                    for p[i] in presets: Rectangle {
-                        height: 62px;
+                for line in [0, 5]: HorizontalLayout {
+                    spacing: 6px;
+                    for i in line == 0 ? 5 : presets.length - 5: Rectangle {
+                        property <int> at: line + i;
+                        height: 54px;
+                        horizontal-stretch: 1;
+                        preferred-width: 0;
                         border-radius: 12px;
                         background: pt.has-hover ? Theme.hover : Theme.rail;
                         border-width: 1px;
                         border-color: Theme.line;
-                        Dot { y: 7px; size: 28px; source: Ui.st-presets[i]; }
-                        Text { y: 40px; text: p; color: Theme.starlight; font-size: 12px; font-weight: 600; horizontal-alignment: center; }
-                        pt := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-preset(i); } }
+                        Dot { y: 6px; size: 26px; source: Ui.st-presets[at]; }
+                        Text { y: 35px; width: parent.width; text: presets[at]; color: Theme.starlight; font-size: 11px; font-weight: 600; horizontal-alignment: center; }
+                        pt := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-preset(at); } }
                     }
                 }
             }

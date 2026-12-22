@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-43-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-44-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.038**](docs/changelog/v0.4.038.md) | 22.12.2026 | Licht, Ränge und Codes für alle |
 | klein | [**v0.4.037**](docs/changelog/v0.4.037.md) | 22.12.2026 | Namen mit Stil und Erleuchtete Ideen |
 | klein | [**v0.4.016**](docs/changelog/v0.4.016.md) | 21.12.2026 | Geschenke, Streams und echte Funken |
 | klein | [**v0.4.015**](docs/changelog/v0.4.015.md) | 21.12.2026 | Ideen, Bilder und ein Visionär |
@@ -157,6 +158,52 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.038](docs/changelog/v0.4.038.md)
+
+### Profil
+- **Banner-Licht** für Fiber: Oben um deine Profilkarte leuchten die Farben deines Banners. Bei einem GIF geht das Licht mit jedem Bild mit.
+- Die Vorschau für den **Anzeigename-Stil** hat jetzt eine eigene Bühne, dein Name steht groß und scharf darauf.
+- Fünf neue **Status-Vorlagen**: Katze, Lagerfeuer, Radar, Disco und Finsternis. **Drei eigene** kannst du abspeichern.
+- Eigene Status-Punkte sehen jetzt **alle anderen** auch, bewegt und mit Namen, wenn man mit der Maus drüberfährt.
+- **Profilbilder und Banner** sind überall aktuell: im Chat, in der Freundesliste, in Servern und auf Profilkarten, auch bei Leuten, mit denen du nicht befreundet bist.
+- Die Profil-Vorschau beim Bearbeiten sitzt rechts am Rand, und „Strg+V“ liegt nicht mehr über dem Text.
+
+### Chat
+- Wer eine Nachricht **anpinnt**, dessen Hinweis steht jetzt im Chat, mit Uhrzeit und einem Link zu allen angepinnten Nachrichten. Anpinnen geht nun auch auf Servern.
+- **Datum**: „heute um“, „gestern um“, bei älteren Nachrichten das volle Datum, dazu eine Trennlinie pro Tag.
+- **Text auswählen** und kopieren geht direkt in der Nachricht.
+- **Zahlen für Ungelesenes** am Symbol in der Taskleiste und im Dock, am DM-Symbol, an Servern und an jedem Kanal.
+
+### Geschenke
+- **Codes zum Weitergeben**: an keine Person gebunden, auf Wunsch tausendfach einlösbar, mit Grenze pro Person und Ablaufdatum.
+- Ein Code im Chat zeigt sofort, ob er **noch einlösbar** ist und wie oft. Ist er vorbei, wird die Karte grau.
+- Das **Geschenkinventar** ruckelt nicht mehr.
+
+### Aussehen
+- **Abonnements** und **Uplinks** sind neu gestaltet, mit Platz für jeden Text.
+- **Fiber** hat links eine eigene Karte, und **Server entdecken** zeigt saubere Banner.
+
+### Sicherheit
+- **Zwei-Faktor-Anmeldung**: Unter Mein Konto verbindest du eine Authenticator-App, mit QR-Code und acht Ersatzcodes. Sie ist aus, bis du sie verbindest.
+
+### Team
+- **Ränge** vergeben: Supporter, Moderator, Developer und Administrator, sofort oder als Anfrage. Das Abzeichen steht direkt im Label.
+- Eigene **Zeiten** für Sperren, Stummschalten und Verwarnungen.
+- Die 360 Tage beim **Benutzernamen** zurücksetzen oder den Namen für immer sperren.
+- Im Profil einer Person siehst du ihr **aktuelles** Profilbild und Banner.
+
+### Mac
+- SUBNET nutzt die **Titelleiste von macOS** mit ihren eigenen Knöpfen.
+- Das Auswählen von Bildern bringt die App nicht mehr zum Absturz.
+
+### Sprache
+- Ein kleiner **Puffer** schließt Lücken in der Stimme, wenn das Netz schwankt.
+
+### Behoben
+- Ein Klick auf dein **Profilbild** unten links öffnet dein Profil wieder, vorher ging nur der Name.
+- Das Fenster lässt sich auch am Logo oben links verschieben.
+- Lange Hinweise und der Anfang eines Chats werden nicht mehr abgeschnitten.
 
 ## [v0.4.037](docs/changelog/v0.4.037.md)
 

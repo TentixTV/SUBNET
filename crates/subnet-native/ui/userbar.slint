@@ -1,7 +1,7 @@
 import { NameText } from "namefx.slint";
 import { ShardMark } from "marks.slint";
 import { BubbleTail } from "profile.slint";
-import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone } from "flair.slint";
+import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone, Ambient } from "flair.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon, GearIcon } from "icons.slint";
@@ -194,6 +194,7 @@ export component UserBar inherits Rectangle {
             if Ui.me-item.plate != "": NamePlate { kind: Ui.me-item.plate; live: me.has-hover; }
         }
         me := TouchArea {
+            x: 0;
             width: parent.width - 158px;
             mouse-cursor: pointer;
             clicked => { if menu-open { close-menu(); } else { status-draft = Ui.status-text; pm-h = 560px; menu-open = true; } }
@@ -401,6 +402,11 @@ export component UserBar inherits Rectangle {
 
     // ---------------------------------------------------------- profile menu
     if menu-open: TouchArea { clicked => { close-menu(); } }
+    if menu-open: Ambient {
+        card-x: 8px; card-y: pm-top; card-w: 340px;
+        on: Ui.me-item.fiber; accent: Ui.accent; accent2: Ui.me-item.accent2; grad: Ui.me-item.grad;
+        has-banner: Ui.has-banner; still: Ui.me-item.glow; frames: Ui.me-item.glows; ms: Ui.me-item.banim-ms;
+    }
     if menu-open: pmenu := Panel {
         x: 8px;
         y: pm-top;
@@ -424,11 +430,11 @@ export component UserBar inherits Rectangle {
                 height: 54px;
                 Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float);
-                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float); frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
+                    Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; dot-name: Ui.presence-label; dot-hover: true; ring: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float); frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
                     if Ui.me-item.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: Ui.me-item.frame; }
                     // the same for the picture
                     Rectangle { x: 5px; y: 5px; width: 80px; height: 80px; border-radius: 40px; background: avt.has-hover ? #00000059 : #00000000; animate background { duration: Theme.fast; } }
-                    avt := TouchArea { x: 5px; y: 5px; width: 80px; height: 80px; mouse-cursor: pointer; clicked => { Ui.quick-pick("avatar"); } }
+                    avt := TouchArea { x: 5px; y: 5px; width: 80px; height: 58px; mouse-cursor: pointer; clicked => { Ui.quick-pick("avatar"); } }
                 }
                 // the little thought dots leading to the picture
                 BubbleTail { x: bub.x; y: bub.y; z: 3; edge: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong; }

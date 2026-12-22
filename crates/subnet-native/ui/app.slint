@@ -168,7 +168,9 @@ component TitleButton inherits Rectangle {
 export component AppWindow inherits Window {
     title: "SUBNET";
     icon: @image-url("marks/app-icon.png");
-    no-frame: true;
+    // a Mac brings its own title bar with its own buttons
+    in property <bool> mac;
+    no-frame: !mac;
     min-width: compact ? 480px : 960px;
     min-height: compact ? 640px : 620px;
     preferred-width: 1200px;
@@ -183,7 +185,8 @@ export component AppWindow inherits Window {
     in-out property <bool> auth-busy;
     in-out property <bool> is-maximized;
 
-    callback login(string, string, bool);
+    callback login(string, string, bool, string);
+    in-out property <bool> auth-code;
     callback create-account(string, string, string, string, string, bool);
     callback win-drag();
     // dragging an edge or corner of the window: n, s, e, w, ne, nw, se, sw
@@ -232,7 +235,8 @@ export component AppWindow inherits Window {
             if !signed-in: AuthView {
                 error: auth-error;
                 busy: auth-busy;
-                login(u, p, r) => { root.login(u, p, r); }
+                need-code <=> auth-code;
+                login(u, p, r, c) => { root.login(u, p, r, c); }
                 create(u, d, e, ph, p, r) => { root.create-account(u, d, e, ph, p, r); }
                 clear-error => { auth-error = ""; }
             }
@@ -284,14 +288,15 @@ export component AppWindow inherits Window {
                 : Ui.home-page == "mate" ? Icons.mate
                 : Icons.friends;
             drag := TouchArea {
+                x: 0;
                 width: parent.width - 3 * 46px - 90px;
                 pointer-event(e) => {
-                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.win-drag(); }
+                    if !mac && e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.win-drag(); }
                 }
                 double-clicked => { root.win-maximize(); }
             }
-            AppIcon { x: 11px; y: 6px; size: 24px; }
-            Text {
+            if !mac: AppIcon { x: 11px; y: 6px; size: 24px; }
+            if !mac: Text {
                 x: 42px;
                 height: parent.height;
                 text: "SUBNET";
@@ -331,9 +336,9 @@ export component AppWindow inherits Window {
                     TitleTool { icon: Icons.help; clicked => { Ui.open-url("https://github.com/TentixTV/SUBNET#readme"); } }
                     Rectangle { width: 1px; Rectangle { y: 9px; height: 18px; background: Theme.line-strong; } }
                 }
-                TitleButton { icon: Icons.minimize; clicked => { root.win-minimize(); } }
-                TitleButton { icon: Icons.maximize; clicked => { root.win-maximize(); } }
-                TitleButton { icon: Icons.close; close: true; clicked => { root.win-close(); } }
+                if !mac: TitleButton { icon: Icons.minimize; clicked => { root.win-minimize(); } }
+                if !mac: TitleButton { icon: Icons.maximize; clicked => { root.win-maximize(); } }
+                if !mac: TitleButton { icon: Icons.close; close: true; clicked => { root.win-close(); } }
             }
         }
 
@@ -396,7 +401,7 @@ export component AppWindow inherits Window {
         if signed-in && Ui.notices.length == 0 && Ui.scratch-amount == "" && Ui.gift-name != "": GiftShow { y: 36px; height: parent.height - 36px; }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
-        if !root.is-maximized: Rectangle {
+        if !root.is-maximized && !mac: Rectangle {
             property <length> e: 5px;
             property <length> c: 12px;
             for z in [

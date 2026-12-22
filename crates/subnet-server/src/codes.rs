@@ -25,7 +25,15 @@ CREATE TABLE IF NOT EXISTS code_uses (
     used_at BIGINT NOT NULL,
     PRIMARY KEY (code, account)
 );
+ALTER TABLE codes ADD COLUMN IF NOT EXISTS uses_total INT NOT NULL DEFAULT 1;
+ALTER TABLE codes ADD COLUMN IF NOT EXISTS per_account INT NOT NULL DEFAULT 1;
+ALTER TABLE codes ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE codes ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '';
+ALTER TABLE code_uses ADD COLUMN IF NOT EXISTS n INT NOT NULL DEFAULT 1;
 "#;
+
+/// How often one code may be redeemed at most.
+const USES_MAX: i32 = 1_000_000;
 
 /// No 0/O or 1/I, so nobody has to guess what they read.
 const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,6 +77,12 @@ pub struct NewCode {
     uses: Option<i32>,
     #[serde(default)]
     days: Option<i64>,
+    /// how often one person may redeem it
+    #[serde(default)]
+    per: Option<i32>,
+    /// what the card in the chat calls it
+    #[serde(default)]
+    title: String,
 }
 
 pub async fn create(State(app): State<App>, headers: HeaderMap, Json(b): Json<NewCode>) -> Res {
@@ -79,12 +93,14 @@ pub async fn create(State(app): State<App>, headers: HeaderMap, Json(b): Json<Ne
         return Err(err(StatusCode::BAD_REQUEST, "Diese Art Code gibt es nicht."));
     }
     let account: String = b.account.chars().filter(|c| c.is_ascii_hexdigit()).take(16).collect::<String>().to_lowercase();
-    let uses = b.uses.unwrap_or(1).clamp(1, 100_000);
+    let uses = b.uses.unwrap_or(1).clamp(1, USES_MAX);
+    let per = b.per.unwrap_or(1).clamp(1, uses);
+    let title: String = b.title.trim().chars().filter(|c| !c.is_control()).take(80).collect();
     let expires = b.days.filter(|d| *d > 0).map(|d| now() + d * 86_400).unwrap_or(0);
     for _ in 0..5 {
         let code = fresh();
-        let r = sqlx::query("INSERT INTO codes (code, kind, value, for_account, uses_left, expires_at, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING")
-            .bind(&code).bind(&b.kind).bind(b.value.to_string()).bind(&account).bind(uses).bind(expires).bind(now())
+        let r = sqlx::query("INSERT INTO codes (code, kind, value, for_account, uses_left, uses_total, per_account, title, expires_at, created_at) VALUES ($1, $2, $3, $4, $5, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING")
+            .bind(&code).bind(&b.kind).bind(b.value.to_string()).bind(&account).bind(uses).bind(per).bind(&title).bind(expires).bind(now())
             .execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Datenbankfehler."))?;
         if r.rows_affected() == 1 {
             return Ok(Json(json!({ "code": pretty(&code) })));
@@ -93,7 +109,7 @@ pub async fn create(State(app): State<App>, headers: HeaderMap, Json(b): Json<Ne
     Err(err(StatusCode::INTERNAL_SERVER_ERROR, "Bitte nochmal versuchen."))
 }
 
-/// A fresh code for one account, made for a gift in its inventory.
+/// A fresh code for a gift in someone's inventory: for that account only, or (empty) for whoever gets it.
 pub async fn make(db: &sqlx::PgPool, kind: &str, value: &Value, account: &str) -> Option<String> {
     let owner: String = account.chars().filter(|c| c.is_ascii_hexdigit()).take(16).collect::<String>().to_lowercase();
     for _ in 0..5 {
@@ -121,7 +137,7 @@ pub async fn redeem(State(app): State<App>, headers: HeaderMap, Json(b): Json<Re
     }
     let fail = |_| err(StatusCode::INTERNAL_SERVER_ERROR, "Datenbankfehler.");
     let mut tx = app.db.begin().await.map_err(fail)?;
-    let row = sqlx::query("SELECT kind, value, for_account, uses_left, expires_at FROM codes WHERE code = $1 FOR UPDATE")
+    let row = sqlx::query("SELECT kind, value, for_account, uses_left, expires_at, per_account, active FROM codes WHERE code = $1 FOR UPDATE")
         .bind(&code).fetch_optional(&mut *tx).await.map_err(fail)?
         .ok_or_else(|| err(StatusCode::NOT_FOUND, "Diesen Code gibt es nicht."))?;
     let (kind, value, owner, left, expires) = (row.get::<String, _>(0), row.get::<String, _>(1), row.get::<String, _>(2), row.get::<i32, _>(3), row.get::<i64, _>(4));
@@ -131,11 +147,16 @@ pub async fn redeem(State(app): State<App>, headers: HeaderMap, Json(b): Json<Re
     if expires > 0 && expires < now() {
         return Err(err(StatusCode::GONE, "Dieser Code ist abgelaufen."));
     }
-    let used = sqlx::query("INSERT INTO code_uses (code, account, used_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING")
-        .bind(&code).bind(&id).bind(now()).execute(&mut *tx).await.map_err(fail)?;
-    if used.rows_affected() == 0 {
+    if !row.get::<bool, _>(6) {
+        return Err(err(StatusCode::GONE, "Dieser Code ist nicht mehr aktiv."));
+    }
+    // the row is locked, so nobody slips in between counting and writing
+    let had = sqlx::query("SELECT n FROM code_uses WHERE code = $1 AND account = $2").bind(&code).bind(&id).fetch_optional(&mut *tx).await.map_err(fail)?.map(|r| r.get::<i32, _>(0)).unwrap_or(0);
+    if had >= row.get::<i32, _>(5) {
         return Err(err(StatusCode::CONFLICT, "Diesen Code hast du schon eingelöst."));
     }
+    sqlx::query("INSERT INTO code_uses (code, account, used_at) VALUES ($1, $2, $3) ON CONFLICT (code, account) DO UPDATE SET n = code_uses.n + 1, used_at = $3")
+        .bind(&code).bind(&id).bind(now()).execute(&mut *tx).await.map_err(fail)?;
     if left <= 0 {
         return Err(err(StatusCode::GONE, "Dieser Code wurde schon eingelöst."));
     }
@@ -157,7 +178,76 @@ pub async fn redeem(State(app): State<App>, headers: HeaderMap, Json(b): Json<Re
         }
     }
     tx.commit().await.map_err(fail)?;
-    Ok(Json(json!({ "kind": kind, "value": value, "mark": format!("code:{code}") })))
+    Ok(Json(json!({ "kind": kind, "value": value, "mark": if had == 0 { format!("code:{code}") } else { format!("code:{code}:{}", had + 1) } })))
+}
+
+/// What a code would give, in words.
+fn label(kind: &str, v: &Value) -> String {
+    let m = v["m"].as_i64().unwrap_or(1);
+    let months = |name: &str| format!("{name}, {m} {}", if m == 1 { "Monat" } else { "Monate" });
+    match kind {
+        "credit" => { let c = v["c"].as_i64().unwrap_or(0); format!("{},{:02} € Guthaben", c / 100, c % 100) }
+        "fiber" => months("Fiber"),
+        "fiber-classic" => months("Fiber Classic"),
+        "fiber-lifetime" => "Fiber Lifetime".into(),
+        "uplink" => months("Uplink"),
+        "badge" => "Ein Abzeichen".into(),
+        _ => "Ein Geschenk".into(),
+    }
+}
+
+/// Whether a code still works for the person asking, without redeeming it.
+/// The card of a gift code in the chat shows this. Errors never tell more than "state".
+pub async fn peek(State(app): State<App>, headers: HeaderMap, Json(b): Json<Redeem>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    let code = clean(&b.code);
+    let row = sqlx::query("SELECT kind, value, for_account, uses_left, uses_total, per_account, expires_at, active, title, COALESCE((SELECT n FROM code_uses u WHERE u.code = codes.code AND u.account = $2), 0) FROM codes WHERE code = $1")
+        .bind(&code).bind(&id).fetch_optional(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Datenbankfehler."))?;
+    let Some(r) = row else { return Ok(Json(json!({ "state": "unknown" }))) };
+    let (kind, owner, left, expires): (String, String, i32, i64) = (r.get(0), r.get(2), r.get(3), r.get(6));
+    let state = if r.get::<i32, _>(9) >= r.get::<i32, _>(5) {
+        "used"
+    } else if !r.get::<bool, _>(7) {
+        "off"
+    } else if expires > 0 && expires < now() {
+        "expired"
+    } else if left <= 0 {
+        "gone"
+    } else if !owner.is_empty() && !id.to_lowercase().starts_with(&owner) {
+        "other"
+    } else {
+        "ok"
+    };
+    let v: Value = serde_json::from_str(&r.get::<String, _>(1)).unwrap_or(Value::Null);
+    Ok(Json(json!({ "state": state, "kind": kind, "label": label(&kind, &v), "title": r.get::<String, _>(8), "left": left.max(0), "total": r.get::<i32, _>(4), "expires": expires })))
+}
+
+/// The codes the team made to pass on, newest first, with how often each was used.
+pub async fn list(State(app): State<App>, headers: HeaderMap) -> Res {
+    if !is_admin(&app, &headers).await {
+        return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
+    }
+    let rows = sqlx::query("SELECT code, kind, value, uses_left, uses_total, per_account, expires_at, active, title, created_at FROM codes WHERE for_account = '' AND title <> '' ORDER BY created_at DESC LIMIT 60")
+        .fetch_all(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Datenbankfehler."))?;
+    let list: Vec<Value> = rows.iter().map(|r| {
+        let (kind, left, total, expires): (String, i32, i32, i64) = (r.get(1), r.get(3), r.get(4), r.get(6));
+        let v: Value = serde_json::from_str(&r.get::<String, _>(2)).unwrap_or(Value::Null);
+        let state = if !r.get::<bool, _>(7) { "off" } else if expires > 0 && expires < now() { "expired" } else if left <= 0 { "gone" } else { "ok" };
+        json!({ "code": pretty(&r.get::<String, _>(0)), "label": label(&kind, &v), "used": total - left, "total": total, "per": r.get::<i32, _>(5), "expires": expires, "state": state, "title": r.get::<String, _>(8), "at": r.get::<i64, _>(9) })
+    }).collect();
+    Ok(Json(json!({ "codes": list })))
+}
+
+/// "off" stops a code, "on" lets it work again.
+pub async fn switch(State(app): State<App>, headers: HeaderMap, axum::extract::Path((code, what)): axum::extract::Path<(String, String)>) -> Res {
+    if !is_admin(&app, &headers).await {
+        return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
+    }
+    let r = sqlx::query("UPDATE codes SET active = $2 WHERE code = $1").bind(clean(&code)).bind(what == "on").execute(&app.db).await.map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Datenbankfehler."))?;
+    if r.rows_affected() == 0 {
+        return Err(err(StatusCode::NOT_FOUND, "Diesen Code gibt es nicht."));
+    }
+    Ok(Json(json!({ "ok": true })))
 }
 
 /// Badges only one person has, and who that is.
