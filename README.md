@@ -401,8 +401,8 @@ SUBNET ist proprietäre Software, siehe [LICENSE](LICENSE) (deutsch: [LIZENZ](LI
 
 ### macOS-Alpha herunterladen
 
-[![SUBNET für macOS herunterladen](https://img.shields.io/badge/macOS-SUBNET%20v0.4.014-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/TentixTV/SUBNET/releases/download/macos-v0.4.014/SUBNET.dmg)
+[![SUBNET für macOS herunterladen](https://img.shields.io/badge/macOS-SUBNET%20v0.4.037-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/TentixTV/SUBNET/releases/download/macos-v0.4.037/SUBNET.dmg)
 
-<sub>Der Button lädt die `.dmg` direkt herunter. Die neuere Mac-Version v0.4.037 wird noch gebaut; bis dahin ist v0.4.014 verfügbar. Danach die DMG öffnen und `SUBNET.app` nach „Programme“ ziehen. Beim ersten Start kann macOS wegen fehlender Apple-Notarisierung eine Sicherheitsbestätigung verlangen.</sub>
+<sub>Der Button lädt die `.dmg` direkt herunter. Danach die DMG öffnen und `SUBNET.app` nach „Programme“ ziehen. Beim ersten Start kann macOS wegen fehlender Apple-Notarisierung eine Sicherheitsbestätigung verlangen.</sub>
 
 </div>
