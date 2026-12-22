@@ -39,6 +39,10 @@ jobs:
             grep -E "error(\[|:)|panicked" build.txt | head -9 | sed 's/^/::error::/'
             exit 1
           }
+      - name: Free packaging space
+        run: |
+          rm -rf target/release/deps target/release/build target/release/incremental
+          df -h .
       - name: Pack
         run: bash scripts/mac-dmg.sh 2>&1 | tee pack.txt || { tail -5 pack.txt | sed 's/^/::error::/'; exit 1; }
       - uses: actions/upload-artifact@v4
