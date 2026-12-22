@@ -39,6 +39,7 @@ mod netguild;
 mod guildsync;
 mod gameart;
 mod pay;
+mod pipette;
 mod giftbrand;
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, rc::Rc};
@@ -740,6 +741,15 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_fav_game(d.profile.fav_game.clone().into());
     g.set_d_rotation(d.profile.rotation.join(", ").into());
     g.set_d_likes(d.profile.likes.join(", ").into());
+    // the games you like hold the favourite and those in rotation too
+    let mut likes = d.profile.likes.clone();
+    for x in std::iter::once(&d.profile.fav_game).chain(d.profile.rotation.iter()) {
+        if !x.is_empty() && !likes.iter().any(|l| l.eq_ignore_ascii_case(x)) {
+            likes.push(x.clone());
+        }
+    }
+    g.set_d_likes(likes.join(", ").into());
+    board_picks(ui);
     g.set_d_status(d.profile.status_text.clone().into());
     g.set_d_pronouns(d.profile.pronouns.clone().into());
     g.set_d_accent(view::color(&d.profile.accent_color));
@@ -747,6 +757,10 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_grad(!l.accent2.is_empty());
     g.set_d_accent2(view::color(if l.accent2.is_empty() { &d.profile.accent_color } else { &l.accent2 }));
     g.set_d_font(l.font.clone().into());
+    g.set_d_fx(l.fx.clone().into());
+    let (c1, c2) = friends::name_colors(l);
+    g.set_d_nc1(c1);
+    g.set_d_nc2(c2);
     g.set_d_frame("".into());
     g.set_d_plate("".into());
     app.draft_avatar = d.profile.avatar.clone();
@@ -754,6 +768,29 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     draft_pictures(ui, app);
     g.set_d_media_dirty(false);
     g.set_d_error("".into());
+}
+
+fn game_list(s: &str) -> Vec<String> {
+    s.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()
+}
+
+fn game_pick(name: &str, fav: &str, rot: &[String], liked: &[String]) -> GamePick {
+    let it = friends::game(name);
+    GamePick {
+        name: it.name, initials: it.initials, tone: it.tone, has_art: it.has_art, art: it.art,
+        fav: !fav.is_empty() && fav.eq_ignore_ascii_case(name),
+        rot: rot.iter().any(|r| r.eq_ignore_ascii_case(name)),
+        picked: liked.iter().any(|l| l.eq_ignore_ascii_case(name)),
+    }
+}
+
+/// The picked games of the board draft as tiles, and the search results marked.
+fn board_picks(ui: &AppWindow) {
+    let g = ui.global::<Ui>();
+    let (fav, rot, liked) = (g.get_d_fav_game().to_string(), game_list(&g.get_d_rotation()), game_list(&g.get_d_likes()));
+    g.set_d_games(model(liked.iter().map(|n| game_pick(n, &fav, &rot, &liked)).collect()));
+    let found: Vec<String> = g.get_game_results().iter().map(|r| r.name.to_string()).collect();
+    g.set_game_results(model(found.iter().map(|n| game_pick(n, &fav, &rot, &liked)).collect()));
 }
 
 /// The draft picture and banner in the preview, moving with Fiber.
@@ -885,8 +922,8 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
     g.set_fiber_lifetime(wallet::has_lifetime(&data.wallet));
     let mut all: Vec<BadgeItem> = badges::BADGES
         .iter()
-        // Bug Hunter has its own stage ladder
-        .filter(|b| !b.id.starts_with("bughunter"))
+        // Bug Hunter and Data Distributor have their own stage ladders
+        .filter(|b| !b.id.starts_with("bughunter") && !b.id.starts_with("distributor"))
         .map(|b| {
             let holder = HOLDERS.with(|h| h.borrow().iter().find(|(badge, _)| badge == b.id).map(|(_, f)| (f.id.clone(), f.display_name.clone())));
             BadgeItem {
@@ -1168,7 +1205,27 @@ fn filter_switch(ui: &AppWindow, app: &mut App, q: &str) {
 fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -> Vec<MessageItem> {
     let mut seen: HashMap<String, Option<Image>> = HashMap::new();
     let mut emo: HashMap<String, Option<Image>> = HashMap::new();
+    let mut looks: HashMap<String, userdata::Look> = HashMap::new();
     for m in list.iter_mut() {
+        // the author's name in their font and effect
+        let author = m.author_id.to_string();
+        let l = looks
+            .entry(author.clone())
+            .or_insert_with(|| {
+                if author == me.id {
+                    data.profile.look.clone()
+                } else if let Some(f) = data.friends.iter().find(|f| f.id == author) {
+                    f.look.clone()
+                } else if let Some(f) = OTHERS.with(|o| o.borrow().get(&author).cloned()) {
+                    f.look
+                } else {
+                    netguild::look_of(&author).unwrap_or_default()
+                }
+            })
+            .clone();
+        m.nfont = l.font.clone().into();
+        m.nfx = l.fx.clone().into();
+        (m.nc1, m.nc2) = friends::name_colors(&l);
         // a message that is one of someone's own emojis
         if let Some(slug) = m.raw.trim().strip_prefix("emoji:") {
             let author = m.author_id.to_string();
@@ -1385,7 +1442,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                 } else {
                     unknown.push((id.clone(), it.username.to_string()));
                 }
-                if !it.grad && it.font.is_empty() && it.frame.is_empty() && it.plate.is_empty() {
+                if !it.grad && it.font.is_empty() && it.fx.is_empty() && it.frame.is_empty() && it.plate.is_empty() {
                     if let Some(l) = netguild::look_of(id) {
                         friends::put_look(app, &mut it, &l, &None, &None);
                     }
@@ -1798,6 +1855,8 @@ thread_local! {
     static FB_NAMES: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
     /// Credit from the team that came in with the last sync: amount and why.
     static CREDITS: RefCell<Vec<(i64, String)>> = const { RefCell::new(Vec::new()) };
+    /// A display name the team set on the server, taken over after the sync.
+    static RENAMED: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
 /// What a gift code held, shown big: credit to scratch, a parcel to open, or a card.
@@ -1915,6 +1974,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         NEWS.with(|n| n.borrow_mut().extend(news));
                         let before = (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len());
                         d.profile.bugs = info.bugs;
+                        d.profile.ideas = info.ideas;
                         d.profile.server_badges = info.badges.clone();
                         if info.looks.badges.iter().any(|b| b == "founder-friend") {
                             d.profile.server_badges.push("founder-friend".into());
@@ -1926,6 +1986,28 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                             }
                             d.wallet.redeemed.push(mark);
                             let note = info.grant_notes.iter().find(|(g, _)| g == id).map(|(_, n)| n.clone()).unwrap_or_default();
+                            // a note from the team; "profile" also means they changed your profile there
+                            if kind == "notice" || kind == "profile" {
+                                if kind == "profile" {
+                                    d.profile.bio = info.looks.bio.clone();
+                                    if !info.looks.accent.is_empty() {
+                                        d.profile.accent_color = info.looks.accent.clone();
+                                    }
+                                    if !info.looks.name.is_empty() {
+                                        RENAMED.with(|r| *r.borrow_mut() = Some(info.looks.name.clone()));
+                                    }
+                                    if info.looks.avatar_v == 0 && note.contains("Profilbild wurde entfernt") {
+                                        d.profile.avatar = None;
+                                        d.profile.avatar_v = 0;
+                                    }
+                                    if info.looks.banner_v == 0 && note.contains("Banner wurde entfernt") {
+                                        d.profile.banner = None;
+                                        d.profile.banner_v = 0;
+                                    }
+                                }
+                                NEWS.with(|n| n.borrow_mut().push(notice(if kind == "profile" { "profile" } else { "team" }, if kind == "profile" { "Profil geändert" } else { "Vom SUBNET-Team" }, &note, "", "#7c4dff")));
+                                continue;
+                            }
                             if kind == "credit" || kind == "debit" {
                                 let cents = (*months as i64).min(10_000_000);
                                 if kind == "credit" {
@@ -1954,7 +2036,12 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         }
                         Ok(before != (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len()))
                     });
-                    if changed.unwrap_or(false) {
+                    if let Some(name) = RENAMED.with(|r| r.borrow_mut().take()) {
+                        if let Ok(acc) = app.accounts.update_display_name(&me, &name) {
+                            app.me = Some(acc);
+                        }
+                        refresh(&ui, &mut app);
+                    } else if changed.unwrap_or(false) {
                         refresh(&ui, &mut app);
                     }
                     // credit from the team: shown big, as a voucher to scratch free
@@ -3189,6 +3276,33 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     }
     ladders.push(l);
     g.set_bug_tiers(keep(g.get_bug_tiers(), items));
+    // Data Distributor: four steps for ideas the team took on
+    let steps = [("distributor", "Data Distributor", "10 Ideen", 10u32), ("distributor2", "Elite", "30 Ideen", 30), ("distributor3", "Legende", "60 Ideen", 60), ("distributor4", "Ikone", "100 Ideen", 100)];
+    let ideas = d.profile.ideas;
+    let dstage = steps.iter().rposition(|s| found(s.0) || ideas >= s.3).map(|i| i + 1).unwrap_or(0);
+    let items: Vec<TierItem> = steps
+        .iter()
+        .enumerate()
+        .map(|(i, (id, name, need, _))| TierItem {
+            rarity: badges::info(id).rarity.into(),
+            id: (*id).into(), name: (*name).into(), need: (*need).into(),
+            when: if i < dstage { "freigeschaltet".into() } else { "".into() },
+            months: i as i32 + 1, owned: i < dstage, current: i + 1 == dstage, img: tier_image(id), fx: 90 + i as i32,
+        })
+        .collect();
+    let mut l = ladder("dist", "Data Distributor", "#ff8a2a", &items, dstage, dstage as u32, "", String::new());
+    let from = if dstage > 0 { steps[dstage - 1].3 } else { 0 };
+    (l.progress, l.left) = match steps.get(dstage) {
+        Some(next) => (ideas.saturating_sub(from) as f32 / (next.3 - from) as f32, format!("{ideas} von {} Ideen angenommen", next.3).into()),
+        None => (1.0, format!("Höchste Stufe erreicht, {} Ideen angenommen", ideas.max(from)).into()),
+    };
+    l.progress = l.progress.min(1.0);
+    l.sub = if dstage > 0 { format!("Stufe {dstage} von 4").into() } else { "Schick Ideen unter „Feedback & Bugs“. Jede angenommene zählt.".into() };
+    if dstage > 0 {
+        mine.push(items[dstage - 1].clone());
+    }
+    ladders.push(l);
+    g.set_dist_tiers(keep(g.get_dist_tiers(), items));
     g.set_ladders(keep(g.get_ladders(), ladders));
     g.set_my_tiers(keep(g.get_my_tiers(), mine));
     let _ = now;
@@ -3281,7 +3395,7 @@ fn badge_hue(b: &ProfileBadge) -> u16 {
         "beta" => 272,
         "fiber-lifetime" => 262,
         "schwimmer" => 318,
-        "distributor" => 24,
+        k if k.starts_with("distributor") => 24,
         "founder-friend" => 338,
         "supporter" => 330,
         "tier:Fiber" => 266,
@@ -3300,7 +3414,8 @@ fn badge_weight(b: &ProfileBadge) -> u8 {
         "founder" => 0,
         "admin" | "developer" => 1,
         "moderator" | "team-supporter" | "partner" | "verified" | "creator" => 1,
-        "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" | "distributor" => 2,
+        "schwimmer" | "fiber-lifetime" | "founder-friend" | "supporter" => 2,
+        x if x.starts_with("distributor") => 2,
         x if x.starts_with("bughunter") => 2,
         "alpha" | "beta" => 3,
         _ => 4,
@@ -5531,21 +5646,28 @@ fn main() -> Result<(), slint::PlatformError> {
 
     // ------------------------------------------------------------ profile, voice + status
     on!(ui, app, on_set_status_text, |ui, app, text| {
+        // kept as written, spaces inside included; only the ends are trimmed
         let text: String = text.trim().chars().take(64).collect();
+        let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
         let _ = app.update(|d, _| {
             let mut p = d.profile.clone();
-            p.status_text = text;
+            p.status_text = text.clone();
+            p.look.status = text;
             userdata::set_profile(d, p)
         });
+        push_looks(&ui, &mut app, before);
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_set_status_emoji, |ui, app, emoji| {
-        let emoji: String = emoji.trim().chars().take(16).collect();
+        let emoji: String = emoji.trim().chars().take(40).collect();
+        let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
         let _ = app.update(|d, _| {
             let mut p = d.profile.clone();
-            p.status_emoji = emoji;
+            p.status_emoji = emoji.clone();
+            p.look.semoji = emoji;
             userdata::set_profile(d, p)
         });
+        push_looks(&ui, &mut app, before);
         refresh(&ui, &mut app);
     });
     // ------------------------------------------------------------ voice and player
@@ -6323,6 +6445,12 @@ fn main() -> Result<(), slint::PlatformError> {
             font: g.get_d_font().to_string(),
             frame: g.get_d_frame().to_string(),
             plate: g.get_d_plate().to_string(),
+            // name effects come with Fiber
+            fx: if g.get_fiber_active() || g.get_fiber_lifetime() { g.get_d_fx().to_string() } else { String::new() },
+            nc1: hex(g.get_d_nc1()),
+            nc2: hex(g.get_d_nc2()),
+            status: g.get_d_status().trim().chars().take(64).collect(),
+            semoji: app.data().map(|d| d.profile.status_emoji.clone()).unwrap_or_default(),
         }
         .clean();
         let before = app.data().map(|d| (d.profile.avatar.clone(), d.profile.banner.clone())).unwrap_or_default();
@@ -6443,6 +6571,19 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let g = ui.global::<Ui>();
         g.on_hex_color(|h| view::color(&h));
+        let w = ui.as_weak();
+        g.on_pipette(move || {
+            let w = w.clone();
+            std::thread::spawn(move || {
+                if let Some(c) = pipette::pick() {
+                    let _ = w.upgrade_in_event_loop(move |ui| {
+                        let g = ui.global::<Ui>();
+                        g.set_pipette_color(c);
+                        g.set_pipette_n(g.get_pipette_n() + 1);
+                    });
+                }
+            });
+        });
         g.on_contains(|a, b| a.to_lowercase().contains(&b.to_lowercase()));
         g.on_member_has_role(|m, r, _| servers::SNAP.with(|c| c.borrow().0.get(m.as_str()).map(|l| l.iter().any(|x| x == r.as_str())).unwrap_or(false)));
         g.on_member_can(|m, k, _| servers::SNAP.with(|c| if k == "kick" { c.borrow().1.contains(m.as_str()) } else { c.borrow().2.contains(m.as_str()) }));
@@ -6566,6 +6707,78 @@ fn main() -> Result<(), slint::PlatformError> {
         });
         refresh(&ui, &mut app);
     });
+    {
+        // searching Steam for games: the newest search wins
+        thread_local!(static SEARCH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_game_search(move |term| {
+            let Some(ui) = w.upgrade() else { return };
+            let n = SEARCH.with(|s| { s.set(s.get() + 1); s.get() });
+            let term = term.trim().to_string();
+            let g = ui.global::<Ui>();
+            if term.chars().count() < 2 {
+                g.set_game_results(model(Vec::new()));
+                g.set_game_searching(false);
+                return;
+            }
+            g.set_game_searching(true);
+            let w = w.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                let latest = move |w: &slint::Weak<AppWindow>, f: Box<dyn FnOnce(&AppWindow) + Send>| {
+                    let _ = w.upgrade_in_event_loop(move |ui| if SEARCH.with(|s| s.get()) == n { f(&ui) });
+                };
+                let hits = gameart::search(&term);
+                let names: Vec<String> = hits.iter().map(|h| h.1.clone()).collect();
+                let first = names.clone();
+                latest(&w, Box::new(move |ui| {
+                    let g = ui.global::<Ui>();
+                    g.set_game_results(model(first.iter().map(|n| GamePick { name: n.into(), ..Default::default() }).collect()));
+                    g.set_game_searching(false);
+                    board_picks(ui);
+                }));
+                // then each game's store picture
+                for (id, name) in &hits {
+                    gameart::keep(name, *id);
+                }
+                latest(&w, Box::new(move |ui| {
+                    for n in &names {
+                        gameart::forget(n);
+                    }
+                    board_picks(ui);
+                }));
+            });
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_game_do(move |what, name| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let name = name.trim().to_string();
+            let (mut fav, mut rot, mut liked) = (g.get_d_fav_game().to_string(), game_list(&g.get_d_rotation()), game_list(&g.get_d_likes()));
+            let has = |l: &[String]| l.iter().any(|x| x.eq_ignore_ascii_case(&name));
+            match what.as_str() {
+                "add" if !has(&liked) && liked.len() < 8 => liked.push(name.clone()),
+                "remove" => {
+                    liked.retain(|x| !x.eq_ignore_ascii_case(&name));
+                    rot.retain(|x| !x.eq_ignore_ascii_case(&name));
+                    if fav.eq_ignore_ascii_case(&name) { fav.clear(); }
+                }
+                "fav" => {
+                    fav = if fav.eq_ignore_ascii_case(&name) { String::new() } else { name.clone() };
+                    if !has(&liked) && liked.len() < 8 { liked.push(name.clone()); }
+                }
+                "rot" => {
+                    if has(&rot) { rot.retain(|x| !x.eq_ignore_ascii_case(&name)); } else if rot.len() < 8 { rot.push(name.clone()); }
+                    if !has(&liked) && liked.len() < 8 { liked.push(name.clone()); }
+                }
+                _ => {}
+            }
+            g.set_d_fav_game(fav.into());
+            g.set_d_rotation(rot.join(", ").into());
+            g.set_d_likes(liked.join(", ").into());
+            board_picks(&ui);
+        });
+    }
     ui.global::<Ui>().on_color_hex(|c| {
         let c = c.to_argb_u8();
         format!("#{:02x}{:02x}{:02x}", c.red, c.green, c.blue).into()
@@ -8248,7 +8461,6 @@ fn main() -> Result<(), slint::PlatformError> {
                             admin: u.admin,
                             moderator: u.moderator,
                             banned: u.banned,
-                            badges: model(u.badges.into_iter().map(SharedString::from).collect()),
                             balance: wallet::euro(u.balance_cents).into(),
                             fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
                             lifetime: u.fiber_lifetime,
@@ -8261,6 +8473,13 @@ fn main() -> Result<(), slint::PlatformError> {
                             phone: u.phone.into(),
                             fb_bypass: u.fb_bypass,
                             ideas: u.ideas as i32,
+                            accent: view::color(if u.accent.is_empty() { "#6f63d9" } else { &u.accent }),
+                            bio: u.bio.into(),
+                            has_avatar: u.has_avatar,
+                            has_banner: u.has_banner,
+                            team: (if u.badges.iter().any(|b| b == "founder") { "Founder" } else if u.admin { "Administrator" } else if u.badges.iter().any(|b| b == "developer") { "Developer" }
+                                else if u.badges.iter().any(|b| b == "team-supporter") { "Supporter" } else if u.moderator { "Moderator" } else { "" }).into(),
+                            badges: model(u.badges.into_iter().map(SharedString::from).collect()),
                         }).collect()); admin_filter(&ui); }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
                         Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
@@ -8306,6 +8525,10 @@ fn main() -> Result<(), slint::PlatformError> {
                                 "role" => "Rang geändert. Ein neuer Rang gilt, sobald die Person ihn annimmt.".to_string(),
                                 "credit" if months < 0 => format!("{} abgezogen. Die Person sieht es beim nächsten Abgleich.", wallet::euro(-(months as i64))),
                                 "credit" => format!("{} gutgeschrieben. Die Person sieht es beim nächsten Abgleich.", wallet::euro(months as i64)),
+                                "set_name" => format!("Anzeigename geändert in „{}“. Die Person bekommt eine Nachricht.", text.trim()),
+                                "set_bio" => "„Über mich“ geändert. Die Person bekommt eine Nachricht.".to_string(),
+                                "set_accent" => "Profilfarbe geändert. Die Person bekommt eine Nachricht.".to_string(),
+                                "clear_picture" => format!("{} entfernt. Die Person bekommt eine Nachricht.", if badge == "banner" { "Banner" } else { "Profilbild" }),
                                 "fb_bypass" if text == "on" => "Darf jetzt ohne Wartezeit Feedback schicken.".to_string(),
                                 "fb_bypass" => "Wartet wieder 10 Minuten zwischen Meldungen.".to_string(),
                                 _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
@@ -8443,6 +8666,38 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         });
     });
+    {
+        // the team gives someone a new picture or banner, straight to the server
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_admin_user_pic(move |id, kind| {
+            let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let title = if kind == "avatar" { "Neues Profilbild für die Person" } else { "Neuer Banner für die Person" };
+            let Some(file) = rfd::FileDialog::new().set_title(title).add_filter("Bilder", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file() else { return };
+            let Ok(bytes) = fs::read(&file) else { return };
+            let (id, kind, w) = (id.to_string(), kind.to_string(), w.clone());
+            if let Some(ui) = w.upgrade() {
+                ui.global::<Ui>().set_admin_busy(true);
+            }
+            std::thread::spawn(move || {
+                let r = net::admin_picture(&token, &id, &kind, bytes);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_admin_busy(false);
+                    match r {
+                        Ok(_) => {
+                            g.set_admin_ok(true);
+                            g.set_admin_msg(if kind == "avatar" { "Neues Profilbild gesetzt. Die Person bekommt eine Nachricht." } else { "Neuer Banner gesetzt. Die Person bekommt eine Nachricht." }.into());
+                            g.invoke_admin_refresh();
+                            sync_friends(&ui);
+                        }
+                        Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    }
+                });
+            });
+        });
+    }
     on!(ui, app, on_admin_pick, |ui, app, which| {
         drop(app);
         let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };

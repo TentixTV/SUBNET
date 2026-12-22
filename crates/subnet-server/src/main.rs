@@ -248,8 +248,9 @@ struct Profile {
 /// Keeps only a second colour and three short ids, so a look can carry nothing else.
 fn clean_look(v: &Value) -> Value {
     let id = |k: &str| v[k].as_str().filter(|s| s.len() <= 24 && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')).unwrap_or("").to_string();
-    let c = v["accent2"].as_str().filter(|s| s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())).unwrap_or("");
-    json!({ "accent2": c, "font": id("font"), "frame": id("frame"), "plate": id("plate") })
+    let hex = |k: &str| v[k].as_str().filter(|s| s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())).unwrap_or("").to_string();
+    let text = |k: &str, n: usize| v[k].as_str().unwrap_or("").chars().filter(|c| !c.is_control()).take(n).collect::<String>();
+    json!({ "accent2": hex("accent2"), "font": id("font"), "frame": id("frame"), "plate": id("plate"), "fx": id("fx"), "nc1": hex("nc1"), "nc2": hex("nc2"), "status": text("status", 64), "semoji": text("semoji", 40) })
 }
 
 /// Usernames from ADMIN_USERS (comma separated) are admins and have the Founder badge.
@@ -498,7 +499,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2), "note": g.get::<String, _>(3) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
 #[derive(Deserialize)]
@@ -528,8 +529,9 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
         let strikes = sqlx::query("SELECT id, reason, weight, created_at, until FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "id": s.get::<String, _>(0), "reason": s.get::<String, _>(1), "weight": s.get::<i32, _>(2), "at": s.get::<i64, _>(3), "until": s.get::<i64, _>(4) })).collect();
-        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason, fb_bypass FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
-        let (team_offer, team_info, banned_until, ban_reason, fb_bypass): (String, String, i64, String, bool) = t.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4))).unwrap_or_default();
+        let t = sqlx::query("SELECT team_offer, team_info, banned_until, ban_reason, fb_bypass, bio, accent, avatar_v, banner_v FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
+        let (team_offer, team_info, banned_until, ban_reason, fb_bypass): (String, String, i64, String, bool) = t.as_ref().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4))).unwrap_or_default();
+        let (bio, accent, avatar_v, banner_v): (String, String, i64, i64) = t.map(|r| (r.get(5), r.get(6), r.get(7), r.get(8))).unwrap_or_default();
         let ideas: i64 = sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND kind = 'idea' AND state = 'accepted'").bind(&id).fetch_one(&app.db).await.map(|r| r.get(0)).unwrap_or(0);
         let notes = sqlx::query("SELECT n.text, n.created_at, COALESCE(a.username, '') FROM staff_notes n LEFT JOIN accounts a ON a.id = n.by_id WHERE n.account = $1 ORDER BY n.created_at DESC LIMIT 20").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
         let notes: Vec<Value> = notes.iter().map(|n| json!({ "text": n.get::<String, _>(0), "at": n.get::<i64, _>(1), "by": n.get::<String, _>(2) })).collect();
@@ -539,7 +541,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
             "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
             "team_offer": team_offer, "team_info": serde_json::from_str::<Value>(&team_info).unwrap_or(Value::Null), "banned_until": banned_until, "ban_reason": ban_reason,
-            "fb_bypass": fb_bypass, "ideas": ideas,
+            "fb_bypass": fb_bypass, "ideas": ideas, "bio": bio, "accent": accent, "avatar_v": avatar_v, "banner_v": banner_v,
         }));
     }
     Ok(Json(json!({ "users": users })))
@@ -733,6 +735,8 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if n > 0 {
                 quests::earned(db, &id, n).await;
             }
+            let what = if n >= 0 { format!("Das SUBNET-Team hat dir {n} Shards gegeben.") } else { format!("Das SUBNET-Team hat dir {} Shards abgezogen.", -n) };
+            tell(db, &id, "notice", &what).await;
         }
         "credit" => {
             // SUBNET balance in cent: plus to give, minus to take away; it arrives with the next sync
@@ -744,6 +748,38 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             sqlx::query("INSERT INTO grants (id, account, kind, months, created_at, note) VALUES ($1, $2, $3, $4, $5, $6)")
                 .bind(random_hex(8)).bind(&id).bind(kind).bind(cents.abs() as i32).bind(now()).bind(a.text.trim())
                 .execute(db).await.map_err(fail)?;
+        }
+        "set_name" | "set_bio" | "set_accent" | "clear_picture" => {
+            // the team changes someone's profile; the person is told with the next sync
+            let t = a.text.trim();
+            let what = match a.action.as_str() {
+                "set_name" => {
+                    let n: String = t.chars().filter(|c| !c.is_control()).take(32).collect();
+                    if n.trim().is_empty() {
+                        return Err(err(StatusCode::BAD_REQUEST, "Trag einen Namen ein."));
+                    }
+                    sqlx::query("UPDATE accounts SET display_name = $2 WHERE id = $1").bind(&id).bind(&n).execute(db).await.map_err(fail)?;
+                    format!("Dein Anzeigename ist jetzt „{n}“.")
+                }
+                "set_bio" => {
+                    let b: String = t.chars().take(1000).collect();
+                    sqlx::query("UPDATE accounts SET bio = $2 WHERE id = $1").bind(&id).bind(&b).execute(db).await.map_err(fail)?;
+                    "Dein „Über mich“ wurde geändert.".to_string()
+                }
+                "set_accent" => {
+                    if !(t.len() == 7 && t.starts_with('#') && t[1..].chars().all(|c| c.is_ascii_hexdigit())) {
+                        return Err(err(StatusCode::BAD_REQUEST, "Keine gültige Farbe."));
+                    }
+                    sqlx::query("UPDATE accounts SET accent = $2 WHERE id = $1").bind(&id).bind(t).execute(db).await.map_err(fail)?;
+                    "Deine Profilfarbe wurde geändert.".to_string()
+                }
+                _ => {
+                    let q = if a.badge == "banner" { "UPDATE accounts SET banner = NULL, banner_v = 0 WHERE id = $1" } else { "UPDATE accounts SET avatar = NULL, avatar_v = 0 WHERE id = $1" };
+                    sqlx::query(q).bind(&id).execute(db).await.map_err(fail)?;
+                    if a.badge == "banner" { "Dein Banner wurde entfernt.".to_string() } else { "Dein Profilbild wurde entfernt.".to_string() }
+                }
+            };
+            tell(db, &id, "profile", &what).await;
         }
         "fb_bypass" => {
             // internal: this account may send feedback without waiting
@@ -979,13 +1015,22 @@ async fn close_feedback(State(app): State<App>, headers: HeaderMap, Path(id): Pa
 const IDEAS_FOR_DISTRIBUTOR: i64 = 10;
 
 async fn distribute(db: &PgPool) {
-    let _ = sqlx::query(
-        "UPDATE accounts a SET badges = array_append(a.badges, 'distributor') WHERE NOT ('distributor' = ANY(a.badges)) \
-         AND (SELECT COUNT(*) FROM feedback f WHERE f.account = a.id AND f.kind = 'idea' AND f.state = 'accepted') >= $1",
-    )
-    .bind(IDEAS_FOR_DISTRIBUTOR)
-    .execute(db)
-    .await;
+    // four steps: 10, 30, 60 and 100 accepted ideas
+    for (badge, need) in [("distributor", IDEAS_FOR_DISTRIBUTOR), ("distributor2", 30), ("distributor3", 60), ("distributor4", 100)] {
+        let _ = sqlx::query(
+            "UPDATE accounts a SET badges = array_append(a.badges, $2) WHERE NOT ($2 = ANY(a.badges)) \
+             AND (SELECT COUNT(*) FROM feedback f WHERE f.account = a.id AND f.kind = 'idea' AND f.state = 'accepted') >= $1",
+        )
+        .bind(need)
+        .bind(badge)
+        .execute(db)
+        .await;
+    }
+}
+
+/// How many ideas of this account the team took on.
+async fn idea_count(db: &PgPool, account: &str) -> i64 {
+    sqlx::query("SELECT COUNT(*) FROM feedback WHERE account = $1 AND kind = 'idea' AND state = 'accepted'").bind(account).fetch_one(db).await.map(|r| r.get(0)).unwrap_or(0)
 }
 
 /// How many bugs of this account the team confirmed.
@@ -1696,14 +1741,24 @@ async fn put_picture(State(app): State<App>, headers: HeaderMap, Path(kind): Pat
 
 /// The founder sets the picture of an account they made.
 async fn admin_picture(State(app): State<App>, headers: HeaderMap, Path((id, kind)): Path<(String, String)>, body: axum::body::Bytes) -> Res {
-    let by = me(&app.db, &headers).await?;
-    if !is_founder(&app.db, &by).await {
-        return Err(err(StatusCode::FORBIDDEN, "Nur der Founder."));
+    let (by, is_admin) = staff(&app.db, &headers).await?;
+    if !is_admin {
+        return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
     }
     if kind != "avatar" && kind != "banner" {
         return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht."));
     }
-    store_picture(&app.db, &id, &kind, &body).await
+    let r = store_picture(&app.db, &id, &kind, &body).await?;
+    let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, $3, $4, '', $5)")
+        .bind(random_hex(8)).bind(&by).bind(&id).bind(format!("picture_{kind}")).bind(now()).execute(&app.db).await;
+    tell(&app.db, &id, "profile", if kind == "banner" { "Das SUBNET-Team hat dein Banner geändert." } else { "Das SUBNET-Team hat dein Profilbild geändert." }).await;
+    Ok(r)
+}
+
+/// A note for someone that arrives with their next sync, as a grant that carries no months.
+async fn tell(db: &PgPool, id: &str, kind: &str, note: &str) {
+    let _ = sqlx::query("INSERT INTO grants (id, account, kind, months, created_at, note) VALUES ($1, $2, $3, 0, $4, $5)")
+        .bind(random_hex(8)).bind(id).bind(kind).bind(now()).bind(note).execute(db).await;
 }
 
 async fn get_picture(State(app): State<App>, Path((id, kind)): Path<(String, String)>) -> axum::response::Response {

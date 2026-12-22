@@ -1,5 +1,6 @@
 // The left side of a big profile: banner, picture, name and what they tell
 // about themselves. The profile settings show the very same thing as preview.
+import { NameText } from "namefx.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
@@ -28,11 +29,13 @@ export component BubbleTail inherits Rectangle {
 // The status note that floats next to the avatar, like a thought bubble.
 export component StatusBubble inherits Rectangle {
     in property <string> text;
-    in property <length> max-w: 200px;
+    // the same width everywhere, so the text breaks into the same lines in
+    // every place and designs made with spaces and line breaks hold
+    in property <length> max-w: 184px;
     // an emote from emoji.gg in front of the text
     in property <string> gg;
     property <length> lead: gg != "" ? (text != "" ? 24px : 20px) : 0px;
-    width: min(max-w, t.preferred-width + 24px + lead);
+    width: min(min(max-w, 184px + lead), t.preferred-width + 24px + lead);
     // up to two lines, then "..."
     height: min(t.preferred-height, 36px) + 16px;
     border-radius: 14px;
@@ -178,6 +181,9 @@ export component ProfileSide inherits Rectangle {
     in property <color> accent2: f.accent2;
     in property <bool> grad: f.grad;
     in property <string> font: f.font;
+    in property <string> fx: f.fx;
+    in property <color> nc1: f.nc1;
+    in property <color> nc2: f.nc2;
     in property <string> frame: f.frame;
     in property <bool> has-image: f.has-image;
     in property <image> img: f.img;
@@ -220,7 +226,7 @@ export component ProfileSide inherits Rectangle {
         at := TouchArea { x: 6px; y: 6px; width: 92px; height: 92px; enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { menu = menu == "avatar" ? "" : "avatar"; ks.focus(); } }
     }
     if f.banned: BanMark { x: 136px; y: 132px; }
-    if !f.banned && (status != "" || status-gg != ""): StatusBubble { x: 136px; y: 132px; text: status; gg: status-gg; max-w: parent.width - 150px; }
+    if !f.banned && (status != "" || status-gg != ""): StatusBubble { x: 136px; y: 132px; text: status; gg: status-gg; }
     Flickable {
         y: 188px;
         height: parent.height - 188px;
@@ -233,7 +239,7 @@ export component ProfileSide inherits Rectangle {
             HorizontalLayout {
                 alignment: start;
                 spacing: 6px;
-                Text { text: root.name; color: Theme.starlight; font-family: Flair.family(root.font); font-size: 23px * Flair.scale(root.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                NameText { text: root.name; fx: root.fx; c1: root.nc1; c2: root.nc2; font-family: Flair.family(root.font); font-size: 23px * Flair.scale(root.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
                 if !preview: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
             }
             HorizontalLayout {

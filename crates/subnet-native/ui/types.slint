@@ -22,6 +22,11 @@ export struct MessageItem {
     call-text: string,
     id: string,
     author-id: string,
+    // how the author's name is drawn: font, effect, colours
+    nfont: string,
+    nfx: string,
+    nc1: color,
+    nc2: color,
     has-img: bool,
     img: image,
     author: string,
@@ -127,6 +132,13 @@ export struct AdminUser {
     fb-bypass: bool,
     // ideas of theirs the team took on
     ideas: int,
+    // their profile, for the team to change
+    bio: string,
+    accent: color,
+    has-avatar: bool,
+    has-banner: bool,
+    // their rank in the team, empty when they are not in it
+    team: string,
 }
 // Something in your gift inventory: a SUBNET code made for you, or a code of another brand.
 export struct GiftBoxItem { id: string, brand: string, title: string, value: string, code: string, note: string, when: string, opened: bool, subnet: bool, has-art: bool, art: image }
@@ -135,6 +147,8 @@ export struct PayItem { id: string, kind: string, title: string, sub: string, ho
 
 // A game on a profile board, with a tile colour made from its name.
 export struct GameItem { name: string, initials: string, tone: color, has-art: bool, art: image }
+// A game in your board picker: your favourite (one), in rotation, or one you like.
+export struct GamePick { name: string, initials: string, tone: color, has-art: bool, art: image, fav: bool, rot: bool, picked: bool }
 // One line of what someone did: playing, listening, when and how long.
 export struct HistItem { kind: string, name: string, detail: string, when: string, span: string }
 export struct ConnItem { service: string, label: string, name: string, linked: bool, shown: bool, available: bool, url: string }
@@ -192,6 +206,10 @@ export struct FriendItem {
     font: string,
     frame: string,
     plate: string,
+    // the name effect and its two colours
+    fx: string,
+    nc1: color,
+    nc2: color,
     // a GIF picture and banner as frames (empty when they stand still)
     anim: [image],
     anim-ms: int,

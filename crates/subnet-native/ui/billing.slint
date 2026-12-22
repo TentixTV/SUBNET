@@ -7,45 +7,46 @@ import { Section, Card, Row, Chip } from "skit.slint";
 import { FiberMark, UplinkMark, AppIcon } from "marks.slint";
 import { Pippa, PippaGift, FiberLines } from "pippa.slint";
 import { GiftBoxCard } from "gifts.slint";
+import { Logos } from "logos.slint";
 
 // ------------------------------------------------------------------ brand marks
 
-// Payment brand marks, drawn small like on a checkout page.
+// Payment brand marks with the real logos, drawn small like on a checkout page.
 export component PayMark inherits Rectangle {
     in property <string> kind;
     width: 46px;
     height: 30px;
     border-radius: 6px;
-    background: kind == "visa" ? #1a1f71 : kind == "mastercard" ? #0e0e10 : kind == "paypal" ? #ffffff : kind == "stripe" ? #635bff : kind == "sofort" ? #ef809f
-        : kind == "amex" ? #2e77bc : kind == "discover" ? #ffffff : kind == "jcb" ? #0b4ea2 : kind == "maestro" ? #0e0e10 : kind == "sepa" ? #10298e : Theme.raised;
+    background: kind == "visa" ? #ffffff : kind == "mastercard" ? #16161a : kind == "paypal" ? #ffffff : kind == "stripe" ? #635bff : kind == "sofort" ? #ef809f
+        : kind == "amex" ? #1f72cd : kind == "discover" ? #ffffff : kind == "jcb" ? #ffffff : kind == "maestro" ? #16161a : kind == "sepa" ? #ffffff : kind == "klarna" ? #ffb3c7 : Theme.raised;
     border-width: 1px;
     border-color: Theme.line;
     clip: true;
-    if kind == "visa": Text { text: "VISA"; color: white; font-size: 13px; font-weight: 900; font-italic: true; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
+    // wordmarks fill the width, square marks sit in the middle
+    property <bool> word: kind == "visa" || kind == "discover" || kind == "sepa" || kind == "klarna" || kind == "stripe";
+    property <length> s: word ? 40px : 22px;
+    property <string> d: kind == "visa" ? Logos.visa : kind == "amex" ? Logos.amex : kind == "paypal" ? Logos.paypal : kind == "discover" ? Logos.discover
+        : kind == "jcb" ? Logos.jcb : kind == "sepa" ? Logos.sepa : kind == "stripe" ? Logos.stripe : kind == "klarna" ? Logos.klarna : "";
+    property <color> ink: kind == "visa" ? #1a1f71 : kind == "paypal" ? #003087 : kind == "discover" ? #ff6000 : kind == "jcb" ? #0b4ea2 : kind == "sepa" ? #10298e : kind == "klarna" ? #17120f : white;
+    if d != "": Path {
+        x: (parent.width - s) / 2; y: (parent.height - s) / 2; width: s; height: s;
+        viewbox-width: 24; viewbox-height: 24;
+        commands: d;
+        fill: ink;
+    }
     if kind == "mastercard": Rectangle {
-        Rectangle { x: 9px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #eb001b; }
-        Rectangle { x: 19px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #f79e1b; opacity: 0.92; }
+        Rectangle { x: 8px; y: 5px; width: 20px; height: 20px; border-radius: 10px; background: #eb001b; }
+        Rectangle { x: 18px; y: 5px; width: 20px; height: 20px; border-radius: 10px; background: #f79e1b; }
+        // where the two meet
+        Path { x: 8px; y: 5px; width: 30px; height: 20px; viewbox-width: 30; viewbox-height: 20; fill: #ff5f00; commands: "M15 1.9 A10 10 0 0 1 15 18.1 A10 10 0 0 1 15 1.9 Z"; }
     }
-    if kind == "paypal": HorizontalLayout {
-        alignment: center;
-        Text { text: "Pay"; color: #003087; font-size: 12px; font-weight: 900; font-italic: true; vertical-alignment: center; }
-        Text { text: "Pal"; color: #009cde; font-size: 12px; font-weight: 900; font-italic: true; vertical-alignment: center; }
+    if kind == "maestro": Rectangle {
+        Rectangle { x: 8px; y: 5px; width: 20px; height: 20px; border-radius: 10px; background: #0099df; }
+        Rectangle { x: 18px; y: 5px; width: 20px; height: 20px; border-radius: 10px; background: #ed0006; }
+        Path { x: 8px; y: 5px; width: 30px; height: 20px; viewbox-width: 30; viewbox-height: 20; fill: #6c6bbd; commands: "M15 1.9 A10 10 0 0 1 15 18.1 A10 10 0 0 1 15 1.9 Z"; }
     }
-    if kind == "stripe": Text { text: "stripe"; color: white; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
     if kind == "sofort": Text { text: "SOFORT"; color: white; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
     if kind == "card": Icon { d: Icons.card; size: 20px; tint: Theme.starlight; }
-    if kind == "amex": Text { text: "AMEX"; color: white; font-size: 11.5px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
-    if kind == "discover": Text { text: "DISCOVER"; color: #ff6000; font-size: 8px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
-    if kind == "jcb": Text { text: "JCB"; color: white; font-size: 12px; font-weight: 900; font-italic: true; horizontal-alignment: center; vertical-alignment: center; }
-    if kind == "maestro": Rectangle {
-        Rectangle { x: 9px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #0099df; }
-        Rectangle { x: 19px; y: 6px; width: 18px; height: 18px; border-radius: 9px; background: #e60012; opacity: 0.92; }
-    }
-    if kind == "sepa": VerticalLayout {
-        alignment: center;
-        Text { text: "SEPA"; color: white; font-size: 11px; font-weight: 900; letter-spacing: 1px; horizontal-alignment: center; }
-        Rectangle { height: 2px; Rectangle { x: (parent.width - 22px) / 2; width: 22px; background: #ffcc00; } }
-    }
 }
 
 component MethodChoice inherits Rectangle {
@@ -207,6 +208,17 @@ component PayForm inherits VerticalLayout {
             Input { placeholder: "Max Mustermann"; text <=> holder; }
             FormLabel { text: "Kartennummer"; }
             Input { placeholder: "1234 5678 9012 3456"; text <=> number; edited(t) => { number = Ui.format-card(t); } }
+            // the brands that work; the one your number belongs to lights up
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                for b in ["visa", "mastercard", "amex", "maestro", "discover", "jcb"]: PayMark {
+                    kind: b;
+                    opacity: brand == "card" || number == "" ? 0.8 : brand == b ? 1 : 0.25;
+                    transform-scale: brand == b && number != "" ? 1.08 : 1;
+                    animate opacity, transform-scale { duration: 180ms; }
+                }
+            }
             HorizontalLayout {
                 spacing: 10px;
                 VerticalLayout { spacing: 8px; FormLabel { text: "Gültig bis"; } Input { placeholder: "MM/JJ"; text <=> expiry; edited(t) => { expiry = Ui.format-expiry(t); } } }
@@ -245,6 +257,7 @@ component PayForm inherits VerticalLayout {
 }
 
 export component WalletPage inherits VerticalLayout {
+    property <int> tx-page;
     property <bool> adding;
     property <int> topup: 1000;
     Section {
@@ -350,8 +363,10 @@ export component WalletPage inherits VerticalLayout {
                     Text { text: "Noch keine Buchungen."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; }
                 }
             }
+            // ten a page
             for t[i] in Ui.txs: Rectangle {
-                height: 56px;
+                visible: i >= tx-page * 10 && i < tx-page * 10 + 10;
+                height: self.visible ? 56px : 0px;
                 Rectangle {
                     x: 0; y: 12px; width: 32px; height: 32px; border-radius: 16px;
                     background: t.positive ? Theme.online.with-alpha(0.15) : Theme.orbit.with-alpha(0.15);
@@ -360,7 +375,19 @@ export component WalletPage inherits VerticalLayout {
                 Text { x: 46px; y: 10px; text: t.label; color: Theme.starlight; font-size: 14px; font-weight: 700; }
                 Text { x: 46px; y: 30px; text: t.date; color: Theme.mist; font-size: 12.5px; }
                 Text { x: parent.width - self.width; height: parent.height; text: t.amount; color: t.positive ? Theme.online : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
-                if i < Ui.txs.length - 1: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                if i < Ui.txs.length - 1 && i < tx-page * 10 + 9: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+            }
+            if Ui.txs.length > 10: Rectangle {
+                height: 52px;
+                Rectangle { height: 1px; background: Theme.line; }
+                HorizontalLayout {
+                    y: 8px; height: 36px;
+                    spacing: 8px;
+                    alignment: center;
+                    Btn { width: 36px; kind: "ghost"; icon: Icons.chevron-left; text: ""; enabled: tx-page > 0; clicked => { tx-page -= 1; } }
+                    Text { text: "Seite " + (tx-page + 1) + " von " + Math.ceil(Ui.txs.length / 10); color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                    Btn { width: 36px; kind: "ghost"; icon: Icons.chevron-right; text: ""; enabled: (tx-page + 1) * 10 < Ui.txs.length; clicked => { tx-page += 1; } }
+                }
             }
         }
     }
@@ -657,28 +684,73 @@ component PlanCard inherits Rectangle {
     in property <color> a;
     in property <color> b;
     callback buy();
-    height: 210px;
-    border-radius: 22px;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    property <[string]> perks: plan == "fiber" ? ["Bewegte Profilbilder und Banner", "Anzeigename-Stile mit Effekten", "Mehr eigene Emojis und ein Zweitkonto", "Ein Abzeichen, das jeden Monat wächst"]
+        : plan == "fiber-classic" ? ["Das Classic-Abzeichen, das mitwächst", "Unterstützt SUBNET zum kleinen Preis", "Jederzeit zu Fiber wechseln"]
+        : ["Dein Uplink-Abzeichen in 13 Stufen", "Linke Server mit deinen Uplinks", "Jeder Monat bringt die nächste Stufe"];
+    height: 258px;
+    border-radius: 24px;
     clip: true;
-    background: @linear-gradient(130deg, a.darker(55%) 0%, a 60%, b 120%);
-    drop-shadow-blur: 26px;
-    drop-shadow-color: a.with-alpha(0.35);
+    background: @linear-gradient(130deg, a.darker(62%) 0%, a.darker(15%) 55%, b 125%);
+    border-width: 1.5px;
+    border-color: @linear-gradient(120deg, #ffffff50 0%, a.brighter(30%).with-alpha(0.5) 50%, #ffffff20 100%);
+    // two soft lights drift across the card
+    Rectangle {
+        x: parent.width * (0.55 + 0.12 * Math.sin(t * 0.012deg)) - self.width / 2; y: -60px + 30px * Math.cos(t * 0.015deg);
+        width: 360px; height: 360px; border-radius: 180px;
+        background: @radial-gradient(circle, b.with-alpha(0.45) 0%, b.with-alpha(0) 65%);
+    }
+    Rectangle {
+        x: parent.width * (0.2 + 0.1 * Math.cos(t * 0.01deg)) - self.width / 2; y: parent.height - 150px + 30px * Math.sin(t * 0.013deg);
+        width: 300px; height: 300px; border-radius: 150px;
+        background: @radial-gradient(circle, a.brighter(40%).with-alpha(0.3) 0%, a.with-alpha(0) 65%);
+    }
+    // fine rings like ripples
     for i in 3: Rectangle {
-        x: parent.width - 220px + i * 22px; y: -90px + i * 12px; width: 320px - i * 36px; height: self.width; border-radius: self.width / 2;
-        border-width: 1px; border-color: #ffffff1c;
+        x: parent.width - 230px + i * 22px; y: -100px + i * 12px; width: 330px - i * 36px; height: self.width; border-radius: self.width / 2;
+        border-width: 1px; border-color: #ffffff18;
+    }
+    // a sheen goes over it now and then
+    Rectangle {
+        property <float> p: Math.mod(t, 6000) / 1400;
+        x: parent.width * (p * 1.4 - 0.3); width: 90px;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff1c 50%, #ffffff00 100%);
+        transform-rotation: 14deg;
+        visible: p < 1;
+    }
+    // the mark, big and floating, with a halo
+    Rectangle {
+        x: parent.width - 170px; y: 60px + 6px * Math.sin(t * 0.09deg); width: 132px; height: 132px; border-radius: 66px;
+        background: @radial-gradient(circle, #ffffff40 0%, b.with-alpha(0.25) 40%, b.with-alpha(0) 70%);
+        if plan == "uplink": UplinkMark { x: 26px; y: 26px; size: 80px; }
+        if plan != "uplink": FiberMark { x: 26px; y: 26px; size: 80px; live: true; classic: plan == "fiber-classic"; }
     }
     if plan == "uplink": UplinkMark { x: 24px; y: 24px; size: 34px; }
-    if plan != "uplink": FiberMark { x: 24px; y: 24px; size: 34px; live: true; classic: plan == "fiber-classic"; }
-    Text { x: 70px; y: 26px; text: name; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; }
-    Text { x: 70px; y: 56px; text: price; color: #ffffffd0; font-size: 13.5px; font-weight: 700; }
+    if plan != "uplink": FiberMark { x: 24px; y: 24px; size: 34px; live: false; classic: plan == "fiber-classic"; }
+    Text { x: 70px; y: 22px; text: name; color: white; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+    Text { x: 70px; y: 54px; text: price; color: #ffffffd0; font-size: 13.5px; font-weight: 700; }
     Rectangle {
-        x: parent.width - self.width - 22px; y: 26px; width: sl.preferred-width + 24px; height: 26px; border-radius: 13px;
+        x: parent.width - self.width - 22px; y: 24px; width: sl.preferred-width + 34px; height: 26px; border-radius: 13px;
         background: active ? #3ddc9733 : #00000040;
         border-width: 1px; border-color: active ? #3ddc97 : #ffffff40;
-        sl := Text { text: active ? "Aktiv" : "Nicht aktiv"; color: white; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        Rectangle { x: 10px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: active ? #3ddc97 : #ffffff80; opacity: active ? 0.6 + 0.4 * Math.sin(t * 0.25deg) : 1; }
+        sl := Text { x: 24px; height: parent.height; text: active ? "Aktiv" : "Nicht aktiv"; color: white; font-size: 12px; font-weight: 800; vertical-alignment: center; }
     }
-    Text { x: 24px; y: parent.height - 76px; width: parent.width - 220px; text: active ? "Läuft bis " + until : "Holst du es dir, erscheint es hier mit Laufzeit und Abzeichen."; color: #ffffffd9; font-size: 13.5px; wrap: word-wrap; }
-    Btn { x: 24px; y: parent.height - 50px; width: self.min-width; kind: "ghost"; text: active ? "Um 1 Monat verlängern" : "Mit Guthaben holen"; clicked => { root.buy(); } }
+    // what it brings
+    VerticalLayout {
+        x: 24px; y: 90px; width: parent.width - 220px;
+        spacing: 6px;
+        for p[i] in perks: HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                width: 18px; height: 18px; border-radius: 9px; background: #ffffff26;
+                Icon { x: 3px; y: 3px; d: Icons.check; size: 12px; tint: white; }
+            }
+            Text { text: p; color: #fffffff0; font-size: 13px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+        }
+    }
+    Text { x: 24px; y: parent.height - 84px; width: parent.width - 220px; text: active ? "Läuft bis " + until : ""; color: #ffffffd9; font-size: 13px; font-weight: 700; }
+    Btn { x: 24px; y: parent.height - 56px; width: self.min-width; kind: "ghost"; text: active ? "Um 1 Monat verlängern" : "Mit Guthaben holen"; clicked => { root.buy(); } }
     @children
 }
 

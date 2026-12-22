@@ -427,7 +427,7 @@ pub fn classic_tiers() -> Vec<Tier> {
 
 pub fn uplink_tiers() -> Vec<Tier> {
     // the first step at once, then one more every month
-    (0..13).map(|m| Tier { id: format!("uplink-{}", m + 1), name: format!("Uplink {}", m + 1), need: span(m), months: m, rarity: "" }).collect()
+    (0..13).map(|m| Tier { id: format!("uplink-{}", m + 1), name: format!("Stufe {}", m + 1), need: span(m), months: m, rarity: "" }).collect()
 }
 
 fn local(ts: u64) -> chrono::DateTime<chrono::Local> {

@@ -31,14 +31,14 @@ pub fn big(id: &str) -> Option<&'static [u8]> {
 
 /// The background of a badge's card: everything that has steps has one, and everything from Episch on.
 pub fn card(id: &str, rarity: &str) -> Option<&'static [u8]> {
-    let rare = matches!(rarity, "Episch" | "Legendär" | "Mythisch" | "Kosmisch" | "Visionär");
+    let rare = matches!(rarity, "Episch" | "Legendär" | "Mythisch" | "Kosmisch" | "Visionär" | "Erleuchtet");
     if !rare && fx(id) == 0 && !id.starts_with("bughunter") {
         return None;
     }
     let id = if id == "classic-1" { "classic" } else { id };
     pick!(id, "cards/", ".jpg", "age-1" "age-2" "age-3" "age-4" "age-5" "age-6" "age-7" "age-8" "age-9" "age-10"
         "founder" "admin" "developer" "team-supporter" "moderator" "creator" "supporter" "alpha" "beta" "founder-friend"
-        "bughunter1" "bughunter2" "bughunter3" "partner" "fiber-lifetime" "fiber" "classic" "shard" "distributor"
+        "bughunter1" "bughunter2" "bughunter3" "partner" "fiber-lifetime" "fiber" "classic" "shard" "distributor" "distributor2" "distributor3" "distributor4"
         "fiber-1" "fiber-2" "fiber-3" "fiber-4" "fiber-5" "fiber-6" "fiber-7" "fiber-8" "fiber-9"
         "uplink-1" "uplink-2" "uplink-3" "uplink-4" "uplink-5" "uplink-6" "uplink-7" "uplink-8" "uplink-9" "uplink-10" "uplink-11" "uplink-12" "uplink-13" "schwimmer")
 }

@@ -1,3 +1,4 @@
+import { NameText } from "namefx.slint";
 import { Pippa } from "pippa.slint";
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
@@ -151,8 +152,8 @@ component MemberRow inherits Rectangle {
     if m.plate != "": NamePlate { kind: m.plate; live: t.has-hover; }
     Avatar { x: 8px; y: 6px; size: 32px; name: m.initials; accent: m.accent; presence: m.presence; ring: t.has-hover ? Theme.hover : Theme.side; has-image: m.has-image; image: m.img; }
     if m.frame != "": AvatarFrame { x: 8px - 32px * 0.12; y: 6px - 32px * 0.12; size: 32px; kind: m.frame; live: t.has-hover; }
-    Text { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: min(nm.preferred-width + 1px, parent.width - 58px); text: m.name; color: m.has-role-color ? m.role-color : Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
-    nm := Text { visible: false; text: m.name; font-size: 14px; font-weight: 700; }
+    NameText { x: 50px; y: m.act-kind != "" || m.status != "" ? 5px : 13px; width: min(nm.preferred-width + 6px, parent.width - 58px); text: m.name; base: m.has-role-color ? m.role-color : Theme.starlight; fx: m.fx; c1: m.nc1; c2: m.nc2; font-family: Flair.family(m.font); font-size: 14px * Flair.scale(m.font); font-weight: 700; overflow: elide; }
+    nm := Text { visible: false; text: m.name; font-family: Flair.family(m.font); font-size: 14px * Flair.scale(m.font); font-weight: 700; }
     if m.act-kind != "" || m.status != "": Text {
         x: 50px; y: 23px; width: parent.width - 58px;
         text: m.act-kind == "music" ? "Hört " + m.act-detail : m.act-kind == "game" ? "Spielt " + m.act-name : m.status;
@@ -254,7 +255,7 @@ export component UserCard inherits Rectangle {
             padding: 18px;
             padding-top: 0px;
             spacing: 4px;
-            Text { text: f.name; color: Theme.starlight; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; }
+            NameText { text: f.name; fx: f.fx; c1: f.nc1; c2: f.nc2; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; }
             HorizontalLayout {
                 alignment: start; spacing: 0;
                 Handle { text: f.username; id: f.test ? "" : f.id; }
@@ -330,7 +331,7 @@ export component DmProfile inherits Rectangle {
             }
             if !f.banned && (f.status != "" || f.status-gg != ""): Rectangle {
                 height: 0px;
-                StatusBubble { x: 116px; y: 6px; text: f.status; gg: f.status-gg; max-w: parent.width - 128px; }
+                StatusBubble { x: 116px; y: 6px; text: f.status; gg: f.status-gg; }
             }
             VerticalLayout {
                 padding: 16px;
@@ -339,7 +340,7 @@ export component DmProfile inherits Rectangle {
                 HorizontalLayout {
                     alignment: start;
                     spacing: 6px;
-                    Text { text: f.name; color: Theme.starlight; font-family: Flair.family(f.font); font-size: 21px * Flair.scale(f.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                    NameText { text: f.name; fx: f.fx; c1: f.nc1; c2: f.nc2; font-family: Flair.family(f.font); font-size: 21px * Flair.scale(f.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
                     if !f.test: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
                 }
                 HorizontalLayout { alignment: start; spacing: 0; Handle { text: f.username; id: f.test ? "" : f.id; tint: Theme.mist; font: 13.5px; } if f.test: Text { text: "  •  Testfreund"; color: Theme.mist; font-size: 13.5px; } }

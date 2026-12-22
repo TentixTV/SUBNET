@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Btn, Input } from "widgets.slint";
+import { Btn, Input, Avatar, ColorPicker } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Select, Chip } from "skit.slint";
 import { BadgeIcon } from "badge.slint";
@@ -168,6 +168,44 @@ component Tab inherits Rectangle {
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.pick(); } }
 }
 
+// A live label on someone's account: what they are, glowing in its colour.
+component LiveTag inherits Rectangle {
+    in property <string> text;
+    in property <color> tone;
+    in property <string> icon;
+    property <float> k: Theme.calm ? 0.5 : 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.2deg);
+    height: 26px;
+    width: lt.preferred-width + (icon != "" ? 44px : 30px);
+    border-radius: 13px;
+    background: @linear-gradient(120deg, tone.with-alpha(0.28) 0%, tone.with-alpha(0.12) 100%);
+    border-width: 1px;
+    border-color: tone.with-alpha(0.45 + 0.35 * k);
+    drop-shadow-blur: 6px + 8px * k;
+    drop-shadow-color: tone.with-alpha(0.35);
+    opacity: 0;
+    init => { self.opacity = 1; }
+    animate opacity { duration: 260ms; }
+    // the live dot
+    Rectangle {
+        x: 10px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: tone;
+        Rectangle { x: -3px * k; y: -3px * k; width: 8px + 6px * k; height: self.width; border-radius: self.width / 2; background: tone.with-alpha(0.35 * (1 - k)); }
+    }
+    if icon != "": Icon { x: 24px; y: 6px; d: icon; size: 14px; tint: tone.brighter(40%); }
+    lt := Text { x: icon != "" ? 42px : 24px; height: parent.height; text: text; color: Theme.starlight; font-size: 12px; font-weight: 800; vertical-alignment: center; }
+}
+
+// A big number that counts up to its value when it changes.
+component CountUp inherits Rectangle {
+    in property <int> value;
+    in property <string> prefix;
+    in property <string> suffix;
+    in property <color> tone;
+    property <float> shown: value;
+    animate shown { duration: Theme.calm ? 0ms : 700ms; easing: ease-out; }
+    height: 34px;
+    Text { text: prefix + Math.round(shown) + suffix; color: tone; font-family: Theme.display; font-size: 26px; font-weight: 800; vertical-alignment: center; }
+}
+
 component UserDetail inherits Rectangle {
     in property <AdminUser> u;
     property <string> tab: "mod";
@@ -187,11 +225,16 @@ component UserDetail inherits Rectangle {
     property <string> note;
     property <string> new-pass;
     property <string> new-name;
+    // the profile tab: what the team sets for the person
+    property <string> p-name;
+    property <string> p-bio;
+    property <color> p-accent: u.accent;
+    property <bool> p-pick;
     property <[string]> badge-names: ["Founder", "Administrator", "Developer", "Supporter", "Creator", "Moderator", "Early Supporter", "Bug Hunter", "Bug Hunter Elite", "Bug Hunter Legende", "Verifizierter Server", "Partner-Server", "Kleiner Schwimmer", "Fiber Lifetime", "Mit t3x befreundet", "Data Distributor"];
     pure function badge-id(name: string) -> string {
         name == "Founder" ? "founder" : name == "Administrator" ? "admin" : name == "Developer" ? "developer" : name == "Supporter" ? "team-supporter" : name == "Creator" ? "creator" : name == "Moderator" ? "moderator" : name == "Early Supporter" ? "supporter" : name == "Bug Hunter" ? "bughunter1"
         : name == "Bug Hunter Elite" ? "bughunter2" : name == "Bug Hunter Legende" ? "bughunter3" : name == "Verifizierter Server" ? "verified"
-        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : name == "Data Distributor" ? "distributor" : "schwimmer"
+        : name == "Partner-Server" ? "partner" : name == "Fiber Lifetime" ? "fiber-lifetime" : name == "Mit t3x befreundet" ? "founder-friend" : name == "Data Distributor" ? "distributor" : name == "Data Distributor Elite" ? "distributor2" : name == "Data Distributor Legende" ? "distributor3" : name == "Data Distributor Ikone" ? "distributor4" : "schwimmer"
     }
     pure function uplink-count(pick: string) -> int {
         pick == "10 Lifetime-Uplinks" ? 10 : pick == "5 Lifetime-Uplinks" ? 5 : pick == "3 Lifetime-Uplinks" ? 3 : pick == "2 Lifetime-Uplinks" ? 2 : 1
@@ -218,6 +261,20 @@ component UserDetail inherits Rectangle {
             hd := VerticalLayout {
                 padding: 18px;
                 spacing: 16px;
+                // live: what this account is, right now
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    LiveTag { text: "LIVE"; tone: #3ddc97; }
+                    if u.admin: LiveTag { text: "Admin"; icon: Icons.shield; tone: #ff3d5a; }
+                    if u.team != "" && !u.admin: LiveTag { text: "Team · " + u.team; icon: Icons.shield; tone: #7c6cff; }
+                    if u.team != "" && u.admin && u.team != "Administrator": LiveTag { text: u.team; icon: Icons.star; tone: #a66bff; }
+                    if u.lifetime: LiveTag { text: "Fiber Lifetime · für immer"; icon: Icons.fiber; tone: #d96bff; }
+                    if !u.lifetime && u.fiber != "": LiveTag { text: "Fiber · " + u.fiber; icon: Icons.fiber; tone: #b44cf2; }
+                    if u.banned: LiveTag { text: "Gesperrt"; icon: Icons.block; tone: #ff4d6d; }
+                    if u.muted != "": LiveTag { text: "Stumm " + u.muted; icon: Icons.mic-off; tone: #ffa24d; }
+                    if u.uplinks > 0: LiveTag { text: u.uplinks + (u.uplinks == 1 ? " Uplink" : " Uplinks"); icon: Icons.signal; tone: #2ec4d6; }
+                }
                 HorizontalLayout {
                     spacing: 18px;
                     Fact { label: "SUBNET-ID"; value: u.sid; }
@@ -250,6 +307,7 @@ component UserDetail inherits Rectangle {
             Tab { text: "Moderation"; on: tab == "mod"; count: u.strikes.length; pick => { tab = "mod"; } }
             Tab { text: "Notizen"; on: tab == "notes"; count: u.notes.length; pick => { tab = "notes"; } }
             if Ui.is-admin: Tab { text: "Belohnungen"; on: tab == "gifts"; pick => { tab = "gifts"; } }
+            if Ui.is-admin: Tab { text: "Profil"; on: tab == "profile"; pick => { tab = "profile"; p-name = u.name; p-bio = u.bio; p-accent = u.accent; p-pick = false; } }
             if Ui.is-admin: Tab { text: "Konto"; on: tab == "account"; pick => { tab = "account"; } }
         }
         VerticalLayout {
@@ -306,6 +364,111 @@ component UserDetail inherits Rectangle {
                 }
             }
 
+            // ---------------- their profile: picture, banner, name, text, colour; money and shards
+            if tab == "profile": VerticalLayout {
+                spacing: 14px;
+                Text { text: "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                // a card like their profile, with click to change
+                Rectangle {
+                    height: 170px;
+                    border-radius: 16px;
+                    clip: true;
+                    background: @linear-gradient(180deg, p-accent.darker(35%) 0%, p-accent.darker(60%) 100%);
+                    border-width: 1.5px;
+                    border-color: p-accent.brighter(35%).with-alpha(0.8);
+                    Rectangle {
+                        height: 80px;
+                        background: @linear-gradient(120deg, p-accent.brighter(20%) 0%, p-accent.darker(30%) 100%);
+                        Rectangle { background: bt.has-hover ? #00000066 : #00000000; animate background { duration: Theme.fast; } }
+                        if bt.has-hover || !u.has-banner: Text { text: u.has-banner ? "Banner ersetzen" : "Banner setzen"; color: white; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                        bt := TouchArea { mouse-cursor: pointer; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "banner"); } }
+                    }
+                    Rectangle {
+                        x: 18px; y: 40px; width: 92px; height: 92px; border-radius: 46px; background: p-accent.darker(38%);
+                        Avatar { x: 6px; y: 6px; size: 80px; name: u.initial; accent: p-accent; }
+                        Rectangle { x: 6px; y: 6px; width: 80px; height: 80px; border-radius: 40px; background: at.has-hover ? #000000a0 : #00000000; animate background { duration: Theme.fast; } }
+                        if at.has-hover: Icon { x: 34px; y: 34px; d: Icons.camera; size: 24px; tint: white; }
+                        at := TouchArea { x: 6px; y: 6px; width: 80px; height: 80px; mouse-cursor: pointer; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "avatar"); } }
+                    }
+                    Text { x: 124px; y: 92px; text: u.name; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; }
+                    Text { x: 124px; y: 124px; text: "@" + u.username + (u.has-avatar ? "" : " · kein Profilbild"); color: #ffffffb0; font-size: 12.5px; }
+                    if Ui.admin-busy: Rectangle {
+                        background: #00000080;
+                        Text { text: "Wird hochgeladen …"; color: white; font-size: 14px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Btn { width: self.min-width; kind: "ghost"; icon: Icons.camera; text: "Profilbild ersetzen"; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "avatar"); } }
+                    Btn { width: self.min-width; kind: "ghost"; icon: Icons.image; text: "Banner ersetzen"; clicked => { Ui.admin-msg = ""; Ui.admin-user-pic(u.id, "banner"); } }
+                    if u.has-avatar: Btn { width: self.min-width; kind: "danger-ghost"; text: "Profilbild entfernen"; clicked => { Ui.admin-act(u.id, "clear_picture", "avatar", 0, ""); } }
+                    if u.has-banner: Btn { width: self.min-width; kind: "danger-ghost"; text: "Banner entfernen"; clicked => { Ui.admin-act(u.id, "clear_picture", "banner", 0, ""); } }
+                }
+                Tool {
+                    label: "Anzeigename";
+                    Input { width: 300px; placeholder: "Neuer Anzeigename"; text <=> p-name; max: 32; }
+                    Btn { text: "Ändern"; kind: "ghost"; enabled: p-name != "" && p-name != u.name; clicked => { Ui.admin-act(u.id, "set_name", "", 0, p-name); } }
+                }
+                Tool {
+                    label: "Über mich";
+                    Input { width: 420px; placeholder: "Text im Profil"; text <=> p-bio; max: 1000; }
+                    Btn { text: "Ändern"; kind: "ghost"; enabled: p-bio != u.bio; clicked => { Ui.admin-act(u.id, "set_bio", "", 0, p-bio); } }
+                }
+                Tool {
+                    label: "Profilfarbe";
+                    Rectangle {
+                        width: 38px; height: 38px; border-radius: 10px; background: p-accent;
+                        border-width: 1px; border-color: #ffffff40;
+                        TouchArea { mouse-cursor: pointer; clicked => { p-pick = !p-pick; } }
+                    }
+                    Btn { text: p-pick ? "Farbwähler zu" : "Farbe wählen"; kind: "ghost"; clicked => { p-pick = !p-pick; } }
+                    Btn { text: "Übernehmen"; kind: "ghost"; enabled: p-accent != u.accent; clicked => { Ui.admin-act(u.id, "set_accent", "", 0, Ui.color-hex(p-accent)); p-pick = false; } }
+                }
+                if p-pick: ColorPicker {
+                    height: 222px;
+                    init => { self.set-from(p-accent); }
+                    changed(c) => { p-accent = c; }
+                }
+                Rectangle { height: 1px; background: Theme.line; }
+                // money and shards, counted up live
+                HorizontalLayout {
+                    spacing: 12px;
+                    for card in [{ k: "money", title: "SUBNET-Guthaben", tone: #3ddc97 }, { k: "shards", title: "Shards", tone: #8f7bff }]: Rectangle {
+                        height: 176px;
+                        border-radius: 16px;
+                        clip: true;
+                        property <float> run: Theme.calm ? 0.3 : Math.mod(animation-tick() / 1ms, 4200) / 4200;
+                        background: @linear-gradient(135deg, card.tone.with-alpha(0.22) 0%, Theme.rail 60%, card.tone.with-alpha(0.1) 100%);
+                        border-width: 1px;
+                        border-color: card.tone.with-alpha(0.45);
+                        // a light runs across
+                        Rectangle {
+                            x: parent.width * (run * 1.6 - 0.3); width: 70px;
+                            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff14 50%, #ffffff00 100%);
+                            transform-rotation: 12deg;
+                        }
+                        Text { x: 16px; y: 14px; text: card.title; color: Theme.mist; font-size: 12px; font-weight: 800; }
+                        if card.k == "money": Text { x: 16px; y: 34px; text: u.balance; color: card.tone; font-family: Theme.display; font-size: 26px; font-weight: 800; }
+                        if card.k == "shards": CountUp { x: 16px; y: 34px; value: u.shards; tone: card.tone; suffix: " ◆"; }
+                        HorizontalLayout {
+                            x: 16px; y: 78px; width: parent.width - 32px; height: 34px;
+                            spacing: 6px;
+                            for q in (card.k == "money" ? [{ l: "+1 €", v: 100 }, { l: "+5 €", v: 500 }, { l: "+10 €", v: 1000 }, { l: "−5 €", v: -500 }] : [{ l: "+100", v: 100 }, { l: "+1000", v: 1000 }, { l: "−100", v: -100 }, { l: "−1000", v: -1000 }]): Rectangle {
+                                border-radius: 10px;
+                                background: qt.has-hover ? (q.v > 0 ? card.tone.with-alpha(0.35) : #ff4d6d50) : Theme.raised;
+                                border-width: 1px;
+                                border-color: q.v > 0 ? card.tone.with-alpha(0.5) : #ff4d6d70;
+                                animate background { duration: Theme.fast; }
+                                Text { text: q.l; color: Theme.starlight; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                                qt := TouchArea { mouse-cursor: pointer; clicked => { Ui.admin-act(u.id, card.k == "money" ? "credit" : "shards", "", q.v, card.k == "money" ? "Vom SUBNET-Team" : ""); } }
+                            }
+                        }
+                        Text { x: 16px; y: 124px; width: parent.width - 32px; text: card.k == "money" ? "Eigene Beträge und Gründe unter „Belohnungen“." : "Ein Minus zieht ab, nie unter null."; color: Theme.mist-dim; font-size: 11.5px; wrap: word-wrap; }
+                    }
+                }
+            }
+
             // ---------------- notes only the team sees
             if tab == "notes": VerticalLayout {
                 spacing: 10px;
@@ -336,7 +499,8 @@ component UserDetail inherits Rectangle {
                             { name: "Creator", id: "creator" }, { name: "Moderator", id: "moderator" }, { name: "Early Supporter", id: "supporter" }, { name: "Bug Hunter", id: "bughunter1" },
                             { name: "Bug Hunter Elite", id: "bughunter2" }, { name: "Bug Hunter Legende", id: "bughunter3" }, { name: "Verifizierter Server", id: "verified" },
                             { name: "Partner-Server", id: "partner" }, { name: "Kleiner Schwimmer", id: "schwimmer" }, { name: "Fiber Lifetime", id: "fiber-lifetime" },
-                            { name: "Mit t3x befreundet", id: "founder-friend" }, { name: "Data Distributor", id: "distributor" },
+                            { name: "Mit t3x befreundet", id: "founder-friend" }, { name: "Data Distributor", id: "distributor" }, { name: "Data Distributor Elite", id: "distributor2" },
+                            { name: "Data Distributor Legende", id: "distributor3" }, { name: "Data Distributor Ikone", id: "distributor4" },
                         ];
                         picked(v) => { badge-pick = v == "" ? "Kleiner Schwimmer" : v; }
                     }

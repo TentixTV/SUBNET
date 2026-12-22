@@ -76,13 +76,13 @@ component AccountPage inherits VerticalLayout {
                     if Ui.has-banner: Image { width: parent.width; height: parent.height; source: Ui.banner; image-fit: cover; }
                 }
                 Rectangle {
-                    height: 66px;
+                    height: 96px;
                     Rectangle {
                         x: 14px; y: -42px; width: 92px; height: 92px; border-radius: 46px; background: Theme.rail;
                         Avatar { x: 6px; y: 6px; size: 80px; name: Ui.initials; accent: Ui.accent; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: Theme.rail; }
                     }
-                    Text { x: 118px; y: 4px; text: Ui.display-name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-                    BadgeRow { x: 118px; y: 34px; max-w: 400px; size: 22px; }
+                    Text { x: 118px; y: 14px; text: Ui.display-name; font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
+                    BadgeRow { x: 118px; y: 48px; max-w: 400px; size: 22px; }
                 }
                 HorizontalLayout {
                     padding: 16px;
@@ -246,7 +246,7 @@ component BadgesPage inherits VerticalLayout {
     property <bool> is-ladder: sel >= nteam;
     property <BadgeItem> info: Ui.badges[min(sel, nteam - 1)];
     property <LadderInfo> lad: Ui.ladders[max(0, sel - nteam)];
-    property <[TierItem]> steps: lad.key == "age" ? Ui.age-tiers : lad.key == "fiber" ? Ui.fiber-tiers : lad.key == "classic" ? Ui.classic-tiers : lad.key == "bug" ? Ui.bug-tiers : Ui.uplink-tiers;
+    property <[TierItem]> steps: lad.key == "age" ? Ui.age-tiers : lad.key == "fiber" ? Ui.fiber-tiers : lad.key == "classic" ? Ui.classic-tiers : lad.key == "bug" ? Ui.bug-tiers : lad.key == "dist" ? Ui.dist-tiers : Ui.uplink-tiers;
     spacing: 0px;
     Section {
         sid: "b-team"; first: true; title: "Alle Abzeichen";
@@ -281,7 +281,7 @@ component BadgesPage inherits VerticalLayout {
                         progress: l.progress;
                         tone: l.tone;
                         property <TierItem> step: l.owned ? l.cur : l.next;
-                        card: { id: step.id, kicker: l.title, name: step.name, sub: l.sub != "" ? l.sub : step.need, has-img: l.key != "bug", img: step.img, fx: step.fx, rarity: step.rarity };
+                        card: { id: step.id, kicker: l.title, name: step.name, sub: l.sub != "" ? l.sub : step.need, has-img: l.key != "bug" && l.key != "dist", img: step.img, fx: step.fx, rarity: step.rarity };
                         pick => { sel = nteam + j; }
                     }
                 }
@@ -339,16 +339,18 @@ component BadgesPage inherits VerticalLayout {
                             }
                         }
                     }
+                    // how you get it: wraps inside the card, never runs out of it
                     Rectangle {
-                        height: 40px;
+                        height: max(40px, ht.preferred-height + 22px);
                         border-radius: Theme.r-sm;
                         background: Theme.rail;
-                        HorizontalLayout {
-                            padding-left: 12px;
-                            spacing: 8px;
-                            alignment: center;
-                            Icon { y: 11px; d: info.owned ? Icons.check : Icons.key; size: 16px; tint: info.owned ? Theme.online : Theme.mist; }
-                            Text { text: info.owned ? "Dieses Abzeichen siehst du auf deinem Profil." : info.how; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        Icon { x: 12px; y: 12px; d: info.owned ? Icons.check : Icons.key; size: 16px; tint: info.owned ? Theme.online : Theme.mist; }
+                        ht := Text {
+                            x: 36px; y: 11px; width: parent.width - 48px;
+                            text: info.owned ? "Dieses Abzeichen siehst du auf deinem Profil." : info.how;
+                            color: Theme.starlight; font-size: 13.5px; wrap: word-wrap;
                         }
                     }
                 }
@@ -421,11 +423,26 @@ component BadgesPage inherits VerticalLayout {
                             border-radius: 12px;
                             background: t.current ? lad.tone.with-alpha(0.14) : transparent;
                             BadgeIcon { y: 6px; size: 40px; has-img: true; img: t.img; fx: t.owned ? t.fx : 0; opacity: t.owned ? 1 : 0.3; }
-                            PeekEye { x: 2px; y: 4px; b: { id: t.id, kicker: lad.title, name: t.name, sub: t.need, has-img: lad.key != "bug", img: t.img, fx: t.fx, rarity: t.rarity }; }
+                            PeekEye { x: 2px; y: 4px; b: { id: t.id, kicker: lad.title, name: t.name, sub: t.need, has-img: lad.key != "bug" && lad.key != "dist", img: t.img, fx: t.fx, rarity: t.rarity }; }
                             if !t.owned: Icon { x: parent.width / 2 + 12px; y: 6px; d: Icons.lock; size: 12px; tint: Theme.mist-dim; }
-                            Text { x: 4px; y: 48px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+                            if lad.key != "uplink": Text { x: 4px; y: 48px; width: parent.width - 8px; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 12px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+                            // uplinks: the step as a chip with the uplink mark, a beam going up
+                            if lad.key == "uplink": Rectangle {
+                                x: (parent.width - self.width) / 2; y: 47px; height: 18px;
+                                width: ul.preferred-width + 28px;
+                                border-radius: 9px;
+                                background: t.owned ? lad.tone.with-alpha(0.2) : Theme.rail;
+                                border-width: 1px;
+                                border-color: t.owned ? lad.tone.with-alpha(0.6) : Theme.line;
+                                Path {
+                                    x: 6px; y: 3px; width: 12px; height: 12px; viewbox-width: 24; viewbox-height: 24;
+                                    commands: "M12 2 L18 9 H14 V22 H10 V9 H6 Z M3.5 13 A9 9 0 0 1 6 7 L7.6 8.4 A7 7 0 0 0 5.6 13 Z M20.5 13 A9 9 0 0 0 18 7 L16.4 8.4 A7 7 0 0 1 18.4 13 Z";
+                                    fill: t.owned ? @linear-gradient(180deg, white 0%, lad.tone 100%) : Theme.mist;
+                                }
+                                ul := Text { x: 21px; height: parent.height; text: t.name; color: t.owned ? Theme.starlight : Theme.mist; font-size: 11.5px; font-weight: 800; vertical-alignment: center; }
+                            }
                             if lad.key == "age": Text { x: 4px; y: 63px; width: parent.width - 8px; text: "(" + t.need + ")"; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: center; overflow: elide; }
-                            Text { x: 4px; y: lad.key == "age" ? 76px : 65px; width: parent.width - 8px; text: t.when != "" ? t.when : lad.key == "age" ? "" : lad.key == "bug" ? t.need : t.need == "Sofort" ? "sofort" : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                            Text { x: 4px; y: lad.key == "age" ? 76px : 65px; width: parent.width - 8px; text: t.when != "" ? t.when : lad.key == "age" ? "" : lad.key == "bug" || lad.key == "dist" ? t.need : t.need == "Sofort" ? "sofort" : "nach " + t.need; color: Theme.mist-dim; font-size: 11px; horizontal-alignment: center; overflow: elide; }
                         }
                     }
                 }
@@ -865,7 +882,7 @@ export component Settings inherits Rectangle {
             { id: "account", label: "Mein Konto", icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
               subs: [{ id: "acc-card", label: "Übersicht" }, { id: "acc-standing", label: "Kontostatus" }, { id: "acc-security", label: "Passwort & Sicherheit" }, { id: "acc-remove", label: "Konto entfernen" }] },
             { id: "profile", label: "Profil", icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
-              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Bannerfarbe" }, { id: "p-font", label: "Schrift" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Board" }, { id: "p-studio", label: "Status-Studio" }] },
+              subs: [{ id: "p-name", label: "Name & Pronomen" }, { id: "p-pics", label: "Profilbild & Banner" }, { id: "p-color", label: "Profilfarbe" }, { id: "p-font", label: "Anzeigename-Stil" }, { id: "p-status", label: "Status" }, { id: "p-bio", label: "Über mich" }, { id: "p-board", label: "Deine Spiele" }, { id: "p-studio", label: "Status-Studio" }] },
             { id: "badges", label: "Abzeichen", icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: "Alle Abzeichen" }, { id: "b-order", label: "Auf deinem Profil" }, { id: "b-code", label: "Code einlösen" }] },
             { id: "connections", label: "Verbindungen", icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",

@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-42-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-43-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.037**](docs/changelog/v0.4.037.md) | 22.12.2026 | Namen mit Stil und Erleuchtete Ideen |
 | klein | [**v0.4.016**](docs/changelog/v0.4.016.md) | 21.12.2026 | Geschenke, Streams und echte Funken |
 | klein | [**v0.4.015**](docs/changelog/v0.4.015.md) | 21.12.2026 | Ideen, Bilder und ein Visionär |
 | klein | [**v0.4.014**](docs/changelog/v0.4.014.md) | 21.12.2026 | Updates von selbst |
@@ -156,6 +157,38 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.037](docs/changelog/v0.4.037.md)
+
+### Anzeigename-Stil
+- Neu: **Anzeigename-Stil** im Profil. Such dir Schrift, Effekt und Farben aus, rechts siehst du sofort, wie dein Name im Chat und auf deiner Karte aussieht. Mit „Überrasche mich“ würfelt SUBNET dir einen Stil.
+- Sieben Effekte: **Solid**, **Verlauf**, **Neon** (leuchtet leicht), **Toon** (weiß, mit einem glänzenden Streifen deiner Farbe, der drüberrollt), **Pop** (3D-Buchstaben, die sich eindrücken und glänzen), **Gummy** (hüpft, wartet anderthalb Sekunden, wackelt) und **Prism** (ein langer Verlauf, der läuft). Effekte gibt es mit **Fiber**.
+- Dein Stil steht überall: im Chat, auf Profilkarten, in der Mitgliederliste, für alle gleich. Er passt zu jeder Schrift.
+- Ein eigener **Farbwähler** mit Fläche, Farbton, Hex-Feld und **Pipette** (die nimmt die Farbe von irgendwo auf dem Bildschirm), dazu immer fünf fertige Farbpaare. Den Farbwähler gibt es jetzt überall, wo du eine eigene Farbe wählst.
+
+### Profil
+- **Eine Farbe** färbt jetzt die ganze Profilkarte, zwei machen einen Verlauf daraus. Der Rand hat einen helleren Ton, damit die Karte sich abhebt. Das sieht überall gleich aus.
+- Im Profil-Menü unten links änderst du **Profilbild und Banner** mit einem Klick, beim Drüberfahren wird es etwas dunkler.
+- Dein **Status** ist so breit wie geschrieben und bricht überall gleich um. Er geht jetzt auch über den Server an deine Freunde.
+- **Deine Spiele**: Such ein Spiel und tipp es an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird es dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation.
+- Im Chat mit einer Person siehst du rechts ihr **ganzes Profil**, wie in der Freundesliste.
+- Die Banner-Designs sind raus. Unter Mein Konto haben Name und Abzeichen mehr Luft.
+
+### Abzeichen
+- **Data Distributor** hat jetzt vier Stufen: ab 10, 30, 60 und 100 angenommenen Ideen. Die oberen drei sind **Erleuchtet**, eine neue Seltenheit, mit zweitem Lichtring, Strahlen und einem Prisma-Schein.
+- Am Abzeichen siehst du einen **Balken**, wie weit es noch bis zur nächsten Stufe ist.
+- Uplinks heißen jetzt **Stufe 1 bis 13**, mit eigenem Uplink-Zeichen, und senden beim Anschauen Signale nach oben.
+- Der Text auf den Abzeichen-Karten bleibt in der Karte. Die Funken von **Fiber Classic** ruckeln nicht mehr.
+
+### Zahlungen und Shop
+- Beim Hinterlegen einer Karte siehst du die **echten Logos** von Visa, Mastercard, American Express, Maestro, Discover und JCB. Die erkannte Marke leuchtet auf.
+- Die **Transaktionen** zeigen zehn pro Seite.
+- Die Karte im **Geschenkinventar** wackelt nicht mehr. Geschenke von Steam, PlayStation, Netflix, Spotify und anderen tragen ihr Logo.
+- Die **Abo-Karten** zeigen, was drin ist, und bewegen sich sanft. Fiber hat links ein neues Logo und eine eigene Karte, der **Shop** sieht viel schöner aus.
+
+### Team
+- Im Konto einer Person siehst du **live**, ob sie Admin, im Team ist oder Fiber Lifetime hat.
+- Neuer Tab **Profil**: Profilbild, Banner, Anzeigename, „Über mich“ und Profilfarbe einer Person ändern, Guthaben und Shards mit einem Klick anpassen. Die Person bekommt jedes Mal eine Nachricht.
 
 ## [v0.4.016](docs/changelog/v0.4.016.md)
 

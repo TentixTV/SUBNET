@@ -4,10 +4,11 @@ import { Theme } from "theme.slint";
 // Besonders a square, Selten a diamond with a core, Episch a hexagon with a
 // gem inside, Legendär an eight-pointed star around a ring, Mythisch a woven
 // six-pointed star with a glowing heart, Kosmisch a ringed planet with a spark,
-// Visionär a prism that splits a ray of light into amber and rose.
+// Visionär a prism that splits a ray of light into amber and rose,
+// Erleuchtet a crystal that shines in every direction, from crimson to ice.
 export global Rarity {
     public pure function tone(r: string) -> color {
-        return r == "Visionär" ? #ff9a3a : r == "Kosmisch" ? #6ff0ff : r == "Mythisch" ? #ff5c8a : r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
+        return r == "Erleuchtet" ? #d07bff : r == "Visionär" ? #ff9a3a : r == "Kosmisch" ? #6ff0ff : r == "Mythisch" ? #ff5c8a : r == "Legendär" ? #ffc24d : r == "Episch" ? #c9a0ff : r == "Selten" ? #7fb2ff : #3ddc97;
     }
 }
 
@@ -78,6 +79,18 @@ export component RarityMark inherits Rectangle {
         fill: #ffffff;
     }
     // Visionär: a ray comes in from the left, the prism breaks it into a fan of warm colours
+    // Erleuchtet: rays all around, a crystal in the middle
+    if rarity == "Erleuchtet": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 0 L8.7 4 L8 3.2 L7.3 4 Z M8 16 L8.7 12 L8 12.8 L7.3 12 Z M0 8 L4 8.7 L3.2 8 L4 7.3 Z M16 8 L12 8.7 L12.8 8 L12 7.3 Z M2.3 2.3 L5 4.4 L4.4 5 Z M13.7 2.3 L11 4.4 L11.6 5 Z M2.3 13.7 L5 11.6 L4.4 11 Z M13.7 13.7 L11 11.6 L11.6 11 Z";
+        fill: @linear-gradient(135deg, #ffd0a0 0%, #ff4f8a 40%, #c86bff 70%, #bfe8ff 100%);
+    }
+    if rarity == "Erleuchtet": Path {
+        width: size; height: size; viewbox-width: 16; viewbox-height: 16;
+        commands: "M8 3.6 L11.2 8 L8 12.4 L4.8 8 Z";
+        fill: @linear-gradient(160deg, #ffffff 0%, #e0c8ff 40%, #8a6cff 100%);
+        stroke: #ffffff; stroke-width: 0.6px;
+    }
     if rarity == "Visionär": Path {
         width: size; height: size; viewbox-width: 16; viewbox-height: 16;
         commands: "M0 9.4 L6.2 8.2";
@@ -113,7 +126,7 @@ export component RarityFrame inherits Rectangle {
     in property <string> rarity;
     in property <length> r: 16px;
     in property <bool> live;
-    property <int> level: rarity == "Visionär" ? 7 : rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
+    property <int> level: rarity == "Erleuchtet" ? 8 : rarity == "Visionär" ? 7 : rarity == "Kosmisch" ? 6 : rarity == "Mythisch" ? 5 : rarity == "Legendär" ? 4 : rarity == "Episch" ? 3 : rarity == "Selten" ? 2 : 1;
     property <color> tone: Rarity.tone(rarity);
     property <color> light: tone.mix(white, 0.35);
     property <float> clock: live && !Theme.calm && level >= 3 ? animation-tick() / 1ms : 0;
@@ -139,26 +152,29 @@ export component RarityFrame inherits Rectangle {
     if level >= 6: Rectangle {
         x: 4px; y: 4px; width: root.width - 8px; height: root.height - 8px;
         border-radius: r - 3px; border-width: 1px;
-        border-color: level == 7 ? @linear-gradient(-clock * 0.06deg, #ff4f8a 0%, #ffd36b 33%, #ff8a2a 66%, #ff4f8a 100%)
+        border-color: level == 8 ? @linear-gradient(-clock * 0.07deg, #ff3d6a 0%, #ff7ac8 25%, #b03dff 50%, #8affff 75%, #ff3d6a 100%)
+            : level == 7 ? @linear-gradient(-clock * 0.06deg, #ff4f8a 0%, #ffd36b 33%, #ff8a2a 66%, #ff4f8a 100%)
             : @linear-gradient(-clock * 0.06deg, #ff7fdc 0%, #6ff0ff 33%, #ffe08a 66%, #ff7fdc 100%);
         opacity: 0.75;
     }
     // Visionär: ideas rise like sparks from the lower edge and go out on their way up
-    for i in (level == 7 && clock > 0 ? 12 : 0): Rectangle {
+    for i in (level >= 7 && clock > 0 ? (level == 8 ? 16 : 12) : 0): Rectangle {
         property <float> ph: Math.mod(clock / (3800 + 700 * Math.mod(i, 4)) + i * 0.29, 1);
         property <length> s: (2px + 1.2px * Math.mod(i, 3)) * (1 - 0.6 * ph);
         x: root.width * Math.mod(0.07 + i * 0.381, 0.86) + 8px * Math.sin(ph * 300deg + i * 40deg) - s;
         y: root.height * (1 - 0.75 * ph) - s;
         width: s * 2; height: s * 2; border-radius: s;
-        background: Math.mod(i, 3) == 0 ? #fff1d6 : Math.mod(i, 3) == 1 ? #ffb347 : #ff6a8a;
+        background: level == 8 ? (Math.mod(i, 4) == 0 ? #ffffff : Math.mod(i, 4) == 1 ? #ff7ac8 : Math.mod(i, 4) == 2 ? #b98cff : #8affff)
+            : Math.mod(i, 3) == 0 ? #fff1d6 : Math.mod(i, 3) == 1 ? #ffb347 : #ff6a8a;
         opacity: Math.sin(ph * 180deg) * 0.85;
     }
     Rectangle {
         border-radius: r;
-        border-width: level == 7 ? 2.5px : level >= 3 ? 2px : 1px;
+        border-width: level >= 7 ? 2.5px : level >= 3 ? 2px : 1px;
         border-color: level == 1 ? tone.with-alpha(0.45) : level == 2 ? @linear-gradient(160deg, light 0%, tone.with-alpha(0.35) 50%, light 100%)
             : level == 6 ? @linear-gradient(clock * 0.04deg, #6ff0ff 0%, #a77bff 30%, #ff7fdc 55%, #ffe08a 78%, #6ff0ff 100%)
             : level == 7 ? @linear-gradient(clock * 0.05deg, #ffe7b0 0%, #ff9a3a 25%, #ff4f8a 50%, #ff9a3a 75%, #ffe7b0 100%)
+            : level == 8 ? @linear-gradient(clock * 0.06deg, #ffd0e0 0%, #ff3d6a 18%, #ff7ac8 36%, #b03dff 54%, #8a6cff 72%, #bfe8ff 86%, #ffd0e0 100%)
             : @linear-gradient(160deg, light 0%, tone.darker(45%) 30%, tone 50%, tone.darker(45%) 70%, light 100%);
     }
     if level >= 4 && level < 6: Rectangle {
@@ -190,7 +206,7 @@ export component RarityFrame inherits Rectangle {
         if level >= 5: Path {
             width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;
             commands: "M5 24 L17 27 L7 31 Z M24 5 L27 17 L31 7 Z M7 7 L20 14 L23 23 L14 20 Z";
-            fill: level == 7 ? @linear-gradient(135deg, #ffe0a0 0%, #ff8a2a 55%, #e0306a 100%) : level == 6 ? @linear-gradient(135deg, #6ff0ff 0%, #ff9be6 100%) : @linear-gradient(135deg, light 0%, tone 100%);
+            fill: level == 8 ? @linear-gradient(135deg, #ffffff 0%, #ff7ac8 45%, #8a6cff 100%) : level == 7 ? @linear-gradient(135deg, #ffe0a0 0%, #ff8a2a 55%, #e0306a 100%) : level == 6 ? @linear-gradient(135deg, #6ff0ff 0%, #ff9be6 100%) : @linear-gradient(135deg, light 0%, tone 100%);
         }
         if level < 5: Path {
             width: 44px; height: 44px; viewbox-width: 44; viewbox-height: 44;

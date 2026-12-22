@@ -15,7 +15,7 @@ pub struct Badge {
     pub rarity: &'static str,
 }
 
-pub const BADGES: [Badge; 19] = [
+pub const BADGES: [Badge; 22] = [
     Badge { id: "founder", name: "Founder", desc: "Hat SUBNET gegründet.", how: "Nur für den Gründer von SUBNET.", rarity: "Legendär" },
     Badge { id: "admin", name: "Administrator", desc: "Leitet SUBNET mit und hat den Schlüssel zu allem.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
     Badge { id: "developer", name: "Developer", desc: "Baut SUBNET mit.", how: "Gehört zum SUBNET-Team.", rarity: "Legendär" },
@@ -34,7 +34,10 @@ pub const BADGES: [Badge; 19] = [
     Badge { id: "fiber-lifetime", name: "Fiber Lifetime", desc: "Hat Fiber für immer.", how: "Fiber Lifetime kaufen oder vom SUBNET-Team geschenkt bekommen.", rarity: "Legendär" },
     Badge { id: "schwimmer", name: "Kleiner Schwimmer", desc: "Schwimmt bei SUBNET von Anfang an mit.", how: "Vom SUBNET-Team vergeben.", rarity: "Legendär" },
     Badge { id: "shard", name: "Shard-Pionier", desc: "Gehört zu den Ersten, die in SUBNET Shards gesammelt haben.", how: "Bekommt jeder, der zum ersten Mal Shards erhält, egal wie. Wird ab SUBNET 1.0 vergeben.", rarity: "Kosmisch" },
-    Badge { id: "distributor", name: "Data Distributor", desc: "Hat eigene Ideen in die SUBNET-App gebracht.", how: "Eine Idee einbringen, die in SUBNET eingebaut wird. Vom SUBNET-Team vergeben.", rarity: "Visionär" },
+    Badge { id: "distributor", name: "Data Distributor", desc: "Hat eigene Ideen in die SUBNET-App gebracht.", how: "10 Ideen einbringen, die das SUBNET-Team annimmt.", rarity: "Visionär" },
+    Badge { id: "distributor2", name: "Data Distributor Elite", desc: "Prägt SUBNET mit vielen eigenen Ideen.", how: "30 Ideen einbringen, die das SUBNET-Team annimmt.", rarity: "Erleuchtet" },
+    Badge { id: "distributor3", name: "Data Distributor Legende", desc: "Ganze Teile von SUBNET gehen auf diese Ideen zurück.", how: "60 Ideen einbringen, die das SUBNET-Team annimmt.", rarity: "Erleuchtet" },
+    Badge { id: "distributor4", name: "Data Distributor Ikone", desc: "Hat SUBNET mit über hundert Ideen mitgebaut.", how: "100 Ideen einbringen, die das SUBNET-Team annimmt.", rarity: "Erleuchtet" },
 ];
 
 /// Art of the Bug Hunter stages, for the stage ladder on the badge page.
@@ -43,6 +46,10 @@ pub fn art(id: &str) -> Option<&'static [u8]> {
         "bughunter1" => include_bytes!("../ui/badges/bughunter1.png"),
         "bughunter2" => include_bytes!("../ui/badges/bughunter2.png"),
         "bughunter3" => include_bytes!("../ui/badges/bughunter3.png"),
+        "distributor" => include_bytes!("../ui/badges/distributor.png"),
+        "distributor2" => include_bytes!("../ui/badges/distributor2.png"),
+        "distributor3" => include_bytes!("../ui/badges/distributor3.png"),
+        "distributor4" => include_bytes!("../ui/badges/distributor4.png"),
         _ => return None,
     })
 }
@@ -97,6 +104,11 @@ pub fn resolve(codes: &[String], account_id: &str, server: &[String], created_at
     }
     if got.contains(&"bughunter3") || got.contains(&"bughunter2") {
         got.retain(|b| *b != "bughunter1");
+    }
+    // only the highest Data Distributor step shows
+    let steps = ["distributor", "distributor2", "distributor3", "distributor4"];
+    if let Some(top) = steps.iter().rposition(|s| got.contains(s)) {
+        got.retain(|b| !steps[..top].contains(b));
     }
     BADGES.iter().map(|b| b.id).filter(|id| got.contains(id)).collect()
 }

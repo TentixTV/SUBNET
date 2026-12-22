@@ -1,3 +1,5 @@
+import { NameText } from "namefx.slint";
+import { Flair } from "flair.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, GroupAvatar, Btn, IconBtn, Tip } from "widgets.slint";
@@ -479,8 +481,10 @@ component MessageRow inherits Rectangle {
                     if m.head: HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
-                        Text {
-                            text: m.author; color: Theme.light ? #1a1424 : #ffffff; font-weight: 700; font-size: Theme.chat-size * 1px;
+                        NameText {
+                            text: m.author; base: Theme.light ? #1a1424 : #ffffff; font-weight: 700;
+                            fx: m.nfx; c1: m.nc1; c2: m.nc2;
+                            font-family: Flair.family(m.nfont); font-size: Theme.chat-size * 1px * Flair.scale(m.nfont);
                             nt := TouchArea {
                                 mouse-cursor: pointer;
                                 clicked => { Ui.open-card(m.author-id, self.absolute-position.x + parent.width + 12px, self.absolute-position.y - 10px); }

@@ -1,0 +1,85 @@
+import { Theme } from "theme.slint";
+import { Flair } from "flair.slint";
+
+// The display name styles (with Fiber): how a name is drawn everywhere, in the
+// chat, on profile cards and in the member list.
+export global NameFx {
+    out property <[{ id: string, name: string }]> effects: [
+        { id: "", name: "Solid" },
+        { id: "gradient", name: "Verlauf" },
+        { id: "neon", name: "Neon" },
+        { id: "toon", name: "Toon" },
+        { id: "pop", name: "Pop" },
+        { id: "gummy", name: "Gummy" },
+        { id: "prism", name: "Prism" },
+    ];
+    // five colour pairs to start from
+    out property <[{ name: string, a: color, b: color }]> presets: [
+        { name: "Bonbon", a: #ff5fa2, b: #7c4dff },
+        { name: "Sonne", a: #ffd84a, b: #ff6a3d },
+        { name: "Lagune", a: #3dfcd8, b: #3d7bff },
+        { name: "Wald", a: #b6ff5c, b: #1fbf74 },
+        { name: "Eis", a: #ffffff, b: #8fd8ff },
+    ];
+}
+
+// A name in its style. Use it like a Text: font, size, wrap and alignment go
+// through to every layer of the effect.
+export component NameText inherits Text {
+    in property <string> fx;
+    in property <color> c1: #ff5fa2;
+    in property <color> c2: #7c4dff;
+    // the colour of a plain name
+    in property <brush> base: Theme.starlight;
+    in property <bool> live: true;
+    property <bool> moving: live && !Theme.calm && (fx == "neon" || fx == "toon" || fx == "pop" || fx == "gummy" || fx == "prism");
+    property <float> t: moving ? animation-tick() / 1ms : 0;
+    color: fx == "" ? base : fx == "gradient" ? @linear-gradient(90deg, c1 0%, c2 100%) : transparent;
+
+    // neon: a soft halo in the first colour that breathes, and a bright core
+    property <float> glow: 0.55 + 0.45 * Math.sin(t * 0.18deg);
+    if fx == "neon": Text { x: 1.4px; y: 0px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: -1.4px; y: 0px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: 0px; y: 1.4px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: 0px; y: -1.4px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: 1px; y: 1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: -1px; y: 1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: 1px; y: -1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: -1px; y: -1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.22 + 0.14 * glow); }
+    if fx == "neon": Text { x: 2.6px; y: 0px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.08 + 0.08 * glow); }
+    if fx == "neon": Text { x: -2.6px; y: 0px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.08 + 0.08 * glow); }
+    if fx == "neon": Text { x: 0px; y: 2.6px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.08 + 0.08 * glow); }
+    if fx == "neon": Text { x: 0px; y: -2.6px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.with-alpha(0.08 + 0.08 * glow); }
+    if fx == "neon": Text { x: 0; y: 0; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.mix(white, 0.35); }
+
+    // toon: white with a dark edge, and a glossy band of your colours rolls across
+    property <float> run: Math.mod(t, 2600) / 1600 * 1.6 - 0.3;
+    if fx == "toon": Text { x: 1px; y: 1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: #00000070; }
+    if fx == "toon": Text { x: -1px; y: 1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: #00000070; }
+    if fx == "toon": Text { x: 1px; y: -1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: #00000070; }
+    if fx == "toon": Text { x: -1px; y: -1px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: #00000070; }
+    if fx == "toon": Text { x: 0px; y: 1.6px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: #00000070; }
+    if fx == "toon": Text { x: 0; y: 0; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(100deg, white 0%, white max(0%, run * 100% - 22%), c1 max(0%, run * 100% - 8%), c2 run * 100%, c1 min(100%, run * 100% + 8%), white min(100%, run * 100% + 22%), white 100%); }
+
+    // pop: lifted letters with depth that press in now and then, with a gloss
+    property <float> press: Math.max(0, Math.sin(Math.mod(t, 2400) / 2400 * 360deg)) * (Math.mod(t, 2400) < 1200 ? 1 : 0);
+    property <length> depth: 3px * (1 - 0.65 * press);
+    if fx == "pop": Text { x: depth * 1.000; y: depth * 1.000; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.darker(0.71); }
+    if fx == "pop": Text { x: depth * 0.667; y: depth * 0.667; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.darker(0.59); }
+    if fx == "pop": Text { x: depth * 0.333; y: depth * 0.333; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c1.darker(0.47); }
+    if fx == "pop": Text { x: 3px - depth; y: 3px - depth; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(180deg, c1.brighter(55%) 0%, c1.brighter(20%) 45%, c1 55%, c1.darker(10%) 100%); }
+    if fx == "pop": Text { x: 3px - depth; y: 3px - depth; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(110deg, #ffffff00 0%, #ffffff00 max(0%, run * 100% - 10%), #ffffffb0 run * 100%, #ffffff00 min(100%, run * 100% + 10%), #ffffff00 100%); }
+
+    // gummy: a bounce, a rest of a second and a half, then a little wobble
+    property <float> g: Math.mod(t, 3400);
+    property <float> hop: g < 700 ? Math.abs(Math.sin(g / 700 * 540deg)) * (1 - g / 700) : 0;
+    property <float> squash: g < 700 ? Math.sin(g / 700 * 1080deg) * (1 - g / 700) : 0;
+    property <angle> wob: g >= 2200 && g < 2800 ? 5deg * Math.sin((g - 2200) / 600 * 1080deg) * (1 - (g - 2200) / 600) : 0deg;
+    if fx == "gummy": Text { x: 0; y: 2px - hop * 5px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: c2.darker(45%); transform-rotation: wob; transform-scale-x: 1 + 0.06 * squash; transform-scale-y: 1 - 0.08 * squash;}
+    if fx == "gummy": Text { x: 0; y: -hop * 5px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(180deg, c1.brighter(40%) 0%, c1 40%, c2 100%); transform-rotation: wob; transform-scale-x: 1 + 0.06 * squash; transform-scale-y: 1 - 0.08 * squash;}
+    if fx == "gummy": Text { x: 0; y: -hop * 5px; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(180deg, #ffffff90 0%, #ffffff00 40%); transform-rotation: wob; transform-scale-x: 1 + 0.06 * squash; transform-scale-y: 1 - 0.08 * squash;}
+
+    // prism: a long gradient through every colour that keeps moving
+    property <float> h: c1.to-hsv().hue + t * 0.09;
+    if fx == "prism": Text { x: 0; y: 0; width: parent.width; height: parent.height; text: root.text; font-family: root.font-family; font-size: root.font-size; font-weight: root.font-weight; wrap: root.wrap; overflow: root.overflow; horizontal-alignment: root.horizontal-alignment; vertical-alignment: root.vertical-alignment; letter-spacing: root.letter-spacing; color: @linear-gradient(90deg, hsv(Math.mod(h, 360), 0.7, 1) 0%, hsv(Math.mod(h + 60, 360), 0.7, 1) 20%, hsv(Math.mod(h + 120, 360), 0.7, 1) 40%, hsv(Math.mod(h + 180, 360), 0.7, 1) 60%, hsv(Math.mod(h + 240, 360), 0.7, 1) 80%, hsv(Math.mod(h + 300, 360), 0.7, 1) 100%); }
+}

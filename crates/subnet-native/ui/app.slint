@@ -5,6 +5,7 @@ import { IncomingCall, CallPill } from "callview.slint";
 import { DeleteAsk } from "deleteask.slint";
 import { NoticeShow, ScratchShow, GiftShow, TeamOfferShow, BanShow } from "reward.slint";
 import { StreamPicker } from "dock.slint";
+import { NameStyleDialog } from "namestyle.slint";
 import { UserCard, AddToChatDialog } from "social.slint";
 import "fonts/manrope.ttf";
 import "fonts/sora.ttf";
@@ -215,6 +216,7 @@ export component AppWindow inherits Window {
             if e.text == Key.Escape && Ui.mod-kind != "" { Ui.mod-kind = ""; return accept; }
             if e.text == Key.Escape && Ui.cs-open { Ui.cs-open = false; return accept; }
             if e.text == Key.Escape && Ui.overlay == "server-settings" { Ui.overlay = ""; return accept; }
+            if e.text == Key.Escape && Ui.ns-open { Ui.ns-open = false; return accept; }
             if e.text == Key.Escape && Ui.checkout-open { Ui.checkout-open = false; Ui.checkout-error = ""; return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.settings-section == "profile" && Ui.d-dirty { Ui.nag += 1; return accept; }
             if e.text == Key.Escape && Ui.add-open { Ui.add-open = false; return accept; }
@@ -386,6 +388,7 @@ export component AppWindow inherits Window {
         if signed-in && Ui.dm-menu-open: DmMenu { area-w: parent.width; area-h: parent.height; }
         if signed-in && Ui.dm-edit != "": DmEditDialog { }
         if signed-in && Ui.stream-open: StreamPicker { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.ns-open: NameStyleDialog { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.banned: BanShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.team-offer != "": TeamOfferShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.notices.length > 0: NoticeShow { y: 36px; height: parent.height - 36px; }

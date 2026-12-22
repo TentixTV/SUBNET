@@ -63,6 +63,8 @@ pub struct Profile {
     pub server_badges: Vec<String>,
     /// Bugs you reported that the SUBNET team confirmed.
     pub bugs: u32,
+    /// Ideas of yours the SUBNET team took on.
+    pub ideas: u32,
     /// Which picture and banner the SUBNET server holds for this profile (0: none yet).
     pub avatar_v: i64,
     pub banner_v: i64,
@@ -87,6 +89,14 @@ pub struct Look {
     pub font: String,
     pub frame: String,
     pub plate: String,
+    /// How the display name is drawn: "" (solid), gradient, neon, toon, pop, gummy or prism.
+    pub fx: String,
+    /// The colours of the name effect.
+    pub nc1: String,
+    pub nc2: String,
+    /// The status note and its emoji, so friends on other PCs see it exactly as written.
+    pub status: String,
+    pub semoji: String,
 }
 
 impl Look {
@@ -103,6 +113,15 @@ impl Look {
         id(&mut self.font);
         id(&mut self.frame);
         id(&mut self.plate);
+        id(&mut self.fx);
+        if !is_hex_color(&self.nc1) {
+            self.nc1.clear();
+        }
+        if !is_hex_color(&self.nc2) {
+            self.nc2.clear();
+        }
+        self.status = self.status.chars().filter(|c| !c.is_control()).take(64).collect();
+        self.semoji = self.semoji.chars().filter(|c| !c.is_control()).take(40).collect();
         self
     }
 }
@@ -1006,7 +1025,7 @@ mod tests {
 
     #[test]
     fn looks_and_server_emojis_stay_clean() {
-        let l = Look { accent2: "#12AB9f".into(), font: "bebas".into(), frame: "a b".into(), plate: "<x>".into() }.clean();
+        let l = Look { accent2: "#12AB9f".into(), font: "bebas".into(), frame: "a b".into(), plate: "<x>".into(), ..Default::default() }.clean();
         assert_eq!((l.accent2.as_str(), l.font.as_str(), l.frame.as_str(), l.plate.as_str()), ("#12AB9f", "bebas", "", ""));
         let e = |img: &str| ServerEmoji { name: "pepe".into(), slug: "1_pepe".into(), image: img.into() };
         assert!(e("https://cdn3.emoji.gg/emojis/1_pepe.png").safe());

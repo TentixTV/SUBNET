@@ -1,3 +1,4 @@
+import { NameText } from "namefx.slint";
 import { ShardMark } from "marks.slint";
 import { BubbleTail } from "profile.slint";
 import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone } from "flair.slint";
@@ -415,6 +416,9 @@ export component UserBar inherits Rectangle {
             Rectangle {
                 height: 84px;
                 Banner { accent: Ui.accent; accent2: Ui.me-item.accent2; grad: Ui.me-item.grad; has-banner: Ui.has-banner; banner: Ui.banner; banim: Ui.me-item.banim; banim-ms: Ui.me-item.banim-ms; }
+                // click the banner to change it; hovering darkens it a little
+                Rectangle { background: bnt.has-hover ? #00000059 : #00000000; animate background { duration: Theme.fast; } }
+                bnt := TouchArea { mouse-cursor: pointer; clicked => { Ui.quick-pick("banner"); } }
             }
             Rectangle {
                 height: 54px;
@@ -422,6 +426,9 @@ export component UserBar inherits Rectangle {
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float);
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; ring: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float); frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
                     if Ui.me-item.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: Ui.me-item.frame; }
+                    // the same for the picture
+                    Rectangle { x: 5px; y: 5px; width: 80px; height: 80px; border-radius: 40px; background: avt.has-hover ? #00000059 : #00000000; animate background { duration: Theme.fast; } }
+                    avt := TouchArea { x: 5px; y: 5px; width: 80px; height: 80px; mouse-cursor: pointer; clicked => { Ui.quick-pick("avatar"); } }
                 }
                 // the little thought dots leading to the picture
                 BubbleTail { x: bub.x; y: bub.y; z: 3; edge: sti.has-focus || emo-open ? Theme.orbit : Theme.line-strong; }
@@ -432,7 +439,9 @@ export component UserBar inherits Rectangle {
                     x: 114px;
                     y: 6px;
                     z: 2;
-                    width: parent.width - 128px;
+                    // as wide as the text, like everyone sees it; full width while typing
+                    width: sti.has-focus || emo-open || status-draft == "" ? parent.width - 128px : min(parent.width - 128px, min(184px, measure.preferred-width) + 50px);
+                    animate width { duration: Theme.calm ? 0ms : 180ms; easing: ease-out; }
                     height: roll ? min(160px, full.preferred-height + 20px) : (full.preferred-height > 20px && !sti.has-focus ? 54px : 38px);
                     border-radius: 14px;
                     background: Theme.raised;
@@ -443,6 +452,7 @@ export component UserBar inherits Rectangle {
                     clip: true;
                     animate height { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
                     bh := TouchArea { }
+                    measure := Text { visible: false; text: status-draft; font-size: 13px; }
                     emb := Rectangle {
                         x: 6px; y: 5px; width: 28px; height: 28px; border-radius: 9px;
                         background: ebt.has-hover || emo-open ? Theme.hover : transparent;
@@ -472,7 +482,7 @@ export component UserBar inherits Rectangle {
                 padding-left: 18px;
                 padding-right: 18px;
                 spacing: 4px;
-                Text { text: Ui.display-name; color: Theme.starlight; font-family: Flair.family(Ui.me-item.font); font-weight: 700; font-size: 20px * Flair.scale(Ui.me-item.font); }
+                NameText { text: Ui.display-name; fx: Ui.me-item.fx; c1: Ui.me-item.nc1; c2: Ui.me-item.nc2; font-family: Flair.family(Ui.me-item.font); font-weight: 700; font-size: 20px * Flair.scale(Ui.me-item.font); }
                 HorizontalLayout {
                     spacing: 6px;
                     alignment: start;

@@ -6,6 +6,7 @@ import { Btn } from "widgets.slint";
 import { Ui } from "state.slint";
 import { GiftBoxItem } from "types.slint";
 import { AppIcon } from "marks.slint";
+import { Logos } from "logos.slint";
 
 export global Brands {
     // the colours of a brand: from, to
@@ -22,6 +23,12 @@ export global Brands {
             : b == "twitch" ? #9146ff : b == "discord" ? #404eed : #ff9f5f;
     }
     // what stands big on the tile
+    // the brand's logo, if there is one
+    pure public function logo(b: string) -> string {
+        return b == "steam" ? Logos.steam : b == "playstation" ? Logos.playstation : b == "netflix" ? Logos.netflix : b == "spotify" ? Logos.spotify
+            : b == "roblox" ? Logos.roblox : b == "epic" ? Logos.epic : b == "riot" ? Logos.riot : b == "battlenet" ? Logos.battlenet : b == "twitch" ? Logos.twitch
+            : b == "discord" ? Logos.discord : b == "googleplay" ? Logos.googleplay : b == "apple" ? Logos.apple : "";
+    }
     pure public function word(b: string) -> string {
         return b == "steam" ? "STEAM" : b == "playstation" ? "PlayStation" : b == "xbox" ? "XBOX" : b == "nintendo" ? "Nintendo" : b == "amazon" ? "amazon"
             : b == "apple" ? "Apple" : b == "googleplay" ? "Google Play" : b == "netflix" ? "NETFLIX" : b == "spotify" ? "Spotify" : b == "paysafecard" ? "paysafecard"
@@ -35,7 +42,9 @@ export component GiftTile inherits Rectangle {
     in property <bool> has-art;
     in property <image> art;
     in property <string> value;
-    property <float> t: Theme.calm ? 0 : animation-tick() / 1ms;
+    // the running sheen; off in lists, where it would make the page restless
+    in property <bool> shine: true;
+    property <float> t: Theme.calm || !shine ? 0 : animation-tick() / 1ms;
     property <float> sweep: Math.mod(t, 5200) / 5200;
     border-radius: 12px;
     clip: true;
@@ -46,7 +55,14 @@ export component GiftTile inherits Rectangle {
         Rectangle { x: parent.width * 0.55; y: -parent.height * 0.35; width: parent.height * 1.1; height: self.width; border-radius: self.width / 2; border-width: 1px; border-color: #ffffff22; }
         Rectangle { x: parent.width * 0.65; y: -parent.height * 0.15; width: parent.height * 0.8; height: self.width; border-radius: self.width / 2; border-width: 1px; border-color: #ffffff18; }
         if brand == "subnet": AppIcon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2 - (value != "" ? 7px : 0px); size: min(parent.height * 0.42, 44px); }
-        if brand != "subnet": Text {
+        if brand != "subnet" && Brands.logo(brand) != "": Path {
+            property <length> s: min(parent.height * 0.42, 40px);
+            x: (parent.width - s) / 2; y: (parent.height - s) / 2 - (value != "" ? 7px : 0px); width: s; height: s;
+            viewbox-width: 24; viewbox-height: 24;
+            commands: Brands.logo(brand);
+            fill: white;
+        }
+        if brand != "subnet" && Brands.logo(brand) == "": Text {
             width: parent.width - 12px; x: 6px;
             y: (parent.height - self.height) / 2 - (value != "" ? 7px : 0px);
             text: Brands.word(brand);
@@ -68,7 +84,7 @@ export component GiftTile inherits Rectangle {
         x: (root.width + 160px) * sweep - 80px; y: -40px; width: 40px; height: root.height + 80px;
         transform-rotation: 20deg;
         background: @linear-gradient(90deg, #ffffff00 0%, #ffffff38 50%, #ffffff00 100%);
-        visible: sweep < 0.4 && !Theme.calm;
+        visible: shine && sweep < 0.4 && !Theme.calm;
     }
     Rectangle { border-radius: parent.border-radius; border-width: 1px; border-color: #ffffff26; }
 }
@@ -80,17 +96,14 @@ export component GiftBoxCard inherits Rectangle {
     property <bool> copied;
     height: 112px;
     border-radius: 16px;
-    background: ht.has-hover ? Theme.raised.brighter(6%) : Theme.raised;
+    background: Theme.raised;
     border-width: 1px;
     border-color: ht.has-hover ? Brands.b(it.brand).with-alpha(0.55) : Theme.line;
-    drop-shadow-blur: ht.has-hover ? 22px : 0px;
-    drop-shadow-color: Brands.a(it.brand).with-alpha(0.35);
-    animate background, border-color, drop-shadow-blur { duration: Theme.med; }
+    animate border-color { duration: Theme.fast; }
     ht := TouchArea { }
-    GiftTile { x: 14px; y: 14px; width: 136px; height: 84px; brand: it.brand; has-art: it.has-art; art: it.art; value: it.value; }
+    GiftTile { x: 14px; y: 14px; width: 136px; height: 84px; brand: it.brand; has-art: it.has-art; art: it.art; value: it.value; shine: false; }
     if !it.opened: Rectangle {
         x: 132px; y: 8px; width: 24px; height: 24px; border-radius: 12px; background: #ff5fa2;
-        drop-shadow-blur: 8px; drop-shadow-color: #ff5fa2a0;
         Text { text: "NEU"; color: white; font-size: 7.5px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
     }
     Text { x: 166px; y: 16px; width: parent.width - 166px - 230px; text: it.title; color: Theme.starlight; font-size: 15.5px; font-weight: 800; overflow: elide; }
@@ -109,9 +122,10 @@ export component GiftBoxCard inherits Rectangle {
         }
     }
     HorizontalLayout {
-        x: parent.width - self.width - 16px; y: (parent.height - 36px) / 2; height: 36px;
-        width: self.preferred-width;
+        x: parent.width - 216px; y: (parent.height - 36px) / 2; height: 36px;
+        width: 200px;
         spacing: 8px;
+        alignment: end;
         if it.subnet && it.code != "": Btn { width: self.min-width; icon: Icons.gift; text: "Einlösen"; clicked => { Ui.gift-act(it.id, "redeem"); } }
         if !it.subnet && it.code != "" && !shown: Btn { width: self.min-width; icon: Icons.eye; text: "Code anzeigen"; clicked => { shown = true; Ui.gift-act(it.id, "open"); } }
         if !it.subnet && it.code != "" && shown: Btn {

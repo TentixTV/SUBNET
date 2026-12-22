@@ -21,6 +21,13 @@ pub fn game(name: &str) -> crate::GameItem {
     crate::GameItem { name: name.into(), initials: view::initials(name).into(), tone: view::color(TONES[(h % 10) as usize]), has_art: art.is_some(), art: art.unwrap_or_default() }
 }
 
+/// The two colours of a name effect, with a pleasant default.
+pub fn name_colors(l: &subnet_core::userdata::Look) -> (slint::Color, slint::Color) {
+    let a = if l.nc1.is_empty() { "#ff5fa2" } else { &l.nc1 };
+    let b = if l.nc2.is_empty() { "#7c4dff" } else { &l.nc2 };
+    (view::color(a), view::color(b))
+}
+
 /// Banner gradient, font, frame and plate of a profile, and its pictures as frames when they are GIFs.
 pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look, avatar: &Option<String>, banner: &Option<String>) {
     it.grad = !l.accent2.is_empty();
@@ -28,6 +35,14 @@ pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look,
         it.accent2 = view::color(&l.accent2);
     }
     it.font = l.font.clone().into();
+    it.fx = l.fx.clone().into();
+    // their status, exactly as they wrote it
+    if !l.status.is_empty() || !l.semoji.is_empty() {
+        let p = subnet_core::userdata::Profile { status_text: l.status.clone(), status_emoji: l.semoji.clone(), ..Default::default() };
+        it.status = with_emoji(&p).into();
+        it.status_gg = l.semoji.strip_prefix("gg:").unwrap_or_default().into();
+    }
+    (it.nc1, it.nc2) = name_colors(l);
     // picture frames and name plates are switched off for now
     it.frame = "".into();
     it.plate = "".into();

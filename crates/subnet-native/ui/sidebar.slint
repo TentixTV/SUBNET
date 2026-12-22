@@ -43,7 +43,7 @@ export component HomeSidebar inherits Rectangle {
         SideLink { icon: Icons.inbox; text: "Nachrichtenanfragen"; accent: Theme.busy; active: Ui.view == "home" && Ui.home-page == "requests"; clicked => { Ui.go-home("requests"); } }
         SideLink { icon: Icons.compass; text: "Finde dein"; after: Icons.mate; accent: #2dd4bf; active: Ui.view == "home" && Ui.home-page == "mate"; clicked => { Ui.go-home("mate"); } }
         SideLink { icon: Icons.shop; text: "Shop"; pill: "Bald verfügbar"; art: @image-url("marks/shop.png"); accent: #a78bfa; active: Ui.view == "home" && Ui.home-page == "shop"; clicked => { Ui.go-home("shop"); } }
-        SideLink { icon: Icons.fiber; fiber: true; text: "Fiber-Startseite"; accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
+        SideLink { icon: Icons.fiber; fiber: true; text: "Fiber-Startseite"; art: @image-url("marks/fiber-card.png"); accent: #ff7fd6; active: Ui.view == "home" && Ui.home-page == "fiber"; clicked => { Ui.go-home("fiber"); } }
         Rectangle { height: 10px; }
         Rectangle { height: 1px; background: Theme.line; }
         Rectangle {

@@ -1,7 +1,10 @@
 import { Handle } from "handle.slint";
 import { Theme } from "theme.slint";
+import { GamePick } from "types.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, FormLabel, ColorPicker } from "widgets.slint";
+import { NameText } from "namefx.slint";
+import { FiberPill } from "namestyle.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
 import { BadgeIcon } from "badge.slint";
@@ -10,6 +13,56 @@ import { BadgeRow } from "badgerow.slint";
 import { StatusBubble, BubbleTail, ProfileSide } from "profileside.slint";
 import { Flair, AvatarFrame, NamePlate } from "flair.slint";
 export { StatusBubble, BubbleTail }
+
+
+// A game as its store picture. Picked ones carry their marks; in the search a
+// click adds or removes it.
+component GameBox inherits Rectangle {
+    in property <GamePick> it;
+    in property <bool> mine;
+    border-radius: 12px;
+    clip: true;
+    background: it.tone.darker(30%);
+    border-width: it.picked || it.fav ? 2px : 1px;
+    border-color: it.fav ? #ffcf6b : it.picked ? Theme.orbit : Theme.line;
+    if it.has-art: Image { width: parent.width; height: parent.height; source: it.art; image-fit: cover; }
+    if !it.has-art: Text { text: it.initials; color: white; font-size: 22px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+    // the name on a dark fade at the bottom
+    Rectangle {
+        y: parent.height - 30px; height: 30px;
+        background: @linear-gradient(180deg, #00000000 0%, #000000c0 100%);
+        Text { x: 8px; width: parent.width - 16px; y: 6px; height: 22px; text: it.name; color: white; font-size: 12px; font-weight: 700; overflow: elide; vertical-alignment: center; }
+    }
+    Rectangle { background: gt.has-hover ? #ffffff14 : #00000000; animate background { duration: Theme.fast; } }
+    gt := TouchArea { mouse-cursor: pointer; clicked => { Ui.game-do(it.picked ? "remove" : "add", it.name); } }
+    if !mine && it.picked: Rectangle {
+        x: parent.width - 28px; y: 6px; width: 22px; height: 22px; border-radius: 11px; background: Theme.orbit;
+        Icon { d: Icons.check; size: 13px; tint: white; }
+    }
+    // favourite and rotation, for picked games
+    if mine: HorizontalLayout {
+        x: 6px; y: 6px; height: 24px; width: self.preferred-width;
+        spacing: 4px;
+        Rectangle {
+            width: 24px; border-radius: 12px;
+            background: it.fav ? #ffcf6b : fs.has-hover ? #000000c0 : #00000090;
+            Icon { d: Icons.star; size: 13px; tint: it.fav ? #3a2a00 : white; }
+            fs := TouchArea { mouse-cursor: pointer; clicked => { Ui.game-do("fav", it.name); } }
+        }
+        Rectangle {
+            width: 24px; border-radius: 12px;
+            background: it.rot ? Theme.orbit : rs.has-hover ? #000000c0 : #00000090;
+            Icon { d: Icons.repeat; size: 13px; tint: white; }
+            rs := TouchArea { mouse-cursor: pointer; clicked => { Ui.game-do("rot", it.name); } }
+        }
+    }
+    if mine: Rectangle {
+        x: parent.width - 30px; y: 6px; width: 24px; height: 24px; border-radius: 12px;
+        background: xs.has-hover ? #ff4d6d : #00000090;
+        Icon { d: Icons.close; size: 12px; tint: white; }
+        xs := TouchArea { mouse-cursor: pointer; clicked => { Ui.game-do("remove", it.name); } }
+    }
+}
 
 component BioTool inherits Rectangle {
     in property <string> label;
@@ -75,7 +128,7 @@ component PreviewCard inherits VerticalLayout {
             editable: true;
             name: Ui.d-name; bio: Ui.d-bio; status: Ui.d-status; pronouns: Ui.d-pronouns;
             accent: Ui.d-accent; accent2: Ui.d-accent2; grad: Ui.d-grad;
-            font: Ui.d-font; frame: Ui.d-frame;
+            font: Ui.d-font; frame: Ui.d-frame; fx: Ui.d-fx; nc1: Ui.d-nc1; nc2: Ui.d-nc2;
             has-image: Ui.d-has-avatar; img: Ui.d-avatar; anim: Ui.d-anim; anim-ms: Ui.d-anim-ms;
             has-banner: Ui.d-has-banner; banner: Ui.d-banner; banim: Ui.d-banim; banim-ms: Ui.d-banim-ms;
             pick-avatar => { Ui.ap-open(); }
@@ -126,8 +179,8 @@ export component ProfilePage inherits Rectangle {
                 }
             }
             Section {
-                sid: "p-color"; prev: "p-pics"; title: "Bannerfarbe";
-                hint: "Färbt dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe liegt ein Verlauf über deiner ganzen Profilkarte, auch hinter deinem Profilbild.";
+                sid: "p-color"; prev: "p-pics"; title: "Profilfarbe";
+                hint: "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil.";
                 HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
@@ -147,7 +200,7 @@ export component ProfilePage inherits Rectangle {
                 if own-color: Rectangle { height: 12px; }
                 cp := ColorPicker {
                     visible: own-color;
-                    height: own-color ? 182px : 0px;
+                    height: own-color ? 222px : 0px;
                     changed(c) => { Ui.d-accent = c; }
                 }
                 Rectangle { height: 14px; }
@@ -183,47 +236,34 @@ export component ProfilePage inherits Rectangle {
                 if Ui.d-grad && own-color2: Rectangle { height: 12px; }
                 cp2 := ColorPicker {
                     visible: Ui.d-grad && own-color2;
-                    height: Ui.d-grad && own-color2 ? 182px : 0px;
+                    height: Ui.d-grad && own-color2 ? 222px : 0px;
                     changed(c) => { Ui.d-accent2 = c; }
-                }
-                Rectangle { height: 14px; }
-                Text { text: "Designs fürs Banner"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
-                Rectangle { height: 6px; }
-                HorizontalLayout {
-                    spacing: 10px;
-                    alignment: start;
-                    for d in [{ n: "Nordlicht", a: #1fd1b2, b: #7c4dff }, { n: "Lava", a: #ff7a2f, b: #8a0f2e }, { n: "Bonbon", a: #ff8fd0, b: #8fd8ff }]: Rectangle {
-                        width: 112px; height: 56px; border-radius: 12px; clip: true;
-                        background: @linear-gradient(120deg, d.a 0%, d.b 100%);
-                        Rectangle { background: #00000066; }
-                        Text { x: 10px; y: 8px; text: d.n; color: white; font-size: 13px; font-weight: 800; }
-                        Rectangle {
-                            x: 10px; y: parent.height - 24px; width: bl.preferred-width + 14px; height: 18px; border-radius: 9px;
-                            background: #ffffff30;
-                            bl := Text { text: "Bald"; color: white; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                        }
-                    }
                 }
             }
             Section {
-                sid: "p-font"; prev: "p-color"; title: "Schrift für deinen Namen";
-                hint: "So steht dein Anzeigename in deinem Profil.";
+                sid: "p-font"; prev: "p-color"; title: "Anzeigename-Stil";
+                hint: "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste.";
                 Rectangle {
-                    property <int> cols: max(1, floor((self.width + 10px) / 160px));
-                    height: ceil(Flair.fonts.length / cols) * 70px - 10px;
-                    for o[i] in Flair.fonts: Rectangle {
-                        x: mod(i, cols) * (parent.width + 10px) / cols;
-                        y: floor(i / cols) * 70px;
-                        width: (parent.width + 10px) / cols - 10px;
-                        height: 60px;
-                        border-radius: 12px;
-                        background: ft.has-hover ? Theme.hover : Theme.raised;
-                        border-width: Ui.d-font == o.id ? 2px : 1px;
-                        border-color: Ui.d-font == o.id ? Theme.orbit : Theme.line;
-                        Text { x: 12px; y: 6px; width: parent.width - 24px; height: 32px; text: Ui.d-name == "" ? "SUBNET" : Ui.d-name; color: Theme.starlight; font-family: Flair.family(o.id); font-size: 19px * Flair.scale(o.id); font-weight: 800; vertical-alignment: center; overflow: elide; }
-                        Text { x: 12px; y: 38px; text: o.name; color: Theme.mist; font-size: 11.5px; font-weight: 700; }
-                        ft := TouchArea { mouse-cursor: pointer; clicked => { Ui.d-font = o.id; } }
+                    height: 92px;
+                    border-radius: 14px;
+                    background: @linear-gradient(120deg, Ui.d-nc1.with-alpha(0.14) 0%, Theme.raised 55%, Ui.d-nc2.with-alpha(0.12) 100%);
+                    border-width: 1px;
+                    border-color: nst.has-hover ? Theme.orbit : Theme.line;
+                    animate border-color { duration: Theme.fast; }
+                    NameText {
+                        x: 18px; y: 14px; width: parent.width - 220px; height: 40px;
+                        text: Ui.d-name == "" ? Ui.display-name : Ui.d-name; fx: Ui.d-fx; c1: Ui.d-nc1; c2: Ui.d-nc2;
+                        font-family: Flair.family(Ui.d-font); font-size: 24px * Flair.scale(Ui.d-font); font-weight: 800; vertical-alignment: center; overflow: elide;
                     }
+                    Text {
+                        x: 18px; y: 58px;
+                        text: (Ui.d-font == "" ? "Standard" : Ui.d-font == "manrope" ? "Klar" : Ui.d-font == "bebas" ? "Plakat" : Ui.d-font == "orbitron" ? "Orbit" : Ui.d-font == "righteous" ? "Retro" : Ui.d-font == "bungee" ? "Block" : Ui.d-font == "monoton" ? "Neon" : Ui.d-font == "pixel" ? "8-Bit" : Ui.d-font == "terminal" ? "Terminal" : Ui.d-font == "glitch" ? "Glitch" : Ui.d-font == "pacifico" ? "Welle" : "Handschrift")
+                            + "  ·  " + (Ui.d-fx == "" ? "Solid" : Ui.d-fx == "gradient" ? "Verlauf" : Ui.d-fx == "neon" ? "Neon" : Ui.d-fx == "toon" ? "Toon" : Ui.d-fx == "pop" ? "Pop" : Ui.d-fx == "gummy" ? "Gummy" : "Prism");
+                        color: Theme.mist; font-size: 12.5px; font-weight: 700;
+                    }
+                    FiberPill { x: parent.width - self.width - 182px; y: 14px; }
+                    Btn { x: parent.width - self.width - 16px; y: 27px; width: self.min-width; icon: Icons.palette; text: "Anzeigename-Stil"; clicked => { Ui.ns-open = true; } }
+                    nst := TouchArea { width: parent.width - 200px; mouse-cursor: pointer; clicked => { Ui.ns-open = true; } }
                 }
             }
             Section {
@@ -293,19 +333,35 @@ export component ProfilePage inherits Rectangle {
                 if Ui.d-error != "": Text { text: Ui.d-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
             }
             Section {
-                sid: "p-board"; prev: "p-bio"; title: "Board";
-                hint: "Zeigt im großen Profil, was du spielst. Mehrere Spiele trennst du mit Kommas.";
-                Text { text: "Lieblingsspiel"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
-                Rectangle { height: 4px; }
-                Input { placeholder: "Zum Beispiel Minecraft"; text <=> Ui.d-fav-game; max: 48; }
-                Rectangle { height: 10px; }
-                Text { text: "Spiele in Rotation"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
-                Rectangle { height: 4px; }
-                Input { placeholder: "Was du gerade oft spielst"; text <=> Ui.d-rotation; max: 300; }
-                Rectangle { height: 10px; }
-                Text { text: "Spiele, die ich mag"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
-                Rectangle { height: 4px; }
-                Input { placeholder: "Alles, was du gern spielst"; text <=> Ui.d-likes; max: 300; }
+                sid: "p-board"; prev: "p-bio"; title: "Deine Spiele";
+                hint: "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele.";
+                // what you picked
+                if Ui.d-games.length > 0: Rectangle {
+                    property <int> cols: max(2, floor((self.width + 10px) / 190px));
+                    property <length> w: (self.width + 10px) / cols - 10px;
+                    height: ceil(Ui.d-games.length / cols) * (w * 215 / 460 + 10px);
+                    for gm[i] in Ui.d-games: GameBox {
+                        x: mod(i, cols) * (w + 10px);
+                        y: floor(i / cols) * (w * 215 / 460 + 10px);
+                        width: w; height: w * 215 / 460;
+                        it: gm; mine: true;
+                    }
+                }
+                if Ui.d-games.length > 0: Rectangle { height: 14px; }
+                Input { icon: Icons.search; placeholder: "Spiel suchen, zum Beispiel Minecraft"; edited(t) => { Ui.game-search(t); } }
+                if Ui.game-searching: Text { text: "Suche auf Steam …"; color: Theme.mist; font-size: 12.5px; }
+                if Ui.game-results.length > 0: Rectangle { height: 10px; }
+                if Ui.game-results.length > 0: Rectangle {
+                    property <int> cols: max(2, floor((self.width + 10px) / 170px));
+                    property <length> w: (self.width + 10px) / cols - 10px;
+                    height: ceil(Ui.game-results.length / cols) * (w * 215 / 460 + 10px);
+                    for gm[i] in Ui.game-results: GameBox {
+                        x: mod(i, cols) * (w + 10px);
+                        y: floor(i / cols) * (w * 215 / 460 + 10px);
+                        width: w; height: w * 215 / 460;
+                        it: gm;
+                    }
+                }
             }
             Section {
                 sid: "p-studio"; prev: "p-board"; title: "Status-Studio";

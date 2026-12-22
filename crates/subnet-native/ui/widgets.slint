@@ -366,11 +366,57 @@ export component ColorPicker inherits Rectangle {
     out property <color> value: hsv(hue, sat, val);
     callback changed(color);
     width: 220px;
-    height: 182px;
+    height: 222px;
+    // waiting for the eyedropper's click
+    property <bool> dropping;
+    property <int> drops: Ui.pipette-n;
     public function set-from(c: color) {
         hue = c.to-hsv().hue;
         sat = c.to-hsv().saturation;
         val = c.to-hsv().value;
+        hx.text = Ui.color-hex(c);
+    }
+    changed value => { if !hx.has-focus { hx.text = Ui.color-hex(value); } }
+    changed drops => {
+        if dropping {
+            dropping = false;
+            set-from(Ui.pipette-color);
+            root.changed(root.value);
+        }
+    }
+    // the colour as hex, to type or paste, and the eyedropper
+    Rectangle {
+        y: 186px; height: 34px;
+        Rectangle { x: 0; width: 34px; border-radius: 8px; background: root.value; border-width: 1px; border-color: #ffffff30; }
+        Rectangle {
+            x: 42px; width: parent.width - 84px; border-radius: 8px;
+            background: Theme.rail; border-width: 1px; border-color: hx.has-focus ? Theme.orbit : Theme.line;
+            Text { x: 10px; text: "#"; color: Theme.mist; font-size: 13px; vertical-alignment: center; height: parent.height; }
+            hx := TextInput {
+                x: 22px; width: parent.width - 30px; height: parent.height;
+                color: Theme.starlight; font-size: 13px; vertical-alignment: center; single-line: true;
+                font-family: "Consolas";
+                edited => {
+                    let t = self.text;
+                    if t.character-count == 7 || t.character-count == 6 {
+                        let c = Ui.hex-color(t.character-count == 6 ? "#" + t : t);
+                        hue = c.to-hsv().hue; sat = c.to-hsv().saturation; val = c.to-hsv().value;
+                        root.changed(root.value);
+                    }
+                }
+            }
+        }
+        Rectangle {
+            x: parent.width - 34px; width: 34px; border-radius: 8px;
+            background: dropping ? Theme.orbit : pt.has-hover ? Theme.hover : Theme.rail;
+            border-width: 1px; border-color: dropping ? Theme.orbit : Theme.line;
+            Path {
+                width: 16px; height: 16px; viewbox-width: 24; viewbox-height: 24;
+                commands: "M20.7 5.6 L18.4 3.3 a1 1 0 0 0 -1.4 0 L13.9 6.4 L12.4 4.9 L11 6.3 L12.4 7.7 L4 16.1 V20 H7.9 L16.3 11.6 L17.7 13 L19.1 11.6 L17.6 10.1 L20.7 7 a1 1 0 0 0 0 -1.4 Z M7.1 18 H6 V16.9 L13.8 9.1 L14.9 10.2 Z";
+                fill: Theme.starlight;
+            }
+            pt := TouchArea { mouse-cursor: pointer; clicked => { dropping = true; Ui.pipette(); } }
+        }
     }
     sv := Rectangle {
         y: 0;

@@ -1,4 +1,4 @@
-import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg } from "types.slint";
+import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -168,6 +168,18 @@ export global Ui {
     in-out property <bool> d-grad;
     in-out property <color> d-accent2;
     in-out property <string> d-font;
+    // the display name style: effect and its two colours
+    in-out property <string> d-fx;
+    in-out property <color> d-nc1: #ff5fa2;
+    in-out property <color> d-nc2: #7c4dff;
+    in-out property <bool> ns-open;
+    // the board's games: the picked ones, and what a search on Steam found
+    in-out property <[GamePick]> d-games;
+    in-out property <[GamePick]> game-results;
+    in-out property <bool> game-searching;
+    callback game-search(string);
+    // add, remove, fav or rot, for one game
+    callback game-do(string, string);
     in-out property <string> d-frame;
     in-out property <string> d-plate;
     in-out property <[image]> d-anim;
@@ -200,7 +212,7 @@ export global Ui {
     // you as a profile, with your look
     in-out property <FriendItem> me-item;
     out property <bool> d-dirty: d-name != display-name || d-bio != bio || d-status != status-text || d-pronouns != pronouns || d-accent != accent || d-media-dirty
-        || d-grad != me-item.grad || (d-grad && d-accent2 != me-item.accent2) || d-font != me-item.font || d-frame != me-item.frame || d-plate != me-item.plate;
+        || d-grad != me-item.grad || (d-grad && d-accent2 != me-item.accent2) || d-font != me-item.font || d-fx != me-item.fx || (d-fx != "" && (d-nc1 != me-item.nc1 || d-nc2 != me-item.nc2)) || d-frame != me-item.frame || d-plate != me-item.plate;
     // bumps when someone tries to leave the profile with unsaved changes
     in-out property <int> nag;
     in-out property <string> d-error;
@@ -331,6 +343,8 @@ export global Ui {
     callback admin-refresh();
     callback admin-filter(string);
     callback admin-act(string, string, string, int, string);
+    // a new picture ("avatar") or banner for someone, chosen from a file
+    callback admin-user-pic(string, string);
     in-out property <[StatItem]> admin-stats;
     in-out property <[LogItem]> admin-log;
     callback admin-overview();
@@ -352,6 +366,7 @@ export global Ui {
     in-out property <[TierItem]> classic-tiers;
     in-out property <[TierItem]> uplink-tiers;
     in-out property <[TierItem]> bug-tiers;
+    in-out property <[TierItem]> dist-tiers;
     in-out property <[TierItem]> my-tiers;
     in-out property <[LadderInfo]> ladders;
     in-out property <TierItem> age-cur;
@@ -762,7 +777,7 @@ export global Ui {
     in-out property <FriendItem> card;
     in-out property <bool> card-open;
     // the friend's profile next to a direct chat: hidden behind a tab until opened
-    in-out property <bool> dm-panel;
+    in-out property <bool> dm-panel: true;
     in-out property <length> card-x;
     in-out property <length> card-y;
     callback open-card(string, length, length);
@@ -881,6 +896,10 @@ export global Ui {
     in-out property <int> server-ms: 100;
     pure callback hex-color(string) -> color;
     pure callback color-hex(color) -> string;
+    // the eyedropper: the next click anywhere on the screen picks its colour
+    callback pipette();
+    in-out property <int> pipette-n;
+    in-out property <color> pipette-color;
     callback role-flag(string, string, bool); // role, "hoist" or "mention", on
     // looking at the open server as one role ("" = yourself again)
     in-out property <string> view-as;

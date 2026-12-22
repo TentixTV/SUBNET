@@ -80,6 +80,8 @@ pub fn register(id: &str, username: &str, display_name: &str, email: &str, phone
 /// What the server shows of someone's profile besides the name.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Looks {
+    /// The display name as the server has it.
+    pub name: String,
     pub avatar_v: i64,
     pub banner_v: i64,
     pub accent: String,
@@ -184,6 +186,7 @@ fn looks(v: &Value) -> Looks {
             }
             b
         },
+        name: a["display_name"].as_str().unwrap_or_default().chars().take(32).collect(),
         created_at: a["created_at"].as_u64().unwrap_or(0),
         fav_game: a["board"]["fav"].as_str().unwrap_or_default().to_string(),
         pronouns: a["board"]["pronouns"].as_str().unwrap_or_default().chars().take(40).collect(),
@@ -406,6 +409,7 @@ pub struct Me {
     pub moderator: bool,
     pub badges: Vec<String>,
     pub bugs: u32,
+    pub ideas: u32,
     /// Fiber the team gave: (grant id, "fiber" or "fiber-lifetime", months).
     pub grants: Vec<(String, String, u32)>,
     /// a word from the team to a grant, like why credit was added
@@ -442,6 +446,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         moderator: v["moderator"].as_bool().unwrap_or(false),
         badges: v["badges"].as_array().map(|a| a.iter().filter_map(|b| b.as_str().map(String::from)).collect()).unwrap_or_default(),
         bugs: v["bugs"].as_u64().unwrap_or(0) as u32,
+        ideas: v["ideas"].as_u64().unwrap_or(0) as u32,
         lifetime_fiber: v["lifetime_fiber"].as_bool().unwrap_or(false),
         lifetime_uplinks: v["lifetime_uplinks"].as_u64().unwrap_or(0) as u32,
         shards: v["shards"].as_i64().unwrap_or(0),
@@ -505,6 +510,10 @@ pub struct AdminUser {
     pub notes: Vec<(String, u64, String)>,
     pub fb_bypass: bool,
     pub ideas: u32,
+    pub bio: String,
+    pub accent: String,
+    pub has_avatar: bool,
+    pub has_banner: bool,
 }
 
 pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
@@ -537,6 +546,10 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                         notes: u["notes"].as_array().map(|a| a.iter().map(|n| (n["text"].as_str().unwrap_or_default().to_string(), n["at"].as_u64().unwrap_or(0), n["by"].as_str().unwrap_or_default().to_string())).collect()).unwrap_or_default(),
                         fb_bypass: u["fb_bypass"].as_bool().unwrap_or(false),
                         ideas: u["ideas"].as_u64().unwrap_or(0) as u32,
+                        bio: u["bio"].as_str().unwrap_or_default().to_string(),
+                        accent: u["accent"].as_str().unwrap_or_default().to_string(),
+                        has_avatar: u["avatar_v"].as_i64().unwrap_or(0) > 0,
+                        has_banner: u["banner_v"].as_i64().unwrap_or(0) > 0,
                     })
                 })
                 .collect()

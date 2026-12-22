@@ -43,6 +43,44 @@ fn fetch(name: &str) -> Option<Vec<u8>> {
     res.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec().ok()
 }
 
+fn agent() -> ureq::Agent {
+    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(15))).http_status_as_error(false).build().into()
+}
+
+/// Games on Steam for a search, with their store id: the name exactly as Steam writes it.
+pub fn search(term: &str) -> Vec<(i64, String)> {
+    let Ok(mut res) = agent().get("https://store.steampowered.com/api/storesearch/").query("term", term).query("cc", "DE").query("l", "german").call() else { return Vec::new() };
+    let Some(v) = res.body_mut().with_config().limit(1024 * 1024).read_to_string().ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else { return Vec::new() };
+    v["items"]
+        .as_array()
+        .map(|a| a.iter().filter(|i| i["type"] == "app").filter_map(|i| Some((i["id"].as_i64()?, i["name"].as_str()?.chars().take(48).collect::<String>()))).take(12).collect())
+        .unwrap_or_default()
+}
+
+/// Fetches the store picture of a game found by `search`, so `art` has it right away.
+/// Runs off the window's thread.
+pub fn keep(name: &str, id: i64) {
+    let k = key(name);
+    let file = dir().join(format!("{k}.jpg"));
+    if k.is_empty() || file.exists() {
+        return;
+    }
+    let Ok(mut res) = agent().get(&format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg")).call() else { return };
+    if res.status() != 200 {
+        return;
+    }
+    if let Ok(bytes) = res.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec() {
+        let _ = fs::create_dir_all(dir());
+        let _ = fs::write(&file, bytes);
+        let _ = fs::remove_file(dir().join(format!("{k}.none")));
+    }
+}
+
+/// Forgets what `art` remembered for a game, after `keep` brought its picture.
+pub fn forget(name: &str) {
+    ART.with(|a| a.borrow_mut().remove(&key(name)));
+}
+
 /// The picture of a game, or None while it loads or when Steam has none.
 /// A picture that arrives later redraws the window.
 pub fn art(name: &str) -> Option<Image> {
