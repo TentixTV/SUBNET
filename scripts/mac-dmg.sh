@@ -33,4 +33,5 @@ plutil -lint "$app/Contents/Info.plist"
 codesign --force --deep --sign - "$app"
 codesign --verify --strict "$app"
 ln -s /Applications "$out/dmg/Applications"
-hdiutil create -volname SUBNET -srcfolder "$out/dmg" -format UDZO -ov "$out/SUBNET.dmg"
+image_size_mb=$(($(du -sm "$out/dmg" | cut -f1) + 512))
+hdiutil create -size "${image_size_mb}m" -fs HFS+ -volname SUBNET -srcfolder "$out/dmg" -format UDZO -ov "$out/SUBNET.dmg"
