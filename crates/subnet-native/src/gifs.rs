@@ -146,7 +146,6 @@ pub fn bytes(url: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// Turns GIF bytes into full frames, scaled down and thinned out if needed.
 /// The first picture of a GIF as a PNG.
 pub fn still_png(bytes: &[u8]) -> Option<Vec<u8>> {
     let d = decode(bytes)?;
@@ -159,7 +158,23 @@ pub fn still_png(bytes: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Turns GIF bytes into full frames, scaled down and thinned out if needed.
 pub fn decode(bytes: &[u8]) -> Option<Decoded> {
+    decode_to(bytes, MAX_SIDE, MAX_FRAMES)
+}
+
+/// The same with room for bigger pictures and more frames, for banners.
+/// A long GIF keeps its whole length: frames are left out evenly, never cut off at the end.
+pub fn decode_to(bytes: &[u8], side: u32, most: usize) -> Option<Decoded> {
+    let mut opts = gif::DecodeOptions::new();
+    opts.skip_frame_decoding(true);
+    let mut dec = opts.read_info(bytes).ok()?;
+    let mut count = 0usize;
+    while count < 2000 && dec.next_frame_info().ok().flatten().is_some() {
+        count += 1;
+    }
+    let step = count.div_ceil(most).max(1);
+
     let mut opts = gif::DecodeOptions::new();
     opts.set_color_output(gif::ColorOutput::RGBA);
     let mut dec = opts.read_info(bytes).ok()?;
@@ -167,10 +182,13 @@ pub fn decode(bytes: &[u8]) -> Option<Decoded> {
     if w == 0 || h == 0 {
         return None;
     }
+    let scale = (side as f32 / w.max(h) as f32).min(1.0);
+    let (tw, th) = (((w as f32 * scale).round() as usize).max(1), ((h as f32 * scale).round() as usize).max(1));
     let mut canvas = vec![0u8; w * h * 4];
-    let mut raw: Vec<Vec<u8>> = Vec::new();
-    let mut delays = 0u32;
-    while let Some(f) = dec.read_next_frame().ok().flatten() {
+    let mut frames = Vec::new();
+    let (mut delays, mut seen) = (0u32, 0usize);
+    while seen < count {
+        let Some(f) = dec.read_next_frame().ok().flatten() else { break };
         let before = if f.dispose == gif::DisposalMethod::Previous { Some(canvas.clone()) } else { None };
         let (fx, fy, fw, fh) = (f.left as usize, f.top as usize, f.width as usize, f.height as usize);
         for y in 0..fh {
@@ -187,7 +205,10 @@ pub fn decode(bytes: &[u8]) -> Option<Decoded> {
                 canvas[d..d + 4].copy_from_slice(&f.buffer[s..s + 4]);
             }
         }
-        raw.push(canvas.clone());
+        if seen % step == 0 {
+            frames.push(shrink(&canvas, (w, h), (tw, th)));
+        }
+        seen += 1;
         delays += (f.delay as u32).max(2) * 10;
         match f.dispose {
             gif::DisposalMethod::Background => {
@@ -205,35 +226,70 @@ pub fn decode(bytes: &[u8]) -> Option<Decoded> {
             }
             _ => {}
         }
-        if raw.len() >= MAX_FRAMES * 4 {
-            break;
-        }
     }
-    if raw.is_empty() {
+    if frames.is_empty() {
         return None;
     }
-    let count = raw.len();
-    let step = count.div_ceil(MAX_FRAMES).max(1);
-    let frame_ms = (delays / count as u32 * step as u32).clamp(20, 1000);
-    let scale = (MAX_SIDE as f32 / w.max(h) as f32).min(1.0);
-    let (tw, th) = (((w as f32 * scale).round() as usize).max(1), ((h as f32 * scale).round() as usize).max(1));
-    let frames = raw
-        .iter()
-        .step_by(step)
-        .map(|src| {
-            let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(tw as u32, th as u32);
-            let out = buf.make_mut_bytes();
-            for y in 0..th {
-                let sy = (y * h / th).min(h - 1);
-                for x in 0..tw {
-                    let sx = (x * w / tw).min(w - 1);
-                    let s = (sy * w + sx) * 4;
-                    let d = (y * tw + x) * 4;
-                    out[d..d + 4].copy_from_slice(&src[s..s + 4]);
+    // spread over the frames that are left, so it plays as fast as the original
+    let frame_ms = (delays / frames.len() as u32).clamp(20, 1000);
+    Some(Decoded { frames, frame_ms })
+}
+
+/// One frame at the wanted size; each new pixel is the mean of the ones it covers.
+fn shrink(src: &[u8], (w, h): (usize, usize), (tw, th): (usize, usize)) -> SharedPixelBuffer<Rgba8Pixel> {
+    let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(tw as u32, th as u32);
+    let out = buf.make_mut_bytes();
+    if (w, h) == (tw, th) {
+        out.copy_from_slice(src);
+        return buf;
+    }
+    for y in 0..th {
+        let ys = y * h / th..((y + 1) * h / th).max(y * h / th + 1);
+        for x in 0..tw {
+            let xs = x * w / tw..((x + 1) * w / tw).max(x * w / tw + 1);
+            // clear pixels carry no colour, or edges would turn dark
+            let (mut c, mut a, mut n) = ([0u32; 3], 0u32, 0u32);
+            for sy in ys.clone() {
+                for s in src[(sy * w + xs.start) * 4..(sy * w + xs.end) * 4].chunks_exact(4) {
+                    if s[3] > 0 {
+                        c.iter_mut().zip(s).for_each(|(v, p)| *v += *p as u32);
+                        a += 1;
+                    }
+                    n += 1;
                 }
             }
-            buf
-        })
-        .collect();
-    Some(Decoded { frames, frame_ms })
+            let d = (y * tw + x) * 4;
+            if a > 0 {
+                out[d..d + 4].copy_from_slice(&[(c[0] / a) as u8, (c[1] / a) as u8, (c[2] / a) as u8, (a * 255 / n) as u8]);
+            }
+        }
+    }
+    buf
+}
+
+#[cfg(test)]
+mod tests {
+    /// `n` full frames of 8x4, 30 ms each, every one a little redder.
+    fn gif_of(n: u8) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut enc = gif::Encoder::new(&mut out, 8, 4, &[]).unwrap();
+        for i in 0..n {
+            let mut px: Vec<u8> = [i, 0, 0, 255].repeat(32);
+            let mut f = gif::Frame::from_rgba(8, 4, &mut px);
+            f.delay = 3;
+            enc.write_frame(&f).unwrap();
+        }
+        drop(enc);
+        out
+    }
+
+    #[test]
+    fn long_gifs_keep_their_length_and_their_end() {
+        let d = super::decode_to(&gif_of(250), 4, 90).unwrap();
+        assert_eq!((d.frames.len(), d.frames[0].width(), d.frames[0].height()), (84, 4, 2));
+        assert!(d.frames.last().unwrap().as_bytes()[0] > 240, "the end is still there");
+        let long = d.frame_ms * d.frames.len() as u32;
+        assert!((7200..=7600).contains(&long), "{long}");
+        assert_eq!(super::decode(&gif_of(5)).unwrap().frames.len(), 5);
+    }
 }

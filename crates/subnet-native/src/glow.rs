@@ -35,7 +35,8 @@ fn mask() -> Vec<f32> {
     m
 }
 
-/// The mean colour of each column, taken from the upper two thirds of the picture.
+/// The colour of each column, taken from the upper two thirds of the picture. What is close to
+/// the rim and what is colourful counts most, so something moving there shows in the light.
 fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
     let mut out = [[0.0; 3]; COLS];
     let rows = (h * 2 / 3).max(1);
@@ -45,7 +46,8 @@ fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
             for sx in 0..4 {
                 let (x, y) = (((c * 4 + sx) * w / (COLS * 4)).min(w - 1), (sy * rows / 10).min(h - 1));
                 let p = px[y * w + x];
-                let a = p.a as f32 / 255.0;
+                let vivid = (p.r.max(p.g).max(p.b) - p.r.min(p.g).min(p.b)) as f32 / 255.0;
+                let a = p.a as f32 / 255.0 * (0.15 + vivid) * (1.0 - sy as f32 * 0.07);
                 for (v, s) in o.iter_mut().zip([p.r, p.g, p.b]) {
                     *v += s as f32 * a;
                 }
@@ -64,7 +66,7 @@ fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
         }
     }
     // light has no hard edges: neighbours run into each other
-    for _ in 0..5 {
+    for _ in 0..3 {
         let was = out;
         for (c, o) in out.iter_mut().enumerate() {
             let (l, r) = (was[c.saturating_sub(1)], was[(c + 1).min(COLS - 1)]);
@@ -76,7 +78,23 @@ fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
     out
 }
 
-fn light(img: &Image, m: &[f32]) -> Option<Image> {
+/// How bright the part of the picture next to the rim is, 0 to 1.
+fn shine(img: &Image) -> f32 {
+    let Some(src) = img.to_rgba8() else { return 0.0 };
+    let (w, h) = (src.width() as usize, src.height() as usize);
+    let (mut sum, mut n) = (0.0, 0.0);
+    for y in 0..8 {
+        for x in 0..24 {
+            let Some(p) = src.as_slice().get(y * h * 2 / 3 / 8 * w + x * w / 24) else { continue };
+            sum += p.r.max(p.g).max(p.b) as f32 / 255.0 * (p.a as f32 / 255.0);
+            n += 1.0;
+        }
+    }
+    if n > 0.0 { sum / n } else { 0.0 }
+}
+
+/// `power` dims the whole light: a dark frame of a GIF glows less than a bright one.
+fn light(img: &Image, m: &[f32], power: f32) -> Option<Image> {
     let src = img.to_rgba8()?;
     let (w, h) = (src.width() as usize, src.height() as usize);
     if w == 0 || h == 0 {
@@ -92,7 +110,7 @@ fn light(img: &Image, m: &[f32]) -> Option<Image> {
         let (a, b) = (cols[i], cols[(i + 1).min(COLS - 1)]);
         let c = [0, 1, 2].map(|k| (a[k] + (b[k] - a[k]) * f) as u8);
         for y in 0..H {
-            px[y * W + x] = Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: (m[y * W + x] * 255.0) as u8 };
+            px[y * W + x] = Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: (m[y * W + x] * power * 255.0) as u8 };
         }
     }
     Some(Image::from_rgba8(buf))
@@ -117,8 +135,10 @@ pub fn of(name: &str, still: &Image, frames: &ModelRc<Image>) -> (Image, ModelRc
         return l;
     }
     let m = mask();
-    let first = light(still, &m).unwrap_or_default();
-    let all: Vec<Image> = frames.iter().map(|f| light(&f, &m).unwrap_or_default()).collect();
+    let first = light(still, &m, 1.0).unwrap_or_default();
+    let shines: Vec<f32> = frames.iter().map(|f| shine(&f)).collect();
+    let top = shines.iter().fold(0.05f32, |a, b| a.max(*b));
+    let all: Vec<Image> = frames.iter().zip(shines).map(|(f, s)| light(&f, &m, 0.35 + 0.65 * s / top).unwrap_or_default()).collect();
     let l = (first, crate::model(all));
     DONE.with(|d| d.borrow_mut().insert(key, l.clone()));
     l
@@ -129,13 +149,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_moving_banner_moves_its_light() {
+        let frame = |c: [u8; 3]| {
+            let mut b = SharedPixelBuffer::<Rgba8Pixel>::new(24, 12);
+            b.make_mut_slice().fill(Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: 255 });
+            Image::from_rgba8(b)
+        };
+        let still = frame([250, 0, 0]);
+        let (_, all) = of("test.gif", &still, &crate::model(vec![still.clone(), frame([0, 0, 250]), frame([0, 0, 40])]));
+        let at = |i: usize| all.row_data(i).unwrap().to_rgba8().unwrap().as_slice()[(PAD - 2) * W + W / 2];
+        assert!(at(0).r > 200 && at(1).b > 200 && at(1).r < 40);
+        assert!(at(2).a < at(1).a / 3 * 2, "a dark frame glows less");
+    }
+
+    #[test]
     fn light_follows_the_picture_and_stays_on_top() {
         // left red, right blue
         let mut b = SharedPixelBuffer::<Rgba8Pixel>::new(40, 20);
         for (i, p) in b.make_mut_slice().iter_mut().enumerate() {
             *p = if i % 40 < 20 { Rgba8Pixel { r: 200, g: 0, b: 0, a: 255 } } else { Rgba8Pixel { r: 0, g: 0, b: 200, a: 255 } };
         }
-        let l = light(&Image::from_rgba8(b), &mask()).unwrap().to_rgba8().unwrap();
+        let l = light(&Image::from_rgba8(b), &mask(), 1.0).unwrap().to_rgba8().unwrap();
         let at = |x: usize, y: usize| l.as_slice()[y * W + x];
         assert!(at(PAD + 5, PAD - 2).r > 150 && at(PAD + 5, PAD - 2).b < 60);
         assert!(at(W - PAD - 5, PAD - 2).b > 150);

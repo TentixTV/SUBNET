@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Was du schreibst, wird auf deinem PC verschlüsselt.**
 
-![Version](https://img.shields.io/badge/version-v0.4.039-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.040-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.039, Alpha. Für den Mac gibt es unten eine [Alpha zum Herunterladen](#macos-alpha-herunterladen). Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.040, Alpha. Für den Mac gibt es unten eine [Alpha zum Herunterladen](#macos-alpha-herunterladen). Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -272,6 +272,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.040**](docs/changelog/v0.4.040.md) | 25.12.2026 | Banner und Licht in Bewegung |
 | [**v0.4.039**](docs/changelog/v0.4.039.md) | 25.12.2026 | Aufgeräumt und abgesichert |
 | [**v0.4.038**](docs/changelog/v0.4.038.md) | 22.12.2026 | Licht, Ränge und Codes für alle |
 | [**v0.4.037**](docs/changelog/v0.4.037.md) | 22.12.2026 | Namen mit Stil und Erleuchtete Ideen |
@@ -377,7 +378,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.39`) und werden als `v0.4.039` angezeigt.
+Versionen laufen intern als SemVer (`0.4.40`) und werden als `v0.4.040` angezeigt.
 
 ---
 

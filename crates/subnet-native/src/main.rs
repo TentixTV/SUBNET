@@ -281,6 +281,10 @@ pub fn refresh_later() {
         let (Some(ui), Some(a)) = (WIN.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade())), APP.with(|a| a.borrow().clone())) else { return };
         let Ok(mut app) = a.try_borrow_mut() else { return };
         refresh(&ui, &mut app);
+        // the preview while you edit your profile
+        if app.me.is_some() {
+            draft_pictures(&ui, &app);
+        }
         drop(app);
     });
 }
@@ -348,22 +352,32 @@ fn emote_now(slug: &str) -> Option<Image> {
 }
 
 /// The frames of a GIF profile picture or banner; empty for a still picture.
-fn moving(app: &App, file: &Option<String>) -> (ModelRc<Image>, i32) {
+fn moving(app: &App, file: &Option<String>, side: u32, most: usize) -> (ModelRc<Image>, i32) {
     let Some(name) = file.as_ref().filter(|f| f.ends_with(".gif")) else { return (ModelRc::default(), 0) };
     if let Some((f, ms)) = MOVING.with(|m| m.borrow().get(name).cloned()) {
         return (model(f), ms);
     }
-    // shortcut: decodes on the UI thread once per file, move it to a thread if big GIFs make profiles open slowly
-    let got = fs::read(app.media.dir().join(name))
-        .ok()
-        .filter(|b| b.len() <= 4 * 1024 * 1024)
-        .and_then(|b| gifs::decode(&b))
-        // no more than about 96 MB of frames in memory
-        .filter(|d| d.frames.len() > 1 && d.frames.len() * (d.frames[0].width() * d.frames[0].height()) as usize * 4 <= 96 * 1024 * 1024)
-        .map(|d| (d.frames.into_iter().map(Image::from_rgba8).collect::<Vec<_>>(), d.frame_ms.max(20) as i32))
-        .unwrap_or_default();
-    MOVING.with(|m| m.borrow_mut().insert(name.clone(), got.clone()));
-    (model(got.0), got.1)
+    let Ok(b) = fs::read(app.media.dir().join(name)) else { return (ModelRc::default(), 0) };
+    let put = |name: &str, d: Option<gifs::Decoded>| {
+        let got = d.filter(|d| d.frames.len() > 1).map(|d| (d.frames.into_iter().map(Image::from_rgba8).collect::<Vec<_>>(), d.frame_ms as i32)).unwrap_or_default();
+        MOVING.with(|m| m.borrow_mut().insert(name.to_string(), got.clone()));
+        got
+    };
+    if b.len() < 400 * 1024 {
+        let (f, ms) = put(name, gifs::decode_to(&b, side, most));
+        return (model(f), ms);
+    }
+    // a big one stands still for a moment and starts moving once its frames are ready
+    put(name, None);
+    let name = name.clone();
+    std::thread::spawn(move || {
+        let d = gifs::decode_to(&b, side, most);
+        let _ = slint::invoke_from_event_loop(move || {
+            put(&name, d);
+            refresh_later();
+        });
+    });
+    (ModelRc::default(), 0)
 }
 
 /// Without Fiber a GIF becomes its first picture, so it stands still for everyone.
@@ -825,8 +839,8 @@ fn draft_pictures(ui: &AppWindow, app: &App) {
     let bn = app.image(&app.draft_banner);
     g.set_d_has_banner(bn.is_some());
     g.set_d_banner(bn.unwrap_or_default());
-    let (a, ams) = if fiber { moving(app, &app.draft_avatar) } else { (ModelRc::default(), 0) };
-    let (b, bms) = if fiber { moving(app, &app.draft_banner) } else { (ModelRc::default(), 0) };
+    let (a, ams) = if fiber { moving(app, &app.draft_avatar, 256, 48) } else { (ModelRc::default(), 0) };
+    let (b, bms) = if fiber { moving(app, &app.draft_banner, 400, 90) } else { (ModelRc::default(), 0) };
     g.set_d_anim(a);
     g.set_d_anim_ms(ams);
     if let Some(name) = app.draft_banner.as_ref().filter(|_| fiber && g.get_d_has_banner()) {
@@ -1559,7 +1573,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                         it.has_image = true;
                         it.img = img;
                     }
-                    (it.anim, it.anim_ms) = moving(app, &Some(face));
+                    (it.anim, it.anim_ms) = moving(app, &Some(face), 256, 48);
                 }
                 m.push(it);
             }

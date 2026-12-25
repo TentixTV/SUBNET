@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-45-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-46-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.040**](docs/changelog/v0.4.040.md) | 25.12.2026 | Banner und Licht in Bewegung |
 | klein | [**v0.4.039**](docs/changelog/v0.4.039.md) | 25.12.2026 | Aufgeräumt und abgesichert |
 | klein | [**v0.4.038**](docs/changelog/v0.4.038.md) | 22.12.2026 | Licht, Ränge und Codes für alle |
 | klein | [**v0.4.037**](docs/changelog/v0.4.037.md) | 22.12.2026 | Namen mit Stil und Erleuchtete Ideen |
@@ -159,6 +160,21 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.040](docs/changelog/v0.4.040.md)
+
+### Bewegte Banner
+- Auch **große GIFs** bewegen sich jetzt als Banner und Profilbild. Bisher blieben sie ab 4 MB einfach stehen.
+- Lange GIFs laufen **bis zum Ende** durch und sind schärfer.
+- Große GIFs werden im Hintergrund geladen, SUBNET hängt dabei nicht.
+
+### Ambiente-Licht
+- Das Licht um dein Profil **folgt dem GIF**: Es wechselt die Farbe mit jedem Bild.
+- Kräftige Farben zählen mehr als graue. Was nah am Rand passiert, siehst du auch im Licht.
+- Dunkle Bilder im GIF leuchten weniger, helle mehr.
+
+### Chat
+- Der Hut vom Party-Sticker verdeckt die Uhrzeit nicht mehr.
 
 ## [v0.4.039](docs/changelog/v0.4.039.md)
 
