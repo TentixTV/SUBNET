@@ -158,6 +158,8 @@ export global Ui {
     in-out property <bool> film-open;
     in-out property <int> tour-step;
     callback film-sound(bool);
+    callback film-start() -> bool; // false: this computer plays the drawn film
+    pure callback film-frame(float) -> image;
     // profile editor draft
     in-out property <string> d-name;
     in-out property <string> d-bio;

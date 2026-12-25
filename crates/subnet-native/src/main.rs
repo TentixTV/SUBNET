@@ -26,6 +26,8 @@ mod call;
 mod updater;
 mod intro;
 mod crystal;
+#[cfg(windows)]
+mod film;
 mod net;
 mod mail;
 mod teamcodes;
@@ -8120,6 +8122,10 @@ fn main() -> Result<(), slint::PlatformError> {
             Some(s) => app.sound.film(s.sound_volume),
             None => app.sound.film_stop(),
         }
+        #[cfg(windows)]
+        if !on {
+            film::stop();
+        }
     });
     on!(ui, app, on_dev_action, |ui, app, what| {
         let g = ui.global::<Ui>();
@@ -9630,6 +9636,11 @@ fn main() -> Result<(), slint::PlatformError> {
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
     g.on_crystal(crystal::show);
+    #[cfg(windows)]
+    {
+        g.on_film_start(film::start);
+        g.on_film_frame(film::frame);
+    }
     g.on_intro_trail(intro::trail);
     g.on_crisp(|img, px| wallet::crisp(img, px));
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());

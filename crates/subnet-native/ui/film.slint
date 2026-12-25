@@ -3,7 +3,7 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Btn, Avatar } from "widgets.slint";
-import { AppIcon } from "marks.slint";
+import { LogoLoop } from "intro.slint";
 import { StarSky } from "sky.slint";
 import { Pippa } from "pippa.slint";
 import { BadgeIcon } from "badge.slint";
@@ -66,6 +66,8 @@ export component FilmShow inherits Rectangle {
     property <duration> start;
     property <bool> started;
     property <bool> closing;
+    property <bool> video; // the film itself plays; the drawn scenes below are for computers that cannot play it
+    property <float> home: video ? 37.4 : 36; // when the greeting with the two buttons starts
     property <float> t: Theme.calm ? 99 : started ? (animation-tick() - start) / 1s : 0;
     property <float> fit: max(0.6, min(1.7, min(root.width / 1080px, root.height / 720px)));
 
@@ -79,15 +81,15 @@ export component FilmShow inherits Rectangle {
     }
 
     // the clock starts once the big window is on screen
-    Timer { interval: 250ms; running: !started; triggered => { start = animation-tick(); started = true; if !Theme.calm { Ui.film-sound(true); } } }
+    Timer { interval: 250ms; running: !started; triggered => { if !Theme.calm { video = Ui.film-start(); Ui.film-sound(true); } start = animation-tick(); started = true; } }
 
     background: #0a0716;
     TouchArea { }
     Rectangle { background: @radial-gradient(circle, #33206e 0%, #0a071600 70%); }
-    StarSky { clock: t * 1000; zoom: min(0.9, t / 45); calm: Theme.calm; }
+    if !video || t > home - 0.2: StarSky { clock: t * 1000; zoom: min(0.9, t / 45); calm: Theme.calm; }
 
     // ---- 0 to 6: hello
-    if t < 6.4: Shot {
+    if !video && t < 6.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 0.6; to: 6; fit: root.fit;
         Pippa { x: 350px; y: 60px + 260px * (1 - Cut.up(root.t, 0.8, 1.6)); size: 200px; mood: root.t > 2.2 ? "hallo" : ""; }
         Text {
@@ -101,7 +103,7 @@ export component FilmShow inherits Rectangle {
     }
 
     // ---- 6 to 14: chat
-    if t > 5.8 && t < 14.4: Shot {
+    if !video && t > 5.8 && t < 14.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 6; to: 14; fit: root.fit;
         line: "Schreib mit deinen Leuten.";
         Pane {
@@ -130,7 +132,7 @@ export component FilmShow inherits Rectangle {
     }
 
     // ---- 14 to 23: your own server
-    if t > 13.8 && t < 23.4: Shot {
+    if !video && t > 13.8 && t < 23.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 14; to: 23; fit: root.fit;
         line: "Bau dir deinen eigenen Server.";
         Pane {
@@ -184,7 +186,7 @@ export component FilmShow inherits Rectangle {
     }
 
     // ---- 23 to 30: talking
-    if t > 22.8 && t < 30.4: Shot {
+    if !video && t > 22.8 && t < 30.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 23; to: 30; fit: root.fit;
         line: "Rede, als säßt ihr nebeneinander.";
         for m[i] in [{ n: "Luna", c: #ff5fa2, at: 24.0 }, { n: "Milo", c: #3fa7ff, at: 24.7 }, { n: "Juno", c: #ffb347, at: 25.4 }, { n: Ui.display-name, c: #7c4dff, at: 26.1 }]: Rectangle {
@@ -206,7 +208,7 @@ export component FilmShow inherits Rectangle {
     }
 
     // ---- 30 to 36: your profile
-    if t > 29.8 && t < 36.4: Shot {
+    if !video && t > 29.8 && t < 36.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 30; to: 36; fit: root.fit;
         line: "Und sei ganz du.";
         Pane {
@@ -231,43 +233,49 @@ export component FilmShow inherits Rectangle {
         }
     }
 
-    // ---- from 36: home
-    if t > 35.8: Rectangle {
-        opacity: Cut.part(root.t, 36, 0.35);
+    if video && t < home + 1: Rectangle {
+        background: black;
+        opacity: 1 - Cut.part(root.t, home, 0.9);
+        Image { width: 100%; height: 100%; image-fit: contain; source: Ui.film-frame(root.t); }
+    }
+
+    // ---- the end: home
+    if t > home - 0.2: Rectangle {
+        opacity: Cut.part(root.t, root.home, 0.35);
         Rectangle {
-            property <length> r: root.fit * (120px + 700px * Cut.up(root.t, 36, 1.8));
+            property <length> r: root.fit * (120px + 700px * Cut.up(root.t, root.home, 1.8));
             x: root.width / 2 - r; y: root.height / 2 - 130px * root.fit - r; width: 2 * r; height: 2 * r; border-radius: r;
             background: @radial-gradient(circle, #ffffff 0%, #b79bffaa 25%, #7c4dff00 70%);
-            opacity: 0.9 * (1 - Cut.up(root.t, 36, 1.8));
+            opacity: 0.9 * (1 - Cut.up(root.t, root.home, 1.8));
         }
-        AppIcon {
-            size: 190px * root.fit * (0.6 + 0.4 * Cut.pop(root.t, 36));
+        LogoLoop {
+            mark: 190px * root.fit * (0.6 + 0.4 * Cut.pop(root.t, root.home));
             x: (root.width - self.width) / 2; y: root.height / 2 - 130px * root.fit - self.height / 2;
         }
         Text {
-            y: root.height / 2 + 10px * root.fit; width: root.width; text: "Willkommen bei SUBNET"; color: white; opacity: Cut.part(root.t, 36.5, 0.7);
+            y: root.height / 2 + 10px * root.fit; width: root.width; text: "Willkommen bei SUBNET"; color: white; opacity: Cut.part(root.t, root.home + 0.5, 0.7);
             font-family: Theme.display; font-size: 50px * root.fit; font-weight: 800; horizontal-alignment: center;
         }
         Text {
-            y: root.height / 2 + 84px * root.fit; width: root.width; text: "Soll ich dir kurz alles zeigen?"; color: #cfc4f2; opacity: Cut.part(root.t, 37.4, 0.7);
+            y: root.height / 2 + 84px * root.fit; width: root.width; text: "Soll ich dir kurz alles zeigen?"; color: #cfc4f2; opacity: Cut.part(root.t, root.home + 1.4, 0.7);
             font-size: 21px * root.fit; font-weight: 600; horizontal-alignment: center;
         }
-        if root.t > 38: HorizontalLayout {
+        if root.t > root.home + 2: HorizontalLayout {
             x: (root.width - self.preferred-width) / 2; y: root.height / 2 + 136px * root.fit; width: self.preferred-width; height: 44px;
             spacing: 12px;
-            opacity: Cut.part(root.t, 38, 0.6);
+            opacity: Cut.part(root.t, root.home + 2, 0.6);
             Btn { height: 44px; pad: 26px; kind: "ghost"; text: "Ich kenn mich aus"; clicked => { root.close(false); } }
             Btn { height: 44px; pad: 26px; text: "Zeig her!"; clicked => { root.close(true); } }
         }
     }
 
     // black bars like in the cinema; they open at the end
-    for top in [true, false]: Rectangle {
-        height: root.height * 0.07 * (1 - Cut.up(root.t, 36, 1.2)) * Cut.up(root.t, 0, 1);
+    for top in video ? [] : [true, false]: Rectangle {
+        height: root.height * 0.07 * (1 - Cut.up(root.t, root.home, 1.2)) * Cut.up(root.t, 0, 1);
         y: top ? 0px : root.height - self.height;
         background: black;
     }
-    if t < 36: Btn { x: root.width - self.width - 20px; y: root.height - self.height - 16px; width: self.preferred-width; kind: "ghost"; text: "Überspringen"; clicked => { start = animation-tick() - 36s; Ui.film-sound(false); } }
+    if t < home: Btn { x: root.width - self.width - 20px; y: root.height - self.height - 16px; width: self.preferred-width; kind: "ghost"; text: "Überspringen"; clicked => { start = animation-tick() - home * 1s; Ui.film-sound(false); } }
 }
 
 // The tour: everything is dimmed except the one place Pippa talks about.

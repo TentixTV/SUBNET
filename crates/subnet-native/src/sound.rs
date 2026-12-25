@@ -14,6 +14,9 @@ const SOUNDS: &[(&str, &[u8])] = &[
     ("undeafen", include_bytes!("../../../assets/sounds/ui/undeafen.wav")),
     ("message", include_bytes!("../../../assets/sounds/ui/message.wav")),
     ("startup", include_bytes!("../../../assets/sounds/startup-nova.wav")),
+    #[cfg(windows)]
+    ("film", include_bytes!("../../../assets/film/intro.wav")),
+    #[cfg(not(windows))]
     ("film", include_bytes!("../../../assets/sounds/film.wav")),
     ("ring", include_bytes!("../../../assets/sounds/ui/ring.wav")),
     ("dial", include_bytes!("../../../assets/sounds/ui/dial.wav")),

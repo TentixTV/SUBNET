@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-49-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-50-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.044**](docs/changelog/v0.4.044.md) | 25.12.2026 | Das Kino-Intro |
 | klein | [**v0.4.043**](docs/changelog/v0.4.043.md) | 25.12.2026 | Flüssiges Licht und ein neuer Shop |
 | klein | [**v0.4.042**](docs/changelog/v0.4.042.md) | 25.12.2026 | Willkommen bei SUBNET |
 | klein | [**v0.4.041**](docs/changelog/v0.4.041.md) | 25.12.2026 | Klarere Anrufe |
@@ -163,6 +164,14 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.044](docs/changelog/v0.4.044.md)
+
+### Das Kino-Intro
+- Der **Einführungsfilm** ist komplett neu und jetzt ein richtiger Film: 38 Sekunden mit 60 Bildern pro Sekunde, in echtem 3D und mit neuer Musik auf den Takt.
+- Ein Stern fliegt durch einen **Kristalltunnel** und zündet das Logo. Danach kippen Fenster aus der App durch den Raum, Stimmen leuchten im Takt, und am Ende kommt alles zusammen.
+- Zum Schluss begrüßt dich SUBNET, und du entscheidest: **Zeig her!** oder **Ich kenn mich aus**. Überspringen geht jederzeit.
+- Auf dem **Mac** läuft vorerst weiter die bisherige Einführung.
 
 ## [v0.4.043](docs/changelog/v0.4.043.md)
 
