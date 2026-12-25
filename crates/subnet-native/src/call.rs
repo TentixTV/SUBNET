@@ -3,7 +3,8 @@
 //! sides know the room's name.
 //!
 //! Packets: 'W' + 20 ms of voice (24 kHz, mu-law, cleanly filtered: voice up to
-//! about 11 kHz instead of the telephone's 8), 'A' the same at 16 kHz from older
+//! about 11 kHz instead of the telephone's 8), before it 'X' + half a byte per sample
+//! that makes it sixteen times finer (older versions leave that out), 'A' the same at 16 kHz from older
 //! versions, 'V' + a JPEG of the camera, 'S' + two bytes (microphone on, camera on).
 
 use std::{
@@ -155,13 +156,21 @@ impl Call {
                     // halved to 24 kHz behind a proper low-pass, so nothing folds back as hiss
                     let mut pkt = Vec::with_capacity(481);
                     pkt.push(b'W');
+                    let mut fine = vec![b'X'];
                     for (i, s) in buf.iter().enumerate() {
                         let x = down.push(*s);
                         if i % 2 == 1 {
-                            pkt.push(mulaw_encode((x.clamp(-1.0, 1.0) * 32767.0) as i16));
+                            let s = (x.clamp(-1.0, 1.0) * 32767.0) as i16;
+                            let code = mulaw_encode(s);
+                            let rest = fine_encode(s, code);
+                            if pkt.len() % 2 == 1 { fine.push(rest << 4) } else if let Some(b) = fine.last_mut() { *b |= rest }
+                            pkt.push(code);
                         }
                     }
-                    let _ = out.try_send(pkt);
+                    // one without the other would not fit together
+                    if out.try_send(fine).is_ok() {
+                        let _ = out.try_send(pkt);
+                    }
                 }
                 buf.clear();
             });
@@ -464,6 +473,8 @@ struct Mixer {
     cursors: std::collections::HashMap<u64, usize>,
     /// each sender's filter for doubling 24 kHz back to 48
     ups: std::collections::HashMap<u64, HalfBand>,
+    /// each sender's fine half bytes for the voice packet that follows
+    fine: std::collections::HashMap<u64, Vec<u8>>,
 }
 
 /// A windowed-sinc low-pass at 48 kHz that lets voice through up to about
@@ -532,7 +543,8 @@ impl Mixer {
         for (i, s) in samples.iter().enumerate() {
             let at = pos - base + i;
             if at < q.len() {
-                q[at] = (q[at] + s).clamp(-1.0, 1.0);
+                // the speaker bends what gets too loud together
+                q[at] += s;
             } else {
                 q.push_back(*s);
             }
@@ -549,12 +561,19 @@ impl Mixer {
 
 fn handle(shared: &Shared, queue: &Option<Arc<Mutex<VecDeque<f32>>>>, mix: &mut Mixer, tag: u64, b: &[u8]) {
     match b.first() {
+        Some(b'X') if b.len() <= 1024 => {
+            mix.fine.insert(tag, b[1..].to_vec());
+        }
         Some(b'W') => {
+            let fine = mix.fine.remove(&tag).filter(|f| f.len() == (b.len() - 1).div_ceil(2));
             let mut sum = 0.0f32;
             let mut up = Vec::with_capacity((b.len() - 1) * 2);
             let f = mix.ups.entry(tag).or_default();
-            for &c in &b[1..] {
-                let x = mulaw_decode(c) as f32 / 32768.0;
+            for (i, &c) in b[1..].iter().enumerate() {
+                let x = match &fine {
+                    Some(f) => fine_decode(c, if i % 2 == 0 { f[i / 2] >> 4 } else { f[i / 2] & 15 }),
+                    None => mulaw_decode(c) as f32,
+                } / 32768.0;
                 sum += x * x;
                 // doubled: every other sample a zero, the filter fills it in
                 up.push(f.push(x * 2.0));
@@ -662,6 +681,23 @@ fn mulaw_decode(u: u8) -> i16 {
     (if sign != 0 { -s } else { s }) as i16
 }
 
+/// How wide the range is that shares one mu-law code.
+fn mulaw_step(code: u8) -> f32 {
+    (8i32 << ((!code >> 4) & 7)) as f32
+}
+
+/// Where in the range of its code a sample lies, in sixteenths.
+fn fine_encode(s: i16, code: u8) -> u8 {
+    let off = (s as f32).abs() - (mulaw_decode(code) as f32).abs();
+    ((off / mulaw_step(code) + 0.5) * 16.0).clamp(0.0, 15.0) as u8
+}
+
+fn fine_decode(code: u8, rest: u8) -> f32 {
+    let size = (mulaw_decode(code) as f32).abs() + ((rest as f32 + 0.5) / 16.0 - 0.5) * mulaw_step(code);
+    // code bit 7 is the inverted sign
+    if code & 0x80 == 0 { -size } else { size }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -728,6 +764,26 @@ mod tests {
         let last = heard.iter().rposition(|s| *s > 0.0).unwrap();
         assert_eq!(first, CUSHION);
         assert!(heard[first..last].iter().all(|s| *s == 0.5));
+    }
+
+    #[test]
+    fn the_fine_half_makes_the_voice_sixteen_times_cleaner() {
+        let noise = |fine: bool| {
+            let (mut err, mut sig) = (0.0f64, 0.0f64);
+            for i in 0..4800 {
+                let s = ((i as f32 * 0.031).sin() * 9000.0) as i16;
+                let c = mulaw_encode(s);
+                let d = if fine { fine_decode(c, fine_encode(s, c)) } else { mulaw_decode(c) as f32 };
+                err += (d as f64 - s as f64).powi(2);
+                sig += (s as f64).powi(2);
+            }
+            10.0 * (sig / err).log10()
+        };
+        assert!(noise(true) > noise(false) + 20.0, "{} {}", noise(true), noise(false));
+        for s in [-32000i16, -500, -1, 0, 1, 77, 32000] {
+            let c = mulaw_encode(s);
+            assert!((fine_decode(c, fine_encode(s, c)) - s as f32).abs() <= (s as f32).abs() / 256.0 + 1.0, "{s}");
+        }
     }
 
     #[test]

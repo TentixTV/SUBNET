@@ -2554,8 +2554,7 @@ fn draft_picture(ui: &AppWindow, app: &mut App, which: &str, bytes: Vec<u8>) {
     }
 }
 
-/// Asks for a picture file, then hands it on. On a Mac the dialog must not open while the
-/// window is busy with the click, or it never shows: there it opens a moment later.
+/// Asks for a picture file, then hands it on.
 fn pick_picture(ui: &AppWindow, title: &str, then: impl FnOnce(&AppWindow, &mut App, PathBuf) + 'static) {
     let w = ui.as_weak();
     let give = move |file: PathBuf| {
@@ -2569,31 +2568,35 @@ fn pick_picture(ui: &AppWindow, title: &str, then: impl FnOnce(&AppWindow, &mut 
 const PICTURES: &[&str] = &["png", "jpg", "jpeg", "webp", "gif"];
 
 /// Asks for a file. On a Mac this must not happen while the window is still busy with the click:
-/// a dialog that opens inside it brings the app down.
+/// the dialog sends new events into it, and that brings the app down.
 fn pick_file(title: &str, kind: &str, ends: &[&str], then: impl FnOnce(PathBuf) + 'static) {
-    #[cfg(target_os = "macos")]
-    {
-        let mut ask = rfd::AsyncFileDialog::new().set_title(title);
-        if !ends.is_empty() {
-            ask = ask.add_filter(kind, ends);
-        }
-        let ask = ask.pick_file();
-        let _ = slint::spawn_local(async move {
-            if let Some(f) = ask.await {
-                then(f.path().to_path_buf());
-            }
-        });
+    let mut ask = rfd::FileDialog::new().set_title(title);
+    if !ends.is_empty() {
+        ask = ask.add_filter(kind, ends);
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let mut ask = rfd::FileDialog::new().set_title(title);
-        if !ends.is_empty() {
-            ask = ask.add_filter(kind, ends);
-        }
+    let go = move || {
         if let Some(f) = ask.pick_file() {
             then(f);
         }
-    }
+    };
+    #[cfg(target_os = "macos")]
+    after_click(go);
+    #[cfg(not(target_os = "macos"))]
+    go();
+}
+
+/// Runs `f` on the main thread between two events, when the window is done with the current one.
+/// A timer is not enough: those run inside the window's own event handling.
+#[cfg(target_os = "macos")]
+fn after_click(f: impl FnOnce() + 'static) {
+    thread_local!(static WAITING: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) });
+    WAITING.with(|w| w.borrow_mut().push(Box::new(f)));
+    dispatch2::DispatchQueue::main().exec_async(|| {
+        let next = WAITING.with(|w| w.borrow_mut().pop());
+        if let Some(f) = next {
+            f();
+        }
+    });
 }
 
 /// How big a picture in a message may be.
@@ -8133,6 +8136,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 ]));
                 show_news(&ui);
             }
+            // a file dialog from inside an event, for the start test on the Mac
+            "pick" => pick_file("Bild wählen", "Bilder", PICTURES, |_| {}),
             "show-update" => g.set_update_ready("v0.4.999".into()),
             "show-scratch" => {
                 g.set_scratch_from("Von t3x".into());

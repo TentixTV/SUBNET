@@ -6170,7 +6170,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-core"
-version = "0.4.40"
+version = "0.4.41"
 dependencies = [
  "argon2",
  "rand_core 0.6.4",
@@ -6182,7 +6182,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-installer"
-version = "0.4.40"
+version = "0.4.41"
 dependencies = [
  "embed-resource",
  "slint",
@@ -6191,12 +6191,13 @@ dependencies = [
 
 [[package]]
 name = "subnet-native"
-version = "0.4.40"
+version = "0.4.41"
 dependencies = [
  "arboard",
  "base64 0.22.1",
  "chacha20poly1305",
  "chrono",
+ "dispatch2",
  "ed25519-dalek",
  "embed-resource",
  "gif 0.13.3",
@@ -6225,7 +6226,7 @@ dependencies = [
 
 [[package]]
 name = "subnet-server"
-version = "0.4.40"
+version = "0.4.41"
 dependencies = [
  "argon2",
  "axum",

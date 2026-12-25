@@ -157,6 +157,15 @@ fn build<T: SizedSample + Copy + 'static>(device: &cpal::Device, config: &cpal::
         .map_err(|e| e.to_string())
 }
 
+/// How many 10 ms frames the voice waits for the gate.
+const LOOKAHEAD: usize = 2;
+
+/// Leaves everything up to 0.8 as it is and bends louder peaks softly below 1 instead of cutting them.
+pub fn soft_limit(x: f32) -> f32 {
+    let a = x.abs();
+    if a <= 0.8 { x } else { (0.8 + 0.2 * ((a - 0.8) / 0.2).tanh()).copysign(x) }
+}
+
 /// Meter value from an RMS level: -60 dBFS is empty, 0 dBFS full.
 fn meter(rms: f32) -> f32 {
     let db = 20.0 * rms.max(1e-6).log10();
@@ -172,8 +181,10 @@ struct Chain {
     acc: f32,
     acc_n: usize,
     frame: Vec<f32>,
-    denoise: [Box<DenoiseState<'static>>; 2],
-    out: [Vec<f32>; 2],
+    denoise: Box<DenoiseState<'static>>,
+    out: Vec<f32>,
+    /// The last frames on their way out: the gate hears a word before it has to open for it.
+    late: VecDeque<Vec<f32>>,
     gate: f32,
     hold: u32,
     agc: f32,
@@ -196,8 +207,9 @@ impl Chain {
             acc: 0.0,
             acc_n: 0,
             frame: Vec::with_capacity(FRAME),
-            denoise: [DenoiseState::new(), DenoiseState::new()],
-            out: [vec![0.0; FRAME], vec![0.0; FRAME]],
+            denoise: DenoiseState::new(),
+            out: vec![0.0; FRAME],
+            late: VecDeque::from(vec![vec![0.0; FRAME]; LOOKAHEAD]),
             gate: 0.0,
             hold: 0,
             agc: 1.0,
@@ -244,21 +256,17 @@ impl Chain {
         let mut vad = 0.0;
         let mut buf = input;
         if mode >= 1 {
-            vad = self.denoise[0].process_frame(&mut self.out[0], &buf);
-            buf.copy_from_slice(&self.out[0]);
-        }
-        if mode >= 2 {
-            // a second pass catches what the first one left: fans, keyboards, hum
-            let v2 = self.denoise[1].process_frame(&mut self.out[1], &buf);
-            buf.copy_from_slice(&self.out[1]);
-            vad = f32::max(vad, v2);
+            // one pass only: a second one takes parts of the voice with it and sounds like a robot
+            vad = self.denoise.process_frame(&mut self.out, &buf);
+            buf.copy_from_slice(&self.out);
         }
         let rms = (buf.iter().map(|s| s * s).sum::<f32>() / FRAME as f32).sqrt() / 32768.0;
 
         // voice gate: by voice detection (auto) or by a loudness threshold
         let open = if p.auto_gate.load(Ordering::Relaxed) {
             if mode >= 1 {
-                vad > if mode >= 2 { 0.6 } else { 0.45 }
+                // once open, quiet ends of words keep it open
+                vad > if self.hold > 0 { 0.25 } else if mode >= 2 { 0.6 } else { 0.45 }
             } else {
                 rms > 0.012
             }
@@ -267,28 +275,33 @@ impl Chain {
             20.0 * rms.max(1e-6).log10() > db
         };
         if open {
-            self.hold = 20; // 200 ms hold so word endings are not cut
+            self.hold = 30; // 300 ms hold so word endings are not cut
         } else if self.hold > 0 {
             self.hold -= 1;
         }
         let target = if self.hold > 0 { 1.0 } else { 0.0 };
         let from = self.gate;
         // fast attack, soft release
-        self.gate = if target > from { (from + 0.5).min(1.0) } else { (from - 0.12).max(0.0) };
+        self.gate = if target > from { (from + 0.5).min(1.0) } else { (from - 0.08).max(0.0) };
 
         // automatic gain towards -20 dBFS while speaking
         let agc_on = p.agc.load(Ordering::Relaxed);
-        if agc_on && self.hold > 0 && rms > 1e-4 {
+        let agc_from = self.agc;
+        if agc_on && open && rms > 0.003 {
             let want = (0.1 / rms).clamp(0.5, 4.0);
-            self.agc += (want - self.agc) * 0.05;
+            // down quickly when it gets loud, up slowly, so it does not pump
+            self.agc += (want - self.agc) * if want < self.agc { 0.08 } else { 0.015 };
         } else if !agc_on {
             self.agc = 1.0;
         }
+        self.late.push_back(buf);
+        let mut buf = self.late.pop_front().unwrap_or_default();
         let n = buf.len() as f32;
         let (gate, agc) = (self.gate, self.agc);
         for (i, s) in buf.iter_mut().enumerate() {
-            let g = from + (gate - from) * (i as f32 / n);
-            *s = (*s / 32768.0 * g * agc).clamp(-1.0, 1.0);
+            // both move from sample to sample: a jump at the start of a frame would crackle
+            let k = i as f32 / n;
+            *s = soft_limit(*s / 32768.0 * (from + (gate - from) * k) * (agc_from + (agc - agc_from) * k));
         }
         let clean = (buf.iter().map(|s| s * s).sum::<f32>() / n).sqrt();
         store(&self.meter.clean, meter(clean));
@@ -323,7 +336,7 @@ impl Speaker {
             None => DeviceSinkBuilder::open_default_sink().ok(),
         }?;
         sink.log_on_drop(false);
-        sink.mixer().add(Remote { queue, volume });
+        sink.mixer().add(Remote { queue, volume, last: 0.0 });
         Some(Self { _sink: sink })
     }
 }
@@ -331,13 +344,15 @@ impl Speaker {
 struct Remote {
     queue: Arc<Mutex<VecDeque<f32>>>,
     volume: Arc<AtomicU32>,
+    last: f32,
 }
 
 impl Iterator for Remote {
     type Item = rodio::Sample;
     fn next(&mut self) -> Option<rodio::Sample> {
-        let s = self.queue.lock().ok().and_then(|mut q| q.pop_front()).unwrap_or(0.0);
-        Some((s * load(&self.volume)) as rodio::Sample)
+        // a gap in the net fades out instead of ending with a click
+        self.last = self.queue.lock().ok().and_then(|mut q| q.pop_front()).unwrap_or(self.last * 0.995);
+        Some(soft_limit(self.last * load(&self.volume)) as rodio::Sample)
     }
 }
 
@@ -382,5 +397,50 @@ impl Source for Playback {
     }
     fn total_duration(&self) -> Option<Duration> {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A tone through the chain without noise suppression, as the other side gets it.
+    fn heard(loud: impl Fn(usize) -> f32) -> Vec<f32> {
+        let params = Arc::new(Params {
+            noise: AtomicU8::new(0),
+            auto_gate: AtomicBool::new(true),
+            sensitivity: AtomicU32::new(0),
+            agc: AtomicBool::new(true),
+            gain: AtomicU32::new(1f32.to_bits()),
+            out_gain: AtomicU32::new(1f32.to_bits()),
+        });
+        let meter = Arc::new(Meter { raw: AtomicU32::new(0), clean: AtomicU32::new(0), voice: AtomicBool::new(false) });
+        let out = Arc::new(Mutex::new(Vec::new()));
+        let mut c = Chain::new(RATE, 1, params, meter, None);
+        let o = out.clone();
+        c.tap = Some(Box::new(move |f| o.lock().unwrap().extend_from_slice(f)));
+        c.push((0..RATE as usize).map(|i| loud(i) * (i as f32 * 300.0 * std::f32::consts::TAU / RATE as f32).sin()));
+        let v = out.lock().unwrap().clone();
+        v
+    }
+
+    #[test]
+    fn the_start_of_a_word_is_not_cut() {
+        // silence, then a voice from the 20th frame on
+        let v = heard(|i| if i < 20 * FRAME { 0.0 } else { 0.1 });
+        let first = &v[(20 + LOOKAHEAD) * FRAME..(21 + LOOKAHEAD) * FRAME];
+        let peak = first.iter().fold(0.0f32, |a, s| a.max(s.abs()));
+        assert!(peak > 0.08, "{peak}");
+    }
+
+    #[test]
+    fn the_level_never_jumps_or_clips() {
+        // from quiet to very loud: the steepest step of a 300 Hz tone at full level is 0.04
+        let v = heard(|i| if i < 24_000 { 0.02 } else { 0.95 });
+        let step = v[..24_000].windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+        assert!(step < 0.008, "{step}");
+        assert!(v.iter().all(|s| s.abs() <= 1.0));
+        assert_eq!(soft_limit(0.5), 0.5);
+        assert!(soft_limit(-3.0) > -1.001 && soft_limit(-3.0) < -0.95);
     }
 }

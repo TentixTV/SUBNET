@@ -621,8 +621,8 @@ component VoicePage inherits VerticalLayout {
         sid: "v-noise"; prev: "v-test"; title: "Rauschunterdrückung";
         hint: "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC.";
         Card {
-            RadioRow { on: Ui.s-noise == "strong"; title: "Stark"; desc: "Zwei Durchgänge und ein Sprach-Gate. Fast nur noch deine Stimme kommt durch."; clicked => { Ui.set-text("noise_suppression", "strong"); } }
-            RadioRow { on: Ui.s-noise == "standard"; title: "Standard"; desc: "Ein Durchgang. Natürlicher Klang, leises Rauschen bleibt."; clicked => { Ui.set-text("noise_suppression", "standard"); } }
+            RadioRow { on: Ui.s-noise == "strong"; title: "Stark"; desc: "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."; clicked => { Ui.set-text("noise_suppression", "strong"); } }
+            RadioRow { on: Ui.s-noise == "standard"; title: "Standard"; desc: "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."; clicked => { Ui.set-text("noise_suppression", "standard"); } }
             RadioRow { on: Ui.s-noise == "off"; title: "Aus"; desc: "Dein Mikrofon so, wie es ist. Gut für Musik."; clicked => { Ui.set-text("noise_suppression", "off"); } }
         }
     }

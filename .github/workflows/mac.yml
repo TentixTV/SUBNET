@@ -60,7 +60,21 @@ jobs:
           sleep 20
           if ! kill -0 $pid; then tail -5 run.txt | sed 's/^/::error::/'; exit 1; fi
           kill $pid
+          # opens a file dialog from inside an event, which used to end the app
+          SUBNET_NO_INTRO=1 SUBNET_STEPS="w:3000;dev:pick;w:60000" SUBNET_UPDATE_URL= SUBNET_SERVER=http://127.0.0.1:9 /tmp/subnet/SUBNET.app/Contents/MacOS/SUBNET > pick.txt 2>&1 &
+          pid=$!
+          sleep 15
+          screencapture -x dialog.png || true
+          if ! kill -0 $pid; then tail -5 pick.txt | sed 's/^/::error::/'; exit 1; fi
+          kill $pid
           echo "::notice::SUBNET.dmg $(du -h target/mac/SUBNET.dmg | cut -f1), starts"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dialog
+          path: dialog.png
+          retention-days: 3
+          if-no-files-found: ignore
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

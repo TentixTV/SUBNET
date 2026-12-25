@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-46-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-47-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.041**](docs/changelog/v0.4.041.md) | 25.12.2026 | Klarere Anrufe |
 | klein | [**v0.4.040**](docs/changelog/v0.4.040.md) | 25.12.2026 | Banner und Licht in Bewegung |
 | klein | [**v0.4.039**](docs/changelog/v0.4.039.md) | 25.12.2026 | Aufgeräumt und abgesichert |
 | klein | [**v0.4.038**](docs/changelog/v0.4.038.md) | 22.12.2026 | Licht, Ränge und Codes für alle |
@@ -160,6 +161,20 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.041](docs/changelog/v0.4.041.md)
+
+### Klarere Anrufe
+- Deine Stimme klingt **natürlicher**: Die Rauschunterdrückung läuft nur noch einmal. Der zweite Durchgang hat Teile der Stimme mitgenommen und roboterhaft geklungen.
+- Der **Anfang von Wörtern** wird nicht mehr abgeschnitten, und leise Wortenden bleiben hörbar.
+- Kein Knacksen mehr, wenn die Lautstärke angepasst wird oder die Verbindung kurz hakt. Laute Stimmen verzerren nicht mehr.
+- Die Übertragung ist **viel feiner**, das leise Rauschen hinter der Stimme ist weg. Dafür müssen beide mindestens diese Version haben, mit älteren klappt der Anruf wie bisher.
+
+### Mac
+- Beim **Hochladen eines Bildes** öffnet sich das Dateifenster jetzt erst, wenn der Klick fertig ist. Vorher konnte SUBNET dabei abstürzen.
+
+### Ambiente-Licht
+- Dunkle Stellen im Banner werfen kein graues Licht mehr, nur die Farben leuchten.
 
 ## [v0.4.040](docs/changelog/v0.4.040.md)
 

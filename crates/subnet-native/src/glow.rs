@@ -37,8 +37,9 @@ fn mask() -> Vec<f32> {
 
 /// The colour of each column, taken from the upper two thirds of the picture. What is close to
 /// the rim and what is colourful counts most, so something moving there shows in the light.
-fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
-    let mut out = [[0.0; 3]; COLS];
+/// The fourth value is how strong it shines, 0 to 1: dark spots stay nearly dark.
+fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 4]; COLS] {
+    let mut out = [[0.0; 4]; COLS];
     let rows = (h * 2 / 3).max(1);
     for (c, o) in out.iter_mut().enumerate() {
         let mut n = 0.0;
@@ -55,14 +56,15 @@ fn columns(px: &[Rgba8Pixel], w: usize, h: usize) -> [[f32; 3]; COLS] {
             }
         }
         if n > 0.0 {
-            o.iter_mut().for_each(|v| *v /= n);
+            o[..3].iter_mut().for_each(|v| *v /= n);
         }
         // light is purer than the picture it comes from, and a dark one still shines a little
         let mean = (o[0] + o[1] + o[2]) / 3.0;
-        o.iter_mut().for_each(|v| *v = (mean + (*v - mean) * 1.35).clamp(0.0, 255.0));
+        o[..3].iter_mut().for_each(|v| *v = (mean + (*v - mean) * 1.35).clamp(0.0, 255.0));
         let top = o[0].max(o[1]).max(o[2]);
+        o[3] = 0.15 + 0.85 * (top / 120.0).min(1.0);
         if top > 1.0 && top < 120.0 {
-            o.iter_mut().for_each(|v| *v *= 120.0 / top);
+            o[..3].iter_mut().for_each(|v| *v *= 120.0 / top);
         }
     }
     // light has no hard edges: neighbours run into each other
@@ -109,8 +111,9 @@ fn light(img: &Image, m: &[f32], power: f32) -> Option<Image> {
         let (i, f) = (at as usize, at.fract());
         let (a, b) = (cols[i], cols[(i + 1).min(COLS - 1)]);
         let c = [0, 1, 2].map(|k| (a[k] + (b[k] - a[k]) * f) as u8);
+        let lit = (a[3] + (b[3] - a[3]) * f) * power;
         for y in 0..H {
-            px[y * W + x] = Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: (m[y * W + x] * power * 255.0) as u8 };
+            px[y * W + x] = Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: (m[y * W + x] * lit * 255.0) as u8 };
         }
     }
     Some(Image::from_rgba8(buf))
