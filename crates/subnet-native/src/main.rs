@@ -4707,13 +4707,17 @@ fn main() -> Result<(), slint::PlatformError> {
                             Ok(acc) => {
                                 net::save_token(&app.dir, &acc.id, &tok);
                                 sign_in(&ui, &mut app, acc, remember);
+                                ui.global::<Ui>().set_film_open(true);
                             }
                             Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
                         },
                         Err(net::NetError::Said(_, msg)) => ui.set_auth_error(msg.into()),
                         // no connection: the account starts on this PC and moves to the server later
                         Err(net::NetError::Offline) => match app.accounts.create_with_email(&user, &name, &email, &pass) {
-                            Ok(acc) => sign_in(&ui, &mut app, acc, remember),
+                            Ok(acc) => {
+                                sign_in(&ui, &mut app, acc, remember);
+                                ui.global::<Ui>().set_film_open(true);
+                            }
                             Err(e) => ui.set_auth_error(auth_error(e.code()).into()),
                         },
                     }
@@ -8107,6 +8111,12 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_legal_id((*key).into());
         show_legal(&g, key, text);
     });
+    on!(ui, app, on_film_sound, |_ui, app, on| {
+        match app.data().map(|d| d.settings).filter(|s| on && s.ui_sounds) {
+            Some(s) => app.sound.film(s.sound_volume),
+            None => app.sound.film_stop(),
+        }
+    });
     on!(ui, app, on_dev_action, |ui, app, what| {
         let g = ui.global::<Ui>();
         match what.as_str() {
@@ -8138,6 +8148,9 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             // a file dialog from inside an event, for the start test on the Mac
             "pick" => pick_file("Bild wählen", "Bilder", PICTURES, |_| {}),
+            // "film" and "tour:3", for pictures of them
+            "film" => g.set_film_open(true),
+            t if t.starts_with("tour:") => g.set_tour_step(t[5..].parse().unwrap_or(0)),
             "show-update" => g.set_update_ready("v0.4.999".into()),
             "show-scratch" => {
                 g.set_scratch_from("Von t3x".into());

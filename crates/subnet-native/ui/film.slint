@@ -1,0 +1,338 @@
+// The welcome film after creating an account, and the short tour through the app that follows.
+// One clock drives everything; scripts/sound/render-film.mjs uses the same times for the music.
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Btn, Avatar } from "widgets.slint";
+import { AppIcon } from "marks.slint";
+import { StarSky } from "sky.slint";
+import { Pippa } from "pippa.slint";
+import { BadgeIcon } from "badge.slint";
+import { NameText } from "namefx.slint";
+import { Ui } from "state.slint";
+
+global Cut {
+    public pure function part(t: float, from: float, len: float) -> float { max(0, min(1, (t - from) / len)) }
+    // fast in, soft out
+    public pure function up(t: float, from: float, len: float) -> float { 1 - Math.pow(1 - part(t, from, len), 3) }
+    // runs a little over its place and comes back
+    public pure function pop(t: float, from: float) -> float {
+        1 + 2.7 * Math.pow(part(t, from, 0.5) - 1, 3) + 1.7 * Math.pow(part(t, from, 0.5) - 1, 2)
+    }
+}
+
+// One scene: the camera comes closer all the time and flies through it at the end.
+component Shot inherits Rectangle {
+    in property <float> t;
+    in property <float> from;
+    in property <float> to;
+    in property <float> fit: 1;
+    in property <string> line;
+    property <float> leave: Math.pow(Cut.part(t, to - 0.5, 0.9), 2);
+    opacity: Cut.part(t, from, 0.7) * (1 - leave);
+    stage := Rectangle {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2 - 50px * fit;
+        width: 900px;
+        height: 480px;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        transform-scale: fit * (0.82 + 0.14 * Cut.up(t, from, 1.4) + 0.07 * Cut.part(t, from, to - from) + 0.9 * leave);
+        @children
+    }
+    Text {
+        y: root.height / 2 + 230px * fit + 24px * (1 - Cut.up(t, from + 0.5, 0.9));
+        width: root.width;
+        text: line;
+        color: white;
+        opacity: Cut.part(t, from + 0.5, 0.7);
+        font-family: Theme.display;
+        font-size: 34px * fit;
+        font-weight: 700;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+}
+
+component Pane inherits Rectangle {
+    border-radius: 18px;
+    background: Theme.main;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    drop-shadow-blur: 60px;
+    drop-shadow-color: #7c4dff50;
+    clip: true;
+}
+
+export component FilmShow inherits Rectangle {
+    property <duration> start;
+    property <bool> started;
+    property <bool> closing;
+    property <float> t: Theme.calm ? 99 : started ? (animation-tick() - start) / 1s : 0;
+    property <float> fit: max(0.6, min(1.7, min(root.width / 1080px, root.height / 720px)));
+
+    function close(tour: bool) {
+        if closing { return; }
+        closing = true;
+        Ui.film-sound(false);
+        Ui.tour-step = tour ? 1 : 0;
+        if tour { Ui.go-home("friends"); }
+        Ui.film-open = false;
+    }
+
+    // the clock starts once the big window is on screen
+    Timer { interval: 250ms; running: !started; triggered => { start = animation-tick(); started = true; if !Theme.calm { Ui.film-sound(true); } } }
+
+    background: #0a0716;
+    TouchArea { }
+    Rectangle { background: @radial-gradient(circle, #33206e 0%, #0a071600 70%); }
+    StarSky { clock: t * 1000; zoom: min(0.9, t / 45); calm: Theme.calm; }
+
+    // ---- 0 to 6: hello
+    if t < 6.4: Shot {
+        width: root.width; height: root.height; t: root.t; from: 0.6; to: 6; fit: root.fit;
+        Pippa { x: 350px; y: 60px + 260px * (1 - Cut.up(root.t, 0.8, 1.6)); size: 200px; mood: root.t > 2.2 ? "hallo" : ""; }
+        Text {
+            y: 300px; width: parent.width; text: "Hallo, " + Ui.display-name + "!"; color: white; opacity: Cut.part(root.t, 1.9, 0.8);
+            font-family: Theme.display; font-size: 58px; font-weight: 800; horizontal-alignment: center; overflow: elide;
+        }
+        Text {
+            y: 384px; width: parent.width; text: "Schön, dass du da bist."; color: #cfc4f2; opacity: Cut.part(root.t, 3, 0.8);
+            font-size: 26px; font-weight: 600; horizontal-alignment: center;
+        }
+    }
+
+    // ---- 6 to 14: chat
+    if t > 5.8 && t < 14.4: Shot {
+        width: root.width; height: root.height; t: root.t; from: 6; to: 14; fit: root.fit;
+        line: "Schreib mit deinen Leuten.";
+        Pane {
+            x: 130px; width: 640px; height: 480px;
+            Rectangle {
+                y: 0; height: 52px; background: Theme.raised;
+                Icon { x: 20px; d: Icons.hash; size: 20px; tint: Theme.mist; }
+                Text { x: 48px; text: "allgemein"; color: Theme.starlight; font-size: 17px; font-weight: 700; }
+            }
+            for m[i] in [
+                { at: 7.0, name: "Luna", text: "Heute Abend zocken?", tone: #ff5fa2 },
+                { at: 8.3, name: "Milo", text: "Bin dabei! Um acht?", tone: #3fa7ff },
+                { at: 9.5, name: "Juno", text: "Ich bring Snacks mit", tone: #ffb347 },
+                { at: 10.7, name: "Luna", text: "Perfekt, bis gleich!", tone: #ff5fa2 },
+            ]: Rectangle {
+                x: 22px + 50px * (1 - Cut.up(root.t, m.at, 0.5));
+                y: 72px + i * 74px;
+                width: 560px; height: 62px;
+                opacity: Cut.part(root.t, m.at, 0.25);
+                Avatar { x: 0; y: 8px; size: 44px; name: Ui.user-initials(m.name); accent: m.tone; }
+                Text { x: 60px; y: 6px; text: m.name; color: m.tone.brighter(20%); font-size: 16px; font-weight: 800; }
+                Text { x: 60px; y: 30px; text: m.text; color: Theme.starlight; font-size: 18px; }
+            }
+            Pippa { x: 440px; y: 292px + 190px * (1 - Cut.pop(root.t, 11.9)); size: 170px; mood: "party"; }
+        }
+    }
+
+    // ---- 14 to 23: your own server
+    if t > 13.8 && t < 23.4: Shot {
+        width: root.width; height: root.height; t: root.t; from: 14; to: 23; fit: root.fit;
+        line: "Bau dir deinen eigenen Server.";
+        Pane {
+            x: 100px; width: 700px; height: 480px;
+            Rectangle {
+                x: 0; width: 92px; background: Theme.rail;
+                AppIcon { x: 22px; y: 22px; size: 48px; }
+                Rectangle { x: 28px; y: 86px; width: 36px; height: 2px; background: Theme.line-strong; }
+                Rectangle {
+                    property <float> p: Cut.pop(root.t, 16);
+                    x: 20px; y: 104px; width: 52px; height: 52px; border-radius: 26px - 9px * min(1, p);
+                    transform-origin: { x: 26px, y: 26px };
+                    transform-scale: root.t < 16 ? 1 : 0.6 + 0.4 * p;
+                    background: root.t < 16 ? Theme.raised : #7c4dff;
+                    drop-shadow-blur: root.t < 16 ? 0px : 24px;
+                    drop-shadow-color: #7c4dff90;
+                    Icon { d: root.t < 16 ? Icons.plus : Icons.rocket; size: 26px; tint: root.t < 16 ? #23d18b : white; }
+                }
+                // a ring of light when it appears
+                if root.t > 16 && root.t < 17.2: Rectangle {
+                    property <length> r: 26px + 120px * Cut.up(root.t, 16, 1.1);
+                    x: 46px - r; y: 130px - r; width: 2 * r; height: 2 * r; border-radius: r;
+                    border-width: 3px; border-color: #b79bff; opacity: 1 - Cut.part(root.t, 16, 1.1);
+                }
+            }
+            Rectangle {
+                x: 92px; width: 240px; background: Theme.side;
+                Text {
+                    x: 20px; y: 24px; text: "Mein Server"; color: Theme.starlight; opacity: Cut.part(root.t, 16.4, 0.4);
+                    font-family: Theme.display; font-size: 20px; font-weight: 700;
+                }
+                for c[i] in [
+                    { icon: Icons.hash, name: "allgemein" }, { icon: Icons.image, name: "bilder" }, { icon: Icons.gamepad, name: "zocken" },
+                    { icon: Icons.speaker, name: "Quatschen" }, { icon: Icons.speaker, name: "Musik" },
+                ]: Rectangle {
+                    property <float> p: Cut.up(root.t, 17 + i * 0.4, 0.45);
+                    x: 14px - 60px * (1 - p); y: 76px + i * 48px; width: 212px; height: 40px; border-radius: 9px;
+                    background: i == 0 ? Theme.active : transparent; opacity: p;
+                    Icon { x: 12px; d: c.icon; size: 19px; tint: Theme.mist; }
+                    Text { x: 42px; text: c.name; color: Theme.starlight; font-size: 17px; font-weight: 600; }
+                }
+            }
+            for m[i] in [{ n: "Luna", c: #ff5fa2 }, { n: "Milo", c: #3fa7ff }, { n: "Juno", c: #ffb347 }]: Rectangle {
+                property <float> p: Cut.up(root.t, 19.4 + i * 0.6, 0.6);
+                x: 356px + 80px * (1 - p); y: 90px + i * 92px; width: 316px; height: 74px; border-radius: 14px; background: Theme.raised; opacity: p;
+                Avatar { x: 14px; size: 46px; name: Ui.user-initials(m.n); accent: m.c; }
+                Text { x: 76px; y: 14px; text: m.n; color: Theme.starlight; font-size: 18px; font-weight: 700; }
+                Text { x: 76px; y: 39px; text: "ist beigetreten"; color: Theme.mist; font-size: 15px; }
+            }
+        }
+    }
+
+    // ---- 23 to 30: talking
+    if t > 22.8 && t < 30.4: Shot {
+        width: root.width; height: root.height; t: root.t; from: 23; to: 30; fit: root.fit;
+        line: "Rede, als säßt ihr nebeneinander.";
+        for m[i] in [{ n: "Luna", c: #ff5fa2, at: 24.0 }, { n: "Milo", c: #3fa7ff, at: 24.7 }, { n: "Juno", c: #ffb347, at: 25.4 }, { n: Ui.display-name, c: #7c4dff, at: 26.1 }]: Rectangle {
+            property <float> p: Cut.pop(root.t, m.at);
+            // everyone speaks in turn
+            property <float> loud: max(0, Math.sin((root.t * 0.55 - i * 0.25) * 360deg)) * (0.65 + 0.35 * Math.sin(root.t * 2100deg));
+            x: 90px + Math.mod(i, 2) * 370px; y: Math.floor(i / 2) * 246px; width: 350px; height: 226px; border-radius: 22px;
+            transform-origin: { x: self.width / 2, y: self.height / 2 };
+            transform-scale: 0.7 + 0.3 * p; opacity: Cut.part(root.t, m.at, 0.3);
+            background: @linear-gradient(150deg, m.c.darker(40%) 0%, m.c.darker(75%) 100%);
+            border-width: 3px; border-color: #23d18b.with-alpha(min(1, loud * 1.6));
+            Rectangle {
+                property <length> r: 52px + 22px * loud;
+                x: 175px - r; y: 96px - r; width: 2 * r; height: 2 * r; border-radius: r; background: m.c.with-alpha(0.35);
+            }
+            Avatar { x: 127px; y: 48px; size: 96px; name: Ui.user-initials(m.n); accent: m.c; ring: transparent; has-image: i == 3 && Ui.has-avatar; image: Ui.avatar; }
+            Text { x: 16px; y: 176px; width: 318px; text: m.n; color: white; font-size: 19px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
+        }
+    }
+
+    // ---- 30 to 36: your profile
+    if t > 29.8 && t < 36.4: Shot {
+        width: root.width; height: root.height; t: root.t; from: 30; to: 36; fit: root.fit;
+        line: "Und sei ganz du.";
+        Pane {
+            property <int> look: root.t < 32.2 ? 0 : root.t < 33.4 ? 1 : root.t < 34.6 ? 2 : 3;
+            property <color> a: [#7c4dff, #ff5fa2, #3dfcd8, #ffd84a][look];
+            property <color> b: [#b44cf2, #ffb347, #3d7bff, #ff6a3d][look];
+            x: 250px; width: 400px; height: 480px;
+            animate a, b { duration: 500ms; easing: ease-out; }
+            Rectangle { y: 0; height: 170px; background: @linear-gradient(120deg, a 0%, b 100%); }
+            Avatar { x: 26px; y: 112px; size: 112px; name: Ui.initials; accent: a; ring: Theme.main; has-image: Ui.has-avatar; image: Ui.avatar; }
+            NameText {
+                x: 28px; y: 246px; width: 344px; text: Ui.display-name; font-family: Theme.display; font-size: 34px; font-weight: 800; overflow: elide;
+                fx: ["", "gradient", "neon", "pop"][look]; c1: a; c2: b;
+            }
+            Text { x: 28px; y: 300px; text: "Dein Bild, dein Banner, dein Stil."; color: Theme.mist; font-size: 18px; }
+            for id[i] in ["alpha", "supporter", "verified", "partner"]: Rectangle {
+                x: 28px + i * 68px; y: 352px; width: 56px; height: 56px;
+                transform-origin: { x: 28px, y: 28px };
+                transform-scale: Cut.pop(root.t, 31 + i * 1.2);
+                BadgeIcon { x: 0; y: 0; size: 56px; id: id; live: true; }
+            }
+        }
+    }
+
+    // ---- from 36: home
+    if t > 35.8: Rectangle {
+        opacity: Cut.part(root.t, 36, 0.35);
+        Rectangle {
+            property <length> r: root.fit * (120px + 700px * Cut.up(root.t, 36, 1.8));
+            x: root.width / 2 - r; y: root.height / 2 - 130px * root.fit - r; width: 2 * r; height: 2 * r; border-radius: r;
+            background: @radial-gradient(circle, #ffffff 0%, #b79bffaa 25%, #7c4dff00 70%);
+            opacity: 0.9 * (1 - Cut.up(root.t, 36, 1.8));
+        }
+        AppIcon {
+            size: 190px * root.fit * (0.6 + 0.4 * Cut.pop(root.t, 36));
+            x: (root.width - self.width) / 2; y: root.height / 2 - 130px * root.fit - self.height / 2;
+        }
+        Text {
+            y: root.height / 2 + 10px * root.fit; width: root.width; text: "Willkommen bei SUBNET"; color: white; opacity: Cut.part(root.t, 36.5, 0.7);
+            font-family: Theme.display; font-size: 50px * root.fit; font-weight: 800; horizontal-alignment: center;
+        }
+        Text {
+            y: root.height / 2 + 84px * root.fit; width: root.width; text: "Soll ich dir kurz alles zeigen?"; color: #cfc4f2; opacity: Cut.part(root.t, 37.4, 0.7);
+            font-size: 21px * root.fit; font-weight: 600; horizontal-alignment: center;
+        }
+        if root.t > 38: HorizontalLayout {
+            x: (root.width - self.preferred-width) / 2; y: root.height / 2 + 136px * root.fit; width: self.preferred-width; height: 44px;
+            spacing: 12px;
+            opacity: Cut.part(root.t, 38, 0.6);
+            Btn { height: 44px; pad: 26px; kind: "ghost"; text: "Ich kenn mich aus"; clicked => { root.close(false); } }
+            Btn { height: 44px; pad: 26px; text: "Zeig her!"; clicked => { root.close(true); } }
+        }
+    }
+
+    // black bars like in the cinema; they open at the end
+    for top in [true, false]: Rectangle {
+        height: root.height * 0.07 * (1 - Cut.up(root.t, 36, 1.2)) * Cut.up(root.t, 0, 1);
+        y: top ? 0px : root.height - self.height;
+        background: black;
+    }
+    if t < 36: Btn { x: root.width - self.width - 20px; y: root.height - self.height - 16px; width: self.preferred-width; kind: "ghost"; text: "Überspringen"; clicked => { start = animation-tick() - 36s; Ui.film-sound(false); } }
+}
+
+// The tour: everything is dimmed except the one place Pippa talks about.
+export component TourShow inherits Rectangle {
+    property <int> i: max(0, min(4, Ui.tour-step - 1));
+    property <{x: length, y: length, w: length, h: length}> hole: [
+        { x: 0px, y: 0px, w: 72px, h: root.height - 60px - Ui.dock-h },
+        { x: 78px, y: 6px, w: 242px, h: root.height - 76px - Ui.dock-h },
+        { x: 328px, y: 4px, w: root.width - 334px, h: 56px },
+        { x: 4px, y: root.height - 66px, w: 316px, h: 62px },
+        { x: root.width / 2 - 1px, y: root.height / 2, w: 0px, h: 0px },
+    ][i];
+    property <{title: string, text: string, mood: string}> say: [
+        { title: "Deine Server", text: "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei.", mood: "hallo" },
+        { title: "Chats und Bereiche", text: "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats.", mood: "cool" },
+        { title: "Freunde finden", text: "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen.", mood: "verliebt" },
+        { title: "Das bist du", text: "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen.", mood: "daumen" },
+        { title: "Fertig!", text: "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!", mood: "party" },
+    ][i];
+    property <length> hx: hole.x;
+    property <length> hy: hole.y;
+    property <length> hw: hole.w;
+    property <length> hh: hole.h;
+    animate hx, hy, hw, hh { duration: Theme.calm ? 0ms : 450ms; easing: cubic-bezier(0.3, 1.2, 0.4, 1); }
+
+    TouchArea { }
+    for r in [
+        { x: 0px, y: 0px, w: root.width, h: hy }, { x: 0px, y: hy + hh, w: root.width, h: root.height - hy - hh },
+        { x: 0px, y: hy, w: hx, h: hh }, { x: hx + hw, y: hy, w: root.width - hx - hw, h: hh },
+    ]: Rectangle { x: r.x; y: r.y; width: max(0px, r.w); height: max(0px, r.h); background: #05030cb8; }
+    if hw > 1px: Rectangle { x: hx; y: hy; width: hw; height: hh; border-radius: 12px; border-width: 2px; border-color: Theme.orbit; }
+
+    Rectangle {
+        x: i == 4 ? (root.width - self.width) / 2 : i == 2 ? hole.x + 40px : hole.x + hole.w + 24px;
+        y: i == 2 ? 84px : i == 3 ? root.height - self.height - 24px : (root.height - self.height) / 2;
+        width: 430px;
+        height: col.preferred-height;
+        border-radius: 18px;
+        background: Theme.float;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+        drop-shadow-blur: 40px;
+        drop-shadow-color: #00000090;
+        animate x, y { duration: Theme.calm ? 0ms : 450ms; easing: cubic-bezier(0.3, 1.2, 0.4, 1); }
+        col := VerticalLayout {
+            padding: 20px;
+            spacing: 16px;
+            HorizontalLayout {
+                spacing: 16px;
+                VerticalLayout { alignment: center; Pippa { size: 96px; mood: say.mood; } }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    Text { text: say.title; color: Theme.starlight; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                    Text { text: say.text; color: Theme.mist; font-size: 14.5px; wrap: word-wrap; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                Text { text: (i + 1) + " von 5"; color: Theme.mist; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                if i < 4: Btn { kind: "ghost"; text: "Beenden"; clicked => { Ui.tour-step = 0; } }
+                if i > 0 && i < 4: Btn { kind: "ghost"; text: "Zurück"; clicked => { Ui.tour-step -= 1; } }
+                Btn { text: i < 4 ? "Weiter" : "Los geht's"; clicked => { Ui.tour-step = i < 4 ? Ui.tour-step + 1 : 0; } }
+            }
+        }
+    }
+}

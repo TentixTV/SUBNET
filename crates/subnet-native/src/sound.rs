@@ -1,6 +1,9 @@
 //! Interface sounds, embedded in the EXE and played natively (WASAPI).
 
 use std::io::Cursor;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::Duration;
 
 use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Source};
 
@@ -11,6 +14,7 @@ const SOUNDS: &[(&str, &[u8])] = &[
     ("undeafen", include_bytes!("../../../assets/sounds/ui/undeafen.wav")),
     ("message", include_bytes!("../../../assets/sounds/ui/message.wav")),
     ("startup", include_bytes!("../../../assets/sounds/startup-nova.wav")),
+    ("film", include_bytes!("../../../assets/sounds/film.wav")),
     ("ring", include_bytes!("../../../assets/sounds/ui/ring.wav")),
     ("dial", include_bytes!("../../../assets/sounds/ui/dial.wav")),
     ("join", include_bytes!("../../../assets/sounds/ui/join.wav")),
@@ -25,6 +29,8 @@ const SOUNDS: &[(&str, &[u8])] = &[
 
 pub struct Sounds {
     stream: Option<MixerDeviceSink>,
+    /// set to end the film's music
+    quiet: std::cell::RefCell<Arc<AtomicBool>>,
 }
 
 impl Sounds {
@@ -33,7 +39,31 @@ impl Sounds {
             s.log_on_drop(false);
             s
         });
-        Self { stream }
+        Self { stream, quiet: Default::default() }
+    }
+
+    /// Starts the music of the welcome film; it fades out when `film_stop` is called.
+    pub fn film(&self, volume: f32) {
+        self.film_stop();
+        let quiet = Arc::new(AtomicBool::new(false));
+        *self.quiet.borrow_mut() = quiet.clone();
+        let (Some(stream), Some((_, bytes))) = (&self.stream, SOUNDS.iter().find(|(n, _)| *n == "film")) else { return };
+        let Ok(src) = Decoder::new(Cursor::new(*bytes)) else { return };
+        let mut left = 1.0f32;
+        let src = src.amplify(volume.clamp(0.0, 1.0) * 0.8).amplify(1.0).stoppable().periodic_access(Duration::from_millis(20), move |s| {
+            if quiet.load(Ordering::Relaxed) {
+                left -= 0.04;
+                s.inner_mut().set_factor(left.max(0.0));
+                if left <= 0.0 {
+                    s.stop();
+                }
+            }
+        });
+        stream.mixer().add(src);
+    }
+
+    pub fn film_stop(&self) {
+        self.quiet.borrow().store(true, Ordering::Relaxed);
     }
 
     /// Plays a sound at `volume` (0–1). No audio device: stays quiet.

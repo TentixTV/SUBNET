@@ -154,6 +154,10 @@ export global Ui {
     callback set-text(string, string);
     callback set-number(string, float);
     callback dev-action(string);
+    // the welcome film and the tour after it (0: none, else its step)
+    in-out property <bool> film-open;
+    in-out property <int> tour-step;
+    callback film-sound(bool);
     // profile editor draft
     in-out property <string> d-name;
     in-out property <string> d-bio;

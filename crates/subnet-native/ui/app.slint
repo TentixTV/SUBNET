@@ -4,6 +4,7 @@ import { ProfileView } from "profileview.slint";
 import { IncomingCall, CallPill } from "callview.slint";
 import { DeleteAsk } from "deleteask.slint";
 import { NoticeShow, ScratchShow, GiftShow, TeamOfferShow, BanShow } from "reward.slint";
+import { FilmShow, TourShow } from "film.slint";
 import { StreamPicker } from "dock.slint";
 import { NameStyleDialog } from "namestyle.slint";
 import { UserCard, AddToChatDialog } from "social.slint";
@@ -150,6 +151,11 @@ component DevPanel inherits Rectangle {
             Btn { kind: "ghost"; text: "Team-Angebot"; clicked => { Ui.dev-action("show-team"); Ui.devtools-open = false; } }
             Btn { kind: "ghost"; text: "Bann"; clicked => { Ui.dev-action("show-ban"); Ui.devtools-open = false; } }
         }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: "Einführungsfilm"; clicked => { Ui.film-open = true; Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: "Rundgang"; clicked => { Ui.go-home("friends"); Ui.tour-step = 1; Ui.devtools-open = false; } }
+        }
     }
 }
 
@@ -213,6 +219,8 @@ export component AppWindow inherits Window {
             if signed-in && e.modifiers.control && (e.text == "k" || e.text == "K") { Ui.filter-switch(""); Ui.overlay = Ui.overlay == "switcher" ? "" : "switcher"; return accept; }
             if signed-in && e.modifiers.control && e.text == "," { Ui.settings-section = "account"; Ui.overlay = "settings"; return accept; }
             if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
+            if e.text == Key.Escape && Ui.film-open { Ui.film-sound(false); Ui.film-open = false; return accept; }
+            if e.text == Key.Escape && Ui.tour-step > 0 { Ui.tour-step = 0; return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
             if e.text == Key.Escape && Ui.ctx-kind != "" { Ui.ctx-kind = ""; return accept; }
             if e.text == Key.Escape && Ui.dm-menu-open { Ui.dm-menu-open = false; return accept; }
@@ -399,6 +407,9 @@ export component AppWindow inherits Window {
         if signed-in && Ui.notices.length > 0: NoticeShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.notices.length == 0 && Ui.scratch-amount != "": ScratchShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.notices.length == 0 && Ui.scratch-amount == "" && Ui.gift-name != "": GiftShow { y: 36px; height: parent.height - 36px; }
+
+        if signed-in && Ui.tour-step > 0: TourShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.film-open && !intro && !compact: FilmShow { y: 36px; height: parent.height - 36px; }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
         if !root.is-maximized && !mac: Rectangle {

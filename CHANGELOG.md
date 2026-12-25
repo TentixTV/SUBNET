@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-47-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-48-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.042**](docs/changelog/v0.4.042.md) | 25.12.2026 | Willkommen bei SUBNET |
 | klein | [**v0.4.041**](docs/changelog/v0.4.041.md) | 25.12.2026 | Klarere Anrufe |
 | klein | [**v0.4.040**](docs/changelog/v0.4.040.md) | 25.12.2026 | Banner und Licht in Bewegung |
 | klein | [**v0.4.039**](docs/changelog/v0.4.039.md) | 25.12.2026 | Aufgeräumt und abgesichert |
@@ -161,6 +162,21 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.042](docs/changelog/v0.4.042.md)
+
+### Willkommen bei SUBNET
+- Wer ein neues Konto erstellt, sieht jetzt einen **Einführungsfilm** mit eigener Musik. Pippa begrüßt dich mit deinem Namen und zeigt Chats, Server, Anrufe und Profile.
+- Danach entscheidest du: **Zeig her!** startet einen kurzen Rundgang durch die echte App, **Ich kenn mich aus** bringt dich direkt hinein.
+- Der **Rundgang** hat fünf kurze Schritte und hebt immer genau die Stelle hervor, um die es geht.
+- Beides lässt sich jederzeit überspringen, auch mit „Esc“.
+
+### Für Entwickler
+- Film und Rundgang startest du auch oben rechts in den **Entwickler-Werkzeugen**.
+
+
+### Kleinigkeiten
+- Beim **Rubbellos** liegt kein gelber Punkt mehr mitten im Betrag, bevor du fertig gerubbelt hast.
 
 ## [v0.4.041](docs/changelog/v0.4.041.md)
 
