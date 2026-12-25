@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-48-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-49-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.043**](docs/changelog/v0.4.043.md) | 25.12.2026 | Flüssiges Licht und ein neuer Shop |
 | klein | [**v0.4.042**](docs/changelog/v0.4.042.md) | 25.12.2026 | Willkommen bei SUBNET |
 | klein | [**v0.4.041**](docs/changelog/v0.4.041.md) | 25.12.2026 | Klarere Anrufe |
 | klein | [**v0.4.040**](docs/changelog/v0.4.040.md) | 25.12.2026 | Banner und Licht in Bewegung |
@@ -162,6 +163,25 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.043](docs/changelog/v0.4.043.md)
+
+### Flüssiges Licht
+- Das **Licht hinter Bannern und Profilen** gleitet jetzt weich von Bild zu Bild, statt im Takt des GIFs zu springen. Animierte Banner und Profilbilder laufen genauso weich.
+- Animierte Bilder dürfen jetzt länger sein, bevor SUBNET Einzelbilder weglässt.
+
+### Der Shop macht sich bereit
+- Der **Shop** ist jetzt leer geräumt. Statt Platzhaltern dreht sich dort ein großer **3D-Kristall** über den Sternen. Er folgt deiner Maus, und ein Klick gibt ihm Schwung.
+
+### Schöner und klarer
+- Das **Status-Studio** lässt sich scrollen, alle Vorlagen und Farben sind jetzt erreichbar.
+- Das **Logo unter „Über SUBNET“** ist dauerhaft in Bewegung: Der Stern zieht seine Bahn vor und hinter dem Planeten.
+
+### Konten
+- Wer von uns ein Konto bekommen hat, sieht den **Einführungsfilm** bei jeder Anmeldung aus einem neuen Netzwerk. SUBNET merkt sich dafür nur einen Fingerabdruck der Adresse, nie die Adresse selbst.
+
+### Fürs Team
+- In der Kontenliste steht bei jedem mit **Fiber Lifetime** oder Lifetime-Uplinks jetzt immer der pinke Text dabei.
 
 ## [v0.4.042](docs/changelog/v0.4.042.md)
 

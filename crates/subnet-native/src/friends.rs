@@ -46,8 +46,8 @@ pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look,
     // picture frames and name plates are switched off for now
     it.frame = "".into();
     it.plate = "".into();
-    (it.anim, it.anim_ms) = crate::moving(app, avatar, 256, 48);
-    (it.banim, it.banim_ms) = crate::moving(app, banner, 400, 90);
+    (it.anim, it.anim_ms) = crate::moving(app, avatar, 256, 96);
+    (it.banim, it.banim_ms) = crate::moving(app, banner, 400, 150);
 }
 
 /// The light around the top of the card, for people with Fiber.

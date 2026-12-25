@@ -239,7 +239,17 @@ export component Studio inherits Rectangle {
             }
 
             // preview and settings (see below); under the frames: what you kept
-            VerticalLayout {
+            side := Rectangle {
+              horizontal-stretch: 1;
+              min-width: 262px;
+              preferred-height: 0;
+              clip: true;
+              fl := Flickable {
+                content-width: self.width;
+                content-height: opts.preferred-height;
+                opts := VerticalLayout {
+                width: side.width - 12px;
+                height: self.preferred-height;
                 spacing: 8px;
                 alignment: start;
                 FormLabel { text: "Vorschau"; }
@@ -296,9 +306,12 @@ export component Studio inherits Rectangle {
                 FormLabel { text: "Name deines Status"; }
                 Input { placeholder: "z. B. Im Flow"; text <=> name; edited(t) => { Ui.studio-name(t); } }
                 FormLabel { text: "Hover-Bubble"; }
-                HorizontalLayout {
-                    spacing: 6px;
+                Rectangle {
+                    property <length> w: (self.width - 12px) / 3;
+                    height: 66px;
                     for b[i] in bubbles: Rectangle {
+                        x: Math.mod(i, 3) * (parent.w + 6px); y: Math.floor(i / 3) * 36px;
+                        width: parent.w;
                         height: 30px;
                         border-radius: 9px;
                         background: b.bg;
@@ -309,22 +322,30 @@ export component Studio inherits Rectangle {
                     }
                 }
                 FormLabel { text: "Vorlagen"; }
-                for line in [0, 5]: HorizontalLayout {
-                    spacing: 6px;
-                    for i in line == 0 ? 5 : presets.length - 5: Rectangle {
-                        property <int> at: line + i;
+                Rectangle {
+                    property <length> w: (self.width - 12px) / 3;
+                    height: Math.ceil(presets.length / 3) * 60px - 6px;
+                    for name[at] in presets: Rectangle {
+                        x: Math.mod(at, 3) * (parent.w + 6px); y: Math.floor(at / 3) * 60px;
+                        width: parent.w;
                         height: 54px;
-                        horizontal-stretch: 1;
-                        preferred-width: 0;
                         border-radius: 12px;
                         background: pt.has-hover ? Theme.hover : Theme.rail;
                         border-width: 1px;
                         border-color: Theme.line;
                         Dot { y: 6px; size: 26px; source: Ui.st-presets[at]; }
-                        Text { y: 35px; width: parent.width; text: presets[at]; color: Theme.starlight; font-size: 11px; font-weight: 600; horizontal-alignment: center; }
+                        Text { y: 35px; width: parent.width; text: name; color: Theme.starlight; font-size: 11px; font-weight: 600; horizontal-alignment: center; }
                         pt := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-preset(at); } }
                     }
                 }
+                }
+              }
+              // shows that there is more, and where you are
+              if fl.content-height > fl.height + 1px: Rectangle {
+                x: parent.width - 5px; width: 4px; border-radius: 2px; background: Theme.line-strong;
+                height: max(30px, parent.height * (fl.height / fl.content-height));
+                y: (parent.height - self.height) * (-fl.viewport-y / (fl.content-height - fl.height));
+              }
             }
         }
 

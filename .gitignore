@@ -10,6 +10,8 @@ SUBNET_Installer.exe
 /SUBNET.exe
 /WebView2Loader.dll
 /SUBNET-alt.exe
+/SUBNET-Intro*.mp4
+/latest.json
 
 # signing keys & secrets: NIEMALS committen
 *.key

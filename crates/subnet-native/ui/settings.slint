@@ -1,7 +1,8 @@
 import { EmojisPage } from "emojis.slint";
 import { AdminPage, ModerationPage, FeedbackPage } from "admin.slint";
 import { Theme } from "theme.slint";
-import { Icons, Icon, SubnetMark } from "icons.slint";
+import { Icons, Icon } from "icons.slint";
+import { LogoLoop } from "intro.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
 import { Modal, Panel, MenuRow } from "parts.slint";
 import { Palette } from "dialogs.slint";
@@ -732,7 +733,7 @@ component AboutPage inherits VerticalLayout {
     HorizontalLayout {
         spacing: 18px;
         alignment: start;
-        SubnetMark { size: 64px; }
+        LogoLoop { mark: 104px; }
         VerticalLayout {
             alignment: center;
             spacing: 4px;

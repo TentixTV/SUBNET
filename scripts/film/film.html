@@ -1,0 +1,204 @@
+<!doctype html><meta charset="utf-8"><title>SUBNET film</title>
+<style>
+@font-face{font-family:Sora;src:url(/crates/subnet-native/ui/fonts/sora.ttf);font-weight:100 800}
+@font-face{font-family:Manrope;src:url(/crates/subnet-native/ui/fonts/manrope.ttf);font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#04020b;font-family:Manrope;color:#fff}
+#gl,#glow,#stage,#type,#front{position:absolute;inset:0;width:1920px;height:1080px}
+#glow{mix-blend-mode:screen}
+#stage{perspective:1500px;overflow:hidden}
+#world{position:absolute;left:960px;top:540px;transform-style:preserve-3d}
+.o{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+.pane{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1.5px #ffffff30,0 50px 140px #000c,0 0 120px #7c4dff55}
+.pane img{display:block;width:100%}
+.pane i{position:absolute;inset:0;background:linear-gradient(115deg,#fff0 38%,#ffffff3d 50%,#fff0 62%);background-size:300% 100%}
+.glass{border-radius:26px;background:linear-gradient(135deg,#3b2a78e8,#170f33ee);box-shadow:0 0 0 1.5px #ffffff38,0 30px 80px #000a,0 0 70px #7c4dff66}
+.msg{display:flex;gap:20px;align-items:center;padding:22px 34px 22px 24px;white-space:nowrap;font-size:34px;font-weight:700}
+.msg b{display:block;font-size:23px;margin-bottom:3px}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:800 32px Sora;flex:none}
+#type div{position:absolute;left:0;width:100%;text-align:center;font-family:Sora;font-weight:800;letter-spacing:-.035em;line-height:1}
+#type span{display:inline-block;white-space:pre}
+#front{background:radial-gradient(ellipse at center,#0000 52%,#02000ab8 100%)}
+#bars:before,#bars:after{content:"";position:absolute;left:0;width:1920px;height:104px;background:#000}
+#bars:before{top:0}#bars:after{top:976px}
+#flash{position:absolute;inset:0;background:#efe6ff;mix-blend-mode:screen}
+</style>
+<canvas id="gl" width="1920" height="1080"></canvas><canvas id="glow" width="480" height="270"></canvas>
+<div id="stage"><div id="world"></div></div><div id="type"></div><div id="front"></div><div id="flash"></div><div id="bars"></div>
+<script type="x-shader" id="fs">#version 300 es
+precision highp float; out vec4 o;
+uniform vec2 R; uniform float T; uniform vec3 cam, look; uniform float roll, fov;
+uniform vec3 logoAt; uniform mat3 logoM; uniform float logoS, ringOn, starA, starOn, planetOn;
+uniform float tunnel, gems, neb, warp, burst; uniform vec3 hue;
+const float PI=3.14159265;
+float h1(vec2 p){p=fract(p*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}
+vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ #define H(a) h3(i+a).x
+ return mix(mix(mix(H(vec3(0)),H(vec3(1,0,0)),f.x),mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x),f.y),mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x),mix(H(vec3(0,1,1)),H(vec3(1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+vec3 space(vec3 d){
+ vec3 q=d*2.2+vec3(0,T*.03,T*.05); float a=fbm(q+fbm(q*1.4)*1.4), b=fbm(q*1.7+9.);
+ vec3 c=vec3(.012,.006,.035);
+ c+=neb*(mix(vec3(.20,.07,.75),vec3(.95,.18,.62),smoothstep(.35,.75,b))*pow(smoothstep(.36,.86,a),2.)*.95+vec3(.05,.22,.8)*pow(smoothstep(.42,.8,b),2.)*.35);
+ c*=mix(vec3(1),hue,.5);
+ for(int k=0;k<3;k++){float s=70.+50.*float(k);vec3 g=d*s,i=floor(g),r=h3(i+float(k)*17.);float t=length(fract(g)-.5-(r-.5)*.5);
+  c+=step(.955,r.x)*smoothstep(.16,.0,t)*(.5+1.6*r.y*r.y)*(.7+.3*sin(T*3.+r.z*40.))*mix(vec3(.75,.7,1),vec3(1,.85,.95),r.z);}
+ return c;}
+// what glass and metal mirror: soft studio lights in violet, pink and ice
+vec3 env(vec3 r){float u=clamp(r.y*.5+.5,0.,1.);
+ vec3 c=u<.55?mix(vec3(.035,.015,.16),vec3(.36,.18,.95),u/.55):mix(vec3(.36,.18,.95),vec3(.92,.86,1.),(u-.55)/.45);
+ c+=vec3(1.,.22,.68)*pow(max(r.x,0.),2.)*.8+vec3(.15,.7,1.)*pow(max(-r.x,0.),2.)*.7;
+ c+=vec3(1.5)*pow(max(1.-pow((r.y*1.5+r.x*.8-.55)/.2,2.),0.),2.);
+ c+=vec3(3.)*pow(max(dot(r,normalize(vec3(-.45,.62,.64))),0.),30.);
+ return c*mix(vec3(1),hue,.35);}
+float tri(vec2 p,vec2 a,vec2 b,vec2 c){vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c;
+ vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.),q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.),q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+ float s=sign(e0.x*e2.y-e0.y*e2.x);vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+ return -sqrt(d.x)*sign(d.y);}
+float bubble(vec3 p){vec2 q=p.xy-vec2(-.04,.007);
+ float out2=min(length(q)-.567,tri(p.xy,vec2(-.47,-.27),vec2(-.607,-.72),vec2(-.10,-.44)));
+ float in2=min(length(q)-.48,tri(p.xy,vec2(-.40,-.28),vec2(-.445,-.565),vec2(-.13,-.40)));
+ vec2 w=vec2(max(out2,-in2)+.022,abs(p.z)-.055);
+ return min(max(w.x,w.y),0.)+length(max(w,0.))-.022;}
+const mat3 RT=mat3(.9336,.3584,0,-.3584,.9336,0,0,0,1);
+vec3 toRing(vec3 p){p=transpose(RT)*p;float a=.19;return vec3(p.x,p.y*cos(a)-p.z*sin(a),p.y*sin(a)+p.z*cos(a));}
+float ringA(vec3 q){return atan(q.z,q.x);}
+float band(vec3 p){vec3 q=toRing(p);float l=length(q.xz),a=ringA(q);
+ float w=mix(.018,.085,pow(abs(cos(a)),1.5))*mix(.55,1.,smoothstep(-.5,.5,sin(a)));
+ float prog=mod(a+PI*1.25,2.*PI)/(2.*PI);w*=smoothstep(ringOn,ringOn-.06,prog*.98);
+ vec2 e=vec2(abs(l-.95)-w,abs(q.y)-.012);
+ return min(max(e.x,e.y),0.)+length(max(e,0.))-.006;}
+float gem(vec3 p,float r,float h){vec3 a=abs(p);float m=max(a.x*.866+a.z*.5,a.z);return max(m-r,(a.y-h)*.62+m*.78);}
+mat3 rot(vec3 r){vec3 s=sin(r),c=cos(r);return mat3(c.y*c.z,c.y*s.z,-s.y,s.x*s.y*c.z-c.x*s.z,s.x*s.y*s.z+c.x*c.z,s.x*c.y,c.x*s.y*c.z+s.x*s.z,c.x*s.y*s.z-s.x*c.z,c.x*c.y);}
+vec2 field(vec3 p){vec2 r=vec2(1e3,0);
+ if(tunnel>0.){ // crystals grow out of the wall of a tube around the z axis
+  // the neighbours count too, or long crystals would be cut at the edge of their cell
+  float a=atan(p.y,p.x),n=11.,z0=floor(p.z/1.7);
+  if(length(p.xy)<1.6)r.x=1.7-length(p.xy);else for(float dz=-1.;dz<2.;dz++){float cz=z0+dz,o2=.5*mod(cz,2.),k0=floor(a/(2.*PI)*n+o2+.5);for(float dk=-1.;dk<2.;dk++){float k=k0+dk,ca=(k-o2)/n*2.*PI;vec3 rn=h3(vec3(mod(k-(cz*0.),n)+20.,mod(cz,97.),3.));
+   vec3 c=vec3(cos(ca),sin(ca),0)*(3.5+rn.x*.7);c.z=(cz+.5+(rn.y-.5)*.4)*1.7;
+   vec3 q=p-c;float cc=cos(ca-PI*.5),ss=sin(ca-PI*.5);q.xy=mat2(cc,-ss,ss,cc)*q.xy;q=rot((rn-.5)*vec3(1.1,3.,1.1))*q;
+   r=vec2(min(r.x,gem(q,.20+.2*rn.z,1.0+1.1*rn.x)),3);}}}
+ if(gems>0.){vec3 c=vec3(2.7),i=floor(p/c),rn=h3(i+5.);if(rn.x<gems){vec3 q=p-(i+.5)*c-(rn-.5)*.9;q=rot(rn*6.+T*(rn-.5)*1.8)*q;
+   r=vec2(min(r.x,gem(q,.10+.16*rn.y,.24+.42*rn.z)),3);}else r.x=min(r.x,.55);}
+ return r;}
+vec2 logo(vec3 w){vec3 p=logoM*(w-logoAt)/logoS;float l=length(p)-1.12;if(l>.25)return vec2(l*logoS,1);
+ vec2 r=vec2(1e3,1);if(planetOn>0.)r=vec2(bubble(p),1);if(ringOn>0.){float b=band(p);if(b<r.x)r=vec2(b,2);}return vec2(r.x*logoS,r.y);}
+vec2 map(vec3 p){vec2 a=field(p);if(planetOn>0.||ringOn>0.){vec2 b=logo(p);if(b.x<a.x)a=b;}return a;}
+vec3 nor(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+vec3 starPos(){float a=starA;vec3 q=vec3(cos(a),0,sin(a))*.95;float b=-.19;q=vec3(q.x,q.y*cos(b)-q.z*sin(b),q.y*sin(b)+q.z*cos(b));return logoAt+transpose(logoM)*(RT*q)*logoS;}
+vec3 shade(vec2 px){
+ vec2 u=(px-.5*R)/R.y;float c=cos(roll),s=sin(roll);u=mat2(c,-s,s,c)*u;
+ vec3 f=normalize(look-cam),r=normalize(cross(f,vec3(0,1,0))),v=cross(r,f),d=normalize(f*fov+u.x*r+u.y*v);
+ vec3 col=space(d);
+ float t=.05;vec2 h;bool hit=false;for(int i=0;i<230;i++){h=map(cam+d*t);if(h.x<.0009*t+.0003){hit=true;break;}t+=h.x*.82;if(t>34.)break;}
+ float far=hit?t:99.;
+ // the planet's inside: a dark lens with a bright rim
+ if(planetOn>0.){vec3 m=logoAt+transpose(logoM)*vec3(-.04,.007,0)*logoS;float R0=.5*logoS;vec3 e=cam-m;float b=dot(e,d),q=b*b-dot(e,e)+R0*R0;
+  if(q>0.){float ti=-b-sqrt(q);if(ti<far&&ti>0.){vec3 n=(cam+d*ti-m)/R0;float fr=pow(1.-max(dot(n,-d),0.),3.);vec3 rf=reflect(d,n);
+   if(!hit||t>ti+sqrt(q)*.0)col=mix(col*.42+vec3(.02,.01,.06),env(rf),.06+.5*fr);}}}
+ if(hit){vec3 p=cam+d*t,n=nor(p),rf=reflect(d,n);float fr=pow(1.-max(dot(n,-d),0.),4.);vec3 k;
+  if(h.y<1.5){k=vec3(.80,.78,.92)*(.42+.5*max(dot(n,normalize(vec3(-.4,.7,.8))),0.))+env(rf)*(.22+.6*fr);}
+  else if(h.y<2.5){vec3 q=toRing(logoM*(p-logoAt)/logoS);float x=q.x/.95*.5+.5;k=mix(vec3(.10,.03,.95),vec3(.55,.05,.95),x)*(.75+.5*max(n.y,0.))+env(rf)*(.10+.5*fr);
+   float da=mod(starA-ringA(q)+2.*PI,2.*PI);k+=vec3(1.1,.7,1.6)*exp(-da*3.4)*starOn;}
+  else{vec3 rn=h3(floor(p/2.7));vec3 tint=mix(vec3(.62,.45,1.),mix(vec3(1.,.42,.8),vec3(.4,.8,1.),step(.5,rn.y)),step(.45,rn.z));
+   vec3 th=env(refract(d,n,.7)+.25*sin(p*5.));k=tint*(th*.5+.05)+env(rf)*(.22+.9*fr);k*=exp(-t*.075);k=mix(col,k,exp(-t*.05));}
+  col=k;}
+ // the star and its light
+ if(starOn>0.){vec3 sp=starPos(),e=sp-cam;float z=dot(e,f);vec2 su=vec2(dot(e,r),dot(e,v))/z*fov;vec2 q=(u-su)*z/fov/logoS;
+  float occ=length(e)<far+.1*logoS?1.:0.;float a=.12+T*.25;vec2 g=q;g=mat2(cos(a*.0),-sin(a*.0),sin(a*.0),cos(a*.0))*g;
+  float A=pow(abs(g.x)/.17,.55)+pow(abs(g.y)/.24,.55);
+  col+=occ*starOn*(vec3(2.2,2.1,2.5)*smoothstep(1.,.86,A));float l=length(q);col+=starOn*(occ*.7+.3)*(vec3(.75,.5,1.2)*.018/(l*l+.016)*exp(-l*1.6)+vec3(.9,.7,1.3)*.0022/(abs(q.y)+.006)*exp(-abs(q.x)*2.2));}
+ if(warp>0.){float a=atan(u.y,u.x),l=length(u);for(int k=0;k<3;k++){float n=90.+70.*float(k),i=floor((a/6.2832+.5)*n),q=h1(vec2(i,float(k)));float w=fract(q*7.+T*(1.1+q));
+   float x=abs(fract((a/6.2832+.5)*n)-.5)*2.;col+=warp*step(.55,q)*smoothstep(.7,.0,x)*smoothstep(0.,.25,l)*smoothstep(.22,.0,abs(l-w*w*1.4)/(w+.1))*mix(vec3(.6,.45,1.4),vec3(1.4,.8,1.3),q)*w;}}
+ if(burst>0.){float a=atan(u.y,u.x),l=length(u);float ry=pow(.5+.5*sin(a*9.+T*.6),6.)+pow(.5+.5*sin(a*14.-T*.4+2.),10.);col+=burst*(vec3(.5,.28,1.1)*.10/(l+.12)+vec3(.55,.35,1.1)*ry*.22*exp(-l*1.9));}
+ return col;}
+void main(){vec3 c=vec3(0);for(int i=0;i<4;i++)c+=shade(gl_FragCoord.xy+vec2(float(i&1),float(i>>1))*.5-.25);c*=.25;
+ c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.86));o=vec4(c+(h1(gl_FragCoord.xy+T)-.5)/200.,1);}
+</script>
+<script>
+const EN = new URLSearchParams(location.search).get("lang") === "en", L = (d, e) => EN ? e : d;
+const $ = (i) => document.getElementById(i), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (t, a, b) => cl((t - a) / (b - a));
+const io = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, out = (x) => 1 - (1 - x) ** 4, back = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.6 * (x - 1) ** 3 + 1.6 * (x - 1) ** 2;
+const mix = (a, b, k) => a + (b - a) * k, R = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+// --- 3D
+const gl = $("gl").getContext("webgl2", { preserveDrawingBuffer: true }), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, $("fs").textContent.trim())); gl.linkProgram(pr); gl.useProgram(pr);
+const U = (n, ...v) => { const l = gl.getUniformLocation(pr, n); v.length === 9 ? gl.uniformMatrix3fv(l, false, v) : gl["uniform" + v.length + "f"](l, ...v); };
+const mat = (x, y, z) => { const [a, b, c, d, e, f] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)]; return [c * e, b * d * e + a * f, -a * d * e + b * f, -c * f, -b * d * f + a * e, a * d * f + b * e, d, -b * c, a * c]; };
+// --- things in the room
+const IMG = "/docs/readme/", things = [];
+const thing = (html, cls, w, f) => { const e = document.createElement("div"); e.className = "o " + cls; e.style.width = w ? w + "px" : "max-content"; e.innerHTML = html; $("world").append(e); things.push({ e, f }); };
+const place = (e, x, y, z, rx = 0, ry = 0, rz = 0, s = 1, o = 1) => { e.style.display = o > .003 && s > .003 ? "" : "none"; e.style.opacity = o; e.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`; };
+const pane = (src, w, a, b, f) => thing(`<img src="${IMG}app/${src}.png"><i></i>`, "pane", w, (t, e) => { if (t < a || t > b) return e.style.display = "none"; e.lastChild.style.backgroundPosition = mix(130, -30, lin(t, a + .3, a + 1.9)) + "% 0"; f(t - a, e, lin(t, b - .35, b)); });
+const pic = (src, w, a, b, f) => thing(`<img src="${src}" style="width:100%;display:block;filter:drop-shadow(0 24px 34px #0009) drop-shadow(0 0 26px #a070ff88)">`, "", w, (t, e) => t < a || t > b ? e.style.display = "none" : f(t - a, e, lin(t, b - .35, b)));
+const pip = (m) => `${IMG}pippa-${m}.png`;
+// scene 3, 8 s: writing. The chat flies in, messages pop out of it
+pane("direktchat", 1240, 8, 12, (t, e, x) => { const k = out(cl(t / 1.1)); place(e, mix(1500, 250, k) - t * 26 - x * 2200, 20, mix(-1400, -120, k) + x * 700, 6, mix(-95, -30, k) + t * 4.2 - x * 40, mix(16, 3, k), 1); });
+[["L", "#ff5fa2", "Luna", L("Heute Abend zocken?", "Game night tonight?"), 8.5, -470, -70], ["M", "#ffb347", "Milo", L("Bin dabei!", "I'm in!"), 9.0, -590, 65], ["J", "#3fa7ff", "Juno", L("Ich bring Snacks mit", "I'll bring snacks"), 9.5, -440, 195], ["N", "#31d08b", "Nova", L("Bis gleich!", "See you there!"), 10, -580, 305]].forEach(([c, col, n, m, a, x, y], i) =>
+  thing(`<div class="av" style="background:linear-gradient(135deg,#fff8,${col} 45%)">${c}</div><div><b style="color:${col}">${n}</b>${m}</div>`, "glass msg", 0, (t, e) => { if (t < a || t > 12) return e.style.display = "none"; const k = back(cl((t - a) / .45)), q = lin(t, 11.65, 12); place(e, x - q * 1900, y - (t - a) * 9, 210 + i * 26 + q * 500, -4, mix(70, 17, k) - (t - 10) * 3, (i % 2 ? 2 : -2) * (2 - k), k); }));
+pic(pip("hallo"), 330, 9.25, 12, (t, e, x) => place(e, 600 - x * 1500, 250 - Math.abs(Math.sin(t * 6.28)) * 46, 330, 0, -14, Math.sin(t * 6.28) * 7, back(cl(t / .5))));
+// scene 4, 12 s: a server with all its rooms, seen while flying past
+[["server", 0], ["freunde", 1], ["mitglied", 2], ["rollen", 3]].forEach(([s, i]) => pane(s, 1120, 12, 16, (t, e, x) => { const p = t * .92 - i * .92 + .12, k = out(cl((t + .25 - i * .1) / .9)); const a = (i - t * .98 + .35) * 58; place(e, Math.sin(a / 57.3) * 1150, mix(900, 0, k) + Math.sin(t * 2 + i) * 12, Math.cos(a / 57.3) * 1150 - 1240 + x * 1500, 4, a * .82, -a * .05, 1, cl(1.7 - Math.abs(a) / 62) * (1 - x)); }));
+// scene 5, 16 s: talking. Faces on a turning ring, everyone's voice moves
+[["#ff5fa2", "L"], ["#ffb347", "M"], ["#3fa7ff", "J"], ["#31d08b", "N"], ["#a78bfa", "K"], ["#ff7a59", "B"], ["#46d6ff", "F"]].forEach(([c, n], i) => thing(`<div class="av" style="width:190px;height:190px;font-size:86px;background:linear-gradient(140deg,#fff9,${c} 42%,${c}99);border:5px solid #fff6"></div>`, "", 190, (t, e) => { if (t < 16 || t > 20) return e.style.display = "none"; const u = t - 16, a = i / 7 * 6.2832 + u * .75, k = back(cl((u - i * .06) / .5)), v = Math.max(0, Math.sin(u * 12.566 / 2 + i * 2.1)) ** 2, q = lin(t, 19.65, 20); e.firstChild.textContent = n; e.firstChild.style.boxShadow = `0 0 0 ${6 + v * 20}px ${c}66,0 0 ${50 + v * 110}px ${c}`; place(e, Math.cos(a) * (740 + q * 1500), Math.sin(a) * 150 + 20, Math.sin(a) * 620 - 150, 0, 0, 0, k * (1 + v * .10)); }));
+thing(Array.from({ length: 41 }, () => `<u style="display:inline-block;width:13px;margin:0 5px;border-radius:9px;background:linear-gradient(#ff8fe0,#8a5cff,#46d6ff);box-shadow:0 0 26px #a070ff;vertical-align:middle"></u>`).join(""), "", 960, (t, e) => { if (t < 16.2 || t > 20) return e.style.display = "none"; const u = t - 16.2, k = out(cl(u / .5)) * (1 - lin(t, 19.6, 19.9)); [...e.children].forEach((b, i) => { const m = Math.exp(-(((i - 20) / 11) ** 2)); b.style.height = 12 + k * m * 290 * Math.abs(Math.sin(u * 7.3 + i * .55) * Math.sin(u * 4.1 - i * .31 + 1) * .8 + .25 * Math.sin(u * 19 + i * 1.7)) * (.7 + .5 * Math.exp(-((t * 2) % 1) * 4)) + "px"; }); place(e, 0, 240, 60, 8, Math.sin(u) * 12, 0, 1, k); });
+// scene 6, 20 s: who you are. Profile card turns over in the air, badges rain
+pane("profil", 1180, 20, 24, (t, e, x) => { const k = out(cl(t / 1)); place(e, mix(-1500, -270, k) + t * 24, 0, mix(-900, -160, k) + x * 1800, 5, mix(110, 28, k) - t * 4, mix(-14, -3, k), 1, 1 - x); });
+["party", "cool", "verliebt", "lol", "danke", "daumen"].forEach((m, i) => pic(pip(m), 250, 20.5 + i * .25, 24, (t, e, x) => { const k = back(cl(t / .45)); place(e, 215 + (i % 3) * 205, (i < 3 ? -190 : 70) + Math.sin(t * 3 + i) * 14, 180 + i * 22 + x * 900, 0, mix(-200, -14, out(cl(t / .6))), Math.sin(t * 6.28 + i) * 6, k, 1 - x); }));
+// scene 7, 24 s: fast cuts, one picture per beat
+["darstellung", "fiber", "sticker", "abzeichen-stufen", "geschenk", "wallet", "sprache", "kanalmenue"].forEach((s, i) => pane(s, 1380, 24 + i * .5, 24.5 + i * .5, (t, e) => { const d = i % 2 ? 1 : -1, k = out(cl(t / .32)); place(e, d * mix(700, 60, k), d * 12, mix(500, -60, k) - t * 260, 7 * (i % 3 - 1), d * mix(60, 21, k) - d * t * 14, d * mix(14, 2.5, k), 1); }));
+// --- words
+const words = [];
+const say = (txt, a, b, y, size, how = "up", css = "") => { const e = document.createElement("div"); e.style.cssText = `top:${y}px;font-size:${size}px;${css}`; e.innerHTML = [...txt].map((c) => `<span>${c}</span>`).join(""); $("type").append(e); words.push({ e, a, b, how, s: [...e.children] }); };
+const grad = "filter:drop-shadow(0 6px 22px #0009) drop-shadow(0 0 34px #8a5cffcc);";
+say(L("Irgendwo da draußen", "Somewhere out there"), .7, 2.05, 490, 84, "wide", grad + "font-weight:600;letter-spacing:.01em");
+say(L("ist ein Platz für euch.", "there is a place for you."), 2.1, 3.75, 490, 84, "wide", grad + "font-weight:600;letter-spacing:.01em");
+say(L("Schreibt.", "Talk."), 8.05, 11.8, 165, 170, "slam", grad + "text-align:left;left:130px");
+say(L("Baut euch was auf.", "Build your place."), 12.2, 15.7, 800, 124, "slam", grad);
+say(L("Redet, lacht, bleibt wach.", "Laugh till sunrise."), 16.25, 19.7, 160, 118, "slam", grad);
+say(L("Zeigt, wer ihr seid.", "Be yourselves."), 20.2, 23.7, 795, 124, "slam", grad);
+L([["Farben"], ["Fiber"], ["Sticker"], ["Abzeichen"], ["Geschenke"], ["Guthaben"], ["Stimme"], ["Server"]], [["Colours"], ["Fiber"], ["Stickers"], ["Badges"], ["Gifts"], ["Wallet"], ["Voice"], ["Servers"]]).forEach(([w], i) => say(w, 24 + i * .5, 24.5 + i * .5, 425, 230, "cut", grad));
+say(L("Alles an einem Ort.", "All in one place."), 28.4, 31.6, 480, 130, "wide", grad);
+say("SUBNET", 33.0, 99, 770, 150, "rise", "letter-spacing:.14em;text-indent:.14em;filter:drop-shadow(0 0 16px #c9b0ff99) drop-shadow(0 0 50px #9a6bff)");
+const flashAt = [[4, .9], [8, .5], [12, .4], [16, .4], [20, .4], [24, .55], ...[1, 2, 3, 4, 5, 6, 7].map((i) => [24 + i * .5, .28]), [28, .7], [32, 1]];
+const key = (t, k) => { let i = 0; while (i < k.length - 2 && t >= k[i + 1][0]) i++; const a = k[i], b = k[i + 1], q = io(lin(t, a[0], b[0])); return a.slice(1).map((v, j) => mix(v, b[j + 1], q)); };
+window.LENGTH = 38;
+window.draw = (t) => {
+  // camera and light of the 3D room, scene by scene
+  const shake = flashAt.reduce((s, [a, p]) => t >= a && t < a + .7 ? s + p * Math.exp(-(t - a) * 7) : s, 0), beat = t >= 8 && t < 28 ? Math.exp(-((t * 2) % 1) * 5) : 0;
+  let cam = [0, 0, 4], look = [0, 0, 0], fov = 1.6, roll = 0, at = [0, 0, 0], M = mat(0, 0, 0), s = 1, ring = 0, star = 0, starA = 0, planet = 0, tunnel = 0, gems = 0, neb = .5, warp = 0, burst = 0, hue = [1, 1, 1];
+  if (t < 4) { // a star falls through a canyon of crystals
+    const z = -t * 3.2 - 1.15 * t * t; tunnel = 1; cam = [Math.sin(t * .9) * .5, Math.cos(t * .7) * .35, z]; look = [Math.sin(t * .9 + .5) * .35, Math.cos(t * .7 + .4) * .25, z - 4]; roll = t * .22; fov = mix(1.5, .95, lin(t, 2.4, 4) ** 2);
+    star = .9 * lin(t, .1, .8); s = .55; at = [Math.sin(t * 1.8) * .55 - .95 * s, Math.cos(t * 1.5) * .42, z - 5.4 + 1.6 * lin(t, 3, 4)]; starA = 0; warp = .9 * lin(t, 2, 4); neb = .35;
+  } else if (t < 8) { // it hits: the logo is born, the star draws the ring
+    const u = t - 4, k = out(cl(u / 1.2)); planet = 1; ring = lin(u, .15, 2.1) * 1.12; starA = -Math.PI * 1.25 + io(lin(u, .1, 2.2)) * 6.2832 + Math.max(0, u - 2.2) * 1.2; star = 1; gems = .5; neb = 1; burst = .75 + .8 * Math.exp(-u * 3);
+    const c = key(t, [[4, .3, -.5, 1.25], [5.4, -1.9, .75, 3.1], [6.9, 1.5, -.45, 3.3], [8, .15, .1, 1.0]]); cam = c; M = mat(.1 * Math.sin(u), mix(-2.4, 0, k) + Math.sin(u * .8) * .25, 0); roll = .12 * Math.sin(u * 1.1); warp = .9 * lin(t, 7.4, 8);
+  } else if (t < 28) { // behind the panes: light clouds, slow crystals
+    const u = t - 8, n = Math.floor(u / 4); gems = .42; neb = 1.15; const y = u * .16; cam = [Math.sin(y) * 3 + u * .3, Math.sin(u * .4) * .6, 6 - u * .7]; look = [cam[0] + Math.sin(n * 1.3 + u * .10), cam[1] + .12 * Math.sin(u), cam[2] - 3]; roll = .09 * Math.sin(u * .7) + n * .3; burst = .35 + .55 * beat;
+    hue = [[1, .8, 1.25], [.6, .95, 1.5], [1.4, .7, 1.1], [.9, .75, 1.5], [1.5, .75, 1]][Math.min(n, 4)]; warp = (t >= 24 ? .5 : 0) + .8 * lin((t % 4), 3.6, 4);
+  } else if (t < 32) { // full speed through the crystals towards the light
+    const u = t - 28, z = -u * 5 - 1.6 * u * u; tunnel = 1; cam = [Math.sin(u * 1.1) * .45, Math.cos(u * .9) * .4, z]; look = [Math.sin(u * 1.1 + .5) * .3, 0, z - 4]; roll = -u * .32 - .25 * u * u * .3; fov = mix(1.3, .8, lin(u, 1.5, 4) ** 2); warp = .35 + 1.1 * lin(u, 1.5, 4); burst = .4 + 2.6 * lin(u, 2.2, 4) ** 3; neb = .8; hue = [1.25, .8, 1.15];
+  } else { // the logo, big and calm
+    const u = t - 32, k = out(cl(u / 1.6)); planet = 1; ring = 1.12; star = 1; starA = 2.2 + u * 1.15; gems = .3; neb = 1.1; burst = .7 + 1.6 * Math.exp(-u * 2.4) + .12 * Math.sin(u * 2); cam = [Math.sin(u * .35) * .55, .05 + Math.sin(u * .5) * .16, mix(1.4, 4.1, k) - u * .05]; look = [0, -.34, 0]; M = mat(.06 * Math.sin(u * .7), mix(3.4, 0, k) + .3 * Math.sin(u * .6), 0); roll = mix(-.5, 0, k);
+  }
+  roll += shake * .05 * Math.sin(t * 61); cam = [cam[0] + shake * .05 * Math.sin(t * 73), cam[1] + shake * .05 * Math.sin(t * 57), cam[2]];
+  U("R", 1920, 1080); U("T", t); U("cam", ...cam); U("look", ...look); U("roll", roll); U("fov", fov); U("logoAt", ...at); U("logoM", ...M); U("logoS", s); U("ringOn", ring); U("starA", starA); U("starOn", star); U("planetOn", planet); U("tunnel", tunnel); U("gems", gems); U("neb", neb); U("warp", warp); U("burst", burst); U("hue", ...hue);
+  gl.viewport(0, 0, 1920, 1080); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const g = $("glow").getContext("2d"); g.globalCompositeOperation = "copy"; g.filter = "brightness(.82) contrast(1.9) blur(9px)"; g.drawImage($("gl"), 0, 0, 480, 270); $("glow").style.opacity = .5 + .25 * shake;
+  // panes and pictures
+  $("world").style.transform = `translate3d(${shake * 16 * Math.sin(t * 67)}px,${shake * 16 * Math.cos(t * 59)}px,${beat * 26}px) rotateY(${Math.sin(t * .8) * 2.5}deg) rotateX(${Math.cos(t * .7) * 1.6}deg)`;
+  things.forEach(({ e, f }) => f(t, e));
+  words.forEach(({ e, a, b, how, s }) => { if (t < a || t >= b) return e.style.display = "none"; e.style.display = ""; const u = t - a, q = how === "cut" ? 0 : lin(t, b - .3, b);
+    s.forEach((c, i) => { const m = i - (s.length - 1) / 2; let x = 0, y = 0, z = 1, r = 0, o = 1, bl = 0;
+      if (how === "slam") { const k = lin(u, i * .022, i * .022 + .38), w = back(k); y = mix(120, 0, w); z = mix(1.7, 1, out(k)); r = mix(m * 2 + 18, 0, out(k)); o = cl(k * 3) * (1 - q); bl = (1 - k) * 16 + q * 14; y -= q * 70; }
+      if (how === "wide") { const k = out(lin(u, Math.abs(m) * .02, Math.abs(m) * .02 + .8)); x = m * (1 - k) * 34 + m * u * 1.6 + m * q * 26; o = k * (1 - q); bl = (1 - k) * 20 + q * 16; }
+      if (how === "cut") { z = mix(1.5, 1, out(cl(u / .16))) + u * .12; bl = (1 - cl(u / .1)) * 14; x = m * u * 14; }
+      if (how === "rise") { const k = out(lin(u, i * .09, i * .09 + .9)); y = mix(90, 0, k); x = m * (1 - k) * 30; o = k; bl = (1 - k) * 22; }
+      c.style.cssText = `opacity:${o};transform:translate(${x}px,${y}px) rotate(${r}deg) scale(${z});filter:${bl > .2 ? `blur(${bl}px)` : "none"}`; }); });
+  $("flash").style.opacity = flashAt.reduce((m, [a, p]) => t >= a ? Math.max(m, p * Math.exp(-(t - a) * 9)) : m, 0) + (t > 31.3 && t < 32 ? lin(t, 31.3, 32) ** 3 : 0) + (t > 3.75 && t < 4 ? lin(t, 3.75, 4) ** 2 * .9 : 0);
+  $("front").style.background = `radial-gradient(ellipse at center,#0000 52%,#02000ab8 100%),rgba(0,0,0,${1 - lin(t, 0, .7) * (1 - 0)})`;
+  $("bars").style.opacity = 1;
+};
+window.ready = Promise.all([document.fonts.load("800 40px Sora"), document.fonts.load("600 40px Sora"), document.fonts.load("700 30px Manrope"), ...[...document.images].map((i) => i.decode())]).then(() => { draw(0); return true; });
+</script>

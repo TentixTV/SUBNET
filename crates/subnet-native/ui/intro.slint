@@ -206,3 +206,38 @@ export component OrbitIntro inherits Rectangle {
         opacity: q;
     }
 }
+
+// The finished logo that never stops: its star keeps circling on the ring, behind the planet and round the front.
+export component LogoLoop inherits Rectangle {
+    in property <length> mark: 104px;
+    width: mark;
+    height: mark;
+    property <float> t: Theme.calm ? 0 : animation-tick() / 1s;
+    property <length> a: mark * 0.49167;
+    property <length> front: mark * 0.08722;
+    property <length> b: mark * 0.1795;
+    // a little faster behind the planet than in front of it
+    property <float> round: t / 5.2 + 0.035 * Math.sin(t / 5.2 * 360deg);
+    property <angle> at: -41.91deg - Math.mod(round, 1) * 360deg;
+    property <float> depth: Math.sin(at);
+    property <length> sx: mark * 0.4944 + a * Math.cos(at) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
+    property <length> sy: mark / 2 - a * Math.cos(at) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
+    property <length> star: mark * 0.2833 * (1 + 0.36 * (depth + 0.668));
+    property <float> breath: 0.5 + 0.5 * Math.sin(t * 70deg);
+    Rectangle {
+        property <length> r: mark * 0.72;
+        x: mark / 2 - r; y: mark / 2 - r; width: 2 * r; height: 2 * r; border-radius: r;
+        background: @radial-gradient(circle, #7c4dff40 0%, #b44cf21a 45%, #7c4dff00 70%);
+        opacity: 0.6 + 0.4 * breath;
+    }
+    Tail { back: true; at: root.at; speed: Theme.calm ? 0 : 0.62; width: mark; height: mark; }
+    if depth < 0: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: t * 40deg; light: 0.8; }
+    Rectangle {
+        property <length> r: mark * 0.264;
+        x: mark * 0.4806 - r; y: mark * 0.4972 - r; width: r * 2; height: r * 2; border-radius: r;
+        background: @radial-gradient(circle, #1a1140 0%, #0d0922 100%);
+    }
+    Image { width: mark; height: mark; source: Ui.intro-mark(600, Math.round(mark / 1phx)); }
+    Tail { back: false; at: root.at; speed: Theme.calm ? 0 : 0.62; width: mark; height: mark; }
+    if depth >= 0: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: t * 40deg; light: 0.8; }
+}

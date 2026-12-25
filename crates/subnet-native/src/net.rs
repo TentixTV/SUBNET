@@ -68,10 +68,11 @@ fn account(v: &Value, email: &str) -> Option<Account> {
 /// The server wants (or did not like) the second step of a sign-in.
 pub const NEEDS_CODE: u16 = 428;
 
-pub fn login(username: &str, password: &str, code: &str) -> Result<(Account, String), NetError> {
+/// Account, token, and whether the welcome film should run (accounts the founder made, at a new place).
+pub fn login(username: &str, password: &str, code: &str) -> Result<(Account, String, bool), NetError> {
     let v = call("POST", "/v1/login", None, Some(json!({ "username": username, "password": password, "code": code })))?;
     let acc = account(&v, "").ok_or(NetError::Offline)?;
-    Ok((acc, v["token"].as_str().unwrap_or_default().to_string()))
+    Ok((acc, v["token"].as_str().unwrap_or_default().to_string(), v["film"] == true))
 }
 
 pub fn register(id: &str, username: &str, display_name: &str, email: &str, phone: &str, password: &str, fresh: bool) -> Result<(Account, String), NetError> {

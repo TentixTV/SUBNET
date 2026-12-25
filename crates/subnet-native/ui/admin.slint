@@ -153,7 +153,7 @@ component UserRow inherits Rectangle {
             }
             Text { text: "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
         }
-        Text { text: u.fiber; color: u.fiber == "" ? Theme.mist-dim : #ff8fd8; font-size: 12.5px; vertical-alignment: center; width: 110px; overflow: elide; }
+        Text { text: u.fiber != "" ? u.fiber : u.uplinks > 0 ? u.uplinks + "x Uplink Lifetime" : ""; color: #ff8fd8; font-size: 12.5px; vertical-alignment: center; width: 124px; overflow: elide; }
         HorizontalLayout {
             width: 100px;
             alignment: end;

@@ -167,6 +167,19 @@ CREATE TABLE IF NOT EXISTS sessions (
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     created_at BIGINT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS known_places (
+    account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    place TEXT NOT NULL,
+    PRIMARY KEY (account, place)
+);
+-- accounts the founder made; the older ones are told by missing contact data and no session from the sign-up
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'accounts' AND column_name = 'made_for') THEN
+        ALTER TABLE accounts ADD COLUMN made_for BOOLEAN NOT NULL DEFAULT FALSE;
+        UPDATE accounts a SET made_for = TRUE WHERE (email = '' OR phone = '') AND NOT ('founder' = ANY(badges))
+            AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.account = a.id AND s.created_at <= a.created_at + 5);
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS friends (
     a TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     b TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -408,7 +421,18 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
 }
 
-async fn login(State(app): State<App>, Json(l): Json<Login>) -> Res {
+/// Where a sign-in comes from, as a hash per account: the address itself is never stored.
+/// The proxy in front adds the caller as the last entry; of IPv6 only the network counts, the rest changes daily.
+fn place(headers: &HeaderMap, account: &str) -> Option<String> {
+    let ip: std::net::IpAddr = headers.get("x-forwarded-for")?.to_str().ok()?.rsplit(',').next()?.trim().parse().ok()?;
+    let net = match ip {
+        std::net::IpAddr::V4(v) => v.to_string(),
+        std::net::IpAddr::V6(v) => format!("{:x?}", &v.segments()[..4]),
+    };
+    Some(token_hash(&format!("{account}/{net}")))
+}
+
+async fn login(State(app): State<App>, headers: HeaderMap, Json(l): Json<Login>) -> Res {
     let username = l.username.trim().to_lowercase();
     let row = sqlx::query("SELECT id, password FROM accounts WHERE username = $1").bind(&username).fetch_optional(&app.db).await.ok().flatten();
     let wrong = || err(StatusCode::UNAUTHORIZED, "Benutzername oder Passwort stimmt nicht.");
@@ -418,7 +442,13 @@ async fn login(State(app): State<App>, Json(l): Json<Login>) -> Res {
     Argon2::default().verify_password(l.password.as_bytes(), &parsed).map_err(|_| wrong())?;
     twofa::check(&app.db, &id, &l.code).await?;
     let token = new_session(&app.db, &id).await?;
-    Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
+    // accounts the founder made see the welcome film once at every new place
+    let film = match place(&headers, &id) {
+        Some(p) => sqlx::query("INSERT INTO known_places (account, place) SELECT id, $2 FROM accounts WHERE id = $1 AND made_for ON CONFLICT DO NOTHING")
+            .bind(&id).bind(p).execute(&app.db).await.is_ok_and(|r| r.rows_affected() == 1),
+        None => false,
+    };
+    Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await, "film": film })))
 }
 
 #[derive(Deserialize)]
@@ -494,7 +524,8 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let (banned_until, ban_reason, team_offer): (i64, String, String) = b.map(|r| (r.get(0), r.get(1), r.get(2))).unwrap_or_default();
     let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months, note FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
-    let lifetime_fiber = grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
+    let badges: Vec<String> = r.get(1);
+    let lifetime_fiber = has_lifetime(&badges) || grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
     let lifetime_uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE holder = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
     let sh = sqlx::query("SELECT shards, shards_earned, shards_spent, shards_first_at FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.ok();
     let (shards, shards_earned, shards_spent, shards_first_at): (i64, i64, i64, i64) = sh.map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).unwrap_or_default();
@@ -507,7 +538,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2), "note": g.get::<String, _>(3) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": r.get::<Vec<String>, _>(1), "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "username_locked": name_locked, "twofa": twofa::is_on(&app.db, &id).await, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": badges, "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "username_locked": name_locked, "twofa": twofa::is_on(&app.db, &id).await, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
 #[derive(Deserialize)]
@@ -522,6 +553,11 @@ async fn report_state(State(app): State<App>, headers: HeaderMap, Json(s): Json<
     Ok(Json(json!({ "ok": true })))
 }
 
+/// Fiber Lifetime comes from the team, a code or a gift; the badge is there in every case.
+fn has_lifetime(badges: &[String]) -> bool {
+    badges.iter().any(|b| b == "fiber-lifetime")
+}
+
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     staff(&app.db, &headers).await?;
     let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until, shards FROM accounts ORDER BY created_at DESC LIMIT 1000")
@@ -532,7 +568,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     for r in rows {
         let id: String = r.get(0);
         let fiber = sqlx::query("SELECT kind, COALESCE(SUM(months), 0)::INT FROM grants WHERE account = $1 AND kind IN ('fiber', 'fiber-lifetime') GROUP BY kind").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
-        let lifetime = fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
+        let lifetime = has_lifetime(&r.get::<Vec<String>, _>(7)) || fiber.iter().any(|f| f.get::<String, _>(0) == "fiber-lifetime");
         let months: i32 = fiber.iter().filter(|f| f.get::<String, _>(0) == "fiber").map(|f| f.get::<i32, _>(1)).sum();
         let uplinks: i64 = sqlx::query("SELECT COUNT(*) FROM uplinks WHERE owner = $1").bind(&id).fetch_one(&app.db).await.map(|r| r.get::<i64, _>(0)).unwrap_or(0);
         let strikes = sqlx::query("SELECT id, reason, weight, created_at, until FROM strikes WHERE account = $1 ORDER BY created_at DESC").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
@@ -1119,6 +1155,17 @@ mod bug_tests {
     }
 
     #[test]
+    fn a_place_is_the_last_hop_and_hides_the_address() {
+        let at = |v: &str, a: &str| super::place(&axum::http::HeaderMap::from_iter([("x-forwarded-for".parse().unwrap(), v.parse().unwrap())]), a);
+        assert_eq!(at("1.1.1.1, 203.0.113.9", "a"), at("203.0.113.9", "a"));
+        assert_ne!(at("203.0.113.9", "a"), at("203.0.113.8", "a"));
+        assert_ne!(at("203.0.113.9", "a"), at("203.0.113.9", "b"));
+        assert_eq!(at("2001:db8:1:2:aaaa::1", "a"), at("2001:db8:1:2:bbbb::7", "a"));
+        assert!(!at("203.0.113.9", "a").unwrap().contains("203"));
+        assert_eq!(at("nonsense", "a"), None);
+    }
+
+    #[test]
     fn looks_carry_only_ids_and_a_colour() {
         let l = super::clean_look(&serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "<b>", "plate": "x".repeat(30), "extra": 1 }));
         assert_eq!(l, serde_json::json!({ "accent2": "#12ab9F", "font": "bebas", "frame": "", "plate": "", "fx": "", "nc1": "", "nc2": "", "status": "", "semoji": "", "dname": "", "dfps": 0 }));
@@ -1649,7 +1696,7 @@ async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<
         .to_string();
     let id = random_hex(16);
     let accent = if n.accent.len() == 7 && n.accent.starts_with('#') { n.accent.clone() } else { String::new() };
-    sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at, phone, bio, accent) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)")
+    sqlx::query("INSERT INTO accounts (id, username, display_name, email, password, created_at, phone, bio, accent, made_for) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE)")
         .bind(&id).bind(&username).bind(display).bind(n.email.trim().to_lowercase()).bind(hash).bind(now()).bind(phone)
         .bind(n.bio.chars().take(1000).collect::<String>()).bind(accent)
         .execute(&app.db).await

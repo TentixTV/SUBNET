@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><script>
+// H.264 and AAC from WebCodecs into a plain MP4 (moov first, so players can start at once)
+const un = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const bitmap = async (b) => createImageBitmap(new Blob([un(b)], { type: "image/jpeg" }));
+async function sheet(pics, cols) {
+  const w = 1920 / cols, h = w * 9 / 16, c = new OffscreenCanvas(1920, Math.ceil(pics.length / cols) * h), g = c.getContext("2d");
+  for (const [i, p] of pics.entries()) g.drawImage(await bitmap(p), (i % cols) * w, Math.floor(i / cols) * h, w - 4, h - 4);
+  return b64(new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()));
+}
+let W, H, FPS, enc, vids = [], avcc, auds = [], asc, file, canvas, bad;
+async function start(w, fps, bitrate) {
+  [W, H, FPS] = [w, w * 9 / 16, fps]; canvas = new OffscreenCanvas(W, H);
+  enc = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) avcc = new Uint8Array(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); vids.push({ d, key: c.type === "key" }); }, error: (e) => (bad = e) });
+  enc.configure({ codec: "avc1.64002a", width: W, height: H, bitrate, framerate: fps, latencyMode: "quality", avc: { format: "avc" } });
+}
+async function push(first, pics) {
+  for (const [i, p] of pics.entries()) {
+    const n = first + i, m = await bitmap(p), g = canvas.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(m, 0, 0, W, H); m.close();
+    const f = new VideoFrame(canvas, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(f, { keyFrame: n % (FPS * 2) === 0 }); f.close();
+  }
+  while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));
+  if (bad) throw bad;
+}
+async function sound(b) {
+  const pcm = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(un(b).buffer), a = new AudioEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) asc = new Uint8Array(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); auds.push({ d }); }, error: (e) => (bad = e) });
+  a.configure({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
+  for (let i = 0; i < pcm.length; i += 4800) { const n = Math.min(4800, pcm.length - i), d = new Float32Array(n * 2); d.set(pcm.getChannelData(0).subarray(i, i + n)); d.set(pcm.getChannelData(1).subarray(i, i + n), n); a.encode(new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: d })); }
+  await a.flush(); if (bad) throw bad;
+}
+const cat = (...p) => { p = p.map((x) => typeof x === "string" ? new TextEncoder().encode(x) : x instanceof Uint8Array ? x : new Uint8Array(x)); const o = new Uint8Array(p.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; };
+const u32 = (...v) => cat(...v.map((x) => [x >>> 24, x >>> 16 & 255, x >>> 8 & 255, x & 255])), u16 = (...v) => cat(...v.map((x) => [x >> 8 & 255, x & 255]));
+const box = (n, ...p) => { const b = cat(...p); return cat(u32(b.length + 8), n, b); }, full = (n, f, ...p) => box(n, u32(f), ...p), unity = u32(65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000);
+async function finish() {
+  await enc.flush(); if (bad) throw bad;
+  const VT = 1000 * FPS, ms = Math.round(vids.length / FPS * 1000);
+  const table = (s, entry, dt, at) => box("stbl", full("stsd", 0, u32(1), entry), full("stts", 0, u32(1, s.length, dt)), full("stsc", 0, u32(1, 1, s.length, 1)), full("stsz", 0, u32(0, s.length), u32(...s.map((x) => x.d.length))), full("stco", 0, u32(1, at)), ...(s[0].key ? [full("stss", 0, u32(s.filter((x) => x.key).length), u32(...s.flatMap((x, i) => x.key ? [i + 1] : [])))] : []));
+  const track = (id, kind, scale, len, head, stbl, w, h) => box("trak", full("tkhd", 3, u32(0, 0, id, 0, ms, 0, 0), u16(0, 0, kind === "soun" ? 256 : 0, 0), unity, u32(w * 65536, h * 65536)), box("mdia", full("mdhd", 0, u32(0, 0, scale, len), u16(0x55c4, 0)), full("hdlr", 0, u32(0), kind, u32(0, 0, 0), "SUBNET\0"), box("minf", head, box("dinf", full("dref", 0, u32(1), full("url ", 1))), stbl)));
+  const vs = vids.reduce((s, x) => s + x.d.length, 0);
+  const avc1 = box("avc1", u32(0), u16(0, 1), u32(0, 0, 0, 0), u16(W, H), u32(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(24, 0xffff), box("avcC", avcc), box("colr", "nclx", u16(1, 1, 1), [0]));
+  const esds = () => { const d = (t, ...p) => { const b = cat(...p); return cat([t, 0x80, 0x80, 0x80, b.length], b); }; return full("esds", 0, d(3, u16(1), [0], d(4, [0x40, 0x15, 0, 0, 0], u32(256000, 192000), d(5, asc)), d(6, [2]))); };
+  const moov = (at) => box("moov", full("mvhd", 0, u32(0, 0, 1000, ms, 65536), u16(0x100, 0), u32(0, 0), unity, u32(0, 0, 0, 0, 0, 0, 3)),
+    track(1, "vide", VT, vids.length * 1000, full("vmhd", 1, u16(0, 0, 0, 0)), table(vids, avc1, 1000, at), W, H),
+    ...(auds.length ? [track(2, "soun", 48000, auds.length * 1024, full("smhd", 0, u32(0)), table(auds, box("mp4a", u32(0), u16(0, 1), u32(0, 0), u16(2, 16, 0, 0), u32(48000 * 65536), esds()), 1024, at + vs), 0, 0)] : []));
+  const ftyp = box("ftyp", "isom", u32(512), "isomiso2avc1mp41"), at = ftyp.length + moov(0).length + 8;
+  file = cat(ftyp, moov(at), box("mdat", ...vids.map((x) => x.d), ...auds.map((x) => x.d)));
+  return file.length;
+}
+const part = (o, n) => b64(file.subarray(o, o + n));
+</script>

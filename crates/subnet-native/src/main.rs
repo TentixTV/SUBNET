@@ -25,6 +25,7 @@ mod camera;
 mod call;
 mod updater;
 mod intro;
+mod crystal;
 mod net;
 mod mail;
 mod teamcodes;
@@ -839,8 +840,8 @@ fn draft_pictures(ui: &AppWindow, app: &App) {
     let bn = app.image(&app.draft_banner);
     g.set_d_has_banner(bn.is_some());
     g.set_d_banner(bn.unwrap_or_default());
-    let (a, ams) = if fiber { moving(app, &app.draft_avatar, 256, 48) } else { (ModelRc::default(), 0) };
-    let (b, bms) = if fiber { moving(app, &app.draft_banner, 400, 90) } else { (ModelRc::default(), 0) };
+    let (a, ams) = if fiber { moving(app, &app.draft_avatar, 256, 96) } else { (ModelRc::default(), 0) };
+    let (b, bms) = if fiber { moving(app, &app.draft_banner, 400, 150) } else { (ModelRc::default(), 0) };
     g.set_d_anim(a);
     g.set_d_anim_ms(ams);
     if let Some(name) = app.draft_banner.as_ref().filter(|_| fiber && g.get_d_has_banner()) {
@@ -1573,7 +1574,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                         it.has_image = true;
                         it.img = img;
                     }
-                    (it.anim, it.anim_ms) = moving(app, &Some(face), 256, 48);
+                    (it.anim, it.anim_ms) = moving(app, &Some(face), 256, 96);
                 }
                 m.push(it);
             }
@@ -4653,12 +4654,15 @@ fn main() -> Result<(), slint::PlatformError> {
                             ui.set_auth_code(true);
                             ui.set_auth_error(if code.is_empty() { SharedString::new() } else { msg.into() });
                         }
-                        Ok((acc, tok)) => {
+                        Ok((acc, tok, film)) => {
                             let email = app.accounts.get(&acc.id).map(|l| l.email).unwrap_or_default();
                             let full = Account { email, ..acc };
                             let acc = app.accounts.mirror(&full, &pass).unwrap_or(full);
                             net::save_token(&app.dir, &acc.id, &tok);
                             sign_in(&ui, &mut app, acc, remember);
+                            if film {
+                                ui.global::<Ui>().set_film_open(true);
+                            }
                         }
                         Err(net::NetError::Said(code, msg)) => match app.accounts.login(&user, &pass) {
                             // only on this PC so far: move it to the server
@@ -9625,6 +9629,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
+    g.on_crystal(crystal::show);
     g.on_intro_trail(intro::trail);
     g.on_crisp(|img, px| wallet::crisp(img, px));
     g.on_badge_big(|id| tier_art::big(&id).map(wallet::picture).unwrap_or_default());

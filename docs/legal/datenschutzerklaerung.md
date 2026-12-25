@@ -38,6 +38,7 @@ Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflic
 - freiwillig: E-Mail-Adresse und Telefonnummer
 - Zeitpunkt der Registrierung und der letzten Anmeldung
 - Sitzungen (Anmeldungen auf Geräten), gespeichert nur als Hash-Wert
+- bei Konten, die das SUBNET-Team angelegt hat: ein Hash-Wert der IP-Adresse jeder Anmeldung, damit die Einführung an einem neuen Ort einmal erscheint. Die IP-Adresse selbst wird nicht gespeichert.
 
 ### 3.2 Öffentliches Profil
 
