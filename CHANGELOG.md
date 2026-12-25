@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-44-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-45-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.039**](docs/changelog/v0.4.039.md) | 25.12.2026 | Aufgeräumt und abgesichert |
 | klein | [**v0.4.038**](docs/changelog/v0.4.038.md) | 22.12.2026 | Licht, Ränge und Codes für alle |
 | klein | [**v0.4.037**](docs/changelog/v0.4.037.md) | 22.12.2026 | Namen mit Stil und Erleuchtete Ideen |
 | klein | [**v0.4.016**](docs/changelog/v0.4.016.md) | 21.12.2026 | Geschenke, Streams und echte Funken |
@@ -158,6 +159,30 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.039](docs/changelog/v0.4.039.md)
+
+### Sicherheit
+- Dateien aus dem **Feedback** öffnet SUBNET nur noch, wenn sie harmlos sind: Bilder, Videos, Texte und PDFs. Alles andere siehst du im Ordner, es startet nichts von allein.
+- **Codes** können keine Team-Ränge mehr verteilen.
+- Das Konto des **Founders** kann nur der Founder selbst ändern.
+
+### Profil
+- Die **Profil-Vorschau** bleibt beim Scrollen im Bild. Du siehst jede Änderung sofort, auch ganz unten.
+- Im Fenster **Anzeigename-Stil** sitzt das Banner in der Vorschau wieder oben.
+- Dein Abzeichen für Uplinks heißt jetzt zum Beispiel **Uplink Stufe 10** statt nur „Stufe 10“.
+- Das **Status-Studio** hat keinen leeren Rand mehr.
+
+### Chat
+- Kopierst du Text aus **Word oder Excel**, fügt „Strg+V“ den Text ein und verschickt kein Bild mehr.
+- Der Party-Sticker hat mehr Platz nach oben.
+
+### Behoben
+- Im **Team-Protokoll** kommst du wieder auf ältere Seiten.
+- Ohne Verbindung sagen **Geschenkinventar** und **Deine Meldungen** das auch, statt leer auszusehen.
+- „noch 2 Stunden und 0 Minuten“ heißt jetzt „noch 2 Stunden“.
+- Die Übersicht der **Abonnements** zeigt nur noch, was du wirklich hast.
+- Beim Wechseln des Kontos bleibt kein Team-Rang vom vorigen Konto stehen.
 
 ## [v0.4.038](docs/changelog/v0.4.038.md)
 

@@ -1048,7 +1048,7 @@ export component FeedbackPage inherits VerticalLayout {
         init => { Ui.fb-mine-refresh(); }
         HorizontalLayout { alignment: start; Btn { text: "Aktualisieren"; kind: "ghost"; clicked => { Ui.fb-mine-refresh(); } } }
         Rectangle { height: 10px; }
-        if Ui.fb-mine.length == 0: Text { text: "Du hast noch nichts eingeschickt."; color: Theme.mist; font-size: 13.5px; }
+        if Ui.fb-mine.length == 0: Text { text: Ui.fb-mine-off ? "Der SUBNET-Server ist gerade nicht erreichbar." : "Du hast noch nichts eingeschickt."; color: Theme.mist; font-size: 13.5px; }
         for f in Ui.fb-mine: VerticalLayout {
             Rectangle {
                 height: fl.preferred-height + 24px;

@@ -62,8 +62,8 @@ export component NameStyleDialog inherits Rectangle {
         TouchArea { clicked => { picking = 0; } }
 
         // header
-        Text { x: 28px; y: 22px; text: "Anzeigename-Stil"; font-family: Theme.display; font-size: 22px; font-weight: 800; color: Theme.starlight; }
-        FiberPill { x: 236px; y: 27px; }
+        head := Text { x: 28px; y: 22px; text: "Anzeigename-Stil"; font-family: Theme.display; font-size: 22px; font-weight: 800; color: Theme.starlight; }
+        FiberPill { x: head.x + head.width + 10px; y: 26px; }
         Text { x: 28px; y: 54px; text: "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."; color: Theme.mist; font-size: 13px; width: parent.width - 420px; wrap: word-wrap; }
         Rectangle {
             x: parent.width - 48px; y: 18px; width: 30px; height: 30px; border-radius: 15px;
@@ -168,8 +168,8 @@ export component NameStyleDialog inherits Rectangle {
                 border-width: 1.5px;
                 border-color: Ui.d-accent.brighter(35%).with-alpha(0.8);
                 clip: true;
-                Rectangle { height: 56px; background: @linear-gradient(120deg, Ui.d-accent.brighter(20%) 0%, (Ui.d-grad ? Ui.d-accent2 : Ui.d-accent).darker(30%) 100%); }
-                if Ui.d-has-banner: Image { width: parent.width; height: 56px; source: Ui.d-banner; image-fit: cover; }
+                Rectangle { y: 0; height: 56px; background: @linear-gradient(120deg, Ui.d-accent.brighter(20%) 0%, (Ui.d-grad ? Ui.d-accent2 : Ui.d-accent).darker(30%) 100%); }
+                if Ui.d-has-banner: Image { y: 0; width: parent.width; height: 56px; source: Ui.d-banner; image-fit: cover; }
                 Rectangle {
                     x: 12px; y: 24px; width: 66px; height: 66px; border-radius: 33px; background: Ui.d-accent.darker(38%);
                     Avatar { x: 4px; y: 4px; size: 58px; name: Ui.initials; accent: Ui.d-accent; has-image: Ui.d-has-avatar; image: Ui.d-avatar; }

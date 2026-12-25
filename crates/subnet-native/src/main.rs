@@ -205,6 +205,7 @@ fn switch_to(ui: &AppWindow, app: &mut App, acc: Account) {
     g.set_is_admin(false);
     g.set_is_mod(false);
     g.set_is_support(false);
+    g.set_is_dev(false);
     g.set_is_founder(false);
     g.set_staff(false);
     sign_in(ui, app, acc, true);
@@ -448,6 +449,24 @@ fn open_file(path: &std::path::Path) {
     let _ = std::process::Command::new("open").arg(path).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
+/// Kinds that only show something and never run.
+fn safe_to_open(path: &std::path::Path) -> bool {
+    let kind = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    ["mp4", "webm", "mov", "mkv", "png", "jpg", "jpeg", "gif", "webp", "txt", "log", "pdf"].contains(&kind.as_str())
+}
+
+/// Shows a file in its folder without opening it.
+fn show_in_folder(path: &std::path::Path) {
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer").arg("/select,").arg(path).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if let Some(dir) = path.parent() {
+        open_file(dir);
+    }
 }
 
 pub fn open_url(url: &str) {
@@ -744,7 +763,6 @@ fn reset_draft(ui: &AppWindow, app: &mut App) {
     g.set_d_bio(d.profile.bio.clone().into());
     g.set_d_fav_game(d.profile.fav_game.clone().into());
     g.set_d_rotation(d.profile.rotation.join(", ").into());
-    g.set_d_likes(d.profile.likes.join(", ").into());
     // the games you like hold the favourite and those in rotation too
     let mut likes = d.profile.likes.clone();
     for x in std::iter::once(&d.profile.fav_game).chain(d.profile.rotation.iter()) {
@@ -2420,7 +2438,6 @@ fn fetch_friend_pictures(ui: &AppWindow, me: &str, jobs: Vec<(String, &'static s
     });
 }
 
-/// Fetches the friend list from the SUBNET server and merges it in.
 thread_local! {
     /// Friends the server says are online right now.
     static ONLINE: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -2438,7 +2455,6 @@ thread_local! {
     static USERNAME_NEXT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
-/// "359 Tage, 4 Std." until the username may change, or empty when it may now.
 /// Shows the reminders that are due, then forgets them.
 fn check_reminders(ui: &AppWindow) {
     let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
@@ -2479,7 +2495,6 @@ pub fn dot_of(id: &str) -> String {
     DOTS.with(|d| d.borrow().get(id).cloned()).unwrap_or_else(|| "online".into())
 }
 
-/// True when this chat partner lives on another PC and gets messages over the network.
 /// Whether a person can be reached over the SUBNET server: anyone with a SUBNET
 /// account who is not blocked, also a second account on this PC (it can be signed
 /// in somewhere else) and people you only write with.
@@ -2496,7 +2511,6 @@ fn remote_peer(app: &App, peer: &str) -> bool {
         || d.dms.iter().any(|m| m.author_id == peer || m.channel_id.contains(peer))
 }
 
-/// Sends one chat event to a friend on another PC, in the background.
 /// Saves the profile a moment later, once nothing holds the app, and shows the card anew.
 fn save_now(ui: &AppWindow) {
     let w = ui.as_weak();
@@ -2594,6 +2608,10 @@ fn shrink_picture(img: image::DynamicImage) -> Vec<u8> {
 /// The picture on the clipboard, ready to send: a screenshot, a copied picture or a copied picture file.
 fn clipboard_picture() -> Option<Vec<u8>> {
     let mut c = arboard::Clipboard::new().ok()?;
+    // Word and Excel put a picture of the text next to the text: then the text is meant
+    if c.get_text().is_ok_and(|t| !t.trim().is_empty()) {
+        return None;
+    }
     if let Ok(img) = c.get_image() {
         let buf = image::RgbaImage::from_raw(img.width as u32, img.height as u32, img.bytes.into_owned())?;
         return Some(shrink_picture(image::DynamicImage::ImageRgba8(buf)));
@@ -3263,7 +3281,6 @@ fn speak(text: &str) {
     });
 }
 
-/// "14.12.2026, 18:30"
 /// How long something still lasts, in words: "noch 6 Tage und 4 Stunden".
 fn time_left(secs: u64) -> String {
     let (d, h, m) = (secs / 86_400, secs % 86_400 / 3600, secs % 3600 / 60);
@@ -3271,12 +3288,13 @@ fn time_left(secs: u64) -> String {
     if d > 0 {
         if h > 0 { format!("noch {} und {}", unit(d, "Tag", "Tage"), unit(h, "Stunde", "Stunden")) } else { format!("noch {}", unit(d, "Tag", "Tage")) }
     } else if h > 0 {
-        format!("noch {} und {}", unit(h, "Stunde", "Stunden"), unit(m, "Minute", "Minuten"))
+        if m > 0 { format!("noch {} und {}", unit(h, "Stunde", "Stunden"), unit(m, "Minute", "Minuten")) } else { format!("noch {}", unit(h, "Stunde", "Stunden")) }
     } else {
         format!("noch {}", unit(m.max(1), "Minute", "Minuten"))
     }
 }
 
+/// "14.12.2026, 18:30"
 fn stamp_label(ts: u64) -> String {
     use chrono::TimeZone;
     chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| d.format("%d.%m.%Y, %H:%M").to_string()).unwrap_or_default()
@@ -3581,7 +3599,7 @@ fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
     }
     for (kicker, list) in [("Fiber", wallet::fiber_tiers()), ("Fiber Classic", wallet::classic_tiers()), ("Uplink", wallet::uplink_tiers())] {
         if let Some((i, t)) = list.iter().enumerate().find(|(_, t)| f.tiers.iter().any(|x| *x == t.id)) {
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: kicker.into(), name: t.name.clone().into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, list.len()).into(), ..Default::default() });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: kicker.into(), name: if kicker == "Uplink" { format!("Uplink {}", t.name) } else { t.name.clone() }.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, list.len()).into(), ..Default::default() });
         }
     }
     arrange(out, &f.badge_order, &f.badge_hidden).into_iter().filter(|b| !b.off).collect()
@@ -3718,7 +3736,7 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
     if w.active("uplink").is_some() {
         if let Some(t) = top(wallet::uplink_tiers(), &|_, t| upl >= t.months) {
             let sub = since_of("uplink").map(|s| format!("Uplink seit {}", date_label(s))).unwrap_or_default();
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: format!("Uplink {}", t.name).into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
         }
     }
     out
@@ -8297,7 +8315,9 @@ fn main() -> Result<(), slint::PlatformError> {
             std::thread::spawn(move || {
                 let r = net::call("GET", "/v1/feedback/mine", Some(&token), None);
                 let _ = slint::invoke_from_event_loop(move || {
-                    let (Some(ui), Ok(v)) = (w.upgrade(), r) else { return };
+                    let Some(ui) = w.upgrade() else { return };
+                    ui.global::<Ui>().set_fb_mine_off(r.is_err());
+                    let Ok(v) = r else { return };
                     let list: Vec<FeedbackItem> = v["feedback"]
                         .as_array()
                         .cloned()
@@ -8376,9 +8396,13 @@ fn main() -> Result<(), slint::PlatformError> {
                 let ok = b.map(|b| fs::write(&path, b).is_ok()).unwrap_or(false);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
-                    if ok {
+                    if ok && safe_to_open(&path) {
                         open_file(&path);
                         ui.global::<Ui>().set_toast("".into());
+                    } else if ok {
+                        // a stranger sent it: anything that could run is only shown in its folder
+                        show_in_folder(&path);
+                        ui.global::<Ui>().set_toast("Diese Datei könnte ein Programm sein. SUBNET zeigt sie dir nur im Ordner.".into());
                     } else {
                         ui.global::<Ui>().set_toast("Die Datei konnte nicht geladen werden.".into());
                     }
@@ -8498,6 +8522,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
                     g.set_gifts_busy(false);
+                    g.set_gifts_off(r.is_err());
                     let Ok(v) = r else { return };
                     for (id, bytes) in arts {
                         if let Ok(img) = image::load_from_memory(&bytes) {
@@ -8970,9 +8995,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.global::<Ui>().on_admin_overview(move || {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
+            let page = w.upgrade().map(|ui| ui.global::<Ui>().get_admin_log_page()).unwrap_or(0);
             let w = w.clone();
             std::thread::spawn(move || {
-                let page = w.upgrade().map(|ui| ui.global::<Ui>().get_admin_log_page()).unwrap_or(0);
                 let (stats, log) = (net::admin_stats(&token), net::admin_log(&token, page));
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
@@ -9594,6 +9619,16 @@ fn main() -> Result<(), slint::PlatformError> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn strangers_files_never_run() {
+        let safe = |n: &str| super::safe_to_open(std::path::Path::new(n));
+        assert!(safe("a.mp4") && safe("Bild.PNG") && safe("log.txt"));
+        assert!(!["a.exe", "a.png.exe", "a.bat", "a.lnk", "a.html", "a.svg", "a.png ", "a.exe.", "a"].iter().any(|n| safe(n)));
+    }
+    #[test]
+    fn time_left_leaves_out_zeros() {
+        assert_eq!([30, 7200, 7260, 86_400, 90_000].map(super::time_left), ["noch 1 Minute", "noch 2 Stunden", "noch 2 Stunden und 1 Minute", "noch 1 Tag", "noch 1 Tag und 1 Stunde"]);
+    }
     #[test]
     fn bio_emotes_split_into_words() {
         let img = |s: &str| (s == "cat").then(slint::Image::default);

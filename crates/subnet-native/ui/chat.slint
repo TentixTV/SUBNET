@@ -536,7 +536,7 @@ component MessageRow inherits Rectangle {
                             }
                         }
                     }
-                    if !editing && m.sticker >= 0: HorizontalLayout { alignment: start; Pippa { size: 168px; mood: Stickers.list[m.sticker].mood; } }
+                    if !editing && m.sticker >= 0: HorizontalLayout { alignment: start; padding-top: Stickers.list[m.sticker].mood == "party" ? 30px : 0px; Pippa { size: 168px; mood: Stickers.list[m.sticker].mood; } }
                     if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
                     if !editing && m.call-kind != "": HorizontalLayout {
                         alignment: start;

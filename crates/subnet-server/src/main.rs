@@ -597,6 +597,8 @@ async fn restand(db: &PgPool, id: &str) {
 
 const GRANTABLE: [&str; 20] = ["founder", "moderator", "supporter", "developer", "team-supporter", "creator", "admin", "bughunter1", "bughunter2", "bughunter3", "verified", "partner", "schwimmer", "fiber-lifetime", "alpha", "founder-friend", "distributor", "distributor2", "distributor3", "distributor4"];
 
+const FOUNDER_ONLY: &str = "Das Konto des Founders ändert nur der Founder.";
+
 async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>, Json(a): Json<AdminAction>) -> Res {
     let (by, is_admin) = staff(&app.db, &headers).await?;
     let db = &app.db;
@@ -606,16 +608,19 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
     if a.text.chars().count() > 500 {
         return Err(err(StatusCode::BAD_REQUEST, "Der Text ist zu lang."));
     }
-    let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
-        .bind(random_hex(8)).bind(&by).bind(&id).bind(&a.action)
-        .bind(if a.action == "set_password" { String::new() } else { format!("{} {} {}", a.badge, if a.months != 0 { a.months.to_string() } else { String::new() }, a.text).trim().to_string() })
-        .bind(now()).execute(db).await;
     if !is_admin {
         let target_staff = sqlx::query("SELECT admin OR moderator OR badges && ARRAY['developer', 'team-supporter', 'founder'] FROM accounts WHERE id = $1").bind(&id).fetch_optional(db).await.ok().flatten().map(|r| r.get::<bool, _>(0)).unwrap_or(false);
         if target_staff {
             return Err(err(StatusCode::FORBIDDEN, "Moderatoren können kein Team-Konto sperren."));
         }
     }
+    if id != by && a.action != "note" && is_founder(db, &id).await {
+        return Err(err(StatusCode::FORBIDDEN, FOUNDER_ONLY));
+    }
+    let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, $3, $4, $5, $6)")
+        .bind(random_hex(8)).bind(&by).bind(&id).bind(&a.action)
+        .bind(if a.action == "set_password" { String::new() } else { format!("{} {} {}", a.badge, if a.months != 0 { a.months.to_string() } else { String::new() }, a.text).trim().to_string() })
+        .bind(now()).execute(db).await;
     let fail = |_| err(StatusCode::INTERNAL_SERVER_ERROR, "Das hat nicht geklappt.");
     match a.action.as_str() {
         "ban" | "unban" => {
@@ -675,9 +680,6 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
             if a.text.chars().count() < 8 {
                 return Err(err(StatusCode::BAD_REQUEST, "Das Passwort braucht mindestens 8 Zeichen."));
             }
-            if is_founder(db, &id).await && id != by {
-                return Err(err(StatusCode::FORBIDDEN, "Das Passwort des Founders ändert nur der Founder."));
-            }
             let hash = Argon2::default().hash_password(a.text.as_bytes(), &SaltString::generate(&mut OsRng)).map_err(db_fail)?.to_string();
             sqlx::query("UPDATE accounts SET password = $2 WHERE id = $1").bind(&id).bind(hash).execute(db).await.map_err(fail)?;
             sqlx::query("DELETE FROM sessions WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
@@ -700,9 +702,6 @@ async fn admin_act(State(app): State<App>, headers: HeaderMap, Path(id): Path<St
         }
         "twofa_off" => {
             // someone lost their phone and the backup codes
-            if is_founder(db, &id).await && id != by {
-                return Err(err(StatusCode::FORBIDDEN, "Das geht beim Founder nicht."));
-            }
             sqlx::query("DELETE FROM twofa WHERE account = $1").bind(&id).execute(db).await.map_err(fail)?;
             tell(db, &id, "notice", "Das SUBNET-Team hat die Zwei-Faktor-Anmeldung für dein Konto ausgeschaltet.").await;
         }
@@ -862,7 +861,6 @@ fn rank_name(r: &str) -> &'static str {
 async fn give_rank(db: &PgPool, id: &str, rank: &str) -> Result<(), sqlx::Error> {
     let badge = match rank {
         "none" => "",
-        "admin" => "admin",
         r => r,
     };
     sqlx::query(
@@ -1387,7 +1385,8 @@ async fn main() {
         .route("/v1/feedback/{id}/file", axum::routing::put(feedback_file))
         .route("/v1/feedback/{id}/video", axum::routing::put(feedback_video))
         .route("/v1/admin/gift-art", axum::routing::put(gifts::put_art))
-        .route("/v1/mail", post(send_mail))
+        // the inner limit counts: a message carries one small picture at most
+        .route("/v1/mail", post(send_mail).layer(axum::extract::DefaultBodyLimit::max(2 * 1024 * 1024)))
         .layer(axum::extract::DefaultBodyLimit::max(100 * 1024 * 1024))
         .with_state(App { db: db.clone(), rooms: rooms.clone() });
     // servers carry big documents and pictures
@@ -1854,6 +1853,9 @@ async fn admin_picture(State(app): State<App>, headers: HeaderMap, Path((id, kin
     if kind != "avatar" && kind != "banner" {
         return Err(err(StatusCode::NOT_FOUND, "Gibt es nicht."));
     }
+    if id != by && is_founder(&app.db, &id).await {
+        return Err(err(StatusCode::FORBIDDEN, FOUNDER_ONLY));
+    }
     let r = store_picture(&app.db, &id, &kind, &body).await?;
     let _ = sqlx::query("INSERT INTO staff_log (id, by_id, target, action, detail, created_at) VALUES ($1, $2, $3, $4, '', $5)")
         .bind(random_hex(8)).bind(&by).bind(&id).bind(format!("picture_{kind}")).bind(now()).execute(&app.db).await;
@@ -2047,7 +2049,6 @@ async fn admin_stats(State(app): State<App>, headers: HeaderMap) -> Res {
     })))
 }
 
-/// The newest team actions, who did what to whom.
 #[derive(Deserialize)]
 struct Page {
     #[serde(default)]

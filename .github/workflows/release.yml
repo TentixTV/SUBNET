@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag like v0.4.039 after the signed SUBNET.exe of that version is on the update server.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get the signed app
+        run: |
+          curl -fsS https://subnet.tentix.space/updates/latest.json -o latest.json
+          v=$(jq -r .version latest.json)
+          tag=v${v%.*}.$(printf '%03d' "${v##*.}")
+          [ "$tag" = "$GITHUB_REF_NAME" ] || { echo "::error::the server has $tag"; exit 1; }
+          curl -fsS https://subnet.tentix.space/updates/SUBNET.exe -o SUBNET.exe
+          [ "$(stat -c %s SUBNET.exe)" = "$(jq -r .size latest.json)" ] || { echo "::error::SUBNET.exe is incomplete"; exit 1; }
+      - name: Build the installer
+        run: SUBNET_PAYLOAD="$(cygpath -w "$PWD/SUBNET.exe")" cargo build -p subnet-installer --release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          page=docs/changelog/$GITHUB_REF_NAME.md
+          title=$(grep -m1 '^\*\*' "$page" | tr -d '*\r')
+          sed '1,/^<\/div>/d' "$page" > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME: $title" --notes-file notes.md SUBNET.exe target/release/SUBNET_Installer.exe

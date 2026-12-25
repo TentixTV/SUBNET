@@ -327,6 +327,7 @@ export global Ui {
     // the gift inventory
     in-out property <[GiftBoxItem]> my-gifts;
     in-out property <bool> gifts-busy;
+    in-out property <bool> gifts-off; // the server could not be reached
     callback gifts-refresh();
     callback gift-act(string, string); // id, "open" | "hide" | "redeem"
     // the team sends gifts: to one account or to everyone
@@ -995,6 +996,7 @@ export global Ui {
     callback fb-send();
     // your own bugs and ideas, with their state
     in-out property <[FeedbackItem]> fb-mine;
+    in-out property <bool> fb-mine-off;
     callback fb-mine-refresh();
     callback fb-refresh();
     callback fb-close(string); // turn it down

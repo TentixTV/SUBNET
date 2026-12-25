@@ -11,8 +11,9 @@ concurrency:
   group: mac
   cancel-in-progress: true
 
+# the last step puts the .dmg on the release page the README links to
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   dmg:
@@ -60,3 +61,13 @@ jobs:
           if ! kill -0 $pid; then tail -5 run.txt | sed 's/^/::error::/'; exit 1; fi
           kill $pid
           echo "::notice::SUBNET.dmg $(du -h target/mac/SUBNET.dmg | cut -f1), starts"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          v=v${v%.*}.$(printf '%03d' "${v##*.}")
+          gh release view "macos-$v" > /dev/null 2>&1 || gh release create "macos-$v" --prerelease --target "$GITHUB_SHA" \
+            --title "SUBNET $v für macOS (Alpha)" \
+            --notes "Mac-Alpha für Version $v. Nach dem Download SUBNET.dmg öffnen und SUBNET.app nach Programme ziehen. Beim ersten Start kann macOS wegen fehlender Apple-Notarisierung eine Sicherheitsbestätigung verlangen."
+          gh release upload "macos-$v" target/mac/SUBNET.dmg --clobber

@@ -8,7 +8,7 @@ import { FiberPill } from "namestyle.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
 import { BadgeIcon } from "badge.slint";
-import { Section, AlphaPill, Card } from "skit.slint";
+import { Section, AlphaPill, Card, Spy } from "skit.slint";
 import { BadgeRow } from "badgerow.slint";
 import { StatusBubble, BubbleTail, ProfileSide } from "profileside.slint";
 import { Flair, AvatarFrame, NamePlate, Ambient } from "flair.slint";
@@ -419,6 +419,14 @@ export component ProfilePage inherits Rectangle {
                 StatusPage { }
             }
         }
-        if !root.narrow: PreviewCard { }
+        // the preview stays in view while the page scrolls
+        if !root.narrow: Rectangle {
+            width: 340px;
+            min-height: card.preferred-height;
+            card := PreviewCard {
+                height: self.preferred-height;
+                y: clamp(Spy.top + 24px - root.absolute-position.y, 0px, max(0px, parent.height - self.height));
+            }
+        }
     }
 }

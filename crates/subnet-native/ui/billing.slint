@@ -474,7 +474,7 @@ export component GiftsPage inherits VerticalLayout {
                 border-color: Theme.line;
                 background: Theme.raised.with-alpha(0.5);
                 Icon { x: (parent.width - 28px) / 2; y: 26px; d: Icons.gift; size: 28px; tint: Theme.mist-dim; }
-                Text { y: 66px; width: parent.width; text: Ui.gifts-busy ? "Wird geladen …" : "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."; color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; }
+                Text { y: 66px; width: parent.width; text: Ui.gifts-busy ? "Wird geladen …" : Ui.gifts-off ? "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später." : "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."; color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; }
             }
         }
     }
@@ -784,9 +784,9 @@ export component SubscriptionsPage inherits VerticalLayout {
                     padding-top: 6px;
                     spacing: 8px;
                     alignment: start;
-                    Chip { text: "Fiber " + Ui.fiber-months + " Mon."; tone: #ff7fd6; }
-                    Chip { text: "Classic " + Ui.classic-months + " Mon."; tone: #7fd0ff; }
-                    Chip { text: "Uplinks " + Ui.uplink-months + " Mon."; tone: #2ec4d6; }
+                    if Ui.fiber-months > 0: Chip { text: "Fiber " + Ui.fiber-months + " Mon."; tone: #ff7fd6; }
+                    if Ui.classic-months > 0: Chip { text: "Classic " + Ui.classic-months + " Mon."; tone: #7fd0ff; }
+                    if Ui.uplink-months > 0: Chip { text: "Uplinks " + Ui.uplink-months + " Mon."; tone: #2ec4d6; }
                 }
             }
         }

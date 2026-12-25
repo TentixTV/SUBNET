@@ -85,12 +85,20 @@ pub struct NewCode {
     title: String,
 }
 
+/// Badges a code may carry: none that comes with rights, and not the one that exists only once.
+fn badge_by_code(badge: &str) -> bool {
+    super::GRANTABLE.contains(&badge) && !["founder", "admin", "developer", "moderator", "team-supporter", "schwimmer"].contains(&badge)
+}
+
 pub async fn create(State(app): State<App>, headers: HeaderMap, Json(b): Json<NewCode>) -> Res {
     if !is_admin(&app, &headers).await {
         return Err(err(StatusCode::FORBIDDEN, "Nur für Admins."));
     }
     if !["credit", "fiber", "fiber-classic", "fiber-lifetime", "uplink", "item", "badge"].contains(&b.kind.as_str()) {
         return Err(err(StatusCode::BAD_REQUEST, "Diese Art Code gibt es nicht."));
+    }
+    if b.kind == "badge" && !badge_by_code(b.value["b"].as_str().unwrap_or_default()) {
+        return Err(err(StatusCode::BAD_REQUEST, "Dieses Abzeichen gibt es nicht als Code."));
     }
     let account: String = b.account.chars().filter(|c| c.is_ascii_hexdigit()).take(16).collect::<String>().to_lowercase();
     let uses = b.uses.unwrap_or(1).clamp(1, USES_MAX);
@@ -164,6 +172,10 @@ pub async fn redeem(State(app): State<App>, headers: HeaderMap, Json(b): Json<Re
     let value: Value = serde_json::from_str(&value).unwrap_or(Value::Null);
     if kind == "badge" {
         let badge = value["b"].as_str().unwrap_or_default().to_string();
+        // codes made before the check above existed
+        if !badge_by_code(&badge) {
+            return Err(err(StatusCode::GONE, "Dieser Code ist nicht mehr aktiv."));
+        }
         sqlx::query("UPDATE accounts SET badges = CASE WHEN $2 = ANY(badges) THEN badges ELSE array_append(badges, $2) END WHERE id = $1")
             .bind(&id).bind(&badge).execute(&mut *tx).await.map_err(fail)?;
     }
@@ -294,6 +306,12 @@ pub async fn holders(State(app): State<App>, headers: HeaderMap) -> Res {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn codes_never_carry_a_rank() {
+        assert!(badge_by_code("partner") && badge_by_code("alpha"));
+        assert!(!["founder", "admin", "developer", "moderator", "team-supporter", "schwimmer", "", "Founder"].iter().any(|b| badge_by_code(b)));
+    }
 
     #[test]
     fn dashes_do_not_matter() {
