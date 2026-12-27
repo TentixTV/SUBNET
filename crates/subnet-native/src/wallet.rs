@@ -5,6 +5,7 @@
 //! one SUBNET-ID and remembered after use, so a code works once and only for
 //! the account it was made for.
 
+use crate::lang::tr;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use subnet_core::userdata::{SentGift, UserData, Wallet};
@@ -22,6 +23,9 @@ pub fn now() -> u64 {
 pub fn euro(cents: i64) -> String {
     let sign = if cents < 0 { "-" } else { "" };
     let c = cents.abs();
+    if crate::lang::english() {
+        return format!("{sign}€{}.{:02}", c / 100, c % 100);
+    }
     format!("{sign}{},{:02} €", c / 100, c % 100)
 }
 
@@ -68,16 +72,16 @@ pub fn bundle(id: &str) -> &'static [&'static str] {
 
 /// Buys an item with SUBNET balance. Returns a message for the shop.
 pub fn buy(w: &mut Wallet, id: &str, fiber: bool) -> Result<String, &'static str> {
-    let it = item(id).ok_or("Diesen Artikel gibt es nicht.")?;
+    let it = item(id).ok_or(tr("Diesen Artikel gibt es nicht."))?;
     if w.inventory.iter().any(|i| i == id) {
-        return Err("Den hast du schon.");
+        return Err(tr("Den hast du schon."));
     }
     if it.fiber_only && !fiber {
-        return Err("Diesen Artikel gibt es nur mit Fiber.");
+        return Err(tr("Diesen Artikel gibt es nur mit Fiber."));
     }
     let price = if fiber { it.cents * 80 / 100 } else { it.cents };
     if w.balance_cents < price {
-        return Err("Dein SUBNET-Guthaben reicht dafür nicht.");
+        return Err(tr("Dein SUBNET-Guthaben reicht dafür nicht."));
     }
     w.balance_cents -= price;
     w.inventory.push(id.into());
@@ -88,7 +92,7 @@ pub fn buy(w: &mut Wallet, id: &str, fiber: bool) -> Result<String, &'static str
         }
     }
     w.log("purchase", &format!("Shop: {}", it.name), -price);
-    Ok(format!("{} gehört jetzt dir.", it.name))
+    Ok(crate::lang::say(format!("{} gehört jetzt dir.", it.name)))
 }
 
 pub struct Plan {
@@ -106,9 +110,9 @@ pub const PLANS: [Plan; 4] = [
 
 /// Pays a plan from the SUBNET balance.
 pub fn subscribe(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
-    let p = PLANS.iter().find(|p| p.id == id).ok_or("Diesen Plan gibt es nicht.")?;
+    let p = PLANS.iter().find(|p| p.id == id).ok_or(tr("Diesen Plan gibt es nicht."))?;
     if w.balance_cents < p.cents {
-        return Err("Dein SUBNET-Guthaben reicht dafür nicht.");
+        return Err(tr("Dein SUBNET-Guthaben reicht dafür nicht."));
     }
     w.balance_cents -= p.cents;
     match id {
@@ -116,7 +120,7 @@ pub fn subscribe(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
         other => w.add_months(other, 1),
     }
     w.log("purchase", p.name, -p.cents);
-    Ok(format!("{} ist aktiv. Danke!", p.name))
+    Ok(crate::lang::say(format!("{} ist aktiv. Danke!", p.name)))
 }
 
 // ------------------------------------------------------------------ gifts
@@ -140,7 +144,7 @@ pub fn grant_lifetime(w: &mut Wallet) {
         w.subscriptions.push(subnet_core::userdata::Subscription { plan: "fiber".into(), since: now, until: now + 100 * 365 * 86_400, months: 1 });
         w.redeemed.push(LIFETIME_MARK.into());
         w.balance_cents += LIFETIME_BONUS_CENTS;
-        w.log("redeem", "Fiber Lifetime: 25 € SUBNET Guthaben dazu", LIFETIME_BONUS_CENTS);
+        w.log("redeem", tr("Fiber Lifetime: 25 € SUBNET Guthaben dazu"), LIFETIME_BONUS_CENTS);
     }
 }
 
@@ -161,43 +165,43 @@ pub fn gift_price(plan: &str, months: u32) -> Option<(i64, String)> {
         ("fiber-classic", 12) => 2990,
         _ => return None,
     };
-    let span = if months == 12 { "1 Jahr".to_string() } else { "1 Monat".to_string() };
+    let span = if months == 12 { tr("1 Jahr").to_string() } else { tr("1 Monat").to_string() };
     Some((cents, format!("{name}, {span}")))
 }
 
 /// Buys a plan as a gift from the balance. Returns the gift id.
 pub fn buy_gift(w: &mut Wallet, plan: &str, months: u32, note: &str, effect: &str) -> Result<String, &'static str> {
-    let (cents, label) = gift_price(plan, months).ok_or("Dieses Geschenk gibt es nicht.")?;
+    let (cents, label) = gift_price(plan, months).ok_or(tr("Dieses Geschenk gibt es nicht."))?;
     if w.balance_cents < cents {
-        return Err("Dein SUBNET Guthaben reicht dafür nicht.");
+        return Err(tr("Dein SUBNET Guthaben reicht dafür nicht."));
     }
     w.balance_cents -= cents;
     let ts = subnet_core::account::now_secs();
     let id = format!("g{:x}{:03x}", ts, w.sent_gifts.len());
     let note: String = note.trim().chars().take(190).collect();
     w.sent_gifts.push(SentGift { id: id.clone(), plan: plan.into(), months, cents, note, effect: effect.into(), ts, state: "open".into() });
-    w.log("gift", &format!("Geschenk: {label}"), -cents);
+    w.log("gift", &crate::lang::say(format!("Geschenk: {label}")), -cents);
     Ok(id)
 }
 
 /// Buys a plan for yourself from the balance.
 pub fn buy_plan(w: &mut Wallet, plan: &str, months: u32) -> Result<String, &'static str> {
-    let (cents, label) = gift_price(plan, months).ok_or("Dieses Abo gibt es nicht.")?;
+    let (cents, label) = gift_price(plan, months).ok_or(tr("Dieses Abo gibt es nicht."))?;
     if months == 0 && has_lifetime(w) {
-        return Err("Du hast Fiber Lifetime schon.");
+        return Err(tr("Du hast Fiber Lifetime schon."));
     }
     if w.balance_cents < cents {
-        return Err("Dein SUBNET Guthaben reicht dafür nicht. Lade auf oder löse einen Code ein.");
+        return Err(tr("Dein SUBNET Guthaben reicht dafür nicht. Lade auf oder löse einen Code ein."));
     }
     w.balance_cents -= cents;
     if months == 0 {
         grant_lifetime(w);
-        w.log("purchase", "Fiber Lifetime gekauft", -cents);
-        return Ok("Fiber Lifetime gehört jetzt dir, für immer. Danke!".into());
+        w.log("purchase", tr("Fiber Lifetime gekauft"), -cents);
+        return Ok(tr("Fiber Lifetime gehört jetzt dir, für immer. Danke!").into());
     }
     w.add_months(plan, months);
     w.log("purchase", &format!("{label} gekauft"), -cents);
-    Ok(format!("{label} ist aktiv. Danke, dass du SUBNET unterstützt!"))
+    Ok(crate::lang::say(format!("{label} ist aktiv. Danke, dass du SUBNET unterstützt!")))
 }
 
 /// Puts a short gift code into the XXXX-XXXX-XXXX-XXXX shape while it is typed.
@@ -210,21 +214,21 @@ pub fn format_code(raw: &str) -> String {
 
 /// Takes an unopened gift back: the balance gets the full price again.
 pub fn take_back(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
-    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or("Dieses Geschenk ist schon weg.")?;
+    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or(tr("Dieses Geschenk ist schon weg."))?;
     g.state = "back".into();
     let (cents, label) = (g.cents, gift_price(&g.plan, g.months).map(|p| p.1).unwrap_or_default());
     w.balance_cents += cents;
-    w.log("refund", &format!("Geschenk zurückgenommen: {label}"), cents);
-    Ok("Zurückgenommen. Das Geld ist wieder auf deinem Guthaben.".into())
+    w.log("refund", &crate::lang::say(format!("Geschenk zurückgenommen: {label}")), cents);
+    Ok(tr("Zurückgenommen. Das Geld ist wieder auf deinem Guthaben.").into())
 }
 
 /// The buyer keeps the gift for themself.
 pub fn keep_gift(w: &mut Wallet, id: &str) -> Result<String, &'static str> {
-    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or("Dieses Geschenk ist schon weg.")?;
+    let g = w.sent_gifts.iter_mut().find(|g| g.id == id && g.state == "open").ok_or(tr("Dieses Geschenk ist schon weg."))?;
     g.state = "self".into();
     let (plan, months) = (g.plan.clone(), g.months);
     w.add_months(&plan, months);
-    Ok("Eingelöst. Viel Spaß damit!".into())
+    Ok(tr("Eingelöst. Viel Spaß damit!").into())
 }
 
 // ------------------------------------------------------------------ quests
@@ -265,13 +269,13 @@ pub fn quest_progress(d: &UserData) -> Vec<u32> {
 }
 
 pub fn claim(d: &mut UserData, id: &str) -> Result<String, &'static str> {
-    let i = QUESTS.iter().position(|q| q.id == id).ok_or("Diese Aufgabe gibt es nicht.")?;
+    let i = QUESTS.iter().position(|q| q.id == id).ok_or(tr("Diese Aufgabe gibt es nicht."))?;
     let q = &QUESTS[i];
     if d.settings.quests_claimed.iter().any(|c| c == id) {
-        return Err("Schon abgeholt.");
+        return Err(tr("Schon abgeholt."));
     }
     if quest_progress(d)[i] < q.goal {
-        return Err("Die Aufgabe ist noch nicht erledigt.");
+        return Err(tr("Die Aufgabe ist noch nicht erledigt."));
     }
     d.settings.quests_claimed.push(id.into());
     if let Some(it) = q.reward_item {
@@ -279,8 +283,8 @@ pub fn claim(d: &mut UserData, id: &str) -> Result<String, &'static str> {
             d.wallet.inventory.push(it.into());
         }
     }
-    d.wallet.log("reward", &format!("Aufgabe: {}", q.title), 0);
-    Ok(format!("Belohnung abgeholt: {}", q.reward))
+    d.wallet.log("reward", &crate::lang::say(format!("Aufgabe: {}", q.title)), 0);
+    Ok(crate::lang::say(format!("Belohnung abgeholt: {}", q.reward)))
 }
 
 // ------------------------------------------------------------------ gift codes
@@ -299,22 +303,22 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
     let code = code.trim();
     let mut parts = code.split('.');
     let (Some("SNG1"), Some(payload), Some(sig_s), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
-        return Err("Das ist kein SUBNET-Geschenkcode.");
+        return Err(tr("Das ist kein SUBNET-Geschenkcode."));
     };
-    let key = b64(TEAM_KEY).and_then(|k| <[u8; 32]>::try_from(k).ok()).and_then(|k| VerifyingKey::from_bytes(&k).ok()).ok_or("Der Code konnte nicht geprüft werden.")?;
-    let sig = b64(sig_s).and_then(|s| <[u8; 64]>::try_from(s).ok()).map(|s| Signature::from_bytes(&s)).ok_or("Der Code ist beschädigt.")?;
-    key.verify(payload.as_bytes(), &sig).map_err(|_| "Dieser Code ist nicht echt.")?;
-    let data: serde_json::Value = b64(payload).and_then(|p| serde_json::from_slice(&p).ok()).ok_or("Der Code ist beschädigt.")?;
+    let key = b64(TEAM_KEY).and_then(|k| <[u8; 32]>::try_from(k).ok()).and_then(|k| VerifyingKey::from_bytes(&k).ok()).ok_or(tr("Der Code konnte nicht geprüft werden."))?;
+    let sig = b64(sig_s).and_then(|s| <[u8; 64]>::try_from(s).ok()).map(|s| Signature::from_bytes(&s)).ok_or(tr("Der Code ist beschädigt."))?;
+    key.verify(payload.as_bytes(), &sig).map_err(|_| tr("Dieser Code ist nicht echt."))?;
+    let data: serde_json::Value = b64(payload).and_then(|p| serde_json::from_slice(&p).ok()).ok_or(tr("Der Code ist beschädigt."))?;
     let me: String = account_id.chars().take(16).collect::<String>().to_lowercase();
     if data["u"].as_str() != Some(me.as_str()) {
-        return Err("Dieser Code gehört zu einem anderen Konto.");
+        return Err(tr("Dieser Code gehört zu einem anderen Konto."));
     }
     if d.wallet.redeemed.iter().any(|r| r == sig_s) {
-        return Err("Diesen Code hast du schon eingelöst.");
+        return Err(tr("Diesen Code hast du schon eingelöst."));
     }
     if let Some(exp) = data["x"].as_u64() {
         if exp < now() {
-            return Err("Dieser Code ist abgelaufen.");
+            return Err(tr("Dieser Code ist abgelaufen."));
         }
     }
     let kind = data["g"].as_str().unwrap_or("").to_string();
@@ -324,28 +328,28 @@ pub fn redeem(d: &mut UserData, code: &str, account_id: &str) -> Result<String, 
 /// Gives what a gift code holds and remembers the code by `mark`.
 pub fn apply_gift(d: &mut UserData, kind: &str, data: &serde_json::Value, mark: &str) -> Result<String, &'static str> {
     if d.wallet.redeemed.iter().any(|r| r == mark) {
-        return Err("Diesen Code hast du schon eingelöst.");
+        return Err(tr("Diesen Code hast du schon eingelöst."));
     }
     let months = data["m"].as_u64().unwrap_or(1).clamp(1, 120) as u32;
     let msg = match kind {
         "credit" => {
             let cents = data["c"].as_i64().unwrap_or(0).clamp(1, 100_000);
             d.wallet.balance_cents += cents;
-            d.wallet.log("redeem", "Guthaben-Code", cents);
-            format!("{} SUBNET-Guthaben gutgeschrieben.", euro(cents))
+            d.wallet.log("redeem", tr("Guthaben-Code"), cents);
+            crate::lang::say(format!("{} SUBNET-Guthaben gutgeschrieben.", euro(cents)))
         }
         "fiber-lifetime" => {
             if has_lifetime(&d.wallet) {
-                return Err("Du hast Fiber Lifetime schon.");
+                return Err(tr("Du hast Fiber Lifetime schon."));
             }
             grant_lifetime(&mut d.wallet);
-            d.wallet.log("redeem", "Geschenk: Fiber Lifetime", 0);
-            "Fiber Lifetime gehört jetzt dir, für immer. Dazu kommen 25 € SUBNET Guthaben und 4 Uplinks, die bleiben.".to_string()
+            d.wallet.log("redeem", tr("Geschenk: Fiber Lifetime"), 0);
+            tr("Fiber Lifetime gehört jetzt dir, für immer. Dazu kommen 25 € SUBNET Guthaben und 4 Uplinks, die bleiben.").to_string()
         }
         "badge" => {
             let id = data["b"].as_str().unwrap_or("");
-            let name = crate::badges::BADGES.iter().find(|b| b.id == id).map(|b| b.name).unwrap_or("Abzeichen");
-            format!("Freigeschaltet: {name}")
+            let name = crate::badges::BADGES.iter().find(|b| b.id == id).map(|b| b.name).unwrap_or(tr("Abzeichen"));
+            crate::lang::say(format!("Freigeschaltet: {name}"))
         }
         "fiber" | "fiber-classic" | "uplink" => {
             d.wallet.add_months(kind, months);
@@ -354,13 +358,13 @@ pub fn apply_gift(d: &mut UserData, kind: &str, data: &serde_json::Value, mark: 
                 "fiber-classic" => "Fiber Classic",
                 _ => "Uplink",
             };
-            let label = format!("{name}, {months} {}", if months == 1 { "Monat" } else { "Monate" });
-            d.wallet.log("redeem", &format!("Geschenk: {label}"), 0);
-            format!("{label} ist jetzt aktiv.")
+            let label = format!("{name}, {months} {}", if months == 1 { tr("Monat") } else { tr("Monate") });
+            d.wallet.log("redeem", &crate::lang::say(format!("Geschenk: {label}")), 0);
+            crate::lang::say(format!("{label} ist jetzt aktiv."))
         }
         "item" => {
             let id = data["i"].as_str().unwrap_or("");
-            let it = item(id).ok_or("Diesen Artikel gibt es nicht mehr.")?;
+            let it = item(id).ok_or(tr("Diesen Artikel gibt es nicht mehr."))?;
             if !d.wallet.inventory.iter().any(|x| x == id) {
                 d.wallet.inventory.push(id.into());
             }
@@ -369,10 +373,10 @@ pub fn apply_gift(d: &mut UserData, kind: &str, data: &serde_json::Value, mark: 
                     d.wallet.inventory.push((*extra).into());
                 }
             }
-            d.wallet.log("redeem", &format!("Geschenk: {}", it.name), 0);
-            format!("{} liegt jetzt in deinem Inventar.", it.name)
+            d.wallet.log("redeem", &crate::lang::say(format!("Geschenk: {}", it.name)), 0);
+            crate::lang::say(format!("{} liegt jetzt in deinem Inventar.", it.name))
         }
-        _ => return Err("Diesen Geschenktyp kennt SUBNET noch nicht."),
+        _ => return Err(tr("Diesen Geschenktyp kennt SUBNET noch nicht.")),
     };
     d.wallet.redeemed.push(mark.into());
     Ok(msg)
@@ -400,34 +404,34 @@ const CLASSIC_MONTHS: [u32; 1] = [0];
 
 pub fn span(months: u32) -> String {
     if months == 0 {
-        "Sofort".into()
+        tr("Sofort").into()
     } else if months >= 12 && months % 12 == 0 {
         let y = months / 12;
-        format!("{y} {}", if y == 1 { "Jahr" } else { "Jahre" })
+        format!("{y} {}", if y == 1 { tr("Jahr") } else { tr("Jahre") })
     } else if months >= 12 && months % 12 == 6 {
-        format!("{},5 Jahre", months / 12)
+        crate::lang::say(format!("{},5 Jahre", months / 12))
     } else if months >= 12 {
-        format!("{months} Monate")
+        crate::lang::say(format!("{months} Monate"))
     } else {
-        format!("{months} {}", if months == 1 { "Monat" } else { "Monate" })
+        format!("{months} {}", if months == 1 { tr("Monat") } else { tr("Monate") })
     }
 }
 
 pub fn age_tiers() -> Vec<Tier> {
-    AGE_NAMES.iter().zip(1u32..).map(|(n, y)| Tier { id: format!("age-{y}"), name: n.to_string(), need: format!("{y}. Jahr"), months: (y - 1) * 12, rarity: "" }).collect()
+    AGE_NAMES.iter().zip(1u32..).map(|(n, y)| Tier { id: format!("age-{y}"), name: crate::lang::tr(n).to_string(), need: format!("{y}. Jahr"), months: (y - 1) * 12, rarity: "" }).collect()
 }
 
 pub fn fiber_tiers() -> Vec<Tier> {
-    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
+    FIBER_NAMES.iter().zip(FIBER_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("fiber-{}", i + 1), name: crate::lang::tr(n).to_string(), need: span(m), months: m, rarity: "" }).collect()
 }
 
 pub fn classic_tiers() -> Vec<Tier> {
-    CLASSIC_NAMES.iter().zip(CLASSIC_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("classic-{}", i + 1), name: n.to_string(), need: span(m), months: m, rarity: "" }).collect()
+    CLASSIC_NAMES.iter().zip(CLASSIC_MONTHS).enumerate().map(|(i, (n, m))| Tier { id: format!("classic-{}", i + 1), name: crate::lang::tr(n).to_string(), need: span(m), months: m, rarity: "" }).collect()
 }
 
 pub fn uplink_tiers() -> Vec<Tier> {
     // the first step at once, then one more every month
-    (0..13).map(|m| Tier { id: format!("uplink-{}", m + 1), name: format!("Stufe {}", m + 1), need: span(m), months: m, rarity: "" }).collect()
+    (0..13).map(|m| Tier { id: format!("uplink-{}", m + 1), name: crate::lang::say(format!("Stufe {}", m + 1)), need: span(m), months: m, rarity: "" }).collect()
 }
 
 fn local(ts: u64) -> chrono::DateTime<chrono::Local> {

@@ -8,8 +8,8 @@ import { GifView } from "chat.slint";
 // Choosing a profile picture: from the computer, a recent one, or a GIF.
 export component AvatarPicker inherits Modal {
     property <string> q;
-    title: "Profilbild ändern";
-    lead: "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus.";
+    title: @tr("Profilbild ändern");
+    lead: @tr("Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus.");
     card-width: 620px;
     close => { Ui.ap-shown = false; }
     VerticalLayout {
@@ -18,10 +18,10 @@ export component AvatarPicker inherits Modal {
         HorizontalLayout {
             spacing: 10px;
             alignment: start;
-            Btn { width: self.min-width; icon: Icons.image; text: "Bild hochladen"; clicked => { Ui.ap-shown = false; Ui.draft-pick("avatar"); } }
-            if Ui.d-has-avatar: Btn { width: self.min-width; kind: "ghost"; text: "Profilbild entfernen"; clicked => { Ui.ap-shown = false; Ui.draft-clear("avatar"); } }
+            Btn { width: self.min-width; icon: Icons.image; text: @tr("Bild hochladen"); clicked => { Ui.ap-shown = false; Ui.draft-pick("avatar"); } }
+            if Ui.d-has-avatar: Btn { width: self.min-width; kind: "ghost"; text: @tr("Profilbild entfernen"); clicked => { Ui.ap-shown = false; Ui.draft-clear("avatar"); } }
         }
-        if Ui.ap-recent.length > 0: Text { text: "Zuletzt benutzt"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+        if Ui.ap-recent.length > 0: Text { text: @tr("Zuletzt benutzt"); color: Theme.starlight; font-size: 14px; font-weight: 700; }
         if Ui.ap-recent.length > 0: HorizontalLayout {
             spacing: 12px;
             alignment: start;
@@ -35,16 +35,16 @@ export component AvatarPicker inherits Modal {
                 rt := TouchArea { mouse-cursor: pointer; clicked => { Ui.ap-use-recent(i); } }
             }
         }
-        Text { text: "GIF als Profilbild"; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+        Text { text: @tr("GIF als Profilbild"); color: Theme.starlight; font-size: 14px; font-weight: 700; }
         Input {
-            placeholder: "GIFs durchsuchen";
+            placeholder: @tr("GIFs durchsuchen");
             text <=> root.q;
             accepted => { Ui.gif-search(root.q); }
         }
         if Ui.ap-suggest.length > 0: HorizontalLayout {
             spacing: 8px;
             alignment: start;
-            Text { text: "Vorschläge:"; color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
+            Text { text: @tr("Vorschläge:"); color: Theme.mist; font-size: 12.5px; vertical-alignment: center; }
             for w in Ui.ap-suggest: Rectangle {
                 width: st.preferred-width + 22px; height: 28px; border-radius: 14px;
                 background: sa.has-hover ? Theme.hover : Theme.raised;
@@ -57,7 +57,7 @@ export component AvatarPicker inherits Modal {
             height: 260px;
             property <length> tw: (self.width - 24px) / 4;
             if Ui.gif-results.length == 0: Text {
-                text: Ui.gif-loading ? "Lädt …" : Ui.gif-status != "" ? Ui.gif-status : "Such oben nach einem Wort oder tipp auf einen Vorschlag.";
+                text: Ui.gif-loading ? @tr("Lädt …") : Ui.gif-status != "" ? Ui.gif-status : @tr("Such oben nach einem Wort oder tipp auf einen Vorschlag.");
                 color: Theme.mist; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap;
             }
             Flickable {
@@ -75,6 +75,6 @@ export component AvatarPicker inherits Modal {
                 }
             }
         }
-        if Ui.ap-busy: Text { text: "Wird übernommen …"; color: Theme.mist; font-size: 13px; }
+        if Ui.ap-busy: Text { text: @tr("Wird übernommen …"); color: Theme.mist; font-size: 13px; }
     }
 }

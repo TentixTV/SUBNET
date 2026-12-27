@@ -98,11 +98,11 @@ export component CallStage inherits Rectangle {
         initials: Ui.initials; accent: Ui.accent; has-img: Ui.has-avatar; img: Ui.avatar;
         has-video: Ui.call-cam && Ui.call-has-my-img; video: Ui.call-my-img;
         talking: Ui.call-my-talk; muted: !Ui.call-mic;
-        label: "Du";
+        label: @tr("Du");
     }
     Text {
         x: 0; y: parent.height - 74px; width: parent.width; height: 16px;
-        text: live ? Ui.call-time : Ui.call-state == "out" ? "Klingelt bei " + Ui.call-peer.name + " …" : "Verbinde …";
+        text: live ? Ui.call-time : Ui.call-state == "out" ? @tr("Klingelt bei ") + Ui.call-peer.name + " …" : @tr("Verbinde …");
         color: #ffffffb0; font-size: 12.5px; font-weight: 700; horizontal-alignment: center;
     }
     HorizontalLayout {
@@ -149,7 +149,7 @@ export component IncomingCall inherits Rectangle {
         name: Ui.call-peer.initials; accent: Ui.call-peer.accent; has-image: Ui.call-peer.has-image; image: Ui.call-peer.img;
     }
     Text { y: 162px; width: parent.width; text: Ui.call-peer.name; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; horizontal-alignment: center; }
-    Text { y: 190px; width: parent.width; text: Ui.call-video ? "Videoanruf …" : "Ruft dich an …"; color: #ffffffa8; font-size: 13.5px; horizontal-alignment: center; }
+    Text { y: 190px; width: parent.width; text: Ui.call-video ? @tr("Videoanruf …") : @tr("Ruft dich an …"); color: #ffffffa8; font-size: 13.5px; horizontal-alignment: center; }
     RoundBtn { x: 58px; y: 226px; icon: Icons.hangup; tone: #ff4d6d; clicked => { Ui.call-decline(); } }
     RoundBtn { x: parent.width - 110px; y: 226px; icon: Ui.call-video ? Icons.video : Icons.phone; tone: #3ddc97; clicked => { Ui.call-accept(); } }
 }
@@ -170,7 +170,7 @@ export component CallPill inherits Rectangle {
         spacing: 10px;
         alignment: start;
         Rectangle { width: 10px; Rectangle { y: (parent.height - 10px) / 2; height: 10px; border-radius: 5px; background: #3ddc97; } }
-        Text { text: (Ui.call-state == "live" ? "Im Anruf mit " : "Ruft ") + Ui.call-peer.name + (Ui.call-state == "live" ? "  ·  " + Ui.call-time : " …"); color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+        Text { text: (Ui.call-state == "live" ? @tr("Im Anruf mit ") : @tr("Ruft ")) + Ui.call-peer.name + (Ui.call-state == "live" ? "  ·  " + Ui.call-time : " …"); color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
         Rectangle {
             width: 28px;
             Rectangle {

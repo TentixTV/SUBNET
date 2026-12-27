@@ -1,6 +1,8 @@
 //! The webcam: lists cameras and streams frames into the app while it is on.
 //! Pictures stay on this PC; sending them to others comes with the network.
 
+#[cfg(not(windows))]
+use crate::lang::tr;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
@@ -74,6 +76,6 @@ pub fn start(index: u32, on_frame: impl Fn(Frame) + Send + 'static, on_error: im
 
 #[cfg(not(windows))]
 pub fn start(_index: u32, _on_frame: impl Fn(Frame) + Send + 'static, on_error: impl FnOnce(String) + Send + 'static) -> Stream {
-    on_error("Keine Kamera".into());
+    on_error(tr("Keine Kamera").into());
     Stream { stop: Arc::new(AtomicBool::new(true)) }
 }

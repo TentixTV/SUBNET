@@ -3,17 +3,17 @@ export struct StickerDef { id: string, name: string, mood: string }
 
 export global Stickers {
     out property <[StickerDef]> list: [
-        { id: "orbi-hallo", name: "Hallo", mood: "hallo" },
-        { id: "orbi-verliebt", name: "Verliebt", mood: "verliebt" },
+        { id: "orbi-hallo", name: @tr("Hallo"), mood: "hallo" },
+        { id: "orbi-verliebt", name: @tr("Verliebt"), mood: "verliebt" },
         { id: "orbi-lol", name: "LOL", mood: "lol" },
         { id: "orbi-wow", name: "Wow", mood: "wow" },
-        { id: "orbi-traurig", name: "Traurig", mood: "traurig" },
-        { id: "orbi-muede", name: "Müde", mood: "muede" },
+        { id: "orbi-traurig", name: @tr("Traurig"), mood: "traurig" },
+        { id: "orbi-muede", name: @tr("Müde"), mood: "muede" },
         { id: "orbi-party", name: "Party", mood: "party" },
-        { id: "orbi-daumen", name: "Daumen hoch", mood: "daumen" },
-        { id: "orbi-wuetend", name: "Wütend", mood: "wuetend" },
+        { id: "orbi-daumen", name: @tr("Daumen hoch"), mood: "daumen" },
+        { id: "orbi-wuetend", name: @tr("Wütend"), mood: "wuetend" },
         { id: "orbi-cool", name: "Cool", mood: "cool" },
-        { id: "orbi-danke", name: "Danke", mood: "danke" },
+        { id: "orbi-danke", name: @tr("Danke"), mood: "danke" },
         { id: "orbi-hmm", name: "Hmm", mood: "hmm" },
     ];
 }

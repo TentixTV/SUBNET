@@ -5,6 +5,8 @@
 //! Stored as one line each in the wallet: `kind|holder|last4|expiry|detail`.
 //! Older entries are just the kind ("visa").
 
+use crate::lang::tr;
+
 /// The card brand from the first digits of the number.
 pub fn card_brand(number: &str) -> &'static str {
     let d: String = number.chars().filter(|c| c.is_ascii_digit()).collect();
@@ -137,9 +139,9 @@ pub fn brand_title(kind: &str) -> &'static str {
         "jcb" => "JCB",
         "maestro" => "Maestro",
         "paypal" => "PayPal",
-        "sepa" | "sofort" => "Bankkonto (SEPA)",
+        "sepa" | "sofort" => tr("Bankkonto (SEPA)"),
         "stripe" => "Stripe",
-        _ => "Kreditkarte",
+        _ => tr("Kreditkarte"),
     }
 }
 
@@ -158,39 +160,39 @@ pub fn make(kind: &str, holder: &str, number: &str, expiry: &str, cvc: &str, yea
     match kind {
         "card" => {
             if holder.chars().count() < 3 {
-                return Err("Trag den Namen ein, der auf der Karte steht.");
+                return Err(tr("Trag den Namen ein, der auf der Karte steht."));
             }
             if !luhn(number) {
-                return Err("Diese Kartennummer stimmt nicht. Schau nochmal nach.");
+                return Err(tr("Diese Kartennummer stimmt nicht. Schau nochmal nach."));
             }
             if !expiry_ok(expiry, year_now, month_now) {
-                return Err("Das Ablaufdatum stimmt nicht oder die Karte ist abgelaufen.");
+                return Err(tr("Das Ablaufdatum stimmt nicht oder die Karte ist abgelaufen."));
             }
             let brand = card_brand(number);
             let need = if brand == "amex" { 4 } else { 3 };
             if cvc.len() != need || !cvc.chars().all(|c| c.is_ascii_digit()) {
-                return Err(if need == 4 { "Die Prüfnummer hat bei American Express 4 Ziffern (vorne auf der Karte)." } else { "Die Prüfnummer hat 3 Ziffern (hinten auf der Karte)." });
+                return Err(if need == 4 { tr("Die Prüfnummer hat bei American Express 4 Ziffern (vorne auf der Karte).") } else { tr("Die Prüfnummer hat 3 Ziffern (hinten auf der Karte).") });
             }
             let d: String = number.chars().filter(|c| c.is_ascii_digit()).collect();
             Ok(format!("{brand}|{holder}|{}|{}|", &d[d.len() - 4..], format_expiry(expiry)))
         }
         "paypal" => {
             if !email_ok(number) {
-                return Err("Trag die E-Mail-Adresse deines PayPal-Kontos ein.");
+                return Err(tr("Trag die E-Mail-Adresse deines PayPal-Kontos ein."));
             }
             Ok(format!("paypal|{holder}|||{}", mask_mail(number.trim())))
         }
         "sepa" => {
             if holder.chars().count() < 3 {
-                return Err("Trag den Namen des Kontoinhabers ein.");
+                return Err(tr("Trag den Namen des Kontoinhabers ein."));
             }
             if !iban_ok(number) {
-                return Err("Diese IBAN stimmt nicht. Schau nochmal nach.");
+                return Err(tr("Diese IBAN stimmt nicht. Schau nochmal nach."));
             }
             let c: String = number.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect();
             Ok(format!("sepa|{holder}|{}||{}", &c[c.len() - 4..], &c[..2]))
         }
-        _ => Err("Diese Zahlungsart gibt es nicht."),
+        _ => Err(tr("Diese Zahlungsart gibt es nicht.")),
     }
 }
 

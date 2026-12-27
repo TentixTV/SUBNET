@@ -99,7 +99,7 @@ export component TrayMenu inherits Window {
                 x: 70px;
                 y: 29px;
                 width: parent.width - 80px;
-                text: signed-in ? name + " · " + status-text : "Nicht angemeldet";
+                text: signed-in ? name + " · " + status-text : @tr("Nicht angemeldet");
                 color: Theme.mist;
                 font-size: 12.5px;
                 overflow: elide;
@@ -113,22 +113,22 @@ export component TrayMenu inherits Window {
             }
         }
         Rectangle { height: 4px; }
-        TrayRow { icon: Icons.globe; text: "SUBNET öffnen"; clicked => { root.act("open"); } }
+        TrayRow { icon: Icons.globe; text: @tr("SUBNET öffnen"); clicked => { root.act("open"); } }
         if signed-in: TrayRow {
             icon: mic-muted ? Icons.mic-off : Icons.mic;
-            text: mic-muted ? "Stummschaltung aufheben" : "Stummschalten";
+            text: mic-muted ? @tr("Stummschaltung aufheben") : @tr("Stummschalten");
             clicked => { root.act("mic"); }
         }
         if signed-in: TrayRow {
             icon: deafened ? Icons.headphones-off : Icons.headphones;
-            text: deafened ? "Ton wieder an" : "Ton aus";
+            text: deafened ? @tr("Ton wieder an") : @tr("Ton aus");
             clicked => { root.act("deafen"); }
         }
-        TrayRow { icon: Icons.settings; text: "Einstellungen"; clicked => { root.act("settings"); } }
+        TrayRow { icon: Icons.settings; text: @tr("Einstellungen"); clicked => { root.act("settings"); } }
         Rectangle { height: 1px; background: Theme.line; }
         TrayRow {
             icon: update-found ? Icons.download : Icons.check;
-            text: update-busy ? "Suche nach Updates …" : "Nach Updates suchen";
+            text: update-busy ? @tr("Suche nach Updates …") : @tr("Nach Updates suchen");
             clicked => { root.act("update"); }
         }
         if update-text != "": HorizontalLayout {
@@ -143,6 +143,6 @@ export component TrayMenu inherits Window {
         }
         if update-text != "": Rectangle { height: 6px; }
         Rectangle { height: 1px; background: Theme.line; }
-        TrayRow { icon: Icons.logout; text: "SUBNET beenden"; danger: true; clicked => { root.act("quit"); } }
+        TrayRow { icon: Icons.logout; text: @tr("SUBNET beenden"); danger: true; clicked => { root.act("quit"); } }
     }
 }

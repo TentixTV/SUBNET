@@ -1,6 +1,7 @@
 //! Talks to the SUBNET server: sign-in, new accounts and friends.
 //! Without the server SUBNET falls back to the accounts on this PC.
 
+use crate::lang::tr;
 use std::{fs, path::Path, time::Duration};
 
 use serde_json::{json, Value};
@@ -49,7 +50,7 @@ pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<V
     let text = res.body_mut().read_to_string().map_err(|_| NetError::Offline)?;
     let v: Value = serde_json::from_str(&text).map_err(|_| NetError::Offline)?;
     if status >= 400 {
-        return Err(NetError::Said(status, v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()));
+        return Err(NetError::Said(status, v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()));
     }
     Ok(v)
 }
@@ -300,7 +301,7 @@ pub(crate) fn big_put(token: &str, path: &str, bytes: &[u8]) -> Result<(), NetEr
         return Ok(());
     }
     let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
-    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()))
+    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()))
 }
 
 /// A big download for the team, such as a video to a bug report.
@@ -334,7 +335,7 @@ fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
     if ok {
         return Ok(v["v"].as_i64().unwrap_or(0));
     }
-    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string()))
+    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()))
 }
 
 pub struct Uplink {
@@ -679,7 +680,7 @@ pub(crate) fn put_json(token: &str, path: &str, bytes: &[u8]) -> Result<Value, N
         .map_err(|_| NetError::Offline)?;
     let ok = res.status().is_success();
     let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
-    if ok { Ok(v) } else { Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or("Das hat nicht geklappt.").to_string())) }
+    if ok { Ok(v) } else { Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string())) }
 }
 
 /// Letters and digits stay, everything else is written as %XX, for a value in an address.
@@ -753,8 +754,8 @@ impl NetError {
     /// What to tell the person.
     pub fn text(&self) -> String {
         match self {
-            NetError::Said(_, m) => m.clone(),
-            NetError::Offline => "Der SUBNET-Server ist gerade nicht erreichbar.".into(),
+            NetError::Said(_, m) => crate::lang::say(m.clone()),
+            NetError::Offline => tr("Der SUBNET-Server ist gerade nicht erreichbar.").into(),
         }
     }
 }

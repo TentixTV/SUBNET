@@ -2,6 +2,7 @@
 //! version, downloads it with a progress bar, checks the team signature and
 //! swaps the EXE. SUBNET_UPDATE_URL points it elsewhere; set but empty turns it off.
 
+use crate::lang::tr;
 use std::{
     fs,
     io::Read,
@@ -94,7 +95,7 @@ pub fn install(l: &Latest, progress: impl Fn(f32)) -> Result<PathBuf, String> {
         progress((bytes.len() as f32 / total as f32).min(1.0));
     }
     if !signed(&l.version, &bytes, &l.sig) {
-        return Err("Die Signatur des Updates stimmt nicht.".into());
+        return Err(tr("Die Signatur des Updates stimmt nicht.").into());
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     swap(&exe, &bytes)?;

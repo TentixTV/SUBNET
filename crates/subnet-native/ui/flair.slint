@@ -7,9 +7,9 @@ export struct LookOption { id: string, name: string }
 
 export global Flair {
     out property <[LookOption]> fonts: [
-        { id: "", name: "Standard" },
-        { id: "manrope", name: "Klar" },
-        { id: "bebas", name: "Plakat" },
+        { id: "", name: @tr("Standard") },
+        { id: "manrope", name: @tr("Klar") },
+        { id: "bebas", name: @tr("Plakat") },
         { id: "orbitron", name: "Orbit" },
         { id: "righteous", name: "Retro" },
         { id: "bungee", name: "Block" },
@@ -17,28 +17,28 @@ export global Flair {
         { id: "pixel", name: "8-Bit" },
         { id: "terminal", name: "Terminal" },
         { id: "glitch", name: "Glitch" },
-        { id: "pacifico", name: "Welle" },
-        { id: "caveat", name: "Handschrift" },
+        { id: "pacifico", name: @tr("Welle") },
+        { id: "caveat", name: @tr("Handschrift") },
     ];
     out property <[LookOption]> frames: [
-        { id: "", name: "Keiner" },
+        { id: "", name: @tr("Keiner") },
         { id: "aura", name: "Aura" },
         { id: "neon", name: "Neon" },
         { id: "gold", name: "Gold" },
-        { id: "petals", name: "Blüten" },
-        { id: "flame", name: "Flamme" },
+        { id: "petals", name: @tr("Blüten") },
+        { id: "flame", name: @tr("Flamme") },
         { id: "frost", name: "Frost" },
         { id: "pixel", name: "Pixel" },
-        { id: "galaxy", name: "Galaxie" },
+        { id: "galaxy", name: @tr("Galaxie") },
     ];
     out property <[LookOption]> plates: [
-        { id: "", name: "Keins" },
-        { id: "aurora", name: "Polarlicht" },
-        { id: "sunset", name: "Abendrot" },
-        { id: "ocean", name: "Tiefsee" },
-        { id: "sakura", name: "Kirschblüte" },
-        { id: "night", name: "Sternennacht" },
-        { id: "ember", name: "Glut" },
+        { id: "", name: @tr("Keins") },
+        { id: "aurora", name: @tr("Polarlicht") },
+        { id: "sunset", name: @tr("Abendrot") },
+        { id: "ocean", name: @tr("Tiefsee") },
+        { id: "sakura", name: @tr("Kirschblüte") },
+        { id: "night", name: @tr("Sternennacht") },
+        { id: "ember", name: @tr("Glut") },
     ];
     pure public function family(id: string) -> string {
         id == "manrope" ? "Manrope" : id == "bebas" ? "Bebas Neue" : id == "orbitron" ? "Orbitron" : id == "righteous" ? "Righteous"

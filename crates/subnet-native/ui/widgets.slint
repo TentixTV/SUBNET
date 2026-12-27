@@ -291,7 +291,7 @@ export component NameCopy inherits Rectangle {
     Icon { d: done ? Icons.check : Icons.copy; size: 15px; tint: done ? #34d399 : (nt.has-hover ? Theme.starlight : Theme.mist); }
     nt := TouchArea { mouse-cursor: pointer; clicked => { Ui.copy(root.username); done = true; dt.running = true; } }
     dt := Timer { interval: 1500ms; running: false; triggered => { done = false; self.running = false; } }
-    if nt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: done ? "Kopiert" : "Benutzernamen kopieren"; }
+    if nt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: done ? @tr("Kopiert") : @tr("Benutzernamen kopieren"); }
 }
 
 // Animated switch: the knob glides over and the track fills violet.

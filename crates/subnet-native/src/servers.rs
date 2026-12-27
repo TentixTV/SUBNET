@@ -1,5 +1,6 @@
 //! Server settings: roles, members, bans, audit log and channel settings.
 
+use crate::lang::tr;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
@@ -49,7 +50,7 @@ pub fn name_of(s: &Server, d: &UserData, me: &Account, id: &str) -> String {
     if let Some((name, _, _, _)) = crate::netguild::person(id) {
         return name;
     }
-    "Unbekannt".into()
+    tr("Unbekannt").into()
 }
 
 fn date(ts: u64) -> String {
@@ -59,18 +60,18 @@ fn date(ts: u64) -> String {
 
 fn audit_text(action: &str, t: &str) -> (String, &'static str) {
     match action {
-        "kick" => (format!("hat {t} gekickt"), "kick"),
-        "ban" => (format!("hat {t} gebannt"), "ban"),
-        "unban" => (format!("hat den Bann von {t} aufgehoben"), "role"),
-        "role-create" => (format!("hat die Rolle {t} erstellt"), "role"),
-        "role-edit" => (format!("hat die Rolle {t} geändert"), "role"),
-        "role-delete" => (format!("hat die Rolle {t} gelöscht"), "role"),
-        "role-give" => (format!("hat eine Rolle vergeben: {t}"), "role"),
-        "role-take" => (format!("hat eine Rolle entzogen: {t}"), "role"),
+        "kick" => (crate::lang::say(format!("hat {t} gekickt")), "kick"),
+        "ban" => (crate::lang::say(format!("hat {t} gebannt")), "ban"),
+        "unban" => (crate::lang::say(format!("hat den Bann von {t} aufgehoben")), "role"),
+        "role-create" => (crate::lang::say(format!("hat die Rolle {t} erstellt")), "role"),
+        "role-edit" => (crate::lang::say(format!("hat die Rolle {t} geändert")), "role"),
+        "role-delete" => (crate::lang::say(format!("hat die Rolle {t} gelöscht")), "role"),
+        "role-give" => (crate::lang::say(format!("hat eine Rolle vergeben: {t}")), "role"),
+        "role-take" => (crate::lang::say(format!("hat eine Rolle entzogen: {t}")), "role"),
         "channel-edit" => (format!("hat #{t} bearbeitet"), "channel"),
         "channel-create" => (format!("hat #{t} erstellt"), "channel"),
-        "channel-perms" => (format!("hat die Rechte von #{t} geändert"), "channel"),
-        "owner" => (format!("hat den Server an {t} übergeben"), "owner"),
+        "channel-perms" => (crate::lang::say(format!("hat die Rechte von #{t} geändert")), "channel"),
+        "owner" => (crate::lang::say(format!("hat den Server an {t} übergeben")), "owner"),
         _ => (format!("{action} {t}"), "role"),
     }
 }
@@ -114,7 +115,7 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
     let rp = s.roles.iter().find(|r| r.id == sel).map(|r| r.perms).unwrap_or(0);
     g.set_role_perms(model(grouped(|_| true, |bit| (rp & bit != 0) as i32, |bits| {
         let on = bits.iter().filter(|b| rp & **b != 0).count();
-        format!("{on} von {}", bits.len())
+        crate::lang::say(format!("{on} von {}", bits.len()))
     })));
     g.set_roles(model(roles));
     g.set_can_manage_roles(guild::can(&s, &me.id, perm::MANAGE_ROLES));
@@ -188,7 +189,7 @@ pub fn fill(ui: &AppWindow, app: &App, me: &Account, d: &UserData) {
             };
             let rows = grouped(keep, state, |bits| {
                 let set = bits.iter().filter(|b| state(**b) != 0).count();
-                if set == 0 { "nichts geändert".into() } else { format!("{set} geändert") }
+                if set == 0 { tr("nichts geändert").into() } else { crate::lang::say(format!("{set} geändert")) }
             });
             g.set_cs_perms(model(rows));
             g.set_cs_private(ch.private);

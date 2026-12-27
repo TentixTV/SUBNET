@@ -2,7 +2,8 @@
 //! frames ahead; the window asks for the picture that belongs to its own clock.
 
 use std::cell::RefCell;
-use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
+use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TryRecvError};
+use std::time::Instant;
 
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 use windows::core::{w, Error, Interface, Result};
@@ -11,6 +12,7 @@ use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 use windows::Win32::UI::Shell::SHCreateMemStream;
 
 static FILM: &[u8] = include_bytes!("../../../assets/film/intro-de.mp4");
+static FILM_EN: &[u8] = include_bytes!("../../../assets/film/intro-en.mp4");
 
 /// A picture and the second it belongs to.
 type Frame = (f32, SharedPixelBuffer<Rgba8Pixel>);
@@ -22,27 +24,43 @@ struct Playing {
 }
 
 thread_local! {
+    static OPENING: RefCell<Option<Opening>> = const { RefCell::new(None) };
     static PLAYING: RefCell<Option<Playing>> = const { RefCell::new(None) };
 }
 
-/// Starts the film from its first frame. False: this Windows cannot play it.
-pub fn start() -> bool {
+/// Opens the film from its first frame; ask again until the answer is not 0.
+/// 0: still opening, 1: it plays, 2: this Windows cannot play it.
+pub fn start() -> i32 {
+    OPENING.with_borrow_mut(|o| {
+        let (since, opened, _) = o.get_or_insert_with(open_beside);
+        let ok = match opened.try_recv() {
+            Err(TryRecvError::Empty) if since.elapsed().as_secs() < 20 => return 0,
+            answer => answer.unwrap_or(false),
+        };
+        let frames = o.take().map(|(_, _, frames)| frames);
+        PLAYING.set(frames.filter(|_| ok).map(|frames| Playing { frames, next: None, now: Image::default() }));
+        if ok { 1 } else { 2 }
+    })
+}
+
+type Opening = (Instant, Receiver<bool>, Receiver<Frame>);
+
+fn open_beside() -> Opening {
     let (ready, opened) = sync_channel(1);
     let (send, frames) = sync_channel(6);
     std::thread::spawn(move || {
-        let film = open(FILM);
+        let film = open(if crate::lang::english() { FILM_EN } else { FILM });
         let _ = ready.send(film.is_ok());
         if let Ok(film) = film {
             let _ = decode(&film, &send);
         }
     });
-    let ok = opened.recv_timeout(std::time::Duration::from_secs(3)).unwrap_or(false);
-    PLAYING.set(ok.then(|| Playing { frames, next: None, now: Image::default() }));
-    ok
+    (Instant::now(), opened, frames)
 }
 
 /// Ends the film; the thread stops at its next frame.
 pub fn stop() {
+    OPENING.set(None);
     PLAYING.set(None);
 }
 

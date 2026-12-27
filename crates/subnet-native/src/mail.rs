@@ -2,6 +2,7 @@
 //! only you and the other person have; the SUBNET server only passes the
 //! sealed box along and forgets it once it is picked up.
 
+use crate::lang::tr;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -107,7 +108,7 @@ pub struct Event {
 pub fn send(dir: &Path, me: &str, token: &str, to: &str, body: Value) -> Result<(), NetError> {
     let mine = secret(dir, me);
     // a call locked with an old key would never ring, so it always asks for the current one
-    let theirs = their_key(token, to, body["k"] == "call").ok_or(NetError::Said(0, "Dein Freund hat die neue Version von SUBNET noch nicht geöffnet. Die Nachricht kommt an, sobald er online war.".into()))?;
+    let theirs = their_key(token, to, body["k"] == "call").ok_or(NetError::Said(0, tr("Dein Freund hat die neue Version von SUBNET noch nicht geöffnet. Die Nachricht kommt an, sobald er online war.").into()))?;
     let payload = seal(&mine, theirs, body.to_string().as_bytes());
     net::call("POST", "/v1/mail", Some(token), Some(json!({ "to": to, "payload": payload }))).map(|_| ())
 }

@@ -1,5 +1,6 @@
 //! Builds the rows for friends, direct chats and server members.
 
+use crate::lang::tr;
 use slint::{Image, SharedString};
 use subnet_core::{
     social::{self, Friend},
@@ -62,10 +63,10 @@ fn put_glow(it: &mut FriendItem, fiber: bool, banner: &Option<String>) {
 /// as soon as its picture is here.
 pub fn put_dot(it: &mut FriendItem, code: &str, name: &str) {
     let (dot, label) = match code {
-        "busy" => ("busy", "Beschäftigt"),
-        "dnd" => ("dnd", "Nicht stören"),
+        "busy" => ("busy", tr("Beschäftigt")),
+        "dnd" => ("dnd", tr("Nicht stören")),
         "offline" => ("offline", "Offline"),
-        "custom" => ("custom", if name.is_empty() { "Eigener Status" } else { name }),
+        "custom" => ("custom", if name.is_empty() { tr("Eigener Status") } else { name }),
         _ => ("online", "Online"),
     };
     it.presence = dot.into();
@@ -85,22 +86,22 @@ fn games(list: &[String]) -> slint::ModelRc<crate::GameItem> {
 /// How long something lasted: "2 Std. 5 Min.", "12 Min." or "unter einer Minute".
 pub fn span(secs: u64) -> String {
     if secs >= 3600 {
-        format!("{} Std. {} Min.", secs / 3600, (secs % 3600) / 60)
+        crate::lang::say(format!("{} Std. {} Min.", secs / 3600, (secs % 3600) / 60))
     } else if secs >= 60 {
         format!("{} Min.", secs / 60)
     } else {
-        "unter einer Minute".into()
+        tr("unter einer Minute").into()
     }
 }
 
 pub fn elapsed(since: u64) -> String {
     let s = subnet_core::account::now_secs().saturating_sub(since);
     if s >= 3600 {
-        format!("{} Std. {} Min.", s / 3600, (s % 3600) / 60)
+        crate::lang::say(format!("{} Std. {} Min.", s / 3600, (s % 3600) / 60))
     } else if s >= 60 {
         format!("{} Min.", s / 60)
     } else {
-        "gerade eben".into()
+        tr("gerade eben").into()
     }
 }
 
@@ -189,7 +190,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
     if f.test {
         it.presence = "online".into();
         it.presence_label = "Online".into();
-        it.status = "Zum Testen da".into();
+        it.status = tr("Zum Testen da").into();
         let now = subnet_core::account::now_secs();
         let (song, artist) = TEST_SONGS[((now / SONG_SECS) as usize) % TEST_SONGS.len()];
         let pos = now % SONG_SECS;
@@ -294,17 +295,17 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
 pub fn test_reply(text: &str, n: usize) -> String {
     let t = text.trim();
     if t.starts_with("gift:") {
-        return "Wow, ein Geschenk! Danke dir! Als Testfreund kann ich es nicht öffnen, du kannst es also jederzeit zurücknehmen.".into();
+        return tr("Wow, ein Geschenk! Danke dir! Als Testfreund kann ich es nicht öffnen, du kannst es also jederzeit zurücknehmen.").into();
     }
     if crate::gifs::is_gif_message(t) {
-        return "Haha, gutes GIF.".into();
+        return tr("Haha, gutes GIF.").into();
     }
     if t.starts_with("sticker:") || t.starts_with("emoji:") {
-        return "Der ist süß!".into();
+        return tr("Der ist süß!").into();
     }
     let low = t.to_lowercase();
     if low.starts_with("hi") || low.starts_with("hallo") || low.starts_with("hey") || low.starts_with("moin") {
-        return "Hey! Schön, dass du da bist.".into();
+        return tr("Hey! Schön, dass du da bist.").into();
     }
     const LINES: [&str; 6] = ["Angekommen!", "Klingt gut.", "Erzähl mehr!", "Ich bin nur ein Test, aber ich lese alles mit.", "Stimmt.", "Haha, okay."];
     LINES[n % LINES.len()].to_string()

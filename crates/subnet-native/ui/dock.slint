@@ -154,7 +154,7 @@ export component CallPanel inherits Rectangle {
     property <length> tm-w: 74px;
     Text {
         x: 50px; y: 6px; width: parent.width - 50px - 84px;
-        text: !dm ? "Sprachchat verbunden" : live ? "Anruf verbunden" : Ui.call-state == "out" ? "Klingelt …" : "Verbinde …";
+        text: !dm ? @tr("Sprachchat verbunden") : live ? @tr("Anruf verbunden") : Ui.call-state == "out" ? @tr("Klingelt …") : @tr("Verbinde …");
         color: live ? Theme.online : #ffc24d; font-size: 14px; font-weight: 800; overflow: elide;
     }
     Text { x: 50px; y: 25px; width: parent.width - 50px - 130px; text: dm ? Ui.call-peer.name : Ui.voice-name + " / " + Ui.voice-where; color: Theme.mist; font-size: 12.5px; overflow: elide; }
@@ -192,9 +192,9 @@ export component CallPanel inherits Rectangle {
     property <length> bw: (root.width - 24px - 18px) / 4;
     c1 := CallBtn { x: 12px; y: 64px; width: bw; icon: Icons.video; on: dm ? Ui.call-cam : Ui.cam-on; clicked => { if dm { Ui.call-toggle-cam(); } else { Ui.cam-toggle(); } } }
     c2 := CallBtn { x: 12px + (bw + 6px); y: 64px; width: bw; icon: Icons.share; on: Ui.stream-on || Ui.stream-open; clicked => { if Ui.stream-on { Ui.stream-stop(); } else { Ui.stream-open = !Ui.stream-open; } } }
-    c3 := CallBtn { x: 12px + (bw + 6px) * 2; y: 64px; width: bw; icon: Icons.rocket; clicked => { Ui.toast = "Aktivitäten kommen mit dem Netzwerk-Update."; } }
+    c3 := CallBtn { x: 12px + (bw + 6px) * 2; y: 64px; width: bw; icon: Icons.rocket; clicked => { Ui.toast = @tr("Aktivitäten kommen mit dem Netzwerk-Update."); } }
     c4 := CallBtn { x: 12px + (bw + 6px) * 3; y: 64px; width: bw; icon: Icons.board; on: Ui.voice-board; clicked => { Ui.voice-board = !Ui.voice-board; } }
-    tip: nt.has-hover ? (nz.on ? "Rauschunterdrückung aus" : "Rauschunterdrückung an") : ht.has-hover ? (dm ? "Auflegen" : "Verbindung trennen") : c1.hovered ? ((dm ? Ui.call-cam : Ui.cam-on) ? "Kamera aus" : "Kamera an") : c2.hovered ? (Ui.stream-on ? "Übertragung beenden (" + Ui.stream-res + " " + Ui.stream-fps + ")" : "Bildschirm teilen") : c3.hovered ? "Aktivitäten" : c4.hovered ? "Soundboard" : "";
+    tip: nt.has-hover ? (nz.on ? @tr("Rauschunterdrückung aus") : @tr("Rauschunterdrückung an")) : ht.has-hover ? (dm ? @tr("Auflegen") : @tr("Verbindung trennen")) : c1.hovered ? ((dm ? Ui.call-cam : Ui.cam-on) ? @tr("Kamera aus") : @tr("Kamera an")) : c2.hovered ? (Ui.stream-on ? @tr("Übertragung beenden (") + Ui.stream-res + " " + Ui.stream-fps + ")" : @tr("Bildschirm teilen")) : c3.hovered ? @tr("Aktivitäten") : c4.hovered ? "Soundboard" : "";
     tip-x: nt.has-hover ? nz.x - 40px : ht.has-hover ? hu.x - 50px : c1.hovered ? c1.x : c2.hovered ? c2.x - 10px : c3.hovered ? c3.x - 6px : c4.x - 10px;
     Rectangle { x: 10px; y: parent.height - 1px; width: parent.width - 20px; height: 1px; background: Theme.line; }
 }
@@ -220,7 +220,7 @@ export component StreamPicker inherits Rectangle {
             padding: 22px;
             spacing: 14px;
             HorizontalLayout {
-                Text { text: "Bildschirm übertragen"; color: Theme.starlight; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: @tr("Bildschirm übertragen"); color: Theme.starlight; font-family: Theme.display; font-size: 20px; font-weight: 800; }
                 Rectangle { horizontal-stretch: 1; }
                 Rectangle {
                     width: 28px; height: 28px; border-radius: 8px; background: xt.has-hover ? Theme.hover : transparent;
@@ -239,13 +239,13 @@ export component StreamPicker inherits Rectangle {
                     Rectangle { x: 8px; y: 20px; width: 120px; height: 50px; border-radius: 4px; background: #ffffff14; }
                     Icon { x: 56px; y: 30px; d: Icons.monitor; size: 24px; tint: white; }
                 }
-                Text { x: 168px; y: 30px; text: "Gesamter Bildschirm"; color: Theme.starlight; font-size: 15px; font-weight: 800; }
-                Text { x: 168px; y: 52px; width: parent.width - 184px; text: "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                Text { x: 168px; y: 30px; text: @tr("Gesamter Bildschirm"); color: Theme.starlight; font-size: 15px; font-weight: 800; }
+                Text { x: 168px; y: 52px; width: parent.width - 184px; text: @tr("Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."); color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
             }
-            Text { text: "Stream-Modus"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            Text { text: @tr("Stream-Modus"); color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
             HorizontalLayout {
                 spacing: 8px;
-                for m in [{ id: "gaming", l: "Gaming", d: "Flüssig, 60 Bilder", i: Icons.gamepad }, { id: "screen", l: "Bildschirm", d: "Scharfer Text", i: Icons.monitor }, { id: "custom", l: "Benutzerdefiniert", d: "Du entscheidest", i: Icons.sliders }]: Rectangle {
+                for m in [{ id: "gaming", l: "Gaming", d: @tr("Flüssig, 60 Bilder"), i: Icons.gamepad }, { id: "screen", l: @tr("Bildschirm"), d: @tr("Scharfer Text"), i: Icons.monitor }, { id: "custom", l: @tr("Benutzerdefiniert"), d: @tr("Du entscheidest"), i: Icons.sliders }]: Rectangle {
                     height: 74px; border-radius: 12px;
                     background: mode == m.id ? Theme.orbit.with-alpha(0.18) : mt.has-hover ? Theme.hover : Theme.raised;
                     border-width: 1px; border-color: mode == m.id ? Theme.orbit : Theme.line;
@@ -263,7 +263,7 @@ export component StreamPicker inherits Rectangle {
                     }
                 }
             }
-            Text { text: "Auflösung"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            Text { text: @tr("Auflösung"); color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
             HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
@@ -285,7 +285,7 @@ export component StreamPicker inherits Rectangle {
                     }
                 }
             }
-            Text { text: "Bilder pro Sekunde"; color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+            Text { text: @tr("Bilder pro Sekunde"); color: Theme.mist; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
             HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
@@ -310,13 +310,13 @@ export component StreamPicker inherits Rectangle {
                 background: @linear-gradient(90deg, #ff7fd622 0%, #7c9bff22 100%);
                 border-width: 1px; border-color: #ff7fd650;
                 FiberMark { x: 12px; y: 12px; size: 20px; }
-                Text { x: 42px; height: parent.height; width: parent.width - 54px; text: "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."; color: Theme.starlight; font-size: 13px; vertical-alignment: center; }
+                Text { x: 42px; height: parent.height; width: parent.width - 54px; text: @tr("Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."); color: Theme.starlight; font-size: 13px; vertical-alignment: center; }
             }
             HorizontalLayout {
                 spacing: 10px;
                 alignment: end;
-                Btn { width: self.min-width; kind: "ghost"; text: "Abbrechen"; clicked => { Ui.stream-open = false; } }
-                Btn { width: self.min-width; icon: Icons.share; text: "Live gehen · " + res + " " + fps; enabled: ok(res, fps); clicked => { Ui.stream-open = false; Ui.stream-start(res, fps); } }
+                Btn { width: self.min-width; kind: "ghost"; text: @tr("Abbrechen"); clicked => { Ui.stream-open = false; } }
+                Btn { width: self.min-width; icon: Icons.share; text: @tr("Live gehen · ") + res + " " + fps; enabled: ok(res, fps); clicked => { Ui.stream-open = false; Ui.stream-start(res, fps); } }
             }
         }
     }
@@ -340,8 +340,8 @@ export component Soundboard inherits Panel {
             }
         }
         for row in [
-            [{ id: "pling", label: "Pling", tint: #b48cff }, { id: "tada", label: "Tada", tint: #ffc24d }, { id: "applaus", label: "Applaus", tint: #3ddc97 }],
-            [{ id: "trommel", label: "Trommel", tint: #ff8f6b }, { id: "whoosh", label: "Whoosh", tint: #7fb2ff }, { id: "boing", label: "Boing", tint: #ff7fd6 }],
+            [{ id: "pling", label: @tr("Pling"), tint: #b48cff }, { id: "tada", label: "Tada", tint: #ffc24d }, { id: "applaus", label: @tr("Applaus"), tint: #3ddc97 }],
+            [{ id: "trommel", label: @tr("Trommel"), tint: #ff8f6b }, { id: "whoosh", label: "Whoosh", tint: #7fb2ff }, { id: "boing", label: "Boing", tint: #ff7fd6 }],
         ]: HorizontalLayout {
             spacing: 8px;
             for s in row: Rectangle {
@@ -356,7 +356,7 @@ export component Soundboard inherits Panel {
                 st := TouchArea { mouse-cursor: pointer; clicked => { Ui.board-play(s.id); } }
             }
         }
-        Text { text: "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."; color: Theme.mist-dim; font-size: 11.5px; wrap: word-wrap; }
+        Text { text: @tr("Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."); color: Theme.mist-dim; font-size: 11.5px; wrap: word-wrap; }
     }
 }
 

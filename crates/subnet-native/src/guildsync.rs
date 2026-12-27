@@ -2,6 +2,7 @@
 //! asks what changed, pulls new structure and messages, pushes your own changes
 //! and hands the server key on to members who still wait for it.
 
+use crate::lang::tr;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 
@@ -267,7 +268,7 @@ pub fn poll(ui: &AppWindow) {
                                         if s.messages.iter().any(|m| m.id == e.id) {
                                             continue;
                                         }
-                                        let text: String = if plain.is_empty() { "Diese Nachricht ist verschlüsselt. Sie wird lesbar, sobald ein Mitglied dir den Schlüssel gibt.".into() } else { v["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect() };
+                                        let text: String = if plain.is_empty() { tr("Diese Nachricht ist verschlüsselt. Sie wird lesbar, sobald ein Mitglied dir den Schlüssel gibt.").into() } else { v["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect() };
                                         if text.trim().is_empty() {
                                             continue;
                                         }
@@ -411,7 +412,7 @@ pub fn put(ui: &AppWindow, app: &crate::App, guild: &str, extra: Value, ok: &'st
                     soon();
                 }
                 Err(NetError::Said(_, m)) => gl.set_toast(m.into()),
-                Err(_) => gl.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                Err(_) => gl.set_toast(tr("Keine Verbindung zum SUBNET-Server.").into()),
             }
         });
     });
@@ -435,7 +436,7 @@ pub fn upload(ui: &AppWindow, app: &crate::App, guild: &str, kind: &'static str,
                     soon();
                 }
                 Err(NetError::Said(_, m)) => gl.set_toast(m.into()),
-                Err(_) => gl.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                Err(_) => gl.set_toast(tr("Keine Verbindung zum SUBNET-Server.").into()),
             }
         });
     });
@@ -459,7 +460,7 @@ pub fn act(ui: &AppWindow, app: &crate::App, guild: &str, body: Value, ok: &'sta
                     soon();
                 }
                 Err(net::NetError::Said(_, m)) => gl.set_toast(m.into()),
-                Err(_) => gl.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                Err(_) => gl.set_toast(tr("Keine Verbindung zum SUBNET-Server.").into()),
             }
         });
     });

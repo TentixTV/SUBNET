@@ -136,9 +136,9 @@ export component ProfileView inherits Rectangle {
                 spacing: 22px;
                 alignment: start;
                 Tab { key: "board"; text: "Board"; }
-                Tab { key: "activity"; text: "Aktivität"; }
-                if !f.me: Tab { key: "friends"; text: Ui.pv-mutual-busy ? "Gemeinsame Freunde" : "Gemeinsame Freunde (" + Ui.pv-mutual.length + ")"; }
-                if !f.me: Tab { key: "servers"; text: "Gemeinsame Server (" + Ui.pv-servers.length + ")"; }
+                Tab { key: "activity"; text: @tr("Aktivität"); }
+                if !f.me: Tab { key: "friends"; text: Ui.pv-mutual-busy ? @tr("Gemeinsame Freunde") : @tr("Gemeinsame Freunde (") + Ui.pv-mutual.length + ")"; }
+                if !f.me: Tab { key: "servers"; text: @tr("Gemeinsame Server (") + Ui.pv-servers.length + ")"; }
             }
             Rectangle { x: 26px; y: 52px; width: parent.width - 52px; height: 1px; background: Theme.line; }
 
@@ -150,10 +150,10 @@ export component ProfileView inherits Rectangle {
                     padding-bottom: 16px;
                     // what they play
                     if Ui.pv-tab == "board" && !f.has-fav && f.rotation.length == 0 && f.likes.length == 0: Empty {
-                        title: f.me ? "Dein Board ist noch leer" : "Noch nichts auf dem Board";
-                        text: f.me ? "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst." : f.name + " hat noch keine Spiele eingetragen.";
+                        title: f.me ? @tr("Dein Board ist noch leer") : @tr("Noch nichts auf dem Board");
+                        text: f.me ? @tr("Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst.") : f.name + @tr(" hat noch keine Spiele eingetragen.");
                     }
-                    if Ui.pv-tab == "board" && f.has-fav: Heading { text: "Lieblingsspiel"; }
+                    if Ui.pv-tab == "board" && f.has-fav: Heading { text: @tr("Lieblingsspiel"); }
                     if Ui.pv-tab == "board" && f.has-fav: Rectangle {
                         height: 110px;
                         border-radius: 14px;
@@ -174,10 +174,10 @@ export component ProfileView inherits Rectangle {
                             if f.fav.has-art: Image { width: parent.width; height: parent.height; source: f.fav.art; image-fit: cover; }
                         }
                         Text { x: 110px; y: 30px; width: parent.width - 126px; text: f.fav.name; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; overflow: elide; }
-                        Text { x: 110px; y: 60px; text: "Lieblingsspiel von " + f.name; color: #ffffffb0; font-size: 13px; }
+                        Text { x: 110px; y: 60px; text: @tr("Lieblingsspiel von ") + f.name; color: #ffffffb0; font-size: 13px; }
                     }
                     if Ui.pv-tab == "board" && f.rotation.length > 0: Rectangle { height: 4px; }
-                    if Ui.pv-tab == "board" && f.rotation.length > 0: Heading { text: "Spiele in Rotation"; }
+                    if Ui.pv-tab == "board" && f.rotation.length > 0: Heading { text: @tr("Spiele in Rotation"); }
                     if Ui.pv-tab == "board" && f.rotation.length > 0: Rectangle {
                         property <int> cols: 2;
                         height: ceil(f.rotation.length / cols) * 64px;
@@ -189,7 +189,7 @@ export component ProfileView inherits Rectangle {
                         }
                     }
                     if Ui.pv-tab == "board" && f.likes.length > 0: Rectangle { height: 4px; }
-                    if Ui.pv-tab == "board" && f.likes.length > 0: Heading { text: "Spiele, die ich mag"; }
+                    if Ui.pv-tab == "board" && f.likes.length > 0: Heading { text: @tr("Spiele, die ich mag"); }
                     if Ui.pv-tab == "board" && f.likes.length > 0: Rectangle {
                         property <int> cols: 3;
                         height: ceil(f.likes.length / cols) * 52px;
@@ -203,9 +203,9 @@ export component ProfileView inherits Rectangle {
                     }
 
                     // what they are doing and did
-                    if Ui.pv-tab == "activity" && f.act-kind != "": Heading { text: "Gerade"; }
+                    if Ui.pv-tab == "activity" && f.act-kind != "": Heading { text: @tr("Gerade"); }
                     if Ui.pv-tab == "activity" && f.act-kind != "": ActivityCard { kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; progress: f.act-progress; song: f.act-song; }
-                    if Ui.pv-tab == "activity" && Ui.pv-history.length > 0: Heading { text: "Zuletzt"; }
+                    if Ui.pv-tab == "activity" && Ui.pv-history.length > 0: Heading { text: @tr("Zuletzt"); }
                     if Ui.pv-tab == "activity": VerticalLayout {
                         spacing: 6px;
                         for h in Ui.pv-history: Rectangle {
@@ -219,27 +219,27 @@ export component ProfileView inherits Rectangle {
                                 background: h.kind == "music" ? #1db95433 : Theme.orbit.with-alpha(0.22);
                                 Icon { x: 8px; y: 8px; d: h.kind == "music" ? Icons.music : Icons.gamepad; size: 20px; tint: h.kind == "music" ? #1db954 : Theme.orbit; }
                             }
-                            Text { x: 58px; y: 9px; width: parent.width - 200px; text: (h.kind == "music" ? "Hörte " : "Spielte ") + h.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
+                            Text { x: 58px; y: 9px; width: parent.width - 200px; text: (h.kind == "music" ? @tr("Hörte ") : @tr("Spielte ")) + h.name; color: Theme.starlight; font-size: 13.5px; font-weight: 700; overflow: elide; }
                             Text { x: 58px; y: 28px; width: parent.width - 200px; text: h.detail; color: Theme.mist; font-size: 12.5px; overflow: elide; }
                             Text { x: parent.width - 130px; width: 118px; y: 9px; text: h.when; color: Theme.mist; font-size: 12px; horizontal-alignment: right; }
                             Text { x: parent.width - 130px; width: 118px; y: 28px; text: h.span; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; }
                         }
                     }
                     if Ui.pv-tab == "activity" && f.act-kind == "" && Ui.pv-history.length == 0: Empty {
-                        title: "Gerade keine Aktivität";
-                        text: f.me ? "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein." : "Wenn " + f.name + " spielt oder Musik hört, siehst du es hier.";
+                        title: @tr("Gerade keine Aktivität");
+                        text: f.me ? @tr("Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein.") : @tr("Wenn ") + f.name + @tr(" spielt oder Musik hört, siehst du es hier.");
                     }
 
                     // shared friends
-                    if Ui.pv-tab == "friends" && Ui.pv-mutual-busy: Empty { title: "Lädt …"; text: ""; }
-                    if Ui.pv-tab == "friends" && !Ui.pv-mutual-busy && Ui.pv-mutual.length == 0: Empty { title: "Keine gemeinsamen Freunde"; text: "Ihr habt noch keine Freunde, die ihr beide kennt."; }
+                    if Ui.pv-tab == "friends" && Ui.pv-mutual-busy: Empty { title: @tr("Lädt …"); text: ""; }
+                    if Ui.pv-tab == "friends" && !Ui.pv-mutual-busy && Ui.pv-mutual.length == 0: Empty { title: @tr("Keine gemeinsamen Freunde"); text: @tr("Ihr habt noch keine Freunde, die ihr beide kennt."); }
                     if Ui.pv-tab == "friends": VerticalLayout {
                         spacing: 2px;
                         for a in Ui.pv-mutual: PersonRow { a: a; }
                     }
 
                     // shared servers
-                    if Ui.pv-tab == "servers" && Ui.pv-servers.length == 0: Empty { title: "Keine gemeinsamen Server"; text: "Ihr seid noch auf keinem Server zusammen."; }
+                    if Ui.pv-tab == "servers" && Ui.pv-servers.length == 0: Empty { title: @tr("Keine gemeinsamen Server"); text: @tr("Ihr seid noch auf keinem Server zusammen."); }
                     if Ui.pv-tab == "servers": VerticalLayout {
                         spacing: 2px;
                         for a in Ui.pv-servers: PersonRow { a: a; server: true; }

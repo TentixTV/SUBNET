@@ -69,7 +69,7 @@ export component ServerDialogs inherits Rectangle {
     function close() { Ui.overlay = ""; Ui.form-error = ""; typed = ""; invite = ""; invite-msg = ""; }
     function pick(i: int) {
         template = i;
-        name = i == 0 ? Ui.display-name + "s Server" : Ui.display-name + "s " + Ui.templates[i].label;
+        name = i == 0 ? Ui.display-name + @tr("s Server") : Ui.display-name + "s " + Ui.templates[i].label;
         chosen = i == 0 ? Palette.colors[Math.mod(Ui.servers.length, 6)] : Ui.templates[i].color;
         Ui.overlay = "server-details";
     }
@@ -84,14 +84,14 @@ export component ServerDialogs inherits Rectangle {
     changed visible => { }
 
     if Ui.overlay == "server-create": Modal {
-        title: "Deinen Server erstellen";
-        lead: "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit.";
+        title: @tr("Deinen Server erstellen");
+        lead: @tr("Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit.");
         card-width: 480px;
         close => { root.close(); }
         Rectangle { height: 18px; }
         PickRow { main: true; label: Ui.templates[0].label; glyph: Ui.templates[0].glyph; tint: Ui.templates[0].color; clicked => { pick(0); } }
         Rectangle { height: 18px; }
-        FormLabel { text: "Mit einer Vorlage starten"; }
+        FormLabel { text: @tr("Mit einer Vorlage starten"); }
         Rectangle { height: 8px; }
         for t[i] in Ui.templates: VerticalLayout {
             if i > 0: PickRow { label: t.label; sub: t.channels; glyph: t.glyph; tint: t.color; clicked => { pick(i); } }
@@ -100,17 +100,17 @@ export component ServerDialogs inherits Rectangle {
         Rectangle { height: 10px; }
         Rectangle { height: 1px; background: Theme.line; }
         Rectangle { height: 16px; }
-        Text { text: "Hast du schon eine Einladung?"; font-family: Theme.display; font-weight: 600; font-size: 16px; color: Theme.starlight; horizontal-alignment: center; }
+        Text { text: @tr("Hast du schon eine Einladung?"); font-family: Theme.display; font-weight: 600; font-size: 16px; color: Theme.starlight; horizontal-alignment: center; }
         Rectangle { height: 10px; }
-        Btn { kind: "ghost"; text: "Einem Server beitreten"; clicked => { Ui.overlay = "server-join"; } }
+        Btn { kind: "ghost"; text: @tr("Einem Server beitreten"); clicked => { Ui.overlay = "server-join"; } }
     }
 
     if Ui.overlay == "server-join": Modal {
-        title: "Einem Server beitreten";
-        lead: "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten.";
+        title: @tr("Einem Server beitreten");
+        lead: @tr("Gib unten eine Einladung ein, um einem bestehenden Server beizutreten.");
         close => { root.close(); }
         Rectangle { height: 16px; }
-        FormLabel { text: "Einladung *"; }
+        FormLabel { text: @tr("Einladung *"); }
         Rectangle { height: 6px; }
         inv := Input {
             placeholder: "subnet.tentix.space/i/K7QX2M9A#…";
@@ -121,7 +121,7 @@ export component ServerDialogs inherits Rectangle {
         if Ui.invite-msg != "": Rectangle { height: 10px; }
         if Ui.invite-msg != "": Text { text: Ui.invite-msg; color: Ui.invite-ok ? Theme.ok : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         Rectangle { height: 16px; }
-        FormLabel { text: "Einladungen sehen so aus"; }
+        FormLabel { text: @tr("Einladungen sehen so aus"); }
         Rectangle { height: 8px; }
         HorizontalLayout {
             spacing: 8px;
@@ -148,21 +148,21 @@ export component ServerDialogs inherits Rectangle {
                 x: 12px; y: 12px; width: 40px; height: 40px; border-radius: 20px; background: #3ddc9724;
                 Icon { d: Icons.compass; size: 22px; tint: Theme.online; }
             }
-            Text { x: 64px; y: 13px; text: "Du hast keine Einladung?"; color: Theme.starlight; font-weight: 700; font-size: 14.5px; }
-            Text { x: 64px; y: 34px; text: "Schau dir unter „Entdecken“ öffentliche Communitys an."; color: Theme.mist; font-size: 13px; }
+            Text { x: 64px; y: 13px; text: @tr("Du hast keine Einladung?"); color: Theme.starlight; font-weight: 700; font-size: 14.5px; }
+            Text { x: 64px; y: 34px; text: @tr("Schau dir unter „Entdecken“ öffentliche Communitys an."); color: Theme.mist; font-size: 13px; }
             Icon { x: parent.width - 32px; y: 23px; d: Icons.chevron-right; size: 18px; }
             dt := TouchArea { mouse-cursor: pointer; clicked => { root.close(); Ui.go-discover(); } }
         }
         Footer {
             alignment: space-between;
-            Btn { kind: "ghost"; text: "Zurück"; clicked => { Ui.overlay = "server-create"; Ui.invite-msg = ""; } }
-            Btn { text: "Server beitreten"; enabled: invite != ""; clicked => { Ui.check-invite(invite); } }
+            Btn { kind: "ghost"; text: @tr("Zurück"); clicked => { Ui.overlay = "server-create"; Ui.invite-msg = ""; } }
+            Btn { text: @tr("Server beitreten"); enabled: invite != ""; clicked => { Ui.check-invite(invite); } }
         }
     }
 
     if Ui.overlay == "server-details" || Ui.overlay == "server-edit": Modal {
-        title: Ui.overlay == "server-edit" ? "Server bearbeiten" : "Eigenen Server erstellen";
-        lead: Ui.overlay == "server-edit" ? "" : "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern.";
+        title: Ui.overlay == "server-edit" ? @tr("Server bearbeiten") : @tr("Eigenen Server erstellen");
+        lead: Ui.overlay == "server-edit" ? "" : @tr("Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern.");
         close => { root.close(); }
         init => {
             if Ui.overlay == "server-edit" { name = Ui.overlay-server-name; chosen = Ui.overlay-server-color; }
@@ -203,9 +203,9 @@ export component ServerDialogs inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 spacing: 6px;
-                Text { text: "PNG, JPG, WEBP oder GIF bis 10 MB."; color: Theme.mist; font-size: 13.5px; }
+                Text { text: @tr("PNG, JPG, WEBP oder GIF bis 10 MB."); color: Theme.mist; font-size: 13.5px; }
                 if Ui.form-has-icon: Text {
-                    text: "Bild entfernen";
+                    text: @tr("Bild entfernen");
                     color: rt.has-hover ? Theme.starlight : Theme.mist;
                     font-size: 13.5px;
                     font-weight: 600;
@@ -214,11 +214,11 @@ export component ServerDialogs inherits Rectangle {
             }
         }
         Rectangle { height: 16px; }
-        FormLabel { text: "Servername"; }
+        FormLabel { text: @tr("Servername"); }
         Rectangle { height: 6px; }
         Input { text <=> name; edited(t) => { name = t; } accepted => { submit(); } }
         Rectangle { height: 16px; }
-        FormLabel { text: "Farbe"; }
+        FormLabel { text: @tr("Farbe"); }
         Rectangle { height: 8px; }
         HorizontalLayout {
             spacing: 8px;
@@ -238,23 +238,23 @@ export component ServerDialogs inherits Rectangle {
         if Ui.form-error != "": Rectangle { height: 12px; }
         if Ui.form-error != "": Text { text: Ui.form-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         Footer {
-            Btn { kind: "ghost"; text: Ui.overlay == "server-edit" ? "Abbrechen" : "Zurück"; clicked => { if Ui.overlay == "server-edit" { root.close(); } else { Ui.overlay = "server-create"; } } }
-            Btn { text: Ui.overlay == "server-edit" ? "Speichern" : "Erstellen"; enabled: name != ""; clicked => { submit(); } }
+            Btn { kind: "ghost"; text: Ui.overlay == "server-edit" ? @tr("Abbrechen") : @tr("Zurück"); clicked => { if Ui.overlay == "server-edit" { root.close(); } else { Ui.overlay = "server-create"; } } }
+            Btn { text: Ui.overlay == "server-edit" ? @tr("Speichern") : @tr("Erstellen"); enabled: name != ""; clicked => { submit(); } }
         }
     }
 
     if Ui.overlay == "server-delete": Modal {
-        title: "„" + Ui.overlay-server-name + "“ löschen";
-        lead: "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.";
+        title: "„" + Ui.overlay-server-name + @tr("“ löschen");
+        lead: @tr("Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.");
         tone: "danger";
         close => { root.close(); }
         Rectangle { height: 16px; }
-        FormLabel { text: "Gib zur Bestätigung den Servernamen ein"; }
+        FormLabel { text: @tr("Gib zur Bestätigung den Servernamen ein"); }
         Rectangle { height: 6px; }
         Input { placeholder: Ui.overlay-server-name; text <=> typed; edited(t) => { typed = t; } }
         Footer {
-            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
-            Btn { kind: "danger"; text: "Server löschen"; enabled: typed == Ui.overlay-server-name; clicked => { Ui.delete-server(Ui.overlay-server); root.close(); } }
+            Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { root.close(); } }
+            Btn { kind: "danger"; text: @tr("Server löschen"); enabled: typed == Ui.overlay-server-name; clicked => { Ui.delete-server(Ui.overlay-server); root.close(); } }
         }
     }
 }
@@ -300,22 +300,22 @@ export component ChannelDialog inherits Rectangle {
     function close() { Ui.overlay = ""; name = ""; private = false; Ui.form-error = ""; Ui.channel-category = ""; }
     function submit() { if name != "" { Ui.create-channel(Ui.overlay-server, Ui.channel-kind, name, Ui.channel-category, private); name = ""; private = false; } }
     Modal {
-        title: "Kanal erstellen";
+        title: @tr("Kanal erstellen");
         lead: Ui.channel-category-name != "" ? "in " + Ui.channel-category-name : "";
         card-width: 480px;
         close => { root.close(); }
         Rectangle { height: 14px; }
-        FormLabel { text: "Kanaltyp"; }
+        FormLabel { text: @tr("Kanaltyp"); }
         Rectangle { height: 8px; }
-        TypeOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: "Text"; sub: "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"; clicked => { Ui.channel-kind = "text"; } }
+        TypeOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: "Text"; sub: @tr("Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"); clicked => { Ui.channel-kind = "text"; } }
         Rectangle { height: 4px; }
-        TypeOption { on: Ui.channel-kind == "voice"; icon: Icons.speaker; title: "Sprache"; sub: "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"; clicked => { Ui.channel-kind = "voice"; } }
+        TypeOption { on: Ui.channel-kind == "voice"; icon: Icons.speaker; title: @tr("Sprache"); sub: @tr("Rede mit deinen Freunden, mit Ton, Video und Bildschirm"); clicked => { Ui.channel-kind = "voice"; } }
         Rectangle { height: 18px; }
-        FormLabel { text: "Kanalname"; }
+        FormLabel { text: @tr("Kanalname"); }
         Rectangle { height: 6px; }
         Input {
             icon: Ui.channel-kind == "text" ? Icons.hash : Icons.speaker;
-            placeholder: Ui.channel-kind == "text" ? "neuer-kanal" : "Lounge";
+            placeholder: Ui.channel-kind == "text" ? @tr("neuer-kanal") : "Lounge";
             text <=> name;
             edited(t) => { if Ui.channel-kind == "text" { name = Ui.slug(t); } }
             accepted => { submit(); }
@@ -323,15 +323,15 @@ export component ChannelDialog inherits Rectangle {
         }
         Rectangle { height: 20px; }
         PrivateSwitch {
-            title: "Privater Kanal";
-            sub: "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst.";
+            title: @tr("Privater Kanal");
+            sub: @tr("Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst.");
             on <=> private;
         }
         if Ui.form-error != "": Rectangle { height: 12px; }
         if Ui.form-error != "": Text { text: Ui.form-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         Footer {
-            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
-            Btn { text: "Kanal erstellen"; enabled: name != ""; clicked => { submit(); } }
+            Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { root.close(); } }
+            Btn { text: @tr("Kanal erstellen"); enabled: name != ""; clicked => { submit(); } }
         }
     }
 }
@@ -342,30 +342,30 @@ export component CategoryDialog inherits Rectangle {
     function close() { Ui.overlay = ""; name = ""; private = false; Ui.form-error = ""; }
     function submit() { if name != "" { Ui.create-category(name, private); name = ""; private = false; } }
     Modal {
-        title: "Kategorie erstellen";
+        title: @tr("Kategorie erstellen");
         card-width: 480px;
         close => { root.close(); }
         Rectangle { height: 14px; }
-        FormLabel { text: "Kategoriename"; }
+        FormLabel { text: @tr("Kategoriename"); }
         Rectangle { height: 6px; }
         Input {
             icon: Icons.layers;
-            placeholder: "Neue Kategorie";
+            placeholder: @tr("Neue Kategorie");
             text <=> name;
             accepted => { submit(); }
             init => { self.focus(); }
         }
         Rectangle { height: 20px; }
         PrivateSwitch {
-            title: "Private Kategorie";
-            sub: "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat.";
+            title: @tr("Private Kategorie");
+            sub: @tr("Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat.");
             on <=> private;
         }
         if Ui.form-error != "": Rectangle { height: 12px; }
         if Ui.form-error != "": Text { text: Ui.form-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
         Footer {
-            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { root.close(); } }
-            Btn { text: "Kategorie erstellen"; enabled: name != ""; clicked => { submit(); } }
+            Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { root.close(); } }
+            Btn { text: @tr("Kategorie erstellen"); enabled: name != ""; clicked => { submit(); } }
         }
     }
 }
@@ -396,7 +396,7 @@ export component Switcher inherits Rectangle {
                     return reject;
                 }
                 Icon { x: 18px; y: 19px; d: Icons.search; tint: Theme.mist; }
-                if q == "": Text { x: 50px; height: 58px; text: "Wohin willst du?"; color: Theme.mist-dim; font-size: 17px; vertical-alignment: center; }
+                if q == "": Text { x: 50px; height: 58px; text: @tr("Wohin willst du?"); color: Theme.mist-dim; font-size: 17px; vertical-alignment: center; }
                 si := TextInput {
                     x: 50px;
                     width: parent.width - 66px;
@@ -427,13 +427,13 @@ export component Switcher inherits Rectangle {
                     Text { x: parent.width - 160px; width: 148px; height: 42px; text: it.sub; color: Theme.mist-dim; font-size: 12.5px; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
                     rt := TouchArea { mouse-cursor: pointer; clicked => { go(i); } }
                 }
-                if Ui.switch-items.length == 0: Text { height: 60px; text: "Nichts gefunden."; color: Theme.mist; horizontal-alignment: center; vertical-alignment: center; }
+                if Ui.switch-items.length == 0: Text { height: 60px; text: @tr("Nichts gefunden."); color: Theme.mist; horizontal-alignment: center; vertical-alignment: center; }
             }
         }
         Rectangle {
             height: 36px;
             background: Theme.rail;
-            Text { x: 16px; height: 36px; text: "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            Text { x: 16px; height: 36px; text: @tr("Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"); color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
         }
     }
 }
@@ -441,23 +441,23 @@ export component Switcher inherits Rectangle {
 // Warns before a risky link opens.
 export component LinkGuard inherits Rectangle {
     Modal {
-        title: Ui.guard-danger ? "Dieser Link ist gefährlich" : "Vorsicht bei diesem Link";
+        title: Ui.guard-danger ? @tr("Dieser Link ist gefährlich") : @tr("Vorsicht bei diesem Link");
         tone: Ui.guard-danger ? "danger" : "caution";
         close => { Ui.overlay = ""; }
         Rectangle { height: 12px; }
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
-            Text { text: "Ziel:"; color: Theme.mist; font-size: 15px; }
+            Text { text: @tr("Ziel:"); color: Theme.mist; font-size: 15px; }
             Text { text: Ui.guard-host; color: Theme.starlight; font-size: 15px; font-weight: 700; }
         }
         Rectangle { height: 12px; }
         Text { text: Ui.guard-reasons; color: Ui.guard-danger ? #ffb3c0 : #ffe0a3; font-size: 14.5px; wrap: word-wrap; }
         Rectangle { height: 12px; }
-        Text { text: "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+        Text { text: @tr("SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
         Footer {
-            Btn { kind: "ghost"; text: "Nicht öffnen"; clicked => { Ui.overlay = ""; } }
-            Btn { kind: "danger-ghost"; text: "Trotzdem öffnen"; clicked => { Ui.open-url(Ui.guard-url); Ui.overlay = ""; } }
+            Btn { kind: "ghost"; text: @tr("Nicht öffnen"); clicked => { Ui.overlay = ""; } }
+            Btn { kind: "danger-ghost"; text: @tr("Trotzdem öffnen"); clicked => { Ui.open-url(Ui.guard-url); Ui.overlay = ""; } }
         }
     }
 }

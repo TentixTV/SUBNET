@@ -1,5 +1,6 @@
 //! Turns stored data into what the window shows.
 
+use crate::lang::tr;
 use chrono::{Datelike, Local, TimeZone};
 use slint::Color;
 use subnet_core::{
@@ -52,13 +53,13 @@ pub fn presence_code(kind: PresenceKind) -> &'static str {
 pub fn presence_label(kind: PresenceKind, data: &UserData) -> String {
     match kind {
         PresenceKind::Online => "Online".into(),
-        PresenceKind::Busy => "Beschäftigt".into(),
-        PresenceKind::Dnd => "Nicht stören".into(),
+        PresenceKind::Busy => tr("Beschäftigt").into(),
+        PresenceKind::Dnd => tr("Nicht stören").into(),
         PresenceKind::Offline => "Offline".into(),
         PresenceKind::Custom => data
             .status_design
             .as_ref()
-            .map(|d| if d.name.is_empty() { "Eigener Status".to_string() } else { d.name.clone() })
+            .map(|d| if d.name.is_empty() { tr("Eigener Status").to_string() } else { d.name.clone() })
             .unwrap_or_else(|| "Eigener Status".into()),
     }
 }
@@ -67,7 +68,7 @@ const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni"
 
 fn day_label(ts: u64) -> String {
     let d = Local.timestamp_opt(ts as i64, 0).single().unwrap_or_else(Local::now).date_naive();
-    format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year())
+    format!("{}{} {} {}", d.day(), if crate::lang::english() { "" } else { "." }, tr(MONTHS[d.month0() as usize]), d.year())
 }
 
 /// When a message was written: "heute um 18:22 Uhr", "gestern um 18:22 Uhr", else "20.12.2026 22:16".
@@ -85,6 +86,9 @@ fn when_from(ts: u64, today: chrono::NaiveDate, s: &subnet_core::userdata::Setti
     } else {
         return format!("{} {c}", t.format("%d.%m.%Y"));
     };
+    if tr("um") == "at" {
+        return format!("{} at {c}", tr(word));
+    }
     format!("{word} um {c}{}", if c.ends_with('M') { "" } else { " Uhr" })
 }
 
@@ -222,13 +226,13 @@ fn gift_fields(content: &str, data: &UserData) -> MessageItem {
     let plan = g.map(|g| g.plan.as_str()).unwrap_or("fiber");
     let name = if plan == "fiber-classic" { "Fiber Classic" } else { "Fiber" };
     let span = match g.map(|g| g.months) {
-        Some(12) => "1 Jahr",
-        _ => "1 Monat",
+        Some(12) => tr("1 Jahr"),
+        _ => tr("1 Monat"),
     };
     MessageItem {
         gift: true,
         gift_id: id.into(),
-        gift_title: format!("{name} für {span}").into(),
+        gift_title: crate::lang::say(format!("{name} für {span}")).into(),
         gift_note: g.map(|g| g.note.clone()).unwrap_or_default().into(),
         gift_plan: plan.into(),
         gift_state: g.map(|g| g.state.clone()).unwrap_or_default().into(),
@@ -315,7 +319,7 @@ pub fn render(text: &str, edited: bool, protect: bool) -> StyledText {
         }
     }
     if edited {
-        md.push_str(" <font color=\"#6b6585\">(bearbeitet)</font>");
+        md.push_str(tr(" <font color=\"#6b6585\">(bearbeitet)</font>"));
     }
     StyledText::from_markdown(&md).unwrap_or_else(|_| StyledText::from_plain_text(text))
 }
@@ -371,7 +375,7 @@ pub fn templates() -> Vec<TemplateItem> {
         .iter()
         .map(|t| TemplateItem {
             id: t.0.into(),
-            label: t.1.into(),
+            label: tr(t.1).into(),
             color: color(t.2),
             glyph: t.3.into(),
             channels: if t.4.is_empty() { String::new() } else { std::iter::once("allgemein").chain(t.4.iter().copied()).map(|c| format!("#{c}")).collect::<Vec<_>>().join("  ") }.into(),
@@ -380,7 +384,7 @@ pub fn templates() -> Vec<TemplateItem> {
 }
 
 pub fn durations() -> Vec<Duration> {
-    [("Für 15 Minuten", 15 * 60), ("Für 1 Stunde", 3600), ("Für 8 Stunden", 8 * 3600), ("Für 24 Stunden", 24 * 3600), ("Für 3 Tage", 3 * 86400), ("Für immer", -1)]
+    [(tr("Für 15 Minuten"), 15 * 60), (tr("Für 1 Stunde"), 3600), (tr("Für 8 Stunden"), 8 * 3600), (tr("Für 24 Stunden"), 24 * 3600), (tr("Für 3 Tage"), 3 * 86400), (tr("Für immer"), -1)]
         .iter()
         .map(|(l, s)| Duration { label: (*l).into(), secs: *s })
         .collect()
@@ -398,7 +402,7 @@ fn reply_of(m: &subnet_core::userdata::Message, me: &Account, data: &UserData) -
             let text: String = x.content.lines().next().unwrap_or_default().chars().take(90).collect();
             (who, if crate::gifs::is_gif_message(&x.content) { "GIF".into() } else { text })
         }
-        None => ("".into(), "Die Nachricht gibt es nicht mehr.".into()),
+        None => ("".into(), tr("Die Nachricht gibt es nicht mehr.").into()),
     }
 }
 
@@ -439,18 +443,18 @@ pub fn call_note(content: &str, mine: bool) -> (String, String) {
     let mut p = content.trim().split(':');
     match p.next() {
         Some("call") => {}
-        Some("pin") => return ("pin".into(), "Hat eine Nachricht angepinnt".into()),
+        Some("pin") => return ("pin".into(), tr("Hat eine Nachricht angepinnt").into()),
         _ => return (String::new(), String::new()),
     }
     let kind = p.next().unwrap_or_default();
     let video = p.next() == Some("video");
-    let what = if video { "Videoanruf" } else { "Anruf" };
+    let what = if video { tr("Videoanruf") } else { tr("Anruf") };
     match kind {
-        "missed" if mine => ("missed".into(), format!("{what} nicht angenommen")),
-        "missed" => ("missed".into(), format!("Verpasster {what}")),
+        "missed" if mine => ("missed".into(), crate::lang::say(format!("{what} nicht angenommen"))),
+        "missed" => ("missed".into(), crate::lang::say(format!("Verpasster {what}"))),
         "done" => {
             let secs: u64 = p.next().and_then(|s| s.parse().ok()).unwrap_or(0);
-            let span = if secs >= 3600 { format!("{} Std. {} Min.", secs / 3600, secs % 3600 / 60) } else if secs >= 60 { format!("{} Min.", secs / 60) } else { format!("{secs} Sek.") };
+            let span = if secs >= 3600 { crate::lang::say(format!("{} Std. {} Min.", secs / 3600, secs % 3600 / 60)) } else if secs >= 60 { format!("{} Min.", secs / 60) } else { format!("{secs} Sek.") };
             ("done".into(), format!("{what}, {span}"))
         }
         _ => (String::new(), String::new()),

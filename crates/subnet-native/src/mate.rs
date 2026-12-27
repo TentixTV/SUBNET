@@ -1,6 +1,7 @@
 //! Find your Mate: quests for one teammate, Shard bounties in trust and the quiet
 //! 1-on-1 room. The board lives on the SUBNET server; this keeps the window in step.
 
+use crate::lang::tr;
 use std::cell::RefCell;
 
 use serde_json::Value;
@@ -28,10 +29,10 @@ fn now() -> i64 {
 fn ago(ts: i64) -> String {
     let d = (now() - ts).max(0);
     match d {
-        0..=59 => "gerade eben".into(),
-        60..=3599 => format!("vor {} Min.", d / 60),
-        3600..=86399 => format!("vor {} Std.", d / 3600),
-        _ => format!("vor {} {}", d / 86400, if d / 86400 == 1 { "Tag" } else { "Tagen" }),
+        0..=59 => tr("gerade eben").into(),
+        60..=3599 => crate::lang::say(format!("vor {} Min.", d / 60)),
+        3600..=86399 => crate::lang::say(format!("vor {} Std.", d / 3600)),
+        _ => crate::lang::say(format!("vor {} {}", d / 86400, if d / 86400 == 1 { "Tag" } else { "Tagen" })),
     }
 }
 
@@ -67,7 +68,7 @@ fn item(v: &Value, me: &str) -> MateQuest {
     let st = s(v, "state");
     let left = if st == "pending" {
         let rest = v["done_at"].as_i64().unwrap_or(0) + 48 * 3600 - now();
-        if rest <= 0 { "gleich".to_string() } else if rest < 3600 { format!("in {} Min.", rest / 60 + 1) } else { format!("in {} Std.", rest / 3600 + 1) }
+        if rest <= 0 { "gleich".to_string() } else if rest < 3600 { crate::lang::say(format!("in {} Min.", rest / 60 + 1)) } else { crate::lang::say(format!("in {} Std.", rest / 3600 + 1)) }
     } else {
         String::new()
     };
@@ -97,7 +98,7 @@ fn item(v: &Value, me: &str) -> MateQuest {
         title: s(v, "title").into(),
         body: s(v, "body").into(),
         mode: s(v, "mode").into(),
-        mode_label: match s(v, "mode").as_str() { "voice" => "Ruhiger Voice", "textfirst" => "Text zuerst", _ => "Nur Text" }.into(),
+        mode_label: match s(v, "mode").as_str() { "voice" => tr("Ruhiger Voice"), "textfirst" => tr("Text zuerst"), _ => tr("Nur Text") }.into(),
         tags: model(tags),
         slot: s(v, "slot").into(),
         cur: s(v, "currency").into(),
@@ -118,9 +119,9 @@ fn item(v: &Value, me: &str) -> MateQuest {
         reqs: model(reqs),
         left: left.into(),
         age: s(&v["meta"], "age").into(),
-        lang: s(&v["meta"], "lang").into(),
-        platform: s(&v["meta"], "platform").into(),
-        level: s(&v["meta"], "level").into(),
+        lang: crate::lang::say(s(&v["meta"], "lang")).into(),
+        platform: crate::lang::say(s(&v["meta"], "platform")).into(),
+        level: crate::lang::say(s(&v["meta"], "level")).into(),
         voice_wanted: v["meta"]["voice"].as_bool().unwrap_or(false),
         voice: s(v, "voice").into(),
         owner_kudos: v["owner"]["kudos"].as_i64().unwrap_or(0) as i32,
@@ -144,7 +145,7 @@ pub fn refresh(ui: &AppWindow) {
             let (feed, mine, shards, held) = match r {
                 Ok(x) => x,
                 Err(net::NetError::Said(_, m)) => { g.set_mate_error(m.into()); return; }
-                Err(net::NetError::Offline) => { g.set_mate_loaded(true); g.set_mate_error("Gerade keine Verbindung zum SUBNET-Server. Das Board lädt, sobald sie wieder da ist.".into()); return; }
+                Err(net::NetError::Offline) => { g.set_mate_loaded(true); g.set_mate_error(tr("Gerade keine Verbindung zum SUBNET-Server. Das Board lädt, sobald sie wieder da ist.").into()); return; }
             };
             if g.get_mate_error().starts_with("Gerade keine Verbindung") { g.set_mate_error("".into()); }
             g.set_mate_loaded(true);
@@ -229,7 +230,7 @@ fn run(ui: &AppWindow, ok: &'static str, job: impl FnOnce(&str) -> Result<(), ne
                     after(&ui);
                 }
                 Err(net::NetError::Said(_, m)) => g.set_mate_error(m.into()),
-                Err(net::NetError::Offline) => g.set_mate_error("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                Err(net::NetError::Offline) => g.set_mate_error(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
             }
             refresh(&ui);
         });
@@ -285,20 +286,20 @@ pub fn install(ui: &AppWindow) {
     g.on_mate_tip(move |to, amount| {
         let Some(ui) = w.upgrade() else { return };
         ui.global::<Ui>().set_mate_note("".into());
-        run(&ui, "Dankeschön geschickt. Dein Mate sieht nur, dass ein Teampartner sich bedankt hat.", move |t| net::shard_tip(t, &to, amount as i64), |_| {});
+        run(&ui, tr("Dankeschön geschickt. Dein Mate sieht nur, dass ein Teampartner sich bedankt hat."), move |t| net::shard_tip(t, &to, amount as i64), |_| {});
     });
     let w = ui.as_weak();
     g.on_mate_calm(move |key| {
         let Some(ui) = w.upgrade() else { return };
         let g = ui.global::<Ui>();
         let (on, what) = match key.as_str() {
-            "text" => { g.set_calm_text(!g.get_calm_text()); (g.get_calm_text(), "Nur Text, kein Voice-Zwang") }
-            "nosmall" => { g.set_calm_nosmall(!g.get_calm_nosmall()); (g.get_calm_nosmall(), "Kein Smalltalk nötig") }
-            _ => { g.set_calm_pause(!g.get_calm_pause()); (g.get_calm_pause(), "Kurze Pause") }
+            "text" => { g.set_calm_text(!g.get_calm_text()); (g.get_calm_text(), tr("Nur Text, kein Voice-Zwang")) }
+            "nosmall" => { g.set_calm_nosmall(!g.get_calm_nosmall()); (g.get_calm_nosmall(), tr("Kein Smalltalk nötig")) }
+            _ => { g.set_calm_pause(!g.get_calm_pause()); (g.get_calm_pause(), tr("Kurze Pause")) }
         };
         // your mate sees it in the room
         if g.get_mate_room_on() && (1..=2).contains(&g.get_mate_room().step) {
-            say(&ui, format!("Ruhe-Status: {what} {}", if on { "an" } else { "aus" }));
+            say(&ui, crate::lang::say(format!("Ruhe-Status: {what} {}", if on { "an" } else { "aus" })));
         }
     });
 }

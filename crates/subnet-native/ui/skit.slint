@@ -219,7 +219,7 @@ export component Select inherits Rectangle {
     background: Theme.rail;
     border-width: 1px;
     border-color: t.has-hover ? Theme.line-strong : Theme.line;
-    Text { x: 12px; width: parent.width - 40px; height: parent.height; text: value == "" ? "Standard" : value; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    Text { x: 12px; width: parent.width - 40px; height: parent.height; text: value == "" ? @tr("Standard") : value; color: Theme.starlight; font-size: 14px; vertical-alignment: center; overflow: elide; }
     Icon { x: parent.width - 28px; y: 11px; d: Icons.chevron-down; size: 18px; }
     t := TouchArea { mouse-cursor: pointer; clicked => { pop.show(); } }
     pop := PopupWindow {
@@ -231,7 +231,7 @@ export component Select inherits Rectangle {
                 content-height: rows.preferred-height;
                 rows := VerticalLayout {
                     padding: 6px;
-                    MenuRow { text: "Standard"; clicked => { root.picked(""); } }
+                    MenuRow { text: @tr("Standard"); clicked => { root.picked(""); } }
                     for o in options: MenuRow { text: o; clicked => { root.picked(o); } }
                 }
             }

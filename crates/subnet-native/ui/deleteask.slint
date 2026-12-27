@@ -21,8 +21,8 @@ export component DeleteAsk inherits Rectangle {
     }
     init => { keys.focus(); }
     Modal {
-        title: "Nachricht löschen";
-        lead: "Bist du sicher, dass du diese Nachricht löschen möchtest?";
+        title: @tr("Nachricht löschen");
+        lead: @tr("Bist du sicher, dass du diese Nachricht löschen möchtest?");
         card-width: 470px;
         tone: "danger";
         close => { Ui.del-open = false; }
@@ -44,21 +44,21 @@ export component DeleteAsk inherits Rectangle {
                     Text { text: m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
                 }
                 Text {
-                    text: m.call-kind != "" ? m.call-text : m.gif ? "GIF" : m.sticker >= 0 ? "Sticker" : m.gift ? "Geschenk" : m.raw;
+                    text: m.call-kind != "" ? m.call-text : m.gif ? "GIF" : m.sticker >= 0 ? @tr("Sticker") : m.gift ? @tr("Geschenk") : m.raw;
                     color: Theme.starlight; font-size: 14px; wrap: word-wrap;
                     max-height: 120px; overflow: elide;
                 }
             }
         }
         Rectangle { height: 16px; }
-        Text { text: "Tipp"; color: Theme.ok; font-size: 13px; font-weight: 700; }
+        Text { text: @tr("Tipp"); color: Theme.ok; font-size: 13px; font-weight: 700; }
         Rectangle { height: 3px; }
-        Text { text: "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+        Text { text: @tr("Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."); color: Theme.mist; font-size: 13px; wrap: word-wrap; }
         Rectangle { height: 20px; }
         HorizontalLayout {
             spacing: 12px;
-            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.del-open = false; } }
-            Btn { kind: "danger"; text: "Löschen"; clicked => { go(); } }
+            Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { Ui.del-open = false; } }
+            Btn { kind: "danger"; text: @tr("Löschen"); clicked => { go(); } }
         }
     }
 }

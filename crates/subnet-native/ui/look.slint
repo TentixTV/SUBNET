@@ -71,8 +71,8 @@ component ChatPreview inherits Rectangle {
         padding: 16px;
         spacing: Theme.group-gap * 1px;
         for m in [
-            { n: "Mira", c: #ff5fa2, t: "Hast du das neue Farbthema schon ausprobiert?" },
-            { n: "Kai", c: #7c4dff, t: "Ja, Zuckerwatte. Sieht richtig süß aus." },
+            { n: "Mira", c: #ff5fa2, t: @tr("Hast du das neue Farbthema schon ausprobiert?") },
+            { n: "Kai", c: #7c4dff, t: @tr("Ja, Zuckerwatte. Sieht richtig süß aus.") },
         ]: HorizontalLayout {
             spacing: 12px;
             if !Theme.compact-messages: Avatar { size: 36px * Theme.dense; name: Ui.user-initials(m.n); accent: m.c; }
@@ -84,7 +84,7 @@ component ChatPreview inherits Rectangle {
                     alignment: start;
                     if Theme.compact-messages: Text { text: Ui.clock-preview; color: Theme.mist-dim; font-size: Theme.chat-size * 0.8px; vertical-alignment: center; }
                     Text { text: m.n; color: m.c; font-size: Theme.chat-size * 1px; font-weight: 700; }
-                    if !Theme.compact-messages: Text { text: "Heute um " + Ui.clock-preview; color: Theme.mist-dim; font-size: Theme.chat-size * 0.8px; vertical-alignment: center; }
+                    if !Theme.compact-messages: Text { text: @tr("Heute um ") + Ui.clock-preview; color: Theme.mist-dim; font-size: Theme.chat-size * 0.8px; vertical-alignment: center; }
                     if Theme.compact-messages: Text { text: m.t; color: Theme.starlight; font-size: Theme.chat-size * 1px; wrap: word-wrap; }
                 }
                 if !Theme.compact-messages: Text { text: m.t; color: Theme.starlight; font-size: Theme.chat-size * 1px; wrap: word-wrap; }
@@ -104,9 +104,9 @@ component ChatPreview inherits Rectangle {
 
 export component AppearancePage inherits VerticalLayout {
     Section {
-        sid: "a-theme"; first: true; title: "Farbthema";
-        hint: "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema.";
-        Text { text: "Dunkel"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+        sid: "a-theme"; first: true; title: @tr("Farbthema");
+        hint: @tr("Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema.");
+        Text { text: @tr("Dunkel"); color: Theme.mist; font-size: 12.5px; font-weight: 700; }
         Rectangle { height: 10px; }
         Rectangle {
             property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
@@ -123,10 +123,10 @@ export component AppearancePage inherits VerticalLayout {
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
-            Text { text: "Lebendig"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+            Text { text: @tr("Lebendig"); color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
             Rectangle {
                 width: fl.preferred-width + 14px; height: 18px; border-radius: 9px; background: #ff7fd626;
-                fl := Text { text: Theme.fiber ? "Mit deinem Fiber" : "Nur mit Fiber"; color: #ffb3e6; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                fl := Text { text: Theme.fiber ? @tr("Mit deinem Fiber") : @tr("Nur mit Fiber"); color: #ffb3e6; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
             }
         }
         Rectangle { height: 10px; }
@@ -142,7 +142,7 @@ export component AppearancePage inherits VerticalLayout {
             }
         }
         Rectangle { height: 18px; }
-        Text { text: "Hell"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+        Text { text: @tr("Hell"); color: Theme.mist; font-size: 12.5px; font-weight: 700; }
         Rectangle { height: 10px; }
         Rectangle {
             property <int> cols: Math.max(1, Math.floor((self.width + 12px) / 144px));
@@ -157,34 +157,34 @@ export component AppearancePage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "a-messages"; prev: "a-theme"; title: "Nachrichten";
+        sid: "a-messages"; prev: "a-theme"; title: @tr("Nachrichten");
         Card {
-            RadioRow { on: Ui.s-msg-display == "standard"; title: "Standard"; desc: "Mit Profilbild und Name über jeder Gruppe."; clicked => { Ui.set-text("message_display", "standard"); } }
-            RadioRow { on: Ui.s-msg-display == "compact"; title: "Kompakt"; desc: "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."; clicked => { Ui.set-text("message_display", "compact"); } }
+            RadioRow { on: Ui.s-msg-display == "standard"; title: @tr("Standard"); desc: @tr("Mit Profilbild und Name über jeder Gruppe."); clicked => { Ui.set-text("message_display", "standard"); } }
+            RadioRow { on: Ui.s-msg-display == "compact"; title: @tr("Kompakt"); desc: @tr("Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."); clicked => { Ui.set-text("message_display", "compact"); } }
         }
         Rectangle { height: 14px; }
         ChatPreview { }
     }
     Section {
-        sid: "a-motion"; prev: "a-messages"; title: "Bewegung";
+        sid: "a-motion"; prev: "a-messages"; title: @tr("Bewegung");
         Card {
-            Row { title: "Weniger Bewegung"; desc: "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."; Toggle { checked: Ui.s-reduce-motion; toggled(v) => { Ui.set-flag("reduce_motion", v); } } }
-            Row { title: "Vollbild"; desc: "F11 schaltet jederzeit um."; last: true; Btn { kind: "ghost"; icon: Icons.fullscreen; text: "Umschalten"; clicked => { Ui.toggle-fullscreen(); } } }
+            Row { title: @tr("Weniger Bewegung"); desc: @tr("Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."); Toggle { checked: Ui.s-reduce-motion; toggled(v) => { Ui.set-flag("reduce_motion", v); } } }
+            Row { title: @tr("Vollbild"); desc: @tr("F11 schaltet jederzeit um."); last: true; Btn { kind: "ghost"; icon: Icons.fullscreen; text: @tr("Umschalten"); clicked => { Ui.toggle-fullscreen(); } } }
         }
     }
 }
 
 export component AccessPage inherits VerticalLayout {
     Section {
-        sid: "x-preview"; first: true; title: "Vorschau";
+        sid: "x-preview"; first: true; title: @tr("Vorschau");
         ChatPreview { }
     }
     Section {
-        sid: "x-text"; prev: "x-preview"; title: "Schrift";
+        sid: "x-text"; prev: "x-preview"; title: @tr("Schrift");
         Card {
             Rectangle { height: 14px; }
             HorizontalLayout {
-                Text { text: "Textgröße im Chat"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: @tr("Textgröße im Chat"); color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { text: Math.round(Ui.s-text-size) + " px"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
             }
             Rectangle { height: 12px; }
@@ -193,15 +193,15 @@ export component AccessPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "x-density"; prev: "x-text"; title: "Dichte";
-        hint: "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist.";
+        sid: "x-density"; prev: "x-text"; title: @tr("Dichte");
+        hint: @tr("Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist.");
         Card {
-            RadioRow { on: Ui.s-density == "compact"; title: "Kompakt"; desc: "Mehr auf einen Blick."; clicked => { Ui.set-text("density", "compact"); } }
-            RadioRow { on: Ui.s-density == "standard"; title: "Standard"; desc: "Die ausgewogene Mitte."; clicked => { Ui.set-text("density", "standard"); } }
-            RadioRow { on: Ui.s-density == "spacious"; title: "Luftig"; desc: "Größere Abstände, ruhiger fürs Auge."; clicked => { Ui.set-text("density", "spacious"); } }
+            RadioRow { on: Ui.s-density == "compact"; title: @tr("Kompakt"); desc: @tr("Mehr auf einen Blick."); clicked => { Ui.set-text("density", "compact"); } }
+            RadioRow { on: Ui.s-density == "standard"; title: @tr("Standard"); desc: @tr("Die ausgewogene Mitte."); clicked => { Ui.set-text("density", "standard"); } }
+            RadioRow { on: Ui.s-density == "spacious"; title: @tr("Luftig"); desc: @tr("Größere Abstände, ruhiger fürs Auge."); clicked => { Ui.set-text("density", "spacious"); } }
             Rectangle { height: 8px; }
             HorizontalLayout {
-                Text { text: "Abstand zwischen Nachrichtengruppen"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: @tr("Abstand zwischen Nachrichtengruppen"); color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { text: Math.round(Ui.s-group-gap) + " px"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
             }
             Rectangle { height: 12px; }
@@ -210,38 +210,38 @@ export component AccessPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "x-color"; prev: "x-density"; title: "Farbe & Kontrast";
+        sid: "x-color"; prev: "x-density"; title: @tr("Farbe & Kontrast");
         Card {
             Rectangle { height: 14px; }
             HorizontalLayout {
-                Text { text: "Sättigung"; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+                Text { text: @tr("Sättigung"); color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { text: Math.round(Ui.s-saturation * 100) + " %"; color: Theme.mist; font-size: 13.5px; horizontal-alignment: right; }
             }
             Rectangle { height: 4px; }
-            Text { text: "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+            Text { text: @tr("Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
             Rectangle { height: 12px; }
             StepSlider { lo: 0; hi: 1; step: 0.05; value: Ui.s-saturation; ticks: ["0 %", "50 %", "100 %"]; changed-value(v) => { Ui.s-saturation = v; Theme.saturation = v; } released => { Ui.set-number("saturation", Ui.s-saturation); } }
             Rectangle { height: 10px; }
-            Row { title: "Höherer Kontrast"; desc: "Kräftigere Linien und hellere Zweittexte."; Toggle { checked: Ui.s-high-contrast; toggled(v) => { Ui.set-flag("high_contrast", v); } } }
-            Row { title: "Links immer unterstreichen"; desc: "Damit Links nicht nur an der Farbe zu erkennen sind."; last: true; Toggle { checked: Ui.s-underline; toggled(v) => { Ui.set-flag("underline_links", v); } } }
+            Row { title: @tr("Höherer Kontrast"); desc: @tr("Kräftigere Linien und hellere Zweittexte."); Toggle { checked: Ui.s-high-contrast; toggled(v) => { Ui.set-flag("high_contrast", v); } } }
+            Row { title: @tr("Links immer unterstreichen"); desc: @tr("Damit Links nicht nur an der Farbe zu erkennen sind."); last: true; Toggle { checked: Ui.s-underline; toggled(v) => { Ui.set-flag("underline_links", v); } } }
         }
     }
 }
 
 export component LanguagePage inherits VerticalLayout {
     Section {
-        sid: "l-lang"; first: true; title: "Sprache";
-        hint: "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen.";
+        sid: "l-lang"; first: true; title: @tr("language" => "Sprache");
+        hint: @tr("SUBNET spricht Deutsch und Englisch. Weitere Sprachen folgen.");
         Card {
             for l[i] in [
-                { id: "de", name: "Deutsch", native: "Deutsch", ready: true },
-                { id: "en", name: "Englisch", native: "English", ready: false },
-                { id: "ja", name: "Japanisch", native: "日本語", ready: false },
-                { id: "ru", name: "Russisch", native: "Русский", ready: false },
-                { id: "es", name: "Spanisch", native: "Español", ready: false },
-                { id: "fr", name: "Französisch", native: "Français", ready: false },
-                { id: "tr", name: "Türkisch", native: "Türkçe", ready: false },
-                { id: "pl", name: "Polnisch", native: "Polski", ready: false },
+                { id: "de", name: @tr("Deutsch"), native: "Deutsch", ready: true },
+                { id: "en", name: @tr("Englisch"), native: "English", ready: true },
+                { id: "ja", name: @tr("Japanisch"), native: "日本語", ready: false },
+                { id: "ru", name: @tr("Russisch"), native: "Русский", ready: false },
+                { id: "es", name: @tr("Spanisch"), native: "Español", ready: false },
+                { id: "fr", name: @tr("Französisch"), native: "Français", ready: false },
+                { id: "tr", name: @tr("Türkisch"), native: "Türkçe", ready: false },
+                { id: "pl", name: @tr("Polnisch"), native: "Polski", ready: false },
             ]: Rectangle {
                 height: 56px;
                 opacity: l.ready ? 1 : 0.55;
@@ -252,22 +252,22 @@ export component LanguagePage inherits VerticalLayout {
                 }
                 Text { x: 34px; y: 9px; text: l.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { x: 34px; y: 30px; text: l.native; color: Theme.mist; font-size: 13px; }
-                if !l.ready: Chip { x: parent.width - self.width; y: 17px; text: "Kommt bald"; tone: Theme.mist; }
+                if !l.ready: Chip { x: parent.width - self.width; y: 17px; text: @tr("Kommt bald"); tone: Theme.mist; }
                 if i < 7: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
                 TouchArea { enabled: l.ready; mouse-cursor: l.ready ? pointer : default; clicked => { Ui.set-text("language", l.id); } }
             }
         }
     }
     Section {
-        sid: "l-time"; prev: "l-lang"; title: "Zeitformat";
+        sid: "l-time"; prev: "l-lang"; title: @tr("Zeitformat");
         Card {
             Row {
-                title: "Uhrzeit";
-                desc: "Jetzt: " + Ui.clock-preview + (Ui.s-time-format == "auto" ? " (Auto folgt deiner App-Sprache)" : "");
+                title: @tr("Uhrzeit");
+                desc: @tr("Jetzt: ") + Ui.clock-preview + (Ui.s-time-format == "auto" ? @tr(" (Auto folgt deiner App-Sprache)") : "");
                 last: true;
                 Segmented {
                     value: Ui.s-time-format;
-                    options: [{ id: "auto", label: "Auto" }, { id: "12", label: "12 Std." }, { id: "24", label: "24 Std." }];
+                    options: [{ id: "auto", label: "Auto" }, { id: "12", label: @tr("12 Std.") }, { id: "24", label: @tr("24 Std.") }];
                     picked(v) => { Ui.set-text("time_format", v); }
                 }
             }
@@ -277,39 +277,39 @@ export component LanguagePage inherits VerticalLayout {
 
 export component SystemPage inherits VerticalLayout {
     Section {
-        sid: "w-tray"; first: true; title: "Infobereich";
+        sid: "w-tray"; first: true; title: @tr("Infobereich");
         Card {
-            Row { title: "Beim Schließen in den Infobereich"; desc: "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."; Toggle { checked: Ui.s-tray; toggled(v) => { Ui.set-flag("minimize_to_tray", v); } } }
-            Row { title: "SUBNET beenden"; desc: "Schließt SUBNET ganz, auch im Infobereich."; last: true; Btn { kind: "ghost"; text: "Jetzt beenden"; clicked => { Ui.dev-action("quit"); } } }
+            Row { title: @tr("Beim Schließen in den Infobereich"); desc: @tr("Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."); Toggle { checked: Ui.s-tray; toggled(v) => { Ui.set-flag("minimize_to_tray", v); } } }
+            Row { title: @tr("SUBNET beenden"); desc: @tr("Schließt SUBNET ganz, auch im Infobereich."); last: true; Btn { kind: "ghost"; text: @tr("Jetzt beenden"); clicked => { Ui.dev-action("quit"); } } }
         }
     }
     Section {
         sid: "w-start"; prev: "w-tray"; title: "Start";
         Card {
-            Row { title: "Mit Windows starten"; desc: "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."; Toggle { checked: Ui.s-autostart; toggled(v) => { Ui.set-flag("start_with_windows", v); } } }
-            Row { title: "Versteckt starten"; desc: "Beim Windows-Start nur im Infobereich, ohne Fenster."; last: true; Toggle { checked: Ui.s-start-min; toggled(v) => { Ui.set-flag("start_minimized", v); } } }
+            Row { title: @tr("Mit Windows starten"); desc: @tr("SUBNET öffnet sich, wenn du dich bei Windows anmeldest."); Toggle { checked: Ui.s-autostart; toggled(v) => { Ui.set-flag("start_with_windows", v); } } }
+            Row { title: @tr("Versteckt starten"); desc: @tr("Beim Windows-Start nur im Infobereich, ohne Fenster."); last: true; Toggle { checked: Ui.s-start-min; toggled(v) => { Ui.set-flag("start_minimized", v); } } }
         }
     }
 }
 
 export component AdvancedPage inherits VerticalLayout {
     Section {
-        sid: "d-dev"; first: true; title: "Entwickler";
+        sid: "d-dev"; first: true; title: @tr("Entwickler");
         Card {
             Row {
-                title: "Entwicklermodus";
-                desc: "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen.";
+                title: @tr("Entwicklermodus");
+                desc: @tr("Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen.");
                 last: true;
                 Toggle { checked: Ui.s-dev-mode; toggled(v) => { Ui.set-flag("dev_mode", v); } }
             }
         }
     }
     if Ui.s-dev-mode: Section {
-        sid: "d-tools"; prev: "d-dev"; title: "Werkzeuge";
+        sid: "d-tools"; prev: "d-dev"; title: @tr("Werkzeuge");
         Card {
-            Row { title: "Datenordner öffnen"; desc: "Dein Konto, Server und Nachrichten als Dateien."; Btn { kind: "ghost"; text: "Öffnen"; clicked => { Ui.dev-action("open-data"); } } }
-            Row { title: "Start-Animation zeigen"; desc: "Spielt das Intro noch einmal ab."; Btn { kind: "ghost"; text: "Abspielen"; clicked => { Ui.dev-action("intro"); } } }
-            Row { title: "Technische Infos kopieren"; desc: "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."; last: true; Btn { kind: "ghost"; text: "Kopieren"; clicked => { Ui.dev-action("copy-info"); } } }
+            Row { title: @tr("Datenordner öffnen"); desc: @tr("Dein Konto, Server und Nachrichten als Dateien."); Btn { kind: "ghost"; text: @tr("Öffnen"); clicked => { Ui.dev-action("open-data"); } } }
+            Row { title: @tr("Start-Animation zeigen"); desc: @tr("Spielt das Intro noch einmal ab."); Btn { kind: "ghost"; text: @tr("Abspielen"); clicked => { Ui.dev-action("intro"); } } }
+            Row { title: @tr("Technische Infos kopieren"); desc: @tr("Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."); last: true; Btn { kind: "ghost"; text: @tr("Kopieren"); clicked => { Ui.dev-action("copy-info"); } } }
         }
     }
 }

@@ -1,3 +1,4 @@
+use crate::lang::tr;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::mpsc;
@@ -208,16 +209,16 @@ pub fn start(ui: &AppWindow) -> Option<Tray> {
             match result {
                 Update::Current => {
                     menu.set_update_found(false);
-                    menu.set_update_text(format!("Du hast die neueste Version ({}).", ui.get_version()).into());
+                    menu.set_update_text(crate::lang::say(format!("Du hast die neueste Version ({}).", ui.get_version())).into());
                 }
                 Update::Newer(tag, url) => {
                     menu.set_update_found(true);
-                    menu.set_update_text(format!("{} ist da. Klick oben, um sie zu laden.", tag).into());
+                    menu.set_update_text(crate::lang::say(format!("{} ist da. Klick oben, um sie zu laden.", tag)).into());
                     *found_url.borrow_mut() = Some(url);
                 }
                 Update::Failed => {
                     menu.set_update_found(false);
-                    menu.set_update_text("Keine Verbindung. Versuch es gleich nochmal.".into());
+                    menu.set_update_text(tr("Keine Verbindung. Versuch es gleich nochmal.").into());
                 }
             }
         }

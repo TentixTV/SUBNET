@@ -38,9 +38,9 @@ component NoticeCard inherits Rectangle {
     property <duration> since;
     changed on => { since = animation-tick(); }
     property <float> sweep: Theme.calm ? 1 : Math.min(1, (animation-tick() - since - 350ms) / 900ms);
-    property <string> label: n.kind == "fiber" ? "FIBER" : n.kind == "uplinks" ? "UPLINKS" : n.kind == "credit" ? "GUTHABEN"
-        : n.kind == "warn" ? "VERWARNUNG" : n.kind == "down" ? "RANG" : n.kind == "up" ? "NEUER RANG" : n.kind == "team" ? "TEAM"
-        : n.kind == "ban" ? "SPERRE" : n.badge != "" ? "ABZEICHEN" : "GESCHENK";
+    property <string> label: n.kind == "fiber" ? "FIBER" : n.kind == "uplinks" ? "UPLINKS" : n.kind == "credit" ? @tr("GUTHABEN")
+        : n.kind == "warn" ? @tr("VERWARNUNG") : n.kind == "down" ? @tr("RANG") : n.kind == "up" ? @tr("NEUER RANG") : n.kind == "team" ? "TEAM"
+        : n.kind == "ban" ? @tr("SPERRE") : n.badge != "" ? @tr("ABZEICHEN") : @tr("GESCHENK");
     width: 236px;
     height: 326px;
     border-radius: 24px;
@@ -121,7 +121,7 @@ export component NoticeShow inherits Rectangle {
         alignment: center;
         spacing: 26px;
         Text {
-            text: bad ? "Eine Nachricht vom SUBNET-Team" : Ui.notices.length > 1 ? "Das ist alles für dich" : "Das ist für dich";
+            text: bad ? @tr("Eine Nachricht vom SUBNET-Team") : Ui.notices.length > 1 ? @tr("Das ist alles für dich") : @tr("Das ist für dich");
             color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center;
         }
         HorizontalLayout {
@@ -132,7 +132,7 @@ export component NoticeShow inherits Rectangle {
         HorizontalLayout {
             alignment: center;
             Btn {
-                text: bad ? "Verstanden" : "Danke!";
+                text: bad ? @tr("Verstanden") : @tr("Danke!");
                 enabled: shown >= Ui.notices.length;
                 clicked => { Ui.notices = []; }
             }
@@ -151,7 +151,7 @@ export component ScratchShow inherits Rectangle {
     VerticalLayout {
         alignment: center;
         spacing: 22px;
-        Text { text: open ? "Gehört dir!" : "Rubbel mit der Münze frei"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
+        Text { text: open ? @tr("Gehört dir!") : @tr("Rubbel mit der Münze frei"); color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
         HorizontalLayout {
             alignment: center;
             card := Rectangle {
@@ -160,16 +160,16 @@ export component ScratchShow inherits Rectangle {
                 drop-shadow-blur: 40px; drop-shadow-color: #7c4dff90;
                 // the voucher under the silver
                 Rectangle { x: 18px; y: 18px; width: parent.width - 36px; height: parent.height - 36px; border-radius: 14px; border-width: 2px; border-color: #ffffff40; }
-                Text { x: 34px; y: 30px; text: "SUBNET GUTSCHEIN"; color: #ffffffb0; font-size: 12px; font-weight: 900; letter-spacing: 2px; }
+                Text { x: 34px; y: 30px; text: @tr("SUBNET GUTSCHEIN"); color: #ffffffb0; font-size: 12px; font-weight: 900; letter-spacing: 2px; }
                 Text { y: 70px; width: parent.width; text: Ui.scratch-amount; color: white; font-family: Theme.display; font-size: 64px; font-weight: 800; horizontal-alignment: center; }
-                Text { y: 160px; width: parent.width; text: Ui.scratch-from == "" ? "SUBNET-Guthaben" : Ui.scratch-from; color: #ffffffd0; font-size: 15px; font-weight: 700; horizontal-alignment: center; }
+                Text { y: 160px; width: parent.width; text: Ui.scratch-from == "" ? @tr("SUBNET-Guthaben") : Ui.scratch-from; color: #ffffffd0; font-size: 15px; font-weight: 700; horizontal-alignment: center; }
                 Burst { go: open; reach: 220px; }
                 // the silver layer
                 layer := Rectangle {
                     opacity: open ? 0 : 1;
                     animate opacity { duration: 600ms; easing: ease-out; }
                     Image { width: parent.width; height: parent.height; source: silver; image-fit: fill; }
-                    Text { width: parent.width; height: parent.height; text: "Hier rubbeln"; color: #6b6680; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; opacity: cleared > 0 ? 0 : 1; animate opacity { duration: 300ms; } }
+                    Text { width: parent.width; height: parent.height; text: @tr("Hier rubbeln"); color: #6b6680; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; opacity: cleared > 0 ? 0 : 1; animate opacity { duration: 300ms; } }
                 }
                 ta := TouchArea {
                     mouse-cursor: open ? default : none;
@@ -200,7 +200,7 @@ export component ScratchShow inherits Rectangle {
         }
         HorizontalLayout {
             alignment: center;
-            Btn { text: open ? "Einsacken" : "Später"; kind: open ? "primary" : "ghost"; clicked => { Ui.scratch-amount = ""; } }
+            Btn { text: open ? @tr("Einsacken") : @tr("Später"); kind: open ? "primary" : "ghost"; clicked => { Ui.scratch-amount = ""; } }
         }
     }
 }
@@ -214,7 +214,7 @@ export component GiftShow inherits Rectangle {
     VerticalLayout {
         alignment: center;
         spacing: 24px;
-        Text { text: open ? "Das ist für dich!" : "Du hast ein Geschenk bekommen"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
+        Text { text: open ? @tr("Das ist für dich!") : @tr("Du hast ein Geschenk bekommen"); color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; horizontal-alignment: center; }
         HorizontalLayout {
             alignment: center;
             Rectangle {
@@ -263,8 +263,8 @@ export component GiftShow inherits Rectangle {
         }
         HorizontalLayout {
             alignment: center;
-            if !open: Btn { text: "Aufmachen"; clicked => { open = true; } }
-            if open: Btn { text: "Super!"; clicked => { Ui.gift-name = ""; } }
+            if !open: Btn { text: @tr("Aufmachen"); clicked => { open = true; } }
+            if open: Btn { text: @tr("Super!"); clicked => { Ui.gift-name = ""; } }
         }
     }
 }
@@ -291,20 +291,20 @@ export component TeamOfferShow inherits Rectangle {
             padding: 28px;
             spacing: 12px;
             HorizontalLayout { alignment: center; BadgeIcon { size: 84px; id: Ui.team-offer == "preview" ? "moderator" : Ui.team-offer; live: true; } }
-            Text { text: "Willkommen im Team, als " + (Ui.team-offer == "admin" ? "Admin" : Ui.team-offer == "developer" ? "Developer" : Ui.team-offer == "team-supporter" ? "Supporter" : "Moderator") + "?"; color: white; font-family: Theme.display; font-size: 23px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
-            Text { text: !form ? "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen." : "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
-            if form: Input { placeholder: "Vor- und Nachname"; text <=> full-name; max: 80; }
-            if form: Input { placeholder: "Geburtsdatum, z. B. 14.03.2004"; text <=> birthday; max: 20; }
-            if form: Input { placeholder: "Wohnort und Land"; text <=> location; max: 80; }
-            if form: Input { placeholder: "Warum willst du ins Team? (freiwillig)"; text <=> why; max: 800; }
+            Text { text: @tr("Willkommen im Team, als ") + (Ui.team-offer == "admin" ? "Admin" : Ui.team-offer == "developer" ? "Developer" : Ui.team-offer == "team-supporter" ? "Supporter" : "Moderator") + "?"; color: white; font-family: Theme.display; font-size: 23px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: !form ? @tr("Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen.") : @tr("Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."); color: Theme.mist; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
+            if form: Input { placeholder: @tr("Vor- und Nachname"); text <=> full-name; max: 80; }
+            if form: Input { placeholder: @tr("Geburtsdatum, z. B. 14.03.2004"); text <=> birthday; max: 20; }
+            if form: Input { placeholder: @tr("Wohnort und Land"); text <=> location; max: 80; }
+            if form: Input { placeholder: @tr("Warum willst du ins Team? (freiwillig)"); text <=> why; max: 800; }
             if Ui.team-msg != "": Text { text: Ui.team-msg; color: Theme.danger; font-size: 13px; horizontal-alignment: center; wrap: word-wrap; }
             HorizontalLayout {
                 alignment: center;
                 spacing: 10px;
-                if !form: Btn { kind: "ghost"; text: "Ablehnen"; clicked => { Ui.team-answer(false, "", "", "", ""); } }
-                if !form: Btn { text: "Annehmen"; clicked => { form = true; } }
-                if form: Btn { kind: "ghost"; text: "Zurück"; clicked => { form = false; } }
-                if form: Btn { text: "Ins Team"; enabled: full-name != "" && birthday != "" && location != ""; clicked => { Ui.team-answer(true, full-name, birthday, location, why); } }
+                if !form: Btn { kind: "ghost"; text: @tr("Ablehnen"); clicked => { Ui.team-answer(false, "", "", "", ""); } }
+                if !form: Btn { text: @tr("Annehmen"); clicked => { form = true; } }
+                if form: Btn { kind: "ghost"; text: @tr("Zurück"); clicked => { form = false; } }
+                if form: Btn { text: @tr("Ins Team"); enabled: full-name != "" && birthday != "" && location != ""; clicked => { Ui.team-answer(true, full-name, birthday, location, why); } }
             }
         }
     }
@@ -395,15 +395,15 @@ export component BanShow inherits Rectangle {
                 VerticalLayout {
                     alignment: center;
                     spacing: 8px;
-                    Text { text: "KONTO GESPERRT"; color: #ff8fa0; font-size: 12px; font-weight: 900; letter-spacing: 3px; }
-                    Text { text: forever ? "Du bist dauerhaft gesperrt" : "Du bist vorübergehend gesperrt"; color: white; font-family: Theme.display; font-size: 32px; font-weight: 800; }
+                    Text { text: @tr("KONTO GESPERRT"); color: #ff8fa0; font-size: 12px; font-weight: 900; letter-spacing: 3px; }
+                    Text { text: forever ? @tr("Du bist dauerhaft gesperrt") : @tr("Du bist vorübergehend gesperrt"); color: white; font-family: Theme.display; font-size: 32px; font-weight: 800; }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
                         Rectangle {
                             width: pl.preferred-width + 22px; height: 26px; border-radius: 13px;
                             background: #ff3d6e22; border-width: 1px; border-color: #ff3d6e66;
-                            pl := Text { text: forever ? "Dauerhaft" : "Bis " + Ui.banned-until; color: #ffb3c0; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            pl := Text { text: forever ? @tr("Dauerhaft") : @tr("Bis ") + Ui.banned-until; color: #ffb3c0; font-size: 12.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         }
                         if Ui.ban-left != "": Rectangle {
                             width: ll.preferred-width + 22px; height: 26px; border-radius: 13px;
@@ -425,7 +425,7 @@ export component BanShow inherits Rectangle {
                     VerticalLayout {
                         padding: 22px;
                         spacing: 12px;
-                        Text { text: "Grund"; color: #8a83a3; font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; }
+                        Text { text: @tr("Grund"); color: #8a83a3; font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; }
                         Rectangle {
                             height: gr.preferred-height + 24px;
                             border-radius: 12px;
@@ -433,16 +433,16 @@ export component BanShow inherits Rectangle {
                             border-width: 1px;
                             border-color: #ff3d6e30;
                             Rectangle { width: 3px; x: 0; border-radius: 2px; background: #ff5c7f; }
-                            gr := Text { x: 16px; y: 12px; width: parent.width - 30px; text: Ui.ban-reason == "" ? "Das Team hat keinen Grund angegeben." : Ui.ban-reason; color: white; font-size: 14.5px; font-weight: 600; wrap: word-wrap; }
+                            gr := Text { x: 16px; y: 12px; width: parent.width - 30px; text: Ui.ban-reason == "" ? @tr("Das Team hat keinen Grund angegeben.") : Ui.ban-reason; color: white; font-size: 14.5px; font-weight: 600; wrap: word-wrap; }
                         }
                         Rectangle { height: 2px; }
-                        Text { text: "Was das heißt"; color: #8a83a3; font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; }
-                        BanFact { ok: true; text: "Anmelden und lesen geht weiter"; }
-                        BanFact { ok: false; text: "Keine Nachrichten, Reaktionen oder Anrufe"; }
-                        BanFact { ok: false; text: "Profil, Server und Einstellungen bleiben, wie sie sind"; }
-                        BanFact { ok: false; text: "Andere sehen bei dir den Hammer"; }
+                        Text { text: @tr("Was das heißt"); color: #8a83a3; font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; }
+                        BanFact { ok: true; text: @tr("Anmelden und lesen geht weiter"); }
+                        BanFact { ok: false; text: @tr("Keine Nachrichten, Reaktionen oder Anrufe"); }
+                        BanFact { ok: false; text: @tr("Profil, Server und Einstellungen bleiben, wie sie sind"); }
+                        BanFact { ok: false; text: @tr("Andere sehen bei dir den Hammer"); }
                         Rectangle { vertical-stretch: 1; }
-                        Text { text: "Konto: " + Ui.display-name + "  ·  SUBNET-ID " + Ui.subnet-id; color: #6f6788; font-size: 12px; }
+                        Text { text: @tr("Konto: ") + Ui.display-name + @tr("  ·  SUBNET-ID ") + Ui.subnet-id; color: #6f6788; font-size: 12px; }
                     }
                 }
                 // the way back
@@ -455,10 +455,10 @@ export component BanShow inherits Rectangle {
                     VerticalLayout {
                         padding: 22px;
                         spacing: 12px;
-                        Text { text: Ui.appeal-sent ? "Dein Antrag liegt beim Team" : "Entbannungsantrag"; color: white; font-size: 17px; font-weight: 800; }
-                        BanStep { n: 1; text: "Antrag schreiben"; done: Ui.appeal-sent; now: !Ui.appeal-sent; }
-                        BanStep { n: 2; text: "Das Team prüft ihn"; now: Ui.appeal-sent; }
-                        BanStep { n: 3; text: "Du bekommst eine Antwort"; }
+                        Text { text: Ui.appeal-sent ? @tr("Dein Antrag liegt beim Team") : @tr("Entbannungsantrag"); color: white; font-size: 17px; font-weight: 800; }
+                        BanStep { n: 1; text: @tr("Antrag schreiben"); done: Ui.appeal-sent; now: !Ui.appeal-sent; }
+                        BanStep { n: 2; text: @tr("Das Team prüft ihn"); now: Ui.appeal-sent; }
+                        BanStep { n: 3; text: @tr("Du bekommst eine Antwort"); }
                         if !Ui.appeal-sent: Rectangle {
                             height: 120px;
                             border-radius: 12px;
@@ -466,19 +466,19 @@ export component BanShow inherits Rectangle {
                             border-width: 1px;
                             border-color: ti.has-focus ? #ff5c7f : #ffffff20;
                             animate border-color { duration: 160ms; }
-                            if text == "": Text { x: 12px; y: 10px; width: parent.width - 24px; text: "Was ist passiert, und warum möchtest du wieder mitmachen?"; color: #6f6788; font-size: 13.5px; wrap: word-wrap; }
+                            if text == "": Text { x: 12px; y: 10px; width: parent.width - 24px; text: @tr("Was ist passiert, und warum möchtest du wieder mitmachen?"); color: #6f6788; font-size: 13.5px; wrap: word-wrap; }
                             ti := TextInput { x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 30px; text <=> text; color: white; font-size: 13.5px; wrap: word-wrap; single-line: false; }
-                            Text { x: parent.width - self.width - 12px; y: parent.height - 20px; text: text.character-count < 20 ? "noch " + (20 - text.character-count) + " Zeichen" : "✓"; color: text.character-count < 20 ? #6f6788 : #3ddc97; font-size: 11.5px; }
+                            Text { x: parent.width - self.width - 12px; y: parent.height - 20px; text: text.character-count < 20 ? @tr("noch ") + (20 - text.character-count) + @tr(" Zeichen") : "✓"; color: text.character-count < 20 ? #6f6788 : #3ddc97; font-size: 11.5px; }
                         }
-                        if Ui.appeal-sent: Text { text: "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."; color: #b3abc8; font-size: 13px; wrap: word-wrap; }
+                        if Ui.appeal-sent: Text { text: @tr("Das Team liest ihn und meldet sich. Du musst nichts weiter tun."); color: #b3abc8; font-size: 13px; wrap: word-wrap; }
                         if Ui.appeal-msg != "": Text { text: Ui.appeal-msg; color: #ff8fa0; font-size: 13px; wrap: word-wrap; }
                         Rectangle { vertical-stretch: 1; }
                         HorizontalLayout {
                             alignment: end;
                             spacing: 10px;
-                            if Ui.ban-preview: Btn { kind: "ghost"; text: "Vorschau schließen"; clicked => { Ui.banned = false; Ui.ban-preview = false; } }
-                            if !Ui.ban-preview: Btn { kind: "ghost"; icon: Icons.logout; text: "Abmelden"; clicked => { Ui.sign-out(); } }
-                            if !Ui.appeal-sent: Btn { kind: "danger"; icon: Icons.send; text: "Antrag senden"; enabled: text.character-count >= 20; clicked => { Ui.ban-appeal(text); } }
+                            if Ui.ban-preview: Btn { kind: "ghost"; text: @tr("Vorschau schließen"); clicked => { Ui.banned = false; Ui.ban-preview = false; } }
+                            if !Ui.ban-preview: Btn { kind: "ghost"; icon: Icons.logout; text: @tr("Abmelden"); clicked => { Ui.sign-out(); } }
+                            if !Ui.appeal-sent: Btn { kind: "danger"; icon: Icons.send; text: @tr("Antrag senden"); enabled: text.character-count >= 20; clicked => { Ui.ban-appeal(text); } }
                         }
                     }
                 }

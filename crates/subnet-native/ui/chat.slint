@@ -79,7 +79,7 @@ component Picker inherits Rectangle {
     HorizontalLayout {
         x: 14px; y: 12px; width: parent.width - 28px; height: 34px;
         spacing: 4px;
-        for t in [{ id: "gifs", label: "GIFs" }, { id: "stickers", label: "Sticker" }, { id: "emojis", label: "Emojis" }]: Rectangle {
+        for t in [{ id: "gifs", label: "GIFs" }, { id: "stickers", label: @tr("Sticker") }, { id: "emojis", label: "Emojis" }]: Rectangle {
             width: tl.preferred-width + 26px;
             border-radius: 9px;
             background: Ui.picker-tab == t.id ? Theme.active : (ta.has-hover ? Theme.hover : transparent);
@@ -108,9 +108,9 @@ component Picker inherits Rectangle {
                 Icon { d: Icons.arrow-left; size: 18px; tint: Theme.starlight; }
                 bk := TouchArea { mouse-cursor: pointer; clicked => { gq = ""; Ui.gif-tab = "favs"; } }
             }
-            if Ui.gif-tab == "favs": Text { text: "Favoriten"; color: Theme.starlight; font-size: 15px; font-weight: 700; vertical-alignment: center; }
+            if Ui.gif-tab == "favs": Text { text: @tr("Favoriten"); color: Theme.starlight; font-size: 15px; font-weight: 700; vertical-alignment: center; }
             PickSearch {
-                hint: Ui.gif-tab == "favs" ? "Alle GIFs durchsuchen" : "GIFs durchsuchen";
+                hint: Ui.gif-tab == "favs" ? @tr("Alle GIFs durchsuchen") : @tr("GIFs durchsuchen");
                 text <=> gq;
                 accepted(q) => { Ui.gif-tab = "search"; Ui.gif-search(q); }
             }
@@ -124,9 +124,9 @@ component Picker inherits Rectangle {
                 spacing: 10px;
                 HorizontalLayout { alignment: center; Icon { d: Ui.gif-tab == "favs" ? Icons.heart : Icons.gif; size: 36px; tint: Theme.mist-dim; } }
                 Text {
-                    text: Ui.gif-loading ? "Lädt …"
-                        : Ui.gif-tab == "favs" ? "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
-                        : Ui.gif-status != "" ? Ui.gif-status : "Gib oben ein, wonach du suchst.";
+                    text: Ui.gif-loading ? @tr("Lädt …")
+                        : Ui.gif-tab == "favs" ? @tr("Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz.")
+                        : Ui.gif-status != "" ? Ui.gif-status : @tr("Gib oben ein, wonach du suchst.");
                     color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center;
                 }
             }
@@ -168,7 +168,7 @@ component Picker inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 Text { text: "Pippa"; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
-                Text { text: "Das SUBNET Stickerpaket, für alle kostenlos"; color: Theme.mist; font-size: 12px; }
+                Text { text: @tr("Das SUBNET Stickerpaket, für alle kostenlos"); color: Theme.mist; font-size: 12px; }
             }
         }
         Flickable {
@@ -209,7 +209,7 @@ component Picker inherits Rectangle {
                 Text { text: Stickers.list[hover-sticker].name; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
                 Rectangle { }
             }
-            if hover-sticker < 0: Text { x: 16px; height: parent.height; text: "Klick auf einen Sticker, um ihn zu senden."; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+            if hover-sticker < 0: Text { x: 16px; height: parent.height; text: @tr("Klick auf einen Sticker, um ihn zu senden."); color: Theme.mist; font-size: 13px; vertical-alignment: center; }
         }
     }
 
@@ -218,7 +218,7 @@ component Picker inherits Rectangle {
         y: 54px; height: parent.height - 54px;
         es := PickSearch {
             x: 14px; y: 0; width: parent.width - 28px;
-            hint: "Finde das passende Emoji";
+            hint: @tr("Finde das passende Emoji");
             text <=> eq;
             edited(q) => { Ui.emoji-search(q); }
             init => { self.grab(); }
@@ -269,7 +269,7 @@ component Picker inherits Rectangle {
             interactive: false;
             content-height: eq != "" ? Math.ceil(Ui.emoji-results.length / 9) * 40px + 12px : list.preferred-height;
             if eq != "" && Ui.emoji-results.length == 0: Text {
-                y: 40px; width: parent.width; text: "Kein Emoji gefunden."; color: Theme.mist; font-size: 13.5px; horizontal-alignment: center;
+                y: 40px; width: parent.width; text: @tr("Kein Emoji gefunden."); color: Theme.mist; font-size: 13.5px; horizontal-alignment: center;
             }
             if eq != "": Rectangle {
                 for em[i] in Ui.emoji-results: Rectangle {
@@ -319,7 +319,7 @@ component Picker inherits Rectangle {
                         }
                     }
                     if c.id == "favs" && c.items.length == 0: Text {
-                        height: 40px; text: "Rechtsklick auf ein Emoji legt es hier ab."; color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center;
+                        height: 40px; text: @tr("Rechtsklick auf ein Emoji legt es hier ab."); color: Theme.mist-dim; font-size: 12.5px; vertical-alignment: center;
                     }
                     Rectangle {
                         height: Math.ceil(c.items.length / 9) * 40px + (c.items.length > 0 ? 8px : 0px);
@@ -352,7 +352,7 @@ component Picker inherits Rectangle {
                 HorizontalLayout {
                     alignment: center; spacing: 6px;
                     Icon { y: 7px; d: Icons.star; size: 17px; tint: hover-fav ? #ffc94d : Theme.mist; }
-                    Text { text: hover-fav ? "Favorit" : "Favorisieren"; color: hover-fav ? #ffc94d : Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                    Text { text: hover-fav ? @tr("Favorit") : @tr("Favorisieren"); color: hover-fav ? #ffc94d : Theme.mist; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                 }
                 fv := TouchArea { mouse-cursor: pointer; clicked => { if hover-e != "" { Ui.emoji-fav(hover-e); } } }
             }
@@ -392,19 +392,19 @@ component GiftMessage inherits Rectangle {
         VerticalLayout {
             padding: 16px;
             spacing: 6px;
-            Text { text: m.mine ? "Du hast ein Geschenk verschickt" : m.author + " hat dir ein Geschenk geschickt"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+            Text { text: m.mine ? @tr("Du hast ein Geschenk verschickt") : m.author + @tr(" hat dir ein Geschenk geschickt"); color: Theme.mist; font-size: 12.5px; font-weight: 700; }
             Text { text: m.gift-title; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 700; }
             if m.gift-note != "": Text { text: "\u{201E}" + m.gift-note + "\u{201C}"; color: Theme.starlight; font-size: 14px; wrap: word-wrap; }
             Rectangle { height: 4px; }
-            if m.gift-state == "open": Text { text: "Wartet darauf, eingelöst zu werden."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
-            if m.gift-state == "back": Text { text: "Zurückgenommen. Das Guthaben ist wieder bei dir."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
-            if m.gift-state == "self": Text { text: "Eingelöst. Viel Spaß damit!"; color: Theme.online; font-size: 13px; font-weight: 700; wrap: word-wrap; }
-            if m.gift-state == "": Text { text: "Dieses Geschenk ist nicht mehr da."; color: Theme.mist; font-size: 13px; }
+            if m.gift-state == "open": Text { text: @tr("Wartet darauf, eingelöst zu werden."); color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+            if m.gift-state == "back": Text { text: @tr("Zurückgenommen. Das Guthaben ist wieder bei dir."); color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+            if m.gift-state == "self": Text { text: @tr("Eingelöst. Viel Spaß damit!"); color: Theme.online; font-size: 13px; font-weight: 700; wrap: word-wrap; }
+            if m.gift-state == "": Text { text: @tr("Dieses Geschenk ist nicht mehr da."); color: Theme.mist; font-size: 13px; }
             if m.mine && m.gift-state == "open": HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
-                Btn { text: "Selbst einlösen"; clicked => { Ui.gift-keep(m.gift-id); } }
-                Btn { kind: "ghost"; text: "Zurücknehmen"; clicked => { Ui.gift-take-back(m.gift-id); } }
+                Btn { text: @tr("Selbst einlösen"); clicked => { Ui.gift-keep(m.gift-id); } }
+                Btn { kind: "ghost"; text: @tr("Zurücknehmen"); clicked => { Ui.gift-take-back(m.gift-id); } }
             }
         }
     }
@@ -442,11 +442,11 @@ component MessageRow inherits Rectangle {
             HorizontalLayout {
                 x: 58px; y: slim ? 4px : 0px; width: self.preferred-width; height: slim ? 22px : parent.height;
                 Text { text: m.author; color: pa.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; pa := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-card(m.author-id, self.absolute-position.x + parent.width + 12px, self.absolute-position.y - 10px); } } }
-                Text { text: " hat eine Nachricht an diesen " + (Ui.view == "dm" ? "Chat" : "Kanal") + " angepinnt.  "; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
-                if !slim: Text { text: "Alle angepinnten Nachrichten anzeigen."; color: pl.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; pl := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
+                Text { text: @tr(" hat eine Nachricht an diesen ") + (Ui.view == "dm" ? @tr("Chat") : @tr("Kanal")) + @tr(" angepinnt.  "); color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                if !slim: Text { text: @tr("Alle angepinnten Nachrichten anzeigen."); color: pl.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; pl := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
                 Text { text: (slim ? "" : "   ") + m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
             }
-            if slim: Text { x: 58px; y: 26px; height: 20px; text: "Alle angepinnten Nachrichten anzeigen."; color: ps.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; ps := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
+            if slim: Text { x: 58px; y: 26px; height: 20px; text: @tr("Alle angepinnten Nachrichten anzeigen."); color: ps.has-hover ? white : Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; ps := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = true; } } }
         }
         if m.pin-note == "": body := Rectangle {
             height: row.preferred-height;
@@ -583,7 +583,7 @@ component MessageRow inherits Rectangle {
                         selection-foreground-color: white;
                         changed has-focus => { if !self.has-focus { self.clear-selection(); } }
                     }
-                    if !editing && m.plain && m.edited: Text { text: "(bearbeitet)"; color: Theme.mist-dim; font-size: 11.5px; }
+                    if !editing && m.plain && m.edited: Text { text: @tr("(bearbeitet)"); color: Theme.mist-dim; font-size: 11.5px; }
                     if !editing && !m.plain && picking: Rectangle {
                         height: plain-in.preferred-height + 12px;
                         border-radius: 8px;
@@ -684,7 +684,7 @@ component MessageRow inherits Rectangle {
                                 }
                             }
                         }
-                        Text { text: "Esc zum Abbrechen, Enter zum Speichern"; color: Theme.mist-dim; font-size: 12px; }
+                        Text { text: @tr("Esc zum Abbrechen, Enter zum Speichern"); color: Theme.mist-dim; font-size: 12px; }
                     }
                 }
             }
@@ -760,10 +760,10 @@ export component ChannelView inherits Rectangle {
             y: 9px; height: 32px;
             spacing: 4px;
             for b in [
-                { id: "call", icon: Icons.phone, tip: "Sprachanruf starten" },
-                { id: "video", icon: Icons.video, tip: "Videoanruf starten" },
-                { id: "pins", icon: Icons.pin, tip: "Angeheftete Nachrichten" },
-                { id: "add", icon: Icons.user-plus, tip: Ui.dm.group ? "Freunde zur Gruppe hinzufügen" : "Freunde zur DM hinzufügen" },
+                { id: "call", icon: Icons.phone, tip: @tr("Sprachanruf starten") },
+                { id: "video", icon: Icons.video, tip: @tr("Videoanruf starten") },
+                { id: "pins", icon: Icons.pin, tip: @tr("Angeheftete Nachrichten") },
+                { id: "add", icon: Icons.user-plus, tip: Ui.dm.group ? @tr("Freunde zur Gruppe hinzufügen") : @tr("Freunde zur DM hinzufügen") },
             ]: Rectangle {
                 width: 34px; height: 32px; border-radius: 8px;
                 property <bool> lit: b.id == "pins" && Ui.pins-open;
@@ -786,12 +786,12 @@ export component ChannelView inherits Rectangle {
             background: sp.has-hover || Ui.pins-open ? Theme.hover : transparent;
             Icon { d: Icons.pin; size: 20px; tint: sp.has-hover || Ui.pins-open ? Theme.starlight : Theme.mist; }
             sp := TouchArea { mouse-cursor: pointer; clicked => { Ui.pins-open = !Ui.pins-open; } }
-            if sp.has-hover: Tip { x: parent.width - self.width; y: 38px; text: "Angeheftete Nachrichten"; }
+            if sp.has-hover: Tip { x: parent.width - self.width; y: 38px; text: @tr("Angeheftete Nachrichten"); }
         }
         Text {
             x: name.x + name.width + 52px;
             height: 50px;
-            text: Ui.dm.group && dm ? Ui.dm.members + " Mitglieder" : dm && Ui.dm.remote ? "Ende-zu-Ende verschlüsselt" : "Nur auf deinem Gerät gespeichert";
+            text: Ui.dm.group && dm ? Ui.dm.members + @tr(" Mitglieder") : dm && Ui.dm.remote ? @tr("Ende-zu-Ende verschlüsselt") : @tr("Nur auf deinem Gerät gespeichert");
             color: Theme.mist;
             font-size: 13.5px;
             vertical-alignment: center;
@@ -836,10 +836,10 @@ export component ChannelView inherits Rectangle {
                     if dm && !Ui.dm.group: Avatar { size: 80px; name: Ui.dm.initials; accent: Ui.dm.accent; has-image: Ui.dm.has-image; image: Ui.dm.img; }
                 }
                 Rectangle { height: 16px; }
-                Text { text: dm ? Ui.dm.name : "Willkommen in #" + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
+                Text { text: dm ? Ui.dm.name : @tr("Willkommen in #") + Ui.channel-name; font-family: Theme.display; font-size: 28px; font-weight: 700; color: Theme.starlight; wrap: word-wrap; }
                 if dm && !Ui.dm.group: Text { text: Ui.dm.username; color: Theme.starlight; font-size: 17px; font-weight: 600; }
                 Rectangle { height: 6px; }
-                Text { text: dm && Ui.dm.group ? "Willkommen in der Gruppe mit " + Ui.dm.name + ". Hier schreibt ihr zu " + Ui.dm.members + ", und mit dem Plus oben holst du weitere Freunde dazu." : dm ? "Das ist der Anfang deines Direktchats mit " + Ui.dm.name + ". Ihr seid seit " + Ui.dm.days + " Tagen befreundet." : "Das ist der Anfang von #" + Ui.channel-name + " auf " + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
+                Text { text: dm && Ui.dm.group ? @tr("Willkommen in der Gruppe mit ") + Ui.dm.name + @tr(". Hier schreibt ihr zu ") + Ui.dm.members + @tr(", und mit dem Plus oben holst du weitere Freunde dazu.") : dm ? @tr("Das ist der Anfang deines Direktchats mit ") + Ui.dm.name + @tr(". Ihr seid seit ") + Ui.dm.days + @tr(" Tagen befreundet.") : @tr("Das ist der Anfang von #") + Ui.channel-name + @tr(" auf ") + Ui.server-name + "."; color: Theme.mist; font-size: 15px; wrap: word-wrap; }
             }
             for m in Ui.messages: MessageRow {
                 m: m;
@@ -881,10 +881,10 @@ export component ChannelView inherits Rectangle {
                     me := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(mm.id, e); Ui.msg-menu-open = false; } }
                 }
             }
-            MenuItem { icon: Icons.smile; text: "Reaktion hinzufügen"; clicked => { Ui.react-x = Ui.msg-menu-x; Ui.react-y = Ui.msg-menu-y; Ui.react-for = mm.id; Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.smile; text: @tr("Reaktion hinzufügen"); clicked => { Ui.react-x = Ui.msg-menu-x; Ui.react-y = Ui.msg-menu-y; Ui.react-for = mm.id; Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
-            if dm: MenuItem { icon: Icons.chat; text: "Antworten"; clicked => { Ui.reply-id = mm.id; Ui.reply-name = mm.author; Ui.reply-text = mm.gif ? "GIF" : mm.raw; Ui.msg-menu-open = false; } }
-            if dm: MenuItem { icon: Icons.share; text: "Weiterleiten"; clicked => { fwd-open = !fwd-open; } }
+            if dm: MenuItem { icon: Icons.chat; text: @tr("Antworten"); clicked => { Ui.reply-id = mm.id; Ui.reply-name = mm.author; Ui.reply-text = mm.gif ? "GIF" : mm.raw; Ui.msg-menu-open = false; } }
+            if dm: MenuItem { icon: Icons.share; text: @tr("Weiterleiten"); clicked => { fwd-open = !fwd-open; } }
             if fwd-open: VerticalLayout {
                 padding-left: 12px;
                 for f[i] in Ui.dm-list: MenuItem {
@@ -895,27 +895,27 @@ export component ChannelView inherits Rectangle {
                 }
             }
             Rectangle { height: 1px; background: Theme.line; }
-            if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && mm.call-kind == "": MenuItem { icon: Icons.edit; text: "Nachricht bearbeiten"; clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
-            MenuItem { icon: Icons.copy; text: "Text kopieren"; clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
-            if !mm.plain && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && !mm.has-pic: MenuItem { icon: Icons.edit; text: "Text auswählen"; clicked => { pick-id = mm.id; Ui.msg-menu-open = false; } }
-            if dm || Ui.can-pin: MenuItem { icon: Icons.pin; text: mm.pinned ? "Nicht mehr anpinnen" : "Nachricht anpinnen"; clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
-            MenuItem { icon: Icons.star; text: mm.bookmarked ? "Lesezeichen entfernen" : "Nachricht mit Lesezeichen versehen"; clicked => { Ui.msg-action(mm.id, "bookmark", ""); Ui.msg-menu-open = false; } }
-            MenuItem { icon: Icons.clock; text: "Erinnerung erstellen"; clicked => { remind-open = !remind-open; } }
+            if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && mm.call-kind == "": MenuItem { icon: Icons.edit; text: @tr("Nachricht bearbeiten"); clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.copy; text: @tr("Text kopieren"); clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
+            if !mm.plain && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && !mm.has-pic: MenuItem { icon: Icons.edit; text: @tr("Text auswählen"); clicked => { pick-id = mm.id; Ui.msg-menu-open = false; } }
+            if dm || Ui.can-pin: MenuItem { icon: Icons.pin; text: mm.pinned ? @tr("Nicht mehr anpinnen") : @tr("Nachricht anpinnen"); clicked => { Ui.pin(mm.id); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.star; text: mm.bookmarked ? @tr("Lesezeichen entfernen") : @tr("Nachricht mit Lesezeichen versehen"); clicked => { Ui.msg-action(mm.id, "bookmark", ""); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.clock; text: @tr("Erinnerung erstellen"); clicked => { remind-open = !remind-open; } }
             if remind-open: VerticalLayout {
                 padding-left: 12px;
-                for o in [{ t: "In 20 Minuten", m: "20" }, { t: "In 1 Stunde", m: "60" }, { t: "In 3 Stunden", m: "180" }, { t: "Morgen", m: "1440" }]: MenuItem {
+                for o in [{ t: @tr("In 20 Minuten"), m: "20" }, { t: @tr("In 1 Stunde"), m: "60" }, { t: @tr("In 3 Stunden"), m: "180" }, { t: @tr("Morgen"), m: "1440" }]: MenuItem {
                     icon: Icons.bell; text: o.t;
                     clicked => { Ui.msg-action(mm.id, "remind", o.m); Ui.msg-menu-open = false; remind-open = false; }
                 }
             }
-            MenuItem { icon: Icons.inbox; text: "Als ungelesen markieren"; clicked => { Ui.msg-action(mm.id, "unread", ""); Ui.msg-menu-open = false; } }
-            MenuItem { icon: Icons.link; text: "Nachrichtenlink kopieren"; clicked => { Ui.msg-action(mm.id, "link", ""); Ui.msg-menu-open = false; } }
-            if !mm.gif && mm.sticker < 0: MenuItem { icon: Icons.speaker; text: "Nachricht vorlesen"; clicked => { Ui.msg-action(mm.id, "speak", ""); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.inbox; text: @tr("Als ungelesen markieren"); clicked => { Ui.msg-action(mm.id, "unread", ""); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.link; text: @tr("Nachrichtenlink kopieren"); clicked => { Ui.msg-action(mm.id, "link", ""); Ui.msg-menu-open = false; } }
+            if !mm.gif && mm.sticker < 0: MenuItem { icon: Icons.speaker; text: @tr("Nachricht vorlesen"); clicked => { Ui.msg-action(mm.id, "speak", ""); Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
-            if !mm.mine: MenuItem { icon: Icons.shield; danger: true; text: "Nachricht melden"; clicked => { Ui.report-message(mm.author-id, mm.raw); Ui.msg-menu-open = false; } }
-            if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: "Nachricht löschen"; clicked => { if self.shift { Ui.delete-message(mm.id); } else { Ui.del-ask = mm; Ui.del-open = true; } Ui.msg-menu-open = false; } }
+            if !mm.mine: MenuItem { icon: Icons.shield; danger: true; text: @tr("Nachricht melden"); clicked => { Ui.report-message(mm.author-id, mm.raw); Ui.msg-menu-open = false; } }
+            if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: @tr("Nachricht löschen"); clicked => { if self.shift { Ui.delete-message(mm.id); } else { Ui.del-ask = mm; Ui.del-open = true; } Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
-            MenuItem { icon: Icons.key; text: "Nachrichten-ID kopieren"; clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
+            MenuItem { icon: Icons.key; text: @tr("Nachrichten-ID kopieren"); clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
         }
     }
 
@@ -931,15 +931,15 @@ export component ChannelView inherits Rectangle {
         Rectangle {
             height: 48px; y: 0;
             Icon { x: 16px; y: 15px; d: Icons.pin; size: 18px; tint: Theme.starlight; }
-            Text { x: 44px; height: parent.height; text: "Angeheftete Nachrichten"; color: Theme.starlight; font-family: Theme.display; font-size: 15.5px; font-weight: 700; vertical-alignment: center; }
+            Text { x: 44px; height: parent.height; text: @tr("Angeheftete Nachrichten"); color: Theme.starlight; font-family: Theme.display; font-size: 15.5px; font-weight: 700; vertical-alignment: center; }
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
         }
         if Ui.pinned.length == 0: VerticalLayout {
             y: 60px; height: parent.height - 80px;
             alignment: center; spacing: 8px; padding: 24px;
             Icon { d: Icons.pin; size: 34px; tint: Theme.mist-dim; x: (parent.width - 34px) / 2; }
-            Text { text: "Hier ist noch nichts angeheftet."; color: Theme.starlight; font-size: 14.5px; font-weight: 700; horizontal-alignment: center; }
-            Text { text: "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."; color: Theme.mist; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+            Text { text: @tr("Hier ist noch nichts angeheftet."); color: Theme.starlight; font-size: 14.5px; font-weight: 700; horizontal-alignment: center; }
+            Text { text: @tr("Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."); color: Theme.mist; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
         }
         if Ui.pinned.length > 0: Flickable {
             y: 52px; height: parent.height - 60px;
@@ -960,7 +960,7 @@ export component ChannelView inherits Rectangle {
                                 Text { text: pm.author; color: Theme.starlight; font-size: 13.5px; font-weight: 800; }
                                 Text { text: pm.time; color: Theme.mist-dim; font-size: 11.5px; vertical-alignment: center; }
                             }
-                            Text { text: pm.has-cemoji ? "Emoji" : pm.sticker >= 0 ? "Sticker" : pm.gif ? "GIF" : pm.raw; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                            Text { text: pm.has-cemoji ? "Emoji" : pm.sticker >= 0 ? @tr("Sticker") : pm.gif ? "GIF" : pm.raw; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
                         }
                         if dm || Ui.can-pin: Rectangle {
                             width: 26px; height: 26px; border-radius: 6px;
@@ -988,7 +988,7 @@ export component ChannelView inherits Rectangle {
         border-width: 1px;
         border-color: Theme.line;
         Icon { x: 12px; y: 9px; d: Icons.chat; size: 16px; tint: Theme.orbit; }
-        Text { x: 36px; width: parent.width - 80px; height: parent.height; text: "Antwort an " + Ui.reply-name + ":  " + Ui.reply-text; color: Theme.mist; font-size: 13px; vertical-alignment: center; overflow: elide; }
+        Text { x: 36px; width: parent.width - 80px; height: parent.height; text: @tr("Antwort an ") + Ui.reply-name + ":  " + Ui.reply-text; color: Theme.mist; font-size: 13px; vertical-alignment: center; overflow: elide; }
         Rectangle {
             x: parent.width - 30px; y: 6px; width: 22px; height: 22px; border-radius: 6px;
             background: rx.has-hover ? Theme.hover : transparent;
@@ -1003,7 +1003,7 @@ export component ChannelView inherits Rectangle {
             x: i * 9px; y: 6px + 2px * Math.sin(clock * 0.5deg + i * 60deg);
             width: 6px; height: 6px; border-radius: 3px; background: Theme.mist;
         }
-        Text { x: 34px; height: 18px; text: Ui.dm.name + " schreibt …"; color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
+        Text { x: 34px; height: 18px; text: Ui.dm.name + @tr(" schreibt …"); color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
     }
     Rectangle {
         x: 18px;
@@ -1015,7 +1015,7 @@ export component ChannelView inherits Rectangle {
         border-width: 1px;
         border-color: composer.has-focus ? Theme.orbit.with-alpha(0.6) : Theme.line;
         animate border-color { duration: Theme.fast; }
-        if draft == "": Text { x: 16px; height: parent.height; text: dm ? "Nachricht an @" + Ui.dm.name : "Nachricht an #" + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+        if draft == "": Text { x: 16px; height: parent.height; text: dm ? @tr("Nachricht an @") + Ui.dm.name : @tr("Nachricht an #") + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
         FocusScope {
             capture-key-pressed(e) => {
                 // a picture on the clipboard goes out as a picture, text is pasted as usual
@@ -1046,10 +1046,10 @@ export component ChannelView inherits Rectangle {
             }
         }
         for b[i] in [
-            { id: "silent", icon: Ui.s-silent-typing ? Icons.keyboard-off : Icons.keyboard, tip: Ui.s-silent-typing ? "Leise tippen ausschalten" : "Leise tippen einschalten", on: Ui.s-silent-typing },
-            { id: "gift", icon: Icons.gift, tip: "Ein Geschenk senden", on: Ui.overlay == "gift" },
+            { id: "silent", icon: Ui.s-silent-typing ? Icons.keyboard-off : Icons.keyboard, tip: Ui.s-silent-typing ? @tr("Leise tippen ausschalten") : @tr("Leise tippen einschalten"), on: Ui.s-silent-typing },
+            { id: "gift", icon: Icons.gift, tip: @tr("Ein Geschenk senden"), on: Ui.overlay == "gift" },
             { id: "gifs", icon: Icons.gif, tip: "GIFs", on: Ui.gif-open && Ui.picker-tab == "gifs" },
-            { id: "stickers", icon: Icons.sticker, tip: "Sticker", on: Ui.gif-open && Ui.picker-tab == "stickers" },
+            { id: "stickers", icon: Icons.sticker, tip: @tr("Sticker"), on: Ui.gif-open && Ui.picker-tab == "stickers" },
             { id: "emojis", icon: Icons.smile, tip: "Emojis", on: Ui.gif-open && Ui.picker-tab == "emojis" },
         ]: Rectangle {
             x: parent.width - 44px - (5 - i) * 38px;
@@ -1165,8 +1165,8 @@ export component VoiceView inherits Rectangle {
             alignment: center;
             Text {
                 text: inside
-                    ? "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
-                    : "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard.";
+                    ? @tr("Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren.")
+                    : @tr("Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard.");
                 color: Theme.mist;
                 font-size: 15px;
                 wrap: word-wrap;
@@ -1178,8 +1178,8 @@ export component VoiceView inherits Rectangle {
             alignment: center;
             spacing: 10px;
             for chip[i] in [
-                { off: Ui.mic-muted || Ui.deafened, on-label: "Mikrofon an", off-label: "Stumm", icon-on: Icons.mic, icon-off: Icons.mic-off },
-                { off: Ui.deafened, on-label: "Ton an", off-label: "Ton aus", icon-on: Icons.headphones, icon-off: Icons.headphones-off },
+                { off: Ui.mic-muted || Ui.deafened, on-label: @tr("Mikrofon an"), off-label: @tr("Stumm"), icon-on: Icons.mic, icon-off: Icons.mic-off },
+                { off: Ui.deafened, on-label: @tr("Ton an"), off-label: @tr("Ton aus"), icon-on: Icons.headphones, icon-off: Icons.headphones-off },
             ]: Rectangle {
                 height: 32px;
                 width: cl.preferred-width + 44px;
@@ -1194,8 +1194,8 @@ export component VoiceView inherits Rectangle {
         }
         HorizontalLayout {
             alignment: center;
-            if !inside: Btn { text: "Beitreten"; clicked => { Ui.voice-join(Ui.active-channel); } }
-            if inside: Btn { kind: "danger"; text: "Verlassen"; clicked => { Ui.voice-leave(); } }
+            if !inside: Btn { text: @tr("Beitreten"); clicked => { Ui.voice-join(Ui.active-channel); } }
+            if inside: Btn { kind: "danger"; text: @tr("Verlassen"); clicked => { Ui.voice-leave(); } }
         }
     }
 }

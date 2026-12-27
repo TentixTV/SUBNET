@@ -6,7 +6,7 @@ import { Flair } from "flair.slint";
 export global NameFx {
     out property <[{ id: string, name: string }]> effects: [
         { id: "", name: "Solid" },
-        { id: "gradient", name: "Verlauf" },
+        { id: "gradient", name: @tr("Verlauf") },
         { id: "neon", name: "Neon" },
         { id: "toon", name: "Toon" },
         { id: "pop", name: "Pop" },
@@ -15,11 +15,11 @@ export global NameFx {
     ];
     // five colour pairs to start from
     out property <[{ name: string, a: color, b: color }]> presets: [
-        { name: "Bonbon", a: #ff5fa2, b: #7c4dff },
-        { name: "Sonne", a: #ffd84a, b: #ff6a3d },
-        { name: "Lagune", a: #3dfcd8, b: #3d7bff },
-        { name: "Wald", a: #b6ff5c, b: #1fbf74 },
-        { name: "Eis", a: #ffffff, b: #8fd8ff },
+        { name: @tr("Bonbon"), a: #ff5fa2, b: #7c4dff },
+        { name: @tr("Sonne"), a: #ffd84a, b: #ff6a3d },
+        { name: @tr("Lagune"), a: #3dfcd8, b: #3d7bff },
+        { name: @tr("Wald"), a: #b6ff5c, b: #1fbf74 },
+        { name: @tr("Eis"), a: #ffffff, b: #8fd8ff },
     ];
 }
 

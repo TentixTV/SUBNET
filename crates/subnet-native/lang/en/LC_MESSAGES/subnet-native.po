@@ -1,0 +1,5632 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Saved"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  Second account"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Main account"
+
+msgid "Angemeldet"
+msgstr "Signed in"
+
+msgid "Wechseln"
+msgstr "Switch"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Locked without Fiber"
+
+msgid "Konten"
+msgstr "Accounts"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Switch with one click between all accounts that were signed in on this PC. Fiber adds a second account that shares your balance."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Your Fiber has run out, so the second account is locked. Get Fiber again or merge the two accounts: servers, friends, messages and inventory then move to the main account."
+
+msgid "Fiber holen"
+msgstr "Get Fiber"
+
+msgid "Zusammenführen"
+msgstr "Merge"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "Add second account"
+
+msgid "Neues Zweitkonto"
+msgstr "New second account"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Username (at least 3 characters)"
+
+msgid "Anzeigename"
+msgstr "Display name"
+
+msgid "Passwort"
+msgstr "Password"
+
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Wird erstellt …"
+msgstr "Creating …"
+
+msgid "Erstellen und wechseln"
+msgstr "Create and switch"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "An account belongs to one person. Sharing accounts, passing them on or sending yourself balance is not allowed."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Add another account"
+
+msgid "Tage"
+msgstr "Days"
+
+msgid "Minuten"
+msgstr "Minutes"
+
+msgid "Stunden"
+msgstr "Hours"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Months"
+
+msgid "Gesperrt"
+msgstr "Banned"
+
+msgid "Stumm"
+msgstr "Muted"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " warnings"
+
+msgid "Kleiner Schwimmer"
+msgstr "Little Swimmer"
+
+msgid "1 Monat"
+msgstr "1 month"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Bug Hunter Legend"
+
+msgid "Verifizierter Server"
+msgstr "Verified server"
+
+msgid "Partner-Server"
+msgstr "Partner server"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Muted "
+
+msgid " Uplink"
+msgstr " uplink"
+
+msgid " Uplinks"
+msgstr " uplinks"
+
+msgid "SUBNET-ID"
+msgstr "SUBNET ID"
+
+msgid "E-Mail"
+msgstr "Email"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Balance"
+
+msgid "Zahlungsarten"
+msgstr "Payment methods"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Forever"
+
+msgid "7 Tage"
+msgstr "7 days"
+
+msgid "30 Tage"
+msgstr "30 days"
+
+msgid "90 Tage"
+msgstr "90 days"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Mute"
+
+msgid "1 Stunde"
+msgstr "1 hour"
+
+msgid "6 Stunden"
+msgstr "6 hours"
+
+msgid "24 Stunden"
+msgstr "24 hours"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Permanent"
+
+msgid "1 Tag"
+msgstr "1 day"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Warnings"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Remove profile picture"
+
+msgid "Banner entfernen"
+msgstr "Remove banner"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Change"
+
+msgid "Über mich"
+msgstr "About me"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Profile colour"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "SUBNET balance"
+
+msgid "Vom SUBNET-Team"
+msgstr "From the SUBNET team"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Save"
+
+msgid "Abzeichen"
+msgstr "Badges"
+
+msgid "Data Distributor Legende"
+msgstr "Data Distributor Legend"
+
+msgid "Data Distributor Ikone"
+msgstr "Data Distributor Icon"
+
+msgid "Vergeben"
+msgstr "Give"
+
+msgid "Entfernen"
+msgstr "Remove"
+
+msgid "3 Monate"
+msgstr "3 months"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 months"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 lifetime uplinks"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "All"
+
+msgid "Keine"
+msgstr "None"
+
+msgid " vergeben"
+msgstr " given"
+
+msgid "Anzahl"
+msgstr "Amount"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Copy"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Rank"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Ideas"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " ideas accepted"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Username"
+
+msgid "Umbenennen"
+msgstr "Rename"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "Two-factor"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "New password"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "Copy ID"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "All accounts"
+
+msgid "Nutzer prüfen"
+msgstr "Check user"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Loading …"
+
+msgid "Aktualisieren"
+msgstr "Refresh"
+
+msgid " Konto"
+msgstr " account"
+
+msgid " Konten"
+msgstr " accounts"
+
+msgid "Übersicht"
+msgstr "Overview"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Page "
+
+msgid " von "
+msgstr " of "
+
+msgid "Noch keine Einträge."
+msgstr "No entries yet."
+
+msgid "Konto anlegen"
+msgstr "Create account"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Choose profile picture"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Choose banner"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Verified"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Decline"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "Server ID"
+
+msgid "Suchen"
+msgstr "Search"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Done"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Idea"
+
+msgid "Angenommen"
+msgstr "Accepted"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Accept"
+
+msgid "Löschen"
+msgstr "Delete"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Feedback & bugs"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Attach file"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "The SUBNET server can't be reached right now."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Confirmed"
+
+msgid "Offen"
+msgstr "Open"
+
+msgid "Geschenke verschicken"
+msgstr "Send gifts"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Automatic"
+
+msgid " Monate"
+msgstr " months"
+
+msgid "An"
+msgstr "To"
+
+msgid "Ein Konto"
+msgstr "One account"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "Content"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Other"
+
+msgid "Bild"
+msgstr "Picture"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Message"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Pass on"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Sending …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Send"
+
+msgid "Vorschau"
+msgstr "Preview"
+
+msgid "Ohne Namen"
+msgstr "No name"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Codes to pass on"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x redeemable"
+
+msgid "Gültig"
+msgstr "Valid"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  until "
+
+msgid "Ausgeschaltet"
+msgstr "Turned off"
+
+msgid "Abgelaufen"
+msgstr "Expired"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " redeemed"
+
+msgid "Aus"
+msgstr "Off"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Reports"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Inbox"
+
+msgid "Für dich"
+msgstr "For you"
+
+msgid "Ungelesen"
+msgstr "Unread"
+
+msgid "Erwähnungen"
+msgstr "Mentions"
+
+msgid "Keine Erwähnungen"
+msgstr "No mentions"
+
+msgid "Alles erledigt"
+msgstr "All done"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "When someone mentions you with @, it lands here."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Friend requests, mentions and notes from the SUBNET team land here."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Developer tools"
+
+msgid "Datenordner"
+msgstr "Data folder"
+
+msgid "Intro abspielen"
+msgstr "Play intro"
+
+msgid "Ton testen"
+msgstr "Test sound"
+
+msgid "Animationen ansehen"
+msgstr "View animations"
+
+msgid "Geschenke"
+msgstr "Gifts"
+
+msgid "Verwarnung"
+msgstr "Warning"
+
+msgid "Rubbellos"
+msgstr "Scratch card"
+
+msgid "Paket"
+msgstr "Bundle"
+
+msgid "Team-Angebot"
+msgstr "Team offer"
+
+msgid "Bann"
+msgstr "Ban"
+
+msgid "Einführungsfilm"
+msgstr "Intro film"
+
+msgid "Rundgang"
+msgstr "Tour"
+
+msgid "Einstellungen"
+msgstr "Settings"
+
+msgid "Status-Studio"
+msgstr "Status Studio"
+
+msgid "Entdecken"
+msgstr "Discover"
+
+msgid "Nachrichtenanfragen"
+msgstr "Message requests"
+
+msgid "Fiber-Startseite"
+msgstr "Fiber home"
+
+msgid "Finde deinen Teampartner"
+msgstr "Find your teammate"
+
+msgid "Freunde"
+msgstr "Friends"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " is ready. Click to restart."
+
+msgid "Profil ansehen"
+msgstr "View profile"
+
+msgid "Nachricht schreiben"
+msgstr "Write message"
+
+msgid "SUBNET-ID kopieren"
+msgstr "Copy SUBNET ID"
+
+msgid "Willkommen zurück"
+msgstr "Welcome back"
+
+msgid "Konto erstellen"
+msgstr "Create account"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "Sign in with your SUBNET account."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Your account lives on the SUBNET server, your password only as a secure hash."
+
+msgid "Gespeicherte Konten"
+msgstr "Saved accounts"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "Or sign in with another account:"
+
+msgid "z. B. nova"
+msgstr "e.g. nova"
+
+msgid "So sehen dich andere"
+msgstr "How others see you"
+
+msgid "E-Mail-Adresse"
+msgstr "Email address"
+
+msgid "Telefonnummer"
+msgstr "Phone number"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "At least 8 characters"
+
+msgid "Passwort wiederholen"
+msgstr "Repeat password"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Code from your authenticator app"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 digits or backup code"
+
+msgid "Angemeldet bleiben"
+msgstr "Stay signed in"
+
+msgid "Einen Moment …"
+msgstr "One moment …"
+
+msgid "Anmelden"
+msgstr "Sign in"
+
+msgid "Schon ein Konto?"
+msgstr "Already have an account?"
+
+msgid "Neu hier?"
+msgstr "New here?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Please enter your email address."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Please enter your phone number."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "The passwords don't match."
+
+msgid "Profilbild ändern"
+msgstr "Change profile picture"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Upload a picture, take an earlier one or pick a GIF."
+
+msgid "Bild hochladen"
+msgstr "Upload picture"
+
+msgid "Zuletzt benutzt"
+msgstr "Recently used"
+
+msgid "GIF als Profilbild"
+msgstr "GIF as profile picture"
+
+msgid "GIFs durchsuchen"
+msgstr "Browse GIFs"
+
+msgid "Vorschläge:"
+msgstr "Suggestions:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Search for a word above or tap a suggestion."
+
+msgid "Wird übernommen …"
+msgstr "Applying …"
+
+msgid "Abzeichen von "
+msgstr "Badges of "
+
+msgid " Abzeichen"
+msgstr " badges"
+
+msgid ", fahr über eines für mehr."
+msgstr ", hover over one for more."
+
+msgid "Nur einmal vergeben"
+msgstr "Given only once"
+
+msgid "Gehört"
+msgstr "Owned"
+
+msgid "SOFORT"
+msgstr "INSTANT"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  BALANCE"
+
+msgid "GUTHABEN"
+msgstr "BALANCE"
+
+msgid "Kontonummer"
+msgstr "Account number"
+
+msgid "Inhaber"
+msgstr "Holder"
+
+msgid "Karte"
+msgstr "Card"
+
+msgid "Bankkonto"
+msgstr "Bank account"
+
+msgid "INHABER"
+msgstr "HOLDER"
+
+msgid "DEIN NAME"
+msgstr "YOUR NAME"
+
+msgid "GÜLTIG BIS"
+msgstr "VALID UNTIL"
+
+msgid "MM/JJ"
+msgstr "MM/YY"
+
+msgid "Name auf der Karte"
+msgstr "Name on the card"
+
+msgid "Max Mustermann"
+msgstr "Jane Doe"
+
+msgid "Kartennummer"
+msgstr "Card number"
+
+msgid "Gültig bis"
+msgstr "Valid until"
+
+msgid "Prüfnummer"
+msgstr "Security code"
+
+msgid "4 Ziffern"
+msgstr "4 digits"
+
+msgid "3 Ziffern"
+msgstr "3 digits"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "Email of your PayPal account"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "You sign in to PayPal with your first payment. SUBNET never sees your PayPal password."
+
+msgid "Kontoinhaber"
+msgstr "Account holder"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "The security code is only checked and never stored."
+
+msgid "Code einlösen"
+msgstr "Redeem code"
+
+msgid "Zu Fiber"
+msgstr "Go to Fiber"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Your balance pays for Fiber and Uplinks. You get balance through gift codes or by topping up. The account number on the card is your SUBNET ID."
+
+msgid "An Freunde senden"
+msgstr "Send to friends"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "You can pass balance on to friends, for example what you earned with quests. Send it in a direct chat with the wallet icon at the top right."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Account confirmed, 18 or over"
+
+msgid "Bestätigt."
+msgstr "Confirmed."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "You and your friend both have to show with an age check that you are adults."
+
+msgid "Bestätigen"
+msgstr "Confirm"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "The age check comes with the network update."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Friends for three months"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Counts for each friend. The chat shows whether you have been friends long enough."
+
+msgid "Keine Auszahlung"
+msgstr "No payout"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "Balance stays balance for SUBNET. It can't be paid out to a bank account or in cash, not even after sending."
+
+msgid "Nicht an dich selbst"
+msgstr "Not to yourself"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "Sending to your own second accounts and sharing accounts is not allowed. The wallet terms have the details."
+
+msgid "Guthaben aufladen"
+msgstr "Top up balance"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "You pay at the provider you add below. SUBNET sees no card numbers."
+
+msgid "Weiter zur Zahlung"
+msgstr "Continue to payment"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Add a payment method first."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Card, PayPal or bank account. Only the type, holder, last four digits and expiry date are stored. Buying doesn't work yet, it comes when payments start."
+
+msgid "Standard"
+msgstr "Default"
+
+msgid "Als Standard"
+msgstr "Make default"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "No payment method saved yet."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Add payment method"
+
+msgid "Transaktionen"
+msgstr "Transactions"
+
+msgid "Noch keine Buchungen."
+msgstr "No bookings yet."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Gift codes for balance, Fiber, Uplinks or shop items. Some codes only work for your SUBNET ID "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", others can be redeemed by anyone."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "Did you get a code?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 characters, like XXXX-XXXX-XXXX-XXXX."
+
+msgid "Einlösen"
+msgstr "Redeem"
+
+msgid "Deine Geschenke"
+msgstr "Your gifts"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "What the SUBNET team gives you: codes for SUBNET, games and shops. You only see codes of other brands once you reveal them."
+
+msgid "Wird geladen …"
+msgstr "Loading …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "The SUBNET server can't be reached right now. Your gifts are safe and will show up later."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "No gifts yet. When someone sends you something, it will be here."
+
+msgid "Nur Fiber"
+msgstr "Fiber only"
+
+msgid "Auf deiner Wunschliste"
+msgstr "On your wish list"
+
+msgid "Bald im Shop"
+msgstr "Soon in the shop"
+
+msgid "Gehört dir"
+msgstr "Yours"
+
+msgid "Kaufen"
+msgstr "Buy"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Frames, effects and name colours for your profile. All just looks, none of it makes you stronger."
+
+msgid "Guthaben: "
+msgstr "Balance: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Fiber discount active: 20%"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "20% cheaper with Fiber"
+
+msgid "Profilrahmen"
+msgstr "Profile frames"
+
+msgid "Profileffekte"
+msgstr "Profile effects"
+
+msgid "Namensfarben"
+msgstr "Name colours"
+
+msgid "Pakete"
+msgstr "Bundles"
+
+msgid "Aufgaben"
+msgstr "Quests"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "Small tasks around your profile. Each one brings a reward for your inventory."
+
+msgid "Offen und erledigt"
+msgstr "Open and done"
+
+msgid "  Belohnung: "
+msgstr "  Reward: "
+
+msgid "Abgeholt"
+msgstr "Collected"
+
+msgid "Abholen"
+msgstr "Collect"
+
+msgid "im Monat"
+msgstr "a month"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Moving profile pictures and banners"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Display name styles with effects"
+
+msgid "Mehr eigene Emojis"
+msgstr "More emojis of your own"
+
+msgid "Ein Zweitkonto"
+msgstr "A second account"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Banner light on your profile"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "A badge that grows every month"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "The Classic badge that grows with you"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "Supports SUBNET at a small price"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "Switch to Fiber at any time"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "Your Uplink badge in 13 levels"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Every month brings the next level"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Uplinks for linking are coming soon"
+
+msgid "Für immer aktiv"
+msgstr "Active forever"
+
+msgid "Aktiv"
+msgstr "Active"
+
+msgid "Nicht aktiv"
+msgstr "Not active"
+
+msgid "Läuft nie ab"
+msgstr "Never expires"
+
+msgid "Läuft bis "
+msgstr "Runs until "
+
+msgid "Noch nicht dabei"
+msgstr "Not included yet"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "If you pay with your balance, nothing renews by itself."
+
+msgid "1 Monat gesammelt"
+msgstr "1 month collected"
+
+msgid " Monate gesammelt"
+msgstr " months collected"
+
+msgid "Um 1 Monat verlängern"
+msgstr "Extend by 1 month"
+
+msgid "Mit Guthaben holen"
+msgstr "Get with balance"
+
+msgid "Deine Abonnements"
+msgstr "Your subscriptions"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "Thank you for supporting SUBNET. Pippa is happy."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "No subscription yet. Fiber gives you more emojis of your own, a second account and a badge that grows with you."
+
+msgid " Mon."
+msgstr " mo."
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "a month, or €79.90 a year"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "The subscription makes your Uplink badge grow. Uplinks for linking servers are coming soon."
+
+msgid "im Monat pro Uplink"
+msgstr "a month per Uplink"
+
+msgid "Verwalten"
+msgstr "Manage"
+
+msgid "Kündigen"
+msgstr "Cancel plan"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Subscriptions only run as long as you pay for them. Paying with balance never renews automatically."
+
+msgid "Bedingungen"
+msgstr "Terms"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Subscription terms, withdrawal and prices."
+
+msgid "Ansehen"
+msgstr "View"
+
+msgid "Stand "
+msgstr "As of "
+
+msgid " Abschnitte"
+msgstr " sections"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Draft, legal review to follow"
+
+msgid "Sei respektvoll"
+msgstr "Be respectful"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Debate is good, personal attacks are not. No insults, no hate, no discrimination."
+
+msgid "Keine Belästigung"
+msgstr "No harassment"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "Don't threaten, stalk or follow anyone, not even through other accounts or servers."
+
+msgid "Privates bleibt privat"
+msgstr "Private stays private"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "Don't share other people's addresses, numbers, photos or chats without permission. Don't pretend to be someone else."
+
+msgid "Nichts Illegales"
+msgstr "Nothing illegal"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "No banned or dangerous content. We report sexual content involving minors to the authorities."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "No spam, no scams"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "No phishing, no fake giveaways, no malware. The SUBNET team never asks for your password."
+
+msgid "Eigenes teilen"
+msgstr "Share your own"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Only share what you may share, and don't pass off other people's work as yours."
+
+msgid "Spiel fair"
+msgstr "Play fair"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "No bots, no exploiting bugs, no trading accounts or codes. Report bugs instead and become a Bug Hunter."
+
+msgid "Server fair führen"
+msgstr "Run servers fairly"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Whoever runs a server looks after the mood. Your own rules may add to these, never weaken them."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "A place where everyone feels at home"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Here is what we look out for, what happens after a violation and which documents belong to it."
+
+msgid "8 Regeln"
+msgstr "8 rules"
+
+msgid "5 Stufen Kontostatus"
+msgstr "5 account status levels"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "All documents to read"
+
+msgid "Community-Richtlinien"
+msgstr "Community guidelines"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "They apply everywhere in SUBNET: servers, channels, direct messages, profiles and names."
+
+msgid "Was bei Verstößen passiert"
+msgstr "What happens after a violation"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "Every account has a status with five levels. Warnings lower it, lifted warnings raise it again. You can see yours under My account."
+
+msgid "Alles in Ordnung"
+msgstr "All good"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "No warnings. That's how it should be."
+
+msgid "Eingeschränkt"
+msgstr "Limited"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "One light warning. A hint to be more careful."
+
+msgid "Sehr eingeschränkt"
+msgstr "Very limited"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Several warnings or a heavy one. The team can mute you."
+
+msgid "Gefährdet"
+msgstr "At risk"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "One more violation and the account can be banned."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "The account can't sign in any more. After serious violations this can happen at once."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "We always tell you why. Report something by right-clicking a message, and if someone is in danger, call the police right away."
+
+msgid "Dokumente"
+msgstr "Documents"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "The full texts to read. Click a document to open it below."
+
+msgid "Bald"
+msgstr "Soon"
+
+msgid "Kommt bald"
+msgstr "Coming soon"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "This document is being finished and comes with one of the next updates."
+
+msgid "Du"
+msgstr "You"
+
+msgid "Klingelt bei "
+msgstr "Ringing "
+
+msgid "Verbinde …"
+msgstr "Connecting …"
+
+msgid "Videoanruf …"
+msgstr "Video call …"
+
+msgid "Ruft dich an …"
+msgstr "Calling you …"
+
+msgid "Im Anruf mit "
+msgstr "In a call with "
+
+msgid "Ruft "
+msgstr "Calling "
+
+msgid "Sticker"
+msgstr "Stickers"
+
+msgid "Favoriten"
+msgstr "Favourites"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Browse all GIFs"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "No favourites yet. Hover over a GIF in the chat or in the search and tap the heart."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Type what you are looking for above."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "The SUBNET sticker pack, free for everyone"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Click a sticker to send it."
+
+msgid "Finde das passende Emoji"
+msgstr "Find the right emoji"
+
+msgid "Kein Emoji gefunden."
+msgstr "No emoji found."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Right-click an emoji to keep it here."
+
+msgid "Favorit"
+msgstr "Favourite"
+
+msgid "Favorisieren"
+msgstr "Add to favourites"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "You sent a gift"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " sent you a gift"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "Waiting to be redeemed."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Taken back. The balance is yours again."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Redeemed. Have fun with it!"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "This gift is no longer here."
+
+msgid "Selbst einlösen"
+msgstr "Redeem yourself"
+
+msgid "Zurücknehmen"
+msgstr "Take back"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " pinned a message to this "
+
+msgid "Chat"
+msgstr "chat"
+
+msgid "Kanal"
+msgstr "channel"
+
+msgid " angepinnt.  "
+msgstr ".  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "View all pinned messages."
+
+msgid "(bearbeitet)"
+msgstr "(edited)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc to cancel, Enter to save"
+
+msgid "Sprachanruf starten"
+msgstr "Start voice call"
+
+msgid "Videoanruf starten"
+msgstr "Start video call"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Pinned messages"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Add friends to the group"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Add friends to the DM"
+
+msgid " Mitglieder"
+msgstr " members"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "End-to-end encrypted"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Stored only on your device"
+
+msgid "Willkommen in #"
+msgstr "Welcome to #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Welcome to the group with "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". There are "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr " of you here, and the plus above brings in more friends."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "This is the start of your direct chat with "
+
+msgid ". Ihr seid seit "
+msgstr ". You have been friends for "
+
+msgid " Tagen befreundet."
+msgstr " days."
+
+msgid "Das ist der Anfang von #"
+msgstr "This is the start of #"
+
+msgid " auf "
+msgstr " on "
+
+msgid "Reaktion hinzufügen"
+msgstr "Add reaction"
+
+msgid "Antworten"
+msgstr "Reply"
+
+msgid "Weiterleiten"
+msgstr "Forward"
+
+msgid "Nachricht bearbeiten"
+msgstr "Edit message"
+
+msgid "Text kopieren"
+msgstr "Copy text"
+
+msgid "Text auswählen"
+msgstr "Select text"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Unpin"
+
+msgid "Nachricht anpinnen"
+msgstr "Pin message"
+
+msgid "Lesezeichen entfernen"
+msgstr "Remove bookmark"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "Bookmark message"
+
+msgid "Erinnerung erstellen"
+msgstr "Create reminder"
+
+msgid "In 20 Minuten"
+msgstr "In 20 minutes"
+
+msgid "In 1 Stunde"
+msgstr "In 1 hour"
+
+msgid "In 3 Stunden"
+msgstr "In 3 hours"
+
+msgid "Morgen"
+msgstr "Tomorrow"
+
+msgid "Als ungelesen markieren"
+msgstr "Mark as unread"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Copy message link"
+
+msgid "Nachricht vorlesen"
+msgstr "Read message aloud"
+
+msgid "Nachricht melden"
+msgstr "Report message"
+
+msgid "Nachricht löschen"
+msgstr "Delete message"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Copy message ID"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Nothing pinned here yet."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Right-click a message and choose Pin message, then it lands here."
+
+msgid "Antwort an "
+msgstr "Reply to "
+
+msgid " schreibt …"
+msgstr " is typing …"
+
+msgid "Nachricht an @"
+msgstr "Message @"
+
+msgid "Nachricht an #"
+msgstr "Message #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Turn off quiet typing"
+
+msgid "Leise tippen einschalten"
+msgstr "Turn on quiet typing"
+
+msgid "Ein Geschenk senden"
+msgstr "Send a gift"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "You're in. Voice goes end-to-end encrypted through the SUBNET servers as soon as the network update is here. Until then you can try out the microphone, noise filter and soundboard."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Join to talk with the others. At the bottom left you then see the connection, the time and the soundboard."
+
+msgid "Mikrofon an"
+msgstr "Microphone on"
+
+msgid "Ton an"
+msgstr "Sound on"
+
+msgid "Ton aus"
+msgstr "Sound off"
+
+msgid "Beitreten"
+msgstr "Join"
+
+msgid "Verlassen"
+msgstr "Leave"
+
+msgid "Fiber Classic holen"
+msgstr "Get Fiber Classic"
+
+msgid "Fiber Lifetime holen"
+msgstr "Get Fiber Lifetime"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Pay once, Fiber forever. With its own badge."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "You get the first badge right away."
+
+msgid "Laufzeit"
+msgstr "Duration"
+
+msgid "1 Jahr"
+msgstr "1 year"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Once a year, saves two months"
+
+msgid "SPARE 17 %"
+msgstr "SAVE 17%"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Pay once, never renew again. With 4 Uplinks that stay, 250 emojis and €25 balance."
+
+msgid "FÜR IMMER"
+msgstr "FOREVER"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Monthly, cancel any time"
+
+msgid "Bezahlen mit"
+msgstr "Pay with"
+
+msgid "SUBNET Guthaben"
+msgstr "SUBNET balance"
+
+msgid "Verfügbar: "
+msgstr "Available: "
+
+msgid "Kreditkarte"
+msgstr "Credit card"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Pay at the provider"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Add new payment method"
+
+msgid "Heute fällig"
+msgstr "Due today"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "Renews automatically until you cancel. You can cancel any time to the end of the term under Subscriptions. The subscription terms apply."
+
+msgid "Jetzt kaufen, "
+msgstr "Buy now,"
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "Are you sure you want to delete this message?"
+
+msgid "Geschenk"
+msgstr "Gift"
+
+msgid "Tipp"
+msgstr "Tip"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Hold Shift while clicking Delete message and SUBNET deletes it at once, without asking."
+
+msgid "s Server"
+msgstr "'s server"
+
+msgid "Deinen Server erstellen"
+msgstr "Create your server"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Your server is the place where you hang out with your people. It lives on your device, no outside server reads along."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Start with a template"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "Already have an invite?"
+
+msgid "Einem Server beitreten"
+msgstr "Join a server"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Enter an invite below to join an existing server."
+
+msgid "Einladung *"
+msgstr "Invite *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Invites look like this"
+
+msgid "Du hast keine Einladung?"
+msgstr "No invite?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "Check out public communities under “Discover”."
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Server beitreten"
+msgstr "Join server"
+
+msgid "Server bearbeiten"
+msgstr "Edit server"
+
+msgid "Eigenen Server erstellen"
+msgstr "Create your own server"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Give your server a name and a picture. You can change both later."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP or GIF up to 10 MB."
+
+msgid "Bild entfernen"
+msgstr "Remove picture"
+
+msgid "Servername"
+msgstr "Server name"
+
+msgid "Farbe"
+msgstr "Colour"
+
+msgid "Erstellen"
+msgstr "Create"
+
+msgid "“ löschen"
+msgstr "”: delete"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "All channels and messages of this server will be deleted from your device. This can't be undone."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Type the server name to confirm"
+
+msgid "Server löschen"
+msgstr "Delete server"
+
+msgid "Kanal erstellen"
+msgstr "Create channel"
+
+msgid "Kanaltyp"
+msgstr "Channel type"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Send messages, pictures, GIFs, stickers and emojis"
+
+msgid "Sprache"
+msgstr "Voice"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Talk to your friends with sound, video and screen"
+
+msgid "Kanalname"
+msgstr "Channel name"
+
+msgid "neuer-kanal"
+msgstr "new-channel"
+
+msgid "Privater Kanal"
+msgstr "Private channel"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Only roles and members you allow in the channel settings see this channel."
+
+msgid "Kategorie erstellen"
+msgstr "Create category"
+
+msgid "Kategoriename"
+msgstr "Category name"
+
+msgid "Neue Kategorie"
+msgstr "New category"
+
+msgid "Private Kategorie"
+msgstr "Private category"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Only roles and members you allow see a private category. All channels in it become private automatically."
+
+msgid "Wohin willst du?"
+msgstr "Where do you want to go?"
+
+msgid "Nichts gefunden."
+msgstr "Nothing found."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Arrow keys to choose, Enter to open, Esc to close"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "This link is dangerous"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Careful with this link"
+
+msgid "Ziel:"
+msgstr "Goes to:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET checks links only on your device. Never enter passwords or codes on pages like this."
+
+msgid "Nicht öffnen"
+msgstr "Don't open"
+
+msgid "Trotzdem öffnen"
+msgstr "Open anyway"
+
+msgid "Als gelesen markieren"
+msgstr "Mark as read"
+
+msgid "Lösen"
+msgstr "Unpin"
+
+msgid "Anpinnen"
+msgstr "Pin"
+
+msgid "Anruf starten"
+msgstr "Start call"
+
+msgid "Notiz hinzufügen"
+msgstr "Add note"
+
+msgid "Nur für dich sichtbar"
+msgstr "Only visible to you"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Add nickname for friend"
+
+msgid "Nickname ändern"
+msgstr "Change nickname"
+
+msgid "Direktnachricht schließen"
+msgstr "Close direct message"
+
+msgid "Freund entfernen"
+msgstr "Remove friend"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Stop ignoring"
+
+msgid "Ignorieren"
+msgstr "Ignore"
+
+msgid "Blockieren"
+msgstr "Block"
+
+msgid " stummschalten"
+msgstr ": mute"
+
+msgid "Stummschaltung aufheben"
+msgstr "Unmute"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Copy user ID"
+
+msgid "Kanal-ID kopieren"
+msgstr "Copy channel ID"
+
+msgid "Für 15 Minuten"
+msgstr "For 15 minutes"
+
+msgid "Für 1 Stunde"
+msgstr "For 1 hour"
+
+msgid "Für 8 Stunden"
+msgstr "For 8 hours"
+
+msgid "Für 24 Stunden"
+msgstr "For 24 hours"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Until I turn it back on"
+
+msgid "Nickname für "
+msgstr "Nickname for "
+
+msgid "Notiz zu "
+msgstr "Note about "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Only you see this name. Leave it empty to remove it."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Only you see this note. It is on the person's profile."
+
+msgid "Notiz"
+msgstr "Note"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Click here to add a note"
+
+msgid "Sprachchat verbunden"
+msgstr "Voice connected"
+
+msgid "Anruf verbunden"
+msgstr "Call connected"
+
+msgid "Klingelt …"
+msgstr "Ringing …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Activities come with the network update."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Noise suppression off"
+
+msgid "Rauschunterdrückung an"
+msgstr "Noise suppression on"
+
+msgid "Auflegen"
+msgstr "Hang up"
+
+msgid "Verbindung trennen"
+msgstr "Disconnect"
+
+msgid "Kamera aus"
+msgstr "Camera off"
+
+msgid "Kamera an"
+msgstr "Camera on"
+
+msgid "Übertragung beenden ("
+msgstr "Stop streaming ("
+
+msgid "Bildschirm teilen"
+msgstr "Share screen"
+
+msgid "Aktivitäten"
+msgstr "Activities"
+
+msgid "Bildschirm übertragen"
+msgstr "Stream screen"
+
+msgid "Gesamter Bildschirm"
+msgstr "Entire screen"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Your main screen, just as you see it. Single windows and devices are still to come."
+
+msgid "Stream-Modus"
+msgstr "Stream mode"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Smooth, 60 frames"
+
+msgid "Bildschirm"
+msgstr "Screen"
+
+msgid "Scharfer Text"
+msgstr "Sharp text"
+
+msgid "Benutzerdefiniert"
+msgstr "Custom"
+
+msgid "Du entscheidest"
+msgstr "You decide"
+
+msgid "Auflösung"
+msgstr "Resolution"
+
+msgid "Bilder pro Sekunde"
+msgstr "Frames per second"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "With Fiber: 1080p and 1440p at 60 FPS, or 4K at 30 FPS."
+
+msgid "Live gehen · "
+msgstr "Go live · "
+
+msgid "Pling"
+msgstr "Ping"
+
+msgid "Applaus"
+msgstr "Applause"
+
+msgid "Trommel"
+msgstr "Drum"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "You hear the sounds now, in the channel they play with the network update."
+
+msgid ": ist schon dabei"
+msgstr ": already added"
+
+msgid ": hinzufügen"
+msgstr ": add"
+
+msgid "Emojis des Servers"
+msgstr "Server emojis"
+
+msgid "Deine Emojis"
+msgstr "Your emojis"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "Up to 50 emojis from emoji.gg. All members find them in the emoji picker under the server."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "Your own emojis from emoji.gg, usable everywhere in SUBNET. 20 fit without Fiber, 50 with Fiber Classic and 150 with Fiber, animated or not."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "The server has no emojis yet. Pick some below."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "No emojis of your own yet. Pick some below."
+
+msgid "Von emoji.gg holen"
+msgstr "Get from emoji.gg"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Search for a name or paste a link from emoji.gg, SUBNET then finds the emoji by itself. One click makes it yours."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Name or link, e.g. pepe or https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Searching …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "The emojis come from emoji.gg and belong to their creators."
+
+msgid "Beliebt"
+msgstr "Popular"
+
+msgid "/Monat"
+msgstr "/month"
+
+msgid "Verlängern"
+msgstr "Extend"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber is yours, forever. Thank you!"
+
+msgid "Du hast Fiber bis "
+msgstr "You have Fiber until "
+
+msgid ". Danke!"
+msgstr ". Thank you!"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "Support SUBNET and get the extra."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber is pure support. Messages, calls, your own servers and your status stay free for everyone, forever."
+
+msgid "9 Stufen"
+msgstr "9 levels"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "For everyone who makes SUBNET big"
+
+msgid "79,90 € im Jahr"
+msgstr "€79.90 a year"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 emojis of your own, everywhere"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Fiber badge in nine levels"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Early Supporter badge (only during the launch phase)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "4 Uplinks every month"
+
+msgid "Dateien bis 5 GB"
+msgstr "Files up to 5 GB"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "Profile themes with two colours"
+
+msgid "Animierte Kante am Profil"
+msgstr "Animated edge on your profile"
+
+msgid "Der kleine Beitrag"
+msgstr "The small contribution"
+
+msgid "29,90 € im Jahr"
+msgstr "€29.90 a year"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 emojis of your own, everywhere"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Silver Fiber Classic badge"
+
+msgid "Dateien bis 500 MB"
+msgstr "Files up to 500 MB"
+
+msgid "Abzeichen wächst mit"
+msgstr "Badge grows with you"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Nine levels, the longer you have Fiber."
+
+msgid "Fiber verschenken"
+msgstr "Gift Fiber"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa brings the gift straight into the chat."
+
+msgid "Server linken"
+msgstr "Link servers"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Uplinks take a server to the next level."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "Yours forever, without ever renewing."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Pay once and Fiber is yours forever, without ever renewing."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "Plus: 4 Uplinks that stay forever  •  250 emojis of your own  •  €25 SUBNET balance  •  Soon: files up to 2 GB"
+
+msgid "Lifetime holen"
+msgstr "Get lifetime"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "With Uplinks you link servers that matter to you. From 2, 7 and 14 Uplinks on, the server wears a crystal in front of its name. Fiber Lifetime includes 4 Uplinks, monthly Fiber gets them soon."
+
+msgid "Übertragen an @"
+msgstr "Transferred to @"
+
+msgid "Gelinkt: "
+msgstr "Linked: "
+
+msgid "Frei"
+msgstr "Free"
+
+msgid "Von @"
+msgstr "From @"
+
+msgid "seit "
+msgstr "since "
+
+msgid ", lösbar ab "
+msgstr ", can be released from "
+
+msgid "Bereit zum Linken"
+msgstr "Ready to link"
+
+msgid "Noch nicht gelinkt"
+msgstr "Not linked yet"
+
+msgid "Übertragen"
+msgstr "Transfer"
+
+msgid "Zurückziehen"
+msgstr "Withdraw"
+
+msgid "Server wählen"
+msgstr "Choose server"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Join or create a server to link the Uplink."
+
+msgid "@Benutzername"
+msgstr "@username"
+
+msgid "Basis"
+msgstr "Basic"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "What every server has for free."
+
+msgid "Stufe 1"
+msgstr "Level 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "More emojis, clearer voices and an animated server picture."
+
+msgid "Stufe 2"
+msgstr "Level 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Role icons and double the upload size for everyone."
+
+msgid "Stufe 3"
+msgstr "Level 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Everything: custom invite, server colours, 500 MB for everyone."
+
+msgid "Eigene Emojis"
+msgstr "Own emojis"
+
+msgid "Sprachqualität"
+msgstr "Voice quality"
+
+msgid "Uploads für alle"
+msgstr "Uploads for everyone"
+
+msgid "Animiertes Serverbild"
+msgstr "Animated server picture"
+
+msgid "Server-Banner"
+msgstr "Server banner"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Own role icons"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Channel backgrounds and server colours"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Custom invite (subnet://join/name)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Uplinks make servers stronger"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "With an Uplink you link a server. The more often a server is linked, for example 4x, the higher its level. From level 1 on it wears a crystal in front of its name. More benefits for everyone on the server are coming soon."
+
+msgid "Noch keine Uplinks"
+msgstr "No Uplinks yet"
+
+msgid "Frei zum Linken"
+msgstr "Free to link"
+
+msgid "Auf Servern"
+msgstr "On servers"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "This is where your Uplinks are"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Link them to a server, release them after 14 days or transfer them to someone."
+
+msgid "So funktioniert es"
+msgstr "How it works"
+
+msgid "Uplinks holen"
+msgstr "Get Uplinks"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "Fiber Lifetime includes 4 Uplinks. Monthly Fiber and single ones are coming soon."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Choose a server on a free Uplink above. After 14 days you can release it and move it."
+
+msgid "Stufe steigt"
+msgstr "Level goes up"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "The Uplinks of all members add up. At 2x, 7x and 14x linked the server goes up a level."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "What a server gets per level"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "This is the plan. Today the level shows the crystal in front of the server name, and every server in the SUBNET Network already has a banner for free."
+
+msgid "ab "
+msgstr "from "
+
+msgid "x gelinkt"
+msgstr "x linked"
+
+msgid "kostenlos"
+msgstr "free"
+
+msgid "Was du selbst davon hast"
+msgstr "What you get from it"
+
+msgid "Treue-Stufen:"
+msgstr "Loyalty levels:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 13 levels over two years, each in its own colour and with more arrows."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Soon: Uplink crystal"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " next to your name in the server's member list."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Soon: “Uplinker” role"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", which the server owner can give its own permissions."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "An Uplink subscription for €3.49 a month makes your Uplink badge grow. Uplinks for linking will soon be part of it."
+
+msgid "Hallo, "
+msgstr "Hello, "
+
+msgid "Schön, dass du da bist."
+msgstr "Good to have you here."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "Write with your people."
+
+msgid "allgemein"
+msgstr "general"
+
+msgid "Heute Abend zocken?"
+msgstr "Game night tonight?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "I'm in! At eight?"
+
+msgid "Ich bring Snacks mit"
+msgstr "I'll bring snacks"
+
+msgid "Perfekt, bis gleich!"
+msgstr "Perfect, see you soon!"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Build your own server."
+
+msgid "Mein Server"
+msgstr "My server"
+
+msgid "bilder"
+msgstr "pictures"
+
+msgid "zocken"
+msgstr "gaming"
+
+msgid "Quatschen"
+msgstr "Hangout"
+
+msgid "Musik"
+msgstr "Music"
+
+msgid "ist beigetreten"
+msgstr "joined"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Talk as if you sat side by side."
+
+msgid "Und sei ganz du."
+msgstr "And be all you."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Your picture, your banner, your style."
+
+msgid "Willkommen bei SUBNET"
+msgstr "Welcome to SUBNET"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "Shall I show you around quickly?"
+
+msgid "Ich kenn mich aus"
+msgstr "I know my way around"
+
+msgid "Zeig her!"
+msgstr "Show me!"
+
+msgid "Überspringen"
+msgstr "Skip"
+
+msgid "Deine Server"
+msgstr "Your servers"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "Your direct messages are at the very top. Your servers are below, and the plus opens a new one or lets you join one."
+
+msgid "Chats und Bereiche"
+msgstr "Chats and areas"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Here you find friends, shop and Fiber, and all your chats below."
+
+msgid "Freunde finden"
+msgstr "Find friends"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Add friend lets you invite someone by username. Once they accept, you can write and call."
+
+msgid "Das bist du"
+msgstr "That's you"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Click your picture to open your profile. Next to it are microphone, sound and settings."
+
+msgid "Fertig!"
+msgstr "Done!"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "That's all you need to know. Have fun with SUBNET!"
+
+msgid " von 5"
+msgstr " of 5"
+
+msgid "Beenden"
+msgstr "End"
+
+msgid "Weiter"
+msgstr "Next"
+
+msgid "Los geht's"
+msgstr "Let's go"
+
+msgid "Klar"
+msgstr "Clear"
+
+msgid "Plakat"
+msgstr "Poster"
+
+msgid "Welle"
+msgstr "Wave"
+
+msgid "Handschrift"
+msgstr "Handwriting"
+
+msgid "Keiner"
+msgstr "None"
+
+msgid "Blüten"
+msgstr "Blossoms"
+
+msgid "Flamme"
+msgstr "Flame"
+
+msgid "Galaxie"
+msgstr "Galaxy"
+
+msgid "Keins"
+msgstr "None"
+
+msgid "Polarlicht"
+msgstr "Aurora"
+
+msgid "Abendrot"
+msgstr "Sunset"
+
+msgid "Tiefsee"
+msgstr "Deep sea"
+
+msgid "Kirschblüte"
+msgstr "Cherry blossom"
+
+msgid "Sternennacht"
+msgstr "Starry night"
+
+msgid "Glut"
+msgstr "Embers"
+
+msgid "/Jahr"
+msgstr "/year"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 emojis of your own and a second account"
+
+msgid "4 Uplinks im Monat"
+msgstr "4 Uplinks a month"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 emojis of your own and a second account"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "The Fiber Classic badge"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Make someone happy. You pay with your SUBNET balance."
+
+msgid " verschenken"
+msgstr " as a gift"
+
+msgid "Konfetti"
+msgstr "Confetti"
+
+msgid "Sternenregen"
+msgstr "Star shower"
+
+msgid "Dein Guthaben: "
+msgstr "Your balance: "
+
+msgid "Senden an"
+msgstr "Send to"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Add a message (optional)"
+
+msgid "Geschenk auswählen"
+msgstr "Choose gift"
+
+msgid "1 Jahr "
+msgstr "1 year "
+
+msgid "Einmalig "
+msgstr "Once "
+
+msgid " von deinem Guthaben"
+msgstr " from your balance"
+
+msgid "1 Monat "
+msgstr "1 month "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Buy with balance"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "The gift appears as a card in the channel. Until someone redeems it, you can take it back and get the balance back."
+
+msgid "GESCHENK"
+msgstr "GIFT"
+
+msgid "NEU"
+msgstr "NEW"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "From the SUBNET team  ·  "
+
+msgid "Code anzeigen"
+msgstr "Show code"
+
+msgid "Kopiert"
+msgstr "Copied"
+
+msgid "-Geschenk"
+msgstr " gift"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "You got a gift!"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "Only open links you trust."
+
+msgid "Wird geprüft …"
+msgstr "Checking …"
+
+msgid "Noch "
+msgstr "Still "
+
+msgid "Noch einlösbar"
+msgstr "Still redeemable"
+
+msgid "Hast du schon eingelöst."
+msgstr "You already redeemed it."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Too bad, you can't redeem it any more. All gone."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Too bad, you can't redeem it any more. Expired."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Too bad, you can't redeem it any more. Turned off."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Belongs to another account."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "This code doesn't exist."
+
+msgid "Eingelöst"
+msgstr "Redeemed"
+
+msgid "Vorbei"
+msgstr "Over"
+
+msgid " Mitglieder  •  "
+msgstr " members  •  "
+
+msgid " Rollen"
+msgstr " roles"
+
+msgid "Netzwerk"
+msgstr "Network"
+
+msgid "Rollen"
+msgstr "Roles"
+
+msgid "Rechte erklärt"
+msgstr "Permissions explained"
+
+msgid "Leute"
+msgstr "People"
+
+msgid "Mitglieder"
+msgstr "Members"
+
+msgid "Audit-Log"
+msgstr "Audit log"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "The server picture can be a GIF. It moves when you hover over it in the bar, and always here."
+
+msgid "Name und Bild ändern"
+msgstr "Change name and picture"
+
+msgid "Inhaberschaft"
+msgstr "Ownership"
+
+msgid "Du bist Inhaber"
+msgstr "You are the owner"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Nobody can kick or ban the owner. They can hand the server over to someone else under Members."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "Rules SUBNET checks itself when sending. They apply to everyone without the “Manage messages” permission. As the owner you are always exempt."
+
+msgid "Links sperren"
+msgstr "Block links"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "No links in messages. GIFs still work."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Block outside invites"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "No invite links to other servers."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Capitals filter"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Blocks messages made almost only of capital letters."
+
+msgid "Wiederholungen sperren"
+msgstr "Block repeats"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "The same message twice within a minute doesn't work."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Mentions per message"
+
+msgid "Kein Limit."
+msgstr "No limit."
+
+msgid "Höchstens "
+msgstr "At most "
+
+msgid " @-Erwähnungen."
+msgstr " @ mentions."
+
+msgid "Kein Limit"
+msgstr "No limit"
+
+msgid "Mindestalter des Kontos"
+msgstr "Minimum account age"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Everyone can write right away."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "New accounts can write after "
+
+msgid " Tagen."
+msgstr " days."
+
+msgid " Tage"
+msgstr " days"
+
+msgid "1 Tage"
+msgstr "1 days"
+
+msgid "3 Tage"
+msgstr "3 days"
+
+msgid "Gesperrte Wörter"
+msgstr "Blocked words"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Words separated by commas"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "A message with one of these words is not sent. Capital letters make no difference."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "This is how your server appears in the SUBNET Network and on invites."
+
+msgid "Noch kein Banner"
+msgstr "No banner yet"
+
+msgid "Banner hochladen"
+msgstr "Upload banner"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG or GIF, at least 960 × 540 pixels, up to 10 MB. It appears above your server in the SUBNET Network."
+
+msgid "Kurzbeschreibung"
+msgstr "Short description"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "What is your server about?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "Show in the SUBNET Network"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Right now the network only shows verified servers. Once yours is verified, it appears there. Whoever finds it can join right away."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Your server appears under Discover. Whoever finds it can join right away."
+
+msgid "Verifizierung und Partner"
+msgstr "Verification and partner"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "A tick in front of the server name. For servers that are real and follow the rules."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "For large, active communities. You get the partner badge on your profile."
+
+msgid "Bewerben"
+msgstr "Apply"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Only the owner can apply. The SUBNET team looks at your server and gets back to you."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Roles sort members and give them permissions. The highest role is on top: whoever has a higher role can manage lower ones. Everyone has @everyone, it can't be deleted."
+
+msgid "Rolle erstellen"
+msgstr "Create role"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "View server as this role"
+
+msgid "Farbe übernehmen"
+msgstr "Apply colour"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Show members of this role separately"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "They get their own group in the member list on the right."
+
+msgid "Jeder darf @"
+msgstr "Anyone may mention @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Everyone with this role then gets a notification."
+
+msgid "Rechte"
+msgstr "Permissions"
+
+msgid "Rolle löschen"
+msgstr "Delete role"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "This is how SUBNET decides who may do what. The app really checks everything listed here before anything happens."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Roles give basic permissions"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "Every member has @everyone and any number of roles of their own. The permissions of all roles together are their basic permissions on the whole server."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Channels can differ"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "In the channel settings under Permissions you set for each role: a cross denies a permission in this channel, a tick allows it, a dash takes the basic permission. @everyone counts first, then the person's own roles. A tick from one role lifts the cross from another."
+
+msgid "3. Private Kanäle"
+msgstr "3. Private channels"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "A private channel is invisible to everyone except roles you allow \"View channels\" there with a tick."
+
+msgid "4. Rangfolge"
+msgstr "4. Order of roles"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "The highest role is at the top of the role list. Managing roles, kicking and banning only works for members and roles below your own highest role."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Owner and administrator"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "The owner may always do everything and can't be kicked or banned. They can hand the server over to someone else under Members. Administrator has every permission and bypasses all channel limits."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Everything is recorded"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Roles, channel permissions, kicks, bans and handovers are in the audit log, kicks and bans always with a reason."
+
+msgid "Alle Rechte"
+msgstr "All permissions"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " members. Right-clicking someone in the member list works too."
+
+msgid "Mitglieder suchen"
+msgstr "Search members"
+
+msgid "  (du)"
+msgstr "  (you)"
+
+msgid "Keine Rolle"
+msgstr "No role"
+
+msgid "Übergeben"
+msgstr "Hand over"
+
+msgid "Kicken"
+msgstr "Kick"
+
+msgid "Bannen"
+msgstr "Ban"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Banned people can't rejoin the server until you lift the ban."
+
+msgid "Niemand ist gebannt."
+msgstr "Nobody is banned."
+
+msgid "Bann aufheben"
+msgstr "Lift ban"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Who changed what on the server, and when. Kicks and bans are listed here with a reason."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "You need the \"View audit log\" permission for this."
+
+msgid "Begründung: "
+msgstr "Reason: "
+
+msgid "Sprachkanal"
+msgstr "Voice channel"
+
+msgid "Textkanal"
+msgstr "Text channel"
+
+msgid "  •  privat"
+msgstr "  •  private"
+
+msgid "Berechtigungen"
+msgstr "Permissions"
+
+msgid "Teilen"
+msgstr "Share"
+
+msgid "Einladungen"
+msgstr "Invites"
+
+msgid "Integrationen"
+msgstr "Integrations"
+
+msgid "Zum Server"
+msgstr "To the server"
+
+msgid "Kanal löschen"
+msgstr "Delete channel"
+
+msgid "Thema"
+msgstr "Topic"
+
+msgid "Worum geht es hier?"
+msgstr "What is this about?"
+
+msgid "Slow-Modus"
+msgstr "Slow mode"
+
+msgid "1 Min."
+msgstr "1 min"
+
+msgid "5 Min."
+msgstr "5 min"
+
+msgid "1 Std."
+msgstr "1 hr"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "How long someone has to wait between two messages. Whoever may manage messages is exempt."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "Content visibility"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Everything is shown as normal."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Pictures and GIFs are covered until you click them."
+
+msgid "Ab 18"
+msgstr "18+"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Only for members confirmed as adults. A notice appears before opening."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Higher sounds better but needs more bandwidth. 64 kbps is a good middle."
+
+msgid "Videoqualität"
+msgstr "Video quality"
+
+msgid "Personenlimit"
+msgstr "Person limit"
+
+msgid " Personen"
+msgstr " people"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Only roles and members you allow \"View channels\" below see this channel."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Advanced permissions"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Per role: a cross denies, a dash takes the role's basic permission, a tick allows in this channel."
+
+msgid "Noch keine Einladungslinks"
+msgstr "No invite links yet"
+
+msgid "Noch keine Integrationen"
+msgstr "No integrations yet"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "You can already invite friends with \"Invite people\". Links for people on other devices come with the network update."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Bots and webhooks for this channel come with the network update."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "You have unsaved changes."
+
+msgid "Zurücksetzen"
+msgstr "Reset"
+
+msgid " kicken"
+msgstr ": kick"
+
+msgid " bannen"
+msgstr ": ban"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Hand over ownership"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " is removed from the server and can come back with a new invite."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " is removed from the server and can't come back until you lift the ban."
+
+msgid " wird Inhaber von "
+msgstr " becomes the owner of "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". You stay a member, but can no longer delete the server or get it back."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " and all messages in it will be deleted. This can't be undone."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Reason (shown in the audit log)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "e.g. spam in #general"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Remove from favourites"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Add to favourites"
+
+msgid "In Kanal einladen"
+msgstr "Invite to channel"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Unpin from top"
+
+msgid "Kanal oben anpinnen"
+msgstr "Pin channel to top"
+
+msgid "Link kopieren"
+msgstr "Copy link"
+
+msgid "Kanal stummschalten"
+msgstr "Mute channel"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Notification settings"
+
+msgid "Verschieben nach …"
+msgstr "Move to …"
+
+msgid "Kanal bearbeiten"
+msgstr "Edit channel"
+
+msgid "Kanal duplizieren"
+msgstr "Duplicate channel"
+
+msgid "Sprachkanal erstellen"
+msgstr "Create voice channel"
+
+msgid "Textkanal erstellen"
+msgstr "Create text channel"
+
+msgid "Zum Mithören einladen"
+msgstr "Invite to listen in"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Hide muted channels"
+
+msgid "Zu Server einladen"
+msgstr "Invite to server"
+
+msgid "Ein- oder ausklappen"
+msgstr "Fold or unfold"
+
+msgid "Kategorie löschen"
+msgstr "Delete category"
+
+msgid "Für 3 Stunden"
+msgstr "For 3 hours"
+
+msgid "Alle Nachrichten"
+msgstr "All messages"
+
+msgid "Nur @Erwähnungen"
+msgstr "Only @mentions"
+
+msgid "Nichts"
+msgstr "Nothing"
+
+msgid "Ohne Kategorie"
+msgstr "No category"
+
+msgid "Ausstehend  "
+msgstr "Pending  "
+
+msgid "Ausstehend"
+msgstr "Pending"
+
+msgid "Blockiert"
+msgstr "Blocked"
+
+msgid "Freund hinzufügen"
+msgstr "Add friend"
+
+msgid "Noch niemand online"
+msgstr "Nobody online yet"
+
+msgid "Noch keine Freunde"
+msgstr "No friends yet"
+
+msgid "Keine offenen Anfragen"
+msgstr "No open requests"
+
+msgid "Niemand blockiert"
+msgstr "Nobody blocked"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "As soon as friends are online, you see them here."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Add people by their SUBNET ID or username."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Requests you send or get wait here."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Blocked people can't write to you or call you."
+
+msgid "Alle Freunde"
+msgstr "All friends"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Enter the person's SUBNET ID or username. Every username is unique and has at least three characters."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Username or e.g. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "Send request"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "You find accounts on this PC right away. Requests to other devices are sent with the network update."
+
+msgid "Deine SUBNET-ID"
+msgstr "Your SUBNET ID"
+
+msgid "Gerade aktiv"
+msgstr "Active now"
+
+msgid "Hört "
+msgstr "Listening to "
+
+msgid "Spielt gerade"
+msgstr "Playing now"
+
+msgid "Hier ist es ruhig"
+msgstr "It's quiet here"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "When your friends play, listen to music or sit in a voice channel, you see it here."
+
+msgid "Erhalten"
+msgstr "Received"
+
+msgid "Gesendet"
+msgstr "Sent"
+
+msgid "Gefiltert"
+msgstr "Filtered"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "No message requests"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "No sent requests"
+
+msgid "Kein Spam gefiltert"
+msgstr "No spam filtered"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "When someone you aren't friends with writes to you, the message lands here first. You decide whether to accept it."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Messages to people who aren't friends yet wait here for their answer."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "SUBNET sorts out messages here that look like spam or phishing. Links in them are blocked.\nSpam filter: "
+
+msgid "Filter einstellen"
+msgstr "Set filter"
+
+msgid "Gaming-Crews"
+msgstr "Gaming crews"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Squads, clips and finding players for your favourite game."
+
+msgid "Musik & Producer"
+msgstr "Music & producers"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Listening parties, own tracks and feedback."
+
+msgid "Serien & Filme"
+msgstr "Series & films"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Watch parties and talks without spoilers."
+
+msgid "Lerngruppen"
+msgstr "Study groups"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Homework, resources and study rooms for school and uni."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Show your work, get feedback, join challenges."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Projects, help and ideas around code and hardware."
+
+msgid "Unterhaltung"
+msgstr "Entertainment"
+
+msgid "Lernen"
+msgstr "Learning"
+
+msgid "Kreativ"
+msgstr "Creative"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "Find your community on SUBNET"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "From games to music to study groups: here you find public servers that suit you."
+
+msgid "SUBNET Netzwerk"
+msgstr "SUBNET Network"
+
+msgid "lädt …"
+msgstr "loading …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "No server here yet. Put your own in the network: server settings, then Network."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "A server in the SUBNET Network."
+
+msgid " im Sprachkanal"
+msgstr " in voice"
+
+msgid "Öffnen"
+msgstr "Open"
+
+msgid "Beliebte Bereiche"
+msgstr "Popular areas"
+
+msgid "Lieber selbst loslegen?"
+msgstr "Rather start your own?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Create your own server from a template and invite your people."
+
+msgid "Server erstellen"
+msgstr "Create server"
+
+msgid "Bald verfügbar"
+msgstr "Coming soon"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Soon it will sparkle here."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "The shop is still empty. It opens with SUBNET 1.0, and the Shards you collect until then will be waiting for you."
+
+msgid "Shards sammeln"
+msgstr "Collect Shards"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "Have you tried the new colour theme yet?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Yes, cotton candy. Looks really sweet."
+
+msgid "Heute um "
+msgstr "Today at "
+
+msgid "Farbthema"
+msgstr "Colour theme"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Only for your account. Every account on this PC has its own theme."
+
+msgid "Dunkel"
+msgstr "Dark"
+
+msgid "Lebendig"
+msgstr "Vivid"
+
+msgid "Mit deinem Fiber"
+msgstr "With your Fiber"
+
+msgid "Nur mit Fiber"
+msgstr "Only with Fiber"
+
+msgid "Hell"
+msgstr "Light"
+
+msgid "Nachrichten"
+msgstr "Messages"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "With profile picture and name above each group."
+
+msgid "Kompakt"
+msgstr "Compact"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "More messages at once, time in front, no profile pictures."
+
+msgid "Bewegung"
+msgstr "Motion"
+
+msgid "Weniger Bewegung"
+msgstr "Less motion"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "Turns off transitions in SUBNET. The start animation stays."
+
+msgid "Vollbild"
+msgstr "Full screen"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 switches at any time."
+
+msgid "Umschalten"
+msgstr "Switch"
+
+msgid "Schrift"
+msgstr "Font"
+
+msgid "Textgröße im Chat"
+msgstr "Text size in chat"
+
+msgid "Dichte"
+msgstr "Density"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "How much space there is between lists, channels and messages."
+
+msgid "Mehr auf einen Blick."
+msgstr "More at a glance."
+
+msgid "Die ausgewogene Mitte."
+msgstr "The balanced middle."
+
+msgid "Luftig"
+msgstr "Airy"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "More space, calmer for the eye."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Space between message groups"
+
+msgid "Farbe & Kontrast"
+msgstr "Colour & contrast"
+
+msgid "Sättigung"
+msgstr "Saturation"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Makes accent and status colours paler if they are too strong for you."
+
+msgid "Höherer Kontrast"
+msgstr "Higher contrast"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Stronger lines and lighter secondary text."
+
+msgid "Links immer unterstreichen"
+msgstr "Always underline links"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "So links stand out by more than their colour."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "German"
+
+msgid "Englisch"
+msgstr "English"
+
+msgid "Japanisch"
+msgstr "Japanese"
+
+msgid "Russisch"
+msgstr "Russian"
+
+msgid "Spanisch"
+msgstr "Spanish"
+
+msgid "Französisch"
+msgstr "French"
+
+msgid "Türkisch"
+msgstr "Turkish"
+
+msgid "Polnisch"
+msgstr "Polish"
+
+msgid "Zeitformat"
+msgstr "Time format"
+
+msgid "Uhrzeit"
+msgstr "Time"
+
+msgid "Jetzt: "
+msgstr "Now: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Auto follows your app language)"
+
+msgid "12 Std."
+msgstr "12 h"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "Infobereich"
+msgstr "Notification area"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Close to the notification area"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "The X hides SUBNET at the bottom right next to the clock. Right-click there for the menu."
+
+msgid "SUBNET beenden"
+msgstr "Quit SUBNET"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "Closes SUBNET completely, in the notification area too."
+
+msgid "Jetzt beenden"
+msgstr "Quit now"
+
+msgid "Mit Windows starten"
+msgstr "Start with Windows"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "SUBNET opens when you sign in to Windows."
+
+msgid "Versteckt starten"
+msgstr "Start hidden"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "On Windows start only in the notification area, without a window."
+
+msgid "Entwickler"
+msgstr "Developer"
+
+msgid "Entwicklermodus"
+msgstr "Developer mode"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Shows the developer tools at the top right: version, data folder, window size and test actions."
+
+msgid "Werkzeuge"
+msgstr "Tools"
+
+msgid "Datenordner öffnen"
+msgstr "Open data folder"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Your account, servers and messages as files."
+
+msgid "Start-Animation zeigen"
+msgstr "Show start animation"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "Plays the intro once more."
+
+msgid "Abspielen"
+msgstr "Play"
+
+msgid "Technische Infos kopieren"
+msgstr "Copy technical info"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "For bug reports: version, system and settings, without messages."
+
+msgid "Echtgeld"
+msgstr "Real money"
+
+msgid "Aus Freundschaft"
+msgstr "For friendship"
+
+msgid "× gelobt"
+msgstr "× praised"
+
+msgid " Anfragen bisher"
+msgstr " requests so far"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "Request sent. No rush at all."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "A short message with it, if you like. Or take a template:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Relaxed, I'm in"
+
+msgid "Lieber nur Text"
+msgstr "Text only, please"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Your message (optional)"
+
+msgid "In Treuhand"
+msgstr "In escrow"
+
+msgid "Session läuft"
+msgstr "Session running"
+
+msgid "Erledigt markiert"
+msgstr "Marked as done"
+
+msgid "Ausgezahlt"
+msgstr "Paid out"
+
+msgid "Euer Sprachkanal"
+msgstr "Your voice channel"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "You're both in  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "You're in. Your mate comes when they are ready."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Just for the two of you. In and out whenever you like."
+
+msgid "Mikro an"
+msgstr "Mic on"
+
+msgid "dein Mate"
+msgstr "your mate"
+
+msgid "hat die Quest gestellt"
+msgstr "posted the quest"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "Being checked. The SUBNET team looks at the round calmly, nothing becomes public."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Your mate marked the quest as done. Release the bounty if all was well. Otherwise that happens "
+
+msgid " von selbst."
+msgstr " by itself."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Marked as done. The bounty comes as soon as it is released, at the latest "
+
+msgid "Session starten"
+msgstr "Start session"
+
+msgid "Quest als erledigt markieren"
+msgstr "Mark quest as done"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Release bounty now"
+
+msgid "Etwas stimmt nicht"
+msgstr "Something is wrong"
+
+msgid "Guter Mate!"
+msgstr "Great mate!"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "You praised your mate. Thank you!"
+
+msgid "Shards schenken"
+msgstr "Give Shards"
+
+msgid "Runde beendet, GG"
+msgstr "Round over, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "Round over, GG!"
+
+msgid "Ruhig beenden"
+msgstr "End quietly"
+
+msgid "Chat mit "
+msgstr "Chat with "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "The room is open. Nobody has to say anything. A short hello is enough, or you just start."
+
+msgid "Direkt loslegen?"
+msgstr "Start right away?"
+
+msgid "Ich schreibe lieber"
+msgstr "I'd rather write"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Ready when you are"
+
+msgid "Der Raum ist geschlossen"
+msgstr "The room is closed"
+
+msgid "Nachricht an "
+msgstr "Message "
+
+msgid "Entspannt"
+msgstr "Relaxed"
+
+msgid "Neue Quest"
+msgstr "New quest"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "One person signs up, you decide who you play with."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Game, e.g. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "When, e.g. tonight"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Title, e.g. Quiet survival evening"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "What you have in mind, in your own words (optional)"
+
+msgid "So redet ihr"
+msgstr "How you talk"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Text only: you just write. Text first: write first, voice if both want to. Quiet voice: you talk, but without pressure."
+
+msgid "Nur Text"
+msgstr "Text only"
+
+msgid "Text zuerst"
+msgstr "Text first"
+
+msgid "Ruhiger Voice"
+msgstr "Quiet voice"
+
+msgid "Alter"
+msgstr "Age"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Who should sign up. SUBNET doesn't check the age, it is a hint for everyone."
+
+msgid "Egal"
+msgstr "Any"
+
+msgid "Plattform"
+msgstr "Platform"
+
+msgid "Konsole"
+msgstr "Console"
+
+msgid "Mobil"
+msgstr "Mobile"
+
+msgid "Stil"
+msgstr "Style"
+
+msgid "Ambitioniert"
+msgstr "Ambitious"
+
+msgid "Was euch wichtig ist"
+msgstr "What matters to you"
+
+msgid "Kein Flame"
+msgstr "No flaming"
+
+msgid "Geduldig"
+msgstr "Patient"
+
+msgid "Kein Smalltalk"
+msgstr "No small talk"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Open a voice channel for you two"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "Once you have found each other, your own channel with all the info is ready."
+
+msgid "Belohnung"
+msgstr "Reward"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Shards wait in escrow until you are done. If the round ends quietly, they come back to you."
+
+msgid "Ohne Bounty"
+msgstr "No bounty"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Real money from SUBNET 1.0"
+
+msgid "Du hast "
+msgstr "You have "
+
+msgid "Quest erstellen"
+msgstr "Create quest"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  your quest"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  you play with "
+
+msgid " Anfrage"
+msgstr " request"
+
+msgid " Anfragen"
+msgstr " requests"
+
+msgid "Wartet auf Anfragen"
+msgstr "Waiting for requests"
+
+msgid "Mate gefunden"
+msgstr "Mate found"
+
+msgid "Wird geprüft"
+msgstr "Being checked"
+
+msgid "Ruhig beendet"
+msgstr "Ended quietly"
+
+msgid "Ohne Nachricht"
+msgstr "No message"
+
+msgid "Quest schließen"
+msgstr "Close quest"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "To the 1-on-1 room"
+
+msgid "Quest-Feed"
+msgstr "Quest feed"
+
+msgid "Meine Quests"
+msgstr "My quests"
+
+msgid "Dankeschön"
+msgstr "Thank you"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Exactly one mate. No pressure at all."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "A quest is an invitation to exactly one person. You choose who joins. You get your own quiet room with a chat and, if you like, a voice channel. A bounty waits in escrow and is only paid once you are both done."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Pick a quest or post one yourself."
+
+msgid "Finden"
+msgstr "Find"
+
+msgid "Anfragen"
+msgstr "Request"
+
+msgid "Zusammen spielen"
+msgstr "Play together"
+
+msgid "Spiel oder Titel"
+msgstr "Game or title"
+
+msgid "Mit Bounty"
+msgstr "With bounty"
+
+msgid "Ruhe-Status  "
+msgstr "Quiet status  "
+
+msgid "Ruhe-Status"
+msgstr "Quiet status"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Nobody is looking for a mate right now"
+
+msgid "Quests werden geladen …"
+msgstr "Loading quests …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Post a quest yourself. The first one on the board stands out most."
+
+msgid "Neue Quest erstellen"
+msgstr "Create new quest"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "What you posted and where you play along. Accept requests whenever you like. Nobody sees who you didn't choose."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Nothing here yet. The quest feed has open rounds."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "No 1-on-1 room is running"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "As soon as someone accepts your request or you choose a mate, your quiet room opens here."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "Send a few Shards after a relaxed round, no thank-you speech needed. Your mate only sees that a teammate said thanks."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "Once you have played a quest with someone, you can say thanks here."
+
+msgid "Teampartner"
+msgstr "Teammate"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Anonymous real-money gift"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "Comes with SUBNET 1.0. Nobody sees names or payment details."
+
+msgid "Mein Ruhe-Status"
+msgstr "My quiet status"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Your mate sees it in the 1-on-1 room."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "You'd rather write than talk. Nobody asks for voice, and the voice channel stays optional."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "You go straight into the game. No introductions, no questions, just start."
+
+msgid "Kurze Pause"
+msgstr "Short break"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "Battery low or head full? Your mate gets a calm note that you'll be right back."
+
+msgid "Verlauf"
+msgstr "Gradient"
+
+msgid "Bonbon"
+msgstr "Candy"
+
+msgid "Sonne"
+msgstr "Sun"
+
+msgid "Lagune"
+msgstr "Lagoon"
+
+msgid "Wald"
+msgstr "Forest"
+
+msgid "Eis"
+msgstr "Ice"
+
+msgid "Anzeigename-Stil"
+msgstr "Display name style"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Choose a font, effect and colours. Your name then looks like this everywhere: in chat, on your card and in the member list."
+
+msgid "SCHRIFT"
+msgstr "FONT"
+
+msgid "EFFEKT"
+msgstr "EFFECT"
+
+msgid "FARBEN"
+msgstr "COLOURS"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "The order: the gradient starts with colour 1 on the left and ends with colour 2 on the right."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Click the colour to open the colour picker."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism runs through all colours and starts at your profile colour."
+
+msgid "VORSCHAU"
+msgstr "PREVIEW"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "Hey, check out my new name!"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Effects come with Fiber. You can keep the font."
+
+msgid "Überrasche mich"
+msgstr "Surprise me"
+
+msgid "Anwenden"
+msgstr "Apply"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime active"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "Get more out of SUBNET"
+
+msgid "Dein fünfter Status"
+msgstr "Your fifth status"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "Everyone has Online, Busy, Do not disturb and Offline. You draw the fifth yourself: pixel by pixel, still or animated with up to 60 frames."
+
+msgid "Im Studio bearbeiten"
+msgstr "Edit in the studio"
+
+msgid "Status-Studio öffnen"
+msgstr "Open Status Studio"
+
+msgid "Jetzt tragen"
+msgstr "Wear now"
+
+msgid "Aktuell: "
+msgstr "Current: "
+
+msgid "Name & Pronomen"
+msgstr "Name & pronouns"
+
+msgid "Pronomen"
+msgstr "Pronouns"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "e.g. she/her, he/him, they/them"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Shown next to your name with a dot."
+
+msgid "Profilbild & Banner"
+msgstr "Profile picture & banner"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Click the picture or banner in the preview to change it, or paste a picture with Ctrl+V. PNG, JPG, WEBP or GIF up to 10 MB. A GIF only moves with Fiber, otherwise its first frame stands still."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Colours your whole profile card, also behind the profile picture, and your banner as long as it has no picture. A second colour turns it into a gradient. That's how everyone sees you, in chat, on servers and on your profile."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "Gradient with a second colour"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Font, effect and colours of your name. This is how it looks in chat, on your card and in the member list."
+
+msgid "Stil ändern"
+msgstr "Change style"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Appears as a speech bubble next to your profile picture."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "What are you working on?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "Up to 1000 characters. **bold**, *italic*, ~~strikethrough~~, `code`, links and your emotes from emoji.gg work."
+
+msgid " übrig"
+msgstr " left"
+
+msgid "Ein paar Worte über dich"
+msgstr "A few words about you"
+
+msgid "Deine Spiele"
+msgstr "Your games"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Search your games and tap them. Each one gets its real picture from the Steam store. The star makes one your favourite game, the arrows put it in rotation. Up to 8 games."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Search a game, for example Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Searching Steam …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Draw your own fifth status."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "This user was banned"
+
+msgid "Banner ändern"
+msgstr "Change banner"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Paste from clipboard"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  you call them “"
+
+msgid "“ genannt"
+msgstr "”"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Send friend request"
+
+msgid "Anrufen"
+msgstr "Call"
+
+msgid "Profil bearbeiten"
+msgstr "Edit profile"
+
+msgid "Mitglied seit"
+msgstr "Member since"
+
+msgid "Befreundet seit"
+msgstr "Friends since"
+
+msgid "Verknüpfungen"
+msgstr "Connections"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Note (only visible to you)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Click here to write a note"
+
+msgid "Aktivität"
+msgstr "Activity"
+
+msgid "Gemeinsame Freunde"
+msgstr "Mutual friends"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Mutual friends ("
+
+msgid "Gemeinsame Server ("
+msgstr "Mutual servers ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Your board is still empty"
+
+msgid "Noch nichts auf dem Board"
+msgstr "Nothing on the board yet"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "Under Profile, Board you add your favourite game and the games you are playing."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " hasn't added any games yet."
+
+msgid "Lieblingsspiel"
+msgstr "Favourite game"
+
+msgid "Lieblingsspiel von "
+msgstr "Favourite game of "
+
+msgid "Spiele in Rotation"
+msgstr "Games in rotation"
+
+msgid "Spiele, die ich mag"
+msgstr "Games I like"
+
+msgid "Gerade"
+msgstr "Now"
+
+msgid "Zuletzt"
+msgstr "Recently"
+
+msgid "Hörte "
+msgstr "Listened to "
+
+msgid "Spielte "
+msgstr "Played "
+
+msgid "Gerade keine Aktivität"
+msgstr "No activity right now"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "When you play or listen to music, it shows here. You choose what is shown under Activity."
+
+msgid "Wenn "
+msgstr "When "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " plays or listens to music, you see it here."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "No mutual friends"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "You don't have any friends in common yet."
+
+msgid "Keine gemeinsamen Server"
+msgstr "No mutual servers"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "You aren't on any server together yet."
+
+msgid "Direktnachrichten"
+msgstr "Direct messages"
+
+msgid "Server entdecken"
+msgstr "Discover servers"
+
+msgid "Leute einladen"
+msgstr "Invite people"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Show muted channels"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Hide muted channels"
+
+msgid "Servereinstellungen"
+msgstr "Server settings"
+
+msgid "Server verlassen"
+msgstr "Leave server"
+
+msgid "Server-ID kopieren"
+msgstr "Copy server ID"
+
+msgid "VERWARNUNG"
+msgstr "WARNING"
+
+msgid "RANG"
+msgstr "RANK"
+
+msgid "NEUER RANG"
+msgstr "NEW RANK"
+
+msgid "SPERRE"
+msgstr "BAN"
+
+msgid "ABZEICHEN"
+msgstr "BADGE"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "A message from the SUBNET team"
+
+msgid "Das ist alles für dich"
+msgstr "All of this is for you"
+
+msgid "Das ist für dich"
+msgstr "This is for you"
+
+msgid "Verstanden"
+msgstr "Got it"
+
+msgid "Danke!"
+msgstr "Thank you!"
+
+msgid "Gehört dir!"
+msgstr "It's yours!"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Scratch it off with the coin"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "SUBNET VOUCHER"
+
+msgid "Hier rubbeln"
+msgstr "Scratch here"
+
+msgid "Einsacken"
+msgstr "Take it"
+
+msgid "Später"
+msgstr "Later"
+
+msgid "Das ist für dich!"
+msgstr "This is for you!"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "You got a gift"
+
+msgid "Aufmachen"
+msgstr "Open it"
+
+msgid "Super!"
+msgstr "Great!"
+
+msgid "Willkommen im Team, als "
+msgstr "Welcome to the team, as "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "The SUBNET team would like to have you. You help keep SUBNET safe and friendly, and get tools and a badge of your own for it."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "For the team we need a few real details. Only the SUBNET team sees them."
+
+msgid "Vor- und Nachname"
+msgstr "First and last name"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Date of birth, e.g. 14.03.2004"
+
+msgid "Wohnort und Land"
+msgstr "Town and country"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "Why do you want to join the team? (optional)"
+
+msgid "Ins Team"
+msgstr "Join the team"
+
+msgid "KONTO GESPERRT"
+msgstr "ACCOUNT BANNED"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "You are banned permanently"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "You are banned for a while"
+
+msgid "Bis "
+msgstr "Until "
+
+msgid "Grund"
+msgstr "Reason"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "The team gave no reason."
+
+msgid "Was das heißt"
+msgstr "What this means"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "You can still sign in and read"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "No messages, reactions or calls"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Profile, servers and settings stay as they are"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Others see the hammer on you"
+
+msgid "Konto: "
+msgstr "Account: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  SUBNET ID "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Your appeal is with the team"
+
+msgid "Entbannungsantrag"
+msgstr "Ban appeal"
+
+msgid "Antrag schreiben"
+msgstr "Write the appeal"
+
+msgid "Das Team prüft ihn"
+msgstr "The team checks it"
+
+msgid "Du bekommst eine Antwort"
+msgstr "You get an answer"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "What happened, and why would you like to join in again?"
+
+msgid "noch "
+msgstr ""
+
+msgid " Zeichen"
+msgstr " characters left"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "The team reads it and gets back to you. You don't have to do anything else."
+
+msgid "Vorschau schließen"
+msgstr "Close preview"
+
+msgid "Abmelden"
+msgstr "Sign out"
+
+msgid "Antrag senden"
+msgstr "Send appeal"
+
+msgid "Bearbeiten"
+msgstr "Edit"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (set by the SUBNET team)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (can be changed once every 360 days)"
+
+msgid "Wieder änderbar in"
+msgstr "Can be changed again in"
+
+msgid "Noch keine angegeben"
+msgstr "None given yet"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "None given yet, please add one"
+
+msgid "Hinzufügen"
+msgstr "Add"
+
+msgid "Kontostatus"
+msgstr "Account status"
+
+msgid "Dein Konto ist"
+msgstr "Your account is"
+
+msgid "Danke, dass du die "
+msgstr "Thank you for following the "
+
+msgid "Nutzungsbedingungen"
+msgstr "Terms of use"
+
+msgid " und "
+msgstr " and "
+
+msgid " von SUBNET einhältst."
+msgstr " of SUBNET."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "You see all warnings here."
+
+msgid "Du bist stummgeschaltet "
+msgstr "You are muted "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " and can't send messages until then."
+
+msgid "Verwarnung vom "
+msgstr "Warning from "
+
+msgid ", schwer"
+msgstr ", heavy"
+
+msgid "Passwort & Sicherheit"
+msgstr "Password & security"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Protected with Argon2id. You can only change it with your current password."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Two-factor sign-in"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "When you sign in, SUBNET also asks for a code from your authenticator app."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Protects your account with a second code from an app like Google Authenticator, Aegis or 1Password."
+
+msgid "Verbunden"
+msgstr "Connected"
+
+msgid "Noch nicht verbunden"
+msgstr "Not connected yet"
+
+msgid "Trennen"
+msgstr "Disconnect"
+
+msgid "Verbinden"
+msgstr "Connect"
+
+msgid "Wo deine Daten liegen"
+msgstr "Where your data lives"
+
+msgid "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."
+msgstr "Your account, servers and messages are on this PC. What goes through the SUBNET servers is end-to-end encrypted: they only pass it on and can't read it."
+
+msgid "Konto entfernen"
+msgstr "Remove account"
+
+msgid "Konto löschen"
+msgstr "Delete account"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Deletes your account, your servers and all messages from this device."
+
+msgid "Alle Abzeichen"
+msgstr "All badges"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Hover over a badge. Next to it you see how to get it, and for badges with levels your progress and when each level comes."
+
+msgid "Freigeschaltet"
+msgstr "Unlocked"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Not unlocked yet"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Nobody has this badge yet"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1 person has this badge"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " people have this badge"
+
+msgid "Vergeben an"
+msgstr "Given to"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "You see this badge on your profile."
+
+msgid "Noch keine Stufe"
+msgstr "No level yet"
+
+msgid "Dein Fortschritt"
+msgstr "Your progress"
+
+msgid "Alle Stufen"
+msgstr "All levels"
+
+msgid "nach "
+msgstr "after "
+
+msgid "Auf deinem Profil"
+msgstr "On your profile"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "This is how everyone sees your badges. Drag one to a new place, the eye hides it. Without an order of your own SUBNET sorts them: team and partner first, then by colour."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "Use SUBNET's order"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "You get team badges as a code from the SUBNET team. A code looks like this: XXXX-XXXX-XXXX-XXXX. You can leave out the dashes."
+
+msgid "Link-Schutz"
+msgstr "Link protection"
+
+msgid "Phishing-Links erkennen"
+msgstr "Detect phishing links"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Checks every link in messages on your device: fake brand domains, hidden targets, punycode, bait. Suspicious links ask before opening."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Paste a link to test, e.g. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Looks clean"
+
+msgid "Vorsicht"
+msgstr "Careful"
+
+msgid "Gefährlich"
+msgstr "Dangerous"
+
+msgid "Spamfilter"
+msgstr "Spam filter"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Filter all messages"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "Messages from friends are checked too."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Filter messages from strangers"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Recommended. Friends get through directly."
+
+msgid "Nichts filtern"
+msgstr "Filter nothing"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Everything reaches you unchecked."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Direct messages from server members"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "People you share a server with may write to you."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Messages from people who aren't friends land in the requests first."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Friend requests from"
+
+msgid "Jedem"
+msgstr "Everyone"
+
+msgid "Freunden von Freunden"
+msgstr "Friends of friends"
+
+msgid "Servermitgliedern"
+msgstr "Server members"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "You are muted right now. The test still works, but nobody hears you in calls."
+
+msgid "Stumm aufheben"
+msgstr "Unmute"
+
+msgid "Geräte"
+msgstr "Devices"
+
+msgid "Eingabegerät"
+msgstr "Input device"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Your microphone for calls and voice channels."
+
+msgid "Ausgabegerät"
+msgstr "Output device"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Headphones or speakers."
+
+msgid "Testen"
+msgstr "Test"
+
+msgid "Eingangslautstärke"
+msgstr "Input volume"
+
+msgid "Ausgangslautstärke"
+msgstr "Output volume"
+
+msgid "Mikrofontest"
+msgstr "Microphone test"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Say something. The top shows your raw microphone, the bottom what others would hear. With Listen you hear yourself. Nothing is recorded or sent."
+
+msgid "Mikrofon roh"
+msgstr "Raw microphone"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "After noise suppression"
+
+msgid "Stimme erkannt"
+msgstr "Voice detected"
+
+msgid "Test beenden"
+msgstr "End test"
+
+msgid "Test starten"
+msgstr "Start test"
+
+msgid "Mithören beenden"
+msgstr "Stop listening"
+
+msgid "Mithören"
+msgstr "Listen"
+
+msgid "Rauschunterdrückung"
+msgstr "Noise suppression"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "A neural network separates your voice from fans, keyboard, street noise and echo. Runs entirely on your PC."
+
+msgid "Stark"
+msgstr "Strong"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "With a strict voice gate on top. Almost only your voice gets through."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Natural sound, the voice gate already opens for a quiet voice."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Your microphone just as it is. Good for music."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Input sensitivity"
+
+msgid "Automatisch einstellen"
+msgstr "Set automatically"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET detects by itself when you speak."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Everything left of the line stays silent. The white line in the test shows the threshold."
+
+msgid "Automatische Lautstärke"
+msgstr "Automatic volume"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Lifts quiet voices and tames loud ones, so you always come across equally well."
+
+msgid "Kamera"
+msgstr "Camera"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Choose your camera and see how you look. In a voice channel you turn it on with the camera button at the bottom left."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "No camera found. Plug one in and look again."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET uses this camera."
+
+msgid "Kamera startet …"
+msgstr "Camera starting …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "You see yourself here once the camera runs."
+
+msgid "Kamera testen"
+msgstr "Test camera"
+
+msgid "Töne"
+msgstr "Sounds"
+
+msgid "Lautstärke der Töne"
+msgstr "Volume of sounds"
+
+msgid "Nachrichten-Ton"
+msgstr "Message sound"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Plays when a message arrives. Stays silent on Do not disturb."
+
+msgid "Bedien-Töne"
+msgstr "Control sounds"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Mute, sound off and back."
+
+msgid "Start-Klang"
+msgstr "Start sound"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "A short sound when you open SUBNET or sign in."
+
+msgid "Anhören"
+msgstr "Play"
+
+msgid "Neue Nachricht"
+msgstr "New message"
+
+msgid "Stumm aus"
+msgstr "Unmuted"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Search and jump"
+
+msgid "Pfeil hoch"
+msgstr "Arrow up"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Edit your last message"
+
+msgid "Fenster schließen"
+msgstr "Close window"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Your data stays local, everything encrypted."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "New versions appear as pre-releases on GitHub."
+
+msgid "Versionen ansehen"
+msgstr "View versions"
+
+msgid "Lizenz"
+msgstr "Licence"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET is proprietary software. All rights belong to TentixTV."
+
+msgid "Deine Daten"
+msgstr "Your data"
+
+msgid "Liegen verschlüsselt "
+msgstr "Stored encrypted "
+
+msgid "auf diesem Mac"
+msgstr "on this Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "on this Linux computer"
+
+msgid "auf diesem PC"
+msgstr "on this PC"
+
+msgid " unter "
+msgstr " under "
+
+msgid "Im Finder zeigen"
+msgstr "Show in Finder"
+
+msgid "Ordner öffnen"
+msgstr "Open folder"
+
+msgid "Im Explorer zeigen"
+msgstr "Show in Explorer"
+
+msgid "Gebaut von T3x"
+msgstr "Built by T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "Idea, design and development of SUBNET."
+
+msgid "Anzeigename ändern"
+msgstr "Change display name"
+
+msgid "Benutzername ändern"
+msgstr "Change username"
+
+msgid "Neuer Benutzername"
+msgstr "New username"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "You can change your username only once every 360 days. Friends then find you under the new name."
+
+msgid "Kontaktdaten"
+msgstr "Contact details"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "Both are required. Others see neither your email address nor your number."
+
+msgid "Passwort ändern"
+msgstr "Change password"
+
+msgid "Aktuelles Passwort"
+msgstr "Current password"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Confirm new password"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "Two-factor is connected"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "Connect two-factor"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Keep these backup codes safe. Each one works once if you can't get to your app. They are only shown now."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Scan the code with your authenticator app and enter the 6 digits it shows."
+
+msgid "Schlüssel kopiert."
+msgstr "Key copied."
+
+msgid "Wird vorbereitet …"
+msgstr "Preparing …"
+
+msgid "Alle kopieren"
+msgstr "Copy all"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Backup codes copied."
+
+msgid "Hab ich gesichert"
+msgstr "I saved them"
+
+msgid "Zwei-Faktor trennen"
+msgstr "Disconnect two-factor"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "After that your password alone is enough to sign in."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Code from the app or backup code"
+
+msgid "Das löscht @"
+msgstr "This deletes @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " servers and all messages from this device. This can't be undone."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Password to confirm"
+
+msgid "Endgültig löschen"
+msgstr "Delete for good"
+
+msgid "Konto"
+msgstr "Account"
+
+msgid "Mein Konto"
+msgstr "My account"
+
+msgid "Verbindungen"
+msgstr "Connections"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Privacy & safety"
+
+msgid "Freundschaftsanfragen"
+msgstr "Friend requests"
+
+msgid "Zahlungen"
+msgstr "Payments"
+
+msgid "Abonnements"
+msgstr "Subscriptions"
+
+msgid "Wallet & Guthaben"
+msgstr "Wallet & balance"
+
+msgid "Aufladen"
+msgstr "Top up"
+
+msgid "Geschenkinventar"
+msgstr "Gift inventory"
+
+msgid "Darstellung"
+msgstr "Appearance"
+
+msgid "Barrierefreiheit"
+msgstr "Accessibility"
+
+msgid "Sprache & Zeit"
+msgstr "Language & time"
+
+msgid "Sprache & Video"
+msgstr "Voice & video"
+
+msgid "Empfindlichkeit"
+msgstr "Sensitivity"
+
+msgid "Töne & Hinweise"
+msgstr "Sounds & notifications"
+
+msgid "Tastenkürzel"
+msgstr "Shortcuts"
+
+msgid "Erweitert"
+msgstr "Advanced"
+
+msgid "Regeln & Rechtliches"
+msgstr "Rules & legal"
+
+msgid "Richtlinien"
+msgstr "Guidelines"
+
+msgid "Über SUBNET"
+msgstr "About SUBNET"
+
+msgid "Suche"
+msgstr "Search"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "This area needs a connection to the SUBNET server and a team rank. Sign in again once with internet, then it loads."
+
+msgid "Verdiene "
+msgstr "Earn "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Your Shards are waiting for the shop"
+
+msgid "Sammle deine ersten Shards"
+msgstr "Collect your first Shards"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "The shop opens with SUBNET 1.0. Until then you collect, give them to your teammate or put them up as a bounty."
+
+msgid "Shards einlösen"
+msgstr "Redeem Shards"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Finish a quest"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Thank a teammate"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "Be here 7 days in a row"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "With Fiber you get 1.6x as many Shards per quest, with Fiber Classic 1.2x."
+
+msgid "Insgesamt "
+msgstr "Total "
+
+msgid " verdient  ·  "
+msgstr " earned  ·  "
+
+msgid " ausgegeben"
+msgstr " spent"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "You are viewing this server as"
+
+msgid "Deaktivieren"
+msgstr "Turn off"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "You are still in a call"
+
+msgid "Bleiben"
+msgstr "Stay"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Find or start a conversation"
+
+msgid "Finde dein"
+msgstr "Find your"
+
+msgid "Gruppe erstellen"
+msgstr "Create group"
+
+msgid "Spielt "
+msgstr "Playing "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Your direct messages appear here once you have friends."
+
+msgid "Einladung erstellen"
+msgstr "Create invite"
+
+msgid " zu"
+msgstr " to"
+
+msgid "Spielt"
+msgstr "Playing"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Wants to be friends with you"
+
+msgid "Anfrage gesendet"
+msgstr "Request sent"
+
+msgid "Nicht mehr blockieren"
+msgstr "Unblock"
+
+msgid "Beschäftigt"
+msgstr "Busy"
+
+msgid "Nicht stören"
+msgstr "Do not disturb"
+
+msgid "  •  Testfreund"
+msgstr "  •  Test friend"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Nothing to see here yet."
+
+msgid "Rolle"
+msgstr "Role"
+
+msgid " Tag)"
+msgstr " day)"
+
+msgid " Tage)"
+msgstr " days)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "View full profile"
+
+msgid "Guthaben senden"
+msgstr "Send balance"
+
+msgid "Fiber schenken"
+msgstr "Gift Fiber"
+
+msgid "Guthaben an "
+msgstr "Balance to "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Custom amount, e.g. 12.50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Fee (4%, at least 1 cent)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "At most €1,000 per transfer"
+
+msgid "Du zahlst insgesamt"
+msgstr "You pay in total"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "Friends for 90 days"
+
+msgid "Ihr seid seit "
+msgstr "You have been friends for "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Age check confirmed, 18 or over"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "The age check comes with the network update. Until then sending is locked."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "Sent balance stays balance for SUBNET, for you and for "
+
+msgid "Freunde zu "
+msgstr "Invite friends to "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "Whoever comes lands in # "
+
+msgid "Nach Freunden suchen"
+msgstr "Search friends"
+
+msgid "Eingeladen"
+msgstr "Invited"
+
+msgid "Einladen"
+msgstr "Invite"
+
+msgid "Niemand mit \""
+msgstr "Nobody with \""
+
+msgid "\" gefunden."
+msgstr "\" found."
+
+msgid "Noch keine Freunde hier"
+msgstr "No friends here yet"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Add people by their SUBNET ID or username. Or just send them the link below."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "Or send an invite link to a friend"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Whoever opens the link or pastes it under “Join a server” is in right away. The part after # is the key for your messages."
+
+msgid "Auf Profil zeigen"
+msgstr "Show on profile"
+
+msgid "Warte auf den Browser …"
+msgstr "Waiting for the browser …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Being set up"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET recognises known games and the song Spotify is playing. That happens only on your PC, by the names of running programs."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "No game and no music running right now."
+
+msgid "Spiele anzeigen"
+msgstr "Show games"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Friends see what you play and since when."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Show music from Spotify"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Friends see the song and artist while Spotify plays. If a game runs too, it shows as +1 next to it."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "What you played and listened to recently. It stays with you and shows, if you like, in the Activity tab of your profile."
+
+msgid "Verlauf speichern"
+msgstr "Save history"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "Games from 30 seconds on and songs go into the history."
+
+msgid "Im Profil zeigen"
+msgstr "Show on profile"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Others see the history in the Activity tab."
+
+msgid "Noch nichts im Verlauf."
+msgstr "Nothing in the history yet."
+
+msgid "Verlauf löschen"
+msgstr "Delete history"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Connect your accounts so others see on your profile where else to find you. You sign in to the service in the browser, SUBNET only gets your name there, never your password."
+
+msgid "Freunde auswählen"
+msgstr "Choose friends"
+
+msgid "Du kannst noch "
+msgstr "You can add "
+
+msgid " weitere Person"
+msgstr " more person"
+
+msgid " weitere Personen"
+msgstr " more people"
+
+msgid " hinzufügen."
+msgstr "."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "The group is full: ten people fit in."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Enter a friend's username"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "You don't have any friends to add yet."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "Nobody matches your search."
+
+msgid "Schon im Chat"
+msgstr "Already in the chat"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " to the group"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Add to the group"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Create group message"
+
+msgid "in Ordnung"
+msgstr "in good standing"
+
+msgid "eingeschränkt"
+msgstr "limited"
+
+msgid "sehr eingeschränkt"
+msgstr "very limited"
+
+msgid "gefährdet"
+msgstr "at risk"
+
+msgid "Nachrichten von Fremden"
+msgstr "Messages from strangers"
+
+msgid "Eigener Status"
+msgstr "Own status"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "You are great. Have fun with your gift!"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink level 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink level 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink level 3"
+
+msgid "Hallo"
+msgstr "Hello"
+
+msgid "Verliebt"
+msgstr "In love"
+
+msgid "Traurig"
+msgstr "Sad"
+
+msgid "Müde"
+msgstr "Tired"
+
+msgid "Daumen hoch"
+msgstr "Thumbs up"
+
+msgid "Wütend"
+msgstr "Angry"
+
+msgid "Danke"
+msgstr "Thanks"
+
+msgid "Nacht"
+msgstr "Night"
+
+msgid "Puls"
+msgstr "Pulse"
+
+msgid "Funkeln"
+msgstr "Sparkle"
+
+msgid "Herz"
+msgstr "Heart"
+
+msgid "Katze"
+msgstr "Cat"
+
+msgid "Lagerfeuer"
+msgstr "Campfire"
+
+msgid "Finsternis"
+msgstr "Eclipse"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Draw your own round status dot: one frame for a still dot, up to 60 for an animation."
+
+msgid "Stift (B)"
+msgstr "Pen (B)"
+
+msgid "Radierer (E)"
+msgstr "Eraser (E)"
+
+msgid "Füllen (G)"
+msgstr "Fill (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Pick colour (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Current colour"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Let the previous frame shine through"
+
+msgid "Leeres Bild danach"
+msgstr "Empty frame after this"
+
+msgid "Bild duplizieren"
+msgstr "Duplicate frame"
+
+msgid "Nach links schieben"
+msgstr "Move left"
+
+msgid "Nach rechts schieben"
+msgstr "Move right"
+
+msgid "Bild löschen"
+msgstr "Delete frame"
+
+msgid "Deine Status  "
+msgstr "Your statuses  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Overwrite with the current one"
+
+msgid "Vorheriges Bild"
+msgstr "Previous frame"
+
+msgid "Nächstes Bild"
+msgstr "Next frame"
+
+msgid "Fester Punkt"
+msgstr "Still dot"
+
+msgid "Bild "
+msgstr "Frame "
+
+msgid "Tempo: "
+msgstr "Speed: "
+
+msgid " Bilder pro Sekunde"
+msgstr " frames per second"
+
+msgid "Name deines Status"
+msgstr "Name of your status"
+
+msgid "z. B. Im Flow"
+msgstr "e.g. In the flow"
+
+msgid "Hover-Bubble"
+msgstr "Hover bubble"
+
+msgid "Vorlagen"
+msgstr "Templates"
+
+msgid " / 60 Bilder"
+msgstr " / 60 frames"
+
+msgid "Speichern und tragen"
+msgstr "Save and wear"
+
+msgid "Mitternacht"
+msgstr "Midnight"
+
+msgid "Code Dunkel"
+msgstr "Code Dark"
+
+msgid "Code Gedimmt"
+msgstr "Code Dimmed"
+
+msgid "Zuckerwatte"
+msgstr "Cotton Candy"
+
+msgid "Erdbeermilch"
+msgstr "Strawberry Milk"
+
+msgid "Lavendel"
+msgstr "Lavender"
+
+msgid "Minze"
+msgstr "Mint"
+
+msgid "Pfirsich"
+msgstr "Peach"
+
+msgid "Code Hell"
+msgstr "Code Light"
+
+msgid "Nicht angemeldet"
+msgstr "Not signed in"
+
+msgid "SUBNET öffnen"
+msgstr "Open SUBNET"
+
+msgid "Ton wieder an"
+msgstr "Sound on again"
+
+msgid "Suche nach Updates …"
+msgstr "Checking for updates …"
+
+msgid "Nach Updates suchen"
+msgstr "Check for updates"
+
+msgid "Update fehlgeschlagen"
+msgstr "Update failed"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET is restarting"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET is updating"
+
+msgid "Trotzdem starten"
+msgstr "Start anyway"
+
+msgid "Emoji suchen"
+msgstr "Search emoji"
+
+msgid "Kein Emoji"
+msgstr "No emoji"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Unmute (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Mute (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Input options"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Sound on (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Sound off (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Output options"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Settings (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Output volume"
+
+msgid "Pegel"
+msgstr "Level"
+
+msgid "Spracheinstellungen"
+msgstr "Voice settings"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Draw your own status"
+
+msgid "Konto wechseln"
+msgstr "Switch account"
+
+msgid "Konten  ("
+msgstr "Accounts  ("
+
+msgid " von 2)"
+msgstr " of 2)"
+
+msgid "Zweitkonto"
+msgstr "Second account"
+
+msgid "Hauptkonto"
+msgstr "Main account"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  Member since "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Locked until Fiber runs again"
+
+msgid "Keine Beschreibung"
+msgstr "No description"
+
+msgid "Konten verwalten"
+msgstr "Manage accounts"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "You get no sounds and no notifications"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "You appear offline to others"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "Your self-drawn status"
+
+msgid "Benutzernamen kopieren"
+msgstr "Copy username"
+
+msgid "6 Ziffern"
+msgstr "6 digits"
+
+msgid "Legendär"
+msgstr "Legendary"
+
+msgid "Episch"
+msgstr "Epic"
+
+msgid "Mythisch"
+msgstr "Mythic"
+
+msgid "Erleuchtet"
+msgstr "Enlightened"
+
+msgid "Kosmisch"
+msgstr "Cosmic"
+
+msgid "Besonders"
+msgstr "Special"
+
+msgid "Visionär"
+msgstr "Visionary"
+
+msgid "Selten"
+msgstr "Rare"
+
+msgid "SUBNET spricht Deutsch und Englisch. Weitere Sprachen folgen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "0,00 €"
+msgstr "€0.00"
+
+msgid "2,99 €"
+msgstr "€2.99"
+
+msgid "29,90 €"
+msgstr "€29.90"
+
+msgid "295,95 €"
+msgstr "€295.95"
+
+msgid "3,49 €"
+msgstr "€3.49"
+
+msgid "7,99 €"
+msgstr "€7.99"
+
+msgid "79,90 €"
+msgstr "€79.90"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Language"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "History"
+
+msgctxt "song"
+msgid " von "
+msgstr " by "
+
+msgid "1-on-1-Raum"
+msgstr "1-on-1 room"

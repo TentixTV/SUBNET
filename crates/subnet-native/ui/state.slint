@@ -22,7 +22,7 @@ export global Ui {
     in-out property <bool> mic-muted;
     in-out property <bool> deafened;
     in-out property <bool> link-protection: true;
-    in-out property <string> spam-filter-label: "Nachrichten von Fremden";
+    in-out property <string> spam-filter-label: @tr("Nachrichten von Fremden");
     in-out property <string> version;
 
     // ---- badge motion
@@ -158,7 +158,7 @@ export global Ui {
     in-out property <bool> film-open;
     in-out property <int> tour-step;
     callback film-sound(bool);
-    callback film-start() -> bool; // false: this computer plays the drawn film
+    callback film-start() -> int; // 0: still opening, 1: it plays, 2: this computer plays the drawn film
     pure callback film-frame(float) -> image;
     // profile editor draft
     in-out property <string> d-name;
@@ -417,7 +417,7 @@ export global Ui {
     in-out property <int> uplink-months;
 
     // ---- wallet, shop, quests, subscriptions
-    in-out property <string> wallet-balance: "0,00 €";
+    in-out property <string> wallet-balance: @tr("0,00 €");
     in-out property <int> wallet-cents;
     in-out property <[TxItem]> txs;
     in-out property <[ShopItem]> shop;
@@ -472,7 +472,7 @@ export global Ui {
     callback studio-drop(int);
     callback studio-wear-saved(int);
     in-out property <image> custom-dot;
-    in-out property <string> st-name-worn: "Eigener Status";
+    in-out property <string> st-name-worn: @tr("Eigener Status");
     in-out property <[color]> st-cells;
     in-out property <[color]> st-onion-cells;
     in-out property <[image]> st-thumbs;
@@ -701,7 +701,7 @@ export global Ui {
     in-out property <int> gift-step: 1;
     in-out property <string> gift-plan: "fiber";
     in-out property <int> gift-months: 12;
-    in-out property <string> gift-note: "Du bist großartig. Viel Spaß mit deinem Geschenk!";
+    in-out property <string> gift-note: @tr("Du bist großartig. Viel Spaß mit deinem Geschenk!");
     in-out property <string> gift-effect: "confetti";
     in-out property <string> gift-error;
     callback gift-buy();
@@ -962,11 +962,11 @@ export global Ui {
     in-out property <bool> server-verified;
     in-out property <string> server-mark;
     pure function mark-label(k: string) -> string {
-        if k == "verified" { return "Verifizierter Server"; }
+        if k == "verified" { return @tr("Verifizierter Server"); }
         if k == "partner" { return "SUBNET Partner"; }
-        if k == "stage1" { return "Uplink Stufe 1"; }
-        if k == "stage2" { return "Uplink Stufe 2"; }
-        if k == "stage3" { return "Uplink Stufe 3"; }
+        if k == "stage1" { return @tr("Uplink Stufe 1"); }
+        if k == "stage2" { return @tr("Uplink Stufe 2"); }
+        if k == "stage3" { return @tr("Uplink Stufe 3"); }
         return "";
     }
     in-out property <bool> server-partner;

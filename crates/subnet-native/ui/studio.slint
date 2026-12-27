@@ -50,13 +50,13 @@ export component Studio inherits Rectangle {
     // smaller windows get a smaller canvas, so the buttons below stay inside
     property <length> cell: self.height < 900px ? 19px : 22px;
     property <[{ name: string, bg: color, fg: color, accent: color }]> bubbles: [
-        { name: "Nacht", bg: #1b1530, fg: #ffffff, accent: #7c4dff },
+        { name: @tr("Nacht"), bg: #1b1530, fg: #ffffff, accent: #7c4dff },
         { name: "Neon", bg: #0b0f1f, fg: #7ef0ff, accent: #2ec4d6 },
-        { name: "Bonbon", bg: #ff5fa2, fg: #ffffff, accent: #ffd1e6 },
-        { name: "Glut", bg: #2a1208, fg: #ffc24d, accent: #ff8a5c },
-        { name: "Wald", bg: #0d2219, fg: #c8ffe4, accent: #3ddc97 },
+        { name: @tr("Bonbon"), bg: #ff5fa2, fg: #ffffff, accent: #ffd1e6 },
+        { name: @tr("Glut"), bg: #2a1208, fg: #ffc24d, accent: #ff8a5c },
+        { name: @tr("Wald"), bg: #0d2219, fg: #c8ffe4, accent: #3ddc97 },
     ];
-    property <[string]> presets: ["Orbit", "Puls", "Funkeln", "Herz", "Katze", "Lagerfeuer", "Radar", "Disco", "Finsternis"];
+    property <[string]> presets: ["Orbit", @tr("Puls"), @tr("Funkeln"), @tr("Herz"), @tr("Katze"), @tr("Lagerfeuer"), "Radar", "Disco", @tr("Finsternis")];
     property <string> name <=> Ui.st-name;
     property <bool> picking;
     init => { Ui.studio-open(); keys.focus(); }
@@ -74,8 +74,8 @@ export component Studio inherits Rectangle {
     }
 
     Modal {
-        title: "Status-Studio";
-        lead: "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation.";
+        title: @tr("Status-Studio");
+        lead: @tr("Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation.");
         card-width: 760px;
         close => { Ui.overlay = ""; }
         Rectangle { height: 14px; }
@@ -88,13 +88,13 @@ export component Studio inherits Rectangle {
                 alignment: start;
                 HorizontalLayout {
                     spacing: 8px;
-                    Tool { icon: Icons.pencil; tip: "Stift (B)"; on: Ui.st-tool == "pen"; clicked => { Ui.studio-tool("pen"); } }
-                    Tool { icon: Icons.eraser; tip: "Radierer (E)"; on: Ui.st-tool == "eraser"; clicked => { Ui.studio-tool("eraser"); } }
+                    Tool { icon: Icons.pencil; tip: @tr("Stift (B)"); on: Ui.st-tool == "pen"; clicked => { Ui.studio-tool("pen"); } }
+                    Tool { icon: Icons.eraser; tip: @tr("Radierer (E)"); on: Ui.st-tool == "eraser"; clicked => { Ui.studio-tool("eraser"); } }
                 }
                 HorizontalLayout {
                     spacing: 8px;
-                    Tool { icon: Icons.bucket; tip: "Füllen (G)"; on: Ui.st-tool == "fill"; clicked => { Ui.studio-tool("fill"); } }
-                    Tool { icon: Icons.eye; tip: "Farbe aufnehmen (I)"; on: Ui.st-tool == "picker"; clicked => { Ui.studio-tool("picker"); } }
+                    Tool { icon: Icons.bucket; tip: @tr("Füllen (G)"); on: Ui.st-tool == "fill"; clicked => { Ui.studio-tool("fill"); } }
+                    Tool { icon: Icons.eye; tip: @tr("Farbe aufnehmen (I)"); on: Ui.st-tool == "picker"; clicked => { Ui.studio-tool("picker"); } }
                 }
                 Rectangle { height: 9px; Rectangle { y: 4px; height: 1px; background: Theme.line; } }
                 Rectangle {
@@ -115,7 +115,7 @@ export component Studio inherits Rectangle {
                     Icon { x: parent.width - 18px; y: 7px; d: Icons.plus; size: 14px; tint: white; opacity: pk.has-hover ? 1 : 0.7; }
                     pk := TouchArea { mouse-cursor: pointer; clicked => { root.picking = !root.picking; if root.picking { cpk.set-from(Ui.st-color); } } }
                 }
-                Text { text: "Aktuelle Farbe"; color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: center; }
+                Text { text: @tr("Aktuelle Farbe"); color: Theme.mist-dim; font-size: 11.5px; horizontal-alignment: center; }
             }
 
             // canvas and frames
@@ -163,12 +163,12 @@ export component Studio inherits Rectangle {
                 HorizontalLayout {
                     spacing: 6px;
                     alignment: start;
-                    Tool { icon: Icons.layers; on: Ui.st-onion; tip: "Vorheriges Bild durchscheinen lassen"; clicked => { Ui.studio-onion(); } }
-                    Tool { icon: Icons.plus; enabled: Ui.st-thumbs.length < 60; tip: "Leeres Bild danach"; clicked => { Ui.studio-add(false); } }
-                    Tool { icon: Icons.copy; enabled: Ui.st-thumbs.length < 60; tip: "Bild duplizieren"; clicked => { Ui.studio-add(true); } }
-                    Tool { icon: Icons.chevron-left; tip: "Nach links schieben"; clicked => { Ui.studio-move(-1); } }
-                    Tool { icon: Icons.chevron-right; tip: "Nach rechts schieben"; clicked => { Ui.studio-move(1); } }
-                    Tool { icon: Icons.trash; danger: true; tip: "Bild löschen"; clicked => { Ui.studio-remove(); } }
+                    Tool { icon: Icons.layers; on: Ui.st-onion; tip: @tr("Vorheriges Bild durchscheinen lassen"); clicked => { Ui.studio-onion(); } }
+                    Tool { icon: Icons.plus; enabled: Ui.st-thumbs.length < 60; tip: @tr("Leeres Bild danach"); clicked => { Ui.studio-add(false); } }
+                    Tool { icon: Icons.copy; enabled: Ui.st-thumbs.length < 60; tip: @tr("Bild duplizieren"); clicked => { Ui.studio-add(true); } }
+                    Tool { icon: Icons.chevron-left; tip: @tr("Nach links schieben"); clicked => { Ui.studio-move(-1); } }
+                    Tool { icon: Icons.chevron-right; tip: @tr("Nach rechts schieben"); clicked => { Ui.studio-move(1); } }
+                    Tool { icon: Icons.trash; danger: true; tip: @tr("Bild löschen"); clicked => { Ui.studio-remove(); } }
                 }
                 Rectangle {
                     height: 66px;
@@ -198,7 +198,7 @@ export component Studio inherits Rectangle {
                         }
                     }
                 }
-                Text { text: "Deine Status  " + Ui.st-saved.length + " / 3"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
+                Text { text: @tr("Deine Status  ") + Ui.st-saved.length + " / 3"; color: Theme.mist; font-size: 12.5px; font-weight: 700; }
                 HorizontalLayout {
                     spacing: 8px;
                     for i in 3: Rectangle {
@@ -216,7 +216,7 @@ export component Studio inherits Rectangle {
                             clicked => { if used { Ui.studio-load(i); } else { Ui.studio-keep(i); } }
                         }
                         if used: Dot { x: 9px; size: 30px; source: Ui.st-saved[i]; }
-                        if used: Text { x: 46px; y: 8px; width: parent.width - 50px; text: Ui.st-saved-names[i] == "" ? "Ohne Namen" : Ui.st-saved-names[i]; color: Theme.starlight; font-size: 12px; font-weight: 700; overflow: elide; }
+                        if used: Text { x: 46px; y: 8px; width: parent.width - 50px; text: Ui.st-saved-names[i] == "" ? @tr("Ohne Namen") : Ui.st-saved-names[i]; color: Theme.starlight; font-size: 12px; font-weight: 700; overflow: elide; }
                         if used: HorizontalLayout {
                             x: 42px; y: 28px; height: 22px; width: 52px; spacing: 4px;
                             for a in [{ k: "keep", ic: Icons.repeat, c: Theme.starlight }, { k: "drop", ic: Icons.trash, c: Theme.danger }]: Rectangle {
@@ -224,7 +224,7 @@ export component Studio inherits Rectangle {
                                 background: ac.has-hover ? Theme.line-strong : transparent;
                                 Icon { d: a.ic; size: 13px; tint: ac.has-hover ? a.c : Theme.mist; }
                                 ac := TouchArea { mouse-cursor: pointer; clicked => { if a.k == "keep" { Ui.studio-keep(i); } else { Ui.studio-drop(i); } } }
-                                if ac.has-hover: Tip { x: 0; y: -34px; text: a.k == "keep" ? "Mit dem jetzigen überschreiben" : "Löschen"; }
+                                if ac.has-hover: Tip { x: 0; y: -34px; text: a.k == "keep" ? @tr("Mit dem jetzigen überschreiben") : @tr("Löschen"); }
                             }
                         }
                         if !used: HorizontalLayout {
@@ -232,7 +232,7 @@ export component Studio inherits Rectangle {
                             spacing: 6px;
                             opacity: i <= Ui.st-saved.length ? 1 : 0.4;
                             VerticalLayout { alignment: center; Icon { d: Icons.plus; size: 14px; tint: Theme.mist; } }
-                            Text { text: i <= Ui.st-saved.length ? "Speichern" : "Frei"; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                            Text { text: i <= Ui.st-saved.length ? @tr("Speichern") : @tr("Frei"); color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
                         }
                     }
                 }
@@ -252,7 +252,7 @@ export component Studio inherits Rectangle {
                 height: self.preferred-height;
                 spacing: 8px;
                 alignment: start;
-                FormLabel { text: "Vorschau"; }
+                FormLabel { text: @tr("Vorschau"); }
                 Rectangle {
                     height: 96px;
                     border-radius: 16px;
@@ -271,15 +271,15 @@ export component Studio inherits Rectangle {
                         border-color: Ui.st-bubble-accent;
                         drop-shadow-blur: 14px;
                         drop-shadow-color: Ui.st-bubble-accent.with-alpha(0.45);
-                        bl := Text { text: name == "" ? "Eigener Status" : name; color: Ui.st-bubble-fg; font-size: 13.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                        bl := Text { text: name == "" ? @tr("Eigener Status") : name; color: Ui.st-bubble-fg; font-size: 13.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
                     }
                 }
                 HorizontalLayout {
                     spacing: 8px;
-                    Tool { icon: Icons.chevron-left; tip: "Vorheriges Bild"; clicked => { Ui.studio-step(-1); } }
+                    Tool { icon: Icons.chevron-left; tip: @tr("Vorheriges Bild"); clicked => { Ui.studio-step(-1); } }
                     Tool { icon: Ui.st-playing && Ui.st-thumbs.length > 1 ? Icons.pause : Icons.play; on: true; enabled: Ui.st-thumbs.length > 1; clicked => { Ui.studio-play(); } }
-                    Tool { icon: Icons.chevron-right; tip: "Nächstes Bild"; clicked => { Ui.studio-step(1); } }
-                    Text { text: Ui.st-thumbs.length < 2 ? "Fester Punkt" : "Bild " + (Ui.st-current + 1) + " / " + Ui.st-thumbs.length; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                    Tool { icon: Icons.chevron-right; tip: @tr("Nächstes Bild"); clicked => { Ui.studio-step(1); } }
+                    Text { text: Ui.st-thumbs.length < 2 ? @tr("Fester Punkt") : @tr("Bild ") + (Ui.st-current + 1) + " / " + Ui.st-thumbs.length; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
                 }
                 HorizontalLayout {
                     spacing: 16px;
@@ -301,11 +301,11 @@ export component Studio inherits Rectangle {
                         }
                     }
                 }
-                FormLabel { text: "Tempo: " + Ui.st-fps + " Bilder pro Sekunde"; }
+                FormLabel { text: @tr("Tempo: ") + Ui.st-fps + @tr(" Bilder pro Sekunde"); }
                 Slider { width: 260px; value: (Ui.st-fps - 1) / 29; changed-value(v) => { Ui.studio-fps(Math.round(v * 29) + 1); } }
-                FormLabel { text: "Name deines Status"; }
-                Input { placeholder: "z. B. Im Flow"; text <=> name; edited(t) => { Ui.studio-name(t); } }
-                FormLabel { text: "Hover-Bubble"; }
+                FormLabel { text: @tr("Name deines Status"); }
+                Input { placeholder: @tr("z. B. Im Flow"); text <=> name; edited(t) => { Ui.studio-name(t); } }
+                FormLabel { text: @tr("Hover-Bubble"); }
                 Rectangle {
                     property <length> w: (self.width - 12px) / 3;
                     height: 66px;
@@ -321,7 +321,7 @@ export component Studio inherits Rectangle {
                         TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-bubble(i); } }
                     }
                 }
-                FormLabel { text: "Vorlagen"; }
+                FormLabel { text: @tr("Vorlagen"); }
                 Rectangle {
                     property <length> w: (self.width - 12px) / 3;
                     height: Math.ceil(presets.length / 3) * 60px - 6px;
@@ -353,10 +353,10 @@ export component Studio inherits Rectangle {
         HorizontalLayout {
             padding-top: 16px;
             spacing: 10px;
-            Text { text: Ui.st-thumbs.length + " / 60 Bilder"; color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+            Text { text: Ui.st-thumbs.length + @tr(" / 60 Bilder"); color: Theme.mist; font-size: 13px; vertical-alignment: center; }
             Rectangle { horizontal-stretch: 1; }
-            Btn { kind: "ghost"; text: "Abbrechen"; clicked => { Ui.overlay = ""; } }
-            Btn { text: "Speichern und tragen"; clicked => { Ui.studio-save(); } }
+            Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { Ui.overlay = ""; } }
+            Btn { text: @tr("Speichern und tragen"); clicked => { Ui.studio-save(); } }
         }
     }
 

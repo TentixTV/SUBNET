@@ -26,7 +26,7 @@ export component UpdateScreen inherits Rectangle {
         Rectangle { height: 26px; }
         Text {
             horizontal-alignment: center;
-            text: root.state == "error" ? "Update fehlgeschlagen" : root.state == "restart" ? "SUBNET startet neu" : "SUBNET wird aktualisiert";
+            text: root.state == "error" ? @tr("Update fehlgeschlagen") : root.state == "restart" ? @tr("SUBNET startet neu") : @tr("SUBNET wird aktualisiert");
             font-family: Theme.display;
             font-size: 22px;
             font-weight: 700;
@@ -73,7 +73,7 @@ export component UpdateScreen inherits Rectangle {
                 height: 38px;
                 border-radius: 10px;
                 background: ta.has-hover ? Theme.hover : Theme.raised;
-                Text { text: "Trotzdem starten"; font-family: Theme.body; font-size: 14px; font-weight: 600; color: Theme.starlight; }
+                Text { text: @tr("Trotzdem starten"); font-family: Theme.body; font-size: 14px; font-weight: 600; color: Theme.starlight; }
                 ta := TouchArea { mouse-cursor: pointer; clicked => { root.skip(); } }
             }
         }

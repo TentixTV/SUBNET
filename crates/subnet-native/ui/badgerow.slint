@@ -126,8 +126,8 @@ export component BadgeOverview inherits Rectangle {
         drop-shadow-color: #000000b0;
         clip: true;
         TouchArea { }
-        Text { x: 24px; y: 20px; text: items.length > 0 ? "Abzeichen von " + items[0].owner : "Abzeichen"; color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 800; }
-        Text { x: 24px; y: 46px; text: items.length + (items.length == 1 ? " Abzeichen" : " Abzeichen") + ", fahr über eines für mehr."; color: Theme.mist; font-size: 13px; }
+        Text { x: 24px; y: 20px; text: items.length > 0 ? @tr("Abzeichen von ") + items[0].owner : @tr("Abzeichen"); color: Theme.starlight; font-family: Theme.display; font-size: 19px; font-weight: 800; }
+        Text { x: 24px; y: 46px; text: items.length + (items.length == 1 ? @tr(" Abzeichen") : @tr(" Abzeichen")) + @tr(", fahr über eines für mehr."); color: Theme.mist; font-size: 13px; }
         Rectangle {
             x: parent.width - 42px; y: 16px; width: 28px; height: 28px; border-radius: 8px;
             background: cx.has-hover ? Theme.hover : transparent;
@@ -273,7 +273,7 @@ export component BadgeTip inherits Rectangle {
                 }
             }
             if !big: Rectangle { height: 4px; }
-            if Ui.tip.kicker != "" || swimmer: Text { text: swimmer ? "Nur einmal vergeben" : Ui.tip.kicker; color: big ? #ffffffc8 : Theme.mist; font-size: 12px; font-weight: big ? 600 : 400; horizontal-alignment: center; }
+            if Ui.tip.kicker != "" || swimmer: Text { text: swimmer ? @tr("Nur einmal vergeben") : Ui.tip.kicker; color: big ? #ffffffc8 : Theme.mist; font-size: 12px; font-weight: big ? 600 : 400; horizontal-alignment: center; }
             Text {
                 text: big ? Ui.tip.name.to-uppercase() : Ui.tip.name;
                 color: white; font-family: Theme.display; font-weight: big ? 900 : 800;
@@ -287,7 +287,7 @@ export component BadgeTip inherits Rectangle {
             if swimmer && Ui.tip.owner != "": HorizontalLayout {
                 alignment: center;
                 spacing: 7px;
-                Text { text: "Gehört"; color: #ffffffe0; font-size: 13px; vertical-alignment: center; }
+                Text { text: @tr("Gehört"); color: #ffffffe0; font-size: 13px; vertical-alignment: center; }
                 Rectangle {
                     width: min(150px, own.preferred-width + 22px);
                     height: 26px;

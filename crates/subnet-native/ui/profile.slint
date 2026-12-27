@@ -93,13 +93,13 @@ export component StatusPage inherits VerticalLayout {
             VerticalLayout {
                 spacing: 8px;
                 alignment: center;
-                Text { text: "Dein fünfter Status"; font-family: Theme.display; font-size: 19px; font-weight: 600; color: Theme.starlight; }
-                Text { text: "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Text { text: @tr("Dein fünfter Status"); font-family: Theme.display; font-size: 19px; font-weight: 600; color: Theme.starlight; }
+                Text { text: @tr("Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."); color: Theme.mist; font-size: 14px; wrap: word-wrap; }
                 HorizontalLayout {
                     alignment: start;
                     spacing: 10px;
-                    Btn { icon: Icons.palette; text: Ui.has-design ? "Im Studio bearbeiten" : "Status-Studio öffnen"; clicked => { Ui.overlay = "studio"; } }
-                    if Ui.has-design && Ui.presence != "custom": Btn { kind: "ghost"; text: "Jetzt tragen"; clicked => { Ui.studio-wear(); } }
+                    Btn { icon: Icons.palette; text: Ui.has-design ? @tr("Im Studio bearbeiten") : @tr("Status-Studio öffnen"); clicked => { Ui.overlay = "studio"; } }
+                    if Ui.has-design && Ui.presence != "custom": Btn { kind: "ghost"; text: @tr("Jetzt tragen"); clicked => { Ui.studio-wear(); } }
                 }
                 if Ui.st-saved.length > 0: HorizontalLayout {
                     alignment: start;
@@ -112,11 +112,11 @@ export component StatusPage inherits VerticalLayout {
                         border-width: 1px;
                         border-color: Theme.line;
                         Rectangle { x: 6px; width: 24px; height: 24px; border-radius: 12px; clip: true; Image { width: parent.width; height: parent.height; source: img; image-rendering: pixelated; } }
-                        sn := Text { x: 36px; height: parent.height; text: Ui.st-saved-names[i] == "" ? "Ohne Namen" : Ui.st-saved-names[i]; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                        sn := Text { x: 36px; height: parent.height; text: Ui.st-saved-names[i] == "" ? @tr("Ohne Namen") : Ui.st-saved-names[i]; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                         sw := TouchArea { mouse-cursor: pointer; clicked => { Ui.studio-wear-saved(i); } }
                     }
                 }
-                Text { text: "Aktuell: " + Ui.presence-label; color: Theme.mist-dim; font-size: 12.5px; }
+                Text { text: @tr("Aktuell: ") + Ui.presence-label; color: Theme.mist-dim; font-size: 12.5px; }
             }
         }
     }
@@ -129,7 +129,7 @@ component PreviewCard inherits VerticalLayout {
     width: 340px;
     spacing: 8px;
     alignment: start;
-    FormLabel { text: "Vorschau"; }
+    FormLabel { text: @tr("Vorschau"); }
     if fiber: Rectangle { height: 40px; }
     Rectangle {
     height: 600px;
@@ -180,38 +180,38 @@ export component ProfilePage inherits Rectangle {
             if root.narrow: PreviewCard { }
             if root.narrow: Rectangle { height: 20px; }
             Section {
-                sid: "p-name"; first: true; title: "Name & Pronomen";
-                FormLabel { text: "Anzeigename"; }
+                sid: "p-name"; first: true; title: @tr("Name & Pronomen");
+                FormLabel { text: @tr("Anzeigename"); }
                 Rectangle { height: 6px; }
                 Input { text <=> Ui.d-name; }
                 Rectangle { height: 14px; }
-                FormLabel { text: "Pronomen"; }
+                FormLabel { text: @tr("Pronomen"); }
                 Rectangle { height: 6px; }
-                Input { placeholder: "z. B. sie/ihr, er/ihm, they/them"; text <=> Ui.d-pronouns; }
+                Input { placeholder: @tr("z. B. sie/ihr, er/ihm, they/them"); text <=> Ui.d-pronouns; }
                 Rectangle { height: 6px; }
-                Text { text: "Steht mit einem Punkt neben deinem Namen."; color: Theme.mist-dim; font-size: 12.5px; }
+                Text { text: @tr("Steht mit einem Punkt neben deinem Namen."); color: Theme.mist-dim; font-size: 12.5px; }
             }
             Section {
-                sid: "p-pics"; prev: "p-name"; title: "Profilbild & Banner";
-                hint: "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still.";
+                sid: "p-pics"; prev: "p-name"; title: @tr("Profilbild & Banner");
+                hint: @tr("Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still.");
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
-                    Btn { width: self.min-width; icon: Icons.upload; text: "Profilbild wählen"; clicked => { Ui.draft-pick("avatar"); } }
-                    Btn { width: self.min-width; kind: "ghost"; icon: Icons.image; text: "Banner wählen"; clicked => { Ui.draft-pick("banner"); } }
+                    Btn { width: self.min-width; icon: Icons.upload; text: @tr("Profilbild wählen"); clicked => { Ui.draft-pick("avatar"); } }
+                    Btn { width: self.min-width; kind: "ghost"; icon: Icons.image; text: @tr("Banner wählen"); clicked => { Ui.draft-pick("banner"); } }
                 }
                 if Ui.d-has-avatar || Ui.d-has-banner: Rectangle { height: 10px; }
                 // a row of its own: four buttons side by side pushed the preview off the window
                 if Ui.d-has-avatar || Ui.d-has-banner: HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
-                    if Ui.d-has-avatar: Btn { width: self.min-width; kind: "ghost"; text: "Bild entfernen"; clicked => { Ui.draft-clear("avatar"); } }
-                    if Ui.d-has-banner: Btn { width: self.min-width; kind: "ghost"; text: "Banner entfernen"; clicked => { Ui.draft-clear("banner"); } }
+                    if Ui.d-has-avatar: Btn { width: self.min-width; kind: "ghost"; text: @tr("Bild entfernen"); clicked => { Ui.draft-clear("avatar"); } }
+                    if Ui.d-has-banner: Btn { width: self.min-width; kind: "ghost"; text: @tr("Banner entfernen"); clicked => { Ui.draft-clear("banner"); } }
                 }
             }
             Section {
-                sid: "p-color"; prev: "p-pics"; title: "Profilfarbe";
-                hint: "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil.";
+                sid: "p-color"; prev: "p-pics"; title: @tr("Profilfarbe");
+                hint: @tr("Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil.");
                 HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
@@ -245,7 +245,7 @@ export component ProfilePage inherits Rectangle {
                         Rectangle { x: Ui.d-grad ? 20px : 2px; y: 2px; width: 18px; height: 18px; border-radius: 9px; background: white; animate x { duration: 160ms; easing: ease-out; } }
                         TouchArea { mouse-cursor: pointer; clicked => { Ui.d-grad = !Ui.d-grad; if Ui.d-grad && Ui.d-accent2 == Ui.d-accent { Ui.d-accent2 = Ui.d-accent.darker(45%); } } }
                     }
-                    Text { text: "Verlauf mit zweiter Farbe"; color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                    Text { text: @tr("Verlauf mit zweiter Farbe"); color: Theme.starlight; font-size: 14px; font-weight: 700; vertical-alignment: center; }
                 }
                 if Ui.d-grad: Rectangle { height: 10px; }
                 if Ui.d-grad: HorizontalLayout {
@@ -272,8 +272,8 @@ export component ProfilePage inherits Rectangle {
                 }
             }
             Section {
-                sid: "p-font"; prev: "p-color"; title: "Anzeigename-Stil";
-                hint: "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste.";
+                sid: "p-font"; prev: "p-color"; title: @tr("Anzeigename-Stil");
+                hint: @tr("Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste.");
                 Rectangle {
                     height: 158px;
                     border-radius: 16px;
@@ -301,8 +301,8 @@ export component ProfilePage inherits Rectangle {
                         x: 16px; y: 110px; width: parent.width - 32px; height: 38px;
                         spacing: 8px;
                         for part in [
-                            (Ui.d-font == "" ? "Standard" : Ui.d-font == "manrope" ? "Klar" : Ui.d-font == "bebas" ? "Plakat" : Ui.d-font == "orbitron" ? "Orbit" : Ui.d-font == "righteous" ? "Retro" : Ui.d-font == "bungee" ? "Block" : Ui.d-font == "monoton" ? "Neon" : Ui.d-font == "pixel" ? "8-Bit" : Ui.d-font == "terminal" ? "Terminal" : Ui.d-font == "glitch" ? "Glitch" : Ui.d-font == "pacifico" ? "Welle" : "Handschrift"),
-                            (Ui.d-fx == "" ? "Solid" : Ui.d-fx == "gradient" ? "Verlauf" : Ui.d-fx == "neon" ? "Neon" : Ui.d-fx == "toon" ? "Toon" : Ui.d-fx == "pop" ? "Pop" : Ui.d-fx == "gummy" ? "Gummy" : "Prism"),
+                            (Ui.d-font == "" ? @tr("Standard") : Ui.d-font == "manrope" ? @tr("Klar") : Ui.d-font == "bebas" ? @tr("Plakat") : Ui.d-font == "orbitron" ? "Orbit" : Ui.d-font == "righteous" ? "Retro" : Ui.d-font == "bungee" ? "Block" : Ui.d-font == "monoton" ? "Neon" : Ui.d-font == "pixel" ? "8-Bit" : Ui.d-font == "terminal" ? "Terminal" : Ui.d-font == "glitch" ? "Glitch" : Ui.d-font == "pacifico" ? @tr("Welle") : @tr("Handschrift")),
+                            (Ui.d-fx == "" ? "Solid" : Ui.d-fx == "gradient" ? @tr("Verlauf") : Ui.d-fx == "neon" ? "Neon" : Ui.d-fx == "toon" ? "Toon" : Ui.d-fx == "pop" ? "Pop" : Ui.d-fx == "gummy" ? "Gummy" : "Prism"),
                         ]: VerticalLayout {
                             alignment: center;
                             Rectangle {
@@ -312,18 +312,18 @@ export component ProfilePage inherits Rectangle {
                         }
                         VerticalLayout { alignment: center; FiberPill { } }
                         Rectangle { horizontal-stretch: 1; }
-                        Btn { width: self.min-width; icon: Icons.palette; text: "Stil ändern"; clicked => { Ui.ns-open = true; } }
+                        Btn { width: self.min-width; icon: Icons.palette; text: @tr("Stil ändern"); clicked => { Ui.ns-open = true; } }
                     }
                 }
             }
             Section {
                 sid: "p-status"; prev: "p-font"; title: "Status";
-                hint: "Erscheint als Sprechblase neben deinem Profilbild.";
-                Input { placeholder: "Woran arbeitest du gerade?"; text <=> Ui.d-status; }
+                hint: @tr("Erscheint als Sprechblase neben deinem Profilbild.");
+                Input { placeholder: @tr("Woran arbeitest du gerade?"); text <=> Ui.d-status; }
             }
             Section {
-                sid: "p-bio"; prev: "p-status"; title: "Über mich";
-                hint: "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen.";
+                sid: "p-bio"; prev: "p-status"; title: @tr("Über mich");
+                hint: @tr("Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen.");
                 HorizontalLayout {
                     spacing: 2px;
                     alignment: start;
@@ -334,7 +334,7 @@ export component ProfilePage inherits Rectangle {
                     BioTool { label: "Link"; clicked => { Ui.d-bio += "[Text](https://)"; } }
                     if Ui.emoji-packs.length > 0: BioTool { label: "Emote"; clicked => { emote-open = !emote-open; } }
                     Rectangle { horizontal-stretch: 1; }
-                    Text { text: (1000 - Ui.d-bio.character-count) + " übrig"; color: Ui.d-bio.character-count > 1000 ? Theme.danger : Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+                    Text { text: (1000 - Ui.d-bio.character-count) + @tr(" übrig"); color: Ui.d-bio.character-count > 1000 ? Theme.danger : Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
                 }
                 if emote-open: Rectangle {
                     height: min(200px, el.preferred-height + 16px);
@@ -367,7 +367,7 @@ export component ProfilePage inherits Rectangle {
                     background: Theme.rail;
                     border-width: 1px;
                     border-color: bio.has-focus ? Theme.orbit : Theme.line;
-                    if Ui.d-bio == "": Text { x: 12px; y: 12px; text: "Ein paar Worte über dich"; color: Theme.mist-dim; font-size: 15px; }
+                    if Ui.d-bio == "": Text { x: 12px; y: 12px; text: @tr("Ein paar Worte über dich"); color: Theme.mist-dim; font-size: 15px; }
                     Flickable {
                         x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 20px;
                         content-height: max(self.height, bio.preferred-height);
@@ -383,8 +383,8 @@ export component ProfilePage inherits Rectangle {
                 if Ui.d-error != "": Text { text: Ui.d-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
             }
             Section {
-                sid: "p-board"; prev: "p-bio"; title: "Deine Spiele";
-                hint: "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele.";
+                sid: "p-board"; prev: "p-bio"; title: @tr("Deine Spiele");
+                hint: @tr("Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele.");
                 // what you picked
                 if Ui.d-games.length > 0: Rectangle {
                     property <int> cols: max(2, floor((self.width + 10px) / 190px));
@@ -398,8 +398,8 @@ export component ProfilePage inherits Rectangle {
                     }
                 }
                 if Ui.d-games.length > 0: Rectangle { height: 14px; }
-                Input { icon: Icons.search; placeholder: "Spiel suchen, zum Beispiel Minecraft"; edited(t) => { Ui.game-search(t); } }
-                if Ui.game-searching: Text { text: "Suche auf Steam …"; color: Theme.mist; font-size: 12.5px; }
+                Input { icon: Icons.search; placeholder: @tr("Spiel suchen, zum Beispiel Minecraft"); edited(t) => { Ui.game-search(t); } }
+                if Ui.game-searching: Text { text: @tr("Suche auf Steam …"); color: Theme.mist; font-size: 12.5px; }
                 if Ui.game-results.length > 0: Rectangle { height: 10px; }
                 if Ui.game-results.length > 0: Rectangle {
                     property <int> cols: max(2, floor((self.width + 10px) / 170px));
@@ -414,8 +414,8 @@ export component ProfilePage inherits Rectangle {
                 }
             }
             Section {
-                sid: "p-studio"; prev: "p-board"; title: "Status-Studio";
-                hint: "Zeichne dir deinen eigenen fünften Status.";
+                sid: "p-studio"; prev: "p-board"; title: @tr("Status-Studio");
+                hint: @tr("Zeichne dir deinen eigenen fünften Status.");
                 StatusPage { }
             }
         }

@@ -7,6 +7,7 @@
 //! that makes it sixteen times finer (older versions leave that out), 'A' the same at 16 kHz from older
 //! versions, 'V' + a JPEG of the camera, 'S' + two bytes (microphone on, camera on).
 
+use crate::lang::tr;
 use std::{
     collections::VecDeque,
     sync::{
@@ -243,7 +244,7 @@ impl Call {
             return Ok(());
         }
         if !screen::available() {
-            return Err("Bildschirm übertragen geht bisher nur unter Windows.".into());
+            return Err(tr("Bildschirm übertragen geht bisher nur unter Windows.").into());
         }
         self.cam = None;
         let stop = Arc::new(AtomicBool::new(false));

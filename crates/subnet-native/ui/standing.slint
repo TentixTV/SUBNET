@@ -4,7 +4,7 @@ import { Icons, Icon } from "icons.slint";
 // The five steps of an account's standing, from good to banned.
 export global Standing {
     public pure function label(s: int) -> string {
-        s >= 5 ? "in Ordnung" : s == 4 ? "eingeschränkt" : s == 3 ? "sehr eingeschränkt" : s == 2 ? "gefährdet" : "gesperrt"
+        s >= 5 ? @tr("in Ordnung") : s == 4 ? @tr("eingeschränkt") : s == 3 ? @tr("sehr eingeschränkt") : s == 2 ? @tr("gefährdet") : "gesperrt"
     }
     public pure function tone(s: int) -> color {
         s >= 5 ? #3ddc97 : s == 4 ? #ffd25e : s == 3 ? #ffa24d : s == 2 ? #ff6b5e : #ff3d6e
@@ -18,7 +18,7 @@ export component StandingTrack inherits Rectangle {
     in property <bool> small;
     property <int> at: 5 - max(1, min(5, standing));
     property <color> tone: Standing.tone(standing);
-    property <[string]> names: ["Alles in Ordnung", "Eingeschränkt", "Sehr eingeschränkt", "Gefährdet", "Gesperrt"];
+    property <[string]> names: [@tr("Alles in Ordnung"), @tr("Eingeschränkt"), @tr("Sehr eingeschränkt"), @tr("Gefährdet"), @tr("Gesperrt")];
     property <length> dot: small ? 16px : 24px;
     property <float> pulse: Theme.calm ? 0 : 0.5 + 0.5 * Math.sin(animation-tick() / 1ms * 0.2deg);
     height: small ? 22px : 64px;

@@ -25,12 +25,14 @@ mod camera;
 mod call;
 mod updater;
 mod intro;
+mod lang;
 mod crystal;
 #[cfg(windows)]
 mod film;
 mod net;
 mod mail;
 mod teamcodes;
+use crate::lang::tr;
 use subnet_core::groups;
 mod emoji;
 mod activity;
@@ -212,31 +214,31 @@ fn switch_to(ui: &AppWindow, app: &mut App, acc: Account) {
     g.set_is_founder(false);
     g.set_staff(false);
     sign_in(ui, app, acc, true);
-    g.set_toast(format!("Du bist jetzt als {name} angemeldet.").into());
+    g.set_toast(crate::lang::say(format!("Du bist jetzt als {name} angemeldet.")).into());
 }
 
 fn auth_error(code: &str) -> &'static str {
     match code {
-        "username_invalid" => "Der Benutzername braucht 3 bis 24 Zeichen: Buchstaben, Zahlen, Punkt, Strich oder Unterstrich.",
-        "username_taken" => "Diesen Benutzernamen gibt es auf diesem PC schon.",
-        "display_name_invalid" => "Der Anzeigename darf höchstens 32 Zeichen haben.",
-        "password_too_short" => "Das Passwort braucht mindestens 8 Zeichen.",
-        "invalid_credentials" => "Benutzername oder Passwort stimmen nicht.",
-        "email_invalid" => "Das sieht nicht nach einer E-Mail-Adresse aus, z. B. du@beispiel.de.",
-        "email_taken" => "Diese E-Mail-Adresse gehört auf diesem PC schon zu einem Konto.",
-        _ => "Das hat nicht geklappt. Versuch es noch einmal.",
+        "username_invalid" => tr("Der Benutzername braucht 3 bis 24 Zeichen: Buchstaben, Zahlen, Punkt, Strich oder Unterstrich."),
+        "username_taken" => tr("Diesen Benutzernamen gibt es auf diesem PC schon."),
+        "display_name_invalid" => tr("Der Anzeigename darf höchstens 32 Zeichen haben."),
+        "password_too_short" => tr("Das Passwort braucht mindestens 8 Zeichen."),
+        "invalid_credentials" => tr("Benutzername oder Passwort stimmen nicht."),
+        "email_invalid" => tr("Das sieht nicht nach einer E-Mail-Adresse aus, z. B. du@beispiel.de."),
+        "email_taken" => tr("Diese E-Mail-Adresse gehört auf diesem PC schon zu einem Konto."),
+        _ => tr("Das hat nicht geklappt. Versuch es noch einmal."),
     }
 }
 
 fn data_error(code: &str) -> &'static str {
     match code {
-        "invalid_name" => "Der Name braucht 1 bis 48 Zeichen.",
-        "invalid_bio" => "Die Bio darf höchstens 1000 Zeichen haben.",
-        "invalid_pronouns" => "Pronomen dürfen höchstens 40 Zeichen haben.",
-        "invalid_status_text" => "Der Statustext darf höchstens 64 Zeichen haben.",
-        "invalid_content" => "Nachrichten dürfen höchstens 4000 Zeichen haben.",
-        "not_found" => "Das gibt es nicht mehr.",
-        _ => "Das hat nicht geklappt. Versuch es noch einmal.",
+        "invalid_name" => tr("Der Name braucht 1 bis 48 Zeichen."),
+        "invalid_bio" => tr("Die Bio darf höchstens 1000 Zeichen haben."),
+        "invalid_pronouns" => tr("Pronomen dürfen höchstens 40 Zeichen haben."),
+        "invalid_status_text" => tr("Der Statustext darf höchstens 64 Zeichen haben."),
+        "invalid_content" => tr("Nachrichten dürfen höchstens 4000 Zeichen haben."),
+        "not_found" => tr("Das gibt es nicht mehr."),
+        _ => tr("Das hat nicht geklappt. Versuch es noch einmal."),
     }
 }
 
@@ -506,16 +508,16 @@ thread_local! {
 /// The link to share for a server; a network invite is made in the background the first time.
 fn invite_link(ui: &AppWindow, app: &App, server: &userdata::Server) -> String {
     if !server.net {
-        return "Der Server geht gerade online. Gleich gibt es hier einen Link.".into();
+        return tr("Der Server geht gerade online. Gleich gibt es hier einen Link.").into();
     }
     if let Some(l) = INVITES.with(|i| i.borrow().get(&server.id).cloned()) {
         return l;
     }
     let (Some(me), gid) = (app.me.as_ref().map(|m| m.id.clone()), server.id.clone()) else { return String::new() };
     let (Some(token), Some(key)) = (net::token(&app.dir, &me), netguild::key(&app.dir, &me, &gid)) else {
-        return "Dein Schlüssel für diesen Server kommt noch. Gleich gibt es hier einen Link.".into();
+        return tr("Dein Schlüssel für diesen Server kommt noch. Gleich gibt es hier einen Link.").into();
     };
-    INVITES.with(|i| i.borrow_mut().insert(gid.clone(), "Link wird erstellt …".into()));
+    INVITES.with(|i| i.borrow_mut().insert(gid.clone(), tr("Link wird erstellt …").into()));
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let r = netguild::invite(&token, &gid, 0, 0);
@@ -540,7 +542,7 @@ fn invite_link(ui: &AppWindow, app: &App, server: &userdata::Server) -> String {
             }
         });
     });
-    "Link wird erstellt …".into()
+    tr("Link wird erstellt …").into()
 }
 
 thread_local! {
@@ -711,7 +713,7 @@ pub fn member_since(ts: u64) -> String {
     use chrono::{Datelike, TimeZone};
     const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     match chrono::Local.timestamp_opt(ts as i64, 0).single() {
-        Some(d) => format!("{}. {} {}", d.day(), MONTHS[d.month0() as usize], d.year()),
+        Some(d) => format!("{}{} {} {}", d.day(), if lang::english() { "" } else { "." }, tr(MONTHS[d.month0() as usize]), d.year()),
         None => String::new(),
     }
 }
@@ -857,9 +859,9 @@ fn draft_pictures(ui: &AppWindow, app: &App) {
 
 fn media_error(code: &str) -> &'static str {
     match code {
-        "too_large" => "Das Bild ist größer als 10 MB.",
-        "unsupported_type" => "Das Format geht nicht. Nimm PNG, JPG, WEBP oder GIF.",
-        _ => "Das Bild konnte nicht gespeichert werden.",
+        "too_large" => tr("Das Bild ist größer als 10 MB."),
+        "unsupported_type" => tr("Das Format geht nicht. Nimm PNG, JPG, WEBP oder GIF."),
+        _ => tr("Das Bild konnte nicht gespeichert werden."),
     }
 }
 
@@ -913,6 +915,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
         ui.set_signed_in(false);
         return;
     };
+    apply_language(ui, app);
     // old servers: the fixed text and voice groups become categories
     if app.data().is_some_and(|d| d.servers.iter().any(|s| !s.categorized)) {
         let _ = app.update(|d, _| {
@@ -978,7 +981,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
         .map(|b| {
             let holder = HOLDERS.with(|h| h.borrow().iter().find(|(badge, _)| badge == b.id).map(|(_, f)| (f.id.clone(), f.display_name.clone())));
             BadgeItem {
-                id: b.id.into(), name: b.name.into(), desc: b.desc.into(), how: b.how.into(), rarity: b.rarity.into(), owned: mine.contains(&b.id),
+                id: b.id.into(), name: tr(b.name).into(), desc: tr(b.desc).into(), how: tr(b.how).into(), rarity: b.rarity.into(), owned: mine.contains(&b.id),
                 holder: holder.as_ref().map(|h| h.1.clone()).unwrap_or_default().into(),
                 holder_id: holder.map(|h| h.0).unwrap_or_default().into(),
                 count: BADGE_COUNTS.with(|c| c.borrow().iter().find(|(id, _)| id == b.id).map(|(_, n)| *n as i32).unwrap_or(-1)),
@@ -998,7 +1001,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
             app.worn_shown = usize::MAX;
             g.set_has_design(true);
             g.set_custom_dot(app.worn[0].clone());
-            g.set_st_name_worn(if d.name.is_empty() { "Eigener Status".into() } else { d.name.clone().into() });
+            g.set_st_name_worn(if d.name.is_empty() { tr("Eigener Status").into() } else { d.name.clone().into() });
         }
         _ => {
             app.worn.clear();
@@ -1025,9 +1028,9 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
     g.set_link_protection(data.settings.link_protection);
     g.set_spam_filter_label(
         match data.settings.spam_filter.as_str() {
-            "all" => "alle Nachrichten",
+            "all" => tr("alle Nachrichten"),
             "off" => "aus",
-            _ => "Nachrichten von Fremden",
+            _ => tr("Nachrichten von Fremden"),
         }
         .into(),
     );
@@ -1177,9 +1180,9 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
             hidden,
             favorite: c.favorite,
             pinned: c.pinned,
-            notify: match c.notify.as_str() { "mentions" => "Nur @Erwähnungen", "none" => "Nichts", _ => "Alle Nachrichten" }.into(),
+            notify: match c.notify.as_str() { "mentions" => tr("Nur @Erwähnungen"), "none" => tr("Nichts"), _ => tr("Alle Nachrichten") }.into(),
             people: if c.kind == ChannelKind::Voice { model(voice_people(app, &data, &me.id, &server.id, &c.id)) } else { Default::default() },
-            mute_label: if c.is_muted(now) && c.muted_until > 0 { format!("Stumm bis {}", chrono::DateTime::from_timestamp(c.muted_until as i64, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default()) } else if c.is_muted(now) { "Stumm, bis du es wieder einschaltest".into() } else { String::new() }.into(),
+            mute_label: if c.is_muted(now) && c.muted_until > 0 { crate::lang::say(format!("Stumm bis {}", chrono::DateTime::from_timestamp(c.muted_until as i64, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default())) } else if c.is_muted(now) { tr("Stumm, bis du es wieder einschaltest").into() } else { String::new() }.into(),
             ..Default::default()
         };
         // channels without a category first, then each category with its own
@@ -1191,7 +1194,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
         let mut channels: Vec<ChannelItem> = Vec::new();
         if !favs.is_empty() {
             let folded = app.collapsed.contains("fav");
-            channels.push(ChannelItem { id: "fav".into(), name: "Favoriten".into(), head: true, collapsed: folded, ..Default::default() });
+            channels.push(ChannelItem { id: "fav".into(), name: tr("Favoriten").into(), head: true, collapsed: folded, ..Default::default() });
             channels.extend(favs.iter().map(|c| row(c, folded && c.id != app.channel)));
         }
         channels.extend(seen.iter().filter(|c| !c.favorite && !known(&c.category)).map(|c| row(c, false)));
@@ -1215,7 +1218,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
             g.set_channel_voice(channel.kind == ChannelKind::Voice);
             let p = guild::in_channel(server, &me.id, channel);
             g.set_can_send(p & perm::SEND != 0);
-            g.set_send_lock("In diesem Kanal darfst du keine Nachrichten senden.".into());
+            g.set_send_lock(tr("In diesem Kanal darfst du keine Nachrichten senden.").into());
             g.set_messages(model(faces(app, &me, &data, view::messages(server, &channel.id, &me, &data))));
             attach_gifs(ui);
             let list = g.get_messages();
@@ -1235,8 +1238,8 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
 
     // Ctrl+K targets.
     let mut items = vec![
-        switch_item("Freunde", "Startseite", "friends", "", "", "friends"),
-        switch_item("Nachrichtenanfragen", "Startseite", "inbox", "", "", "requests"),
+        switch_item(tr("Freunde"), tr("Startseite"), "friends", "", "", "friends"),
+        switch_item(tr("Nachrichtenanfragen"), tr("Startseite"), "inbox", "", "", "requests"),
     ];
     for s in &data.servers {
         items.push(switch_item(&s.name, "Server", "globe", &s.id, "", ""));
@@ -1787,11 +1790,11 @@ fn redeem_online(ui: &AppWindow, app: &App, code: &str, badge_page: bool) {
     };
     let clean: String = code.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
     if clean.len() != 16 {
-        say(false, "Codes sehen so aus: XXXX-XXXX-XXXX-XXXX.".into());
+        say(false, tr("Codes sehen so aus: XXXX-XXXX-XXXX-XXXX.").into());
         return;
     }
     let Some(token) = app.me.as_ref().and_then(|m| net::token(&app.dir, &m.id)) else {
-        say(false, "Melde dich erst beim SUBNET-Server an.".into());
+        say(false, tr("Melde dich erst beim SUBNET-Server an.").into());
         return;
     };
     let w = ui.as_weak();
@@ -1817,7 +1820,7 @@ fn redeem_online(ui: &AppWindow, app: &App, code: &str, badge_page: bool) {
                     match out { Ok(Ok(m)) => (true, m), Ok(Err(e)) => (false, e.to_string()), Err(e) => (false, e) }
                 }
                 Err(net::NetError::Said(_, m)) => (false, m),
-                Err(_) => (false, "Der SUBNET-Server ist gerade nicht erreichbar.".to_string()),
+                Err(_) => (false, tr("Der SUBNET-Server ist gerade nicht erreichbar.").to_string()),
             };
             // from a card in the chat the answer has nowhere else to go
             if !ok && !badge_page && g.get_overlay().is_empty() {
@@ -1855,7 +1858,7 @@ fn sync_connections(ui: &AppWindow, token: &str) {
                     let g = ui.global::<Ui>();
                     if !g.get_connecting().is_empty() && n > before.len() {
                         g.set_connecting("".into());
-                        g.set_toast("Verknüpft".into());
+                        g.set_toast(tr("Verknüpft").into());
                     }
                 }
             }
@@ -2009,7 +2012,7 @@ fn rank_word(id: &str) -> &'static str {
 
 /// "90 Minuten", "36 Stunden", "10 Tage": the largest unit that fits without a rest.
 fn mins_label(m: i32) -> String {
-    let (n, one, many) = if m % 1440 == 0 { (m / 1440, "Tag", "Tage") } else if m % 60 == 0 { (m / 60, "Stunde", "Stunden") } else { (m, "Minute", "Minuten") };
+    let (n, one, many) = if m % 1440 == 0 { (m / 1440, tr("Tag"), tr("Tage")) } else if m % 60 == 0 { (m / 60, tr("Stunde"), tr("Stunden")) } else { (m, tr("Minute"), tr("Minuten")) };
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
@@ -2018,11 +2021,11 @@ fn notice(kind: &str, title: &str, detail: &str, badge: &str, tone: &str) -> Not
 }
 
 fn badge_notice(id: &str) -> NoticeItem {
-    let name = badges::BADGES.iter().find(|b| b.id == id).map(|b| b.name).unwrap_or("Abzeichen");
+    let name = badges::BADGES.iter().find(|b| b.id == id).map(|b| tr(b.name)).unwrap_or(tr("Abzeichen"));
     if id.starts_with("bughunter") {
-        notice("bug", &format!("Danke! {name}"), "Du hast einen Fehler gefunden und SUBNET besser gemacht. Das Abzeichen gehört jetzt dir.", id, "#2fae6a")
+        notice("bug", &crate::lang::say(format!("Danke! {name}")), tr("Du hast einen Fehler gefunden und SUBNET besser gemacht. Das Abzeichen gehört jetzt dir."), id, "#2fae6a")
     } else {
-        notice("badge", name, "Dir wurde ein neues Abzeichen gutgeschrieben. Es steht jetzt auf deinem Profil.", id, "#e2418a")
+        notice("badge", name, tr("Dir wurde ein neues Abzeichen gutgeschrieben. Es steht jetzt auf deinem Profil."), id, "#e2418a")
     }
 }
 
@@ -2059,16 +2062,16 @@ fn reveal(ui: &AppWindow, kind: &str, value: &serde_json::Value, from: &str) {
         }
         "item" => {
             let name = wallet::item(value["i"].as_str().unwrap_or("")).map(|i| i.name.to_string()).unwrap_or_default();
-            g.set_gift_detail("Liegt jetzt in deinem Inventar.".into());
+            g.set_gift_detail(tr("Liegt jetzt in deinem Inventar.").into());
             g.set_gift_name(name.into());
         }
         "badge" => NEWS.with(|n| n.borrow_mut().push(badge_notice(value["b"].as_str().unwrap_or("")))),
-        "fiber-lifetime" => NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", "Für immer, dazu 25 € SUBNET-Guthaben und 4 Uplinks.", "", "#7c4dff"))),
+        "fiber-lifetime" => NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", tr("Für immer, dazu 25 € SUBNET-Guthaben und 4 Uplinks."), "", "#7c4dff"))),
         "fiber" | "fiber-classic" | "uplink" => {
             let m = value["m"].as_u64().unwrap_or(1).clamp(1, 120);
             let name = match kind { "fiber" => "Fiber", "fiber-classic" => "Fiber Classic", _ => "Uplink" };
             let (k, tone) = if kind == "uplink" { ("uplinks", "#2f8fff") } else { ("fiber", "#7c4dff") };
-            NEWS.with(|n| n.borrow_mut().push(notice(k, &format!("{name}, {m} {}", if m == 1 { "Monat" } else { "Monate" }), "Dir wurde das gutgeschrieben. Es ist sofort aktiv.", "", tone)));
+            NEWS.with(|n| n.borrow_mut().push(notice(k, &format!("{name}, {m} {}", if m == 1 { tr("Monat") } else { tr("Monate") }), tr("Dir wurde das gutgeschrieben. Es ist sofort aktiv."), "", tone)));
         }
         _ => {}
     }
@@ -2104,7 +2107,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
                     g.set_my_standing(info.standing);
-                    g.set_my_muted(if info.muted_until > info.now { format!("bis {}", stamp_label(info.muted_until)).into() } else { "".into() });
+                    g.set_my_muted(if info.muted_until > info.now { crate::lang::say(format!("bis {}", stamp_label(info.muted_until))).into() } else { "".into() });
                     g.set_my_strikes(model(info.strikes.iter().map(|(reason, weight, at)| StrikeItem { id: "".into(), reason: reason.clone().into(), weight: *weight, when: stamp_label(*at).into() }).collect()));
                     // count on our own clock, moved by how far it is off the server's
                     let skew = info.now as i64 - subnet_core::account::now_secs() as i64;
@@ -2145,7 +2148,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                             let mark = format!("strike:{at}");
                             if !d.wallet.redeemed.contains(&mark) {
                                 if !first {
-                                    news.push(notice("warn", "Verwarnung", &format!("Grund: {reason}"), "", "#d9822b"));
+                                    news.push(notice("warn", tr("Verwarnung"), &crate::lang::say(format!("Grund: {reason}")), "", "#d9822b"));
                                 }
                                 d.wallet.redeemed.push(mark);
                             }
@@ -2153,9 +2156,9 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                         let old = d.wallet.redeemed.iter().find_map(|r| r.strip_prefix("stand:").and_then(|n| n.parse::<i32>().ok()));
                         if let Some(old) = old.filter(|o| *o != standing) {
                             if standing > old {
-                                news.push(notice("up", "Dein Kontostatus ist besser", &format!("Er steht jetzt bei {standing} von 5. Danke, dass du fair bleibst."), "", "#2fae6a"));
+                                news.push(notice("up", tr("Dein Kontostatus ist besser"), &crate::lang::say(format!("Er steht jetzt bei {standing} von 5. Danke, dass du fair bleibst.")), "", "#2fae6a"));
                             } else if !news.iter().any(|n| n.kind == "warn") && standing > 1 {
-                                news.push(notice("down", "Dein Kontostatus ist gesunken", &format!("Er steht jetzt bei {standing} von 5."), "", "#c23a5a"));
+                                news.push(notice("down", tr("Dein Kontostatus ist gesunken"), &crate::lang::say(format!("Er steht jetzt bei {standing} von 5.")), "", "#c23a5a"));
                             }
                         }
                         d.wallet.redeemed.retain(|r| !r.starts_with("stand:"));
@@ -2197,33 +2200,33 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                                         d.profile.banner_v = 0;
                                     }
                                 }
-                                NEWS.with(|n| n.borrow_mut().push(notice(if kind == "profile" { "profile" } else { "team" }, if kind == "profile" { "Profil geändert" } else { "Vom SUBNET-Team" }, &note, "", "#7c4dff")));
+                                NEWS.with(|n| n.borrow_mut().push(notice(if kind == "profile" { "profile" } else { "team" }, if kind == "profile" { tr("Profil geändert") } else { tr("Vom SUBNET-Team") }, &note, "", "#7c4dff")));
                                 continue;
                             }
                             if kind == "credit" || kind == "debit" {
                                 let cents = (*months as i64).min(10_000_000);
                                 if kind == "credit" {
                                     d.wallet.balance_cents += cents;
-                                    d.wallet.log("reward", &if note.is_empty() { "Gutschrift vom SUBNET-Team".to_string() } else { format!("Gutschrift vom SUBNET-Team: {note}") }, cents);
+                                    d.wallet.log("reward", &if note.is_empty() { tr("Gutschrift vom SUBNET-Team").to_string() } else { crate::lang::say(format!("Gutschrift vom SUBNET-Team: {note}")) }, cents);
                                     CREDITS.with(|c| c.borrow_mut().push((cents, note)));
                                 } else {
                                     let taken = cents.min(d.wallet.balance_cents.max(0));
                                     d.wallet.balance_cents -= taken;
-                                    d.wallet.log("purchase", &if note.is_empty() { "Abbuchung durch das SUBNET-Team".to_string() } else { format!("Abbuchung durch das SUBNET-Team: {note}") }, -taken);
+                                    d.wallet.log("purchase", &if note.is_empty() { tr("Abbuchung durch das SUBNET-Team").to_string() } else { crate::lang::say(format!("Abbuchung durch das SUBNET-Team: {note}")) }, -taken);
                                     let why = if note.is_empty() { String::new() } else { format!(" Grund: {note}") };
-                                    NEWS.with(|n| n.borrow_mut().push(notice("debit", &format!("−{}", wallet::euro(taken)), &format!("Das SUBNET-Team hat dir Guthaben abgezogen.{why}"), "", "#c23a5a")));
+                                    NEWS.with(|n| n.borrow_mut().push(notice("debit", &format!("−{}", wallet::euro(taken)), &crate::lang::say(format!("Das SUBNET-Team hat dir Guthaben abgezogen.{why}")), "", "#c23a5a")));
                                 }
                                 continue;
                             }
                             if kind == "fiber-lifetime" {
                                 wallet::grant_lifetime(&mut d.wallet);
-                                d.wallet.log("redeem", "Geschenk vom SUBNET-Team: Fiber Lifetime", 0);
-                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", "Dir wurde Fiber Lifetime gutgeschrieben, für immer. Vom SUBNET-Team.", "", "#7c4dff")));
+                                d.wallet.log("redeem", tr("Geschenk vom SUBNET-Team: Fiber Lifetime"), 0);
+                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", "Fiber Lifetime", tr("Dir wurde Fiber Lifetime gutgeschrieben, für immer. Vom SUBNET-Team."), "", "#7c4dff")));
                             } else {
                                 d.wallet.add_months("fiber", *months);
-                                let label = format!("{months} {}", if *months == 1 { "Monat" } else { "Monate" });
-                                d.wallet.log("redeem", &format!("Geschenk vom SUBNET-Team: Fiber, {label}"), 0);
-                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", &format!("Fiber, {label}"), "Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team.", "", "#7c4dff")));
+                                let label = format!("{months} {}", if *months == 1 { tr("Monat") } else { tr("Monate") });
+                                d.wallet.log("redeem", &crate::lang::say(format!("Geschenk vom SUBNET-Team: Fiber, {label}")), 0);
+                                NEWS.with(|n| n.borrow_mut().push(notice("fiber", &format!("Fiber, {label}"), tr("Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team."), "", "#7c4dff")));
                             }
                         }
                         Ok(before != (d.profile.server_badges.clone(), d.profile.bugs, d.wallet.subscriptions.len()))
@@ -2240,7 +2243,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     if let Some((cents, note)) = CREDITS.with(|c| c.borrow_mut().drain(..).reduce(|a, b| (a.0 + b.0, if b.1.is_empty() { a.1 } else { b.1 }))) {
                         refresh(&ui, &mut app);
                         let g = ui.global::<Ui>();
-                        g.set_scratch_from(if note.is_empty() { "Vom SUBNET-Team".into() } else { format!("Vom SUBNET-Team · {note}").into() });
+                        g.set_scratch_from(if note.is_empty() { tr("Vom SUBNET-Team").into() } else { crate::lang::say(format!("Vom SUBNET-Team · {note}")).into() });
                         g.set_scratch_amount(wallet::euro(cents).into());
                     }
                     show_news(&ui);
@@ -2384,7 +2387,7 @@ fn load_uplinks(ui: &AppWindow) {
                     g.set_uplinks(model(items));
                 }
                 Err(net::NetError::Said(_, m)) => { g.set_uplink_ok(false); g.set_uplink_msg(m.into()); }
-                Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
             }
         });
     });
@@ -2488,7 +2491,7 @@ fn check_reminders(ui: &AppWindow) {
             app.sound.play("message", s.sound_volume);
         }
     }
-    ui.global::<Ui>().set_toast(format!("Erinnerung: {first}").into());
+    ui.global::<Ui>().set_toast(crate::lang::say(format!("Erinnerung: {first}")).into());
 }
 
 fn update_username_wait(ui: &AppWindow) {
@@ -2498,7 +2501,7 @@ fn update_username_wait(ui: &AppWindow) {
         String::new()
     } else {
         let (d, h, m, s) = (left / 86_400, (left % 86_400) / 3600, (left % 3600) / 60, left % 60);
-        if d > 0 { format!("{d} {}, {h} Std.", if d == 1 { "Tag" } else { "Tage" }) } else { format!("{h:02}:{m:02}:{s:02}") }
+        if d > 0 { format!("{d} {}, {h} Std.", if d == 1 { tr("Tag") } else { tr("Tage") }) } else { format!("{h:02}:{m:02}:{s:02}") }
     };
     ui.global::<Ui>().set_username_wait(text.into());
 }
@@ -2565,7 +2568,7 @@ fn pick_picture(ui: &AppWindow, title: &str, then: impl FnOnce(&AppWindow, &mut 
         let Ok(mut app) = a.try_borrow_mut() else { return };
         then(&ui, &mut app, file);
     };
-    pick_file(title, "Bilder", PICTURES, give);
+    pick_file(title, tr("Bilder"), PICTURES, give);
 }
 
 const PICTURES: &[&str] = &["png", "jpg", "jpeg", "webp", "gif"];
@@ -2760,13 +2763,13 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
             g.set_call_time("0:00".into());
             g.set_call_state(if info.outgoing { "out".into() } else { "join".into() });
             if !mic {
-                g.set_toast("Kein Mikrofon gefunden. Die anderen hören dich nicht.".into());
+                g.set_toast(tr("Kein Mikrofon gefunden. Die anderen hören dich nicht.").into());
             } else {
                 call_quiet(ui, &d.settings);
             }
         }
         Err(_) => {
-            g.set_toast("Der Anruf konnte nicht starten.".into());
+            g.set_toast(tr("Der Anruf konnte nicht starten.").into());
             CALL_INFO.with(|c| *c.borrow_mut() = CallInfo::default());
             g.set_call_state("".into());
         }
@@ -2868,7 +2871,7 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
             _ => None,
         };
         if broken && info.live_at.is_some() {
-            g.set_toast("Die Verbindung zum Anruf ist abgebrochen.".into());
+            g.set_toast(tr("Die Verbindung zum Anruf ist abgebrochen.").into());
         }
         end_call(ui, app, note);
         return;
@@ -3216,9 +3219,9 @@ fn tier_items(tiers: &[wallet::Tier], owned: impl Fn(usize, &wallet::Tier) -> bo
             let at = if t.id.starts_with("age-") { wallet::age_day(s, t.months) } else { s + t.months as u64 * wallet::MONTH };
             let day = date_label(at);
             match (flags[i], at <= wallet::now()) {
-                (true, true) => format!("seit {day}"),
-                (true, false) => "freigeschaltet".to_string(),
-                (false, _) => format!("am {day}"),
+                (true, true) => crate::lang::say(format!("seit {day}")),
+                (true, false) => tr("freigeschaltet").to_string(),
+                (false, _) => crate::lang::say(format!("am {day}")),
             }
         }
         None => String::new(),
@@ -3240,14 +3243,14 @@ fn ladder(key: &str, title: &str, tone: &str, items: &[TierItem], reached: usize
     let next = items[reached.min(items.len() - 1)].clone();
     let from = if reached > 0 { items[reached - 1].months as u32 } else { 0 };
     let (progress, left) = if !has_next {
-        (1.0, "Höchste Stufe erreicht".to_string())
+        (1.0, tr("Höchste Stufe erreicht").to_string())
     } else if months == 0 && !owned {
         (0.0, start_text.to_string())
     } else {
         let to = next.months as u32;
         let p = if to > from { (months.saturating_sub(from)) as f32 / (to - from) as f32 } else { 1.0 };
         let rest = to.saturating_sub(months).max(1);
-        let unit = if rest == 1 { "1 weiterer Monat".to_string() } else if rest % 12 == 0 { format!("{} weitere {}", rest / 12, if rest == 12 { "Jahr" } else { "Jahre" }) } else { format!("{rest} weitere Monate") };
+        let unit = if rest == 1 { tr("1 weiterer Monat").to_string() } else if rest % 12 == 0 { crate::lang::say(format!("{} weitere {}", rest / 12, if rest == 12 { "Jahr" } else { "Jahre" })) } else { crate::lang::say(format!("{rest} weitere Monate")) };
         (p.clamp(0.0, 1.0), unit)
     };
     let share = reached as f32 / items.len() as f32;
@@ -3262,14 +3265,14 @@ fn ladder(key: &str, title: &str, tone: &str, items: &[TierItem], reached: usize
 
 fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -> String {
     if reached >= tiers.len() {
-        return "Höchste Stufe erreicht. Mehr geht nicht.".into();
+        return tr("Höchste Stufe erreicht. Mehr geht nicht.").into();
     }
     let t = &tiers[reached];
     if reached == 0 && months == 0 {
         return start.to_string();
     }
     let left = t.months.saturating_sub(months).max(1);
-    format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left))
+    crate::lang::say(format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left)))
 }
 
 /// History lines, newest first.
@@ -3306,11 +3309,11 @@ fn time_left(secs: u64) -> String {
     let (d, h, m) = (secs / 86_400, secs % 86_400 / 3600, secs % 3600 / 60);
     let unit = |n: u64, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
     if d > 0 {
-        if h > 0 { format!("noch {} und {}", unit(d, "Tag", "Tage"), unit(h, "Stunde", "Stunden")) } else { format!("noch {}", unit(d, "Tag", "Tage")) }
+        if h > 0 { crate::lang::say(format!("noch {} und {}", unit(d, "Tag", "Tage"), unit(h, "Stunde", "Stunden"))) } else { crate::lang::say(format!("noch {}", unit(d, "Tag", "Tage"))) }
     } else if h > 0 {
-        if m > 0 { format!("noch {} und {}", unit(h, "Stunde", "Stunden"), unit(m, "Minute", "Minuten")) } else { format!("noch {}", unit(h, "Stunde", "Stunden")) }
+        if m > 0 { crate::lang::say(format!("noch {} und {}", unit(h, "Stunde", "Stunden"), unit(m, "Minute", "Minuten"))) } else { crate::lang::say(format!("noch {}", unit(h, "Stunde", "Stunden"))) }
     } else {
-        format!("noch {}", unit(m.max(1), "Minute", "Minuten"))
+        crate::lang::say(format!("noch {}", unit(m.max(1), "Minute", "Minuten")))
     }
 }
 
@@ -3323,25 +3326,25 @@ fn stamp_label(ts: u64) -> String {
 /// The words and colour for one line of the team log.
 fn log_words(action: &str) -> (&'static str, &'static str) {
     match action {
-        "ban" => ("hat gesperrt", "#ff3d6e"),
-        "unban" => ("hat entsperrt", "#3ddc97"),
-        "warn" => ("hat verwarnt", "#ffd25e"),
-        "pardon" => ("hat eine Verwarnung aufgehoben", "#3ddc97"),
-        "mute" => ("hat stummgeschaltet", "#ffa24d"),
-        "unmute" => ("hat die Stummschaltung aufgehoben", "#3ddc97"),
-        "note" => ("hat eine Notiz geschrieben zu", "#9d95b9"),
-        "badge_add" => ("hat ein Abzeichen vergeben an", "#ffcf6b"),
-        "badge_remove" => ("hat ein Abzeichen entfernt bei", "#ff8fa0"),
-        "fiber" => ("hat Fiber geschenkt an", "#ff7fd6"),
-        "fiber_revoke" => ("hat Fiber Lifetime entzogen bei", "#ff8fa0"),
-        "uplinks" => ("hat Uplinks vergeben an", "#2ec4d6"),
-        "shards" => ("hat Shards geändert bei", "#8f7bff"),
-        "uplinks_remove" | "uplinks_revoke" => ("hat Uplinks entfernt bei", "#ff8fa0"),
-        "role" => ("hat den Rang geändert von", "#7c6cff"),
-        "rename" => ("hat umbenannt", "#7c6cff"),
-        "set_password" => ("hat das Passwort gesetzt von", "#7c6cff"),
-        "logout_all" => ("hat überall abgemeldet", "#7c6cff"),
-        _ => ("hat etwas geändert bei", "#9d95b9"),
+        "ban" => (tr("hat gesperrt"), "#ff3d6e"),
+        "unban" => (tr("hat entsperrt"), "#3ddc97"),
+        "warn" => (tr("hat verwarnt"), "#ffd25e"),
+        "pardon" => (tr("hat eine Verwarnung aufgehoben"), "#3ddc97"),
+        "mute" => (tr("hat stummgeschaltet"), "#ffa24d"),
+        "unmute" => (tr("hat die Stummschaltung aufgehoben"), "#3ddc97"),
+        "note" => (tr("hat eine Notiz geschrieben zu"), "#9d95b9"),
+        "badge_add" => (tr("hat ein Abzeichen vergeben an"), "#ffcf6b"),
+        "badge_remove" => (tr("hat ein Abzeichen entfernt bei"), "#ff8fa0"),
+        "fiber" => (tr("hat Fiber geschenkt an"), "#ff7fd6"),
+        "fiber_revoke" => (tr("hat Fiber Lifetime entzogen bei"), "#ff8fa0"),
+        "uplinks" => (tr("hat Uplinks vergeben an"), "#2ec4d6"),
+        "shards" => (tr("hat Shards geändert bei"), "#8f7bff"),
+        "uplinks_remove" | "uplinks_revoke" => (tr("hat Uplinks entfernt bei"), "#ff8fa0"),
+        "role" => (tr("hat den Rang geändert von"), "#7c6cff"),
+        "rename" => (tr("hat umbenannt"), "#7c6cff"),
+        "set_password" => (tr("hat das Passwort gesetzt von"), "#7c6cff"),
+        "logout_all" => (tr("hat überall abgemeldet"), "#7c6cff"),
+        _ => (tr("hat etwas geändert bei"), "#9d95b9"),
     }
 }
 
@@ -3359,9 +3362,9 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         w.transactions
             .iter()
             .map(|t| TxItem {
-                label: t.label.clone().into(),
+                label: lang::say(t.label.clone()).into(),
                 date: date_label(t.ts).into(),
-                amount: if t.amount_cents == 0 { "Geschenk".into() } else if t.amount_cents > 0 { format!("+{}", wallet::euro(t.amount_cents)).into() } else { wallet::euro(t.amount_cents).into() },
+                amount: if t.amount_cents == 0 { tr("Geschenk").into() } else if t.amount_cents > 0 { format!("+{}", wallet::euro(t.amount_cents)).into() } else { wallet::euro(t.amount_cents).into() },
                 positive: t.amount_cents > 0,
                 kind: t.kind.clone().into(),
             })
@@ -3385,7 +3388,7 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
                 name: i.name.into(),
                 kind: i.kind.into(),
                 desc: i.desc.into(),
-                price: if has_fiber { format!("{}  statt {}", wallet::euro(i.cents * 80 / 100), wallet::euro(i.cents)) } else { wallet::euro(i.cents) }.into(),
+                price: if has_fiber { crate::lang::say(format!("{}  statt {}", wallet::euro(i.cents * 80 / 100), wallet::euro(i.cents))) } else { wallet::euro(i.cents) }.into(),
                 a: view::color(i.a),
                 b: view::color(i.b),
                 fiber_only: i.fiber_only,
@@ -3407,10 +3410,10 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
             .map(|(i, raw)| {
                 let m = pay::parse(raw);
                 let sub = match m.kind.as_str() {
-                    "paypal" => if m.detail.is_empty() { "PayPal-Konto".to_string() } else { m.detail.clone() },
-                    "sepa" | "sofort" => if m.last4.is_empty() { "Lastschrift".to_string() } else { format!("{} •••• {}", if m.detail.is_empty() { "IBAN" } else { &m.detail }, m.last4) },
-                    _ if !m.last4.is_empty() => format!("•••• {}{}", m.last4, if m.expiry.is_empty() { String::new() } else { format!("  ·  bis {}", m.expiry) }),
-                    _ => "Beim ersten Bezahlen bestätigt".to_string(),
+                    "paypal" => if m.detail.is_empty() { tr("PayPal-Konto").to_string() } else { m.detail.clone() },
+                    "sepa" | "sofort" => if m.last4.is_empty() { tr("Lastschrift").to_string() } else { format!("{} •••• {}", if m.detail.is_empty() { "IBAN" } else { &m.detail }, m.last4) },
+                    _ if !m.last4.is_empty() => format!("•••• {}{}", m.last4, if m.expiry.is_empty() { String::new() } else { crate::lang::say(format!("  ·  bis {}", m.expiry)) }),
+                    _ => tr("Beim ersten Bezahlen bestätigt").to_string(),
                 };
                 PayItem {
                     id: m.raw.clone().into(),
@@ -3432,11 +3435,11 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
             .enumerate()
             .map(|(i, q)| QuestItem {
                 id: q.id.into(),
-                title: q.title.into(),
-                desc: q.desc.into(),
+                title: tr(q.title).into(),
+                desc: tr(q.desc).into(),
                 goal: q.goal as i32,
                 progress: progress[i].min(q.goal) as i32,
-                reward: q.reward.into(),
+                reward: tr(q.reward).into(),
                 claimed: d.settings.quests_claimed.iter().any(|c| c == q.id),
             })
             .collect(),
@@ -3461,11 +3464,11 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     if cur.owned {
         mine.push(cur.clone());
     }
-    let mut l = ladder("age", "Account-Alter", "#b08cff", &items, r, age, "", age_text(age));
+    let mut l = ladder("age", tr("Account-Alter"), "#b08cff", &items, r, age, "", age_text(age));
     if l.has_next {
         let (way, days) = wallet::age_way(me.created_at, wallet::now());
         l.progress = way;
-        l.left = if days == 1 { "Noch 1 Tag bis zum nächsten Baum".into() } else { format!("Noch {days} Tage bis zum nächsten Baum").into() };
+        l.left = if days == 1 { tr("Noch 1 Tag bis zum nächsten Baum").into() } else { crate::lang::say(format!("Noch {days} Tage bis zum nächsten Baum")).into() };
     }
     ladders.push(l);
     g.set_age_tiers(keep(g.get_age_tiers(), items));
@@ -3474,46 +3477,46 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     let t = wallet::fiber_tiers();
     let fs = since_of("fiber").filter(|_| fiber.is_some() || fib > 0);
     let (items, cur, r) = tier_items(&t, |i, x| if i == 0 { fiber.is_some() || fib > 0 } else { fib >= x.months }, fs);
-    g.set_fiber_next(next_text(&t, r, fib, "Mit Fiber bekommst du das erste Abzeichen sofort.").into());
+    g.set_fiber_next(next_text(&t, r, fib, tr("Mit Fiber bekommst du das erste Abzeichen sofort.")).into());
     if cur.owned {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("fiber", "Fiber", "#ff7fd6", &items, r, fib, "Mit Fiber bekommst du das erste Abzeichen sofort.", fs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
+    ladders.push(ladder("fiber", "Fiber", "#ff7fd6", &items, r, fib, tr("Mit Fiber bekommst du das erste Abzeichen sofort."), fs.map(|s| crate::lang::say(format!("Abonnent seit {}", date_label(s)))).unwrap_or_default()));
     g.set_fiber_tiers(keep(g.get_fiber_tiers(), items));
     g.set_fiber_cur(cur);
 
     let t = wallet::classic_tiers();
     let cs = since_of("fiber-classic").filter(|_| classic.is_some() || cla > 0);
     let (items, cur, r) = tier_items(&t, |_, _| classic.is_some() && fiber.is_none(), cs);
-    g.set_classic_next(if classic.is_some() && fiber.is_none() { "Du hast das Abzeichen, solange Fiber Classic läuft.".to_string() } else { "Das Abzeichen gibt es, solange du nur Fiber Classic hast. Mit Fiber zeigt dein Profil das Fiber-Abzeichen.".to_string() }.into());
+    g.set_classic_next(if classic.is_some() && fiber.is_none() { tr("Du hast das Abzeichen, solange Fiber Classic läuft.").to_string() } else { tr("Das Abzeichen gibt es, solange du nur Fiber Classic hast. Mit Fiber zeigt dein Profil das Fiber-Abzeichen.").to_string() }.into());
     if cur.owned {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("classic", "Fiber Classic", "#c9d2e3", &items, r, cla, "Gibt es, solange du nur Fiber Classic hast. Es hat keine Stufen.", cs.map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default()));
+    ladders.push(ladder("classic", "Fiber Classic", "#c9d2e3", &items, r, cla, tr("Gibt es, solange du nur Fiber Classic hast. Es hat keine Stufen."), cs.map(|s| crate::lang::say(format!("Abonnent seit {}", date_label(s)))).unwrap_or_default()));
     g.set_classic_tiers(keep(g.get_classic_tiers(), items));
     g.set_classic_cur(cur);
 
     let t = wallet::uplink_tiers();
     let us = since_of("uplink").filter(|_| uplink.is_some() || upl > 0);
     let (items, cur, r) = tier_items(&t, |_, x| (uplink.is_some() || upl > 0) && upl >= x.months, us);
-    g.set_uplink_next(next_text(&t, r, upl, "Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste.").into());
+    g.set_uplink_next(next_text(&t, r, upl, tr("Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste.")).into());
     if cur.owned && uplink.is_some() {
         mine.push(cur.clone());
     }
-    ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, "Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste.", us.map(|s| format!("Gelinkt seit {}", date_label(s))).unwrap_or_default()));
+    ladders.push(ladder("uplink", "Uplinks", "#2ec4d6", &items, r, upl, tr("Linke einen Server mit einem Uplink: die erste Stufe gibt es sofort, dann jeden Monat die nächste."), us.map(|s| crate::lang::say(format!("Gelinkt seit {}", date_label(s)))).unwrap_or_default()));
     g.set_uplink_tiers(keep(g.get_uplink_tiers(), items));
     g.set_uplink_cur(cur);
     // Bug Hunter: three stages the SUBNET team gives for confirmed finds
     let found = |id: &str| d.profile.server_badges.iter().any(|b| b == id) || badges::resolve(&d.profile.badge_codes, &me.id, &[], me.created_at).contains(&id);
     let stage = if found("bughunter3") { 3 } else if found("bughunter2") { 2 } else if found("bughunter1") { 1 } else { 0 };
-    let steps = [("bughunter1", "Bug Hunter", "3 Bugs", 3), ("bughunter2", "Bug Hunter Elite", "10 Bugs", 10), ("bughunter3", "Bug Hunter Legende", "20 Bugs", 20)];
+    let steps = [("bughunter1", "Bug Hunter", "3 Bugs", 3), ("bughunter2", "Bug Hunter Elite", "10 Bugs", 10), ("bughunter3", tr("Bug Hunter Legende"), "20 Bugs", 20)];
     let items: Vec<TierItem> = steps
         .iter()
         .enumerate()
         .map(|(i, (id, name, need, _))| TierItem {
             rarity: badges::info(id).rarity.into(),
             id: (*id).into(), name: (*name).into(), need: (*need).into(),
-            when: if i < stage { "freigeschaltet".into() } else { "".into() },
+            when: if i < stage { tr("freigeschaltet").into() } else { "".into() },
             months: i as i32 + 1, owned: i < stage, current: i + 1 == stage, img: tier_image(id), fx: 80 + i as i32,
         })
         .collect();
@@ -3522,18 +3525,18 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
     let bugs = d.profile.bugs;
     let from = if stage > 0 { steps[stage - 1].3 } else { 0 };
     (l.progress, l.left) = match steps.get(stage) {
-        Some(next) => (bugs.saturating_sub(from) as f32 / (next.3 - from) as f32, format!("{bugs} von {} Bugs bestätigt", next.3).into()),
-        None => (1.0, format!("Höchste Stufe erreicht, {} Bugs bestätigt", bugs.max(from)).into()),
+        Some(next) => (bugs.saturating_sub(from) as f32 / (next.3 - from) as f32, crate::lang::say(format!("{bugs} von {} Bugs bestätigt", next.3)).into()),
+        None => (1.0, crate::lang::say(format!("Höchste Stufe erreicht, {} Bugs bestätigt", bugs.max(from))).into()),
     };
     l.progress = l.progress.min(1.0);
-    l.sub = if stage > 0 { format!("Stufe {stage} von 3").into() } else { "Melde einen Fehler über Rechtsklick oder im Support.".into() };
+    l.sub = if stage > 0 { crate::lang::say(format!("Stufe {stage} von 3")).into() } else { tr("Melde einen Fehler über Rechtsklick oder im Support.").into() };
     if stage > 0 {
         mine.push(items[stage - 1].clone());
     }
     ladders.push(l);
     g.set_bug_tiers(keep(g.get_bug_tiers(), items));
     // Data Distributor: four steps for ideas the team took on
-    let steps = [("distributor", "Data Distributor", "10 Ideen", 10u32), ("distributor2", "Elite", "30 Ideen", 30), ("distributor3", "Legende", "60 Ideen", 60), ("distributor4", "Ikone", "100 Ideen", 100)];
+    let steps = [("distributor", "Data Distributor", "10 Ideen", 10u32), ("distributor2", "Elite", "30 Ideen", 30), ("distributor3", tr("Legende"), "60 Ideen", 60), ("distributor4", tr("Ikone"), "100 Ideen", 100)];
     let ideas = d.profile.ideas;
     let dstage = steps.iter().rposition(|s| found(s.0) || ideas >= s.3).map(|i| i + 1).unwrap_or(0);
     let items: Vec<TierItem> = steps
@@ -3542,18 +3545,18 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
         .map(|(i, (id, name, need, _))| TierItem {
             rarity: badges::info(id).rarity.into(),
             id: (*id).into(), name: (*name).into(), need: (*need).into(),
-            when: if i < dstage { "freigeschaltet".into() } else { "".into() },
+            when: if i < dstage { tr("freigeschaltet").into() } else { "".into() },
             months: i as i32 + 1, owned: i < dstage, current: i + 1 == dstage, img: tier_image(id), fx: 90 + i as i32,
         })
         .collect();
     let mut l = ladder("dist", "Data Distributor", "#ff8a2a", &items, dstage, dstage as u32, "", String::new());
     let from = if dstage > 0 { steps[dstage - 1].3 } else { 0 };
     (l.progress, l.left) = match steps.get(dstage) {
-        Some(next) => (ideas.saturating_sub(from) as f32 / (next.3 - from) as f32, format!("{ideas} von {} Ideen angenommen", next.3).into()),
-        None => (1.0, format!("Höchste Stufe erreicht, {} Ideen angenommen", ideas.max(from)).into()),
+        Some(next) => (ideas.saturating_sub(from) as f32 / (next.3 - from) as f32, crate::lang::say(format!("{ideas} von {} Ideen angenommen", next.3)).into()),
+        None => (1.0, crate::lang::say(format!("Höchste Stufe erreicht, {} Ideen angenommen", ideas.max(from))).into()),
     };
     l.progress = l.progress.min(1.0);
-    l.sub = if dstage > 0 { format!("Stufe {dstage} von 4").into() } else { "Schick Ideen unter „Feedback & Bugs“. Jede angenommene zählt.".into() };
+    l.sub = if dstage > 0 { crate::lang::say(format!("Stufe {dstage} von 4")).into() } else { tr("Schick Ideen unter „Feedback & Bugs“. Jede angenommene zählt.").into() };
     if dstage > 0 {
         mine.push(items[dstage - 1].clone());
     }
@@ -3567,10 +3570,10 @@ fn fill_wallet(g: &Ui, me: &Account, d: &UserData) {
 /// "8 Jahre, 10 Monate" for an age in months.
 fn age_text(months: u32) -> String {
     let (y, m) = (months / 12, months % 12);
-    let ys = if y == 1 { "1 Jahr".to_string() } else { format!("{y} Jahre") };
-    let ms = if m == 1 { "1 Monat".to_string() } else { format!("{m} Monate") };
+    let ys = if y == 1 { tr("1 Jahr").to_string() } else { crate::lang::say(format!("{y} Jahre")) };
+    let ms = if m == 1 { tr("1 Monat").to_string() } else { crate::lang::say(format!("{m} Monate")) };
     match (y, m) {
-        (0, 0) => "Weniger als ein Monat".into(),
+        (0, 0) => tr("Weniger als ein Monat").into(),
         (0, _) => ms,
         (_, 0) => ys,
         _ => format!("{ys}, {ms}"),
@@ -3583,12 +3586,12 @@ fn age_text(months: u32) -> String {
 pub fn team_badge(id: &str, owner: &str, owner_id: &str, created_at: u64) -> ProfileBadge {
     let b = badges::info(id);
     let (kicker, sub) = match id {
-        "alpha" | "beta" if created_at > 0 => ("SUBNET".to_string(), format!("Dabei seit {}", date_label(created_at))),
-        "alpha" | "beta" => ("SUBNET".to_string(), b.desc.to_string()),
-        "founder-friend" => ("Freundschaft".to_string(), b.desc.to_string()),
-        _ => ("SUBNET-Team".to_string(), b.desc.to_string()),
+        "alpha" | "beta" if created_at > 0 => ("SUBNET".to_string(), crate::lang::say(format!("Dabei seit {}", date_label(created_at)))),
+        "alpha" | "beta" => ("SUBNET".to_string(), tr(b.desc).to_string()),
+        "founder-friend" => (tr("Freundschaft").to_string(), tr(b.desc).to_string()),
+        _ => ("SUBNET-Team".to_string(), tr(b.desc).to_string()),
     };
-    ProfileBadge { id: id.into(), kicker: kicker.into(), name: b.name.into(), sub: sub.into(), fx: tier_art::fx(id), owner: owner.into(), owner_id: owner_id.into(), rarity: b.rarity.into(), ..Default::default() }
+    ProfileBadge { id: id.into(), kicker: kicker.into(), name: tr(b.name).into(), sub: sub.into(), fx: tier_art::fx(id), owner: owner.into(), owner_id: owner_id.into(), rarity: b.rarity.into(), ..Default::default() }
 }
 
 /// The badges anyone can see on someone else: Alpha or Beta and what the server shows.
@@ -3614,7 +3617,7 @@ fn others_badges(f: &subnet_core::social::Friend) -> Vec<ProfileBadge> {
     let ages = wallet::age_tiers();
     if f.created > 0 {
         if let Some((i, t)) = ages.iter().enumerate().filter(|(_, t)| age >= t.months).last() {
-            out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Account-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, ages.len()).into(), ..Default::default() });
+            out.push(ProfileBadge { id: t.id.clone().into(), kicker: tr("Account-Alter").into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: tier_rarity(i, ages.len()).into(), ..Default::default() });
         }
     }
     for (kicker, list) in [("Fiber", wallet::fiber_tiers()), ("Fiber Classic", wallet::classic_tiers()), ("Uplink", wallet::uplink_tiers())] {
@@ -3738,24 +3741,24 @@ fn profile_badges(me: &Account, d: &UserData, team: &[&str]) -> Vec<ProfileBadge
     let w = &d.wallet;
     let age = wallet::months_since(me.created_at);
     if let Some(t) = top(wallet::age_tiers(), &|_, t| age >= t.months) {
-        out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Account-Alter".into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
+        out.push(ProfileBadge { id: t.id.clone().into(), kicker: tr("Account-Alter").into(), name: t.name.clone().into(), sub: age_text(age).into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let fib = w.months("fiber");
     let fib_on = w.active("fiber").is_some();
     if let Some(t) = top(wallet::fiber_tiers(), &|i, t| if i == 0 { fib_on || fib > 0 } else { fib >= t.months }) {
-        let sub = since_of("fiber").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
+        let sub = since_of("fiber").map(|s| crate::lang::say(format!("Abonnent seit {}", date_label(s)))).unwrap_or_default();
         out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let cla_on = w.active("fiber-classic").is_some();
     // only while Classic runs on its own: with Fiber the Fiber badge stands for both
     if let Some(t) = top(wallet::classic_tiers(), &|_, _| cla_on && !fib_on) {
-        let sub = since_of("fiber-classic").map(|s| format!("Abonnent seit {}", date_label(s))).unwrap_or_default();
+        let sub = since_of("fiber-classic").map(|s| crate::lang::say(format!("Abonnent seit {}", date_label(s)))).unwrap_or_default();
         out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Fiber Classic".into(), name: t.name.clone().into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
     }
     let upl = w.months("uplink");
     if w.active("uplink").is_some() {
         if let Some(t) = top(wallet::uplink_tiers(), &|_, t| upl >= t.months) {
-            let sub = since_of("uplink").map(|s| format!("Uplink seit {}", date_label(s))).unwrap_or_default();
+            let sub = since_of("uplink").map(|s| crate::lang::say(format!("Uplink seit {}", date_label(s)))).unwrap_or_default();
             out.push(ProfileBadge { id: t.id.clone().into(), kicker: "Uplink".into(), name: format!("Uplink {}", t.name).into(), sub: sub.into(), has_img: true, img: tier_image(&t.id), fx: tier_art::fx(&t.id), rarity: t.rarity.into(), ..Default::default() });
         }
     }
@@ -3788,15 +3791,15 @@ fn fill_operator(text: &str) -> String {
 
 fn legal_blurb(id: &str) -> &'static str {
     match id {
-        "community-richtlinien" => "Wie wir miteinander umgehen",
-        "nutzungsbedingungen" => "Die Regeln für dein Konto",
-        "datenschutzerklaerung" => "Welche Daten wo liegen",
-        "abo-bedingungen" => "Fiber, Fiber Classic und Uplinks",
-        "wallet-bedingungen" => "Guthaben und Auszahlungen",
-        "geschenk-und-code-bedingungen" => "Geschenke und Codes",
-        "shop-und-quest-bedingungen" => "Shop und Aufgaben",
-        "impressum" => "Wer hinter SUBNET steht",
-        _ => "Freie Software in SUBNET",
+        "community-richtlinien" => tr("Wie wir miteinander umgehen"),
+        "nutzungsbedingungen" => tr("Die Regeln für dein Konto"),
+        "datenschutzerklaerung" => tr("Welche Daten wo liegen"),
+        "abo-bedingungen" => tr("Fiber, Fiber Classic und Uplinks"),
+        "wallet-bedingungen" => tr("Guthaben und Auszahlungen"),
+        "geschenk-und-code-bedingungen" => tr("Geschenke und Codes"),
+        "shop-und-quest-bedingungen" => tr("Shop und Aufgaben"),
+        "impressum" => tr("Wer hinter SUBNET steht"),
+        _ => tr("Freie Software in SUBNET"),
     }
 }
 
@@ -3931,7 +3934,20 @@ fn autostart(on: bool, minimized: bool) {
 }
 
 /// The app language. English texts follow; the setting is kept already.
-fn apply_language(_app: &App) {}
+fn apply_language(ui: &AppWindow, app: &App) {
+    if lang::set(app.data().map(|d| d.settings.language).as_deref().unwrap_or("de")) {
+        EMOJI_KEY.with_borrow_mut(|k| k.0 = vec!["-".into()]);
+        fill_words(&ui.global::<Ui>());
+    }
+}
+
+/// The lists that only hold words: filled at the start and again when the language changes.
+fn fill_words(g: &Ui) {
+    g.set_templates(model(view::templates()));
+    g.set_durations(model(view::durations()));
+    g.set_sample_activity(model(view::sample_activity()));
+    g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| LegalDoc { id: (*k).into(), title: legal_title(t).into(), soon: LEGAL_SOON.contains(k), blurb: legal_blurb(k).into() }).collect()));
+}
 
 fn dev_info(ui: &AppWindow, app: &App) -> String {
     let sf = ui.window().scale_factor();
@@ -4160,12 +4176,12 @@ fn fill_emoji(g: &Ui, s: &userdata::Settings) {
         .into()
     };
     let mut cats: Vec<(&str, &str, Vec<EmojiItem>)> = vec![
-        ("favs", "Favoriten", s.emoji_favorites.iter().map(|e| item(e)).collect()),
-        ("recent", "Häufig verwendet", s.emoji_recent.iter().take(18).map(|e| item(e)).collect()),
+        ("favs", tr("Favoriten"), s.emoji_favorites.iter().map(|e| item(e)).collect()),
+        ("recent", tr("Häufig verwendet"), s.emoji_recent.iter().take(18).map(|e| item(e)).collect()),
     ];
     for c in emoji::CATS.iter() {
         let items = emoji::all().filter(|(id, _, _)| *id == c.id).map(|(_, e, w)| EmojiItem { e: e.into(), name: w.split(' ').next().unwrap_or("").into() }).collect();
-        cats.push((c.id, c.label, items));
+        cats.push((c.id, tr(c.label), items));
     }
     let mut top = 0.0f32;
     let out: Vec<EmojiCat> = cats
@@ -4193,7 +4209,7 @@ fn fill_emoji_packs(app: &App, data: &UserData, g: &Ui) {
     let mut packs: Vec<EmojiPack> = Vec::new();
     let own: Vec<OwnEmoji> = data.custom_emojis.iter().filter_map(|e| app.image(&Some(e.file.clone())).map(|i| item(&e.name, &e.slug, i))).collect();
     if !own.is_empty() {
-        packs.push(EmojiPack { id: "mine".into(), name: "Deine Emojis".into(), initials: "".into(), items: model(own), ..Default::default() });
+        packs.push(EmojiPack { id: "mine".into(), name: tr("Deine Emojis").into(), initials: "".into(), items: model(own), ..Default::default() });
     }
     for s in data.servers.iter().filter(|s| !s.emojis.is_empty()) {
         let items: Vec<OwnEmoji> = s.emojis.iter().filter(|e| e.safe()).filter_map(|e| gg_image(app, data, &e.slug).map(|i| item(&e.name, &e.slug, i))).collect();
@@ -4412,7 +4428,7 @@ fn start_update_check(ui: &AppWindow, quiet: bool) {
                 }
                 Err(e) => {
                     UPDATE_BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
-                    ui.set_update_error(format!("{e} Du kannst SUBNET in dieser Version weiter nutzen.").into());
+                    ui.set_update_error(crate::lang::say(format!("{e} Du kannst SUBNET in dieser Version weiter nutzen.")).into());
                     ui.set_update_state("error".into());
                 }
             }
@@ -4495,7 +4511,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if net::token(&a.dir, &me.id).is_none() {
                 a.session.clear();
                 a.me = None;
-                ui.set_auth_error(format!("Melde dich bitte einmal neu als @{} an. Dabei zieht dein Konto auf den SUBNET-Server um, deine Daten bleiben.", me.username).into());
+                ui.set_auth_error(crate::lang::say(format!("Melde dich bitte einmal neu als @{} an. Dabei zieht dein Konto auf den SUBNET-Server um, deine Daten bleiben.", me.username)).into());
             }
         }
     }
@@ -4566,15 +4582,12 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_data_place(place.into());
         g.set_data_os(os.into());
         g.on_open_data(|| open_file(&app_dir()));
-        g.set_templates(model(view::templates()));
-        g.set_durations(model(view::durations()));
-        g.set_sample_activity(model(view::sample_activity()));
+        fill_words(&g);
         g.on_initials_of(|n| view::server_initials(&n).into());
         g.on_slug(|n| view::slug(&n).into());
         g.on_user_initials(|n| view::initials(&n).into());
         g.on_rich(|t| view::bio(&t));
         g.on_format_code(|t| wallet::format_code(&t).into());
-        g.set_legal_docs(model(LEGAL.iter().map(|(k, t)| LegalDoc { id: (*k).into(), title: legal_title(t).into(), soon: LEGAL_SOON.contains(k), blurb: legal_blurb(k).into() }).collect()));
         g.set_legal_id(LEGAL[0].0.into());
         show_legal(&g, LEGAL[0].0, LEGAL[0].1);
         g.on_matches(|hay, q| hay.to_lowercase().contains(q.trim().to_lowercase().as_str()));
@@ -4774,7 +4787,7 @@ fn main() -> Result<(), slint::PlatformError> {
             use subnet_core::guild::{self, perm};
             if let Some((s, c)) = d.servers.iter().find(|s| s.id == app.server).and_then(|s| s.channels.iter().find(|c| c.id == id.as_str()).map(|c| (s, c))) {
                 if c.kind == ChannelKind::Voice && guild::in_channel(s, &me.id, c) & perm::CONNECT == 0 {
-                    ui.global::<Ui>().set_toast("Du darfst diesem Sprachkanal nicht beitreten.".into());
+                    ui.global::<Ui>().set_toast(tr("Du darfst diesem Sprachkanal nicht beitreten.").into());
                     return;
                 }
             }
@@ -4806,12 +4819,12 @@ fn main() -> Result<(), slint::PlatformError> {
                 match r {
                     Ok(()) => {
                         let _ = dir;
-                        g.set_toast("Du bist dem Server beigetreten. Er erscheint gleich links.".into());
+                        g.set_toast(tr("Du bist dem Server beigetreten. Er erscheint gleich links.").into());
                         JOINED.with(|j| *j.borrow_mut() = gid);
                         guildsync::soon();
                     }
                     Err(net::NetError::Said(_, m)) => g.set_toast(m.into()),
-                    Err(_) => g.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                    Err(_) => g.set_toast(tr("Keine Verbindung zum SUBNET-Server.").into()),
                 }
             });
         });
@@ -4927,15 +4940,15 @@ fn main() -> Result<(), slint::PlatformError> {
                 let p = guild::in_channel(s, &me.id, c);
                 let g = ui.global::<Ui>();
                 if p & perm::SEND == 0 {
-                    g.set_toast("In diesem Kanal darfst du keine Nachrichten senden.".into());
+                    g.set_toast(tr("In diesem Kanal darfst du keine Nachrichten senden.").into());
                     return;
                 }
                 if p & perm::ATTACH == 0 && (gifs::is_gif_message(&text) || text.starts_with("sticker:") || text.starts_with("emoji:")) {
-                    g.set_toast("In diesem Kanal darfst du keine Bilder, GIFs oder Sticker schicken.".into());
+                    g.set_toast(tr("In diesem Kanal darfst du keine Bilder, GIFs oder Sticker schicken.").into());
                     return;
                 }
                 if p & perm::MENTION_EVERYONE == 0 && text.contains("@everyone") {
-                    g.set_toast("Du darfst hier nicht @everyone erwähnen. Die Nachricht wurde nicht gesendet.".into());
+                    g.set_toast(tr("Du darfst hier nicht @everyone erwähnen. Die Nachricht wurde nicht gesendet.").into());
                     return;
                 }
                 let now = subnet_core::account::now_secs();
@@ -4948,7 +4961,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     let last = s.messages.iter().rev().find(|m| m.channel_id == channel && m.author_id == me.id).map(|m| m.created_at).unwrap_or(0);
                     let wait = (last + c.slowmode as u64).saturating_sub(now);
                     if wait > 0 {
-                        g.set_toast(format!("Slow-Modus: Du kannst in {wait} s wieder schreiben.").into());
+                        g.set_toast(crate::lang::say(format!("Slow-Modus: Du kannst in {wait} s wieder schreiben.")).into());
                         return;
                     }
                 }
@@ -5035,8 +5048,8 @@ fn main() -> Result<(), slint::PlatformError> {
             let name = g.get_cam_device().to_string();
             let list = camera::list();
             if list.is_empty() {
-                g.set_cam_error("Keine Kamera gefunden.".into());
-                g.set_toast("Keine Kamera gefunden.".into());
+                g.set_cam_error(tr("Keine Kamera gefunden.").into());
+                g.set_toast(tr("Keine Kamera gefunden.").into());
                 return;
             }
             let index = list.iter().position(|c| *c == name).unwrap_or(0) as u32;
@@ -5066,9 +5079,9 @@ fn main() -> Result<(), slint::PlatformError> {
                         g.set_cam_on(false);
                         g.set_cam_live(false);
                         let msg = if e.to_lowercase().contains("access") || e.to_lowercase().contains("zugriff") {
-                            "Windows lässt SUBNET nicht an die Kamera. Erlaube es unter Einstellungen, Datenschutz, Kamera.".to_string()
+                            tr("Windows lässt SUBNET nicht an die Kamera. Erlaube es unter Einstellungen, Datenschutz, Kamera.").to_string()
                         } else {
-                            "Die Kamera ließ sich nicht starten. Vielleicht nutzt sie gerade ein anderes Programm.".to_string()
+                            tr("Die Kamera ließ sich nicht starten. Vielleicht nutzt sie gerade ein anderes Programm.").to_string()
                         };
                         g.set_cam_error(msg.clone().into());
                         g.set_toast(msg.into());
@@ -5211,7 +5224,7 @@ fn main() -> Result<(), slint::PlatformError> {
         } else {
             !g.get_pinned().iter().any(|m| m.id == id)
         };
-        g.set_toast(if now { "Nachricht angepinnt." } else { "Nachricht losgelöst." }.into());
+        g.set_toast(if now { tr("Nachricht angepinnt.") } else { tr("Nachricht losgelöst.") }.into());
         // the note in the chat says who pinned it; in a server it is also what pins it for everyone
         let note = if now { Some(format!("pin:{id}")) } else if g.get_view() == "dm" { None } else { Some(format!("unpin:{id}")) };
         refresh(&ui, &mut app);
@@ -5226,15 +5239,15 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let peer = app.dm.clone();
         if CALL_INFO.with(|c| !c.borrow().room.is_empty()) {
-            g.set_toast("Du bist schon in einem Anruf.".into());
+            g.set_toast(tr("Du bist schon in einem Anruf.").into());
             return;
         }
         if peer.is_empty() || app.data().is_some_and(|d| d.groups.iter().any(|x| x.id == peer)) {
-            g.set_toast("Anrufe gehen im Direktchat mit einer Person.".into());
+            g.set_toast(tr("Anrufe gehen im Direktchat mit einer Person.").into());
             return;
         }
         if !remote_peer(&app, &peer) {
-            g.set_toast("Mit diesem Kontakt geht kein Anruf.".into());
+            g.set_toast(tr("Mit diesem Kontakt geht kein Anruf.").into());
             return;
         }
         let room = call::new_room();
@@ -5246,7 +5259,7 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_mate_voice, |ui, app, room| {
         let g = ui.global::<Ui>();
         if CALL_INFO.with(|c| !c.borrow().room.is_empty()) {
-            g.set_toast("Du bist schon in einem Anruf.".into());
+            g.set_toast(tr("Du bist schon in einem Anruf.").into());
             return;
         }
         if room.len() < 16 {
@@ -5312,7 +5325,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let fps = fps.clamp(1, 60);
         let allowed = if fiber { res != "4K" || fps <= 30 } else { res == "720p" || (res == "1080p" && fps <= 30) };
         if !allowed {
-            g.set_toast("Diese Einstellung gibt es mit Fiber.".into());
+            g.set_toast(tr("Diese Einstellung gibt es mit Fiber.").into());
             return;
         }
         let width = match res.as_str() { "1080p" => 1920, "1440p" => 2560, "4K" => 3840, _ => 1280 };
@@ -5324,10 +5337,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_stream_res(res.clone());
                 g.set_stream_fps(fps);
                 g.set_call_cam(false);
-                g.set_toast(format!("Du überträgst deinen Bildschirm in {res} mit {fps} FPS.").into());
+                g.set_toast(crate::lang::say(format!("Du überträgst deinen Bildschirm in {res} mit {fps} FPS.")).into());
             }
             Some(Err(e)) => g.set_toast(e.into()),
-            None => g.set_toast("Dafür musst du in einem Anruf oder Sprachkanal sein.".into()),
+            None => g.set_toast(tr("Dafür musst du in einem Anruf oder Sprachkanal sein.").into()),
         }
     });
     on!(ui, app, on_stream_stop, |ui, app| {
@@ -5354,11 +5367,11 @@ fn main() -> Result<(), slint::PlatformError> {
                 let g = ui.global::<Ui>();
                 g.set_gg_busy(false);
                 match found {
-                    Err(_) => g.set_gg_msg("emoji.gg ist gerade nicht erreichbar. Versuch es gleich noch mal.".into()),
+                    Err(_) => g.set_gg_msg(tr("emoji.gg ist gerade nicht erreichbar. Versuch es gleich noch mal.").into()),
                     Ok((all, hits)) => {
                         GG.with(|c| *c.borrow_mut() = all);
                         if hits.is_empty() {
-                            g.set_gg_msg("Dazu gibt es nichts. Probier ein anderes Wort oder füge einen Link von emoji.gg ein.".into());
+                            g.set_gg_msg(tr("Dazu gibt es nichts. Probier ein anderes Wort oder füge einen Link von emoji.gg ein.").into());
                         }
                         g.set_gg_hits(model(
                             hits.iter()
@@ -5396,7 +5409,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let Some(d) = app.data() else { return };
         if d.custom_emojis.len() >= userdata::emoji_limit(&d) {
-            g.set_gg_msg(format!("Du hast schon {} von {} Emojis. Mit Fiber Classic sind es 50, mit Fiber 150.", d.custom_emojis.len(), userdata::emoji_limit(&d)).into());
+            g.set_gg_msg(crate::lang::say(format!("Du hast schon {} von {} Emojis. Mit Fiber Classic sind es 50, mit Fiber 150.", d.custom_emojis.len(), userdata::emoji_limit(&d))).into());
             return;
         }
         let Some(entry) = GG.with(|c| c.borrow().iter().find(|e| e.slug == slug.as_str()).cloned()) else { return };
@@ -5407,7 +5420,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let Some(ui) = w.upgrade() else { return };
                 let g = ui.global::<Ui>();
                 let Some(bytes) = bytes else {
-                    g.set_gg_msg("Das Bild ließ sich nicht laden.".into());
+                    g.set_gg_msg(tr("Das Bild ließ sich nicht laden.").into());
                     return;
                 };
                 let app = APP.with(|a| a.borrow().clone());
@@ -5416,7 +5429,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let file = match app.media.save(&bytes) {
                     Ok(f) => f,
                     Err(_) => {
-                        g.set_gg_msg("Dieses Bild kann SUBNET nicht speichern.".into());
+                        g.set_gg_msg(tr("Dieses Bild kann SUBNET nicht speichern.").into());
                         return;
                     }
                 };
@@ -5433,7 +5446,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 }
                             }
                         }
-                        g.set_gg_msg(format!(":{}: ist jetzt dein Emoji.", entry.title).into());
+                        g.set_gg_msg(crate::lang::say(format!(":{}: ist jetzt dein Emoji.", entry.title)).into());
                     }
                     Err(m) => g.set_gg_msg(m.into()),
                 }
@@ -5516,7 +5529,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Ok(mut c) = arboard::Clipboard::new() {
                 let _ = c.set_text(view::subnet_id(&id));
             }
-            ui.global::<Ui>().set_toast("SUBNET-ID kopiert".into());
+            ui.global::<Ui>().set_toast(tr("SUBNET-ID kopiert").into());
         });
     }
 
@@ -5537,7 +5550,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_pick_icon, |ui, app| {
         drop(app);
-        pick_picture(&ui, "Serverbild wählen", |ui, app, file| {
+        pick_picture(&ui, tr("Serverbild wählen"), |ui, app, file| {
             let g = ui.global::<Ui>();
             let saved = fs::read(&file).map_err(|_| "storage".to_string()).and_then(|b| app.media.save(&b).map_err(|e| e.code().to_string()));
             match saved {
@@ -5550,9 +5563,9 @@ fn main() -> Result<(), slint::PlatformError> {
                 }
                 Err(code) => g.set_form_error(
                     match code.as_str() {
-                        "too_large" => "Das Bild ist größer als 10 MB.",
-                        "unsupported_type" => "Das Format geht nicht. Nimm PNG, JPG, WEBP oder GIF.",
-                        _ => "Das Bild konnte nicht gespeichert werden.",
+                        "too_large" => tr("Das Bild ist größer als 10 MB."),
+                        "unsupported_type" => tr("Das Format geht nicht. Nimm PNG, JPG, WEBP oder GIF."),
+                        _ => tr("Das Bild konnte nicht gespeichert werden."),
                     }
                     .into(),
                 ),
@@ -5615,7 +5628,7 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_delete_server, |ui, app, id| {
         let net = app.data().is_some_and(|d| d.servers.iter().any(|s| s.id == id.as_str() && s.net));
         if net {
-            guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "delete" }), "Der Server wurde gelöscht.");
+            guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "delete" }), tr("Der Server wurde gelöscht."));
         }
         let _ = app.update(|d, _| userdata::delete_server(d, &id));
         refresh(&ui, &mut app);
@@ -5625,30 +5638,30 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(me) = app.me.as_ref().map(|m| m.id.clone()) else { return };
         // a listed server can be joined from the list, so its key travels openly
         let key = if on { netguild::key(&app.dir, &me, &sid).map(|k| netguild::hex(&k)).unwrap_or_default() } else { String::new() };
-        guildsync::put(&ui, &app, &sid, serde_json::json!({ "listed": on, "open_key": key }), if on { "Dein Server ist jetzt im SUBNET Netzwerk." } else { "Dein Server ist nicht mehr im SUBNET Netzwerk." });
+        guildsync::put(&ui, &app, &sid, serde_json::json!({ "listed": on, "open_key": key }), if on { tr("Dein Server ist jetzt im SUBNET Netzwerk.") } else { tr("Dein Server ist nicht mehr im SUBNET Netzwerk.") });
     });
     on!(ui, app, on_net_save_blurb, |ui, app, text| {
         let sid = app.server.clone();
         let t: String = text.trim().chars().take(300).collect();
         guildsync::BLURBS.with(|b| b.borrow_mut().insert(sid.clone(), t.clone()));
-        guildsync::put(&ui, &app, &sid, serde_json::json!({ "blurb": t }), "Gespeichert.");
+        guildsync::put(&ui, &app, &sid, serde_json::json!({ "blurb": t }), tr("Gespeichert."));
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_net_pick_banner, |ui, app| {
         drop(app);
-        pick_file("Banner wählen", "PNG oder GIF", &["png", "gif"], move |file| {
+        pick_file(tr("Banner wählen"), tr("PNG oder GIF"), &["png", "gif"], move |file| {
             let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
             let Ok(mut app) = a.try_borrow_mut() else { return };
             let g = ui.global::<Ui>();
             let Ok(bytes) = fs::read(&file) else { return };
             if bytes.len() > 10 * 1024 * 1024 {
-                g.set_toast("Der Banner darf höchstens 10 MB groß sein.".into());
+                g.set_toast(tr("Der Banner darf höchstens 10 MB groß sein.").into());
                 return;
             }
             let png = bytes.starts_with(&[0x89, b'P', b'N', b'G']);
             let gif = bytes.starts_with(b"GIF8");
             if !png && !gif {
-                g.set_toast("Ein Banner muss ein PNG oder GIF sein.".into());
+                g.set_toast(tr("Ein Banner muss ein PNG oder GIF sein.").into());
                 return;
             }
             // the size sits right in the file header
@@ -5662,11 +5675,11 @@ fn main() -> Result<(), slint::PlatformError> {
             match size {
                 Some((w, h)) if w >= 960 && h >= 540 => {}
                 Some((w, h)) => {
-                    g.set_toast(format!("Der Banner ist {w} × {h} Pixel groß. Er braucht mindestens 960 × 540.").into());
+                    g.set_toast(crate::lang::say(format!("Der Banner ist {w} × {h} Pixel groß. Er braucht mindestens 960 × 540.")).into());
                     return;
                 }
                 None => {
-                    g.set_toast("Dieses Bild kann SUBNET nicht lesen.".into());
+                    g.set_toast(tr("Dieses Bild kann SUBNET nicht lesen.").into());
                     return;
                 }
             }
@@ -5679,7 +5692,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     Ok(())
                 });
             }
-            guildsync::upload(&ui, &app, &sid, "banner", bytes, "Der Banner ist hochgeladen.");
+            guildsync::upload(&ui, &app, &sid, "banner", bytes, tr("Der Banner ist hochgeladen."));
             refresh(&ui, &mut app);
         });
     });
@@ -5691,12 +5704,12 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Ok(())
         });
-        guildsync::upload(&ui, &app, &sid, "banner", Vec::new(), "Der Banner ist entfernt.");
+        guildsync::upload(&ui, &app, &sid, "banner", Vec::new(), tr("Der Banner ist entfernt."));
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_net_apply, |ui, app, kind, note| {
         let sid = app.server.clone();
-        guildsync::act(&ui, &app, &sid, serde_json::json!({ "action": "apply", "target": kind.to_string(), "note": note.to_string() }), "Deine Bewerbung ist beim SUBNET-Team.");
+        guildsync::act(&ui, &app, &sid, serde_json::json!({ "action": "apply", "target": kind.to_string(), "note": note.to_string() }), tr("Deine Bewerbung ist beim SUBNET-Team."));
     });
     on!(ui, app, on_server_act, |ui, app, id, what| {
         let id = id.to_string();
@@ -5749,7 +5762,7 @@ fn main() -> Result<(), slint::PlatformError> {
             "leave" => {
                 let net = app.data().is_some_and(|d| d.servers.iter().any(|s| s.id == id && s.net));
                 if net {
-                    guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "leave" }), "Du hast den Server verlassen.");
+                    guildsync::act(&ui, &app, &id, serde_json::json!({ "action": "leave" }), tr("Du hast den Server verlassen."));
                 }
                 let _ = app.update(|d, _| {
                     d.servers.retain(|s| s.id != id);
@@ -5801,11 +5814,11 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             "link" => {
                 let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(format!("subnet://channel/{server}/{id}")));
-                g.set_toast("Link kopiert.".into());
+                g.set_toast(tr("Link kopiert.").into());
             }
             "listen" => {
                 if let (Some(a), Some(me)) = (app.act_now.clone().filter(|a| a.kind == "music"), app.me.clone()) {
-                    let text = format!("Ich höre gerade {} von {} auf Spotify. Hör mit!", a.detail, a.artist);
+                    let text = crate::lang::say(format!("Ich höre gerade {} von {} auf Spotify. Hör mit!", a.detail, a.artist));
                     let _ = app.update(|d, _| userdata::send_message(d, &server, &id, &me.id, &text).map(|_| ()));
                     app.channel = id.to_string();
                 }
@@ -5899,7 +5912,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let g = ui.global::<Ui>();
             let Some((code, key)) = netguild::parse_link(&value) else {
                 g.set_invite_ok(false);
-                g.set_invite_msg("Das ist keine gültige Einladung. Sie sieht aus wie in den Beispielen unten.".into());
+                g.set_invite_msg(tr("Das ist keine gültige Einladung. Sie sieht aus wie in den Beispielen unten.").into());
                 return;
             };
             let Some(a) = APP.with(|a| a.borrow().clone()) else { return };
@@ -5910,11 +5923,11 @@ fn main() -> Result<(), slint::PlatformError> {
             };
             let Some(token) = net::token(&dir, &me) else {
                 g.set_invite_ok(false);
-                g.set_invite_msg("Melde dich mit deinem SUBNET-Konto an, um Servern beizutreten.".into());
+                g.set_invite_msg(tr("Melde dich mit deinem SUBNET-Konto an, um Servern beizutreten.").into());
                 return;
             };
             g.set_invite_ok(true);
-            g.set_invite_msg("Einladung wird geprüft …".into());
+            g.set_invite_msg(tr("Einladung wird geprüft …").into());
             let w = ui.as_weak();
             std::thread::spawn(move || {
                 let r = netguild::join(&token, &code);
@@ -5929,7 +5942,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             g.set_invite_ok(true);
                             g.set_invite_msg("".into());
                             g.set_overlay("".into());
-                            g.set_toast("Du bist dem Server beigetreten. Er erscheint gleich links.".into());
+                            g.set_toast(tr("Du bist dem Server beigetreten. Er erscheint gleich links.").into());
                             JOINED.with(|j| *j.borrow_mut() = gid);
                             guildsync::soon();
                         }
@@ -5939,7 +5952,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         }
                         _ => {
                             g.set_invite_ok(false);
-                            g.set_invite_msg("Keine Verbindung zum SUBNET-Server. Versuch es gleich noch mal.".into());
+                            g.set_invite_msg(tr("Keine Verbindung zum SUBNET-Server. Versuch es gleich noch mal.").into());
                         }
                     }
                 });
@@ -5986,7 +5999,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(s) = d.servers.iter().find(|s| s.id == app.server) else { return };
             let Some(c) = s.channels.iter().find(|c| c.id == id.as_str() && c.kind == ChannelKind::Voice) else { return };
             if guild::in_channel(s, &me.id, c) & perm::CONNECT == 0 {
-                g.set_toast("Du darfst diesem Sprachkanal nicht beitreten.".into());
+                g.set_toast(tr("Du darfst diesem Sprachkanal nicht beitreten.").into());
                 return;
             }
             if g.get_voice_on() && g.get_voice_id() == id {
@@ -5996,9 +6009,9 @@ fn main() -> Result<(), slint::PlatformError> {
             let in_call = CALL.with(|c| c.borrow().is_some()) || !g.get_call_state().is_empty();
             let other = g.get_voice_on() && g.get_voice_id() != id;
             if (in_call || other) && g.get_voice_ask() != id {
-                let there = if in_call { "Du bist gerade in einem Anruf".to_string() } else { format!("Du bist gerade in „{}“ auf {}", g.get_voice_name(), g.get_voice_where()) };
+                let there = if in_call { tr("Du bist gerade in einem Anruf").to_string() } else { crate::lang::say(format!("Du bist gerade in „{}“ auf {}", g.get_voice_name(), g.get_voice_where())) };
                 g.set_voice_ask(id.clone());
-                g.set_voice_ask_text(format!("{there}. Willst du wirklich zu „{}“ wechseln? Dein jetziger Anruf wird dabei beendet.", c.name).into());
+                g.set_voice_ask_text(crate::lang::say(format!("{there}. Willst du wirklich zu „{}“ wechseln? Dein jetziger Anruf wird dabei beendet.", c.name)).into());
                 g.set_overlay("voice-switch".into());
                 return;
             }
@@ -6268,9 +6281,6 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Ok(())
         });
-        if key == "language" {
-            apply_language(&app);
-        }
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_set_number, |ui, app, key, v| {
@@ -6358,7 +6368,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     });
                 }
                 Err(_) => g.set_mic_error(
-                    "Kein Zugriff aufs Mikrofon. Prüfe in Windows unter Einstellungen > Datenschutz und Sicherheit > Mikrofon, ob Desktop-Apps es nutzen dürfen.".into(),
+                    tr("Kein Zugriff aufs Mikrofon. Prüfe in Windows unter Einstellungen > Datenschutz und Sicherheit > Mikrofon, ob Desktop-Apps es nutzen dürfen.").into(),
                 ),
             }
         });
@@ -6415,7 +6425,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let Some(me) = app.me.clone() else { return };
         let Some(token) = net::token(&app.dir, &me.id) else {
-            g.set_account_error("Melde dich einmal neu an, dann geht das.".into());
+            g.set_account_error(tr("Melde dich einmal neu an, dann geht das.").into());
             return;
         };
         let (w, user, pass) = (ui.as_weak(), user.to_string(), pass.to_string());
@@ -6434,10 +6444,10 @@ fn main() -> Result<(), slint::PlatformError> {
                             app.me = Some(acc);
                         }
                         g.set_account_dialog("".into());
-                        g.set_toast(format!("Du heißt jetzt @{name}").into());
+                        g.set_toast(crate::lang::say(format!("Du heißt jetzt @{name}")).into());
                     }
                     Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
-                    Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                    Err(net::NetError::Offline) => g.set_account_error(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
                 }
                 refresh(&ui, &mut app);
             });
@@ -6447,7 +6457,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let g = ui.global::<Ui>();
         let Some(id) = app.me.as_ref().map(|m| m.id.clone()) else { return };
         let Some(token) = net::token(&app.dir, &id) else {
-            g.set_account_error("Melde dich einmal neu an, dann geht das.".into());
+            g.set_account_error(tr("Melde dich einmal neu an, dann geht das.").into());
             return;
         };
         let (w, email, phone) = (ui.as_weak(), email.trim().to_string(), phone.trim().to_string());
@@ -6465,10 +6475,10 @@ fn main() -> Result<(), slint::PlatformError> {
                         g.set_c_email(email.into());
                         g.set_c_phone(phone.into());
                         g.set_account_dialog("".into());
-                        g.set_toast("Kontaktdaten gespeichert".into());
+                        g.set_toast(tr("Kontaktdaten gespeichert").into());
                     }
                     Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
-                    Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                    Err(net::NetError::Offline) => g.set_account_error(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
                 }
                 refresh(&ui, &mut app);
             });
@@ -6480,7 +6490,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_tf_begin(move || {
             let Some(ui) = w.upgrade() else { return };
             let Some(token) = my_token() else {
-                return ui.global::<Ui>().set_account_error("Melde dich erst beim SUBNET-Server an.".into());
+                return ui.global::<Ui>().set_account_error(tr("Melde dich erst beim SUBNET-Server an.").into());
             };
             let w = ui.as_weak();
             std::thread::spawn(move || {
@@ -6532,7 +6542,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(()) => {
                             g.set_tf_on(false);
                             g.set_account_dialog("".into());
-                            g.set_toast("Zwei-Faktor ist getrennt".into());
+                            g.set_toast(tr("Zwei-Faktor ist getrennt").into());
                         }
                         Err(e) => g.set_account_error(e.text().into()),
                     }
@@ -6548,7 +6558,7 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_change_password, |ui, app, current, next, confirm| {
         let g = ui.global::<Ui>();
         if next != confirm {
-            g.set_account_error("Die neuen Passwörter stimmen nicht überein.".into());
+            g.set_account_error(tr("Die neuen Passwörter stimmen nicht überein.").into());
             return;
         }
         let Some(me) = app.me.clone() else { return };
@@ -6565,10 +6575,10 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(()) => {
                             let _ = app.accounts.mirror(&me, &next);
                             g.set_account_dialog("".into());
-                            g.set_toast("Passwort geändert".into());
+                            g.set_toast(tr("Passwort geändert").into());
                         }
                         Err(net::NetError::Said(_, m)) => g.set_account_error(m.into()),
-                        Err(net::NetError::Offline) => g.set_account_error("Der SUBNET-Server ist gerade nicht erreichbar. Dein Passwort bleibt wie es ist.".into()),
+                        Err(net::NetError::Offline) => g.set_account_error(tr("Der SUBNET-Server ist gerade nicht erreichbar. Dein Passwort bleibt wie es ist.").into()),
                     }
                 });
             });
@@ -6577,11 +6587,11 @@ fn main() -> Result<(), slint::PlatformError> {
         match app.accounts.change_password(&id, &current, &next) {
             Ok(()) => {
                 g.set_account_dialog("".into());
-                g.set_toast("Passwort geändert".into());
+                g.set_toast(tr("Passwort geändert").into());
             }
             Err(e) => g.set_account_error(
                 match e.code() {
-                    "invalid_credentials" => "Das aktuelle Passwort stimmt nicht.",
+                    "invalid_credentials" => tr("Das aktuelle Passwort stimmt nicht."),
                     c => auth_error(c),
                 }
                 .into(),
@@ -6607,7 +6617,7 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Err(e) => g.set_account_error(
                 match e.code() {
-                    "invalid_credentials" => "Das Passwort stimmt nicht.",
+                    "invalid_credentials" => tr("Das Passwort stimmt nicht."),
                     c => auth_error(c),
                 }
                 .into(),
@@ -6636,8 +6646,8 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(true)
         });
         match r {
-            Ok(true) => g.set_toast("AutoMod gespeichert.".into()),
-            _ => g.set_toast("Dafür fehlt dir das Recht.".into()),
+            Ok(true) => g.set_toast(tr("AutoMod gespeichert.").into()),
+            _ => g.set_toast(tr("Dafür fehlt dir das Recht.").into()),
         }
         refresh(&ui, &mut app);
     });
@@ -6650,10 +6660,10 @@ fn main() -> Result<(), slint::PlatformError> {
         let r = app.update(|d, me| {
             let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok("") };
             if !(s.owner_id == me || subnet_core::guild::can(s, me, subnet_core::guild::perm::MANAGE_SERVER)) {
-                return Ok("Dafür fehlt dir das Recht.");
+                return Ok(tr("Dafür fehlt dir das Recht."));
             }
             if s.emojis.len() >= userdata::SERVER_EMOJI_MAX {
-                return Ok("Der Server hat schon 50 Emojis.");
+                return Ok(tr("Der Server hat schon 50 Emojis."));
             }
             if !e.safe() || s.emojis.iter().any(|x| x.slug == e.slug) {
                 return Ok("");
@@ -6662,7 +6672,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok("ok")
         });
         match r {
-            Ok("ok") => g.set_gg_msg(format!(":{}: gehört jetzt zum Server.", entry.title).into()),
+            Ok("ok") => g.set_gg_msg(crate::lang::say(format!(":{}: gehört jetzt zum Server.", entry.title)).into()),
             Ok(m) if !m.is_empty() => g.set_gg_msg(m.into()),
             _ => {}
         }
@@ -6714,14 +6724,14 @@ fn main() -> Result<(), slint::PlatformError> {
                         use_avatar(&ui, &mut app, f);
                         g.set_ap_shown(false);
                     }
-                    Err(_) => g.set_toast("Das GIF konnte nicht geladen werden.".into()),
+                    Err(_) => g.set_toast(tr("Das GIF konnte nicht geladen werden.").into()),
                 }
             });
         });
     });
     on!(ui, app, on_draft_pick, |ui, app, which| {
         drop(app);
-        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        let title = if which == "avatar" { tr("Profilbild wählen") } else { tr("Banner wählen") };
         pick_picture(&ui, title, move |ui, app, file| {
             let b = fs::read(&file).unwrap_or_default();
             draft_picture(ui, app, &which, b);
@@ -6730,7 +6740,7 @@ fn main() -> Result<(), slint::PlatformError> {
     // the profile card: pick a picture and keep it right away
     on!(ui, app, on_quick_pick, |ui, app, which| {
         drop(app);
-        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        let title = if which == "avatar" { tr("Profilbild wählen") } else { tr("Banner wählen") };
         pick_picture(&ui, title, move |ui, app, file| {
             let g = ui.global::<Ui>();
             reset_draft(ui, app);
@@ -6742,7 +6752,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_quick_paste, |ui, app, which| {
         let Some(bytes) = clipboard_picture() else {
-            ui.global::<Ui>().set_toast("In der Zwischenablage ist kein Bild.".into());
+            ui.global::<Ui>().set_toast(tr("In der Zwischenablage ist kein Bild.").into());
             return;
         };
         reset_draft(&ui, &mut app);
@@ -6770,7 +6780,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(bytes) = clipboard_picture() else { return false };
             let g = ui.global::<Ui>();
             if g.get_view() != "dm" || app.dm.is_empty() || groups::is_group(&app.dm) {
-                g.set_toast("Bilder kannst du bisher in Direktnachrichten schicken.".into());
+                g.set_toast(tr("Bilder kannst du bisher in Direktnachrichten schicken.").into());
                 return true;
             }
             send_picture(&ui, &mut app, bytes);
@@ -6876,16 +6886,16 @@ fn main() -> Result<(), slint::PlatformError> {
                 let g = ui.global::<Ui>();
                 g.set_gif_loading(false);
                 match r {
-                    Ok(hits) if hits.is_empty() => g.set_gif_status("Nichts gefunden. Versuch ein anderes Wort.".into()),
+                    Ok(hits) if hits.is_empty() => g.set_gif_status(tr("Nichts gefunden. Versuch ein anderes Wort.").into()),
                     Ok(hits) => {
                         let items: Vec<GifItem> = hits.iter().map(|h| gif_item(&ui, &h.url, &h.preview, favs.contains(&h.url))).collect();
                         g.set_gif_results(model(items));
                     }
                     Err(e) => g.set_gif_status(
                         match e.as_str() {
-                            "no_key" => "Die GIF-Suche wird gerade eingerichtet. Deine Favoriten gehen schon.",
-                            "offline" => "Keine Verbindung. Prüf dein Internet und versuch es nochmal.",
-                            _ => "Die Suche hat gerade nicht geklappt. Versuch es gleich nochmal.",
+                            "no_key" => tr("Die GIF-Suche wird gerade eingerichtet. Deine Favoriten gehen schon."),
+                            "offline" => tr("Keine Verbindung. Prüf dein Internet und versuch es nochmal."),
+                            _ => tr("Die Suche hat gerade nicht geklappt. Versuch es gleich nochmal."),
                         }
                         .into(),
                     ),
@@ -6942,7 +6952,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 drop(app);
                 g.invoke_send(format!("gift:{id}").into());
             }
-            Ok(Err(e)) => g.set_gift_error(format!("{e} Lade Guthaben auf oder löse einen Code ein.").into()),
+            Ok(Err(e)) => g.set_gift_error(crate::lang::say(format!("{e} Lade Guthaben auf oder löse einen Code ein.")).into()),
             Err(e) => g.set_gift_error(e.into()),
         }
     });
@@ -6989,7 +6999,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_role_create, |ui, app| {
         let sid = app.server.clone();
-        let id = app.update(|d, me| Ok(d.servers.iter_mut().find(|s| s.id == sid).map(|s| subnet_core::guild::create_role(s, me, "Neue Rolle")))).ok().flatten();
+        let id = app.update(|d, me| Ok(d.servers.iter_mut().find(|s| s.id == sid).map(|s| subnet_core::guild::create_role(s, me, tr("Neue Rolle"))))).ok().flatten();
         if let Some(id) = id {
             ui.global::<Ui>().set_role_sel(id.into());
         }
@@ -7235,7 +7245,7 @@ fn main() -> Result<(), slint::PlatformError> {
             res
         } else {
             app.update(|d, me| {
-                let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok(Err("Server nicht gefunden.")) };
+                let Some(s) = d.servers.iter_mut().find(|s| s.id == sid) else { return Ok(Err(tr("Server nicht gefunden."))) };
                 Ok(match kind.as_str() {
                     "kick" => subnet_core::guild::kick(s, me, &target, &name, &reason),
                     "ban" => subnet_core::guild::ban(s, me, &target, &name, &reason),
@@ -7252,10 +7262,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_mod_kind("".into());
                 g.set_toast(
                     match kind.as_str() {
-                        "kick" => format!("{name} wurde gekickt."),
-                        "ban" => format!("{name} wurde gebannt."),
-                        "owner" => format!("{name} ist jetzt Inhaber."),
-                        _ => "Kanal gelöscht.".to_string(),
+                        "kick" => crate::lang::say(format!("{name} wurde gekickt.")),
+                        "ban" => crate::lang::say(format!("{name} wurde gebannt.")),
+                        "owner" => crate::lang::say(format!("{name} ist jetzt Inhaber.")),
+                        _ => tr("Kanal gelöscht.").to_string(),
                     }
                     .into(),
                 );
@@ -7308,7 +7318,7 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             Ok(())
         });
-        g.set_toast("Kanal gespeichert.".into());
+        g.set_toast(tr("Kanal gespeichert.").into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_cs_pick_target, |ui, app, id| {
@@ -7412,7 +7422,7 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let user = user.trim().to_lowercase();
         if user.chars().count() < 3 {
-            g.set_acc_error("Der Benutzername braucht mindestens 3 Zeichen.".into());
+            g.set_acc_error(tr("Der Benutzername braucht mindestens 3 Zeichen.").into());
             return;
         }
         let display = if name.trim().is_empty() { user.clone() } else { name.trim().to_string() };
@@ -7462,7 +7472,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_overlay("".into());
                 g.set_view("home".into());
                 sign_in(&ui, &mut app, acc, remember);
-                g.set_toast("Zweitkonto erstellt. Guthaben und Aufgaben teilt es mit deinem Hauptkonto.".into());
+                g.set_toast(tr("Zweitkonto erstellt. Guthaben und Aufgaben teilt es mit deinem Hauptkonto.").into());
             });
         });
     });
@@ -7492,7 +7502,7 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         }
         let g = ui.global::<Ui>();
-        g.set_toast("Konten zusammengeführt. Alles liegt jetzt in deinem Hauptkonto.".into());
+        g.set_toast(tr("Konten zusammengeführt. Alles liegt jetzt in deinem Hauptkonto.").into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_card, |ui, app, id, x, y| {
@@ -7589,7 +7599,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_clear_history, |ui, app| {
         let _ = app.update(|d, _| { d.activity_log.clear(); Ok(()) });
-        ui.global::<Ui>().set_toast("Verlauf gelöscht".into());
+        ui.global::<Ui>().set_toast(tr("Verlauf gelöscht").into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_open_dm, |ui, app, id| {
@@ -7608,13 +7618,13 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_friend_msg(m.into());
         };
         if raw.trim_start_matches('@').chars().count() < 3 {
-            return say(false, "Benutzernamen haben mindestens drei Zeichen.");
+            return say(false, tr("Benutzernamen haben mindestens drei Zeichen."));
         }
         let Some(me) = app.me.clone() else { return };
         let token = net::token(&app.dir, &me_id_of(&app));
         if let (None, Some(token)) = (find_account(&app, &raw), token) {
             let name = raw.trim_start_matches('@').to_lowercase();
-            say(true, "Anfrage wird gesendet …");
+            say(true, tr("Anfrage wird gesendet …"));
             let w = ui.as_weak();
             std::thread::spawn(move || {
                 let r = net::add_friend(&token, &name);
@@ -7624,11 +7634,11 @@ fn main() -> Result<(), slint::PlatformError> {
                     match r {
                         Ok(state) => {
                             g.set_friend_ok(true);
-                            g.set_friend_msg(if state == "friends" { format!("Ihr seid jetzt befreundet: @{name}.") } else { format!("Anfrage an @{name} gesendet.") }.into());
+                            g.set_friend_msg(if state == "friends" { crate::lang::say(format!("Ihr seid jetzt befreundet: @{name}.")) } else { crate::lang::say(format!("Anfrage an @{name} gesendet.")) }.into());
                             sync_friends(&ui);
                         }
                         Err(net::NetError::Said(_, m)) => { g.set_friend_ok(false); g.set_friend_msg(m.into()); }
-                        Err(net::NetError::Offline) => { g.set_friend_ok(false); g.set_friend_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                        Err(net::NetError::Offline) => { g.set_friend_ok(false); g.set_friend_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                     }
                 });
             });
@@ -7639,26 +7649,26 @@ fn main() -> Result<(), slint::PlatformError> {
             return say(
                 false,
                 &if looks_like_id {
-                    "Diese SUBNET-ID gibt es auf diesem PC nicht. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.".to_string()
+                    tr("Diese SUBNET-ID gibt es auf diesem PC nicht. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.").to_string()
                 } else {
-                    format!("Niemand mit dem Benutzernamen „{}“ auf diesem PC. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.", raw.trim_start_matches('@'))
+                    crate::lang::say(format!("Niemand mit dem Benutzernamen „{}“ auf diesem PC. Anfragen an andere Geräte kommen mit dem Netzwerk-Update.", raw.trim_start_matches('@')))
                 },
             );
         };
         if acc.id == me.id {
-            return say(false, "Das bist du selbst.");
+            return say(false, tr("Das bist du selbst."));
         }
         let current = app.data().and_then(|d| social::friend(&d, &acc.id).map(|f| f.state.clone()));
         match current.as_deref() {
-            Some("friend") => return say(false, &format!("Du bist mit {} schon befreundet.", acc.display_name)),
-            Some("out") => return say(false, "Die Anfrage ist schon unterwegs."),
-            Some("blocked") => return say(false, "Du hast diese Person blockiert. Heb die Blockierung zuerst auf."),
+            Some("friend") => return say(false, &crate::lang::say(format!("Du bist mit {} schon befreundet.", acc.display_name))),
+            Some("out") => return say(false, tr("Die Anfrage ist schon unterwegs.")),
+            Some("blocked") => return say(false, tr("Du hast diese Person blockiert. Heb die Blockierung zuerst auf.")),
             Some("in") => {
                 let id = acc.id.clone();
                 let _ = app.update(|d, _| Ok(social::set_state(d, &id, "friend")));
                 let mid = me.id.clone();
                 let _ = app.data.update(&acc.id, |d| Ok(social::set_state(d, &mid, "friend")));
-                say(true, &format!("Ihr seid jetzt befreundet: {}.", acc.display_name));
+                say(true, &crate::lang::say(format!("Ihr seid jetzt befreundet: {}.", acc.display_name)));
             }
             _ => {
                 let mine = friend_of(&acc, "out");
@@ -7671,7 +7681,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     social::upsert(d, theirs);
                     Ok(())
                 });
-                say(true, &format!("Anfrage an {} gesendet.", acc.display_name));
+                say(true, &crate::lang::say(format!("Anfrage an {} gesendet.", acc.display_name)));
             }
         }
         refresh(&ui, &mut app);
@@ -7728,24 +7738,24 @@ fn main() -> Result<(), slint::PlatformError> {
                     if let Some(i) = d.bookmarks.iter().position(|b| *b == id) { d.bookmarks.remove(i); } else { d.bookmarks.push(id.clone()); on = true; }
                     Ok(())
                 });
-                g.set_toast(if on { "Lesezeichen gesetzt" } else { "Lesezeichen entfernt" }.into());
+                g.set_toast(if on { tr("Lesezeichen gesetzt") } else { tr("Lesezeichen entfernt") }.into());
             }
             "remind" => {
                 let mins = arg.parse::<u64>().unwrap_or(60);
                 let at = subnet_core::account::now_secs() + mins * 60;
                 let _ = app.update(|d, _| { d.reminders.push((id.clone(), m.channel_id.clone(), at)); Ok(()) });
-                g.set_toast(format!("Erinnerung um {} gestellt", stamp_label(at)).into());
+                g.set_toast(crate::lang::say(format!("Erinnerung um {} gestellt", stamp_label(at))).into());
             }
             "unread" => {
                 let key = if app.dm.is_empty() { m.channel_id.clone() } else { format!("dm:{}", app.dm) };
                 app.set_read(&key, m.created_at.saturating_sub(1));
                 g.set_view("home".into());
                 app.dm.clear();
-                g.set_toast("Ab hier als ungelesen markiert".into());
+                g.set_toast(tr("Ab hier als ungelesen markiert").into());
             }
             "link" => {
                 g.invoke_copy(format!("subnet://nachricht/{}/{}", m.channel_id, m.id).into());
-                g.set_toast("Nachrichtenlink kopiert".into());
+                g.set_toast(tr("Nachrichtenlink kopiert").into());
             }
             "speak" => speak(&m.content),
             "forward" => {
@@ -7754,7 +7764,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 if let Ok(Some(x)) = sent {
                     send_event(&ui, &app, &peer, serde_json::json!({ "k": "msg", "id": x.id, "t": x.content, "ts": x.created_at }));
                     let name = app.data().and_then(|d| social::friend(&d, &peer).map(|f| f.shown_name().to_string())).unwrap_or_default();
-                    g.set_toast(format!("An {name} weitergeleitet").into());
+                    g.set_toast(crate::lang::say(format!("An {name} weitergeleitet")).into());
                 }
             }
             _ => {}
@@ -7773,9 +7783,9 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         let now = subnet_core::account::now_secs();
         let msg = match action.as_str() {
-            "pin" => "", "close" => "Direktnachricht geschlossen", "note" => "Notiz gespeichert", "nick" => "Nickname gespeichert",
-            "ignore" => "Ignoriert. Du bekommst keine Hinweise mehr.", "unignore" => "Wird nicht mehr ignoriert",
-            "unmute" => "Stummschaltung aufgehoben", _ => "Stummgeschaltet",
+            "pin" => "", "close" => tr("Direktnachricht geschlossen"), "note" => tr("Notiz gespeichert"), "nick" => tr("Nickname gespeichert"),
+            "ignore" => tr("Ignoriert. Du bekommst keine Hinweise mehr."), "unignore" => tr("Wird nicht mehr ignoriert"),
+            "unmute" => tr("Stummschaltung aufgehoben"), _ => tr("Stummgeschaltet"),
         };
         let _ = app.update(|d, _| {
             if let Some(f) = d.friends.iter_mut().find(|f| f.id == id) {
@@ -7824,35 +7834,35 @@ fn main() -> Result<(), slint::PlatformError> {
             return;
         }
         if friends::is_test(&peer) {
-            g.set_send_error("Der Testfreund kann kein Guthaben annehmen.".into());
+            g.set_send_error(tr("Der Testfreund kann kein Guthaben annehmen.").into());
             return;
         }
         let cents = cents as i64;
         if cents <= 0 || cents > 100_000 {
-            g.set_send_error("Du kannst zwischen 0,01 € und 1.000 € senden.".into());
+            g.set_send_error(tr("Du kannst zwischen 0,01 € und 1.000 € senden.").into());
             return;
         }
         // at least 4 % fee, rounded up, paid by the sender
         let fee = ((cents * 4 + 99) / 100).max(1);
         if d.wallet.balance_cents < cents + fee {
-            g.set_send_error("Dein SUBNET Guthaben reicht dafür nicht, die Gebühr eingerechnet.".into());
+            g.set_send_error(tr("Dein SUBNET Guthaben reicht dafür nicht, die Gebühr eingerechnet.").into());
             return;
         }
         let Some(me) = app.me.clone() else { return };
         let name = social::friend(&d, &peer).map(|f| f.display_name.clone()).unwrap_or_default();
         let _ = app.update(|d, _| {
             d.wallet.balance_cents -= cents + fee;
-            d.wallet.log("send", &format!("An {name} gesendet"), -cents);
-            d.wallet.log("fee", "Gebühr fürs Senden", -fee);
+            d.wallet.log("send", &crate::lang::say(format!("An {name} gesendet")), -cents);
+            d.wallet.log("fee", tr("Gebühr fürs Senden"), -fee);
             Ok(())
         });
         let _ = app.data.update(&peer, |d| {
             d.wallet.balance_cents += cents;
-            d.wallet.log("receive", &format!("Von {} bekommen", me.display_name), cents);
+            d.wallet.log("receive", &crate::lang::say(format!("Von {} bekommen", me.display_name)), cents);
             Ok(())
         });
         g.set_send_error("".into());
-        g.set_send_ok(format!("{},{:02} € an {name} gesendet.", cents / 100, cents % 100).into());
+        g.set_send_ok(crate::lang::say(format!("{},{:02} € an {name} gesendet.", cents / 100, cents % 100)).into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_set_connection, |ui, app, service, name, shown| {
@@ -7887,7 +7897,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 match r {
                     Ok(url) if url.starts_with("https://") => {
                         open_url(&url);
-                        g.set_toast("Melde dich im Browser an, dann geht es hier von allein weiter.".into());
+                        g.set_toast(tr("Melde dich im Browser an, dann geht es hier von allein weiter.").into());
                         // look a few times whether the link arrived
                         let w2 = ui.as_weak();
                         let tries = std::rc::Rc::new(std::cell::Cell::new(0));
@@ -7912,7 +7922,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     }
                     _ => {
                         g.set_connecting("".into());
-                        g.set_toast("Der SUBNET-Server ist gerade nicht erreichbar.".into());
+                        g.set_toast(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into());
                     }
                 }
             });
@@ -7927,10 +7937,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 "mastercard" => "Mastercard",
                 "paypal" => "PayPal",
                 "stripe" => "Stripe",
-                "sofort" => "Sofort",
-                _ => "Kreditkarte",
+                "sofort" => tr("Sofort"),
+                _ => tr("Kreditkarte"),
             };
-            g.set_checkout_error(format!("Bezahlen mit {name} ist in der aktuellen Phase von SUBNET noch nicht verfügbar. Es wurde nichts abgebucht.").into());
+            g.set_checkout_error(crate::lang::say(format!("Bezahlen mit {name} ist in der aktuellen Phase von SUBNET noch nicht verfügbar. Es wurde nichts abgebucht.")).into());
             return;
         }
         let r = app.update(move |d, _| Ok(wallet::buy_plan(&mut d.wallet, &plan, months)));
@@ -8015,7 +8025,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_wallet_msg(msg.into());
         refresh(&ui, &mut app);
         if let (true, Some(v)) = (ok, shown) {
-            reveal(&ui, v["g"].as_str().unwrap_or(""), &v, "Vom SUBNET-Team");
+            reveal(&ui, v["g"].as_str().unwrap_or(""), &v, tr("Vom SUBNET-Team"));
         }
     });
     on!(ui, app, on_wish_item, |ui, app, id| {
@@ -8052,7 +8062,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let r = app.update(move |d, _| Ok(wallet::subscribe(&mut d.wallet, &id)));
         let (ok, msg) = match r {
             Ok(Ok(m)) => (true, m),
-            Ok(Err(e)) => (false, format!("{e} Lade Guthaben auf oder löse einen Code ein.")),
+            Ok(Err(e)) => (false, crate::lang::say(format!("{e} Lade Guthaben auf oder löse einen Code ein."))),
             Err(e) => (false, e),
         };
         g.set_wallet_ok(ok);
@@ -8078,7 +8088,7 @@ fn main() -> Result<(), slint::PlatformError> {
             // Paying needs the payment provider's checkout, which opens with the shop launch.
             let cents: i64 = amount.parse().unwrap_or(0);
             g.set_wallet_ok(false);
-            g.set_wallet_msg(format!("Aufladen von {} startet mit dem offiziellen Start der Zahlungen. Bis dahin wird nichts abgebucht. Guthaben gibt es solange über Geschenkcodes.", wallet::euro(cents)).into());
+            g.set_wallet_msg(crate::lang::say(format!("Aufladen von {} startet mit dem offiziellen Start der Zahlungen. Bis dahin wird nichts abgebucht. Guthaben gibt es solange über Geschenkcodes.", wallet::euro(cents))).into());
             return;
         }
         let k = kind.to_string();
@@ -8089,7 +8099,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Ok(())
         });
         g.set_wallet_ok(true);
-        g.set_wallet_msg("Hinterlegt. Bei der ersten Zahlung meldest du dich beim Anbieter an. SUBNET speichert keine Kartennummern.".into());
+        g.set_wallet_msg(tr("Hinterlegt. Bei der ersten Zahlung meldest du dich beim Anbieter an. SUBNET speichert keine Kartennummern.").into());
         refresh(&ui, &mut app);
     });
     on!(ui, app, on_remove_method, |ui, app, kind| {
@@ -8143,32 +8153,32 @@ fn main() -> Result<(), slint::PlatformError> {
             "show-notices" => {
                 NEWS.with(|n| n.borrow_mut().extend([
                     badge_notice("bughunter1"),
-                    notice("fiber", "Fiber, 3 Monate", "Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team.", "", "#7c4dff"),
-                    notice("uplinks", "2 Lifetime-Uplinks", "Dir wurde das gutgeschrieben. Es ist sofort aktiv.", "", "#2f8fff"),
-                    notice("up", "Dein Kontostatus ist besser", "Er steht jetzt bei 5 von 5. Danke, dass du fair bleibst.", "", "#2fae6a"),
+                    notice("fiber", tr("Fiber, 3 Monate"), tr("Dir wurde Fiber gutgeschrieben. Vom SUBNET-Team."), "", "#7c4dff"),
+                    notice("uplinks", "2 Lifetime-Uplinks", tr("Dir wurde das gutgeschrieben. Es ist sofort aktiv."), "", "#2f8fff"),
+                    notice("up", tr("Dein Kontostatus ist besser"), tr("Er steht jetzt bei 5 von 5. Danke, dass du fair bleibst."), "", "#2fae6a"),
                 ]));
                 show_news(&ui);
             }
             "show-warn" => {
                 NEWS.with(|n| n.borrow_mut().extend([
-                    notice("warn", "Verwarnung", "Grund: Beleidigungen im Chat. Bitte bleib freundlich.", "", "#d9822b"),
-                    notice("down", "Dein Kontostatus ist gesunken", "Er steht jetzt bei 3 von 5.", "", "#c23a5a"),
+                    notice("warn", tr("Verwarnung"), tr("Grund: Beleidigungen im Chat. Bitte bleib freundlich."), "", "#d9822b"),
+                    notice("down", tr("Dein Kontostatus ist gesunken"), tr("Er steht jetzt bei 3 von 5."), "", "#c23a5a"),
                 ]));
                 show_news(&ui);
             }
             // a file dialog from inside an event, for the start test on the Mac
-            "pick" => pick_file("Bild wählen", "Bilder", PICTURES, |_| {}),
+            "pick" => pick_file(tr("Bild wählen"), tr("Bilder"), PICTURES, |_| {}),
             // "film" and "tour:3", for pictures of them
             "film" => g.set_film_open(true),
             t if t.starts_with("tour:") => g.set_tour_step(t[5..].parse().unwrap_or(0)),
             "show-update" => g.set_update_ready("v0.4.999".into()),
             "show-scratch" => {
-                g.set_scratch_from("Von t3x".into());
+                g.set_scratch_from(tr("Von t3x").into());
                 g.set_scratch_amount(wallet::euro(2500).into());
             }
             "show-gift" => {
-                g.set_gift_detail("Liegt jetzt in deinem Inventar.".into());
-                g.set_gift_name("Ein Geschenk aus dem Shop".into());
+                g.set_gift_detail(tr("Liegt jetzt in deinem Inventar.").into());
+                g.set_gift_name(tr("Ein Geschenk aus dem Shop").into());
             }
             "show-team" => {
                 g.set_team_msg("".into());
@@ -8179,7 +8189,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_appeal_sent(false);
                 g.set_appeal_msg("".into());
                 g.set_banned_until(stamp_label(subnet_core::account::now_secs() + 7 * 86_400).into());
-                g.set_ban_reason("Spam in mehreren Servern".into());
+                g.set_ban_reason(tr("Spam in mehreren Servern").into());
                 g.set_ban_left(time_left(7 * 86_400).into());
                 g.set_banned(true);
             }
@@ -8199,7 +8209,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if g.get_team_offer() == "preview" {
                 g.set_team_offer("".into());
                 if accept {
-                    NEWS.with(|n| n.borrow_mut().push(notice("team", "Willkommen im Team", "Du bist jetzt Moderator. Deine Werkzeuge findest du unter Moderation.", "moderator", "#7c4dff")));
+                    NEWS.with(|n| n.borrow_mut().push(notice("team", tr("Willkommen im Team"), tr("Du bist jetzt Moderator. Deine Werkzeuge findest du unter Moderation."), "moderator", "#7c4dff")));
                     show_news(&ui);
                 }
                 return;
@@ -8217,8 +8227,8 @@ fn main() -> Result<(), slint::PlatformError> {
                             if accept {
                                 let rank = g.get_team_offer().to_string();
                                 let admin = rank == "admin" || rank == "developer";
-                                let text = format!("Du bist jetzt {}. Deine Werkzeuge findest du in den Einstellungen unter Team.", rank_word(&rank));
-                                NEWS.with(|n| n.borrow_mut().push(notice("team", "Willkommen im Team", &text, &rank, "#7c4dff")));
+                                let text = crate::lang::say(format!("Du bist jetzt {}. Deine Werkzeuge findest du in den Einstellungen unter Team.", rank_word(&rank)));
+                                NEWS.with(|n| n.borrow_mut().push(notice("team", tr("Willkommen im Team"), &text, &rank, "#7c4dff")));
                                 g.set_is_mod(g.get_is_mod() || rank != "team-supporter");
                                 g.set_is_support(true);
                                 g.set_staff(true);
@@ -8228,7 +8238,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             show_news(&ui);
                         }
                         Err(net::NetError::Said(_, m)) => g.set_team_msg(m.into()),
-                        Err(_) => g.set_team_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                        Err(_) => g.set_team_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
                     }
                 });
             });
@@ -8254,7 +8264,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(()) => { g.set_appeal_msg("".into()); g.set_appeal_sent(true); }
                         Err(net::NetError::Said(409, _)) => { g.set_appeal_msg("".into()); g.set_appeal_sent(true); }
                         Err(net::NetError::Said(_, m)) => g.set_appeal_msg(m.into()),
-                        Err(_) => g.set_appeal_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()),
+                        Err(_) => g.set_appeal_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
                     }
                 });
             });
@@ -8287,11 +8297,11 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.global::<Ui>().on_fb_pick_file(move || {
             let Some(ui) = w.upgrade() else { return };
-            pick_file("Datei anhängen", "", &[], move |f| {
+            pick_file(tr("Datei anhängen"), "", &[], move |f| {
                 let g = ui.global::<Ui>();
                 let size = fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
                 if size > 100 * 1024 * 1024 {
-                    g.set_fb_note("Die Datei ist größer als 100 MB.".into());
+                    g.set_fb_note(tr("Die Datei ist größer als 100 MB.").into());
                     return;
                 }
                 g.set_fb_note("".into());
@@ -8302,11 +8312,11 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.global::<Ui>().on_fb_pick_video(move || {
             let Some(ui) = w.upgrade() else { return };
-            pick_file("Video anhängen", "MP4-Video", &["mp4"], move |f| {
+            pick_file(tr("Video anhängen"), "MP4-Video", &["mp4"], move |f| {
                 let g = ui.global::<Ui>();
                 let size = fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
                 if size > 100 * 1024 * 1024 {
-                    g.set_fb_note("Das Video ist größer als 100 MB. Kürz es bitte etwas.".into());
+                    g.set_fb_note(tr("Das Video ist größer als 100 MB. Kürz es bitte etwas.").into());
                     return;
                 }
                 g.set_fb_note("".into());
@@ -8318,11 +8328,11 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_fb_send(move || {
             let Some(ui) = w.upgrade() else { return };
             let g = ui.global::<Ui>();
-            let Some(token) = my_token() else { g.set_fb_note("Dafür musst du mit dem SUBNET-Server verbunden sein.".into()); return };
+            let Some(token) = my_token() else { g.set_fb_note(tr("Dafür musst du mit dem SUBNET-Server verbunden sein.").into()); return };
             let video = if g.get_fb_video().is_empty() { None } else { FB_FILE.with(|x| x.borrow().clone()) };
             let (kind, body) = (g.get_fb_kind().to_string(), g.get_fb_body().to_string());
             g.set_fb_busy(true);
-            g.set_fb_note(if video.is_some() { "Wird gesendet, die Datei kann etwas dauern …".into() } else { "".into() });
+            g.set_fb_note(if video.is_some() { tr("Wird gesendet, die Datei kann etwas dauern …").into() } else { "".into() });
             let w = w.clone();
             std::thread::spawn(move || {
                 let r = net::call("POST", "/v1/feedback", Some(&token), Some(serde_json::json!({ "kind": kind, "body": body, "version": env!("CARGO_PKG_VERSION") })));
@@ -8341,11 +8351,11 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(_) => {
                             g.set_fb_body("".into());
                             g.set_fb_video("".into());
-                            g.set_fb_note(if video_failed { "Danke! Deine Meldung ist da, nur die Datei kam nicht an. Es gehen Dateien bis 100 MB." } else { "Danke! Das SUBNET-Team schaut es sich an." }.into());
+                            g.set_fb_note(if video_failed { tr("Danke! Deine Meldung ist da, nur die Datei kam nicht an. Es gehen Dateien bis 100 MB.") } else { tr("Danke! Das SUBNET-Team schaut es sich an.") }.into());
                             g.invoke_fb_mine_refresh();
                         }
                         Err(net::NetError::Said(_, m)) => g.set_fb_note(m.into()),
-                        Err(_) => g.set_fb_note("Keine Verbindung zum SUBNET-Server.".into()),
+                        Err(_) => g.set_fb_note(tr("Keine Verbindung zum SUBNET-Server.").into()),
                     }
                 });
             });
@@ -8427,7 +8437,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_fb_watch(move |id| {
             let Some(ui) = w.upgrade() else { return };
             let Some(token) = my_token() else { return };
-            ui.global::<Ui>().set_toast("Datei wird geladen …".into());
+            ui.global::<Ui>().set_toast(tr("Datei wird geladen …").into());
             let (id, w) = (id.to_string(), w.clone());
             // the file keeps its name and kind, so the system opens it with the right program
             let name = FB_NAMES.with(|n| n.borrow().get(&id).cloned()).unwrap_or_default();
@@ -8444,9 +8454,9 @@ fn main() -> Result<(), slint::PlatformError> {
                     } else if ok {
                         // a stranger sent it: anything that could run is only shown in its folder
                         show_in_folder(&path);
-                        ui.global::<Ui>().set_toast("Diese Datei könnte ein Programm sein. SUBNET zeigt sie dir nur im Ordner.".into());
+                        ui.global::<Ui>().set_toast(tr("Diese Datei könnte ein Programm sein. SUBNET zeigt sie dir nur im Ordner.").into());
                     } else {
-                        ui.global::<Ui>().set_toast("Die Datei konnte nicht geladen werden.".into());
+                        ui.global::<Ui>().set_toast(tr("Die Datei konnte nicht geladen werden.").into());
                     }
                 });
             });
@@ -8461,7 +8471,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
-                    g.set_toast(match r { Ok(v) if v["bugs"].is_u64() => format!("Angenommen. Das ist Bug Nummer {} von diesem Account.", v["bugs"]).into(), Ok(_) => "Angenommen.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.set_toast(match r { Ok(v) if v["bugs"].is_u64() => crate::lang::say(format!("Angenommen. Das ist Bug Nummer {} von diesem Account.", v["bugs"])).into(), Ok(_) => tr("Angenommen.").into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => tr("Keine Verbindung zum SUBNET-Server.").into() });
                     g.invoke_fb_refresh();
                     g.invoke_admin_refresh();
                 });
@@ -8507,12 +8517,12 @@ fn main() -> Result<(), slint::PlatformError> {
                 Ok(())
             });
             if full {
-                g.set_pay_err("Mehr als 8 Zahlungsarten gehen nicht. Entfern zuerst eine.".into());
+                g.set_pay_err(tr("Mehr als 8 Zahlungsarten gehen nicht. Entfern zuerst eine.").into());
                 return false;
             }
             g.set_pay_err("".into());
             g.set_wallet_ok(true);
-            g.set_wallet_msg("Hinterlegt. Gespeichert sind nur Art, die letzten vier Ziffern und das Ablaufdatum, nie die ganze Nummer oder die Prüfnummer.".into());
+            g.set_wallet_msg(tr("Hinterlegt. Gespeichert sind nur Art, die letzten vier Ziffern und das Ablaufdatum, nie die ganze Nummer oder die Prüfnummer.").into());
             refresh(&ui, &mut app);
             true
         });
@@ -8629,12 +8639,12 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(ui) = w.upgrade() else { return };
             let Some(token) = my_token() else { return };
             let w = w.clone();
-            pick_file("Bild für das Geschenk", "Bild", PICTURES, move |f| {
+            pick_file(tr("Bild für das Geschenk"), tr("Bild"), PICTURES, move |f| {
                 let Ok(bytes) = fs::read(&f) else { return };
                 let g = ui.global::<Ui>();
                 if bytes.len() > 4 * 1024 * 1024 {
                     g.set_ag_ok(false);
-                    g.set_ag_msg("Das Bild ist größer als 4 MB.".into());
+                    g.set_ag_msg(tr("Das Bild ist größer als 4 MB.").into());
                     return;
                 }
                 if let Ok(img) = image::load_from_memory(&bytes) {
@@ -8643,7 +8653,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     g.set_ag_art_img(Image::from_rgba8(buf));
                     g.set_ag_has_art(true);
                 }
-                g.set_ag_msg("Bild wird hochgeladen …".into());
+                g.set_ag_msg(tr("Bild wird hochgeladen …").into());
                 let w = w.clone();
                 std::thread::spawn(move || {
                     let r = net::put_json(&token, "/v1/admin/gift-art", &bytes);
@@ -8654,10 +8664,10 @@ fn main() -> Result<(), slint::PlatformError> {
                             Ok(v) => {
                                 g.set_ag_art(v["id"].as_str().unwrap_or_default().into());
                                 g.set_ag_ok(true);
-                                g.set_ag_msg("Bild ist drin.".into());
+                                g.set_ag_msg(tr("Bild ist drin.").into());
                             }
                             Err(net::NetError::Said(_, m)) => { g.set_ag_ok(false); g.set_ag_msg(m.into()); g.set_ag_has_art(false); }
-                            Err(_) => { g.set_ag_ok(false); g.set_ag_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); g.set_ag_has_art(false); }
+                            Err(_) => { g.set_ag_ok(false); g.set_ag_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); g.set_ag_has_art(false); }
                         }
                     });
                 });
@@ -8677,7 +8687,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let g = ui.global::<Ui>();
             let art = g.get_ag_art().to_string();
             g.set_ag_busy(true);
-            g.set_ag_msg(if to == "*" { "Wird an alle verschickt …".into() } else { "Wird verschickt …".into() });
+            g.set_ag_msg(if to == "*" { tr("Wird an alle verschickt …").into() } else { tr("Wird verschickt …").into() });
             let body = serde_json::json!({ "to": to.as_str(), "brand": brand.as_str(), "title": title.as_str(), "value": value.as_str(), "code": code.as_str(), "note": note.as_str(), "kind": kind.as_str(), "amount": amount, "art": art, "bound": g.get_ag_bound() });
             let w = w.clone();
             std::thread::spawn(move || {
@@ -8690,10 +8700,10 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(v) => {
                             let n = v["sent"].as_i64().unwrap_or(0);
                             g.set_ag_ok(true);
-                            g.set_ag_msg(if n == 1 { "Verschickt. Es liegt jetzt im Geschenkinventar.".to_string() } else { format!("An {n} Konten verschickt. Es liegt jetzt in ihrem Geschenkinventar.") }.into());
+                            g.set_ag_msg(if n == 1 { tr("Verschickt. Es liegt jetzt im Geschenkinventar.").to_string() } else { crate::lang::say(format!("An {n} Konten verschickt. Es liegt jetzt in ihrem Geschenkinventar.")) }.into());
                         }
                         Err(net::NetError::Said(_, m)) => { g.set_ag_ok(false); g.set_ag_msg(m.into()); }
-                        Err(_) => { g.set_ag_ok(false); g.set_ag_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                        Err(_) => { g.set_ag_ok(false); g.set_ag_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                     }
                 });
             });
@@ -8714,7 +8724,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
-                    g.set_toast(match r { Ok(_) => "Gelöscht.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Keine Verbindung zum SUBNET-Server.".into() });
+                    g.set_toast(match r { Ok(_) => tr("Gelöscht.").into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => tr("Keine Verbindung zum SUBNET-Server.").into() });
                     g.invoke_fb_refresh();
                 });
             });
@@ -8738,17 +8748,17 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<Ui>().on_report_message(move |author, text| {
             let Some(ui) = w.upgrade() else { return };
             let g = ui.global::<Ui>();
-            let Some(token) = my_token() else { g.set_toast("Melden geht, sobald du mit dem SUBNET-Server verbunden bist.".into()); return };
+            let Some(token) = my_token() else { g.set_toast(tr("Melden geht, sobald du mit dem SUBNET-Server verbunden bist.").into()); return };
             if friends::is_test(&author) {
-                g.set_toast("Das ist dein Testfreund, den kannst du nicht melden.".into());
+                g.set_toast(tr("Das ist dein Testfreund, den kannst du nicht melden.").into());
                 return;
             }
             let (author, text, w) = (author.to_string(), text.to_string(), w.clone());
             std::thread::spawn(move || {
-                let r = net::report(&token, &author, "Gemeldete Nachricht", &text);
+                let r = net::report(&token, &author, tr("Gemeldete Nachricht"), &text);
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
-                    ui.global::<Ui>().set_toast(match r { Ok(()) => "Danke, die Nachricht ist gemeldet. Das SUBNET-Team schaut sie sich an.".into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => "Der SUBNET-Server ist gerade nicht erreichbar.".into() });
+                    ui.global::<Ui>().set_toast(match r { Ok(()) => tr("Danke, die Nachricht ist gemeldet. Das SUBNET-Team schaut sie sich an.").into(), Err(net::NetError::Said(_, m)) => m.into(), Err(_) => tr("Der SUBNET-Server ist gerade nicht erreichbar.").into() });
                 });
             });
         });
@@ -8788,7 +8798,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 listed: x["listed"].as_bool().unwrap_or(false),
                                 apply: x["apply"].as_str().unwrap_or_default().lines().map(|l| match l.split_once(':') {
                                     Some(("partner", n)) => format!("Partner{}", if n.trim().is_empty() { String::new() } else { format!(" („{}“)", n.trim()) }),
-                                    Some((_, n)) => format!("Verifizierung{}", if n.trim().is_empty() { String::new() } else { format!(" („{}“)", n.trim()) }),
+                                    Some((_, n)) => crate::lang::say(format!("Verifizierung{}", if n.trim().is_empty() { String::new() } else { format!(" („{}“)", n.trim()) })),
                                     None => l.to_string(),
                                 }).collect::<Vec<_>>().join(", ").into(),
                                 created: date_label(x["at"].as_i64().unwrap_or(0).max(0) as u64).into(),
@@ -8796,7 +8806,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             g.set_admin_guilds(model(list));
                         }
                         Err(net::NetError::Said(_, m)) => g.set_toast(m.into()),
-                        Err(_) => g.set_toast("Keine Verbindung zum SUBNET-Server.".into()),
+                        Err(_) => g.set_toast(tr("Keine Verbindung zum SUBNET-Server.").into()),
                     }
                 });
             });
@@ -8870,13 +8880,13 @@ fn main() -> Result<(), slint::PlatformError> {
                             moderator: u.moderator,
                             banned: u.banned,
                             balance: wallet::euro(u.balance_cents).into(),
-                            fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { format!("{} Mon. geschenkt", u.fiber_months).into() } else { "".into() },
+                            fiber: if u.fiber_lifetime { "Lifetime".into() } else if u.fiber_months > 0 { crate::lang::say(format!("{} Mon. geschenkt", u.fiber_months)).into() } else { "".into() },
                             lifetime: u.fiber_lifetime,
                             uplinks: u.uplinks_lifetime as i32,
                             shards: u.shards.min(i32::MAX as i64) as i32,
                             standing: u.standing,
-                            muted: if u.muted_until > wallet::now() { format!("bis {}", stamp_label(u.muted_until)).into() } else { "".into() },
-                            strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at, until)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: if until > 0 { format!("{}, läuft ab {}", stamp_label(at), stamp_label(until)) } else { stamp_label(at) }.into() }).collect()),
+                            muted: if u.muted_until > wallet::now() { crate::lang::say(format!("bis {}", stamp_label(u.muted_until))).into() } else { "".into() },
+                            strikes: model(u.strikes.into_iter().map(|(id, reason, weight, at, until)| StrikeItem { id: id.into(), reason: reason.into(), weight, when: if until > 0 { crate::lang::say(format!("{}, läuft ab {}", stamp_label(at), stamp_label(until))) } else { stamp_label(at) }.into() }).collect()),
                             notes: model(u.notes.into_iter().map(|(text, at, by)| NoteItem { text: text.into(), when: stamp_label(at).into(), by: by.into() }).collect()),
                             phone: u.phone.into(),
                             fb_bypass: u.fb_bypass,
@@ -8897,7 +8907,7 @@ fn main() -> Result<(), slint::PlatformError> {
                             ..Default::default()
                         }).collect()); let open = g.get_admin_sel().to_string(); admin_pictures(&ui, open); }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
-                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                     }
                 });
             });
@@ -8940,10 +8950,10 @@ fn main() -> Result<(), slint::PlatformError> {
                             let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(code.clone()));
                             g.set_open_code(code.into());
                             g.invoke_open_codes_load();
-                            (true, "Code erstellt und kopiert.".to_string())
+                            (true, tr("Code erstellt und kopiert.").to_string())
                         }
                         Err(net::NetError::Said(_, m)) => (false, m),
-                        Err(_) => (false, "Der SUBNET-Server ist gerade nicht erreichbar.".to_string()),
+                        Err(_) => (false, tr("Der SUBNET-Server ist gerade nicht erreichbar.").to_string()),
                     };
                     g.set_open_code_ok(ok);
                     g.set_open_code_msg(msg.into());
@@ -8958,7 +8968,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let r = net::switch_code(&token, &code, on);
                 let _ = w.upgrade_in_event_loop(move |ui| {
                     let g = ui.global::<Ui>();
-                    if r.is_err() { g.set_toast("Das hat nicht geklappt.".into()); }
+                    if r.is_err() { g.set_toast(tr("Das hat nicht geklappt.").into()); }
                     g.invoke_open_codes_load();
                 });
             });
@@ -8981,53 +8991,53 @@ fn main() -> Result<(), slint::PlatformError> {
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     let g = ui.global::<Ui>();
-                    let name = badges::BADGES.iter().find(|b| b.id == badge).map(|b| b.name).unwrap_or("");
+                    let name = badges::BADGES.iter().find(|b| b.id == badge).map(|b| tr(b.name)).unwrap_or("");
                     match r {
                         Ok(()) => {
                             g.set_admin_ok(true);
                             g.set_admin_msg(match action.as_str() {
-                                "ban" if mins > 0 => format!("Konto gesperrt für {}.", mins_label(mins)),
-                                "ban" => "Konto dauerhaft gesperrt.".to_string(),
-                                "unban" => "Konto entsperrt.".to_string(),
-                                "badge_add" => format!("Abzeichen vergeben: {name}."),
-                                "badge_remove" => format!("Abzeichen entfernt: {name}."),
-                                "fiber_revoke" => "Fiber Lifetime entzogen.".to_string(),
+                                "ban" if mins > 0 => crate::lang::say(format!("Konto gesperrt für {}.", mins_label(mins))),
+                                "ban" => tr("Konto dauerhaft gesperrt.").to_string(),
+                                "unban" => tr("Konto entsperrt.").to_string(),
+                                "badge_add" => crate::lang::say(format!("Abzeichen vergeben: {name}.")),
+                                "badge_remove" => crate::lang::say(format!("Abzeichen entfernt: {name}.")),
+                                "fiber_revoke" => tr("Fiber Lifetime entzogen.").to_string(),
                                 "uplinks" => format!("{months} Lifetime-{} vergeben.", if months == 1 { "Uplink" } else { "Uplinks" }),
-                                "shards" if months < 0 => format!("{} Shards abgezogen.", -months),
-                                "shards" => format!("{months} Shards gegeben."),
-                                "uplinks_revoke" => "Alle Lifetime-Uplinks entzogen.".to_string(),
-                                "uplinks_remove" => format!("Bis zu {months} Lifetime-{} entfernt.", if months == 1 { "Uplink" } else { "Uplinks" }),
-                                "warn" => "Verwarnung gespeichert. Der Kontostatus ist angepasst.".to_string(),
-                                "pardon" => "Verwarnung aufgehoben.".to_string(),
-                                "mute" => format!("Stummgeschaltet für {}.", mins_label(if mins > 0 { mins } else { months * 60 })),
-                                "name_reset" => "Wartezeit zurückgesetzt. Die Person kann den Benutzernamen sofort ändern.".to_string(),
-                                "name_lock" if text == "on" => "Benutzername für immer gesperrt.".to_string(),
-                                "name_lock" => "Die Person kann ihren Benutzernamen wieder ändern.".to_string(),
-                                "twofa_off" => "Zwei-Faktor-Anmeldung ausgeschaltet.".to_string(),
-                                "unmute" => "Stummschaltung aufgehoben.".to_string(),
-                                "note" => "Notiz gespeichert.".to_string(),
-                                "logout_all" => "Das Konto ist jetzt überall abgemeldet.".to_string(),
-                                "set_password" => "Neues Passwort gesetzt. Das Konto ist überall abgemeldet.".to_string(),
-                                "rename" => format!("Umbenannt in @{}.", text.trim().trim_start_matches('@').to_lowercase()),
-                                "role" if badge == "none" => "Rang entzogen.".to_string(),
-                                "role" if text == "ask" => format!("Anfrage verschickt: {}. Der Rang gilt, sobald die Person ihn annimmt.", rank_word(&badge)),
-                                "role" => format!("Rang vergeben: {}. Er gilt sofort.", rank_word(&badge)),
-                                "credit" if months < 0 => format!("{} abgezogen. Die Person sieht es beim nächsten Abgleich.", wallet::euro(-(months as i64))),
-                                "credit" => format!("{} gutgeschrieben. Die Person sieht es beim nächsten Abgleich.", wallet::euro(months as i64)),
-                                "set_name" => format!("Anzeigename geändert in „{}“. Die Person bekommt eine Nachricht.", text.trim()),
-                                "set_bio" => "„Über mich“ geändert. Die Person bekommt eine Nachricht.".to_string(),
-                                "set_accent" => "Profilfarbe geändert. Die Person bekommt eine Nachricht.".to_string(),
-                                "clear_picture" => format!("{} entfernt. Die Person bekommt eine Nachricht.", if badge == "banner" { "Banner" } else { "Profilbild" }),
-                                "fb_bypass" if text == "on" => "Darf jetzt ohne Wartezeit Feedback schicken.".to_string(),
-                                "fb_bypass" => "Wartet wieder 10 Minuten zwischen Meldungen.".to_string(),
-                                _ if months == 0 => "Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.".to_string(),
-                                _ => format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" }),
+                                "shards" if months < 0 => crate::lang::say(format!("{} Shards abgezogen.", -months)),
+                                "shards" => crate::lang::say(format!("{months} Shards gegeben.")),
+                                "uplinks_revoke" => tr("Alle Lifetime-Uplinks entzogen.").to_string(),
+                                "uplinks_remove" => crate::lang::say(format!("Bis zu {months} Lifetime-{} entfernt.", if months == 1 { "Uplink" } else { "Uplinks" })),
+                                "warn" => tr("Verwarnung gespeichert. Der Kontostatus ist angepasst.").to_string(),
+                                "pardon" => tr("Verwarnung aufgehoben.").to_string(),
+                                "mute" => crate::lang::say(format!("Stummgeschaltet für {}.", mins_label(if mins > 0 { mins } else { months * 60 }))),
+                                "name_reset" => tr("Wartezeit zurückgesetzt. Die Person kann den Benutzernamen sofort ändern.").to_string(),
+                                "name_lock" if text == "on" => tr("Benutzername für immer gesperrt.").to_string(),
+                                "name_lock" => tr("Die Person kann ihren Benutzernamen wieder ändern.").to_string(),
+                                "twofa_off" => tr("Zwei-Faktor-Anmeldung ausgeschaltet.").to_string(),
+                                "unmute" => tr("Stummschaltung aufgehoben.").to_string(),
+                                "note" => tr("Notiz gespeichert.").to_string(),
+                                "logout_all" => tr("Das Konto ist jetzt überall abgemeldet.").to_string(),
+                                "set_password" => tr("Neues Passwort gesetzt. Das Konto ist überall abgemeldet.").to_string(),
+                                "rename" => crate::lang::say(format!("Umbenannt in @{}.", text.trim().trim_start_matches('@').to_lowercase())),
+                                "role" if badge == "none" => tr("Rang entzogen.").to_string(),
+                                "role" if text == "ask" => crate::lang::say(format!("Anfrage verschickt: {}. Der Rang gilt, sobald die Person ihn annimmt.", rank_word(&badge))),
+                                "role" => crate::lang::say(format!("Rang vergeben: {}. Er gilt sofort.", rank_word(&badge))),
+                                "credit" if months < 0 => crate::lang::say(format!("{} abgezogen. Die Person sieht es beim nächsten Abgleich.", wallet::euro(-(months as i64)))),
+                                "credit" => crate::lang::say(format!("{} gutgeschrieben. Die Person sieht es beim nächsten Abgleich.", wallet::euro(months as i64))),
+                                "set_name" => crate::lang::say(format!("Anzeigename geändert in „{}“. Die Person bekommt eine Nachricht.", text.trim())),
+                                "set_bio" => tr("„Über mich“ geändert. Die Person bekommt eine Nachricht.").to_string(),
+                                "set_accent" => tr("Profilfarbe geändert. Die Person bekommt eine Nachricht.").to_string(),
+                                "clear_picture" => crate::lang::say(format!("{} entfernt. Die Person bekommt eine Nachricht.", if badge == "banner" { "Banner" } else { "Profilbild" })),
+                                "fb_bypass" if text == "on" => tr("Darf jetzt ohne Wartezeit Feedback schicken.").to_string(),
+                                "fb_bypass" => tr("Wartet wieder 10 Minuten zwischen Meldungen.").to_string(),
+                                _ if months == 0 => tr("Fiber Lifetime verschenkt. Das Konto bekommt es beim nächsten Abgleich.").to_string(),
+                                _ => crate::lang::say(format!("Fiber für {months} {} verschenkt. Das Konto bekommt es beim nächsten Abgleich.", if months == 1 { "Monat" } else { "Monate" })),
                             }.into());
                             g.invoke_admin_refresh();
                             sync_friends(&ui);
                         }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
-                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                     }
                 });
             });
@@ -9047,8 +9057,8 @@ fn main() -> Result<(), slint::PlatformError> {
                     if let Ok(stats) = stats {
                         let get = |k: &str| stats.iter().find(|(n, _)| n == k).map(|(_, v)| *v).unwrap_or(0);
                         let tiles = [
-                            ("Konten", "accounts", "#8f7bff"), ("Gerade online", "online", "#3ddc97"), ("Neu seit gestern", "today", "#45b4ff"), ("Aktiv in 7 Tagen", "week", "#2ec4d6"),
-                            ("Offene Meldungen", "reports", "#ff6b5e"), ("Gesperrt", "banned", "#ff3d6e"), ("Stummgeschaltet", "muted", "#ffa24d"), ("Uplinks", "uplinks", "#ffcf6b"),
+                            (tr("Konten"), "accounts", "#8f7bff"), (tr("Gerade online"), "online", "#3ddc97"), (tr("Neu seit gestern"), "today", "#45b4ff"), (tr("Aktiv in 7 Tagen"), "week", "#2ec4d6"),
+                            (tr("Offene Meldungen"), "reports", "#ff6b5e"), (tr("Gesperrt"), "banned", "#ff3d6e"), (tr("Stummgeschaltet"), "muted", "#ffa24d"), ("Uplinks", "uplinks", "#ffcf6b"),
                         ];
                         g.set_admin_stats(model(tiles.iter().map(|(label, k, tone)| StatItem { label: (*label).into(), value: get(k).to_string().into(), tone: view::color(tone) }).collect()));
                     }
@@ -9072,12 +9082,12 @@ fn main() -> Result<(), slint::PlatformError> {
             let limit = if kind == "credit" { 100_000 } else { 12 };
             if amount < 1 || amount > limit {
                 g.set_admin_ok(false);
-                g.set_admin_msg(if kind == "credit" { "Guthaben-Codes gehen von 0,01 € bis 1000 €." } else { "Codes gehen von 1 bis 12 Monaten." }.into());
+                g.set_admin_msg(if kind == "credit" { tr("Guthaben-Codes gehen von 0,01 € bis 1000 €.") } else { tr("Codes gehen von 1 bis 12 Monaten.") }.into());
                 return;
             }
             // the server makes it: 16 characters, XXXX-XXXX-XXXX-XXXX, instead of a long signed one
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
-            g.set_admin_msg("Code wird erstellt …".into());
+            g.set_admin_msg(tr("Code wird erstellt …").into());
             let (w, id, kind) = (ui.as_weak(), id.to_string(), kind.to_string());
             std::thread::spawn(move || {
                 let r = net::admin_code(&token, &id, &kind, amount as i64);
@@ -9089,11 +9099,11 @@ fn main() -> Result<(), slint::PlatformError> {
                             let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(code.clone()));
                             g.set_admin_code(code.into());
                             g.set_admin_ok(true);
-                            g.set_admin_msg("Code erstellt und kopiert. Er gilt nur für dieses Konto.".into());
+                            g.set_admin_msg(tr("Code erstellt und kopiert. Er gilt nur für dieses Konto.").into());
                         }
                         Ok(_) => {
                             g.set_admin_ok(false);
-                            g.set_admin_msg("Der Server hat keinen Code geschickt.".into());
+                            g.set_admin_msg(tr("Der Server hat keinen Code geschickt.").into());
                         }
                         Err(net::NetError::Said(_, m)) => {
                             g.set_admin_ok(false);
@@ -9101,7 +9111,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         }
                         Err(_) => {
                             g.set_admin_ok(false);
-                            g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into());
+                            g.set_admin_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into());
                         }
                     }
                 });
@@ -9124,7 +9134,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if action == "link" {
             let Some(s) = app.data().and_then(|d| d.servers.iter().find(|s| s.name == arg.as_str()).map(|s| (s.id.clone(), s.name.clone()))) else {
                 g.set_uplink_ok(false);
-                g.set_uplink_msg("Diesen Server gibt es nicht mehr.".into());
+                g.set_uplink_msg(tr("Diesen Server gibt es nicht mehr.").into());
                 return;
             };
             (sid, sname) = s;
@@ -9142,14 +9152,14 @@ fn main() -> Result<(), slint::PlatformError> {
                     Ok(()) => {
                         g.set_uplink_ok(true);
                         g.set_uplink_msg(match action.as_str() {
-                            "link" => format!("Uplink auf {sname} gelinkt."),
-                            "unlink" => "Uplink gelöst.".to_string(),
-                            "transfer" => format!("Uplink an @{} übertragen.", user.trim().trim_start_matches('@')),
-                            _ => "Uplink zurückgeholt.".to_string(),
+                            "link" => crate::lang::say(format!("Uplink auf {sname} gelinkt.")),
+                            "unlink" => tr("Uplink gelöst.").to_string(),
+                            "transfer" => crate::lang::say(format!("Uplink an @{} übertragen.", user.trim().trim_start_matches('@'))),
+                            _ => tr("Uplink zurückgeholt.").to_string(),
                         }.into());
                     }
                     Err(net::NetError::Said(_, m)) => { g.set_uplink_ok(false); g.set_uplink_msg(m.into()); }
-                    Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                    Err(net::NetError::Offline) => { g.set_uplink_ok(false); g.set_uplink_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                 }
                 load_uplinks(&ui);
             });
@@ -9160,9 +9170,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.global::<Ui>().on_admin_user_pic(move |id, kind| {
             let Some(token) = APP.with(|a| a.borrow().as_ref().and_then(|a| { let app = a.borrow(); net::token(&app.dir, &me_id_of(&app)) })) else { return };
-            let title = if kind == "avatar" { "Neues Profilbild für die Person" } else { "Neuer Banner für die Person" };
+            let title = if kind == "avatar" { tr("Neues Profilbild für die Person") } else { tr("Neuer Banner für die Person") };
             let w = w.clone();
-            pick_file(title, "Bilder", PICTURES, move |file| {
+            pick_file(title, tr("Bilder"), PICTURES, move |file| {
                 let Ok(bytes) = fs::read(&file) else { return };
                 let (id, kind, w) = (id.to_string(), kind.to_string(), w.clone());
                 if let Some(ui) = w.upgrade() {
@@ -9177,12 +9187,12 @@ fn main() -> Result<(), slint::PlatformError> {
                         match r {
                             Ok(_) => {
                                 g.set_admin_ok(true);
-                                g.set_admin_msg(if kind == "avatar" { "Neues Profilbild gesetzt. Die Person bekommt eine Nachricht." } else { "Neuer Banner gesetzt. Die Person bekommt eine Nachricht." }.into());
+                                g.set_admin_msg(if kind == "avatar" { tr("Neues Profilbild gesetzt. Die Person bekommt eine Nachricht.") } else { tr("Neuer Banner gesetzt. Die Person bekommt eine Nachricht.") }.into());
                                 g.invoke_admin_refresh();
                                 sync_friends(&ui);
                             }
                             Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
-                            Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                            Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                         }
                     });
                 });
@@ -9191,9 +9201,9 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     on!(ui, app, on_admin_pick, |ui, app, which| {
         drop(app);
-        let title = if which == "avatar" { "Profilbild wählen" } else { "Banner wählen" };
+        let title = if which == "avatar" { tr("Profilbild wählen") } else { tr("Banner wählen") };
         let which = which.to_string();
-        pick_file(title, "Bilder", PICTURES, move |file| {
+        pick_file(title, tr("Bilder"), PICTURES, move |file| {
             let name: String = file.file_name().map(|n| n.to_string_lossy().chars().take(24).collect()).unwrap_or_default();
             let g = ui.global::<Ui>();
             if which == "avatar" {
@@ -9216,7 +9226,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let (avatar, banner) = (read(avatar), read(banner));
             if avatar.as_ref().map(|b| b.len() > 6 * 1024 * 1024).unwrap_or(false) || banner.as_ref().map(|b| b.len() > 6 * 1024 * 1024).unwrap_or(false) {
                 g.set_admin_ok(false);
-                g.set_admin_msg("Bilder dürfen höchstens 6 MB groß sein.".into());
+                g.set_admin_msg(tr("Bilder dürfen höchstens 6 MB groß sein.").into());
                 return;
             }
             g.set_na_busy(true);
@@ -9239,11 +9249,11 @@ fn main() -> Result<(), slint::PlatformError> {
                             g.set_na_avatar("".into());
                             g.set_na_banner("".into());
                             g.set_admin_ok(true);
-                            g.set_admin_msg(format!("Konto @{user} angelegt. Es kann sich jetzt mit seinem Passwort anmelden.").into());
+                            g.set_admin_msg(crate::lang::say(format!("Konto @{user} angelegt. Es kann sich jetzt mit seinem Passwort anmelden.")).into());
                             g.invoke_admin_refresh();
                         }
                         Err(net::NetError::Said(_, m)) => { g.set_admin_ok(false); g.set_admin_msg(m.into()); }
-                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg("Der SUBNET-Server ist gerade nicht erreichbar.".into()); }
+                        Err(net::NetError::Offline) => { g.set_admin_ok(false); g.set_admin_msg(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()); }
                     }
                 });
             });
@@ -9261,7 +9271,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let got = badges::verify(&code, &id);
         if got.is_empty() {
             g.set_badge_ok(false);
-            g.set_badge_msg("Dieser Code ist ungültig oder gehört zu einem anderen Konto.".into());
+            g.set_badge_msg(tr("Dieser Code ist ungültig oder gehört zu einem anderen Konto.").into());
             return;
         }
         let c = code.clone();
@@ -9274,7 +9284,7 @@ fn main() -> Result<(), slint::PlatformError> {
         match r {
             Ok(()) => {
                 g.set_badge_ok(true);
-                g.set_badge_msg(format!("Freigeschaltet: {}", got.iter().map(|b| badges::info(b).name).collect::<Vec<_>>().join(", ")).into());
+                g.set_badge_msg(crate::lang::say(format!("Freigeschaltet: {}", got.iter().map(|b| badges::info(b).name).collect::<Vec<_>>().join(", "))).into());
             }
             Err(e) => {
                 g.set_badge_ok(false);
@@ -9404,7 +9414,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(design) = app.studio.as_ref().map(|s| s.design()) else { return };
         let g = ui.global::<Ui>();
         let r = app.update(|d, _| userdata::keep_design(d, slot.max(0) as usize, design));
-        g.set_toast(if r.is_ok() { "Status gespeichert." } else { "Das hat nicht geklappt." }.into());
+        g.set_toast(if r.is_ok() { tr("Status gespeichert.") } else { tr("Das hat nicht geklappt.") }.into());
         if let Some(d) = app.data() { push_saved(&g, &d); }
     });
     on!(ui, app, on_studio_load, |ui, app, slot| {
@@ -9551,7 +9561,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 if !ended.is_empty() && app.data().is_some_and(|d| d.settings.keep_activity) {
                     let _ = app.update(|d, _| {
                         for e in ended.iter().filter(|e| t.saturating_sub(e.since) >= 30) {
-                            let detail = if e.artist.is_empty() { e.detail.clone() } else { format!("{} von {}", e.detail, e.artist) };
+                            let detail = if e.artist.is_empty() { e.detail.clone() } else { crate::lang::say(format!("{} von {}", e.detail, e.artist)) };
                             d.activity_log.push(userdata::ActLog { kind: e.kind.clone(), name: e.name.clone(), detail, start: e.since, end: t });
                         }
                         let n = d.activity_log.len();

@@ -45,7 +45,7 @@ export component PayMark inherits Rectangle {
         Rectangle { x: 18px; y: 5px; width: 20px; height: 20px; border-radius: 10px; background: #ed0006; }
         Path { x: 8px; y: 5px; width: 30px; height: 20px; viewbox-width: 30; viewbox-height: 20; fill: #6c6bbd; commands: "M15 1.9 A10 10 0 0 1 15 18.1 A10 10 0 0 1 15 1.9 Z"; }
     }
-    if kind == "sofort": Text { text: "SOFORT"; color: white; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
+    if kind == "sofort": Text { text: @tr("SOFORT"); color: white; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; horizontal-alignment: center; vertical-alignment: center; }
     if kind == "card": Icon { d: Icons.card; size: 20px; tint: Theme.starlight; }
 }
 
@@ -120,7 +120,7 @@ component BalanceCard inherits Rectangle {
     }
     AppIcon { x: 24px; y: 22px; size: 30px; }
     Text { x: 62px; y: 21px; text: "SUBNET"; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; letter-spacing: 3px; }
-    Text { x: 62px; y: 41px; text: Ui.fiber-active ? "FIBER  ·  GUTHABEN" : "GUTHABEN"; color: #ffffffa8; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+    Text { x: 62px; y: 41px; text: Ui.fiber-active ? @tr("FIBER  ·  GUTHABEN") : @tr("GUTHABEN"); color: #ffffffa8; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
     // chip, embossed, with its contacts
     Rectangle {
         x: parent.width - 76px; y: 22px; width: 50px; height: 38px; border-radius: 8px;
@@ -141,7 +141,7 @@ component BalanceCard inherits Rectangle {
         fill: transparent; stroke: #ffffffc0; stroke-width: 1.8px; stroke-line-cap: round;
         commands: "M3 8c2.4 3 2.4 7 0 10M8 5c4 4.5 4 11.5 0 16M13 2c5.6 6.4 5.6 15.6 0 22";
     }
-    Text { x: 24px; y: 78px; text: "Guthaben"; color: #ffffffa0; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; }
+    Text { x: 24px; y: 78px; text: @tr("Guthaben"); color: #ffffffa0; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; }
     // the balance, with a soft embossed shadow
     Text { x: 25px; y: 95px; text: Ui.wallet-balance; color: #00000040; font-family: Theme.display; font-size: 46px; font-weight: 800; }
     Text { x: 24px; y: 93px; text: Ui.wallet-balance; color: white; font-family: Theme.display; font-size: 46px; font-weight: 800; }
@@ -154,10 +154,10 @@ component BalanceCard inherits Rectangle {
         for i in 6: Rectangle { x: i * 16px - 4px; y: -10px; width: 6px; height: 60px; transform-rotation: 35deg; background: #ffffff38; }
         Text { text: "S"; color: #ffffffd0; font-family: Theme.display; font-size: 20px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
     }
-    Text { x: 24px; y: parent.height - 60px; text: "Kontonummer"; color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; }
+    Text { x: 24px; y: parent.height - 60px; text: @tr("Kontonummer"); color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; }
     Text { x: 25px; y: parent.height - 41px; text: Ui.subnet-id; color: #00000045; font-size: 17px; font-weight: 700; letter-spacing: 2.8px; font-family: "Consolas"; }
     Text { x: 24px; y: parent.height - 42px; text: Ui.subnet-id; color: #ffffffee; font-size: 17px; font-weight: 700; letter-spacing: 2.8px; font-family: "Consolas"; }
-    Text { x: parent.width - self.width - 24px; y: parent.height - 60px; text: "Inhaber"; color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; horizontal-alignment: right; }
+    Text { x: parent.width - self.width - 24px; y: parent.height - 60px; text: @tr("Inhaber"); color: #ffffff90; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; horizontal-alignment: right; }
     Text { x: parent.width - self.width - 24px; y: parent.height - 42px; text: Ui.display-name; color: #ffffffee; font-size: 15px; font-weight: 800; }
     ht := TouchArea { }
 }
@@ -176,7 +176,7 @@ component PayForm inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         alignment: start;
-        for k in [{ id: "card", l: "Karte", i: Icons.card }, { id: "paypal", l: "PayPal", i: Icons.wallet }, { id: "sepa", l: "Bankkonto", i: Icons.coin }]: Btn {
+        for k in [{ id: "card", l: @tr("Karte"), i: Icons.card }, { id: "paypal", l: "PayPal", i: Icons.wallet }, { id: "sepa", l: @tr("Bankkonto"), i: Icons.coin }]: Btn {
             width: self.min-width; icon: k.i; text: k.l; kind: kind == k.id ? "primary" : "ghost";
             clicked => { kind = k.id; number = ""; Ui.pay-err = ""; }
         }
@@ -196,17 +196,17 @@ component PayForm inherits VerticalLayout {
             }
             PayMark { x: parent.width - 66px; y: 20px; kind: brand == "card" ? "card" : brand; }
             Text { x: 20px; y: 76px; text: number == "" ? "•••• •••• •••• ••••" : number; color: white; font-family: "Consolas"; font-size: 17px; font-weight: 700; letter-spacing: 1.5px; }
-            Text { x: 20px; y: 122px; text: "INHABER"; color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
-            Text { x: 20px; y: 136px; width: 170px; text: holder == "" ? "DEIN NAME" : holder; color: white; font-size: 13px; font-weight: 700; overflow: elide; }
-            Text { x: 200px; y: 122px; text: "GÜLTIG BIS"; color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
-            Text { x: 200px; y: 136px; text: expiry == "" ? "MM/JJ" : expiry; color: white; font-size: 13px; font-weight: 700; font-family: "Consolas"; }
+            Text { x: 20px; y: 122px; text: @tr("INHABER"); color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+            Text { x: 20px; y: 136px; width: 170px; text: holder == "" ? @tr("DEIN NAME") : holder; color: white; font-size: 13px; font-weight: 700; overflow: elide; }
+            Text { x: 200px; y: 122px; text: @tr("GÜLTIG BIS"); color: #ffffff90; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+            Text { x: 200px; y: 136px; text: expiry == "" ? @tr("MM/JJ") : expiry; color: white; font-size: 13px; font-weight: 700; font-family: "Consolas"; }
         }
         VerticalLayout {
             spacing: 8px;
             horizontal-stretch: 1;
-            FormLabel { text: "Name auf der Karte"; }
-            Input { placeholder: "Max Mustermann"; text <=> holder; }
-            FormLabel { text: "Kartennummer"; }
+            FormLabel { text: @tr("Name auf der Karte"); }
+            Input { placeholder: @tr("Max Mustermann"); text <=> holder; }
+            FormLabel { text: @tr("Kartennummer"); }
             Input { placeholder: "1234 5678 9012 3456"; text <=> number; edited(t) => { number = Ui.format-card(t); } }
             // the brands that work; the one your number belongs to lights up
             HorizontalLayout {
@@ -221,21 +221,21 @@ component PayForm inherits VerticalLayout {
             }
             HorizontalLayout {
                 spacing: 10px;
-                VerticalLayout { spacing: 8px; FormLabel { text: "Gültig bis"; } Input { placeholder: "MM/JJ"; text <=> expiry; edited(t) => { expiry = Ui.format-expiry(t); } } }
-                VerticalLayout { spacing: 8px; FormLabel { text: "Prüfnummer"; } Input { placeholder: brand == "amex" ? "4 Ziffern" : "3 Ziffern"; password: true; text <=> cvc; } }
+                VerticalLayout { spacing: 8px; FormLabel { text: @tr("Gültig bis"); } Input { placeholder: @tr("MM/JJ"); text <=> expiry; edited(t) => { expiry = Ui.format-expiry(t); } } }
+                VerticalLayout { spacing: 8px; FormLabel { text: @tr("Prüfnummer"); } Input { placeholder: brand == "amex" ? @tr("4 Ziffern") : @tr("3 Ziffern"); password: true; text <=> cvc; } }
             }
         }
     }
     if kind == "paypal": VerticalLayout {
         spacing: 8px;
-        FormLabel { text: "E-Mail deines PayPal-Kontos"; }
+        FormLabel { text: @tr("E-Mail deines PayPal-Kontos"); }
         Input { placeholder: "du@beispiel.de"; text <=> number; }
-        Text { text: "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."; color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
+        Text { text: @tr("Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."); color: Theme.mist-dim; font-size: 12.5px; wrap: word-wrap; }
     }
     if kind == "sepa": VerticalLayout {
         spacing: 8px;
-        FormLabel { text: "Kontoinhaber"; }
-        Input { placeholder: "Max Mustermann"; text <=> holder; }
+        FormLabel { text: @tr("Kontoinhaber"); }
+        Input { placeholder: @tr("Max Mustermann"); text <=> holder; }
         FormLabel { text: "IBAN"; }
         Input { placeholder: "DE00 0000 0000 0000 0000 00"; text <=> number; edited(t) => { number = Ui.format-iban(t); } }
     }
@@ -244,7 +244,7 @@ component PayForm inherits VerticalLayout {
         spacing: 10px;
         alignment: start;
         Btn {
-            width: self.min-width; icon: Icons.check; text: "Speichern";
+            width: self.min-width; icon: Icons.check; text: @tr("Speichern");
             clicked => {
                 if Ui.pay-save(kind, holder, number, expiry, cvc) {
                     holder = ""; number = ""; expiry = ""; cvc = "";
@@ -252,7 +252,7 @@ component PayForm inherits VerticalLayout {
                 }
             }
         }
-        Text { text: "Die Prüfnummer wird nur geprüft und nie gespeichert."; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+        Text { text: @tr("Die Prüfnummer wird nur geprüft und nie gespeichert."); color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
     }
 }
 
@@ -267,29 +267,29 @@ export component WalletPage inherits VerticalLayout {
         HorizontalLayout {
             spacing: 10px;
             alignment: start;
-            Btn { width: self.min-width; icon: Icons.gift; text: "Code einlösen"; clicked => { Ui.settings-section = "gifts"; } }
-            Btn { width: self.min-width; kind: "ghost"; icon: Icons.fiber; text: "Zu Fiber"; clicked => { Ui.settings-section = "fiber"; } }
+            Btn { width: self.min-width; icon: Icons.gift; text: @tr("Code einlösen"); clicked => { Ui.settings-section = "gifts"; } }
+            Btn { width: self.min-width; kind: "ghost"; icon: Icons.fiber; text: @tr("Zu Fiber"); clicked => { Ui.settings-section = "fiber"; } }
         }
         Rectangle { height: 10px; }
-        Text { text: "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."; color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+        Text { text: @tr("Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
     }
     Section {
-        sid: "w-send"; prev: "w-balance"; title: "An Freunde senden";
-        hint: "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts.";
+        sid: "w-send"; prev: "w-balance"; title: @tr("An Freunde senden");
+        hint: @tr("Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts.");
         Card {
             Row {
-                title: "Konto bestätigt, ab 18";
-                desc: Ui.id-verified ? "Bestätigt." : "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid.";
-                if !Ui.id-verified: Btn { kind: "ghost"; text: "Bestätigen"; clicked => { Ui.toast = "Die Altersprüfung kommt mit dem Netzwerk-Update."; } }
+                title: @tr("Konto bestätigt, ab 18");
+                desc: Ui.id-verified ? @tr("Bestätigt.") : @tr("Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid.");
+                if !Ui.id-verified: Btn { kind: "ghost"; text: @tr("Bestätigen"); clicked => { Ui.toast = @tr("Die Altersprüfung kommt mit dem Netzwerk-Update."); } }
                 if Ui.id-verified: Icon { d: Icons.check; size: 18px; tint: Theme.online; }
             }
-            Row { title: "Seit drei Monaten befreundet"; desc: "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."; }
-            Row { title: "Keine Auszahlung"; desc: "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."; }
-            Row { title: "Nicht an dich selbst"; desc: "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."; last: true; }
+            Row { title: @tr("Seit drei Monaten befreundet"); desc: @tr("Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."); }
+            Row { title: @tr("Keine Auszahlung"); desc: @tr("Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."); }
+            Row { title: @tr("Nicht an dich selbst"); desc: @tr("Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."); last: true; }
         }
     }
     Section {
-        sid: "w-topup"; prev: "w-send"; title: "Guthaben aufladen";
+        sid: "w-topup"; prev: "w-send"; title: @tr("Guthaben aufladen");
         Card {
             Rectangle { height: 14px; }
             HorizontalLayout {
@@ -309,16 +309,16 @@ export component WalletPage inherits VerticalLayout {
             Rectangle { height: 14px; }
             HorizontalLayout {
                 spacing: 12px;
-                Text { text: "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."; color: Theme.mist; font-size: 13px; wrap: word-wrap; vertical-alignment: center; }
-                Btn { width: self.min-width; text: "Weiter zur Zahlung"; enabled: Ui.pay-items.length > 0; clicked => { Ui.add-method("topup:" + topup); } }
+                Text { text: @tr("Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."); color: Theme.mist; font-size: 13px; wrap: word-wrap; vertical-alignment: center; }
+                Btn { width: self.min-width; text: @tr("Weiter zur Zahlung"); enabled: Ui.pay-items.length > 0; clicked => { Ui.add-method("topup:" + topup); } }
             }
-            if Ui.pay-items.length == 0: Text { text: "Leg zuerst eine Zahlungsart an."; color: Theme.mist-dim; font-size: 12.5px; }
+            if Ui.pay-items.length == 0: Text { text: @tr("Leg zuerst eine Zahlungsart an."); color: Theme.mist-dim; font-size: 12.5px; }
             Rectangle { height: 14px; }
         }
     }
     Section {
-        sid: "w-methods"; prev: "w-topup"; title: "Zahlungsarten";
-        hint: "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen.";
+        sid: "w-methods"; prev: "w-topup"; title: @tr("Zahlungsarten");
+        hint: @tr("Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen.");
         Card {
             for m in Ui.pay-items: Rectangle {
                 height: 68px;
@@ -328,22 +328,22 @@ export component WalletPage inherits VerticalLayout {
                 if m.main: Rectangle {
                     x: parent.width - 236px; y: 23px; width: 70px; height: 22px; border-radius: 11px;
                     background: Theme.online.with-alpha(0.15); border-width: 1px; border-color: Theme.online.with-alpha(0.45);
-                    Text { text: "Standard"; color: Theme.online; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    Text { text: @tr("Standard"); color: Theme.online; font-size: 11.5px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                 }
-                if !m.main: Btn { x: parent.width - 260px; y: 16px; width: self.min-width; kind: "ghost"; text: "Als Standard"; clicked => { Ui.pay-main(m.id); } }
-                Btn { x: parent.width - self.width; y: 16px; width: self.min-width; kind: "ghost"; text: "Entfernen"; clicked => { Ui.pay-remove(m.id); } }
+                if !m.main: Btn { x: parent.width - 260px; y: 16px; width: self.min-width; kind: "ghost"; text: @tr("Als Standard"); clicked => { Ui.pay-main(m.id); } }
+                Btn { x: parent.width - self.width; y: 16px; width: self.min-width; kind: "ghost"; text: @tr("Entfernen"); clicked => { Ui.pay-remove(m.id); } }
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
             }
             if Ui.pay-items.length == 0: Rectangle {
                 height: 64px;
                 Icon { x: 0; y: 22px; d: Icons.card; size: 20px; }
-                Text { x: 32px; height: parent.height; text: "Noch keine Zahlungsart hinterlegt."; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                Text { x: 32px; height: parent.height; text: @tr("Noch keine Zahlungsart hinterlegt."); color: Theme.mist; font-size: 14px; vertical-alignment: center; }
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
             }
             Rectangle {
                 height: 56px;
                 Icon { x: 0; y: 19px; d: adding ? Icons.close : Icons.plus; size: 18px; tint: at.has-hover ? Theme.starlight : Theme.link; }
-                Text { x: 28px; height: parent.height; text: adding ? "Abbrechen" : "Zahlungsart hinzufügen"; color: at.has-hover ? Theme.starlight : Theme.link; font-size: 14.5px; font-weight: 700; vertical-alignment: center; }
+                Text { x: 28px; height: parent.height; text: adding ? @tr("Abbrechen") : @tr("Zahlungsart hinzufügen"); color: at.has-hover ? Theme.starlight : Theme.link; font-size: 14.5px; font-weight: 700; vertical-alignment: center; }
                 at := TouchArea { mouse-cursor: pointer; clicked => { adding = !adding; Ui.pay-err = ""; } }
             }
             if adding: PayForm { done => { adding = false; } }
@@ -352,7 +352,7 @@ export component WalletPage inherits VerticalLayout {
     if Ui.wallet-msg != "": Rectangle { height: 12px; }
     if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
     Section {
-        sid: "w-history"; prev: "w-methods"; title: "Transaktionen";
+        sid: "w-history"; prev: "w-methods"; title: @tr("Transaktionen");
         Card {
             if Ui.txs.length == 0: Rectangle {
                 height: 90px;
@@ -360,7 +360,7 @@ export component WalletPage inherits VerticalLayout {
                     alignment: center;
                     spacing: 6px;
                     HorizontalLayout { alignment: center; Icon { d: Icons.coin; size: 24px; } }
-                    Text { text: "Noch keine Buchungen."; color: Theme.mist; font-size: 14px; horizontal-alignment: center; }
+                    Text { text: @tr("Noch keine Buchungen."); color: Theme.mist; font-size: 14px; horizontal-alignment: center; }
                 }
             }
             // ten a page
@@ -385,7 +385,7 @@ export component WalletPage inherits VerticalLayout {
                     spacing: 8px;
                     alignment: center;
                     Btn { width: 36px; kind: "ghost"; icon: Icons.chevron-left; text: ""; enabled: tx-page > 0; clicked => { tx-page -= 1; } }
-                    Text { text: "Seite " + (tx-page + 1) + " von " + Math.ceil(Ui.txs.length / 10); color: Theme.mist; font-size: 13px; vertical-alignment: center; }
+                    Text { text: @tr("Seite ") + (tx-page + 1) + @tr(" von ") + Math.ceil(Ui.txs.length / 10); color: Theme.mist; font-size: 13px; vertical-alignment: center; }
                     Btn { width: 36px; kind: "ghost"; icon: Icons.chevron-right; text: ""; enabled: (tx-page + 1) * 10 < Ui.txs.length; clicked => { tx-page += 1; } }
                 }
             }
@@ -402,7 +402,7 @@ component ItemPreview inherits Rectangle {
     border-radius: 14px;
     background: @linear-gradient(150deg, it.a.with-alpha(0.22) 0%, it.b.with-alpha(0.12) 100%);
     clip: true;
-    if it.kind == "Profilrahmen" || it.kind == "Paket": Rectangle {
+    if it.kind == @tr("Profilrahmen") || it.kind == @tr("Paket"): Rectangle {
         width: 66px; height: 66px; border-radius: 33px;
         background: @linear-gradient(clock * 0.06deg, it.a 0%, it.b 100%);
         drop-shadow-blur: 14px; drop-shadow-color: it.a.with-alpha(0.6);
@@ -431,8 +431,8 @@ component ItemPreview inherits Rectangle {
 export component GiftsPage inherits VerticalLayout {
     property <string> code;
     Section {
-        sid: "g-redeem"; first: true; title: "Code einlösen";
-        hint: "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID " + Ui.subnet-id + ", andere kann jeder einlösen.";
+        sid: "g-redeem"; first: true; title: @tr("Code einlösen");
+        hint: @tr("Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID ") + Ui.subnet-id + @tr(", andere kann jeder einlösen.");
         Rectangle {
             height: 170px;
             border-radius: 20px;
@@ -449,12 +449,12 @@ export component GiftsPage inherits VerticalLayout {
                 padding-right: 182px;
                 alignment: center;
                 spacing: 12px;
-                Text { text: "Hast du einen Code bekommen?"; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
-                Text { text: "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."; color: #ffffffb0; font-size: 12.5px; }
+                Text { text: @tr("Hast du einen Code bekommen?"); color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; }
+                Text { text: @tr("16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."); color: #ffffffb0; font-size: 12.5px; }
                 HorizontalLayout {
                     spacing: 10px;
                     Input { placeholder: "XXXX-XXXX-XXXX-XXXX"; text <=> code; edited(t) => { code = Ui.format-code(t); } accepted => { Ui.redeem-gift(code); } }
-                    Btn { width: self.min-width; kind: code != "" ? "fiber" : "ghost"; text: "Einlösen"; enabled: code != ""; clicked => { Ui.redeem-gift(code); } }
+                    Btn { width: self.min-width; kind: code != "" ? "fiber" : "ghost"; text: @tr("Einlösen"); enabled: code != ""; clicked => { Ui.redeem-gift(code); } }
                 }
             }
         }
@@ -462,8 +462,8 @@ export component GiftsPage inherits VerticalLayout {
         if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
     }
     Section {
-        sid: "g-box"; prev: "g-redeem"; title: "Deine Geschenke";
-        hint: "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst.";
+        sid: "g-box"; prev: "g-redeem"; title: @tr("Deine Geschenke");
+        hint: @tr("Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst.");
         VerticalLayout {
             spacing: 10px;
             for g in Ui.my-gifts: GiftBoxCard { it: g; }
@@ -474,7 +474,7 @@ export component GiftsPage inherits VerticalLayout {
                 border-color: Theme.line;
                 background: Theme.raised.with-alpha(0.5);
                 Icon { x: (parent.width - 28px) / 2; y: 26px; d: Icons.gift; size: 28px; tint: Theme.mist-dim; }
-                Text { y: 66px; width: parent.width; text: Ui.gifts-busy ? "Wird geladen …" : Ui.gifts-off ? "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später." : "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."; color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; }
+                Text { y: 66px; width: parent.width; text: Ui.gifts-busy ? @tr("Wird geladen …") : Ui.gifts-off ? @tr("Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später.") : @tr("Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."); color: Theme.mist; font-size: 13.5px; horizontal-alignment: center; }
             }
         }
     }
@@ -510,7 +510,7 @@ export component ShopCard inherits Rectangle {
     if it.fiber-only: Rectangle {
         x: 18px; y: 18px; width: fl.preferred-width + 30px; height: 22px; border-radius: 11px; background: #000000a0;
         FiberMark { x: 6px; y: 3px; size: 16px; }
-        fl := Text { x: 24px; height: 22px; text: "Nur Fiber"; color: white; font-size: 11.5px; font-weight: 800; vertical-alignment: center; }
+        fl := Text { x: 24px; height: 22px; text: @tr("Nur Fiber"); color: white; font-size: 11.5px; font-weight: 800; vertical-alignment: center; }
     }
     VerticalLayout {
         y: 140px;
@@ -523,12 +523,12 @@ export component ShopCard inherits Rectangle {
         Text { text: it.desc; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; vertical-stretch: 1; }
         HorizontalLayout {
             spacing: 8px;
-            if soon: Text { text: it.wished ? "Auf deiner Wunschliste" : "Bald im Shop"; color: it.wished ? #ff8fb0 : Theme.mist; font-size: 13px; font-weight: 800; vertical-alignment: center; }
-            if !soon: Text { text: it.owned ? "Gehört dir" : it.price; color: it.owned ? Theme.online : Theme.starlight; font-size: 15px; font-weight: 800; vertical-alignment: center; }
+            if soon: Text { text: it.wished ? @tr("Auf deiner Wunschliste") : @tr("Bald im Shop"); color: it.wished ? #ff8fb0 : Theme.mist; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+            if !soon: Text { text: it.owned ? @tr("Gehört dir") : it.price; color: it.owned ? Theme.online : Theme.starlight; font-size: 15px; font-weight: 800; vertical-alignment: center; }
             if !it.owned && !soon: Btn {
                 width: self.min-width;
                 kind: confirm ? "primary" : "ghost";
-                text: confirm ? "Bestätigen" : "Kaufen";
+                text: confirm ? @tr("Bestätigen") : @tr("Kaufen");
                 clicked => { if confirm { Ui.buy-item(it.id); confirm = false; } else { confirm = true; } }
             }
         }
@@ -559,18 +559,18 @@ export component ShopPage inherits VerticalLayout {
                 alignment: center;
                 spacing: 8px;
                 Text { text: "SUBNET Shop"; color: white; font-family: Theme.display; font-size: 30px; font-weight: 800; }
-                Text { text: "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."; color: #ffffffd9; font-size: 14px; wrap: word-wrap; }
+                Text { text: @tr("Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."); color: #ffffffd9; font-size: 14px; wrap: word-wrap; }
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
                     Rectangle {
                         width: gb.preferred-width + 24px; height: 30px; border-radius: 15px; background: #ffffff26;
-                        gb := Text { text: "Guthaben: " + Ui.wallet-balance; color: white; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                        gb := Text { text: @tr("Guthaben: ") + Ui.wallet-balance; color: white; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                     }
                     Rectangle {
                         width: fb.preferred-width + 44px; height: 30px; border-radius: 15px; background: #ffffff26;
                         FiberMark { x: 10px; y: 6px; size: 18px; live: true; }
-                        fb := Text { x: 32px; height: 30px; text: Ui.fiber-active ? "Fiber-Rabatt aktiv: 20 %" : "Mit Fiber 20 % günstiger"; color: white; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+                        fb := Text { x: 32px; height: 30px; text: Ui.fiber-active ? @tr("Fiber-Rabatt aktiv: 20 %") : @tr("Mit Fiber 20 % günstiger"); color: white; font-size: 13px; font-weight: 800; vertical-alignment: center; }
                     }
                 }
             }
@@ -579,10 +579,10 @@ export component ShopPage inherits VerticalLayout {
         if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
     }
     for cat[ci] in [
-        { id: "s-frames", kind: "Profilrahmen", title: "Profilrahmen", n: 5 },
-        { id: "s-effects", kind: "Profileffekt", title: "Profileffekte", n: 3 },
-        { id: "s-names", kind: "Namensfarbe", title: "Namensfarben", n: 2 },
-        { id: "s-packs", kind: "Paket", title: "Pakete", n: 2 },
+        { id: "s-frames", kind: "Profilrahmen", title: @tr("Profilrahmen"), n: 5 },
+        { id: "s-effects", kind: "Profileffekt", title: @tr("Profileffekte"), n: 3 },
+        { id: "s-names", kind: "Namensfarbe", title: @tr("Namensfarben"), n: 2 },
+        { id: "s-packs", kind: "Paket", title: @tr("Pakete"), n: 2 },
     ]: Section {
         sid: cat.id;
         prev: ci == 0 ? "s-top" : ci == 1 ? "s-frames" : ci == 2 ? "s-effects" : "s-names";
@@ -620,15 +620,15 @@ export component QuestsPage inherits VerticalLayout {
                 width: parent.width - 190px;
                 alignment: center;
                 spacing: 6px;
-                Text { text: "Aufgaben"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
-                Text { text: "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."; color: Theme.mist; font-size: 14px; wrap: word-wrap; }
+                Text { text: @tr("Aufgaben"); color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+                Text { text: @tr("Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."); color: Theme.mist; font-size: 14px; wrap: word-wrap; }
             }
         }
         if Ui.wallet-msg != "": Rectangle { height: 12px; }
         if Ui.wallet-msg != "": Text { text: Ui.wallet-msg; color: Ui.wallet-ok ? Theme.online : Theme.danger; font-size: 13.5px; wrap: word-wrap; }
     }
     Section {
-        sid: "q-list"; prev: "q-top"; title: "Offen und erledigt";
+        sid: "q-list"; prev: "q-top"; title: @tr("Offen und erledigt");
         VerticalLayout {
             spacing: 10px;
             for q in Ui.quests: Rectangle {
@@ -649,7 +649,7 @@ export component QuestsPage inherits VerticalLayout {
                     alignment: center;
                     spacing: 4px;
                     Text { text: q.title; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-                    Text { text: q.desc + "  Belohnung: " + q.reward; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+                    Text { text: q.desc + @tr("  Belohnung: ") + q.reward; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
                     Rectangle {
                         height: 6px;
                         border-radius: 3px;
@@ -662,7 +662,7 @@ export component QuestsPage inherits VerticalLayout {
                     x: parent.width - self.width - 16px; y: 40px; width: self.min-width;
                     kind: done && !q.claimed ? "primary" : "ghost";
                     enabled: done && !q.claimed;
-                    text: q.claimed ? "Abgeholt" : done ? "Abholen" : "Offen";
+                    text: q.claimed ? @tr("Abgeholt") : done ? @tr("Abholen") : @tr("Offen");
                     clicked => { Ui.claim-quest(q.id); }
                 }
             }
@@ -676,7 +676,7 @@ component PlanCard inherits Rectangle {
     in property <string> plan;
     in property <string> name;
     in property <string> price;
-    in property <string> per: "im Monat";
+    in property <string> per: @tr("im Monat");
     in property <bool> active;
     in property <bool> lifetime;
     in property <int> months;
@@ -684,9 +684,9 @@ component PlanCard inherits Rectangle {
     in property <color> a;
     in property <color> b;
     callback buy();
-    property <[{i: string, t: string}]> perks: plan == "fiber" ? [{ i: Icons.image, t: "Bewegte Profilbilder und Banner" }, { i: Icons.palette, t: "Anzeigename-Stile mit Effekten" }, { i: Icons.smile, t: "Mehr eigene Emojis" }, { i: Icons.user-plus, t: "Ein Zweitkonto" }, { i: Icons.sparkles, t: "Banner-Licht an deinem Profil" }, { i: Icons.badge, t: "Abzeichen, das jeden Monat wächst" }]
-        : plan == "fiber-classic" ? [{ i: Icons.badge, t: "Das Classic-Abzeichen, das mitwächst" }, { i: Icons.heart, t: "Unterstützt SUBNET zum kleinen Preis" }, { i: Icons.repeat, t: "Jederzeit zu Fiber wechseln" }]
-        : [{ i: Icons.badge, t: "Dein Uplink-Abzeichen in 13 Stufen" }, { i: Icons.star, t: "Jeder Monat bringt die nächste Stufe" }, { i: Icons.link, t: "Uplinks zum Linken sind bald dabei" }];
+    property <[{i: string, t: string}]> perks: plan == "fiber" ? [{ i: Icons.image, t: @tr("Bewegte Profilbilder und Banner") }, { i: Icons.palette, t: @tr("Anzeigename-Stile mit Effekten") }, { i: Icons.smile, t: @tr("Mehr eigene Emojis") }, { i: Icons.user-plus, t: @tr("Ein Zweitkonto") }, { i: Icons.sparkles, t: @tr("Banner-Licht an deinem Profil") }, { i: Icons.badge, t: @tr("Abzeichen, das jeden Monat wächst") }]
+        : plan == "fiber-classic" ? [{ i: Icons.badge, t: @tr("Das Classic-Abzeichen, das mitwächst") }, { i: Icons.heart, t: @tr("Unterstützt SUBNET zum kleinen Preis") }, { i: Icons.repeat, t: @tr("Jederzeit zu Fiber wechseln") }]
+        : [{ i: Icons.badge, t: @tr("Dein Uplink-Abzeichen in 13 Stufen") }, { i: Icons.star, t: @tr("Jeder Monat bringt die nächste Stufe") }, { i: Icons.link, t: @tr("Uplinks zum Linken sind bald dabei") }];
     height: 116px + body.preferred-height;
     border-radius: 20px;
     clip: true;
@@ -713,7 +713,7 @@ component PlanCard inherits Rectangle {
                     background: active ? #0f3d2acc : #00000055;
                     border-width: 1px; border-color: active ? #3ddc97 : #ffffff38;
                     Rectangle { x: 10px; y: 8px; width: 8px; height: 8px; border-radius: 4px; background: active ? #3ddc97 : #ffffff70; }
-                    sl := Text { x: 24px; width: self.preferred-width; height: parent.height; text: lifetime ? "Für immer aktiv" : active ? "Aktiv" : "Nicht aktiv"; color: white; font-size: 12px; font-weight: 800; vertical-alignment: center; }
+                    sl := Text { x: 24px; width: self.preferred-width; height: parent.height; text: lifetime ? @tr("Für immer aktiv") : active ? @tr("Aktiv") : @tr("Nicht aktiv"); color: white; font-size: 12px; font-weight: 800; vertical-alignment: center; }
                 }
             }
         }
@@ -747,12 +747,12 @@ component PlanCard inherits Rectangle {
                 horizontal-stretch: 1;
                 alignment: center;
                 spacing: 3px;
-                Text { text: lifetime ? "Läuft nie ab" : active ? "Läuft bis " + until : "Noch nicht dabei"; color: Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
-                Text { text: months == 0 ? "Zahlst du mit Guthaben, verlängert sich nichts von allein." : months == 1 ? "1 Monat gesammelt" : months + " Monate gesammelt"; color: Theme.mist; font-size: 12.5px; overflow: elide; }
+                Text { text: lifetime ? @tr("Läuft nie ab") : active ? @tr("Läuft bis ") + until : @tr("Noch nicht dabei"); color: Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; }
+                Text { text: months == 0 ? @tr("Zahlst du mit Guthaben, verlängert sich nichts von allein.") : months == 1 ? @tr("1 Monat gesammelt") : months + @tr(" Monate gesammelt"); color: Theme.mist; font-size: 12.5px; overflow: elide; }
             }
             if !lifetime: VerticalLayout {
                 alignment: center;
-                Btn { width: self.min-width; kind: active ? "ghost" : plan == "uplink" ? "teal" : "fiber"; text: active ? "Um 1 Monat verlängern" : "Mit Guthaben holen"; clicked => { root.buy(); } }
+                Btn { width: self.min-width; kind: active ? "ghost" : plan == "uplink" ? "teal" : "fiber"; text: active ? @tr("Um 1 Monat verlängern") : @tr("Mit Guthaben holen"); clicked => { root.buy(); } }
             }
         }
     }
@@ -775,18 +775,18 @@ export component SubscriptionsPage inherits VerticalLayout {
                 width: parent.width - 210px;
                 alignment: center;
                 spacing: 6px;
-                Text { text: "Deine Abonnements"; color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+                Text { text: @tr("Deine Abonnements"); color: Theme.starlight; font-family: Theme.display; font-size: 24px; font-weight: 800; }
                 Text {
-                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? "Danke, dass du SUBNET unterstützt. Pippa freut sich." : "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst.";
+                    text: Ui.fiber-active || Ui.classic-active || Ui.uplink-active ? @tr("Danke, dass du SUBNET unterstützt. Pippa freut sich.") : @tr("Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst.");
                     color: Theme.mist; font-size: 14px; wrap: word-wrap;
                 }
                 HorizontalLayout {
                     padding-top: 6px;
                     spacing: 8px;
                     alignment: start;
-                    if Ui.fiber-months > 0: Chip { text: "Fiber " + Ui.fiber-months + " Mon."; tone: #ff7fd6; }
-                    if Ui.classic-months > 0: Chip { text: "Classic " + Ui.classic-months + " Mon."; tone: #7fd0ff; }
-                    if Ui.uplink-months > 0: Chip { text: "Uplinks " + Ui.uplink-months + " Mon."; tone: #2ec4d6; }
+                    if Ui.fiber-months > 0: Chip { text: "Fiber " + Ui.fiber-months + @tr(" Mon."); tone: #ff7fd6; }
+                    if Ui.classic-months > 0: Chip { text: "Classic " + Ui.classic-months + @tr(" Mon."); tone: #7fd0ff; }
+                    if Ui.uplink-months > 0: Chip { text: "Uplinks " + Ui.uplink-months + @tr(" Mon."); tone: #2ec4d6; }
                 }
             }
         }
@@ -795,20 +795,20 @@ export component SubscriptionsPage inherits VerticalLayout {
     }
     Section {
         sid: "a-fiber"; prev: "a-overview"; title: "Fiber";
-        PlanCard { plan: "fiber"; name: "Fiber"; price: "7,99 €"; per: "im Monat, oder 79,90 € im Jahr"; months: Ui.fiber-months; lifetime: Ui.fiber-lifetime; active: Ui.fiber-active || Ui.fiber-lifetime; until: Ui.fiber-until; a: #b44cf2; b: #ff5fa2; buy => { Ui.subscribe("fiber"); } }
+        PlanCard { plan: "fiber"; name: "Fiber"; price: @tr("7,99 €"); per: @tr("im Monat, oder 79,90 € im Jahr"); months: Ui.fiber-months; lifetime: Ui.fiber-lifetime; active: Ui.fiber-active || Ui.fiber-lifetime; until: Ui.fiber-until; a: #b44cf2; b: #ff5fa2; buy => { Ui.subscribe("fiber"); } }
         Rectangle { height: 14px; }
-        PlanCard { plan: "fiber-classic"; name: "Fiber Classic"; price: "2,99 €"; months: Ui.classic-months; active: Ui.classic-active; until: Ui.classic-until; a: #2f6fd6; b: #59e1d4; buy => { Ui.subscribe("fiber-classic"); } }
+        PlanCard { plan: "fiber-classic"; name: "Fiber Classic"; price: @tr("2,99 €"); months: Ui.classic-months; active: Ui.classic-active; until: Ui.classic-until; a: #2f6fd6; b: #59e1d4; buy => { Ui.subscribe("fiber-classic"); } }
     }
     Section {
         sid: "a-uplinks"; prev: "a-fiber"; title: "Uplinks";
-        hint: "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei.";
-        PlanCard { plan: "uplink"; name: "Uplink"; price: "3,49 €"; per: "im Monat pro Uplink"; months: Ui.uplink-months; active: Ui.uplink-active; until: Ui.uplink-until; a: #0d8aa6; b: #7c4dff; buy => { Ui.subscribe("uplink"); } }
+        hint: @tr("Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei.");
+        PlanCard { plan: "uplink"; name: "Uplink"; price: @tr("3,49 €"); per: @tr("im Monat pro Uplink"); months: Ui.uplink-months; active: Ui.uplink-active; until: Ui.uplink-until; a: #0d8aa6; b: #7c4dff; buy => { Ui.subscribe("uplink"); } }
     }
     Section {
-        sid: "a-manage"; prev: "a-uplinks"; title: "Verwalten";
+        sid: "a-manage"; prev: "a-uplinks"; title: @tr("Verwalten");
         Card {
-            Row { title: "Kündigen"; desc: "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."; }
-            Row { title: "Bedingungen"; desc: "Abo-Bedingungen, Widerruf und Preise."; last: true; Btn { kind: "ghost"; text: "Ansehen"; clicked => { Ui.open-legal("abo-bedingungen"); Ui.settings-section = "legal"; } } }
+            Row { title: @tr("Kündigen"); desc: @tr("Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."); }
+            Row { title: @tr("Bedingungen"); desc: @tr("Abo-Bedingungen, Widerruf und Preise."); last: true; Btn { kind: "ghost"; text: @tr("Ansehen"); clicked => { Ui.open-legal("abo-bedingungen"); Ui.settings-section = "legal"; } } }
         }
     }
 }
@@ -869,9 +869,9 @@ component LegalPage inherits VerticalLayout {
             HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
-                if Ui.legal-stand != "": Chip { text: "Stand " + Ui.legal-stand; tone: Theme.orbit; }
-                if Ui.legal-sections.length > 1: Chip { text: (Ui.legal-sections[0].title == "" ? Ui.legal-sections.length - 1 : Ui.legal-sections.length) + " Abschnitte"; tone: #7fe0b8; }
-                if Ui.legal-draft: Chip { text: "Entwurf, die rechtliche Prüfung folgt"; tone: #ffcf6b; }
+                if Ui.legal-stand != "": Chip { text: @tr("Stand ") + Ui.legal-stand; tone: Theme.orbit; }
+                if Ui.legal-sections.length > 1: Chip { text: (Ui.legal-sections[0].title == "" ? Ui.legal-sections.length - 1 : Ui.legal-sections.length) + @tr(" Abschnitte"); tone: #7fe0b8; }
+                if Ui.legal-draft: Chip { text: @tr("Entwurf, die rechtliche Prüfung folgt"); tone: #ffcf6b; }
             }
         }
     }
@@ -919,14 +919,14 @@ component LegalPage inherits VerticalLayout {
 
 export component LegalPage inherits VerticalLayout {
     property <[{ icon: string, title: string, body: string, tone: color }]> rules: [
-        { icon: Icons.heart, title: "Sei respektvoll", body: "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung.", tone: #ff6fae },
-        { icon: Icons.shield, title: "Keine Belästigung", body: "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server.", tone: #7c6cff },
-        { icon: Icons.eye-off, title: "Privates bleibt privat", body: "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus.", tone: #45b4ff },
-        { icon: Icons.block, title: "Nichts Illegales", body: "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden.", tone: #ff6b5e },
-        { icon: Icons.bell, title: "Kein Spam, kein Betrug", body: "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort.", tone: #ffa24d },
-        { icon: Icons.sparkles, title: "Eigenes teilen", body: "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus.", tone: #ffcf6b },
-        { icon: Icons.target, title: "Spiel fair", body: "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter.", tone: #3ddc97 },
-        { icon: Icons.friends, title: "Server fair führen", body: "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen.", tone: #2ec4d6 },
+        { icon: Icons.heart, title: @tr("Sei respektvoll"), body: @tr("Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."), tone: #ff6fae },
+        { icon: Icons.shield, title: @tr("Keine Belästigung"), body: @tr("Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."), tone: #7c6cff },
+        { icon: Icons.eye-off, title: @tr("Privates bleibt privat"), body: @tr("Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."), tone: #45b4ff },
+        { icon: Icons.block, title: @tr("Nichts Illegales"), body: @tr("Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."), tone: #ff6b5e },
+        { icon: Icons.bell, title: @tr("Kein Spam, kein Betrug"), body: @tr("Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."), tone: #ffa24d },
+        { icon: Icons.sparkles, title: @tr("Eigenes teilen"), body: @tr("Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."), tone: #ffcf6b },
+        { icon: Icons.target, title: @tr("Spiel fair"), body: @tr("Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."), tone: #3ddc97 },
+        { icon: Icons.friends, title: @tr("Server fair führen"), body: @tr("Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."), tone: #2ec4d6 },
     ];
     spacing: 0px;
 
@@ -944,23 +944,23 @@ export component LegalPage inherits VerticalLayout {
         hero := VerticalLayout {
             padding: 28px;
             spacing: 10px;
-            Text { text: "Ein Ort, an dem sich alle wohlfühlen"; color: #ffffff; font-family: Theme.display; font-size: 24px; font-weight: 800; }
-            Text { text: "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."; color: #d8d2ee; font-size: 14px; wrap: word-wrap; }
+            Text { text: @tr("Ein Ort, an dem sich alle wohlfühlen"); color: #ffffff; font-family: Theme.display; font-size: 24px; font-weight: 800; }
+            Text { text: @tr("Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."); color: #d8d2ee; font-size: 14px; wrap: word-wrap; }
             HorizontalLayout {
                 alignment: start;
                 spacing: 8px;
                 padding-top: 6px;
-                Chip { text: "8 Regeln"; tone: #ff6fae; }
-                Chip { text: "5 Stufen Kontostatus"; tone: #3ddc97; }
-                Chip { text: "Alle Dokumente zum Nachlesen"; tone: #ffcf6b; }
+                Chip { text: @tr("8 Regeln"); tone: #ff6fae; }
+                Chip { text: @tr("5 Stufen Kontostatus"); tone: #3ddc97; }
+                Chip { text: @tr("Alle Dokumente zum Nachlesen"); tone: #ffcf6b; }
             }
         }
     }
 
     // ---------------- the rules
     Section {
-        sid: "r-rules"; title: "Community-Richtlinien";
-        hint: "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen.";
+        sid: "r-rules"; title: @tr("Community-Richtlinien");
+        hint: @tr("Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen.");
         Rectangle {
             height: Math.ceil(rules.length / 2) * 134px;
             for r[i] in rules: RuleCard {
@@ -975,8 +975,8 @@ export component LegalPage inherits VerticalLayout {
 
     // ---------------- standing
     Section {
-        sid: "r-standing"; prev: "r-rules"; title: "Was bei Verstößen passiert";
-        hint: "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto.";
+        sid: "r-standing"; prev: "r-rules"; title: @tr("Was bei Verstößen passiert");
+        hint: @tr("Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto.");
         Rectangle {
             border-radius: 18px;
             background: Theme.raised;
@@ -986,21 +986,21 @@ export component LegalPage inherits VerticalLayout {
             sv := VerticalLayout {
                 padding: 22px;
                 spacing: 16px;
-                StepLine { tone: #3ddc97; title: "Alles in Ordnung"; body: "Keine Verwarnungen. So soll es sein."; }
-                StepLine { tone: #ffd25e; title: "Eingeschränkt"; body: "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."; }
-                StepLine { tone: #ffa24d; title: "Sehr eingeschränkt"; body: "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."; }
-                StepLine { tone: #ff6b5e; title: "Gefährdet"; body: "Noch ein Verstoß, und das Konto kann gesperrt werden."; }
-                StepLine { tone: #ff3d6e; title: "Gesperrt"; body: "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."; }
+                StepLine { tone: #3ddc97; title: @tr("Alles in Ordnung"); body: @tr("Keine Verwarnungen. So soll es sein."); }
+                StepLine { tone: #ffd25e; title: @tr("Eingeschränkt"); body: @tr("Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."); }
+                StepLine { tone: #ffa24d; title: @tr("Sehr eingeschränkt"); body: @tr("Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."); }
+                StepLine { tone: #ff6b5e; title: @tr("Gefährdet"); body: @tr("Noch ein Verstoß, und das Konto kann gesperrt werden."); }
+                StepLine { tone: #ff3d6e; title: @tr("Gesperrt"); body: @tr("Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."); }
                 Rectangle { height: 1px; background: Theme.line; }
-                Text { text: "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+                Text { text: @tr("Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."); color: Theme.mist; font-size: 13px; wrap: word-wrap; }
             }
         }
     }
 
     // ---------------- documents
     Section {
-        sid: "r-docs"; prev: "r-standing"; title: "Dokumente";
-        hint: "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen.";
+        sid: "r-docs"; prev: "r-standing"; title: @tr("Dokumente");
+        hint: @tr("Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen.");
         Rectangle {
             height: Math.ceil(Ui.legal-docs.length / 3) * 78px;
             for d[i] in Ui.legal-docs: Rectangle {
@@ -1017,7 +1017,7 @@ export component LegalPage inherits VerticalLayout {
                 Icon { x: 14px; y: 25px; d: Icons.doc; size: 18px; tint: Ui.legal-id == d.id ? Theme.orbit : Theme.mist; }
                 Text { x: 42px; y: 14px; width: parent.width - 100px; text: d.title; color: Theme.starlight; font-size: 13.5px; font-weight: 600; overflow: elide; }
                 Text { x: 42px; y: 36px; width: parent.width - 100px; text: d.blurb; color: Theme.mist-dim; font-size: 12px; overflow: elide; }
-                if d.soon: Chip { x: parent.width - self.width - 12px; y: (parent.height - 22px) / 2; text: "Bald"; tone: #ffcf6b; }
+                if d.soon: Chip { x: parent.width - self.width - 12px; y: (parent.height - 22px) / 2; text: @tr("Bald"); tone: #ffcf6b; }
                 dt := TouchArea { mouse-cursor: d.soon ? default : pointer; clicked => { if !d.soon { Ui.open-legal(d.id); } } }
             }
         }
@@ -1031,8 +1031,8 @@ export component LegalPage inherits VerticalLayout {
             VerticalLayout {
                 alignment: center;
                 spacing: 6px;
-                Text { text: "Kommt bald"; color: #ffcf6b; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
-                Text { text: "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."; color: Theme.mist; font-size: 13px; horizontal-alignment: center; }
+                Text { text: @tr("Kommt bald"); color: #ffcf6b; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
+                Text { text: @tr("Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."); color: Theme.mist; font-size: 13px; horizontal-alignment: center; }
             }
         }
         if !Ui.legal-soon: LegalPage { }

@@ -116,7 +116,7 @@ export component RarityTag inherits HorizontalLayout {
     spacing: 5px;
     alignment: center;
     RarityMark { y: (parent.height - self.height) / 2; rarity: rarity; size: font; }
-    Text { text: rarity; color: Rarity.tone(rarity); font-size: font; font-weight: 700; vertical-alignment: center; }
+    Text { text: rarity == "Besonders" ? @tr("Besonders") : rarity == "Selten" ? @tr("Selten") : rarity == "Episch" ? @tr("Episch") : rarity == "Legendär" ? @tr("Legendär") : rarity == "Mythisch" ? @tr("Mythisch") : rarity == "Kosmisch" ? @tr("Kosmisch") : rarity == "Visionär" ? @tr("Visionär") : rarity == "Erleuchtet" ? @tr("Erleuchtet") : rarity; color: Rarity.tone(rarity); font-size: font; font-weight: 700; vertical-alignment: center; }
 }
 
 // The frame of a badge card. Every level keeps what the one below has and adds to it: a line, gems in the

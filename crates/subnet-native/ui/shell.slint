@@ -120,7 +120,7 @@ export component Shell inherits Rectangle {
             spacing: 12px;
             alignment: center;
             Icon { y: 13px; d: Icons.eye; size: 18px; tint: white; }
-            Text { text: "Du betrachtest diesen Server als"; color: white; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+            Text { text: @tr("Du betrachtest diesen Server als"); color: white; font-size: 14px; font-weight: 600; vertical-alignment: center; }
             Rectangle {
                 width: rn.preferred-width + 40px;
                 y: 7px; height: 30px; border-radius: 8px;
@@ -151,7 +151,7 @@ export component Shell inherits Rectangle {
                 width: dn.preferred-width + 28px;
                 y: 7px; height: 30px; border-radius: 8px;
                 background: dt.has-hover ? #ffffff : #ffffffe6;
-                dn := Text { x: 14px; height: 30px; text: "Deaktivieren"; color: #3a2f8f; font-size: 13.5px; font-weight: 800; vertical-alignment: center; }
+                dn := Text { x: 14px; height: 30px; text: @tr("Deaktivieren"); color: #3a2f8f; font-size: 13.5px; font-weight: 800; vertical-alignment: center; }
                 dt := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-view-as(""); } }
             }
         }
@@ -184,7 +184,7 @@ export component Shell inherits Rectangle {
     if Ui.send-open: SendCreditDialog { }
     if Ui.overlay == "invite": InviteDialog { }
     if Ui.overlay == "voice-switch": Modal {
-        title: "Du bist noch in einem Anruf";
+        title: @tr("Du bist noch in einem Anruf");
         lead: Ui.voice-ask-text;
         tone: "caution";
         close => { Ui.overlay = ""; Ui.voice-ask = ""; }
@@ -192,8 +192,8 @@ export component Shell inherits Rectangle {
             padding-top: 22px;
             spacing: 10px;
             alignment: end;
-            Btn { width: self.min-width; kind: "ghost"; text: "Bleiben"; clicked => { Ui.overlay = ""; Ui.voice-ask = ""; } }
-            Btn { width: self.min-width; text: "Wechseln"; clicked => { Ui.overlay = ""; Ui.voice-switch-go(); } }
+            Btn { width: self.min-width; kind: "ghost"; text: @tr("Bleiben"); clicked => { Ui.overlay = ""; Ui.voice-ask = ""; } }
+            Btn { width: self.min-width; text: @tr("Wechseln"); clicked => { Ui.overlay = ""; Ui.voice-switch-go(); } }
         }
     }
     if Ui.overlay == "server-settings": ServerSettings { }

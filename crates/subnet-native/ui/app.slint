@@ -70,12 +70,12 @@ component InboxPanel inherits Rectangle {
         HorizontalLayout {
             spacing: 10px;
             Icon { y: 2px; d: Icons.inbox; size: 20px; tint: Theme.starlight; }
-            Text { text: "Posteingang"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
+            Text { text: @tr("Posteingang"); color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
         }
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
-            for t in [{ id: "foryou", label: "Für dich" }, { id: "unread", label: "Ungelesen" }, { id: "mentions", label: "Erwähnungen" }]: Rectangle {
+            for t in [{ id: "foryou", label: @tr("Für dich") }, { id: "unread", label: @tr("Ungelesen") }, { id: "mentions", label: @tr("Erwähnungen") }]: Rectangle {
                 width: tl.preferred-width + 22px;
                 height: 30px;
                 border-radius: 8px;
@@ -91,9 +91,9 @@ component InboxPanel inherits Rectangle {
                 alignment: center;
                 spacing: 10px;
                 HorizontalLayout { alignment: center; Rectangle { width: 64px; height: 64px; border-radius: 32px; background: Theme.raised; Icon { d: tab == "mentions" ? Icons.bell : Icons.check; size: 28px; tint: Theme.orbit; } } }
-                Text { text: tab == "mentions" ? "Keine Erwähnungen" : "Alles erledigt"; color: Theme.starlight; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
+                Text { text: tab == "mentions" ? @tr("Keine Erwähnungen") : @tr("Alles erledigt"); color: Theme.starlight; font-size: 16px; font-weight: 700; horizontal-alignment: center; }
                 Text {
-                    text: tab == "mentions" ? "Wenn dich jemand mit @ erwähnt, landet es hier." : "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier.";
+                    text: tab == "mentions" ? @tr("Wenn dich jemand mit @ erwähnt, landet es hier.") : @tr("Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier.");
                     color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center;
                 }
             }
@@ -117,7 +117,7 @@ component DevPanel inherits Rectangle {
         HorizontalLayout {
             spacing: 10px;
             Icon { y: 2px; d: Icons.code; size: 20px; tint: Theme.starlight; }
-            Text { text: "Entwickler-Werkzeuge"; color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
+            Text { text: @tr("Entwickler-Werkzeuge"); color: Theme.starlight; font-family: Theme.display; font-size: 17px; font-weight: 700; }
         }
         Rectangle {
             height: info.preferred-height + 20px;
@@ -127,34 +127,34 @@ component DevPanel inherits Rectangle {
         }
         HorizontalLayout {
             spacing: 8px;
-            Btn { kind: "ghost"; text: "Datenordner"; clicked => { Ui.dev-action("open-data"); } }
-            Btn { kind: "ghost"; text: "Kopieren"; clicked => { Ui.dev-action("copy-info"); } }
+            Btn { kind: "ghost"; text: @tr("Datenordner"); clicked => { Ui.dev-action("open-data"); } }
+            Btn { kind: "ghost"; text: @tr("Kopieren"); clicked => { Ui.dev-action("copy-info"); } }
         }
         HorizontalLayout {
             spacing: 8px;
-            Btn { kind: "ghost"; text: "Intro abspielen"; clicked => { Ui.dev-action("intro"); Ui.devtools-open = false; } }
-            Btn { kind: "ghost"; text: "Ton testen"; clicked => { Ui.preview-sound("message"); } }
+            Btn { kind: "ghost"; text: @tr("Intro abspielen"); clicked => { Ui.dev-action("intro"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Ton testen"); clicked => { Ui.preview-sound("message"); } }
         }
-        Text { text: "Animationen ansehen"; color: Theme.mist; font-size: 12px; font-weight: 700; }
+        Text { text: @tr("Animationen ansehen"); color: Theme.mist; font-size: 12px; font-weight: 700; }
         HorizontalLayout {
             spacing: 8px;
-            Btn { kind: "ghost"; text: "Geschenke"; clicked => { Ui.dev-action("show-notices"); Ui.devtools-open = false; } }
-            Btn { kind: "ghost"; text: "Verwarnung"; clicked => { Ui.dev-action("show-warn"); Ui.devtools-open = false; } }
-        }
-        HorizontalLayout {
-            spacing: 8px;
-            Btn { kind: "ghost"; text: "Rubbellos"; clicked => { Ui.dev-action("show-scratch"); Ui.devtools-open = false; } }
-            Btn { kind: "ghost"; text: "Paket"; clicked => { Ui.dev-action("show-gift"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Geschenke"); clicked => { Ui.dev-action("show-notices"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Verwarnung"); clicked => { Ui.dev-action("show-warn"); Ui.devtools-open = false; } }
         }
         HorizontalLayout {
             spacing: 8px;
-            Btn { kind: "ghost"; text: "Team-Angebot"; clicked => { Ui.dev-action("show-team"); Ui.devtools-open = false; } }
-            Btn { kind: "ghost"; text: "Bann"; clicked => { Ui.dev-action("show-ban"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Rubbellos"); clicked => { Ui.dev-action("show-scratch"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Paket"); clicked => { Ui.dev-action("show-gift"); Ui.devtools-open = false; } }
         }
         HorizontalLayout {
             spacing: 8px;
-            Btn { kind: "ghost"; text: "Einführungsfilm"; clicked => { Ui.film-open = true; Ui.devtools-open = false; } }
-            Btn { kind: "ghost"; text: "Rundgang"; clicked => { Ui.go-home("friends"); Ui.tour-step = 1; Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Team-Angebot"); clicked => { Ui.dev-action("show-team"); Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Bann"); clicked => { Ui.dev-action("show-ban"); Ui.devtools-open = false; } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn { kind: "ghost"; text: @tr("Einführungsfilm"); clicked => { Ui.film-open = true; Ui.devtools-open = false; } }
+            Btn { kind: "ghost"; text: @tr("Rundgang"); clicked => { Ui.go-home("friends"); Ui.tour-step = 1; Ui.devtools-open = false; } }
         }
     }
 }
@@ -275,16 +275,16 @@ export component AppWindow inherits Window {
             background: Theme.rail;
             if Theme.live: LiveSky { strength: 0.3; }
             property <string> place:
-                Ui.overlay == "settings" ? "Einstellungen"
-                : Ui.overlay == "studio" ? "Status-Studio"
+                Ui.overlay == "settings" ? @tr("Einstellungen")
+                : Ui.overlay == "studio" ? @tr("Status-Studio")
                 : Ui.view == "server" ? Ui.server-name
-                : Ui.view == "discover" ? "Entdecken"
+                : Ui.view == "discover" ? @tr("Entdecken")
                 : Ui.view == "dm" ? "@" + Ui.dm.name
-                : Ui.home-page == "requests" ? "Nachrichtenanfragen"
-                : Ui.home-page == "fiber" ? "Fiber-Startseite"
+                : Ui.home-page == "requests" ? @tr("Nachrichtenanfragen")
+                : Ui.home-page == "fiber" ? @tr("Fiber-Startseite")
                 : Ui.home-page == "shop" ? "Shop"
-                : Ui.home-page == "mate" ? "Finde deinen Teampartner"
-                : "Freunde";
+                : Ui.home-page == "mate" ? @tr("Finde deinen Teampartner")
+                : @tr("Freunde");
             property <string> place-icon:
                 Ui.overlay == "settings" ? Icons.settings
                 : Ui.overlay == "studio" ? Icons.palette
@@ -338,7 +338,7 @@ export component AppWindow inherits Window {
                         if ut.has-hover: Rectangle {
                             x: parent.width - self.width; y: 34px; width: utl.preferred-width + 20px; height: 28px; border-radius: 7px;
                             background: Theme.float; border-width: 1px; border-color: Theme.line-strong;
-                            utl := Text { x: 10px; height: parent.height; text: Ui.update-ready + " ist bereit. Klick zum Neustarten."; color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
+                            utl := Text { x: 10px; height: parent.height; text: Ui.update-ready + @tr(" ist bereit. Klick zum Neustarten."); color: Theme.starlight; font-size: 12.5px; vertical-alignment: center; }
                         }
                     }
                     TitleTool { icon: Icons.help; clicked => { Ui.open-url("https://github.com/TentixTV/SUBNET#readme"); } }
@@ -387,10 +387,10 @@ export component AppWindow inherits Window {
             um := VerticalLayout {
                 padding: 6px;
                 Text { text: Ui.ctx-name; color: Theme.mist; font-size: 12px; font-weight: 800; height: 26px; vertical-alignment: center; x: 8px; }
-                MenuRow { icon: Icons.user; text: "Profil ansehen"; clicked => { Ui.ctx-kind = ""; Ui.open-card(Ui.ctx-id, Ui.ctx-x, Ui.ctx-y - 200px); } }
-                if !Ui.ctx-owner: MenuRow { icon: Icons.chat; text: "Nachricht schreiben"; clicked => { Ui.ctx-kind = ""; Ui.open-dm(Ui.ctx-id); } }
+                MenuRow { icon: Icons.user; text: @tr("Profil ansehen"); clicked => { Ui.ctx-kind = ""; Ui.open-card(Ui.ctx-id, Ui.ctx-x, Ui.ctx-y - 200px); } }
+                if !Ui.ctx-owner: MenuRow { icon: Icons.chat; text: @tr("Nachricht schreiben"); clicked => { Ui.ctx-kind = ""; Ui.open-dm(Ui.ctx-id); } }
                 Rectangle { height: 1px; background: Theme.line; }
-                MenuRow { icon: Icons.copy; text: "SUBNET-ID kopieren"; clicked => { Ui.ctx-kind = ""; Ui.copy-subnet-id(Ui.ctx-id); } }
+                MenuRow { icon: Icons.copy; text: @tr("SUBNET-ID kopieren"); clicked => { Ui.ctx-kind = ""; Ui.copy-subnet-id(Ui.ctx-id); } }
             }
         }
 

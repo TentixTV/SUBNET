@@ -3,6 +3,7 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Btn, Avatar } from "widgets.slint";
+import { AppIcon } from "marks.slint";
 import { LogoLoop } from "intro.slint";
 import { StarSky } from "sky.slint";
 import { Pippa } from "pippa.slint";
@@ -66,6 +67,7 @@ export component FilmShow inherits Rectangle {
     property <duration> start;
     property <bool> started;
     property <bool> closing;
+    property <int> opened;
     property <bool> video; // the film itself plays; the drawn scenes below are for computers that cannot play it
     property <float> home: video ? 37.4 : 36; // when the greeting with the two buttons starts
     property <float> t: Theme.calm ? 99 : started ? (animation-tick() - start) / 1s : 0;
@@ -81,7 +83,17 @@ export component FilmShow inherits Rectangle {
     }
 
     // the clock starts once the big window is on screen
-    Timer { interval: 250ms; running: !started; triggered => { if !Theme.calm { video = Ui.film-start(); Ui.film-sound(true); } start = animation-tick(); started = true; } }
+    Timer { interval: 250ms; running: !started; triggered => {
+        if !Theme.calm {
+            // 0: Windows is still opening the film, which can take a few seconds the first time
+            opened = Ui.film-start();
+            if opened == 0 { return; }
+            video = opened == 1;
+            Ui.film-sound(true);
+        }
+        start = animation-tick();
+        started = true;
+    } }
 
     background: #0a0716;
     TouchArea { }
@@ -93,11 +105,11 @@ export component FilmShow inherits Rectangle {
         width: root.width; height: root.height; t: root.t; from: 0.6; to: 6; fit: root.fit;
         Pippa { x: 350px; y: 60px + 260px * (1 - Cut.up(root.t, 0.8, 1.6)); size: 200px; mood: root.t > 2.2 ? "hallo" : ""; }
         Text {
-            y: 300px; width: parent.width; text: "Hallo, " + Ui.display-name + "!"; color: white; opacity: Cut.part(root.t, 1.9, 0.8);
+            y: 300px; width: parent.width; text: @tr("Hallo, ") + Ui.display-name + "!"; color: white; opacity: Cut.part(root.t, 1.9, 0.8);
             font-family: Theme.display; font-size: 58px; font-weight: 800; horizontal-alignment: center; overflow: elide;
         }
         Text {
-            y: 384px; width: parent.width; text: "Schön, dass du da bist."; color: #cfc4f2; opacity: Cut.part(root.t, 3, 0.8);
+            y: 384px; width: parent.width; text: @tr("Schön, dass du da bist."); color: #cfc4f2; opacity: Cut.part(root.t, 3, 0.8);
             font-size: 26px; font-weight: 600; horizontal-alignment: center;
         }
     }
@@ -105,19 +117,19 @@ export component FilmShow inherits Rectangle {
     // ---- 6 to 14: chat
     if !video && t > 5.8 && t < 14.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 6; to: 14; fit: root.fit;
-        line: "Schreib mit deinen Leuten.";
+        line: @tr("Schreib mit deinen Leuten.");
         Pane {
             x: 130px; width: 640px; height: 480px;
             Rectangle {
                 y: 0; height: 52px; background: Theme.raised;
                 Icon { x: 20px; d: Icons.hash; size: 20px; tint: Theme.mist; }
-                Text { x: 48px; text: "allgemein"; color: Theme.starlight; font-size: 17px; font-weight: 700; }
+                Text { x: 48px; text: @tr("allgemein"); color: Theme.starlight; font-size: 17px; font-weight: 700; }
             }
             for m[i] in [
-                { at: 7.0, name: "Luna", text: "Heute Abend zocken?", tone: #ff5fa2 },
-                { at: 8.3, name: "Milo", text: "Bin dabei! Um acht?", tone: #3fa7ff },
-                { at: 9.5, name: "Juno", text: "Ich bring Snacks mit", tone: #ffb347 },
-                { at: 10.7, name: "Luna", text: "Perfekt, bis gleich!", tone: #ff5fa2 },
+                { at: 7.0, name: "Luna", text: @tr("Heute Abend zocken?"), tone: #ff5fa2 },
+                { at: 8.3, name: "Milo", text: @tr("Bin dabei! Um acht?"), tone: #3fa7ff },
+                { at: 9.5, name: "Juno", text: @tr("Ich bring Snacks mit"), tone: #ffb347 },
+                { at: 10.7, name: "Luna", text: @tr("Perfekt, bis gleich!"), tone: #ff5fa2 },
             ]: Rectangle {
                 x: 22px + 50px * (1 - Cut.up(root.t, m.at, 0.5));
                 y: 72px + i * 74px;
@@ -134,7 +146,7 @@ export component FilmShow inherits Rectangle {
     // ---- 14 to 23: your own server
     if !video && t > 13.8 && t < 23.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 14; to: 23; fit: root.fit;
-        line: "Bau dir deinen eigenen Server.";
+        line: @tr("Bau dir deinen eigenen Server.");
         Pane {
             x: 100px; width: 700px; height: 480px;
             Rectangle {
@@ -161,12 +173,12 @@ export component FilmShow inherits Rectangle {
             Rectangle {
                 x: 92px; width: 240px; background: Theme.side;
                 Text {
-                    x: 20px; y: 24px; text: "Mein Server"; color: Theme.starlight; opacity: Cut.part(root.t, 16.4, 0.4);
+                    x: 20px; y: 24px; text: @tr("Mein Server"); color: Theme.starlight; opacity: Cut.part(root.t, 16.4, 0.4);
                     font-family: Theme.display; font-size: 20px; font-weight: 700;
                 }
                 for c[i] in [
-                    { icon: Icons.hash, name: "allgemein" }, { icon: Icons.image, name: "bilder" }, { icon: Icons.gamepad, name: "zocken" },
-                    { icon: Icons.speaker, name: "Quatschen" }, { icon: Icons.speaker, name: "Musik" },
+                    { icon: Icons.hash, name: @tr("allgemein") }, { icon: Icons.image, name: @tr("bilder") }, { icon: Icons.gamepad, name: @tr("zocken") },
+                    { icon: Icons.speaker, name: @tr("Quatschen") }, { icon: Icons.speaker, name: @tr("Musik") },
                 ]: Rectangle {
                     property <float> p: Cut.up(root.t, 17 + i * 0.4, 0.45);
                     x: 14px - 60px * (1 - p); y: 76px + i * 48px; width: 212px; height: 40px; border-radius: 9px;
@@ -180,7 +192,7 @@ export component FilmShow inherits Rectangle {
                 x: 356px + 80px * (1 - p); y: 90px + i * 92px; width: 316px; height: 74px; border-radius: 14px; background: Theme.raised; opacity: p;
                 Avatar { x: 14px; size: 46px; name: Ui.user-initials(m.n); accent: m.c; }
                 Text { x: 76px; y: 14px; text: m.n; color: Theme.starlight; font-size: 18px; font-weight: 700; }
-                Text { x: 76px; y: 39px; text: "ist beigetreten"; color: Theme.mist; font-size: 15px; }
+                Text { x: 76px; y: 39px; text: @tr("ist beigetreten"); color: Theme.mist; font-size: 15px; }
             }
         }
     }
@@ -188,7 +200,7 @@ export component FilmShow inherits Rectangle {
     // ---- 23 to 30: talking
     if !video && t > 22.8 && t < 30.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 23; to: 30; fit: root.fit;
-        line: "Rede, als säßt ihr nebeneinander.";
+        line: @tr("Rede, als säßt ihr nebeneinander.");
         for m[i] in [{ n: "Luna", c: #ff5fa2, at: 24.0 }, { n: "Milo", c: #3fa7ff, at: 24.7 }, { n: "Juno", c: #ffb347, at: 25.4 }, { n: Ui.display-name, c: #7c4dff, at: 26.1 }]: Rectangle {
             property <float> p: Cut.pop(root.t, m.at);
             // everyone speaks in turn
@@ -210,7 +222,7 @@ export component FilmShow inherits Rectangle {
     // ---- 30 to 36: your profile
     if !video && t > 29.8 && t < 36.4: Shot {
         width: root.width; height: root.height; t: root.t; from: 30; to: 36; fit: root.fit;
-        line: "Und sei ganz du.";
+        line: @tr("Und sei ganz du.");
         Pane {
             property <int> look: root.t < 32.2 ? 0 : root.t < 33.4 ? 1 : root.t < 34.6 ? 2 : 3;
             property <color> a: [#7c4dff, #ff5fa2, #3dfcd8, #ffd84a][look];
@@ -223,7 +235,7 @@ export component FilmShow inherits Rectangle {
                 x: 28px; y: 246px; width: 344px; text: Ui.display-name; font-family: Theme.display; font-size: 34px; font-weight: 800; overflow: elide;
                 fx: ["", "gradient", "neon", "pop"][look]; c1: a; c2: b;
             }
-            Text { x: 28px; y: 300px; text: "Dein Bild, dein Banner, dein Stil."; color: Theme.mist; font-size: 18px; }
+            Text { x: 28px; y: 300px; text: @tr("Dein Bild, dein Banner, dein Stil."); color: Theme.mist; font-size: 18px; }
             for id[i] in ["alpha", "supporter", "verified", "partner"]: Rectangle {
                 x: 28px + i * 68px; y: 352px; width: 56px; height: 56px;
                 transform-origin: { x: 28px, y: 28px };
@@ -253,19 +265,19 @@ export component FilmShow inherits Rectangle {
             x: (root.width - self.width) / 2; y: root.height / 2 - 130px * root.fit - self.height / 2;
         }
         Text {
-            y: root.height / 2 + 10px * root.fit; width: root.width; text: "Willkommen bei SUBNET"; color: white; opacity: Cut.part(root.t, root.home + 0.5, 0.7);
+            y: root.height / 2 + 10px * root.fit; width: root.width; text: @tr("Willkommen bei SUBNET"); color: white; opacity: Cut.part(root.t, root.home + 0.5, 0.7);
             font-family: Theme.display; font-size: 50px * root.fit; font-weight: 800; horizontal-alignment: center;
         }
         Text {
-            y: root.height / 2 + 84px * root.fit; width: root.width; text: "Soll ich dir kurz alles zeigen?"; color: #cfc4f2; opacity: Cut.part(root.t, root.home + 1.4, 0.7);
+            y: root.height / 2 + 84px * root.fit; width: root.width; text: @tr("Soll ich dir kurz alles zeigen?"); color: #cfc4f2; opacity: Cut.part(root.t, root.home + 1.4, 0.7);
             font-size: 21px * root.fit; font-weight: 600; horizontal-alignment: center;
         }
         if root.t > root.home + 2: HorizontalLayout {
             x: (root.width - self.preferred-width) / 2; y: root.height / 2 + 136px * root.fit; width: self.preferred-width; height: 44px;
             spacing: 12px;
             opacity: Cut.part(root.t, root.home + 2, 0.6);
-            Btn { height: 44px; pad: 26px; kind: "ghost"; text: "Ich kenn mich aus"; clicked => { root.close(false); } }
-            Btn { height: 44px; pad: 26px; text: "Zeig her!"; clicked => { root.close(true); } }
+            Btn { height: 44px; pad: 26px; kind: "ghost"; text: @tr("Ich kenn mich aus"); clicked => { root.close(false); } }
+            Btn { height: 44px; pad: 26px; text: @tr("Zeig her!"); clicked => { root.close(true); } }
         }
     }
 
@@ -275,7 +287,7 @@ export component FilmShow inherits Rectangle {
         y: top ? 0px : root.height - self.height;
         background: black;
     }
-    if t < home: Btn { x: root.width - self.width - 20px; y: root.height - self.height - 16px; width: self.preferred-width; kind: "ghost"; text: "Überspringen"; clicked => { start = animation-tick() - home * 1s; Ui.film-sound(false); } }
+    if t < home: Btn { x: root.width - self.width - 20px; y: root.height - self.height - 16px; width: self.preferred-width; kind: "ghost"; text: @tr("Überspringen"); clicked => { start = animation-tick() - home * 1s; Ui.film-sound(false); } }
 }
 
 // The tour: everything is dimmed except the one place Pippa talks about.
@@ -289,11 +301,11 @@ export component TourShow inherits Rectangle {
         { x: root.width / 2 - 1px, y: root.height / 2, w: 0px, h: 0px },
     ][i];
     property <{title: string, text: string, mood: string}> say: [
-        { title: "Deine Server", text: "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei.", mood: "hallo" },
-        { title: "Chats und Bereiche", text: "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats.", mood: "cool" },
-        { title: "Freunde finden", text: "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen.", mood: "verliebt" },
-        { title: "Das bist du", text: "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen.", mood: "daumen" },
-        { title: "Fertig!", text: "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!", mood: "party" },
+        { title: @tr("Deine Server"), text: @tr("Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."), mood: "hallo" },
+        { title: @tr("Chats und Bereiche"), text: @tr("Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."), mood: "cool" },
+        { title: @tr("Freunde finden"), text: @tr("Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."), mood: "verliebt" },
+        { title: @tr("Das bist du"), text: @tr("Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."), mood: "daumen" },
+        { title: @tr("Fertig!"), text: @tr("Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"), mood: "party" },
     ][i];
     property <length> hx: hole.x;
     property <length> hy: hole.y;
@@ -336,10 +348,10 @@ export component TourShow inherits Rectangle {
             }
             HorizontalLayout {
                 spacing: 10px;
-                Text { text: (i + 1) + " von 5"; color: Theme.mist; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
-                if i < 4: Btn { kind: "ghost"; text: "Beenden"; clicked => { Ui.tour-step = 0; } }
-                if i > 0 && i < 4: Btn { kind: "ghost"; text: "Zurück"; clicked => { Ui.tour-step -= 1; } }
-                Btn { text: i < 4 ? "Weiter" : "Los geht's"; clicked => { Ui.tour-step = i < 4 ? Ui.tour-step + 1 : 0; } }
+                Text { text: (i + 1) + @tr(" von 5"); color: Theme.mist; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                if i < 4: Btn { kind: "ghost"; text: @tr("Beenden"); clicked => { Ui.tour-step = 0; } }
+                if i > 0 && i < 4: Btn { kind: "ghost"; text: @tr("Zurück"); clicked => { Ui.tour-step -= 1; } }
+                Btn { text: i < 4 ? @tr("Weiter") : @tr("Los geht's"); clicked => { Ui.tour-step = i < 4 ? Ui.tour-step + 1 : 0; } }
             }
         }
     }
