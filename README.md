@@ -278,7 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
-| [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Echte Sounds, neue Filmmusik, Abzeichen festhalten |
+| [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Intro ohne Halt, Staubring, Abzeichen festhalten |
 | [**v0.4.050**](docs/changelog/v0.4.050.md) **GROSS** | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
@@ -378,7 +378,7 @@ docs/                    Changelog, Bilder, rechtliche Texte
 scripts/                 Build-Helfer, Sounds, Codes und die Bilder für diese Seite
 ```
 
-Voraussetzung ist Rust (stable), für die Sounds Node 20+ und FL Studio (siehe `scripts/sound/unpack.mjs`), für die Bilder Python mit Pillow und Chrome.
+Voraussetzung ist Rust (stable), für die Sounds Node 20+, für die Bilder Python mit Pillow und Chrome.
 
 ```powershell
 cargo run -p subnet-native

@@ -2903,7 +2903,7 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
     let state = g.get_call_state().to_string();
     let kind = if info.video { "video" } else { "voice" };
     let ringing = state == "in" || state == "out";
-    if ringing && info.last_ring.is_none_or(|t| t.elapsed() > Duration::from_millis(2400)) {
+    if ringing && info.last_ring.is_none_or(|t| t.elapsed() > Duration::from_millis(2200)) {
         if let Some(s) = app.data().map(|d| d.settings) { app.sound.play(if state == "in" { "ring" } else { "dial" }, s.sound_volume.max(0.3)); }
         info.last_ring = Some(Instant::now());
     }

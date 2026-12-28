@@ -99,7 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
-| klein | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Echte Sounds, neue Filmmusik, Abzeichen festhalten |
+| klein | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Intro ohne Halt, Staubring, Abzeichen festhalten |
 | **GROSS** | [**v0.4.050**](docs/changelog/v0.4.050.md) | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | klein | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | klein | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
@@ -178,15 +178,10 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 ## [v0.4.051](docs/changelog/v0.4.051.md)
 
-### Neue Sounds
-- **Alle Töne sind neu und echt gespielt**: Klavier, E-Piano, Gitarre und Holz statt berechneter Klänge. Das gilt für Nachrichten, Anrufe, Beitreten, Verlassen, Mikro und Ton.
-- Der **Nachrichtenton** ist weicher und wärmer, der **Klingelton** spielt die kleine Melodie aus dem Intro.
-- Im Soundboard klingen **Pling, Tada, Trommelwirbel und Applaus** nach echten Instrumenten und echten Händen.
-
 ### Neues Intro
-- Die Musik im Film spielen jetzt **Flügel, Streicher, Chor, Bläser und Schlagzeug**, passend zu jedem Schnitt.
-- Um das Logo kreist ein **funkelnder Staubring**, und bei den großen Treffern laufen Druckwellen durchs Bild.
-- Beim Start zieht der lila Strich **ohne Halt** durch. Zwei Lichtwellen laufen aus dem Ring, und der Name kommt Buchstabe für Buchstabe. Der Startton ist neu.
+- Um das Logo kreist jetzt ein **funkelnder Staubring**, und bei den großen Treffern laufen Druckwellen durchs Bild.
+- Der Stern bleibt beim Start, im bewegten Logo und im Film **an seinem Platz**. Der lila Strich zieht seinen Kreis **ohne Halt** allein um das Logo.
+- Beim Start laufen zwei Lichtwellen aus dem Ring, und der Name kommt Buchstabe für Buchstabe.
 
 ### Abzeichen
 - Ein **angeklicktes Abzeichen bleibt ausgewählt**. So kannst du rechts in Ruhe alles ansehen. Ein zweiter Klick löst es wieder.

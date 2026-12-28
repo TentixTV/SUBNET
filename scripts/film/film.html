@@ -64,7 +64,7 @@ float bubble(vec3 p){vec2 q=p.xy-vec2(-.03,.003);
  float d=max(out2,-in2);
  // the ring passes in front with a gap on both sides, which opens as it gets there
  vec2 t=transpose(TILT)*p.xy;float x=clamp(t.x/RX,-1.,1.),y=-.231*sqrt(1.-x*x*.83);
- d=max(d,.085*smoothstep(-.1,.45,ringOn-(A0-acos(x)))-abs(t.y-y));
+ d=max(d,.115*smoothstep(-.1,.45,ringOn-(A0-acos(x)))-.03-abs(t.y-y));
  vec2 w=vec2(d+.032,abs(p.z)-.05);return min(max(w.x,w.y),0.)+length(max(w,0.))-.032;}
 vec3 toRing(vec3 p){vec2 t=transpose(TILT)*p.xy;return vec3(t.x,t.y*.9130+p.z*.4079,-t.y*.4079+p.z*.9130);}
 float ringA(vec3 q){return atan(q.z/RZ,q.x/RX);}
@@ -179,9 +179,9 @@ say(L("Alles an einem Ort.", "All in one place."), 28.4, 31.6, 480, 130, "wide",
 say("SUBNET", 33.0, 99, 770, 150, "rise", "letter-spacing:.14em;text-indent:.14em;filter:drop-shadow(0 0 16px #c9b0ff99) drop-shadow(0 0 50px #9a6bff)");
 const flashAt = [[4, .9], [8, .5], [12, .4], [16, .4], [20, .4], [24, .55], ...[1, 2, 3, 4, 5, 6, 7].map((i) => [24 + i * .5, .28]), [28, .7], [32, 1]];
 const key = (t, k) => { let i = 0; while (i < k.length - 2 && t >= k[i + 1][0]) i++; const a = k[i], b = k[i + 1], q = io(lin(t, a[0], b[0])); return a.slice(1).map((v, j) => mix(v, b[j + 1], q)); };
-// the star flies ahead of the ring's tip and never touches it; at the end it swings up to its place in the logo
-const orbit = (p) => { const e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2, ring = e * 4.42, a = 4.067 - ring - .5 - .4 * Math.exp(-(((p - .3) / .13) ** 2)), up = io(lin(p, .36, .66)), h = io(lin(p, .6, 1)), x = Math.cos(a) * .95 + .06 * up, y = -.21 * Math.sin(a) + .3 * up;
-  return [ring, [mix(x * .9336 - y * .3584, .65, h), mix(x * .3584 + y * .9336, .565, h), mix(.47 * Math.sin(a), -.1, h)], mix(.55, 1, h), (1 - io(p)) * 9.42]; };
+// the star drops into its place in the logo and stays there; the ring draws itself around the planet
+const orbit = (p) => { const h = out(lin(p, 0, .3)), q = lin(p, .14, 1), ring = 4.42 * (q < .25 ? 2 * q * q : q - .125) / .875;
+  return [ring, [mix(1.9, .65, h), mix(1.7, .565, h), mix(1.2, -.1, h)], mix(.55, 1, h), (1 - io(p)) * 6.283]; };
 window.LENGTH = 38;
 window.draw = (t) => {
   // camera and light of the 3D room, scene by scene
