@@ -64,32 +64,38 @@ fn load(size: u32) -> Option<Layers> {
 }
 
 /// The ribbon of light behind the star as an SVG path: from angle `at` it reaches `len` degrees back
-/// and gets thinner. Only the part behind the planet, or only the part in front of it.
+/// and gets thinner, with a pointed tip at its start. Only the part behind the planet, or only the part in front of it.
+/// Its points sit at fixed angles, also where the two parts meet: points that move along with the star make the ends of the ring flicker.
 pub fn trail(at: f32, len: f32, width: f32, back: bool) -> slint::SharedString {
-    const N: usize = 56;
-    let spot = |u: f32| {
-        let (sin, cos) = (at + u * len).to_radians().sin_cos();
+    const STEP: f32 = 2.0;
+    let spot = |angle: f32| {
+        let (sin, cos) = angle.to_radians().sin_cos();
         let deep = if sin > 0.0 { FRONT } else { BACK } * sin;
         (CENTER.0 + WIDE * cos * 0.93358 + deep * 0.35837, CENTER.1 - WIDE * cos * 0.35837 + deep * 0.93358, sin)
     };
+    let mut angles = vec![at];
+    angles.extend(((at / STEP).floor() as i32 + 1..((at + len) / STEP).ceil() as i32).map(|i| i as f32 * STEP));
+    angles.push(at + len);
     let mut out = String::new();
     let (mut left, mut right) = (Vec::new(), Vec::new());
-    for i in 0..=N {
-        let u = i as f32 / N as f32;
-        let ((x, y, depth), (x0, y0, _), (x1, y1, _)) = (spot(u), spot(u - 0.01), spot(u + 0.01));
-        if (depth < 0.0) == back {
+    for (i, &angle) in angles.iter().enumerate() {
+        let u = (angle - at) / len;
+        let ((x, y, depth), (x0, y0, _), (x1, y1, _)) = (spot(angle), spot(angle - 1.0), spot(angle + 1.0));
+        // the part behind reaches two degrees under the one in front, so no seam shows
+        let here = if back { depth < 0.04 } else { depth > -1e-4 };
+        if here {
             let (dx, dy) = (x1 - x0, y1 - y0);
-            let h = width / 2.0 * (1.0 - u).powf(1.3) * (1.24 + 0.36 * depth) / dx.hypot(dy).max(0.001);
+            let h = width / 2.0 * (1.0 - u).powf(1.3) * (u / 0.12).min(1.0).sqrt() * (1.24 + 0.36 * depth) / dx.hypot(dy).max(0.001);
             left.push((x - dy * h, y + dx * h));
             right.push((x + dy * h, y - dx * h));
         }
-        if left.len() > 1 && (i == N || (depth < 0.0) != back) {
+        if left.len() > 1 && (!here || i == angles.len() - 1) {
             for (j, (x, y)) in left.iter().chain(right.iter().rev()).enumerate() {
                 out += &format!("{}{x:.2} {y:.2}", if j == 0 { 'M' } else { 'L' });
             }
             out.push('Z');
         }
-        if (depth < 0.0) != back {
+        if !here {
             left.clear();
             right.clear();
         }
@@ -145,6 +151,17 @@ mod tests {
     fn the_trail_has_two_halves() {
         assert!(trail(-200.0, 90.0, 5.0, false).starts_with('M') && trail(-200.0, 90.0, 5.0, true).ends_with('Z'));
         assert!(trail(-100.0, 60.0, 5.0, false).is_empty() && !trail(-100.0, 60.0, 5.0, true).contains("NaN"));
+    }
+
+    /// Wherever the star is, the part behind and the part in front share both their edge points at the end of the ring.
+    #[test]
+    fn the_halves_meet() {
+        for step in 0..400 {
+            let at = step as f32 * 0.37 - 24.0;
+            let (behind, front) = (trail(at, 205.0, 21.0, true), trail(at, 205.0, 21.0, false));
+            let points = |path: &str| path.split(['M', 'L', 'Z']).map(str::to_string).filter(|p| !p.is_empty()).collect::<std::collections::HashSet<_>>();
+            assert!(points(&behind).intersection(&points(&front)).count() >= 2, "{at}");
+        }
     }
 
     /// The ring grows from its left tip over the front to its right tip, and the finished logo has all of it.

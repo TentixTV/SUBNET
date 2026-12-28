@@ -210,7 +210,7 @@ pub struct Settings {
     pub spam_filter: String,
     /// Colour theme id, e.g. "night", "candy", "sakura", "github-dark".
     pub theme: String,
-    /// "de" or "en".
+    /// "de", "en", "nl" and so on, see `lang.rs`.
     pub language: String,
     /// "auto", "12" or "24".
     pub time_format: String,

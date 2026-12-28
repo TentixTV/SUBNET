@@ -185,6 +185,8 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
     if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
     app.me = Some(acc);
     app.load_read();
+    // the open chat shows the waiting pictures of this account
+    ui.global::<Ui>().set_att_peer("".into());
     if let Some(me) = &app.me { load_unsent(&app.dir, &me.id); }
     ui.set_auth_error("".into());
     ui.global::<Ui>().set_view("home".into());
@@ -714,12 +716,8 @@ fn switch_item(label: &str, sub: &str, icon: &str, server: &str, channel: &str, 
 }
 
 pub fn member_since(ts: u64) -> String {
-    use chrono::{Datelike, TimeZone};
-    const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-    match chrono::Local.timestamp_opt(ts as i64, 0).single() {
-        Some(d) => format!("{}{} {} {}", d.day(), if lang::english() { "" } else { "." }, tr(MONTHS[d.month0() as usize]), d.year()),
-        None => String::new(),
-    }
+    use chrono::TimeZone;
+    chrono::Local.timestamp_opt(ts as i64, 0).single().map(|d| lang::date(d.date_naive())).unwrap_or_default()
 }
 
 fn fill_settings(g: &Ui, s: &userdata::Settings) {
@@ -1512,6 +1510,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                 g.set_dm(f.clone());
                 g.set_dm_id(f.id.clone());
                 let peer = social::friend(data, &app.dm);
+                if g.get_att_peer() != app.dm.as_str() { show_attached(ui, app); }
                 g.set_messages(model(faces(app, me, data, view::messages_from(data.dms.iter().filter(|m| m.channel_id == app.dm), me, data, peer))));
                 attach_gifs(ui);
                 let own = data.dms.iter().rev().find(|m| m.channel_id == app.dm && m.author_id == me.id && view::call_note(&m.content, true).0.is_empty());
@@ -1623,10 +1622,10 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
         }
         let (on, off): (Vec<FriendItem>, Vec<FriendItem>) = left.into_iter().partition(|x| x.presence != "offline");
         if !on.is_empty() {
-            groups.push(MemberGroup { title: "Online".into(), count: on.len() as i32, people: model(on) });
+            groups.push(MemberGroup { title: tr("Online").into(), count: on.len() as i32, people: model(on) });
         }
         if !off.is_empty() {
-            groups.push(MemberGroup { title: "Offline".into(), count: off.len() as i32, people: model(off) });
+            groups.push(MemberGroup { title: tr("Offline").into(), count: off.len() as i32, people: model(off) });
         }
         g.set_member_groups(model(groups));
         g.set_members(keep(g.get_members(), m));
@@ -2660,8 +2659,14 @@ fn clipboard_picture() -> Option<Vec<u8>> {
 type Waiting = (String, String, bool);
 
 thread_local! {
-    /// Pictures that go out with the next message, and the chat they belong to.
-    static ATTACHED: RefCell<(String, Vec<Waiting>)> = const { RefCell::new((String::new(), Vec::new())) };
+    /// Pictures that go out with the next message, by account and chat.
+    static ATTACHED: RefCell<HashMap<(String, String), Vec<Waiting>>> = RefCell::new(HashMap::new());
+}
+
+/// The pictures waiting in the open chat of the account that is signed in.
+fn attached<T>(app: &App, f: impl FnOnce(&mut Vec<Waiting>) -> T) -> T {
+    let me = app.me.as_ref().map(|m| m.id.clone()).unwrap_or_default();
+    ATTACHED.with(|a| f(a.borrow_mut().entry((me, app.dm.clone())).or_default()))
 }
 
 /// As many pictures as one message box holds.
@@ -2669,31 +2674,23 @@ const ATTACH_MAX: usize = 10;
 
 fn show_attached(ui: &AppWindow, app: &App) {
     let g = ui.global::<Ui>();
-    ATTACHED.with(|a| {
-        let a = a.borrow();
-        g.set_att_peer(a.0.clone().into());
-        g.set_atts(model(a.1.iter().map(|(file, name, spoiler)| Attach { name: name.into(), spoiler: *spoiler, pic: app.image(&Some(file.clone())).unwrap_or_default() }).collect()));
+    g.set_att_peer(app.dm.clone().into());
+    attached(app, |a| {
+        g.set_atts(model(a.iter().map(|(file, name, spoiler)| Attach { name: name.into(), spoiler: *spoiler, pic: app.image(&Some(file.clone())).unwrap_or_default() }).collect()));
     });
 }
 
 /// Puts a picture into the message box of the open direct message. It only goes out with Enter.
 fn attach_picture(ui: &AppWindow, app: &App, bytes: Vec<u8>) {
     let g = ui.global::<Ui>();
-    if ATTACHED.with(|a| a.borrow().0 == app.dm && a.borrow().1.len() >= ATTACH_MAX) {
+    if attached(app, |a| a.len() >= ATTACH_MAX) {
         g.set_toast(tr("Mehr als zehn Bilder auf einmal gehen nicht.").into());
         return;
     }
     match app.media.save(&bytes) {
-        Ok(file) => ATTACHED.with(|a| {
-            let mut a = a.borrow_mut();
-            if a.0 != app.dm {
-                for (old, ..) in a.1.drain(..) {
-                    let _ = fs::remove_file(app.media.dir().join(old));
-                }
-                a.0 = app.dm.clone();
-            }
+        Ok(file) => attached(app, |a| {
             let name = format!("image.{}", file.rsplit('.').next().unwrap_or("jpg"));
-            a.1.push((file, name, false));
+            a.push((file, name, false));
         }),
         Err(e) => g.set_toast(media_error(e.code()).into()),
     }
@@ -2729,7 +2726,7 @@ fn keep_unsent(dir: &std::path::Path, me: &str, more: Vec<(String, serde_json::V
         if mine.is_empty() {
             let _ = fs::remove_file(path);
         } else {
-            let _ = fs::write(path, serde_json::to_vec(&mine).unwrap_or_default());
+            history::write(&path, serde_json::to_vec(&mine).unwrap_or_default());
         }
     });
 }
@@ -6390,7 +6387,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let s = &mut d.settings;
             match key.as_str() {
                 "theme" => s.theme = v,
-                "language" if v == "de" || v == "en" => s.language = v,
+                "language" if lang::known(&v) => s.language = v,
                 "time_format" if ["auto", "12", "24"].contains(&v.as_str()) => s.time_format = v,
                 "density" if ["compact", "standard", "spacious"].contains(&v.as_str()) => s.density = v,
                 "message_display" if v == "standard" || v == "compact" => s.message_display = v,
@@ -6908,8 +6905,7 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     on!(ui, app, on_att_do, |ui, app, i, what, arg| {
-        ATTACHED.with(|a| {
-            let list = &mut a.borrow_mut().1;
+        attached(&app, |list| {
             let i = i.max(0) as usize;
             let Some(x) = list.get_mut(i) else { return };
             match what.as_str() {
@@ -6924,8 +6920,7 @@ fn main() -> Result<(), slint::PlatformError> {
         show_attached(&ui, &app);
     });
     on!(ui, app, on_att_send, |ui, app| {
-        if ATTACHED.with(|a| a.borrow().0 != app.dm) { return };
-        for x in ATTACHED.with(|a| std::mem::take(&mut a.borrow_mut().1)) {
+        for x in attached(&app, std::mem::take) {
             send_picture(&ui, &mut app, x);
         }
         show_attached(&ui, &app);
@@ -9831,6 +9826,21 @@ mod tests {
         let safe = |n: &str| super::safe_to_open(std::path::Path::new(n));
         assert!(safe("a.mp4") && safe("Bild.PNG") && safe("log.txt"));
         assert!(!["a.exe", "a.png.exe", "a.bat", "a.lnk", "a.html", "a.svg", "a.png ", "a.exe.", "a"].iter().any(|n| safe(n)));
+    }
+    #[test]
+    fn unsent_messages_survive_a_restart() {
+        let dir = std::env::temp_dir().join(format!("subnet-out-{}", subnet_core::account::new_id()));
+        let ev = |k: &str| ("ben".to_string(), serde_json::json!({ "k": k }));
+        super::keep_unsent(&dir, "anna", vec![ev("msg"), ev("call")]);
+        super::OUTBOX.with(|o| o.borrow_mut().clear());
+        super::load_unsent(&dir, "other");
+        assert!(super::OUTBOX.with(|o| o.borrow().is_empty()));
+        super::load_unsent(&dir, "anna");
+        // a call is over by then
+        assert_eq!(super::OUTBOX.take(), [("anna".to_string(), "ben".to_string(), serde_json::json!({ "k": "msg" }))]);
+        super::keep_unsent(&dir, "anna", vec![]);
+        assert!(!super::outbox_file(&dir, "anna").exists());
+        let _ = std::fs::remove_dir_all(dir);
     }
     #[test]
     fn time_left_leaves_out_zeros() {

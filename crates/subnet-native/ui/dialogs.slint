@@ -307,7 +307,7 @@ export component ChannelDialog inherits Rectangle {
         Rectangle { height: 14px; }
         FormLabel { text: @tr("Kanaltyp"); }
         Rectangle { height: 8px; }
-        TypeOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: "Text"; sub: @tr("Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"); clicked => { Ui.channel-kind = "text"; } }
+        TypeOption { on: Ui.channel-kind == "text"; icon: Icons.hash; title: @tr("Text"); sub: @tr("Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"); clicked => { Ui.channel-kind = "text"; } }
         Rectangle { height: 4px; }
         TypeOption { on: Ui.channel-kind == "voice"; icon: Icons.speaker; title: @tr("Sprache"); sub: @tr("Rede mit deinen Freunden, mit Ton, Video und Bildschirm"); clicked => { Ui.channel-kind = "voice"; } }
         Rectangle { height: 18px; }

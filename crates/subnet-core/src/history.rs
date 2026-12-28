@@ -115,6 +115,8 @@ fn join(mine: &mut Message, theirs: Message) {
             None => mine.reactions.push(r.clone()),
         }
     }
+    // the greeting of the test friend is made on every PC: the first one counts
+    mine.created_at = mine.created_at.min(theirs.created_at);
     if theirs.edited_at > mine.edited_at {
         mine.content = theirs.content;
         mine.edited_at = theirs.edited_at;

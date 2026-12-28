@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Guardada"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  Segunda cuenta"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Cuenta principal"
+
+msgid "Angemeldet"
+msgstr "Con sesión"
+
+msgid "Wechseln"
+msgstr "Cambiar"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Bloqueada sin Fiber"
+
+msgid "Konten"
+msgstr "Cuentas"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Cambia con un clic entre todas las cuentas que han iniciado sesión en este PC. Con Fiber tienes además una segunda cuenta que comparte tu saldo."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Tu Fiber ha caducado, por eso la segunda cuenta está bloqueada. Consigue Fiber otra vez o une las dos cuentas: servidores, amigos, mensajes e inventario pasarán a la cuenta principal."
+
+msgid "Fiber holen"
+msgstr "Conseguir Fiber"
+
+msgid "Zusammenführen"
+msgstr "Unir"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "Añadir segunda cuenta"
+
+msgid "Neues Zweitkonto"
+msgstr "Nueva segunda cuenta"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Nombre de usuario (mínimo 3 caracteres)"
+
+msgid "Anzeigename"
+msgstr "Nombre visible"
+
+msgid "Passwort"
+msgstr "Contraseña"
+
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+msgid "Wird erstellt …"
+msgstr "Creando …"
+
+msgid "Erstellen und wechseln"
+msgstr "Crear y cambiar"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "Una cuenta pertenece a una persona. No está permitido compartir cuentas, cederlas ni enviarte saldo a ti mismo."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Añadir otra cuenta"
+
+msgid "Tage"
+msgstr "Días"
+
+msgid "Minuten"
+msgstr "Minutos"
+
+msgid "Stunden"
+msgstr "Horas"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Meses"
+
+msgid "Gesperrt"
+msgstr "Bloqueada"
+
+msgid "Stumm"
+msgstr "Silencio"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " advertencias"
+
+msgid "Kleiner Schwimmer"
+msgstr "Pequeño nadador"
+
+msgid "1 Monat"
+msgstr "1 mes"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Leyenda Bug Hunter"
+
+msgid "Verifizierter Server"
+msgstr "Servidor verificado"
+
+msgid "Partner-Server"
+msgstr "Servidor asociado"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Silencio "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplinks"
+
+msgid "SUBNET-ID"
+msgstr "ID de SUBNET"
+
+msgid "E-Mail"
+msgstr "Correo"
+
+msgid "Telefon"
+msgstr "Teléfono"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Saldo"
+
+msgid "Zahlungsarten"
+msgstr "Métodos de pago"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Perfil"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Para siempre"
+
+msgid "7 Tage"
+msgstr "7 días"
+
+msgid "30 Tage"
+msgstr "30 días"
+
+msgid "90 Tage"
+msgstr "90 días"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Silenciar"
+
+msgid "1 Stunde"
+msgstr "1 hora"
+
+msgid "6 Stunden"
+msgstr "6 horas"
+
+msgid "24 Stunden"
+msgstr "24 horas"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Permanente"
+
+msgid "1 Tag"
+msgstr "1 día"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Advertencias"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Quitar foto de perfil"
+
+msgid "Banner entfernen"
+msgstr "Quitar banner"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Cambiar"
+
+msgid "Über mich"
+msgstr "Sobre mí"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Color del perfil"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "Saldo de SUBNET"
+
+msgid "Vom SUBNET-Team"
+msgstr "Del equipo de SUBNET"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Guardar"
+
+msgid "Abzeichen"
+msgstr "Insignias"
+
+msgid "Data Distributor Legende"
+msgstr "Leyenda Data Distributor"
+
+msgid "Data Distributor Ikone"
+msgstr "Icono Data Distributor"
+
+msgid "Vergeben"
+msgstr "Otorgar"
+
+msgid "Entfernen"
+msgstr "Quitar"
+
+msgid "3 Monate"
+msgstr "3 meses"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 meses"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Uplinks Lifetime"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "Todas"
+
+msgid "Keine"
+msgstr "Ninguna"
+
+msgid " vergeben"
+msgstr " otorgadas"
+
+msgid "Anzahl"
+msgstr "Cantidad"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Copiar"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Rango"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Ideas"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " ideas aceptadas"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Nombre de usuario"
+
+msgid "Umbenennen"
+msgstr "Renombrar"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "Dos factores"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "Nueva contraseña"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "Copiar ID"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "Todas las cuentas"
+
+msgid "Nutzer prüfen"
+msgstr "Revisar usuarios"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Cargando …"
+
+msgid "Aktualisieren"
+msgstr "Actualizar"
+
+msgid " Konto"
+msgstr " cuenta"
+
+msgid " Konten"
+msgstr " cuentas"
+
+msgid "Übersicht"
+msgstr "Resumen"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Página "
+
+msgid " von "
+msgstr " de "
+
+msgid "Noch keine Einträge."
+msgstr "Aún no hay entradas."
+
+msgid "Konto anlegen"
+msgstr "Crear cuenta"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Elegir foto de perfil"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Elegir banner"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Verificado"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Rechazar"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "ID del servidor"
+
+msgid "Suchen"
+msgstr "Buscar"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Hecho"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Idea"
+
+msgid "Angenommen"
+msgstr "Aceptado"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Aceptar"
+
+msgid "Löschen"
+msgstr "Eliminar"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Opiniones y errores"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Adjuntar archivo"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "El servidor de SUBNET no está disponible ahora."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Confirmado"
+
+msgid "Offen"
+msgstr "Abierto"
+
+msgid "Geschenke verschicken"
+msgstr "Enviar regalos"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Automático"
+
+msgid " Monate"
+msgstr " meses"
+
+msgid "An"
+msgstr "Activado"
+
+msgid "Ein Konto"
+msgstr "Una cuenta"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Tipo"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "Contenido"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Otros"
+
+msgid "Bild"
+msgstr "Imagen"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Mensaje"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Compartir"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Enviando …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Enviar"
+
+msgid "Vorschau"
+msgstr "Vista previa"
+
+msgid "Ohne Namen"
+msgstr "Sin nombre"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Códigos para compartir"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x canjeable"
+
+msgid "Gültig"
+msgstr "Válido"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  hasta "
+
+msgid "Ausgeschaltet"
+msgstr "Desactivado"
+
+msgid "Abgelaufen"
+msgstr "Caducado"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " canjeados"
+
+msgid "Aus"
+msgstr "Desactivado"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Avisos"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Bandeja de entrada"
+
+msgid "Für dich"
+msgstr "Para ti"
+
+msgid "Ungelesen"
+msgstr "Sin leer"
+
+msgid "Erwähnungen"
+msgstr "Menciones"
+
+msgid "Keine Erwähnungen"
+msgstr "Sin menciones"
+
+msgid "Alles erledigt"
+msgstr "Todo al día"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "Si alguien te menciona con @, aparece aquí."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Aquí llegan las solicitudes de amistad, las menciones y los avisos del equipo de SUBNET."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Herramientas de desarrollo"
+
+msgid "Datenordner"
+msgstr "Carpeta de datos"
+
+msgid "Intro abspielen"
+msgstr "Reproducir intro"
+
+msgid "Ton testen"
+msgstr "Probar sonido"
+
+msgid "Animationen ansehen"
+msgstr "Ver animaciones"
+
+msgid "Geschenke"
+msgstr "Regalos"
+
+msgid "Verwarnung"
+msgstr "Advertencia"
+
+msgid "Rubbellos"
+msgstr "Rasca y gana"
+
+msgid "Paket"
+msgstr "Paquete"
+
+msgid "Team-Angebot"
+msgstr "Oferta del equipo"
+
+msgid "Bann"
+msgstr "Expulsión"
+
+msgid "Einführungsfilm"
+msgstr "Vídeo de introducción"
+
+msgid "Rundgang"
+msgstr "Recorrido"
+
+msgid "Einstellungen"
+msgstr "Ajustes"
+
+msgid "Status-Studio"
+msgstr "Estudio de estado"
+
+msgid "Entdecken"
+msgstr "Descubrir"
+
+msgid "Nachrichtenanfragen"
+msgstr "Solicitudes de mensajes"
+
+msgid "Fiber-Startseite"
+msgstr "Página de Fiber"
+
+msgid "Finde deinen Teampartner"
+msgstr "Encuentra a tu compañero de equipo"
+
+msgid "Freunde"
+msgstr "Amigos"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " está lista. Haz clic para reiniciar."
+
+msgid "Profil ansehen"
+msgstr "Ver perfil"
+
+msgid "Nachricht schreiben"
+msgstr "Escribir mensaje"
+
+msgid "SUBNET-ID kopieren"
+msgstr "Copiar ID de SUBNET"
+
+msgid "Willkommen zurück"
+msgstr "Hola de nuevo"
+
+msgid "Konto erstellen"
+msgstr "Crear cuenta"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "Inicia sesión con tu cuenta de SUBNET."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Tu cuenta está en el servidor de SUBNET, tu contraseña solo como hash seguro."
+
+msgid "Gespeicherte Konten"
+msgstr "Cuentas guardadas"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "O inicia sesión con otra cuenta:"
+
+msgid "z. B. nova"
+msgstr "p. ej. nova"
+
+msgid "So sehen dich andere"
+msgstr "Así te ven los demás"
+
+msgid "E-Mail-Adresse"
+msgstr "Correo electrónico"
+
+msgid "Telefonnummer"
+msgstr "Número de teléfono"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "Mínimo 8 caracteres"
+
+msgid "Passwort wiederholen"
+msgstr "Repetir contraseña"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Código de tu app de autenticación"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 cifras o código de respaldo"
+
+msgid "Angemeldet bleiben"
+msgstr "Mantener la sesión iniciada"
+
+msgid "Einen Moment …"
+msgstr "Un momento …"
+
+msgid "Anmelden"
+msgstr "Iniciar sesión"
+
+msgid "Schon ein Konto?"
+msgstr "¿Ya tienes cuenta?"
+
+msgid "Neu hier?"
+msgstr "¿Eres nuevo?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Escribe tu correo electrónico."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Escribe tu número de teléfono."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Las contraseñas no coinciden."
+
+msgid "Profilbild ändern"
+msgstr "Cambiar foto de perfil"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Sube una imagen, usa una anterior o elige un GIF."
+
+msgid "Bild hochladen"
+msgstr "Subir imagen"
+
+msgid "Zuletzt benutzt"
+msgstr "Usadas recientemente"
+
+msgid "GIF als Profilbild"
+msgstr "GIF como foto de perfil"
+
+msgid "GIFs durchsuchen"
+msgstr "Buscar GIF"
+
+msgid "Vorschläge:"
+msgstr "Sugerencias:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Busca una palabra arriba o toca una sugerencia."
+
+msgid "Wird übernommen …"
+msgstr "Aplicando …"
+
+msgid "Abzeichen von "
+msgstr "Insignias de "
+
+msgid " Abzeichen"
+msgstr " insignias"
+
+msgid ", fahr über eines für mehr."
+msgstr ", pasa el ratón por una para ver más."
+
+msgid "Nur einmal vergeben"
+msgstr "Otorgada una sola vez"
+
+msgid "Gehört"
+msgstr "Tuya"
+
+msgid "SOFORT"
+msgstr "YA"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  SALDO"
+
+msgid "GUTHABEN"
+msgstr "SALDO"
+
+msgid "Kontonummer"
+msgstr "Número de cuenta"
+
+msgid "Inhaber"
+msgstr "Titular"
+
+msgid "Karte"
+msgstr "Tarjeta"
+
+msgid "Bankkonto"
+msgstr "Cuenta bancaria"
+
+msgid "INHABER"
+msgstr "TITULAR"
+
+msgid "DEIN NAME"
+msgstr "TU NOMBRE"
+
+msgid "GÜLTIG BIS"
+msgstr "VÁLIDA HASTA"
+
+msgid "MM/JJ"
+msgstr "MM/AA"
+
+msgid "Name auf der Karte"
+msgstr "Nombre en la tarjeta"
+
+msgid "Max Mustermann"
+msgstr "Juan Pérez"
+
+msgid "Kartennummer"
+msgstr "Número de tarjeta"
+
+msgid "Gültig bis"
+msgstr "Válida hasta"
+
+msgid "Prüfnummer"
+msgstr "Código de seguridad"
+
+msgid "4 Ziffern"
+msgstr "4 cifras"
+
+msgid "3 Ziffern"
+msgstr "3 cifras"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "Correo de tu cuenta de PayPal"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "En el primer pago inicias sesión en PayPal. SUBNET nunca ve tu contraseña de PayPal."
+
+msgid "Kontoinhaber"
+msgstr "Titular de la cuenta"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "El código de seguridad solo se comprueba y nunca se guarda."
+
+msgid "Code einlösen"
+msgstr "Canjear código"
+
+msgid "Zu Fiber"
+msgstr "Ir a Fiber"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Con el saldo pagas Fiber y Uplinks. Consigues saldo con códigos de regalo o recargando. El número de la tarjeta es tu ID de SUBNET."
+
+msgid "An Freunde senden"
+msgstr "Enviar a amigos"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "Puedes dar saldo a tus amigos, por ejemplo lo que has ganado con tareas. Se envía en el chat directo con el icono de la cartera arriba a la derecha."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Cuenta confirmada, +18"
+
+msgid "Bestätigt."
+msgstr "Confirmado."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "Tú y tu amigo tenéis que demostrar con una verificación de edad que sois mayores de edad."
+
+msgid "Bestätigen"
+msgstr "Confirmar"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "La verificación de edad llega con la actualización de red."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Amigos desde hace tres meses"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Se aplica a cada amigo por separado. En el chat ves si ya sois amigos desde hace ese tiempo."
+
+msgid "Keine Auszahlung"
+msgstr "Sin retirada"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "El saldo sigue siendo saldo para SUBNET. No se puede pasar a una cuenta bancaria ni a efectivo, tampoco después de enviarlo."
+
+msgid "Nicht an dich selbst"
+msgstr "No a ti mismo"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "No está permitido enviar a tus propias cuentas secundarias ni compartir cuentas. Hay más en las condiciones de la cartera."
+
+msgid "Guthaben aufladen"
+msgstr "Recargar saldo"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "Pagas con el proveedor que añadas abajo. SUBNET no ve números de tarjeta."
+
+msgid "Weiter zur Zahlung"
+msgstr "Continuar al pago"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Añade primero un método de pago."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Tarjeta, PayPal o cuenta bancaria. Solo se guardan el tipo, el titular, las últimas cuatro cifras y la fecha de caducidad. Aún no se puede comprar, llegará con el inicio de los pagos."
+
+msgid "Standard"
+msgstr "Predeterminado"
+
+msgid "Als Standard"
+msgstr "Como predeterminado"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "Aún no hay método de pago."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Añadir método de pago"
+
+msgid "Transaktionen"
+msgstr "Transacciones"
+
+msgid "Noch keine Buchungen."
+msgstr "Aún no hay movimientos."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Códigos de regalo para saldo, Fiber, Uplinks o artículos de la tienda. Algunos códigos solo valen para tu ID de SUBNET "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", otros los puede canjear cualquiera."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "¿Has recibido un código?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 caracteres, como XXXX-XXXX-XXXX-XXXX."
+
+msgid "Einlösen"
+msgstr "Canjear"
+
+msgid "Deine Geschenke"
+msgstr "Tus regalos"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "Lo que te regala el equipo de SUBNET: códigos para SUBNET, juegos y tiendas. Los códigos de otras marcas solo los ves al descubrirlos."
+
+msgid "Wird geladen …"
+msgstr "Cargando …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "El servidor de SUBNET no está disponible ahora. Tus regalos están a salvo y aparecerán más tarde."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "Aún no hay regalos. Si alguien te envía algo, estará aquí."
+
+msgid "Nur Fiber"
+msgstr "Solo Fiber"
+
+msgid "Auf deiner Wunschliste"
+msgstr "En tu lista de deseos"
+
+msgid "Bald im Shop"
+msgstr "Pronto en la tienda"
+
+msgid "Gehört dir"
+msgstr "Es tuyo"
+
+msgid "Kaufen"
+msgstr "Comprar"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Marcos, efectos y colores de nombre para tu perfil. Solo es estética, nada te hace más fuerte."
+
+msgid "Guthaben: "
+msgstr "Saldo: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Descuento de Fiber activo: 20 %"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "Con Fiber, 20 % más barato"
+
+msgid "Profilrahmen"
+msgstr "Marcos de perfil"
+
+msgid "Profileffekte"
+msgstr "Efectos de perfil"
+
+msgid "Namensfarben"
+msgstr "Colores de nombre"
+
+msgid "Pakete"
+msgstr "Paquetes"
+
+msgid "Aufgaben"
+msgstr "Tareas"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "Pequeñas tareas sobre tu perfil. Cada una te da una recompensa para tu inventario."
+
+msgid "Offen und erledigt"
+msgstr "Pendientes y hechas"
+
+msgid "  Belohnung: "
+msgstr "  Recompensa: "
+
+msgid "Abgeholt"
+msgstr "Recogida"
+
+msgid "Abholen"
+msgstr "Recoger"
+
+msgid "im Monat"
+msgstr "al mes"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Fotos de perfil y banners animados"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Estilos de nombre con efectos"
+
+msgid "Mehr eigene Emojis"
+msgstr "Más emojis propios"
+
+msgid "Ein Zweitkonto"
+msgstr "Una segunda cuenta"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Luz de banner en tu perfil"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "Insignia que crece cada mes"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "La insignia Classic que crece contigo"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "Apoya a SUBNET por poco dinero"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "Cambia a Fiber cuando quieras"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "Tu insignia Uplink en 13 niveles"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Cada mes trae el siguiente nivel"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Los Uplinks para enlazar llegan pronto"
+
+msgid "Für immer aktiv"
+msgstr "Activo para siempre"
+
+msgid "Aktiv"
+msgstr "Activo"
+
+msgid "Nicht aktiv"
+msgstr "No activo"
+
+msgid "Läuft nie ab"
+msgstr "No caduca nunca"
+
+msgid "Läuft bis "
+msgstr "Hasta el "
+
+msgid "Noch nicht dabei"
+msgstr "Aún no lo tienes"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "Si pagas con saldo, nada se renueva solo."
+
+msgid "1 Monat gesammelt"
+msgstr "1 mes acumulado"
+
+msgid " Monate gesammelt"
+msgstr " meses acumulados"
+
+msgid "Um 1 Monat verlängern"
+msgstr "Ampliar 1 mes"
+
+msgid "Mit Guthaben holen"
+msgstr "Conseguir con saldo"
+
+msgid "Deine Abonnements"
+msgstr "Tus suscripciones"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "Gracias por apoyar a SUBNET. Pippa está contenta."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "Aún no hay suscripción. Con Fiber tienes más emojis propios, una segunda cuenta y una insignia que crece contigo."
+
+msgid " Mon."
+msgstr " meses"
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "al mes, o 79,90 € al año"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "La suscripción hace crecer tu insignia Uplink. Los Uplinks con los que enlazas servidores llegan pronto."
+
+msgid "im Monat pro Uplink"
+msgstr "al mes por Uplink"
+
+msgid "Verwalten"
+msgstr "Gestionar"
+
+msgid "Kündigen"
+msgstr "Cancelar suscripción"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Las suscripciones duran solo mientras las pagas. Con saldo no hay renovación automática."
+
+msgid "Bedingungen"
+msgstr "Condiciones"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Condiciones de suscripción, desistimiento y precios."
+
+msgid "Ansehen"
+msgstr "Ver"
+
+msgid "Stand "
+msgstr "Versión del "
+
+msgid " Abschnitte"
+msgstr " secciones"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Borrador, falta la revisión legal"
+
+msgid "Sei respektvoll"
+msgstr "Sé respetuoso"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Debatir está bien, los ataques personales no. Sin insultos, sin odio, sin discriminación."
+
+msgid "Keine Belästigung"
+msgstr "Sin acoso"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "No amenaces, acoses ni persigas a nadie, tampoco con otras cuentas o servidores."
+
+msgid "Privates bleibt privat"
+msgstr "Lo privado sigue siendo privado"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "No compartas direcciones, números, fotos o chats de otros sin permiso. No te hagas pasar por otra persona."
+
+msgid "Nichts Illegales"
+msgstr "Nada ilegal"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "Sin contenido prohibido o peligroso. El contenido sexual con menores lo denunciamos a las autoridades."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "Sin spam ni estafas"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "Sin phishing, sorteos falsos ni software malicioso. El equipo de SUBNET nunca te pide la contraseña."
+
+msgid "Eigenes teilen"
+msgstr "Comparte lo tuyo"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Comparte solo lo que puedas compartir y no presentes obras ajenas como tuyas."
+
+msgid "Spiel fair"
+msgstr "Juega limpio"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "Sin bots, sin trucos con errores, sin vender cuentas ni códigos. Mejor informa de los errores y sé Bug Hunter."
+
+msgid "Server fair führen"
+msgstr "Lleva los servidores con justicia"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Quien lleva un servidor cuida el buen ambiente. Las reglas propias pueden añadir, pero nunca rebajar."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "Un lugar donde todos se sienten a gusto"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Aquí pone en qué nos fijamos, qué pasa si se incumple y qué documentos hay."
+
+msgid "8 Regeln"
+msgstr "8 reglas"
+
+msgid "5 Stufen Kontostatus"
+msgstr "5 niveles de estado de cuenta"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "Todos los documentos para leer"
+
+msgid "Community-Richtlinien"
+msgstr "Normas de la comunidad"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "Valen en todo SUBNET: en servidores, canales, mensajes directos, perfiles y nombres."
+
+msgid "Was bei Verstößen passiert"
+msgstr "Qué pasa si se incumplen"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "Cada cuenta tiene un estado con cinco niveles. Las advertencias lo bajan y las advertencias retiradas lo suben. El tuyo lo ves en Mi cuenta."
+
+msgid "Alles in Ordnung"
+msgstr "Todo en orden"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "Sin advertencias. Así debe ser."
+
+msgid "Eingeschränkt"
+msgstr "Limitada"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "Una advertencia leve. Un aviso para tener más cuidado."
+
+msgid "Sehr eingeschränkt"
+msgstr "Muy limitada"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Varias advertencias o una grave. El equipo puede silenciarte."
+
+msgid "Gefährdet"
+msgstr "En peligro"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "Una falta más y la cuenta puede ser bloqueada."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "La cuenta ya no puede iniciar sesión. Con faltas graves puede pasar de inmediato."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "Siempre te decimos por qué. Denuncia algo con clic derecho en un mensaje, y si alguien está en peligro, llama enseguida al 112."
+
+msgid "Dokumente"
+msgstr "Documentos"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "Los textos completos para leer. Haz clic en un documento para abrirlo abajo."
+
+msgid "Bald"
+msgstr "Pronto"
+
+msgid "Kommt bald"
+msgstr "Llega pronto"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "Este documento se está terminando y saldrá con una de las próximas actualizaciones."
+
+msgid "Du"
+msgstr "Tú"
+
+msgid "Klingelt bei "
+msgstr "Llamando a "
+
+msgid "Verbinde …"
+msgstr "Conectando …"
+
+msgid "Videoanruf …"
+msgstr "Videollamada …"
+
+msgid "Ruft dich an …"
+msgstr "Te llama …"
+
+msgid "Im Anruf mit "
+msgstr "En llamada con "
+
+msgid "Ruft "
+msgstr "Llamando a "
+
+msgid "Sticker"
+msgstr "Stickers"
+
+msgid "Favoriten"
+msgstr "Favoritos"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Buscar todos los GIF"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "Aún no hay favoritos. Pasa por encima de un GIF en el chat o en la búsqueda y toca el corazón."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Escribe arriba lo que buscas."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "El paquete de stickers de SUBNET, gratis para todos"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Haz clic en un sticker para enviarlo."
+
+msgid "Finde das passende Emoji"
+msgstr "Encuentra el emoji perfecto"
+
+msgid "Kein Emoji gefunden."
+msgstr "No se encontró ningún emoji."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Haz clic derecho en un emoji para dejarlo aquí."
+
+msgid "Favorit"
+msgstr "Favorito"
+
+msgid "Favorisieren"
+msgstr "Añadir a favoritos"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "Has enviado un regalo"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " te ha enviado un regalo"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "Espera a ser canjeado."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Retirado. El saldo vuelve a ser tuyo."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Canjeado. ¡Que lo disfrutes!"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "Este regalo ya no está."
+
+msgid "Selbst einlösen"
+msgstr "Canjearlo yo"
+
+msgid "Zurücknehmen"
+msgstr "Retirar"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " ha fijado un mensaje en este "
+
+msgid "Chat"
+msgstr "chat"
+
+msgid "Kanal"
+msgstr "Canal"
+
+msgid " angepinnt.  "
+msgstr " .  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "Mostrar todos los mensajes fijados."
+
+msgid "(bearbeitet)"
+msgstr "(editado)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc para cancelar, Enter para guardar"
+
+msgid "Sprachanruf starten"
+msgstr "Iniciar llamada de voz"
+
+msgid "Videoanruf starten"
+msgstr "Iniciar videollamada"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Mensajes fijados"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Añadir amigos al grupo"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Añadir amigos al chat"
+
+msgid " Mitglieder"
+msgstr " miembros"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "Cifrado de extremo a extremo"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Guardado solo en tu dispositivo"
+
+msgid "Willkommen in #"
+msgstr "Te damos la bienvenida a #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Te damos la bienvenida al grupo con "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". Aquí escribís entre "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr ", y con el más de arriba traes a más amigos."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "Este es el inicio de tu chat directo con "
+
+msgid ". Ihr seid seit "
+msgstr ". Sois amigos desde hace "
+
+msgid " Tagen befreundet."
+msgstr " días."
+
+msgid "Das ist der Anfang von #"
+msgstr "Este es el inicio de #"
+
+msgid " auf "
+msgstr " en "
+
+msgid "Reaktion hinzufügen"
+msgstr "Añadir reacción"
+
+msgid "Antworten"
+msgstr "Responder"
+
+msgid "Weiterleiten"
+msgstr "Reenviar"
+
+msgid "Nachricht bearbeiten"
+msgstr "Editar mensaje"
+
+msgid "Text kopieren"
+msgstr "Copiar texto"
+
+msgid "Text auswählen"
+msgstr "Seleccionar texto"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Dejar de fijar"
+
+msgid "Nachricht anpinnen"
+msgstr "Fijar mensaje"
+
+msgid "Lesezeichen entfernen"
+msgstr "Quitar marcador"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "Marcar mensaje"
+
+msgid "Erinnerung erstellen"
+msgstr "Crear recordatorio"
+
+msgid "In 20 Minuten"
+msgstr "En 20 minutos"
+
+msgid "In 1 Stunde"
+msgstr "En 1 hora"
+
+msgid "In 3 Stunden"
+msgstr "En 3 horas"
+
+msgid "Morgen"
+msgstr "Mañana"
+
+msgid "Als ungelesen markieren"
+msgstr "Marcar como no leído"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Copiar enlace del mensaje"
+
+msgid "Nachricht vorlesen"
+msgstr "Leer mensaje en voz alta"
+
+msgid "Nachricht melden"
+msgstr "Denunciar mensaje"
+
+msgid "Nachricht löschen"
+msgstr "Eliminar mensaje"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Copiar ID del mensaje"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Aquí aún no hay nada fijado."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Haz clic derecho en un mensaje y luego en Fijar mensaje, así aparecerá aquí."
+
+msgid "Antwort an "
+msgstr "Respuesta a "
+
+msgid " schreibt …"
+msgstr " está escribiendo …"
+
+msgid "Nachricht an @"
+msgstr "Mensaje a @"
+
+msgid "Nachricht an #"
+msgstr "Mensaje en #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Desactivar escritura discreta"
+
+msgid "Leise tippen einschalten"
+msgstr "Activar escritura discreta"
+
+msgid "Ein Geschenk senden"
+msgstr "Enviar un regalo"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Ya estás dentro. La voz irá cifrada de extremo a extremo por los servidores de SUBNET en cuanto llegue la actualización de red. Hasta entonces puedes probar aquí el micrófono, el filtro de ruido y los sonidos."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Únete para hablar con los demás. Abajo a la izquierda verás la conexión, el tiempo y los sonidos."
+
+msgid "Mikrofon an"
+msgstr "Micrófono activado"
+
+msgid "Ton an"
+msgstr "Sonido activado"
+
+msgid "Ton aus"
+msgstr "Sonido desactivado"
+
+msgid "Beitreten"
+msgstr "Unirse"
+
+msgid "Verlassen"
+msgstr "Salir"
+
+msgid "Fiber Classic holen"
+msgstr "Conseguir Fiber Classic"
+
+msgid "Fiber Lifetime holen"
+msgstr "Conseguir Fiber Lifetime"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Paga una vez, Fiber para siempre. Con insignia propia."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "La primera insignia la recibes enseguida."
+
+msgid "Laufzeit"
+msgstr "Duración"
+
+msgid "1 Jahr"
+msgstr "1 año"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Una vez al año, ahorras dos meses"
+
+msgid "SPARE 17 %"
+msgstr "AHORRA 17 %"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Paga una vez y no renueves nunca más. Con 4 Uplinks que se quedan, 250 emojis y 25 € de saldo."
+
+msgid "FÜR IMMER"
+msgstr "PARA SIEMPRE"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Mensual, cancela cuando quieras"
+
+msgid "Bezahlen mit"
+msgstr "Pagar con"
+
+msgid "SUBNET Guthaben"
+msgstr "Saldo de SUBNET"
+
+msgid "Verfügbar: "
+msgstr "Disponible: "
+
+msgid "Kreditkarte"
+msgstr "Tarjeta de crédito"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Pagar con el proveedor"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Añadir nuevo método de pago"
+
+msgid "Heute fällig"
+msgstr "A pagar hoy"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "Se renueva automáticamente hasta que canceles. Puedes cancelar cuando quieras para el final del periodo en Suscripciones. Se aplican las condiciones de suscripción."
+
+msgid "Jetzt kaufen, "
+msgstr "Comprar ahora, "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "¿Seguro que quieres eliminar este mensaje?"
+
+msgid "Geschenk"
+msgstr "Regalo"
+
+msgid "Tipp"
+msgstr "Consejo"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Mantén pulsada la tecla Mayús al hacer clic en Eliminar mensaje y SUBNET lo borrará sin preguntar."
+
+msgid "s Server"
+msgstr " (servidor)"
+
+msgid "Deinen Server erstellen"
+msgstr "Crea tu servidor"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Tu servidor es el lugar donde pasas el rato con tu gente. Está en tu dispositivo, ningún servidor ajeno lee nada."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Empezar con una plantilla"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "¿Ya tienes una invitación?"
+
+msgid "Einem Server beitreten"
+msgstr "Unirse a un servidor"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Escribe abajo una invitación para unirte a un servidor que ya existe."
+
+msgid "Einladung *"
+msgstr "Invitación *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Las invitaciones son así"
+
+msgid "Du hast keine Einladung?"
+msgstr "¿No tienes invitación?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "Mira las comunidades públicas en «Descubrir»."
+
+msgid "Zurück"
+msgstr "Atrás"
+
+msgid "Server beitreten"
+msgstr "Unirse al servidor"
+
+msgid "Server bearbeiten"
+msgstr "Editar servidor"
+
+msgid "Eigenen Server erstellen"
+msgstr "Crear servidor propio"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Ponle a tu servidor un nombre y una imagen. Puedes cambiar ambos más tarde."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP o GIF de hasta 10 MB."
+
+msgid "Bild entfernen"
+msgstr "Quitar imagen"
+
+msgid "Servername"
+msgstr "Nombre del servidor"
+
+msgid "Farbe"
+msgstr "Color"
+
+msgid "Erstellen"
+msgstr "Crear"
+
+msgid "“ löschen"
+msgstr "“: eliminar"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "Todos los canales y mensajes de este servidor se borran de tu dispositivo. No se puede deshacer."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Escribe el nombre del servidor para confirmar"
+
+msgid "Server löschen"
+msgstr "Eliminar servidor"
+
+msgid "Kanal erstellen"
+msgstr "Crear canal"
+
+msgid "Kanaltyp"
+msgstr "Tipo de canal"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Escribe mensajes, envía imágenes, GIF, stickers y emojis"
+
+msgid "Sprache"
+msgstr "Voz"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Habla con tus amigos, con sonido, vídeo y pantalla"
+
+msgid "Kanalname"
+msgstr "Nombre del canal"
+
+msgid "neuer-kanal"
+msgstr "nuevo-canal"
+
+msgid "Privater Kanal"
+msgstr "Canal privado"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Este canal solo lo ven los roles y miembros que permitas en los ajustes del canal."
+
+msgid "Kategorie erstellen"
+msgstr "Crear categoría"
+
+msgid "Kategoriename"
+msgstr "Nombre de la categoría"
+
+msgid "Neue Kategorie"
+msgstr "Nueva categoría"
+
+msgid "Private Kategorie"
+msgstr "Categoría privada"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Una categoría privada solo la ven los roles y miembros que permitas. Todos sus canales pasan a ser privados también."
+
+msgid "Wohin willst du?"
+msgstr "¿Adónde quieres ir?"
+
+msgid "Nichts gefunden."
+msgstr "No se encontró nada."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Flechas para elegir, Enter para abrir, Esc para cerrar"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "Este enlace es peligroso"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Cuidado con este enlace"
+
+msgid "Ziel:"
+msgstr "Destino:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET comprueba los enlaces solo en tu dispositivo. No escribas nunca contraseñas ni códigos en esas páginas."
+
+msgid "Nicht öffnen"
+msgstr "No abrir"
+
+msgid "Trotzdem öffnen"
+msgstr "Abrir de todos modos"
+
+msgid "Als gelesen markieren"
+msgstr "Marcar como leído"
+
+msgid "Lösen"
+msgstr "Soltar"
+
+msgid "Anpinnen"
+msgstr "Fijar"
+
+msgid "Anruf starten"
+msgstr "Llamar"
+
+msgid "Notiz hinzufügen"
+msgstr "Añadir nota"
+
+msgid "Nur für dich sichtbar"
+msgstr "Solo visible para ti"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Añadir apodo al amigo"
+
+msgid "Nickname ändern"
+msgstr "Cambiar apodo"
+
+msgid "Direktnachricht schließen"
+msgstr "Cerrar mensaje directo"
+
+msgid "Freund entfernen"
+msgstr "Eliminar amigo"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Dejar de ignorar"
+
+msgid "Ignorieren"
+msgstr "Ignorar"
+
+msgid "Blockieren"
+msgstr "Bloquear"
+
+msgid " stummschalten"
+msgstr " : silenciar"
+
+msgid "Stummschaltung aufheben"
+msgstr "Quitar silencio"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Copiar ID de usuario"
+
+msgid "Kanal-ID kopieren"
+msgstr "Copiar ID del canal"
+
+msgid "Für 15 Minuten"
+msgstr "15 minutos"
+
+msgid "Für 1 Stunde"
+msgstr "1 hora"
+
+msgid "Für 8 Stunden"
+msgstr "8 horas"
+
+msgid "Für 24 Stunden"
+msgstr "24 horas"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Hasta que lo vuelva a activar"
+
+msgid "Nickname für "
+msgstr "Apodo para "
+
+msgid "Notiz zu "
+msgstr "Nota sobre "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Solo tú ves este nombre. Déjalo vacío para quitarlo."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Solo tú ves esta nota. Está en el perfil de la persona."
+
+msgid "Notiz"
+msgstr "Nota"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Haz clic aquí para añadir una nota"
+
+msgid "Sprachchat verbunden"
+msgstr "Chat de voz conectado"
+
+msgid "Anruf verbunden"
+msgstr "Llamada conectada"
+
+msgid "Klingelt …"
+msgstr "Sonando …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Las actividades llegan con la actualización de red."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Supresión de ruido desactivada"
+
+msgid "Rauschunterdrückung an"
+msgstr "Supresión de ruido activada"
+
+msgid "Auflegen"
+msgstr "Colgar"
+
+msgid "Verbindung trennen"
+msgstr "Desconectar"
+
+msgid "Kamera aus"
+msgstr "Cámara desactivada"
+
+msgid "Kamera an"
+msgstr "Cámara activada"
+
+msgid "Übertragung beenden ("
+msgstr "Dejar de compartir ("
+
+msgid "Bildschirm teilen"
+msgstr "Compartir pantalla"
+
+msgid "Aktivitäten"
+msgstr "Actividades"
+
+msgid "Bildschirm übertragen"
+msgstr "Transmitir pantalla"
+
+msgid "Gesamter Bildschirm"
+msgstr "Pantalla completa"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Tu pantalla principal, tal como la ves. Las ventanas sueltas y los dispositivos llegarán más adelante."
+
+msgid "Stream-Modus"
+msgstr "Modo de transmisión"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Fluido, 60 imágenes"
+
+msgid "Bildschirm"
+msgstr "Pantalla"
+
+msgid "Scharfer Text"
+msgstr "Texto nítido"
+
+msgid "Benutzerdefiniert"
+msgstr "Personalizado"
+
+msgid "Du entscheidest"
+msgstr "Tú decides"
+
+msgid "Auflösung"
+msgstr "Resolución"
+
+msgid "Bilder pro Sekunde"
+msgstr "Imágenes por segundo"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "Con Fiber: 1080p y 1440p a 60 FPS, o 4K a 30 FPS."
+
+msgid "Live gehen · "
+msgstr "Emitir · "
+
+msgid "Pling"
+msgstr "Pling"
+
+msgid "Applaus"
+msgstr "Aplauso"
+
+msgid "Trommel"
+msgstr "Tambor"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "Oyes los sonidos enseguida, en el canal funcionarán con la actualización de red."
+
+msgid ": ist schon dabei"
+msgstr ": ya está añadido"
+
+msgid ": hinzufügen"
+msgstr ": añadir"
+
+msgid "Emojis des Servers"
+msgstr "Emojis del servidor"
+
+msgid "Deine Emojis"
+msgstr "Tus emojis"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "Hasta 50 emojis de emoji.gg. Todos los miembros los encuentran en el selector de emojis, bajo el servidor."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "Emojis propios de emoji.gg, para usar en todo SUBNET. Sin Fiber caben 20, con Fiber Classic 50 y con Fiber 150, animados o no."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "El servidor aún no tiene emojis. Elige algunos abajo."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "Aún no tienes emojis propios. Elige algunos abajo."
+
+msgid "Von emoji.gg holen"
+msgstr "Traer de emoji.gg"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Busca un nombre o pega un enlace de emoji.gg y SUBNET encontrará el emoji solo. Con un clic es tuyo."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Nombre o enlace, p. ej. pepe o https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Buscando …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "Los emojis vienen de emoji.gg y pertenecen a sus autores."
+
+msgid "Beliebt"
+msgstr "Popular"
+
+msgid "/Monat"
+msgstr "/mes"
+
+msgid "Verlängern"
+msgstr "Ampliar"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber es tuyo, para siempre. ¡Gracias!"
+
+msgid "Du hast Fiber bis "
+msgstr "Tienes Fiber hasta el "
+
+msgid ". Danke!"
+msgstr ". ¡Gracias!"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "Apoya a SUBNET y llévate un extra."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber es puro apoyo. Mensajes, llamadas, servidores propios y tu estado siguen siendo gratis para todos, para siempre."
+
+msgid "9 Stufen"
+msgstr "9 niveles"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "Para todos los que hacen grande a SUBNET"
+
+msgid "79,90 € im Jahr"
+msgstr "79,90 € al año"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 emojis propios, en todas partes"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Insignia Fiber en nueve niveles"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Insignia Early Supporter (solo en la fase inicial)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "4 Uplinks cada mes"
+
+msgid "Dateien bis 5 GB"
+msgstr "Archivos de hasta 5 GB"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "Temas de perfil con dos colores"
+
+msgid "Animierte Kante am Profil"
+msgstr "Borde animado en el perfil"
+
+msgid "Der kleine Beitrag"
+msgstr "La pequeña aportación"
+
+msgid "29,90 € im Jahr"
+msgstr "29,90 € al año"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 emojis propios, en todas partes"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Insignia plateada Fiber Classic"
+
+msgid "Dateien bis 500 MB"
+msgstr "Archivos de hasta 500 MB"
+
+msgid "Abzeichen wächst mit"
+msgstr "La insignia crece contigo"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Nueve niveles, según el tiempo que tengas Fiber."
+
+msgid "Fiber verschenken"
+msgstr "Regalar Fiber"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa lleva el regalo directo al chat."
+
+msgid "Server linken"
+msgstr "Enlazar servidores"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Los Uplinks llevan un servidor al siguiente nivel."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "Tuyo para siempre, sin renovar nunca."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Paga una vez y Fiber es tuyo para siempre, sin renovar nunca."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "Además: 4 Uplinks que se quedan para siempre  •  250 emojis propios  •  25 € de saldo de SUBNET  •  Pronto: archivos de hasta 2 GB"
+
+msgid "Lifetime holen"
+msgstr "Conseguir Lifetime"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "Con los Uplinks enlazas los servidores que te importan. A partir de 2, 7 y 14 Uplinks el servidor lleva un cristal delante de su nombre. Fiber Lifetime incluye 4 Uplinks, con Fiber mensual llegan pronto."
+
+msgid "Übertragen an @"
+msgstr "Transferido a @"
+
+msgid "Gelinkt: "
+msgstr "Enlazado: "
+
+msgid "Frei"
+msgstr "Libre"
+
+msgid "Von @"
+msgstr "De @"
+
+msgid "seit "
+msgstr "desde el "
+
+msgid ", lösbar ab "
+msgstr ", se puede soltar desde el "
+
+msgid "Bereit zum Linken"
+msgstr "Listo para enlazar"
+
+msgid "Noch nicht gelinkt"
+msgstr "Aún sin enlazar"
+
+msgid "Übertragen"
+msgstr "Transferir"
+
+msgid "Zurückziehen"
+msgstr "Retirar"
+
+msgid "Server wählen"
+msgstr "Elegir servidor"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Únete a un servidor o crea uno para enlazar el Uplink."
+
+msgid "@Benutzername"
+msgstr "@usuario"
+
+msgid "Basis"
+msgstr "Base"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "Lo que todo servidor tiene gratis."
+
+msgid "Stufe 1"
+msgstr "Nivel 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "Más emojis, voces más claras e imagen de servidor animada."
+
+msgid "Stufe 2"
+msgstr "Nivel 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Iconos de rol y el doble de tamaño de subida para todos."
+
+msgid "Stufe 3"
+msgstr "Nivel 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Todo: invitación propia, colores de servidor, 500 MB para todos."
+
+msgid "Eigene Emojis"
+msgstr "Emojis propios"
+
+msgid "Sprachqualität"
+msgstr "Calidad de voz"
+
+msgid "Uploads für alle"
+msgstr "Subidas para todos"
+
+msgid "Animiertes Serverbild"
+msgstr "Imagen de servidor animada"
+
+msgid "Server-Banner"
+msgstr "Banner del servidor"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Iconos de rol propios"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Fondos de canal y colores de servidor"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Invitación propia (subnet://join/nombre)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Los Uplinks hacen más fuertes a los servidores"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "Con un Uplink enlazas un servidor. Cuantas más veces esté enlazado, por ejemplo 4x, más alto es su nivel. Desde el nivel 1 lleva un cristal delante de su nombre. Pronto habrá más ventajas para todos en el servidor."
+
+msgid "Noch keine Uplinks"
+msgstr "Aún no hay Uplinks"
+
+msgid "Frei zum Linken"
+msgstr "Libres para enlazar"
+
+msgid "Auf Servern"
+msgstr "En servidores"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "Aquí están tus Uplinks"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Los enlazas a un servidor, los sueltas a los 14 días o se los pasas a alguien."
+
+msgid "So funktioniert es"
+msgstr "Así funciona"
+
+msgid "Uplinks holen"
+msgstr "Conseguir Uplinks"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "Fiber Lifetime incluye 4 Uplinks. Con Fiber mensual y por separado llegan pronto."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Elige arriba un servidor en un Uplink libre. A los 14 días puedes soltarlo y moverlo."
+
+msgid "Stufe steigt"
+msgstr "El nivel sube"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "Los Uplinks de todos los miembros se suman. Con 2x, 7x y 14x enlaces el servidor sube un nivel."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "Qué recibe un servidor en cada nivel"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "Este es el plan. Hoy el nivel muestra el cristal delante del nombre, y todo servidor de la red de SUBNET ya tiene banner gratis."
+
+msgid "ab "
+msgstr "desde "
+
+msgid "x gelinkt"
+msgstr "x enlazado"
+
+msgid "kostenlos"
+msgstr "gratis"
+
+msgid "Was du selbst davon hast"
+msgstr "Qué ganas tú"
+
+msgid "Treue-Stufen:"
+msgstr "Niveles de fidelidad:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 13 niveles hasta dos años, cada uno con su color y más flechas."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Pronto: cristal Uplink"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " junto a tu nombre en la lista de miembros del servidor."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Pronto: rol «Uplinker»"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", al que el dueño del servidor puede dar permisos propios."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "Una suscripción Uplink de 3,49 € al mes hace crecer tu insignia Uplink. Los Uplinks para enlazar se incluirán pronto."
+
+msgid "Hallo, "
+msgstr "Hola, "
+
+msgid "Schön, dass du da bist."
+msgstr "Qué bien que estés aquí."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "Escribe con tu gente."
+
+msgid "allgemein"
+msgstr "general"
+
+msgid "Heute Abend zocken?"
+msgstr "¿Jugamos esta noche?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "¡Me apunto! ¿A las ocho?"
+
+msgid "Ich bring Snacks mit"
+msgstr "Yo llevo snacks"
+
+msgid "Perfekt, bis gleich!"
+msgstr "¡Perfecto, hasta ahora!"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Crea tu propio servidor."
+
+msgid "Mein Server"
+msgstr "Mi servidor"
+
+msgid "bilder"
+msgstr "imágenes"
+
+msgid "zocken"
+msgstr "juegos"
+
+msgid "Quatschen"
+msgstr "Charla"
+
+msgid "Musik"
+msgstr "Música"
+
+msgid "ist beigetreten"
+msgstr "se ha unido"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Habla como si estuvierais juntos."
+
+msgid "Und sei ganz du."
+msgstr "Y sé tú de verdad."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Tu foto, tu banner, tu estilo."
+
+msgid "Willkommen bei SUBNET"
+msgstr "Te damos la bienvenida a SUBNET"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "¿Te lo enseño todo rápidamente?"
+
+msgid "Ich kenn mich aus"
+msgstr "Ya me lo conozco"
+
+msgid "Zeig her!"
+msgstr "¡Enséñame!"
+
+msgid "Überspringen"
+msgstr "Saltar"
+
+msgid "Deine Server"
+msgstr "Tus servidores"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "Arriba del todo están tus mensajes directos. Debajo están tus servidores, y con el más creas uno nuevo o te unes a otro."
+
+msgid "Chats und Bereiche"
+msgstr "Chats y secciones"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Aquí encuentras amigos, tienda y Fiber, y debajo todos tus chats."
+
+msgid "Freunde finden"
+msgstr "Encontrar amigos"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Con Añadir amigo invitas a alguien por su nombre de usuario. En cuanto acepte la solicitud, podéis escribiros y llamaros."
+
+msgid "Das bist du"
+msgstr "Este eres tú"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Un clic en tu foto abre tu perfil. Al lado están el micrófono, el sonido y los ajustes."
+
+msgid "Fertig!"
+msgstr "¡Listo!"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "No necesitas saber más. ¡Disfruta de SUBNET!"
+
+msgid " von 5"
+msgstr " de 5"
+
+msgid "Beenden"
+msgstr "Salir"
+
+msgid "Weiter"
+msgstr "Siguiente"
+
+msgid "Los geht's"
+msgstr "Vamos"
+
+msgid "Klar"
+msgstr "Claro"
+
+msgid "Plakat"
+msgstr "Cartel"
+
+msgid "Welle"
+msgstr "Ola"
+
+msgid "Handschrift"
+msgstr "Manuscrita"
+
+msgid "Keiner"
+msgstr "Ninguno"
+
+msgid "Blüten"
+msgstr "Flores"
+
+msgid "Flamme"
+msgstr "Llama"
+
+msgid "Galaxie"
+msgstr "Galaxia"
+
+msgid "Keins"
+msgstr "Ninguno"
+
+msgid "Polarlicht"
+msgstr "Aurora boreal"
+
+msgid "Abendrot"
+msgstr "Atardecer"
+
+msgid "Tiefsee"
+msgstr "Mar profundo"
+
+msgid "Kirschblüte"
+msgstr "Flor de cerezo"
+
+msgid "Sternennacht"
+msgstr "Noche estrellada"
+
+msgid "Glut"
+msgstr "Brasa"
+
+msgid "/Jahr"
+msgstr "/año"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 emojis propios y una segunda cuenta"
+
+msgid "4 Uplinks im Monat"
+msgstr "4 Uplinks al mes"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 emojis propios y una segunda cuenta"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "La insignia Fiber Classic"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Alegra a alguien. Se paga con tu saldo de SUBNET."
+
+msgid " verschenken"
+msgstr " para regalar"
+
+msgid "Konfetti"
+msgstr "Confeti"
+
+msgid "Sternenregen"
+msgstr "Lluvia de estrellas"
+
+msgid "Dein Guthaben: "
+msgstr "Tu saldo: "
+
+msgid "Senden an"
+msgstr "Enviar a"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Añadir mensaje (opcional)"
+
+msgid "Geschenk auswählen"
+msgstr "Elegir regalo"
+
+msgid "1 Jahr "
+msgstr "1 año "
+
+msgid "Einmalig "
+msgstr "Una vez "
+
+msgid " von deinem Guthaben"
+msgstr " de tu saldo"
+
+msgid "1 Monat "
+msgstr "1 mes "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Comprar con saldo"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "El regalo llega al canal como tarjeta. Hasta que alguien lo canjee puedes retirarlo y recuperas el saldo."
+
+msgid "GESCHENK"
+msgstr "REGALO"
+
+msgid "NEU"
+msgstr "NUEVO"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "Del equipo de SUBNET  ·  "
+
+msgid "Code anzeigen"
+msgstr "Mostrar código"
+
+msgid "Kopiert"
+msgstr "Copiado"
+
+msgid "-Geschenk"
+msgstr " de regalo"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "¡Has recibido un regalo!"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "Abre solo enlaces en los que confíes."
+
+msgid "Wird geprüft …"
+msgstr "Comprobando …"
+
+msgid "Noch "
+msgstr "Quedan "
+
+msgid "Noch einlösbar"
+msgstr "Aún canjeable"
+
+msgid "Hast du schon eingelöst."
+msgstr "Ya lo has canjeado."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Lástima, ya no se puede canjear. Se han agotado."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Lástima, ya no se puede canjear. Ha caducado."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Lástima, ya no se puede canjear. Está desactivado."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Pertenece a otra cuenta."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "Este código no existe."
+
+msgid "Eingelöst"
+msgstr "Canjeado"
+
+msgid "Vorbei"
+msgstr "Terminado"
+
+msgid " Mitglieder  •  "
+msgstr " miembros  •  "
+
+msgid " Rollen"
+msgstr " roles"
+
+msgid "Netzwerk"
+msgstr "Red"
+
+msgid "Rollen"
+msgstr "Roles"
+
+msgid "Rechte erklärt"
+msgstr "Permisos explicados"
+
+msgid "Leute"
+msgstr "Gente"
+
+msgid "Mitglieder"
+msgstr "Miembros"
+
+msgid "Audit-Log"
+msgstr "Registro de auditoría"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "La imagen del servidor puede ser un GIF. Se mueve al pasar el ratón en la barra, y aquí siempre."
+
+msgid "Name und Bild ändern"
+msgstr "Cambiar nombre e imagen"
+
+msgid "Inhaberschaft"
+msgstr "Propiedad"
+
+msgid "Du bist Inhaber"
+msgstr "Eres el dueño"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Nadie puede echar ni expulsar al dueño. Puede ceder el servidor a otra persona en Miembros."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "Reglas que SUBNET comprueba al enviar. Valen para todos los que no tengan el permiso «Gestionar mensajes». Tú, como dueño, quedas siempre fuera."
+
+msgid "Links sperren"
+msgstr "Bloquear enlaces"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "Sin enlaces en los mensajes. Los GIF sí se pueden enviar."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Bloquear invitaciones ajenas"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "Sin enlaces de invitación a otros servidores."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Filtro de mayúsculas"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Bloquea mensajes escritos casi solo en mayúsculas."
+
+msgid "Wiederholungen sperren"
+msgstr "Bloquear repeticiones"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "No se puede enviar el mismo mensaje dos veces en un minuto."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Menciones por mensaje"
+
+msgid "Kein Limit."
+msgstr "Sin límite."
+
+msgid "Höchstens "
+msgstr "Como máximo "
+
+msgid " @-Erwähnungen."
+msgstr " menciones con @."
+
+msgid "Kein Limit"
+msgstr "Sin límite"
+
+msgid "Mindestalter des Kontos"
+msgstr "Antigüedad mínima de la cuenta"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Todos pueden escribir enseguida."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "Las cuentas nuevas escriben a los "
+
+msgid " Tagen."
+msgstr " días."
+
+msgid " Tage"
+msgstr " días"
+
+msgid "1 Tage"
+msgstr "1 día"
+
+msgid "3 Tage"
+msgstr "3 días"
+
+msgid "Gesperrte Wörter"
+msgstr "Palabras bloqueadas"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Palabras separadas por comas"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "Un mensaje con una de estas palabras no se envía. Da igual mayúsculas o minúsculas."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "Así se ve tu servidor en la red de SUBNET y en las invitaciones."
+
+msgid "Noch kein Banner"
+msgstr "Aún sin banner"
+
+msgid "Banner hochladen"
+msgstr "Subir banner"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG o GIF, mínimo 960 × 540 píxeles, hasta 10 MB. Aparece en la red de SUBNET encima de tu servidor."
+
+msgid "Kurzbeschreibung"
+msgstr "Descripción corta"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "¿De qué va tu servidor?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "Mostrar en la red de SUBNET"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Ahora la red solo muestra servidores verificados. En cuanto el tuyo lo esté, aparecerá allí. Quien lo encuentre puede unirse enseguida."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Tu servidor aparece en Descubrir. Quien lo encuentre puede unirse enseguida."
+
+msgid "Verifizierung und Partner"
+msgstr "Verificación y asociados"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "Una marca delante del nombre del servidor. Para servidores reales que cumplen las reglas."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "Para comunidades grandes y activas. Recibes la insignia de asociado en tu perfil."
+
+msgid "Bewerben"
+msgstr "Solicitar"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Solo el dueño puede solicitarlo. El equipo de SUBNET mira tu servidor y te responde."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Los roles ordenan a los miembros y les dan permisos. Arriba está el rol más alto: quien tiene un rol superior puede gestionar los inferiores. Todos tienen @everyone, no se puede eliminar."
+
+msgid "Rolle erstellen"
+msgstr "Crear rol"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "Ver el servidor con este rol"
+
+msgid "Farbe übernehmen"
+msgstr "Usar color"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Mostrar aparte a los miembros de este rol"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "Tienen su propio grupo a la derecha, en la lista de miembros."
+
+msgid "Jeder darf @"
+msgstr "Todos pueden mencionar a @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Todos los que tienen este rol reciben entonces un aviso."
+
+msgid "Rechte"
+msgstr "Permisos"
+
+msgid "Rolle löschen"
+msgstr "Eliminar rol"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "Así decide SUBNET quién puede hacer qué. La app comprueba de verdad todo lo que pone aquí antes de hacer nada."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Los roles dan permisos básicos"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "Cada miembro tiene @everyone y además todos los roles que quieras. Los permisos de todos sus roles juntos son sus permisos básicos en todo el servidor."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Los canales pueden variar"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "En los ajustes del canal, en Permisos, eliges para cada rol: la cruz prohíbe un permiso en este canal, la marca lo permite y la raya usa los permisos básicos. Primero vale @everyone, luego los roles propios. La prohibición de un rol se anula con la marca de otro."
+
+msgid "3. Private Kanäle"
+msgstr "3. Canales privados"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "Un canal privado es invisible para todos, salvo para los roles a los que permitas allí \"Ver canales\" con la marca."
+
+msgid "4. Rangfolge"
+msgstr "4. Jerarquía"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "Arriba en la lista está el rol más alto. Gestionar roles, echar y expulsar solo funciona con miembros y roles que estén por debajo de tu rol más alto."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Dueño y administrador"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "El dueño siempre puede hacerlo todo y no se le puede echar ni expulsar. Puede ceder el servidor a otra persona en Miembros. El administrador tiene todos los permisos y se salta los límites de los canales."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Todo queda registrado"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Roles, permisos de canal, expulsiones y cesiones quedan en el registro de auditoría, las expulsiones siempre con motivo."
+
+msgid "Alle Rechte"
+msgstr "Todos los permisos"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " miembros. También funciona el clic derecho sobre alguien en la lista de miembros."
+
+msgid "Mitglieder suchen"
+msgstr "Buscar miembros"
+
+msgid "  (du)"
+msgstr "  (tú)"
+
+msgid "Keine Rolle"
+msgstr "Sin rol"
+
+msgid "Übergeben"
+msgstr "Ceder"
+
+msgid "Kicken"
+msgstr "Echar"
+
+msgid "Bannen"
+msgstr "Expulsar"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Las personas expulsadas no pueden volver al servidor hasta que retires la expulsión."
+
+msgid "Niemand ist gebannt."
+msgstr "No hay nadie expulsado."
+
+msgid "Bann aufheben"
+msgstr "Retirar expulsión"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Quién cambió qué y cuándo en el servidor. Las expulsiones aparecen aquí con motivo."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "Te falta el permiso \"Ver registro de auditoría\"."
+
+msgid "Begründung: "
+msgstr "Motivo: "
+
+msgid "Sprachkanal"
+msgstr "Canal de voz"
+
+msgid "Textkanal"
+msgstr "Canal de texto"
+
+msgid "  •  privat"
+msgstr "  •  privado"
+
+msgid "Berechtigungen"
+msgstr "Permisos"
+
+msgid "Teilen"
+msgstr "Compartir"
+
+msgid "Einladungen"
+msgstr "Invitaciones"
+
+msgid "Integrationen"
+msgstr "Integraciones"
+
+msgid "Zum Server"
+msgstr "Ir al servidor"
+
+msgid "Kanal löschen"
+msgstr "Eliminar canal"
+
+msgid "Thema"
+msgstr "Tema"
+
+msgid "Worum geht es hier?"
+msgstr "¿De qué se habla aquí?"
+
+msgid "Slow-Modus"
+msgstr "Modo lento"
+
+msgid "1 Min."
+msgstr "1 min"
+
+msgid "5 Min."
+msgstr "5 min"
+
+msgid "1 Std."
+msgstr "1 h"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "Cuánto hay que esperar entre dos mensajes. No afecta a quien puede gestionar mensajes."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "Visibilidad del contenido"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Todo se muestra con normalidad."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Las imágenes y los GIF están tapados hasta que haces clic."
+
+msgid "Ab 18"
+msgstr "+18"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Solo para miembros con mayoría de edad confirmada. Antes de abrir aparece un aviso."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Más alto suena mejor, pero usa más ancho de banda. 64 kbps es un buen punto medio."
+
+msgid "Videoqualität"
+msgstr "Calidad de vídeo"
+
+msgid "Personenlimit"
+msgstr "Límite de personas"
+
+msgid " Personen"
+msgstr " personas"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Solo ven este canal los roles y miembros a los que permitas \"Ver canales\" abajo."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Permisos avanzados"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Por rol: la cruz prohíbe, la raya usa los permisos básicos del rol, la marca permite en este canal."
+
+msgid "Noch keine Einladungslinks"
+msgstr "Aún no hay enlaces de invitación"
+
+msgid "Noch keine Integrationen"
+msgstr "Aún no hay integraciones"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "Ya puedes invitar a amigos con \"Invitar gente\". Los enlaces para gente en otros dispositivos llegan con la actualización de red."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Los bots y webhooks para este canal llegan con la actualización de red."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "Tienes cambios sin guardar."
+
+msgid "Zurücksetzen"
+msgstr "Restablecer"
+
+msgid " kicken"
+msgstr " : echar"
+
+msgid " bannen"
+msgstr " : expulsar"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Ceder la propiedad"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " sale del servidor y puede volver con una nueva invitación."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " sale del servidor y no puede volver hasta que retires la expulsión."
+
+msgid " wird Inhaber von "
+msgstr " será dueño de "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". Tú sigues siendo miembro, pero ya no podrás eliminar ni recuperar el servidor."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " y todos sus mensajes se eliminarán. No se puede deshacer."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Motivo (queda en el registro de auditoría)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "p. ej. spam en #general"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Quitar de favoritos"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Añadir a favoritos"
+
+msgid "In Kanal einladen"
+msgstr "Invitar al canal"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Dejar de fijar arriba"
+
+msgid "Kanal oben anpinnen"
+msgstr "Fijar canal arriba"
+
+msgid "Link kopieren"
+msgstr "Copiar enlace"
+
+msgid "Kanal stummschalten"
+msgstr "Silenciar canal"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Ajustes de notificaciones"
+
+msgid "Verschieben nach …"
+msgstr "Mover a …"
+
+msgid "Kanal bearbeiten"
+msgstr "Editar canal"
+
+msgid "Kanal duplizieren"
+msgstr "Duplicar canal"
+
+msgid "Sprachkanal erstellen"
+msgstr "Crear canal de voz"
+
+msgid "Textkanal erstellen"
+msgstr "Crear canal de texto"
+
+msgid "Zum Mithören einladen"
+msgstr "Invitar a escuchar"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Ocultar canales silenciados"
+
+msgid "Zu Server einladen"
+msgstr "Invitar al servidor"
+
+msgid "Ein- oder ausklappen"
+msgstr "Plegar o desplegar"
+
+msgid "Kategorie löschen"
+msgstr "Eliminar categoría"
+
+msgid "Für 3 Stunden"
+msgstr "3 horas"
+
+msgid "Alle Nachrichten"
+msgstr "Todos los mensajes"
+
+msgid "Nur @Erwähnungen"
+msgstr "Solo @menciones"
+
+msgid "Nichts"
+msgstr "Nada"
+
+msgid "Ohne Kategorie"
+msgstr "Sin categoría"
+
+msgid "Ausstehend  "
+msgstr "Pendientes  "
+
+msgid "Ausstehend"
+msgstr "Pendientes"
+
+msgid "Blockiert"
+msgstr "Bloqueados"
+
+msgid "Freund hinzufügen"
+msgstr "Añadir amigo"
+
+msgid "Noch niemand online"
+msgstr "Aún no hay nadie en línea"
+
+msgid "Noch keine Freunde"
+msgstr "Aún no hay amigos"
+
+msgid "Keine offenen Anfragen"
+msgstr "No hay solicitudes pendientes"
+
+msgid "Niemand blockiert"
+msgstr "Nadie bloqueado"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "En cuanto haya amigos en línea, los verás aquí."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Añade a gente con su ID de SUBNET o su nombre de usuario."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Las solicitudes que envías o recibes esperan aquí."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Las personas bloqueadas no pueden escribirte ni llamarte."
+
+msgid "Alle Freunde"
+msgstr "Todos los amigos"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Escribe el ID de SUBNET o el nombre de usuario de la persona. Cada nombre de usuario es único y tiene al menos tres caracteres."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Nombre de usuario o p. ej. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "Enviar solicitud"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "Las cuentas de este PC las encuentras enseguida. Las solicitudes a otros dispositivos se enviarán con la actualización de red."
+
+msgid "Deine SUBNET-ID"
+msgstr "Tu ID de SUBNET"
+
+msgid "Gerade aktiv"
+msgstr "Activos ahora"
+
+msgid "Hört "
+msgstr "Escucha "
+
+msgid "Spielt gerade"
+msgstr "Jugando ahora"
+
+msgid "Hier ist es ruhig"
+msgstr "Aquí está tranquilo"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "Cuando tus amigos jueguen, escuchen música o estén en un canal de voz, lo verás aquí."
+
+msgid "Erhalten"
+msgstr "Recibidas"
+
+msgid "Gesendet"
+msgstr "Enviadas"
+
+msgid "Gefiltert"
+msgstr "Filtradas"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "No hay solicitudes de mensajes"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "No hay solicitudes enviadas"
+
+msgid "Kein Spam gefiltert"
+msgstr "No se ha filtrado spam"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "Si te escribe alguien que aún no es tu amigo, el mensaje llega primero aquí. Tú decides si lo aceptas."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Los mensajes a gente que aún no es tu amiga esperan aquí su respuesta."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "SUBNET aparta aquí los mensajes que parecen spam o phishing. Sus enlaces están bloqueados.\nFiltro de spam: "
+
+msgid "Filter einstellen"
+msgstr "Configurar filtro"
+
+msgid "Gaming-Crews"
+msgstr "Equipos de juego"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Escuadrones, clips y búsqueda de jugadores para tu juego favorito."
+
+msgid "Musik & Producer"
+msgstr "Música y productores"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Fiestas de escucha, temas propios y opiniones."
+
+msgid "Serien & Filme"
+msgstr "Series y películas"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Sesiones en grupo y debates sin spoilers."
+
+msgid "Lerngruppen"
+msgstr "Grupos de estudio"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Tareas, recursos y salas de estudio para el cole y la uni."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Enseña tus obras, recibe opiniones y participa en retos."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Proyectos, ayuda e ideas sobre código y hardware."
+
+msgid "Unterhaltung"
+msgstr "Entretenimiento"
+
+msgid "Lernen"
+msgstr "Aprender"
+
+msgid "Kreativ"
+msgstr "Creativo"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "Encuentra tu comunidad en SUBNET"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "De juegos y música a grupos de estudio: aquí encuentras servidores públicos que van contigo."
+
+msgid "SUBNET Netzwerk"
+msgstr "Red de SUBNET"
+
+msgid "lädt …"
+msgstr "cargando …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "Aquí aún no hay servidores. Pon el tuyo en la red: Ajustes del servidor, luego Red."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "Un servidor en la red de SUBNET."
+
+msgid " im Sprachkanal"
+msgstr " en el canal de voz"
+
+msgid "Öffnen"
+msgstr "Abrir"
+
+msgid "Beliebte Bereiche"
+msgstr "Secciones populares"
+
+msgid "Lieber selbst loslegen?"
+msgstr "¿Prefieres empezar tú?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Crea tu propio servidor con una plantilla e invita a tu gente."
+
+msgid "Server erstellen"
+msgstr "Crear servidor"
+
+msgid "Bald verfügbar"
+msgstr "Disponible pronto"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Aquí pronto habrá brillo."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "La tienda aún está vacía. Abre con SUBNET 1.0, y los Shards que reúnas hasta entonces te esperan."
+
+msgid "Shards sammeln"
+msgstr "Reunir Shards"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "¿Ya has probado el nuevo tema de color?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Sí, Algodón de azúcar. Queda muy dulce."
+
+msgid "Heute um "
+msgstr "Hoy a las "
+
+msgid "Farbthema"
+msgstr "Tema de color"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Solo vale para tu cuenta. Cada cuenta de este PC tiene su propio tema."
+
+msgid "Dunkel"
+msgstr "Oscuro"
+
+msgid "Lebendig"
+msgstr "Vivo"
+
+msgid "Mit deinem Fiber"
+msgstr "Con tu Fiber"
+
+msgid "Nur mit Fiber"
+msgstr "Solo con Fiber"
+
+msgid "Hell"
+msgstr "Claro"
+
+msgid "Nachrichten"
+msgstr "Mensajes"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "Con foto de perfil y nombre sobre cada grupo."
+
+msgid "Kompakt"
+msgstr "Compacto"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "Más mensajes a la vez, la hora delante, sin fotos de perfil."
+
+msgid "Bewegung"
+msgstr "Movimiento"
+
+msgid "Weniger Bewegung"
+msgstr "Menos movimiento"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "Quita las transiciones de SUBNET. La animación de inicio se mantiene."
+
+msgid "Vollbild"
+msgstr "Pantalla completa"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 cambia en cualquier momento."
+
+msgid "Umschalten"
+msgstr "Cambiar"
+
+msgid "Schrift"
+msgstr "Letra"
+
+msgid "Textgröße im Chat"
+msgstr "Tamaño del texto en el chat"
+
+msgid "Dichte"
+msgstr "Densidad"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "Cuánto espacio hay entre listas, canales y mensajes."
+
+msgid "Mehr auf einen Blick."
+msgstr "Más de un vistazo."
+
+msgid "Die ausgewogene Mitte."
+msgstr "El punto medio equilibrado."
+
+msgid "Luftig"
+msgstr "Amplio"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "Más espacio, más descanso para la vista."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Espacio entre grupos de mensajes"
+
+msgid "Farbe & Kontrast"
+msgstr "Color y contraste"
+
+msgid "Sättigung"
+msgstr "Saturación"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Suaviza los colores de acento y de estado si te parecen demasiado fuertes."
+
+msgid "Höherer Kontrast"
+msgstr "Más contraste"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Líneas más marcadas y textos secundarios más claros."
+
+msgid "Links immer unterstreichen"
+msgstr "Subrayar siempre los enlaces"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "Para que los enlaces no se reconozcan solo por el color."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "Alemán"
+
+msgid "Englisch"
+msgstr "Inglés"
+
+msgid "Japanisch"
+msgstr "Japonés"
+
+msgid "Russisch"
+msgstr "Ruso"
+
+msgid "Spanisch"
+msgstr "Español"
+
+msgid "Französisch"
+msgstr "Francés"
+
+msgid "Türkisch"
+msgstr "Turco"
+
+msgid "Polnisch"
+msgstr "Polaco"
+
+msgid "Zeitformat"
+msgstr "Formato de hora"
+
+msgid "Uhrzeit"
+msgstr "Hora"
+
+msgid "Jetzt: "
+msgstr "Ahora: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Auto sigue el idioma de la app)"
+
+msgid "12 Std."
+msgstr "12 h"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "Infobereich"
+msgstr "Área de notificación"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Al cerrar, al área de notificación"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "La X oculta SUBNET abajo a la derecha, junto al reloj. Haz clic derecho allí para ver el menú."
+
+msgid "SUBNET beenden"
+msgstr "Salir de SUBNET"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "Cierra SUBNET del todo, también en el área de notificación."
+
+msgid "Jetzt beenden"
+msgstr "Salir ahora"
+
+msgid "Mit Windows starten"
+msgstr "Iniciar con Windows"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "SUBNET se abre cuando inicias sesión en Windows."
+
+msgid "Versteckt starten"
+msgstr "Iniciar oculto"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "Al iniciar Windows, solo en el área de notificación, sin ventana."
+
+msgid "Entwickler"
+msgstr "Desarrollador"
+
+msgid "Entwicklermodus"
+msgstr "Modo desarrollador"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Muestra arriba a la derecha las herramientas de desarrollo: versión, carpeta de datos, tamaño de ventana y pruebas."
+
+msgid "Werkzeuge"
+msgstr "Herramientas"
+
+msgid "Datenordner öffnen"
+msgstr "Abrir carpeta de datos"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Tu cuenta, servidores y mensajes como archivos."
+
+msgid "Start-Animation zeigen"
+msgstr "Mostrar animación de inicio"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "Reproduce la intro otra vez."
+
+msgid "Abspielen"
+msgstr "Reproducir"
+
+msgid "Technische Infos kopieren"
+msgstr "Copiar datos técnicos"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "Para informes de errores: versión, sistema y ajustes, sin mensajes."
+
+msgid "Echtgeld"
+msgstr "Dinero real"
+
+msgid "Aus Freundschaft"
+msgstr "Por amistad"
+
+msgid "× gelobt"
+msgstr "× elogiado"
+
+msgid " Anfragen bisher"
+msgstr " solicitudes hasta ahora"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "Solicitud enviada. Sin prisa."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "Añade un mensaje corto si quieres. O usa una plantilla:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Con calma, me apunto"
+
+msgid "Lieber nur Text"
+msgstr "Mejor solo texto"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Tu mensaje (opcional)"
+
+msgid "In Treuhand"
+msgstr "En depósito"
+
+msgid "Session läuft"
+msgstr "Sesión en marcha"
+
+msgid "Erledigt markiert"
+msgstr "Marcada como hecha"
+
+msgid "Ausgezahlt"
+msgstr "Pagada"
+
+msgid "Euer Sprachkanal"
+msgstr "Vuestro canal de voz"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "Estáis los dos dentro  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "Estás dentro. Tu compañero vendrá cuando esté listo."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Solo para vosotros dos. Entrad y salid cuando queráis."
+
+msgid "Mikro an"
+msgstr "Micro activado"
+
+msgid "dein Mate"
+msgstr "tu compañero"
+
+msgid "hat die Quest gestellt"
+msgstr "ha creado la quest"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "En revisión. El equipo de SUBNET mira la partida con calma, nada se hace público."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Tu compañero ha marcado la quest como hecha. Libera la recompensa si todo ha ido bien. Si no, ocurrirá "
+
+msgid " von selbst."
+msgstr " por sí solo."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Marcada como hecha. La recompensa llega en cuanto se libere, como tarde "
+
+msgid "Session starten"
+msgstr "Iniciar sesión de juego"
+
+msgid "Quest als erledigt markieren"
+msgstr "Marcar quest como hecha"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Liberar recompensa ahora"
+
+msgid "Etwas stimmt nicht"
+msgstr "Algo no va bien"
+
+msgid "Guter Mate!"
+msgstr "¡Buen compañero!"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "Has elogiado a tu compañero. ¡Gracias!"
+
+msgid "Shards schenken"
+msgstr "Regalar Shards"
+
+msgid "Runde beendet, GG"
+msgstr "Partida terminada, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "¡Partida terminada, GG!"
+
+msgid "Ruhig beenden"
+msgstr "Terminar con calma"
+
+msgid "Chat mit "
+msgstr "Chat con "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "La sala está abierta. Nadie tiene que decir nada. Basta con un hola, o empezad sin más."
+
+msgid "Direkt loslegen?"
+msgstr "¿Empezamos ya?"
+
+msgid "Ich schreibe lieber"
+msgstr "Prefiero escribir"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Listo cuando tú lo estés"
+
+msgid "Der Raum ist geschlossen"
+msgstr "La sala está cerrada"
+
+msgid "Nachricht an "
+msgstr "Mensaje a "
+
+msgid "Entspannt"
+msgstr "Relajado"
+
+msgid "Neue Quest"
+msgstr "Nueva quest"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "Se apunta una persona, tú decides con quién juegas."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Juego, p. ej. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "Cuándo, p. ej. esta noche"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Título, p. ej. Noche tranquila de survival"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "Qué te imaginas, con tus palabras (opcional)"
+
+msgid "So redet ihr"
+msgstr "Cómo habláis"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Solo texto: solo escribís. Primero texto: primero escribir, voz si los dos queréis. Voz tranquila: habláis, pero sin presión."
+
+msgid "Nur Text"
+msgstr "Solo texto"
+
+msgid "Text zuerst"
+msgstr "Primero texto"
+
+msgid "Ruhiger Voice"
+msgstr "Voz tranquila"
+
+msgid "Alter"
+msgstr "Edad"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Quién debería apuntarse. SUBNET no comprueba la edad, es una orientación para todos."
+
+msgid "Egal"
+msgstr "Da igual"
+
+msgid "Plattform"
+msgstr "Plataforma"
+
+msgid "Konsole"
+msgstr "Consola"
+
+msgid "Mobil"
+msgstr "Móvil"
+
+msgid "Stil"
+msgstr "Estilo"
+
+msgid "Ambitioniert"
+msgstr "Ambicioso"
+
+msgid "Was euch wichtig ist"
+msgstr "Qué os importa"
+
+msgid "Kein Flame"
+msgstr "Sin insultos"
+
+msgid "Geduldig"
+msgstr "Con paciencia"
+
+msgid "Kein Smalltalk"
+msgstr "Sin charla trivial"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Abrir un canal de voz para vosotros"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "En cuanto os encontréis, tendréis un canal propio con toda la información."
+
+msgid "Belohnung"
+msgstr "Recompensa"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Los Shards esperan en depósito hasta que terminéis. Si la partida se corta con calma, vuelven a ti."
+
+msgid "Ohne Bounty"
+msgstr "Sin recompensa"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Dinero real desde SUBNET 1.0"
+
+msgid "Du hast "
+msgstr "Tienes "
+
+msgid "Quest erstellen"
+msgstr "Crear quest"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  tu quest"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  juegas con "
+
+msgid " Anfrage"
+msgstr " solicitud"
+
+msgid " Anfragen"
+msgstr " solicitudes"
+
+msgid "Wartet auf Anfragen"
+msgstr "Espera solicitudes"
+
+msgid "Mate gefunden"
+msgstr "Compañero encontrado"
+
+msgid "Wird geprüft"
+msgstr "En revisión"
+
+msgid "Ruhig beendet"
+msgstr "Terminada con calma"
+
+msgid "Ohne Nachricht"
+msgstr "Sin mensaje"
+
+msgid "Quest schließen"
+msgstr "Cerrar quest"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "A la sala 1 a 1"
+
+msgid "Quest-Feed"
+msgstr "Lista de quests"
+
+msgid "Meine Quests"
+msgstr "Mis quests"
+
+msgid "Dankeschön"
+msgstr "Gracias"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Un solo compañero. Sin ninguna presión."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "Una quest es una invitación a una sola persona. Tú eliges quién juega contigo. Tenéis una sala tranquila con chat y, si queréis, un canal de voz. La recompensa queda en depósito y solo se entrega cuando los dos termináis."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Elige una quest o crea la tuya."
+
+msgid "Finden"
+msgstr "Encontrar"
+
+msgid "Anfragen"
+msgstr "Solicitudes"
+
+msgid "Zusammen spielen"
+msgstr "Jugar juntos"
+
+msgid "Spiel oder Titel"
+msgstr "Juego o título"
+
+msgid "Mit Bounty"
+msgstr "Con recompensa"
+
+msgid "Ruhe-Status  "
+msgstr "Estado de calma  "
+
+msgid "Ruhe-Status"
+msgstr "Estado de calma"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Ahora nadie busca compañero"
+
+msgid "Quests werden geladen …"
+msgstr "Cargando quests …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Crea tú una quest. La primera del tablón es la que más se ve."
+
+msgid "Neue Quest erstellen"
+msgstr "Crear nueva quest"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "Lo que has creado y dónde juegas. Aceptas solicitudes cuando quieras. Nadie ve a quién no has elegido."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Aquí aún no hay nada. En la lista de quests encuentras partidas abiertas."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "Ahora no hay ninguna sala 1 a 1"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "En cuanto alguien acepte tu solicitud o elijas a un compañero, se abrirá aquí vuestra sala tranquila."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "Después de una partida relajada, envía unos Shards, sin discursos. Tu compañero solo ve que un compañero de equipo le ha dado las gracias."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "En cuanto hayas jugado una quest con alguien, podrás dar las gracias aquí."
+
+msgid "Teampartner"
+msgstr "Compañero de equipo"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Regalo anónimo de dinero real"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "Llega con SUBNET 1.0. Nadie ve nombres ni datos de pago."
+
+msgid "Mein Ruhe-Status"
+msgstr "Mi estado de calma"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Tu compañero lo ve en la sala 1 a 1."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "No quieres hablar, solo escribir. Nadie te pide voz, y el canal de voz sigue siendo opcional."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "Vais directos al juego. Sin presentaciones ni preguntas, a jugar."
+
+msgid "Kurze Pause"
+msgstr "Pausa corta"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "¿Sin batería o con la cabeza llena? Tu compañero recibe un aviso tranquilo de que vuelves enseguida."
+
+msgid "Verlauf"
+msgstr "Degradado"
+
+msgid "Bonbon"
+msgstr "Caramelo"
+
+msgid "Sonne"
+msgstr "Sol"
+
+msgid "Lagune"
+msgstr "Laguna"
+
+msgid "Wald"
+msgstr "Bosque"
+
+msgid "Eis"
+msgstr "Hielo"
+
+msgid "Anzeigename-Stil"
+msgstr "Estilo del nombre visible"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Elige letra, efecto y colores. Así se ve tu nombre en todas partes: en el chat, en tu tarjeta y en la lista de miembros."
+
+msgid "SCHRIFT"
+msgstr "LETRA"
+
+msgid "EFFEKT"
+msgstr "EFECTO"
+
+msgid "FARBEN"
+msgstr "COLORES"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "El orden: el degradado empieza a la izquierda con el color 1 y termina a la derecha con el color 2."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Un clic en el color abre el selector."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism recorre todos los colores y empieza por el color de tu perfil."
+
+msgid "VORSCHAU"
+msgstr "VISTA PREVIA"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "¡Eh, mira mi nuevo nombre!"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Los efectos vienen con Fiber. La letra te la puedes quedar."
+
+msgid "Überrasche mich"
+msgstr "Sorpréndeme"
+
+msgid "Anwenden"
+msgstr "Aplicar"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime activo"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "Saca más de SUBNET"
+
+msgid "Dein fünfter Status"
+msgstr "Tu quinto estado"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "Todos tienen En línea, Ocupado, No molestar y Desconectado. El quinto lo dibujas tú: píxel a píxel, quieto o animado con hasta 60 imágenes."
+
+msgid "Im Studio bearbeiten"
+msgstr "Editar en el estudio"
+
+msgid "Status-Studio öffnen"
+msgstr "Abrir estudio de estado"
+
+msgid "Jetzt tragen"
+msgstr "Usar ahora"
+
+msgid "Aktuell: "
+msgstr "Actual: "
+
+msgid "Name & Pronomen"
+msgstr "Nombre y pronombres"
+
+msgid "Pronomen"
+msgstr "Pronombres"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "p. ej. ella, él, elle"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Aparece con un punto junto a tu nombre."
+
+msgid "Profilbild & Banner"
+msgstr "Foto de perfil y banner"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Haz clic en la vista previa sobre la foto o el banner para cambiarlos, o pega una imagen con Ctrl+V. PNG, JPG, WEBP o GIF de hasta 10 MB. Un GIF solo se mueve con Fiber, si no, se queda en la primera imagen."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Da color a toda tu tarjeta de perfil, también detrás de la foto, y a tu banner mientras no tenga imagen. Con un segundo color se convierte en degradado. Así te ven todos en el chat, en los servidores y en tu perfil."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "Degradado con segundo color"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Letra, efecto y colores de tu nombre. Así se ve en el chat, en tu tarjeta y en la lista de miembros."
+
+msgid "Stil ändern"
+msgstr "Cambiar estilo"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Aparece como bocadillo junto a tu foto de perfil."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "¿En qué estás trabajando?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "Hasta 1000 caracteres. Puedes usar **negrita**, *cursiva*, ~~tachado~~, `código`, enlaces y tus emotes de emoji.gg."
+
+msgid " übrig"
+msgstr " restantes"
+
+msgid "Ein paar Worte über dich"
+msgstr "Unas palabras sobre ti"
+
+msgid "Deine Spiele"
+msgstr "Tus juegos"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Busca tus juegos y tócalos. Cada uno recibe su imagen real de la tienda de Steam. Con la estrella uno será tu favorito, con las flechas entra en la rotación. Hasta 8 juegos."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Buscar juego, por ejemplo Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Buscando en Steam …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Dibuja tu propio quinto estado."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "Este usuario ha sido expulsado"
+
+msgid "Banner ändern"
+msgstr "Cambiar banner"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Pegar desde el portapapeles"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  tú le llamas „"
+
+msgid "“ genannt"
+msgstr "“"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Enviar solicitud de amistad"
+
+msgid "Anrufen"
+msgstr "Llamar"
+
+msgid "Profil bearbeiten"
+msgstr "Editar perfil"
+
+msgid "Mitglied seit"
+msgstr "Miembro desde"
+
+msgid "Befreundet seit"
+msgstr "Amigos desde"
+
+msgid "Verknüpfungen"
+msgstr "Vínculos"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Nota (solo visible para ti)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Haz clic aquí para escribir una nota"
+
+msgid "Aktivität"
+msgstr "Actividad"
+
+msgid "Gemeinsame Freunde"
+msgstr "Amigos en común"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Amigos en común ("
+
+msgid "Gemeinsame Server ("
+msgstr "Servidores en común ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Tu tablón aún está vacío"
+
+msgid "Noch nichts auf dem Board"
+msgstr "Aún no hay nada en el tablón"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "En Perfil, Tablón añades tu juego favorito y los juegos a los que juegas ahora."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " aún no ha añadido juegos."
+
+msgid "Lieblingsspiel"
+msgstr "Juego favorito"
+
+msgid "Lieblingsspiel von "
+msgstr "Juego favorito de "
+
+msgid "Spiele in Rotation"
+msgstr "Juegos en rotación"
+
+msgid "Spiele, die ich mag"
+msgstr "Juegos que me gustan"
+
+msgid "Gerade"
+msgstr "Ahora"
+
+msgid "Zuletzt"
+msgstr "Últimamente"
+
+msgid "Hörte "
+msgstr "Escuchó "
+
+msgid "Spielte "
+msgstr "Jugó a "
+
+msgid "Gerade keine Aktivität"
+msgstr "Sin actividad ahora"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "Cuando juegues o escuches música, aparecerá aquí. Lo que se muestra lo eliges en Actividad."
+
+msgid "Wenn "
+msgstr "Cuando "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " juegue o escuche música, lo verás aquí."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "Sin amigos en común"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "Aún no tenéis amigos que conozcáis los dos."
+
+msgid "Keine gemeinsamen Server"
+msgstr "Sin servidores en común"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "Aún no estáis juntos en ningún servidor."
+
+msgid "Direktnachrichten"
+msgstr "Mensajes directos"
+
+msgid "Server entdecken"
+msgstr "Descubrir servidores"
+
+msgid "Leute einladen"
+msgstr "Invitar gente"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Mostrar canales silenciados"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Ocultar canales silenciados"
+
+msgid "Servereinstellungen"
+msgstr "Ajustes del servidor"
+
+msgid "Server verlassen"
+msgstr "Salir del servidor"
+
+msgid "Server-ID kopieren"
+msgstr "Copiar ID del servidor"
+
+msgid "VERWARNUNG"
+msgstr "ADVERTENCIA"
+
+msgid "RANG"
+msgstr "RANGO"
+
+msgid "NEUER RANG"
+msgstr "NUEVO RANGO"
+
+msgid "SPERRE"
+msgstr "BLOQUEO"
+
+msgid "ABZEICHEN"
+msgstr "INSIGNIA"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "Un mensaje del equipo de SUBNET"
+
+msgid "Das ist alles für dich"
+msgstr "Todo esto es para ti"
+
+msgid "Das ist für dich"
+msgstr "Esto es para ti"
+
+msgid "Verstanden"
+msgstr "Entendido"
+
+msgid "Danke!"
+msgstr "¡Gracias!"
+
+msgid "Gehört dir!"
+msgstr "¡Es tuyo!"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Rasca con la moneda"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "VALE DE SUBNET"
+
+msgid "Hier rubbeln"
+msgstr "Rasca aquí"
+
+msgid "Einsacken"
+msgstr "¡Me lo quedo!"
+
+msgid "Später"
+msgstr "Más tarde"
+
+msgid "Das ist für dich!"
+msgstr "¡Esto es para ti!"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "Has recibido un regalo"
+
+msgid "Aufmachen"
+msgstr "Abrir"
+
+msgid "Super!"
+msgstr "¡Genial!"
+
+msgid "Willkommen im Team, als "
+msgstr "Te damos la bienvenida al equipo, como "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "El equipo de SUBNET quiere contar contigo. Ayudas a que SUBNET sea seguro y amable, y a cambio recibes herramientas y una insignia propia."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "Para el equipo necesitamos algunos datos reales. Solo los ve el equipo de SUBNET."
+
+msgid "Vor- und Nachname"
+msgstr "Nombre y apellidos"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Fecha de nacimiento, p. ej. 14/03/2004"
+
+msgid "Wohnort und Land"
+msgstr "Ciudad y país"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "¿Por qué quieres entrar en el equipo? (opcional)"
+
+msgid "Ins Team"
+msgstr "Entrar en el equipo"
+
+msgid "KONTO GESPERRT"
+msgstr "CUENTA BLOQUEADA"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "Tu cuenta está bloqueada para siempre"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "Tu cuenta está bloqueada temporalmente"
+
+msgid "Bis "
+msgstr "Hasta el "
+
+msgid "Grund"
+msgstr "Motivo"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "El equipo no ha indicado ningún motivo."
+
+msgid "Was das heißt"
+msgstr "Qué significa"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "Puedes seguir iniciando sesión y leyendo"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "Sin mensajes, reacciones ni llamadas"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Tu perfil, servidores y ajustes se quedan como están"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Los demás ven el martillo en tu perfil"
+
+msgid "Konto: "
+msgstr "Cuenta: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  ID de SUBNET "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Tu solicitud está en manos del equipo"
+
+msgid "Entbannungsantrag"
+msgstr "Solicitud de desbloqueo"
+
+msgid "Antrag schreiben"
+msgstr "Escribir solicitud"
+
+msgid "Das Team prüft ihn"
+msgstr "El equipo la revisa"
+
+msgid "Du bekommst eine Antwort"
+msgstr "Recibes una respuesta"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "¿Qué pasó y por qué quieres volver a participar?"
+
+msgid "noch "
+msgstr "faltan "
+
+msgid " Zeichen"
+msgstr " caracteres"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "El equipo la leerá y te responderá. No tienes que hacer nada más."
+
+msgid "Vorschau schließen"
+msgstr "Cerrar vista previa"
+
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+msgid "Antrag senden"
+msgstr "Enviar solicitud"
+
+msgid "Bearbeiten"
+msgstr "Editar"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (fijado por el equipo de SUBNET)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (se puede cambiar cada 360 días)"
+
+msgid "Wieder änderbar in"
+msgstr "Podrás cambiarlo en"
+
+msgid "Noch keine angegeben"
+msgstr "Aún sin indicar"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "Aún sin indicar, añádelo"
+
+msgid "Hinzufügen"
+msgstr "Añadir"
+
+msgid "Kontostatus"
+msgstr "Estado de la cuenta"
+
+msgid "Dein Konto ist"
+msgstr "Tu cuenta está"
+
+msgid "Danke, dass du die "
+msgstr "Gracias por cumplir las "
+
+msgid "Nutzungsbedingungen"
+msgstr "condiciones de uso"
+
+msgid " und "
+msgstr " y las "
+
+msgid " von SUBNET einhältst."
+msgstr " de SUBNET."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "Todas las advertencias las ves aquí."
+
+msgid "Du bist stummgeschaltet "
+msgstr "Tienes silencio "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " y no puedes enviar mensajes hasta entonces."
+
+msgid "Verwarnung vom "
+msgstr "Advertencia del "
+
+msgid ", schwer"
+msgstr ", grave"
+
+msgid "Passwort & Sicherheit"
+msgstr "Contraseña y seguridad"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Protegida con Argon2id. Solo se puede cambiar con tu contraseña actual."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Inicio de sesión en dos pasos"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "Al iniciar sesión, SUBNET pide además un código de tu app de autenticación."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Protege tu cuenta con un segundo código de una app como Google Authenticator, Aegis o 1Password."
+
+msgid "Verbunden"
+msgstr "Conectado"
+
+msgid "Noch nicht verbunden"
+msgstr "Aún sin conectar"
+
+msgid "Trennen"
+msgstr "Desconectar"
+
+msgid "Verbinden"
+msgstr "Conectar"
+
+msgid "Wo deine Daten liegen"
+msgstr "Dónde están tus datos"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "En este PC, y tus chats además cifrados en el servidor de SUBNET, para que estén en cualquier PC al iniciar sesión. Su clave está cerrada con tu contraseña."
+
+msgid "Konto entfernen"
+msgstr "Quitar cuenta"
+
+msgid "Konto löschen"
+msgstr "Eliminar cuenta"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Elimina tu cuenta, tus servidores y todos los mensajes de este dispositivo."
+
+msgid "Alle Abzeichen"
+msgstr "Todas las insignias"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Pasa por encima de una insignia. Al lado pone cómo conseguirla y, en las que tienen niveles, tu progreso y cuándo llega cada nivel."
+
+msgid "Freigeschaltet"
+msgstr "Desbloqueada"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Aún sin desbloquear"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Nadie tiene aún esta insignia"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1 persona tiene esta insignia"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " personas tienen esta insignia"
+
+msgid "Vergeben an"
+msgstr "Otorgada a"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "Esta insignia la ves en tu perfil."
+
+msgid "Noch keine Stufe"
+msgstr "Aún sin nivel"
+
+msgid "Dein Fortschritt"
+msgstr "Tu progreso"
+
+msgid "Alle Stufen"
+msgstr "Todos los niveles"
+
+msgid "nach "
+msgstr "tras "
+
+msgid "Auf deinem Profil"
+msgstr "En tu perfil"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "Así ven todos tus insignias. Arrastra una a otro sitio, con el ojo la ocultas. Sin orden propio, SUBNET ordena así: primero equipo y asociados, luego por colores."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "Usar el orden de SUBNET"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "Las insignias del equipo las recibes como código del equipo de SUBNET. Un código es así: XXXX-XXXX-XXXX-XXXX. También puedes omitir los guiones."
+
+msgid "Link-Schutz"
+msgstr "Protección de enlaces"
+
+msgid "Phishing-Links erkennen"
+msgstr "Detectar enlaces de phishing"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Comprueba en tu dispositivo cada enlace de los mensajes: dominios falsos de marcas, destinos ocultos, Punycode, ofertas gancho. Los enlaces sospechosos preguntan antes de abrirse."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Pega un enlace para probar, p. ej. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Parece limpio"
+
+msgid "Vorsicht"
+msgstr "Cuidado"
+
+msgid "Gefährlich"
+msgstr "Peligroso"
+
+msgid "Spamfilter"
+msgstr "Filtro de spam"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Filtrar todos los mensajes"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "También se revisan los mensajes de amigos."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Filtrar mensajes de desconocidos"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Recomendado. Los amigos pasan directamente."
+
+msgid "Nichts filtern"
+msgstr "No filtrar nada"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Todo te llega sin revisar."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Mensajes directos de miembros del servidor"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "La gente con la que compartes un servidor puede escribirte."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Los mensajes de quienes no son amigos llegan primero a las solicitudes."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Solicitudes de amistad de"
+
+msgid "Jedem"
+msgstr "Todos"
+
+msgid "Freunden von Freunden"
+msgstr "Amigos de amigos"
+
+msgid "Servermitgliedern"
+msgstr "Miembros del servidor"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "Ahora tienes el micrófono en silencio. La prueba funciona igual, pero en las llamadas nadie te oye."
+
+msgid "Stumm aufheben"
+msgstr "Quitar silencio"
+
+msgid "Geräte"
+msgstr "Dispositivos"
+
+msgid "Eingabegerät"
+msgstr "Dispositivo de entrada"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Tu micrófono para llamadas y canales de voz."
+
+msgid "Ausgabegerät"
+msgstr "Dispositivo de salida"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Auriculares o altavoces."
+
+msgid "Testen"
+msgstr "Probar"
+
+msgid "Eingangslautstärke"
+msgstr "Volumen de entrada"
+
+msgid "Ausgangslautstärke"
+msgstr "Volumen de salida"
+
+msgid "Mikrofontest"
+msgstr "Prueba de micrófono"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Di algo. Arriba llega tu micrófono tal cual, abajo lo que oirían los demás. Con Escucharme te oyes a ti mismo. No se graba ni se envía nada."
+
+msgid "Mikrofon roh"
+msgstr "Micrófono sin procesar"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "Tras la supresión de ruido"
+
+msgid "Stimme erkannt"
+msgstr "Voz detectada"
+
+msgid "Test beenden"
+msgstr "Terminar prueba"
+
+msgid "Test starten"
+msgstr "Iniciar prueba"
+
+msgid "Mithören beenden"
+msgstr "Dejar de escucharme"
+
+msgid "Mithören"
+msgstr "Escucharme"
+
+msgid "Rauschunterdrückung"
+msgstr "Supresión de ruido"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "Una red neuronal separa tu voz de ventiladores, teclado, ruido de la calle y eco. Funciona por completo en tu PC."
+
+msgid "Stark"
+msgstr "Fuerte"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "Además, una puerta de voz estricta. Casi solo pasa tu voz."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Sonido natural, la puerta de voz se abre incluso con voz baja."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Tu micrófono tal como es. Bueno para música."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Sensibilidad de entrada"
+
+msgid "Automatisch einstellen"
+msgstr "Ajustar automáticamente"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET detecta solo cuándo hablas."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Todo lo que está a la izquierda de la raya queda en silencio. La raya blanca de la prueba muestra el umbral."
+
+msgid "Automatische Lautstärke"
+msgstr "Volumen automático"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Sube las voces bajas y frena las altas, para que siempre se te oiga igual de bien."
+
+msgid "Kamera"
+msgstr "Cámara"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Elige tu cámara y mira cómo te ves. En el canal de voz la activas con el botón de cámara abajo a la izquierda."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "No se encontró ninguna cámara. Conecta una y vuelve a mirar."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET usa esta cámara."
+
+msgid "Kamera startet …"
+msgstr "Iniciando cámara …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "Aquí te verás en cuanto funcione la cámara."
+
+msgid "Kamera testen"
+msgstr "Probar cámara"
+
+msgid "Töne"
+msgstr "Sonidos"
+
+msgid "Lautstärke der Töne"
+msgstr "Volumen de los sonidos"
+
+msgid "Nachrichten-Ton"
+msgstr "Sonido de mensaje"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Suena cuando llega un mensaje. En No molestar no suena."
+
+msgid "Bedien-Töne"
+msgstr "Sonidos de control"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Silenciar, sonido desactivado y vuelta."
+
+msgid "Start-Klang"
+msgstr "Sonido de inicio"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "Un sonido corto al abrir SUBNET o iniciar sesión."
+
+msgid "Anhören"
+msgstr "Escuchar"
+
+msgid "Neue Nachricht"
+msgstr "Nuevo mensaje"
+
+msgid "Stumm aus"
+msgstr "Silencio desactivado"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Buscar y saltar"
+
+msgid "Pfeil hoch"
+msgstr "Flecha arriba"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Editar tu último mensaje"
+
+msgid "Fenster schließen"
+msgstr "Cerrar ventana"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Tus datos en local, todo cifrado."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "Las versiones nuevas salen como versión preliminar en GitHub."
+
+msgid "Versionen ansehen"
+msgstr "Ver versiones"
+
+msgid "Lizenz"
+msgstr "Licencia"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET es software propietario. Todos los derechos de TentixTV."
+
+msgid "Deine Daten"
+msgstr "Tus datos"
+
+msgid "Liegen "
+msgstr "Están "
+
+msgid "auf diesem Mac"
+msgstr "en este Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "en este equipo Linux"
+
+msgid "auf diesem PC"
+msgstr "en este PC"
+
+msgid " unter "
+msgstr " en "
+
+msgid "Im Finder zeigen"
+msgstr "Mostrar en Finder"
+
+msgid "Ordner öffnen"
+msgstr "Abrir carpeta"
+
+msgid "Im Explorer zeigen"
+msgstr "Mostrar en el Explorador"
+
+msgid "Gebaut von T3x"
+msgstr "Creado por T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "Idea, diseño y desarrollo de SUBNET."
+
+msgid "Anzeigename ändern"
+msgstr "Cambiar nombre visible"
+
+msgid "Benutzername ändern"
+msgstr "Cambiar nombre de usuario"
+
+msgid "Neuer Benutzername"
+msgstr "Nuevo nombre de usuario"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "Solo puedes cambiar tu nombre de usuario una vez cada 360 días. Después tus amigos te encontrarán con el nuevo nombre."
+
+msgid "Kontaktdaten"
+msgstr "Datos de contacto"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "Ambos son obligatorios. Los demás no ven tu correo ni tu número."
+
+msgid "Passwort ändern"
+msgstr "Cambiar contraseña"
+
+msgid "Aktuelles Passwort"
+msgstr "Contraseña actual"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Confirmar nueva contraseña"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "Dos factores conectado"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "Conectar dos factores"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Guarda bien estos códigos de respaldo. Cada uno sirve una vez, por si no puedes usar tu app. Solo se muestran ahora."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Escanea el código con tu app de autenticación y escribe las 6 cifras que muestra."
+
+msgid "Schlüssel kopiert."
+msgstr "Clave copiada."
+
+msgid "Wird vorbereitet …"
+msgstr "Preparando …"
+
+msgid "Alle kopieren"
+msgstr "Copiar todos"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Códigos de respaldo copiados."
+
+msgid "Hab ich gesichert"
+msgstr "Ya los he guardado"
+
+msgid "Zwei-Faktor trennen"
+msgstr "Desconectar dos factores"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "Después bastará de nuevo con tu contraseña para iniciar sesión."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Código de la app o de respaldo"
+
+msgid "Das löscht @"
+msgstr "Esto elimina @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " servidores y todos los mensajes de este dispositivo. No se puede deshacer."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Contraseña para confirmar"
+
+msgid "Endgültig löschen"
+msgstr "Eliminar definitivamente"
+
+msgid "Konto"
+msgstr "Cuenta"
+
+msgid "Mein Konto"
+msgstr "Mi cuenta"
+
+msgid "Verbindungen"
+msgstr "Conexiones"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Privacidad y seguridad"
+
+msgid "Freundschaftsanfragen"
+msgstr "Solicitudes de amistad"
+
+msgid "Zahlungen"
+msgstr "Pagos"
+
+msgid "Abonnements"
+msgstr "Suscripciones"
+
+msgid "Wallet & Guthaben"
+msgstr "Cartera y saldo"
+
+msgid "Aufladen"
+msgstr "Recargar"
+
+msgid "Geschenkinventar"
+msgstr "Inventario de regalos"
+
+msgid "Darstellung"
+msgstr "Apariencia"
+
+msgid "Barrierefreiheit"
+msgstr "Accesibilidad"
+
+msgid "Sprache & Zeit"
+msgstr "Idioma y hora"
+
+msgid "Sprache & Video"
+msgstr "Voz y vídeo"
+
+msgid "Empfindlichkeit"
+msgstr "Sensibilidad"
+
+msgid "Töne & Hinweise"
+msgstr "Sonidos y avisos"
+
+msgid "Tastenkürzel"
+msgstr "Atajos de teclado"
+
+msgid "Erweitert"
+msgstr "Avanzado"
+
+msgid "Regeln & Rechtliches"
+msgstr "Reglas y aspectos legales"
+
+msgid "Richtlinien"
+msgstr "Normas"
+
+msgid "Über SUBNET"
+msgstr "Acerca de SUBNET"
+
+msgid "Suche"
+msgstr "Búsqueda"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "Esta sección necesita conexión con el servidor de SUBNET y un rango de equipo. Inicia sesión otra vez con internet y se cargará."
+
+msgid "Verdiene "
+msgstr "Gana "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Tus Shards esperan a la tienda"
+
+msgid "Sammle deine ersten Shards"
+msgstr "Reúne tus primeros Shards"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "La tienda abre con SUBNET 1.0. Hasta entonces reúnes, los regalas a tu compañero de equipo o los usas como recompensa."
+
+msgid "Shards einlösen"
+msgstr "Canjear Shards"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Termina una quest"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Da las gracias a un compañero de equipo"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "Entra 7 días seguidos"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "Con Fiber recibes 1,6x Shards por tarea, con Fiber Classic 1,2x."
+
+msgid "Insgesamt "
+msgstr "En total "
+
+msgid " verdient  ·  "
+msgstr " ganados  ·  "
+
+msgid " ausgegeben"
+msgstr " gastados"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "Estás viendo este servidor como"
+
+msgid "Deaktivieren"
+msgstr "Desactivar"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "Aún estás en una llamada"
+
+msgid "Bleiben"
+msgstr "Quedarme"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Busca o inicia una conversación"
+
+msgid "Finde dein"
+msgstr "Encuentra tu"
+
+msgid "Gruppe erstellen"
+msgstr "Crear grupo"
+
+msgid "Spielt "
+msgstr "Juega a "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Aquí aparecerán tus mensajes directos en cuanto tengas amigos."
+
+msgid "Einladung erstellen"
+msgstr "Crear invitación"
+
+msgid " zu"
+msgstr " a"
+
+msgid "Spielt"
+msgstr "Juega a"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Quiere ser tu amigo"
+
+msgid "Anfrage gesendet"
+msgstr "Solicitud enviada"
+
+msgid "Nicht mehr blockieren"
+msgstr "Desbloquear"
+
+msgid "Beschäftigt"
+msgstr "Ocupado"
+
+msgid "Nicht stören"
+msgstr "No molestar"
+
+msgid "  •  Testfreund"
+msgstr "  •  Amigo de prueba"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Aquí aún no hay nada que ver."
+
+msgid "Rolle"
+msgstr "Rol"
+
+msgid " Tag)"
+msgstr " día)"
+
+msgid " Tage)"
+msgstr " días)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "Ver perfil completo"
+
+msgid "Guthaben senden"
+msgstr "Enviar saldo"
+
+msgid "Fiber schenken"
+msgstr "Regalar Fiber"
+
+msgid "Guthaben an "
+msgstr "Enviar saldo a "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Otro importe, p. ej. 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Comisión (4 %, mínimo 1 céntimo)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "Máximo 1.000 € por envío"
+
+msgid "Du zahlst insgesamt"
+msgstr "Pagas en total"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "Amigos desde hace 90 días"
+
+msgid "Ihr seid seit "
+msgstr "Sois amigos desde hace "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Verificación de edad confirmada, +18"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "La verificación de edad llega con la actualización de red. Hasta entonces no se puede enviar."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "El saldo enviado sigue siendo saldo para SUBNET, para ti y para "
+
+msgid "Freunde zu "
+msgstr "Invitar amigos a "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "Quien venga llegará a # "
+
+msgid "Nach Freunden suchen"
+msgstr "Buscar amigos"
+
+msgid "Eingeladen"
+msgstr "Invitado"
+
+msgid "Einladen"
+msgstr "Invitar"
+
+msgid "Niemand mit \""
+msgstr "Nadie con \""
+
+msgid "\" gefunden."
+msgstr "\"."
+
+msgid "Noch keine Freunde hier"
+msgstr "Aún no hay amigos aquí"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Añade a gente con su ID de SUBNET o su nombre de usuario. O envíales el enlace de abajo."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "O envía un enlace de invitación a un amigo"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Quien abra el enlace o lo pegue en «Unirse a un servidor» entra enseguida. La parte después de # es la clave de vuestros mensajes."
+
+msgid "Auf Profil zeigen"
+msgstr "Mostrar en el perfil"
+
+msgid "Warte auf den Browser …"
+msgstr "Esperando al navegador …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Se está configurando"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET reconoce juegos conocidos y la canción que suena en Spotify. Eso ocurre solo en tu PC, con los nombres de los programas abiertos."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "Ahora no hay ningún juego ni música."
+
+msgid "Spiele anzeigen"
+msgstr "Mostrar juegos"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Tus amigos ven a qué juegas y desde cuándo."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Mostrar música de Spotify"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Tus amigos ven la canción y el artista mientras suena Spotify. Si además hay un juego, aparece al lado como +1."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "Lo último que has jugado y escuchado. Solo lo tienes tú y, si quieres, aparece en la pestaña Actividad de tu perfil."
+
+msgid "Verlauf speichern"
+msgstr "Guardar historial"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "Los juegos desde 30 segundos y las canciones entran en el historial."
+
+msgid "Im Profil zeigen"
+msgstr "Mostrar en el perfil"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Los demás ven el historial en la pestaña Actividad."
+
+msgid "Noch nichts im Verlauf."
+msgstr "Aún no hay nada en el historial."
+
+msgid "Verlauf löschen"
+msgstr "Borrar historial"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Conecta tus cuentas para que los demás vean en tu perfil dónde más encontrarte. Inicias sesión en el servicio con el navegador, SUBNET solo recibe tu nombre allí, nunca tu contraseña."
+
+msgid "Freunde auswählen"
+msgstr "Elegir amigos"
+
+msgid "Du kannst noch "
+msgstr "Aún puedes añadir a "
+
+msgid " weitere Person"
+msgstr " persona más"
+
+msgid " weitere Personen"
+msgstr " personas más"
+
+msgid " hinzufügen."
+msgstr " ."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "El grupo está lleno: caben diez personas."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Escribe el nombre de usuario de un amigo"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "Aún no tienes amigos que puedas añadir."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "Nadie coincide con tu búsqueda."
+
+msgid "Schon im Chat"
+msgstr "Ya está en el chat"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " : añadir al grupo"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Añadir al grupo"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Crear mensaje de grupo"
+
+msgid "in Ordnung"
+msgstr "en orden"
+
+msgid "eingeschränkt"
+msgstr "limitada"
+
+msgid "sehr eingeschränkt"
+msgstr "muy limitada"
+
+msgid "gefährdet"
+msgstr "en peligro"
+
+msgid "Nachrichten von Fremden"
+msgstr "Mensajes de desconocidos"
+
+msgid "Eigener Status"
+msgstr "Estado propio"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "Eres genial. ¡Disfruta de tu regalo!"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink nivel 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink nivel 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink nivel 3"
+
+msgid "Hallo"
+msgstr "Hola"
+
+msgid "Verliebt"
+msgstr "Enamorado"
+
+msgid "Traurig"
+msgstr "Triste"
+
+msgid "Müde"
+msgstr "Cansado"
+
+msgid "Daumen hoch"
+msgstr "Pulgar arriba"
+
+msgid "Wütend"
+msgstr "Enfadado"
+
+msgid "Danke"
+msgstr "Gracias"
+
+msgid "Nacht"
+msgstr "Noche"
+
+msgid "Puls"
+msgstr "Pulso"
+
+msgid "Funkeln"
+msgstr "Destello"
+
+msgid "Herz"
+msgstr "Corazón"
+
+msgid "Katze"
+msgstr "Gato"
+
+msgid "Lagerfeuer"
+msgstr "Hoguera"
+
+msgid "Finsternis"
+msgstr "Eclipse"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Dibuja tu propio punto de estado redondo: una imagen para un punto fijo, hasta 60 para una animación."
+
+msgid "Stift (B)"
+msgstr "Lápiz (B)"
+
+msgid "Radierer (E)"
+msgstr "Goma (E)"
+
+msgid "Füllen (G)"
+msgstr "Rellenar (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Tomar color (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Color actual"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Mostrar la imagen anterior transparente"
+
+msgid "Leeres Bild danach"
+msgstr "Imagen vacía después"
+
+msgid "Bild duplizieren"
+msgstr "Duplicar imagen"
+
+msgid "Nach links schieben"
+msgstr "Mover a la izquierda"
+
+msgid "Nach rechts schieben"
+msgstr "Mover a la derecha"
+
+msgid "Bild löschen"
+msgstr "Eliminar imagen"
+
+msgid "Deine Status  "
+msgstr "Tus estados  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Sobrescribir con el actual"
+
+msgid "Vorheriges Bild"
+msgstr "Imagen anterior"
+
+msgid "Nächstes Bild"
+msgstr "Imagen siguiente"
+
+msgid "Fester Punkt"
+msgstr "Punto fijo"
+
+msgid "Bild "
+msgstr "Imagen "
+
+msgid "Tempo: "
+msgstr "Velocidad: "
+
+msgid " Bilder pro Sekunde"
+msgstr " imágenes por segundo"
+
+msgid "Name deines Status"
+msgstr "Nombre de tu estado"
+
+msgid "z. B. Im Flow"
+msgstr "p. ej. Concentrado"
+
+msgid "Hover-Bubble"
+msgstr "Burbuja al pasar"
+
+msgid "Vorlagen"
+msgstr "Plantillas"
+
+msgid " / 60 Bilder"
+msgstr " / 60 imágenes"
+
+msgid "Speichern und tragen"
+msgstr "Guardar y usar"
+
+msgid "Mitternacht"
+msgstr "Medianoche"
+
+msgid "Code Dunkel"
+msgstr "Código oscuro"
+
+msgid "Code Gedimmt"
+msgstr "Código atenuado"
+
+msgid "Zuckerwatte"
+msgstr "Algodón de azúcar"
+
+msgid "Erdbeermilch"
+msgstr "Batido de fresa"
+
+msgid "Lavendel"
+msgstr "Lavanda"
+
+msgid "Minze"
+msgstr "Menta"
+
+msgid "Pfirsich"
+msgstr "Melocotón"
+
+msgid "Code Hell"
+msgstr "Código claro"
+
+msgid "Nicht angemeldet"
+msgstr "Sin sesión"
+
+msgid "SUBNET öffnen"
+msgstr "Abrir SUBNET"
+
+msgid "Ton wieder an"
+msgstr "Volver a activar sonido"
+
+msgid "Suche nach Updates …"
+msgstr "Buscando actualizaciones …"
+
+msgid "Nach Updates suchen"
+msgstr "Buscar actualizaciones"
+
+msgid "Update fehlgeschlagen"
+msgstr "La actualización ha fallado"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET se reinicia"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET se está actualizando"
+
+msgid "Trotzdem starten"
+msgstr "Iniciar de todos modos"
+
+msgid "Emoji suchen"
+msgstr "Buscar emoji"
+
+msgid "Kein Emoji"
+msgstr "Ningún emoji"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Quitar silencio (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Silenciar (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Opciones de entrada"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Activar sonido (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Desactivar sonido (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Opciones de salida"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Ajustes (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Volumen de salida"
+
+msgid "Pegel"
+msgstr "Nivel"
+
+msgid "Spracheinstellungen"
+msgstr "Ajustes de voz"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Dibujar estado propio"
+
+msgid "Konto wechseln"
+msgstr "Cambiar de cuenta"
+
+msgid "Konten  ("
+msgstr "Cuentas  ("
+
+msgid " von 2)"
+msgstr " de 2)"
+
+msgid "Zweitkonto"
+msgstr "Segunda cuenta"
+
+msgid "Hauptkonto"
+msgstr "Cuenta principal"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  Miembro desde "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Bloqueada hasta que vuelva Fiber"
+
+msgid "Keine Beschreibung"
+msgstr "Sin descripción"
+
+msgid "Konten verwalten"
+msgstr "Gestionar cuentas"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "No recibes sonidos ni avisos"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "Los demás te ven desconectado"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "El estado que has dibujado tú"
+
+msgid "Benutzernamen kopieren"
+msgstr "Copiar nombre de usuario"
+
+msgid "6 Ziffern"
+msgstr "6 cifras"
+
+msgid "Legendär"
+msgstr "Legendario"
+
+msgid "Episch"
+msgstr "Épico"
+
+msgid "Mythisch"
+msgstr "Mítico"
+
+msgid "Erleuchtet"
+msgstr "Iluminado"
+
+msgid "Kosmisch"
+msgstr "Cósmico"
+
+msgid "Besonders"
+msgstr "Especial"
+
+msgid "Visionär"
+msgstr "Visionario"
+
+msgid "Selten"
+msgstr "Raro"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Idioma"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "Historial"
+
+msgctxt "song"
+msgid " von "
+msgstr " de "
+
+msgid "1-on-1-Raum"
+msgstr "Sala 1 a 1"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Sincronizando …"
+
+msgid "Chats in deinem Konto"
+msgstr "Chats en tu cuenta"
+
+msgid "Ältere Chats öffnen"
+msgstr "Abrir chats antiguos"
+
+msgid "Deine Chats kommen mit"
+msgstr "Tus chats van contigo"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Una parte de tus chats aún está cerrada con una contraseña anterior. Escríbela y también volverán."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "Desde ahora tus chats pertenecen a tu cuenta y están en cualquier PC al iniciar sesión. Se cifran aquí y tu contraseña cierra la clave. Escríbela una vez para ello."
+
+msgid "Früheres Passwort"
+msgstr "Contraseña anterior"
+
+msgid "Chats mitnehmen"
+msgstr "Llevarme los chats"
+
+msgid "Passwort eingeben"
+msgstr "Escribe la contraseña"
+
+msgid "Spoiler aufheben"
+msgstr "Quitar spoiler"
+
+msgid "Als Spoiler verdecken"
+msgstr "Tapar como spoiler"
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Offline"
+msgstr "Desconectado"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Moderation"
+msgstr "Moderación"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Niederländisch"
+msgstr "Neerlandés"
+
+msgid "Hört {} zu"
+msgstr "Escucha {}"
+
+msgid "läuft seit {}"
+msgstr "desde hace {}"
+
+msgid "App"
+msgstr "Aplicación"
+
+msgid "Team"
+msgstr "Equipo"
+
+msgid "Auto"
+msgstr "Auto"

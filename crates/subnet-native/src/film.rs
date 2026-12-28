@@ -49,7 +49,7 @@ fn open_beside() -> Opening {
     let (ready, opened) = sync_channel(1);
     let (send, frames) = sync_channel(6);
     std::thread::spawn(move || {
-        let film = open(if crate::lang::english() { FILM_EN } else { FILM });
+        let film = open(if crate::lang::german() { FILM } else { FILM_EN });
         let _ = ready.send(film.is_ok());
         if let Ok(film) = film {
             let _ = decode(&film, &send);
@@ -174,7 +174,7 @@ mod tests {
         assert_eq!(frames.len(), 300);
         assert!(frames.windows(2).all(|w| (0.01..0.03).contains(&(w[1].0 - w[0].0))), "60 frames per second");
         let last = &frames[299].1;
-        assert_eq!((last.width(), last.height()), (1280, 720));
+        assert_eq!((last.width(), last.height()), (1920, 1080));
         assert!(last.as_slice().iter().filter(|p| p.b > 60).count() > 10_000, "there is a picture");
     }
 }

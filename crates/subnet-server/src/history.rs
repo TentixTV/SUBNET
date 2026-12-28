@@ -34,6 +34,8 @@ CREATE INDEX IF NOT EXISTS history_seq ON history (account, seq);
 
 /// Room for the chats of one account, pictures included.
 const ROOM: i64 = 1024 * 1024 * 1024;
+/// Kept free for texts, so pictures never push them out.
+const TEXT_ROOM: i64 = 128 * 1024 * 1024;
 /// About this much goes out in one answer.
 const PAGE: i64 = 3_000_000;
 
@@ -138,6 +140,17 @@ pub struct Items {
     items: Vec<Item>,
 }
 
+/// How full the account may be after taking these.
+fn room(items: &[Item]) -> i64 {
+    if items.iter().all(|x| x.body.is_empty()) {
+        i64::MAX
+    } else if items.iter().any(|x| x.item.starts_with("p:") && !x.body.is_empty()) {
+        ROOM
+    } else {
+        ROOM + TEXT_ROOM
+    }
+}
+
 /// Takes new, changed and deleted things. `from` and `to` tell the app whether it missed something in between.
 pub async fn push(State(app): State<App>, headers: HeaderMap, Json(l): Json<Items>) -> Res {
     let id = me(&app.db, &headers).await?;
@@ -155,7 +168,7 @@ pub async fn push(State(app): State<App>, headers: HeaderMap, Json(l): Json<Item
             .execute(&mut *tx).await.map_err(db_fail)?;
     }
     let used: i64 = sqlx::query("SELECT COALESCE(SUM(size), 0)::BIGINT FROM history WHERE account = $1").bind(&id).fetch_one(&mut *tx).await.map_err(db_fail)?.get(0);
-    if used > ROOM && l.items.iter().any(|x| !x.body.is_empty()) {
+    if used > room(&l.items) {
         return Err(err(StatusCode::PAYLOAD_TOO_LARGE, "Der Platz für deine Chats auf dem Server ist voll."));
     }
     tx.commit().await.map_err(db_fail)?;
@@ -165,6 +178,14 @@ pub async fn push(State(app): State<App>, headers: HeaderMap, Json(l): Json<Item
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn texts_fit_when_pictures_no_longer_do() {
+        let item = |i: &str, b: &str| Item { item: i.into(), kid: String::new(), body: b.into() };
+        assert_eq!(room(&[item("m:a", "x"), item("p:a.jpg", "x")]), ROOM);
+        assert!(room(&[item("m:a", "x"), item("p:a.jpg", "")]) > ROOM);
+        assert_eq!(room(&[item("p:a.jpg", "")]), i64::MAX);
+    }
 
     #[test]
     fn only_clean_items_and_keys() {

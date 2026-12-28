@@ -71,7 +71,7 @@ export component FriendsPage inherits Rectangle {
     PageHead {
         icon: Icons.friends;
         title: @tr("Freunde");
-        Tab { text: "Online"; on: tab == "online"; clicked => { tab = "online"; } }
+        Tab { text: @tr("Online"); on: tab == "online"; clicked => { tab = "online"; } }
         Tab { text: @tr("Alle"); on: tab == "all"; clicked => { tab = "all"; } }
         Tab { text: Ui.count-pending > 0 ? @tr("Ausstehend  ") + Ui.count-pending : @tr("Ausstehend"); on: tab == "pending"; clicked => { tab = "pending"; } }
         Tab { text: @tr("Blockiert"); on: tab == "blocked"; clicked => { tab = "blocked"; } }
@@ -110,7 +110,7 @@ export component FriendsPage inherits Rectangle {
                 spacing: 0px;
                 alignment: start;
                 Text {
-                    text: (tab == "online" ? "Online" : tab == "all" ? @tr("Alle Freunde") : tab == "pending" ? @tr("Ausstehend") : @tr("Blockiert")) + " — " + visible-rows;
+                    text: (tab == "online" ? @tr("Online") : tab == "all" ? @tr("Alle Freunde") : tab == "pending" ? @tr("Ausstehend") : @tr("Blockiert")) + " — " + visible-rows;
                     color: Theme.mist; font-size: 12px; font-weight: 800;
                 }
                 Rectangle { height: 10px; }

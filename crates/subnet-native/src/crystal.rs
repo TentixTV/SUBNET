@@ -1,5 +1,6 @@
 //! The crystal of the shop: a real cluster of cut stones, turned in 3D and drawn fresh for every
-//! frame. Each facet mirrors a small painted sky, so light runs over it while it turns.
+//! frame. Every pixel follows its own ray: into the nearest stone, bent, thrown around inside and
+//! out again into a small painted sky. So stones that grow into each other never jump.
 
 use std::cell::RefCell;
 use std::thread::JoinHandle;
@@ -8,22 +9,38 @@ use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 
 type V = [f32; 3];
 
+#[inline(always)]
 fn dot(a: V, b: V) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 fn cross(a: V, b: V) -> V {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
+/// `a` and `k` times `b`.
+#[inline(always)]
+fn add(a: V, b: V, k: f32) -> V {
+    [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
+}
+#[inline(always)]
 fn unit(a: V) -> V {
     let l = dot(a, a).sqrt().max(1e-6);
     a.map(|v| v / l)
 }
 
-/// One flat side of a stone on the screen: its corners, where it faces, and whether we see it from inside.
-struct Facet {
-    at: Vec<[f32; 2]>,
-    n: V,
-    inside: bool,
+const SIDES: usize = 18;
+/// How much slower light is in the stone.
+const GLASS: f32 = 1.55;
+/// Where we look from: `EYE` in front of the middle of the cluster.
+const EYE: f32 = 5.0;
+
+/// One stone: its flat sides (where each faces, and how far it is from the middle of the cluster)
+/// and the box around it on the screen.
+struct Stone {
+    sides: [(V, f32); SIDES],
+    /// The way from the eye to each side, along the side's own direction.
+    ahead: [f32; SIDES],
+    from: [f32; 2],
+    to: [f32; 2],
 }
 
 /// The stones: where they stand, how far they lean and in which direction, and their size.
@@ -39,107 +56,178 @@ const STONES: [(f32, f32, f32, f32); 8] = [
     (0.89, 25.0, 1.06, 0.22),
 ];
 
-/// Every facet of the cluster, the farthest stone first.
-fn facets(spin: f32, tip: f32, turn: f32, size: f32) -> Vec<Facet> {
+fn stones(spin: f32, tip: f32, turn: f32, size: f32) -> [Stone; 8] {
     let (ss, cs) = (spin + turn).sin_cos();
     let (st, ct) = tip.sin_cos();
-    let place = |p: V| -> V {
-        let q = [p[0] * cs + p[2] * ss, p[1], p[2] * cs - p[0] * ss];
-        [q[0], q[1] * ct - q[2] * st, q[1] * st + q[2] * ct]
-    };
-    let mut stones: Vec<(f32, Vec<Facet>)> = STONES
-        .iter()
-        .enumerate()
-        .map(|(i, &(dir, lean, len, thick))| {
-            let (sd, cd) = (dir * std::f32::consts::TAU).sin_cos();
-            let (sl, cl) = lean.to_radians().sin_cos();
-            // leans outwards from the foot of the cluster
-            let set = |p: V| -> V {
-                let (x, y) = (p[0] * cl + p[1] * sl, p[1] * cl - p[0] * sl);
-                let foot = if i == 0 { 0.0 } else { 0.12 };
-                place([(x + foot) * cd - p[2] * sd, y - 0.98, (x + foot) * sd + p[2] * cd])
-            };
-            let ring = |y: f32, r: f32| -> Vec<V> {
-                (0..6).map(|k| { let (s, c) = ((k as f32 / 6.0 + i as f32 * 0.13) * std::f32::consts::TAU).sin_cos(); set([c * r, y, s * r]) }).collect()
-            };
-            let (top, bottom) = (set([thick * 0.12, len * 1.42, 0.0]), set([0.0, if i == 0 { -0.5 } else { -0.2 }, 0.0]));
-            let (up, low) = (ring(len * 0.92, thick), ring(len * 0.12, thick * 0.78));
-            let mid = set([0.0, len * 0.6, 0.0]);
-            let mut out = Vec::new();
-            for k in 0..6 {
-                let l = (k + 1) % 6;
-                for poly in [vec![top, up[k], up[l]], vec![up[k], low[k], low[l], up[l]], vec![low[k], bottom, low[l]]] {
-                    let mut n = unit(cross([0, 1, 2].map(|c| poly[1][c] - poly[0][c]), [0, 1, 2].map(|c| poly[2][c] - poly[0][c])));
-                    if dot(n, [0, 1, 2].map(|c| poly[0][c] - mid[c])) < 0.0 {
-                        n = n.map(|v| -v);
-                    }
-                    let eye = [0, 1, 2].map(|c| if c == 2 { 5.0 - poly[0][2] } else { -poly[0][c] });
-                    let at = poly.iter().map(|p| { let k = size * 0.335 * 5.0 / (5.0 - p[2]); [size / 2.0 + p[0] * k, size * 0.47 - p[1] * k] }).collect();
-                    out.push(Facet { at, n, inside: dot(n, eye) < 0.0 });
-                }
+    let mut i = 0;
+    STONES.map(|(dir, lean, len, thick)| {
+        let (sd, cd) = (dir * std::f32::consts::TAU).sin_cos();
+        let (sl, cl) = lean.to_radians().sin_cos();
+        // leans outwards from the foot of the cluster, then turns with it
+        let set = |p: V| -> V {
+            let (x, y) = (p[0] * cl + p[1] * sl, p[1] * cl - p[0] * sl);
+            let foot = if i == 0 { 0.0 } else { 0.12 };
+            let p = [(x + foot) * cd - p[2] * sd, y - 0.98, (x + foot) * sd + p[2] * cd];
+            let q = [p[0] * cs + p[2] * ss, p[1], p[2] * cs - p[0] * ss];
+            [q[0], q[1] * ct - q[2] * st, q[1] * st + q[2] * ct]
+        };
+        let ring = |y: f32, r: f32| -> [V; 6] {
+            std::array::from_fn(|k| { let (s, c) = ((k as f32 / 6.0 + i as f32 * 0.13) * std::f32::consts::TAU).sin_cos(); set([c * r, y, s * r]) })
+        };
+        let (top, bottom) = (set([thick * 0.12, len * 1.42, 0.0]), set([0.0, if i == 0 { -0.5 } else { -0.2 }, 0.0]));
+        let (up, low) = (ring(len * 0.92, thick), ring(len * 0.12, thick * 0.78));
+        let mid = set([0.0, len * 0.6, 0.0]);
+        let sides: [(V, f32); SIDES] = std::array::from_fn(|f| {
+            let (k, l) = (f % 6, (f + 1) % 6);
+            let (a, b, c) = match f / 6 { 0 => (top, up[k], up[l]), 1 => (up[k], low[k], low[l]), _ => (low[k], bottom, low[l]) };
+            let n = unit(cross(add(b, a, -1.0), add(c, a, -1.0)));
+            let n = if dot(n, add(a, mid, -1.0)) < 0.0 { n.map(|v| -v) } else { n };
+            (n, dot(n, a))
+        });
+        let (mut from, mut to) = ([f32::MAX; 2], [f32::MIN; 2]);
+        for p in up.iter().chain(&low).chain([&top, &bottom]) {
+            let k = size * 0.335 * EYE / (EYE - p[2]);
+            let at = [size / 2.0 + p[0] * k, size * 0.47 - p[1] * k];
+            for c in 0..2 {
+                from[c] = from[c].min(at[c] - 1.0);
+                to[c] = to[c].max(at[c] + 1.0);
             }
-            out.sort_by_key(|f| !f.inside);
-            (mid[2], out)
-        })
-        .collect();
-    stones.sort_by(|a, b| a.0.total_cmp(&b.0));
-    stones.into_iter().flat_map(|s| s.1).collect()
+        }
+        i += 1;
+        Stone { sides, ahead: sides.map(|(n, c)| c - n[2] * EYE), from, to }
+    })
 }
 
-/// The sky the stones mirror: deep violet below, pale above, pink to the right, icy to the left and two lamps.
+/// The sky the stones mirror: deep violet below, pale above, pink to the right, icy to the left, two bands and a lamp.
+#[inline(always)]
 fn sky(r: V) -> V {
     let up = (r[1] * 0.5 + 0.5).clamp(0.0, 1.0);
-    let (a, b, k) = if up < 0.55 { ([0.07, 0.03, 0.30], [0.42, 0.24, 1.0], up / 0.55) } else { ([0.42, 0.24, 1.0], [0.88, 0.83, 1.0], (up - 0.55) / 0.45) };
+    let (a, b, k) = if up < 0.55 { ([0.05, 0.02, 0.24], [0.36, 0.18, 0.98], up / 0.55) } else { ([0.36, 0.18, 0.98], [0.84, 0.76, 1.0], (up - 0.55) / 0.45) };
     let (pink, ice) = (r[0].max(0.0).powi(2) * 0.8, (-r[0]).max(0.0).powi(2) * 0.8);
-    let band = (1.0 - ((r[1] * 1.5 + r[0] * 0.8 - 0.55) / 0.22).powi(2)).max(0.0).powi(2) * 1.1;
-    let lamp = (r[0] * -0.45 + r[1] * 0.62 + r[2] * 0.64).max(0.0).powi(24) * 2.2;
-    let tint = [pink + ice * 0.2, pink * 0.25 + ice * 0.75, pink * 0.75 + ice];
+    let soft = |at: f32, wide: f32| (1.0 - (at / wide).powi(2)).max(0.0).powi(2);
+    let band = soft(r[1] * 1.5 + r[0] * 0.8 - 0.55, 0.24) * 1.2 + soft(r[1] * 0.9 - r[0] * 1.1 + 0.62, 0.14) * 0.5;
+    let lamp = (r[0] * -0.45 + r[1] * 0.62 + r[2] * 0.64).max(0.0).powi(24) * 2.4;
+    let tint = [pink * 1.1 + ice * 0.15, pink * 0.25 + ice * 0.75, pink * 0.75 + ice];
     [0, 1, 2].map(|c| a[c] + (b[c] - a[c]) * k + tint[c] + band + lamp)
 }
 
-/// Draws the rows from `from` on into `out` (premultiplied colour and cover).
-fn rows(list: &[Facet], size: usize, from: usize, out: &mut [[f32; 4]]) {
-    let to = from + out.len() / size;
-    for f in list {
-        let n = f.at.len();
-        let area: f32 = (0..n).map(|i| { let (a, b) = (f.at[i], f.at[(i + 1) % n]); a[0] * b[1] - b[0] * a[1] }).sum();
-        // distance to each side, positive inside
-        let sides: Vec<[f32; 3]> = (0..n)
-            .map(|i| {
-                let (a, b) = (f.at[i], f.at[(i + 1) % n]);
-                let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-                let l = dx.hypot(dy).max(1e-3) * area.signum();
-                [-dy / l, dx / l, (a[0] * dy - a[1] * dx) / l]
-            })
-            .collect();
-        let edge = |c: usize, far: bool| f.at.iter().map(|p| p[c]).fold(if far { f32::MIN } else { f32::MAX }, |m, v| if far { m.max(v) } else { m.min(v) });
-        let (x0, x1) = ((edge(0, false) - 1.0).max(0.0) as usize, ((edge(0, true) + 2.0).max(0.0) as usize).min(size));
-        let (y0, y1) = (((edge(1, false) - 1.0).max(0.0) as usize).max(from), ((edge(1, true) + 2.0).max(0.0) as usize).min(to));
-        let normal = if f.inside { f.n.map(|v| -v) } else { f.n };
-        for y in y0..y1 {
-            for x in x0..x1 {
-                let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
-                let d = sides.iter().map(|s| s[0] * px + s[1] * py + s[2]).fold(f32::MAX, f32::min);
-                if d <= -0.5 {
-                    continue;
-                }
-                let cover = (d + 0.5).min(1.0);
-                let v = unit([(0.5 - px / size as f32) * 0.9, (py / size as f32 - 0.5) * 0.9, 1.0]);
-                let nv = dot(normal, v);
-                let rim = 0.10 + 0.90 * (1.0 - nv.abs()).powi(3);
-                let mirror = sky([0, 1, 2].map(|c| 2.0 * nv * normal[c] - v[c]));
-                let through = sky(unit([0, 1, 2].map(|c| normal[c] * 0.75 - v[c] * 0.6)));
-                let line = (1.0 - d / (size as f32 * 0.0045)).max(0.0);
-                let (glass, a) = if f.inside { (0.45, 0.85) } else { (0.62, 0.60 + 0.35 * rim) };
-                let a = (a + line * 0.3).min(1.0) * cover;
-                let o = &mut out[(y - from) * size + x];
-                for c in 0..3 {
-                    let light = through[c] * glass * (1.0 - rim) + mirror[c] * (rim + 0.18) + line * if f.inside { 0.25 } else { 0.75 };
-                    o[c] = light * a + o[c] * (1.0 - a);
-                }
-                o[3] = a + o[3] * (1.0 - a);
+/// Where a ray from inside a stone leaves it: how far, and through which side.
+#[inline(always)]
+fn leave(s: &Stone, p: V, d: V) -> (f32, usize) {
+    let mut best = (f32::MAX, 0);
+    for (i, &(n, c)) in s.sides.iter().enumerate() {
+        let along = dot(n, d);
+        if along > 1e-5 {
+            let t = (c - dot(n, p)) / along;
+            if t < best.0 {
+                best = (t, i);
             }
         }
+    }
+    (best.0.max(0.0), best.1)
+}
+
+/// The light that comes back along one ray, and a number for the sides it touched (0: nothing hit).
+fn ray(list: &[Stone; 8], size: f32, x: f32, y: f32) -> (V, u32) {
+    let k = size * 0.335 * EYE;
+    let (eye, d) = ([0.0, 0.0, EYE], unit([(x - size / 2.0) / k, (size * 0.47 - y) / k, -1.0]));
+    // the nearest stone: a ray is inside a stone between the last side it enters and the first one it leaves
+    let mut hit: Option<(f32, usize, usize)> = None;
+    for (i, s) in list.iter().enumerate() {
+        if x < s.from[0] || x > s.to[0] || y < s.from[1] || y > s.to[1] {
+            continue;
+        }
+        let (mut near, mut far, mut side) = (0.0f32, f32::MAX, 0);
+        for j in 0..SIDES {
+            let along = dot(s.sides[j].0, d);
+            let t = s.ahead[j] / along;
+            if along < 0.0 {
+                if t > near { (near, side) = (t, j); }
+            } else {
+                far = far.min(t);
+            }
+        }
+        if near < far && hit.is_none_or(|h| near < h.0) {
+            hit = Some((near, i, side));
+        }
+    }
+    let Some((t, i, side)) = hit else { return ([0.0; 3], 0) };
+    let (s, p, n) = (&list[i], add(eye, d, t), list[i].sides[side].0);
+    let face = -dot(n, d);
+    let rim = 0.05 + 0.95 * (1.0 - face).powi(5);
+    let mirror = sky(add(d, n, 2.0 * face));
+    // into the stone, and on inside it until it gets out; each round costs a little light
+    let bend = |d: V, n: V, k: f32| -> Option<V> {
+        let c = -dot(n, d);
+        let rest = 1.0 - k * k * (1.0 - c * c);
+        (rest > 0.0).then(|| unit(add(d.map(|v| v * k), n, k * c - rest.sqrt())))
+    };
+    let (mut at, mut way) = (p, bend(d, n, 1.0 / GLASS).unwrap_or(d));
+    let (mut id, mut inside, mut long, mut left) = ((i * SIDES + side + 1) as u32, [0.0f32; 3], 0.0, 1.0f32);
+    for round in 0..3 {
+        if left < 0.05 { break; }
+        let (t, out) = leave(s, at, way);
+        long += t;
+        at = add(at, way, t);
+        let m = s.sides[out].0;
+        let back = m.map(|v| -v);
+        // the stone is tinted: the longer the way, the deeper the violet
+        let deep = (-long * 0.2).exp();
+        let tint = [deep * deep, deep * deep * deep * deep, 1.0 - (1.0 - deep) * 0.4];
+        let through = bend(way, back, GLASS);
+        let part = if round == 2 { 1.0 } else if through.is_some() { 0.8 } else { 0.0 };
+        let light = sky(through.unwrap_or(way));
+        inside = [0, 1, 2].map(|c| inside[c] + light[c] * tint[c] * left * part);
+        left *= 0.92 * (1.0 - part);
+        way = add(way, m, -2.0 * dot(m, way));
+        if round == 0 { id = id * 32 + out as u32; }
+    }
+    // the cut edges catch the light
+    let mut edge = f32::MAX;
+    for (j, &(m, c)) in s.sides.iter().enumerate() {
+        let k = dot(m, n);
+        let gap = c - dot(m, p);
+        // only sides close by need the exact distance
+        if j != side && gap < 0.016 {
+            edge = edge.min(gap / (1.0 - k * k).max(1e-4).sqrt());
+        }
+    }
+    let line = (1.0 - edge / 0.016).max(0.0).powi(2) * 0.6;
+    // deep in the middle of the cluster it gets darker, so the stones stand apart
+    let deep = (0.5 + 0.5 * ((p[1] + 1.05) / 0.75)).clamp(0.42, 1.0);
+    ([0, 1, 2].map(|c| (inside[c] * (1.0 - rim) * 1.15 + mirror[c] * (rim + 0.22)) * deep + line * [0.92, 0.86, 1.0][c]), id)
+}
+
+/// Draws the rows from `from` on into `out` (premultiplied colour and cover).
+fn rows(list: &[Stone; 8], size: usize, from: usize, out: &mut [[f32; 4]]) {
+    let high = out.len() / size;
+    let edge = |c: usize, far: bool| list.iter().map(|s| if far { s.to[c] } else { -s.from[c] }).fold(f32::MIN, f32::max) * if far { 1.0 } else { -1.0 };
+    let (x0, x1) = (edge(0, false).max(1.0) as usize, (edge(0, true) as usize + 1).min(size - 1));
+    let one = |x: usize, y: usize| ray(list, size as f32, x as f32 + 0.5, y as f32 + 0.5);
+    // the row above the first and the one below the last belong to the neighbours, but their edges matter here
+    let line = |y: usize| -> Vec<(V, u32)> { (0..size).map(|x| if x < x0 || x > x1 { ([0.0; 3], 0) } else { one(x, y) }).collect() };
+    let (mut above, mut here) = (line(from.saturating_sub(1)), line(from));
+    for y in 0..high {
+        let below = line((from + y + 1).min(size - 1));
+        for x in 0..size {
+            let (light, id) = here[x];
+            let same = above[x].1 == id && below[x].1 == id && here[x.saturating_sub(1)].1 == id && here[(x + 1).min(size - 1)].1 == id;
+            out[y * size + x] = if same {
+                if id == 0 { [0.0; 4] } else { [light[0], light[1], light[2], 1.0] }
+            } else {
+                // where two sides meet, four rays instead of one keep the line smooth
+                let mut sum = [0.0; 4];
+                for (dx, dy) in [(0.125, 0.375), (0.375, 0.875), (0.625, 0.125), (0.875, 0.625)] {
+                    let (l, id) = ray(list, size as f32, x as f32 + dx, (from + y) as f32 + dy);
+                    if id != 0 {
+                        for c in 0..3 { sum[c] += l[c].min(1.6) / 4.0; }
+                        sum[3] += 0.25;
+                    }
+                }
+                sum
+            };
+        }
+        above = std::mem::replace(&mut here, below);
     }
 }
 
@@ -167,9 +255,9 @@ pub fn show(spin: f32, tip: f32, turn: f32, size: i32) -> Image {
 
 fn draw(spin: f32, tip: f32, turn: f32, size: i32) -> Picture {
     let n = size.clamp(64, 900) as usize;
-    let list = facets(spin.to_radians(), tip.to_radians(), turn.to_radians(), n as f32);
+    let list = stones(spin.to_radians(), tip.to_radians(), turn.to_radians(), n as f32);
     let mut light = vec![[0.0f32; 4]; n * n];
-    let part = n.div_ceil(4);
+    let part = n.div_ceil(8);
     std::thread::scope(|s| {
         for (i, out) in light.chunks_mut(part * n).enumerate() {
             let list = &list;

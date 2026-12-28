@@ -1503,6 +1503,7 @@ async fn main() {
         .route("/v1/media/{id}/{kind}", get(get_picture))
         .route("/v1/keys/{id}", get(get_key))
         .route("/v1/mail", get(fetch_mail))
+        .route("/v1/mail/waiting", post(fetch_waiting))
         .route("/v1/mail/ack", post(ack_mail))
         .route("/v1/mod/reports", get(reports))
         .route("/v1/feedback", post(feedback))
@@ -1638,8 +1639,21 @@ struct Skip {
 }
 
 async fn fetch_mail(State(app): State<App>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<Skip>) -> Res {
-    let skip: Vec<String> = q.skip.split(',').filter(|s| !s.is_empty()).take(200).map(String::from).collect();
-    let me_id = me(&app.db, &headers).await?;
+    waiting(&app, &headers, q.skip.split(',').filter(|s| !s.is_empty()).take(200).map(String::from).collect()).await
+}
+
+#[derive(Deserialize)]
+struct SkipList {
+    skip: Vec<String>,
+}
+
+/// The same with room for every box in the inbox; apps up to v0.4.046 use the address above.
+async fn fetch_waiting(State(app): State<App>, headers: HeaderMap, Json(s): Json<SkipList>) -> Res {
+    waiting(&app, &headers, s.skip).await
+}
+
+async fn waiting(app: &App, headers: &HeaderMap, skip: Vec<String>) -> Res {
+    let me_id = me(&app.db, headers).await?;
     let rows = sqlx::query("SELECT id, sender, payload, created_at, skey FROM mail WHERE recipient = $1 AND id <> ALL($2) ORDER BY created_at LIMIT 300").bind(&me_id).bind(&skip).fetch_all(&app.db).await.unwrap_or_default();
     let list: Vec<Value> = rows.iter().map(|r| json!({ "id": r.get::<String, _>(0), "from": r.get::<String, _>(1), "payload": r.get::<String, _>(2), "at": r.get::<i64, _>(3), "key": r.get::<String, _>(4) })).collect();
     Ok(Json(json!({ "mail": list })))

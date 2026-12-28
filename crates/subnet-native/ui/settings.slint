@@ -35,7 +35,7 @@ component NavLink inherits VerticalLayout {
         if e.id == "fiber": FiberMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; live: true; }
         if e.id == "uplinks": UplinkMark { x: 12px; y: (parent.height - 18px) / 2; size: 18px; live: true; }
         if e.id != "fiber" && e.id != "uplinks": Icon { x: 12px; y: (parent.height - 18px) / 2; d: e.icon; size: 18px; tint: on || t.has-hover ? e.tint : Theme.mist; }
-        Text { x: 42px; height: parent.height; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+        Text { x: 42px; width: parent.width - 48px; height: parent.height; overflow: elide; text: e.label; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
         t := TouchArea {
             mouse-cursor: pointer;
             clicked => { if Ui.d-dirty && Ui.settings-section == "profile" && e.id != "profile" { Ui.nag += 1; } else { Ui.settings-section = e.id; } }
@@ -984,7 +984,7 @@ export component Settings inherits Rectangle {
             { id: "account", label: @tr("Mein Konto"), icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
               subs: [{ id: "acc-card", label: @tr("Übersicht") }, { id: "acc-standing", label: @tr("Kontostatus") }, { id: "acc-security", label: @tr("Passwort & Sicherheit") }, { id: "acc-remove", label: @tr("Konto entfernen") }] },
             { id: "profile", label: @tr("Profil"), icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
-              subs: [{ id: "p-name", label: @tr("Name & Pronomen") }, { id: "p-pics", label: @tr("Profilbild & Banner") }, { id: "p-color", label: @tr("Profilfarbe") }, { id: "p-font", label: @tr("Anzeigename-Stil") }, { id: "p-status", label: "Status" }, { id: "p-bio", label: @tr("Über mich") }, { id: "p-board", label: @tr("Deine Spiele") }, { id: "p-studio", label: @tr("Status-Studio") }] },
+              subs: [{ id: "p-name", label: @tr("Name & Pronomen") }, { id: "p-pics", label: @tr("Profilbild & Banner") }, { id: "p-color", label: @tr("Profilfarbe") }, { id: "p-font", label: @tr("Anzeigename-Stil") }, { id: "p-status", label: @tr("Status") }, { id: "p-bio", label: @tr("Über mich") }, { id: "p-board", label: @tr("Deine Spiele") }, { id: "p-studio", label: @tr("Status-Studio") }] },
             { id: "badges", label: @tr("Abzeichen"), icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: @tr("Alle Abzeichen") }, { id: "b-order", label: @tr("Auf deinem Profil") }, { id: "b-code", label: @tr("Code einlösen") }] },
             { id: "connections", label: @tr("Verbindungen"), icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",
@@ -1002,18 +1002,18 @@ export component Settings inherits Rectangle {
             { id: "gifts", label: @tr("Geschenkinventar"), icon: Icons.gift, tint: #ff5fa2, keywords: "geschenk code einlösen inventar",
               subs: [{ id: "g-redeem", label: @tr("Code einlösen") }, { id: "g-box", label: @tr("Deine Geschenke") }] },
         ] },
-        { title: "Team", items: [
-            { id: "moderation", label: "Moderation", icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
-              subs: [{ id: "mo-reports", label: @tr("Meldungen") }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: "Server" }, { id: "mo-users", label: @tr("Nutzer prüfen") }] },
+        { title: @tr("Team"), items: [
+            { id: "moderation", label: @tr("Moderation"), icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
+              subs: [{ id: "mo-reports", label: @tr("Meldungen") }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: @tr("Server") }, { id: "mo-users", label: @tr("Nutzer prüfen") }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
               subs: [{ id: "ad-overview", label: @tr("Übersicht") }, { id: "ad-gifts", label: @tr("Geschenke verschicken") }, { id: "ad-codes", label: @tr("Codes zum Weitergeben") }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: @tr("Alle Konten") }, { id: "ad-new", label: @tr("Konto anlegen") }] },
         ] },
-        { title: "App", items: [
+        { title: @tr("App"), items: [
             { id: "appearance", label: @tr("Darstellung"), icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
               subs: [{ id: "a-theme", label: @tr("Farbthema") }, { id: "a-messages", label: @tr("Nachrichten") }, { id: "a-motion", label: @tr("Bewegung") }] },
             { id: "access", label: @tr("Barrierefreiheit"), icon: Icons.access, tint: #5b8cff, keywords: "textgröße schrift dichte sättigung kontrast links",
               subs: [{ id: "x-preview", label: @tr("Vorschau") }, { id: "x-text", label: @tr("Schrift") }, { id: "x-density", label: @tr("Dichte") }, { id: "x-color", label: @tr("Farbe & Kontrast") }] },
-            { id: "language", label: @tr("Sprache & Zeit"), icon: Icons.globe, tint: #2ec4d6, keywords: "deutsch englisch language zeitformat uhr 12 24",
+            { id: "language", label: @tr("Sprache & Zeit"), icon: Icons.globe, tint: #2ec4d6, keywords: "deutsch englisch english nederlands español français polski türkçe русский 日本語 language zeitformat uhr 12 24",
               subs: [{ id: "l-lang", label: @tr("language" => "Sprache") }, { id: "l-time", label: @tr("Zeitformat") }] },
             { id: "voice", label: @tr("Sprache & Video"), icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test rauschunterdrückung empfindlichkeit kamera webcam video",
               subs: [{ id: "v-devices", label: @tr("Geräte") }, { id: "v-test", label: @tr("Mikrofontest") }, { id: "v-noise", label: @tr("Rauschunterdrückung") }, { id: "v-sens", label: @tr("Empfindlichkeit") }, { id: "v-cam", label: @tr("Kamera") }] },
@@ -1023,7 +1023,7 @@ export component Settings inherits Rectangle {
               subs: [{ id: "e-mine", label: @tr("Deine Emojis") }, { id: "e-find", label: @tr("Von emoji.gg holen") }] },
             { id: "keys", label: @tr("Tastenkürzel"), icon: Icons.key, tint: #a98bff, keywords: "shortcut taste" },
             { id: "windows", label: "Windows", icon: Icons.monitor, tint: #7fb2ff, keywords: "tray infobereich autostart start minimiert",
-              subs: [{ id: "w-tray", label: @tr("Infobereich") }, { id: "w-start", label: "Start" }] },
+              subs: [{ id: "w-tray", label: @tr("Infobereich") }, { id: "w-start", label: @tr("Start") }] },
             { id: "advanced", label: @tr("Erweitert"), icon: Icons.code, tint: #8d96a0, keywords: "entwickler devtools entwicklermodus",
               subs: [{ id: "d-dev", label: @tr("Entwickler") }] },
             { id: "legal", label: @tr("Regeln & Rechtliches"), icon: Icons.doc, tint: #9d95b9, keywords: "nutzungsbedingungen datenschutz impressum agb lizenzen wallet richtlinien regeln kontostatus verwarnung",
@@ -1118,8 +1118,8 @@ export component Settings inherits Rectangle {
                     si := TextInput { x: 36px; width: parent.width - 48px; height: 38px; text <=> q; edited => { q = self.text; } color: Theme.starlight; font-size: 15px; vertical-alignment: center; single-line: true; }
                 }
                 for g[gi] in groups: VerticalLayout {
-                    visible: g.title != "Team" || Ui.staff;
-                    height: g.title != "Team" || Ui.staff ? self.preferred-height : 0px;
+                    visible: g.items[0].id != "moderation" || Ui.staff;
+                    height: g.items[0].id != "moderation" || Ui.staff ? self.preferred-height : 0px;
                     spacing: 2px;
                     Rectangle {
                         height: 36px;

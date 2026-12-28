@@ -88,7 +88,9 @@ export component OrbitIntro inherits Rectangle {
     property <float> round: k * k * (-4 + k * (22 + k * (-27 + 10 * k)));
     property <float> speed: max(0, k * (-8 + k * (66 + k * (-108 + 50 * k)))) / 2.2;
     // how much of the ring is there; after the landing it runs on: a light goes once around the finished ring
-    property <float> drawn: k < 1 ? max(0, round * 360) : 360 + min(240, (t - fly-at - 2.1) * 300);
+    // It stays 62 degrees behind the star, so the two never touch, and closes just after the landing.
+    property <float> lag: max(0, min(62, round * 360));
+    property <float> drawn: k < 1 ? max(0, round * 360 - lag) : 298 + min(302, (t - fly-at - 2.1) * 300);
     property <angle> at: -41.91deg - round * 360deg;
     property <float> depth: Math.sin(at);
     property <bool> behind: depth < 0;
@@ -121,7 +123,7 @@ export component OrbitIntro inherits Rectangle {
     StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
     // ---- behind the planet
-    Tail { back: true; at: root.at; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
+    Tail { back: true; at: root.at + lag * 1deg; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
     // its light spills out around the edge, like a sun behind a planet
     Rectangle {
         property <float> e: behind ? min(1, speed) * Math.abs(depth) : 0;
@@ -159,7 +161,7 @@ export component OrbitIntro inherits Rectangle {
         background: Math.mod(i, 3) == 0 ? #ffc9f2 : #ffffff;
         opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
     }
-    Tail { back: false; at: root.at; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
+    Tail { back: false; at: root.at + lag * 1deg; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
     if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); }
 
     // ---- the landing: the star flares up once and its light fills the sky, nothing else
@@ -207,7 +209,17 @@ export component OrbitIntro inherits Rectangle {
     }
 }
 
-// The finished logo that never stops: its star keeps circling on the ring, behind the planet and round the front.
+// The logo that never stops: the star circles behind the planet and round the front and pulls the ring along
+// behind it. The ring starts well after the star, so the two never touch.
+component Ribbon inherits Path {
+    in property <bool> back;
+    in property <angle> at;
+    viewbox-width: 360;
+    viewbox-height: 360;
+    commands: Ui.intro-trail(at / 1deg + 70, 205, 21, back);
+    fill: @linear-gradient(70deg, #5a22e0 0%, #9a2cf5 22%, #5b30ff 55%, #a62cf8 85%, #6a34ff 100%);
+}
+
 export component LogoLoop inherits Rectangle {
     in property <length> mark: 104px;
     width: mark;
@@ -222,7 +234,7 @@ export component LogoLoop inherits Rectangle {
     property <float> depth: Math.sin(at);
     property <length> sx: mark * 0.4944 + a * Math.cos(at) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
     property <length> sy: mark / 2 - a * Math.cos(at) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
-    property <length> star: mark * 0.2833 * (1 + 0.36 * (depth + 0.668));
+    property <length> star: mark * 0.2833 * (1 + (Theme.calm ? 0.36 : 0.12) * (depth + 0.668));
     property <float> breath: 0.5 + 0.5 * Math.sin(t * 70deg);
     Rectangle {
         property <length> r: mark * 0.72;
@@ -230,14 +242,14 @@ export component LogoLoop inherits Rectangle {
         background: @radial-gradient(circle, #7c4dff40 0%, #b44cf21a 45%, #7c4dff00 70%);
         opacity: 0.6 + 0.4 * breath;
     }
-    Tail { back: true; at: root.at; speed: Theme.calm ? 0 : 0.62; width: mark; height: mark; }
+    if !Theme.calm: Ribbon { back: true; at: root.at; width: mark; height: mark; }
     if depth < 0: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: t * 40deg; light: 0.8; }
     Rectangle {
         property <length> r: mark * 0.264;
         x: mark * 0.4806 - r; y: mark * 0.4972 - r; width: r * 2; height: r * 2; border-radius: r;
         background: @radial-gradient(circle, #1a1140 0%, #0d0922 100%);
     }
-    Image { width: mark; height: mark; source: Ui.intro-mark(600, Math.round(mark / 1phx)); }
-    Tail { back: false; at: root.at; speed: Theme.calm ? 0 : 0.62; width: mark; height: mark; }
+    Image { width: mark; height: mark; source: Ui.intro-mark(Theme.calm ? 600 : -10, Math.round(mark / 1phx)); }
+    if !Theme.calm: Ribbon { back: false; at: root.at; width: mark; height: mark; }
     if depth >= 0: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: t * 40deg; light: 0.8; }
 }

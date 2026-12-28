@@ -119,7 +119,7 @@ export component ServerSettings inherits Rectangle {
             alignment: start;
             NavServer { }
             Rectangle { height: 6px; }
-            NavHead { text: "Server"; }
+            NavHead { text: @tr("Server"); }
             NavItem { text: @tr("Übersicht"); icon: Icons.info; tint: #5b8cff; on: Ui.ss-tab == "overview"; clicked => { Ui.ss-tab = "overview"; } }
             if Ui.can-manage-server && Ui.server-net: NavItem { text: @tr("Netzwerk"); icon: Icons.globe; tint: #3ddc97; on: Ui.ss-tab == "network"; clicked => { Ui.ss-tab = "network"; } }
             if Ui.can-manage-server: NavItem { text: "AutoMod"; icon: Icons.bolt; tint: #ffb35c; on: Ui.ss-tab == "automod"; clicked => { Ui.ss-tab = "automod"; } }
@@ -129,7 +129,7 @@ export component ServerSettings inherits Rectangle {
             if Ui.can-mod || Ui.can-manage-roles: NavHead { text: @tr("Leute"); }
             if Ui.can-mod || Ui.can-manage-roles: NavItem { text: @tr("Mitglieder"); icon: Icons.friends; tint: #ff8a5c; count: Ui.mod-members.length; on: Ui.ss-tab == "members"; clicked => { Ui.ss-tab = "members"; } }
             if Ui.can-mod: NavItem { text: "Bans"; icon: Icons.block; tint: #ff4d6d; count: Ui.bans.length > 0 ? Ui.bans.length : ""; on: Ui.ss-tab == "bans"; clicked => { Ui.ss-tab = "bans"; } }
-            if Ui.can-audit: NavHead { text: "Moderation"; }
+            if Ui.can-audit: NavHead { text: @tr("Moderation"); }
             if Ui.can-audit: NavItem { text: @tr("Audit-Log"); icon: Icons.doc; tint: #ffc24d; on: Ui.ss-tab == "audit"; clicked => { Ui.ss-tab = "audit"; } }
             if Ui.server-owner: Rectangle { height: 8px; }
             if Ui.server-owner: Rectangle { height: 1px; background: Theme.line; }
@@ -352,7 +352,7 @@ export component ServerSettings inherits Rectangle {
                         alignment: start;
                         HorizontalLayout {
                             alignment: space-between;
-                            Label { text: "Name"; }
+                            Label { text: @tr("Name"); }
                             Btn { width: self.min-width; height: 30px; kind: "ghost"; icon: Icons.eye; text: @tr("Server als diese Rolle ansehen"); clicked => { Ui.set-view-as(Ui.role.id); } }
                         }
                         Rectangle { height: 6px; }
@@ -716,7 +716,7 @@ export component ChannelSettings inherits Rectangle {
                     picked(v) => { Ui.cs-limit = v.to-float(); dirty = true; }
                 }
                 if Ui.cs-voice: Rectangle { height: 18px; }
-                if Ui.cs-voice: Label { text: "Region"; }
+                if Ui.cs-voice: Label { text: @tr("Region"); }
                 if Ui.cs-voice: Rectangle { height: 8px; }
                 if Ui.cs-voice: Select {
                     value: Ui.cs-region == "auto" ? "Automatisch" : Ui.cs-region;

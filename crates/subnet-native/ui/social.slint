@@ -68,9 +68,9 @@ export component ActivityCard inherits Rectangle {
     border-width: 1px;
     border-color: music ? #1db95447 : Theme.orbit.with-alpha(0.32);
     // header
-    Text { x: pad; y: pad; height: 18px; text: music ? @tr("Hört ") + name + @tr(" zu") : @tr("Spielt"); color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+    Text { x: pad; y: pad; height: 18px; text: music ? @tr("Hört {} zu", name) : @tr("Spielt"); color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
     if music: Image { x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; source: @image-url("brands/spotify.svg"); colorize: #1db954; }
-    hd := Text { visible: false; text: music ? @tr("Hört ") + name + @tr(" zu") : @tr("Spielt"); font-size: 12.5px; font-weight: 800; }
+    hd := Text { visible: false; text: music ? @tr("Hört {} zu", name) : @tr("Spielt"); font-size: 12.5px; font-weight: 800; }
     // cover or icon
     Rectangle {
         x: pad; y: pad + 28px; width: art; height: art; border-radius: 10px; clip: true;
@@ -84,7 +84,7 @@ export component ActivityCard inherits Rectangle {
     property <length> tx: pad + art + 14px;
     property <length> tw: root.width - tx - pad;
     Text { x: tx; y: pad + 28px + (timed ? 2px : (art - 40px) / 2); width: tw; text: music ? detail : name; color: Theme.starlight; font-size: compact ? 14px : 15px; font-weight: 800; overflow: elide; }
-    Text { x: tx; y: pad + 28px + (timed ? 23px : (art - 40px) / 2 + 22px); width: tw; text: music ? artist : (@tr("seit ") + time); color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    Text { x: tx; y: pad + 28px + (timed ? 23px : (art - 40px) / 2 + 22px); width: tw; text: music ? artist : @tr("läuft seit {}", time); color: Theme.mist; font-size: 12.5px; overflow: elide; }
     // time line: 0:25 ━━━━━━ 2:00
     if timed: Rectangle {
         x: tx; y: pad + 28px + art - 16px; width: tw; height: 16px;
@@ -174,10 +174,10 @@ export component MemberList inherits Rectangle {
             spacing: 6px;
             padding-bottom: 8px;
             for g in [
-                { p: "online", c: Theme.online, l: "Online" },
+                { p: "online", c: Theme.online, l: @tr("Online") },
                 { p: "busy", c: Theme.busy, l: @tr("Beschäftigt") },
                 { p: "dnd", c: Theme.danger, l: @tr("Nicht stören") },
-                { p: "offline", c: Theme.mist-dim, l: "Offline" },
+                { p: "offline", c: Theme.mist-dim, l: @tr("Offline") },
             ]: Rectangle {
                 property <int> n: g.p == "online" ? Ui.members-online : g.p == "busy" ? Ui.members-busy : g.p == "dnd" ? Ui.members-dnd : Ui.members-offline;
                 height: 26px;

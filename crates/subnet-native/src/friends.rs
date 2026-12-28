@@ -65,9 +65,9 @@ pub fn put_dot(it: &mut FriendItem, code: &str, name: &str) {
     let (dot, label) = match code {
         "busy" => ("busy", tr("Beschäftigt")),
         "dnd" => ("dnd", tr("Nicht stören")),
-        "offline" => ("offline", "Offline"),
+        "offline" => ("offline", tr("Offline")),
         "custom" => ("custom", if name.is_empty() { tr("Eigener Status") } else { name }),
-        _ => ("online", "Online"),
+        _ => ("online", tr("Online")),
     };
     it.presence = dot.into();
     it.presence_label = label.into();
@@ -155,7 +155,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         accent: view::color(if f.accent.is_empty() { "#6f63d9" } else { &f.accent }),
         bio: f.bio.clone().into(),
         presence: "offline".into(),
-        presence_label: "Offline".into(),
+        presence_label: tr("Offline").into(),
         state: f.state.clone().into(),
         days: f.days() as i32,
         since: crate::member_since(f.since).into(),
@@ -189,7 +189,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
     }
     if f.test {
         it.presence = "online".into();
-        it.presence_label = "Online".into();
+        it.presence_label = tr("Online").into();
         it.status = tr("Zum Testen da").into();
         let now = subnet_core::account::now_secs();
         let (song, artist) = TEST_SONGS[((now / SONG_SECS) as usize) % TEST_SONGS.len()];

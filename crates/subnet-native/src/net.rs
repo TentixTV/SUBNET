@@ -51,7 +51,7 @@ pub(crate) fn call_within(secs: u64, method: &str, path: &str, token: Option<&st
     // an older server answers a path it does not know with an empty 404
     let v: Value = serde_json::from_str(&text).or_else(|e| if status == 404 { Ok(json!({})) } else { Err(e) }).map_err(|_| NetError::Offline)?;
     if status >= 400 {
-        return Err(NetError::Said(status, v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()));
+        return Err(NetError::Said(status, refusal(&v)));
     }
     Ok(v)
 }
@@ -289,6 +289,11 @@ pub(crate) fn upload_to(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, 
     upload(token, path, bytes)
 }
 
+/// Why the server said no, in the chosen language.
+fn refusal(v: &Value) -> String {
+    crate::lang::say(v["error"].as_str().unwrap_or("Das hat nicht geklappt."))
+}
+
 /// A big upload such as a video, with time for a slow line.
 pub(crate) fn big_put(token: &str, path: &str, bytes: &[u8]) -> Result<(), NetError> {
     let a: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(900))).http_status_as_error(false).build().into();
@@ -302,7 +307,7 @@ pub(crate) fn big_put(token: &str, path: &str, bytes: &[u8]) -> Result<(), NetEr
         return Ok(());
     }
     let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
-    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()))
+    Err(NetError::Said(res.status().as_u16(), refusal(&v)))
 }
 
 /// A big download for the team, such as a video to a bug report.
@@ -336,7 +341,7 @@ fn upload(token: &str, path: &str, bytes: Vec<u8>) -> Result<i64, NetError> {
     if ok {
         return Ok(v["v"].as_i64().unwrap_or(0));
     }
-    Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()))
+    Err(NetError::Said(res.status().as_u16(), refusal(&v)))
 }
 
 pub struct Uplink {
@@ -681,7 +686,7 @@ pub(crate) fn put_json(token: &str, path: &str, bytes: &[u8]) -> Result<Value, N
         .map_err(|_| NetError::Offline)?;
     let ok = res.status().is_success();
     let v: Value = res.body_mut().read_to_string().ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
-    if ok { Ok(v) } else { Err(NetError::Said(res.status().as_u16(), v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string())) }
+    if ok { Ok(v) } else { Err(NetError::Said(res.status().as_u16(), refusal(&v))) }
 }
 
 /// Letters and digits stay, everything else is written as %XX, for a value in an address.

@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Enregistré"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  Second compte"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Compte principal"
+
+msgid "Angemeldet"
+msgstr "Connecté"
+
+msgid "Wechseln"
+msgstr "Changer"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Verrouillé sans Fiber"
+
+msgid "Konten"
+msgstr "Comptes"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Passe en un clic d'un compte à l'autre parmi ceux déjà connectés sur ce PC. Avec Fiber, tu as en plus un second compte qui partage ton solde."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Ton Fiber a expiré, le second compte est donc verrouillé. Reprends Fiber ou fusionne les deux comptes : serveurs, amis, messages et inventaire iront dans le compte principal."
+
+msgid "Fiber holen"
+msgstr "Prendre Fiber"
+
+msgid "Zusammenführen"
+msgstr "Fusionner"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "Ajouter un second compte"
+
+msgid "Neues Zweitkonto"
+msgstr "Nouveau second compte"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Nom d'utilisateur (3 caractères minimum)"
+
+msgid "Anzeigename"
+msgstr "Nom affiché"
+
+msgid "Passwort"
+msgstr "Mot de passe"
+
+msgid "Abbrechen"
+msgstr "Annuler"
+
+msgid "Wird erstellt …"
+msgstr "Création …"
+
+msgid "Erstellen und wechseln"
+msgstr "Créer et changer"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "Un compte appartient à une seule personne. Partager ou céder un compte, ou t'envoyer du solde à toi-même, est interdit."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Ajouter un autre compte"
+
+msgid "Tage"
+msgstr "Jours"
+
+msgid "Minuten"
+msgstr "Minutes"
+
+msgid "Stunden"
+msgstr "Heures"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Mois"
+
+msgid "Gesperrt"
+msgstr "Bloqué"
+
+msgid "Stumm"
+msgstr "Muet"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " avertissements"
+
+msgid "Kleiner Schwimmer"
+msgstr "Petit nageur"
+
+msgid "1 Monat"
+msgstr "1 mois"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Légende Bug Hunter"
+
+msgid "Verifizierter Server"
+msgstr "Serveur vérifié"
+
+msgid "Partner-Server"
+msgstr "Serveur partenaire"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Muet "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplinks"
+
+msgid "SUBNET-ID"
+msgstr "ID SUBNET"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Telefon"
+msgstr "Téléphone"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Solde"
+
+msgid "Zahlungsarten"
+msgstr "Moyens de paiement"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Profil"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Pour toujours"
+
+msgid "7 Tage"
+msgstr "7 jours"
+
+msgid "30 Tage"
+msgstr "30 jours"
+
+msgid "90 Tage"
+msgstr "90 jours"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Rendre muet"
+
+msgid "1 Stunde"
+msgstr "1 heure"
+
+msgid "6 Stunden"
+msgstr "6 heures"
+
+msgid "24 Stunden"
+msgstr "24 heures"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Définitif"
+
+msgid "1 Tag"
+msgstr "1 jour"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Avertissements"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Retirer la photo de profil"
+
+msgid "Banner entfernen"
+msgstr "Retirer la bannière"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Modifier"
+
+msgid "Über mich"
+msgstr "À propos de moi"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Couleur du profil"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "Solde SUBNET"
+
+msgid "Vom SUBNET-Team"
+msgstr "De l'équipe SUBNET"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Enregistrer"
+
+msgid "Abzeichen"
+msgstr "Badges"
+
+msgid "Data Distributor Legende"
+msgstr "Légende Data Distributor"
+
+msgid "Data Distributor Ikone"
+msgstr "Icône Data Distributor"
+
+msgid "Vergeben"
+msgstr "Attribuer"
+
+msgid "Entfernen"
+msgstr "Retirer"
+
+msgid "3 Monate"
+msgstr "3 mois"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 mois"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Uplinks Lifetime"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "Tous"
+
+msgid "Keine"
+msgstr "Aucun"
+
+msgid " vergeben"
+msgstr " attribués"
+
+msgid "Anzahl"
+msgstr "Nombre"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Copier"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Rang"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Idées"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " idées acceptées"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Nom d'utilisateur"
+
+msgid "Umbenennen"
+msgstr "Renommer"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "Double authentification"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "Nouveau mot de passe"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "Copier l'ID"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "Tous les comptes"
+
+msgid "Nutzer prüfen"
+msgstr "Vérifier les utilisateurs"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Chargement …"
+
+msgid "Aktualisieren"
+msgstr "Actualiser"
+
+msgid " Konto"
+msgstr " compte"
+
+msgid " Konten"
+msgstr " comptes"
+
+msgid "Übersicht"
+msgstr "Aperçu"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Page "
+
+msgid " von "
+msgstr " sur "
+
+msgid "Noch keine Einträge."
+msgstr "Rien pour l'instant."
+
+msgid "Konto anlegen"
+msgstr "Créer un compte"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Choisir une photo de profil"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Choisir une bannière"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Vérifié"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Refuser"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "ID du serveur"
+
+msgid "Suchen"
+msgstr "Rechercher"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Terminé"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Idée"
+
+msgid "Angenommen"
+msgstr "Accepté"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Accepter"
+
+msgid "Löschen"
+msgstr "Supprimer"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Avis et bugs"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Joindre un fichier"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "Le serveur SUBNET n'est pas joignable pour le moment."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Confirmé"
+
+msgid "Offen"
+msgstr "Ouvert"
+
+msgid "Geschenke verschicken"
+msgstr "Envoyer des cadeaux"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Automatique"
+
+msgid " Monate"
+msgstr " mois"
+
+msgid "An"
+msgstr "Activé"
+
+msgid "Ein Konto"
+msgstr "Un compte"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "Contenu"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Autres"
+
+msgid "Bild"
+msgstr "Image"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Message"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Partager"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Envoi …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Envoyer"
+
+msgid "Vorschau"
+msgstr "Aperçu"
+
+msgid "Ohne Namen"
+msgstr "Sans nom"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Codes à partager"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x utilisable"
+
+msgid "Gültig"
+msgstr "Valable"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  jusqu'au "
+
+msgid "Ausgeschaltet"
+msgstr "Désactivé"
+
+msgid "Abgelaufen"
+msgstr "Expiré"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " utilisés"
+
+msgid "Aus"
+msgstr "Désactivé"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Signalements"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Boîte de réception"
+
+msgid "Für dich"
+msgstr "Pour toi"
+
+msgid "Ungelesen"
+msgstr "Non lus"
+
+msgid "Erwähnungen"
+msgstr "Mentions"
+
+msgid "Keine Erwähnungen"
+msgstr "Aucune mention"
+
+msgid "Alles erledigt"
+msgstr "Tout est à jour"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "Si quelqu'un te mentionne avec @, ça arrive ici."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Les demandes d'ami, les mentions et les messages de l'équipe SUBNET arrivent ici."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Outils de développement"
+
+msgid "Datenordner"
+msgstr "Dossier de données"
+
+msgid "Intro abspielen"
+msgstr "Lire l'intro"
+
+msgid "Ton testen"
+msgstr "Tester le son"
+
+msgid "Animationen ansehen"
+msgstr "Voir les animations"
+
+msgid "Geschenke"
+msgstr "Cadeaux"
+
+msgid "Verwarnung"
+msgstr "Avertissement"
+
+msgid "Rubbellos"
+msgstr "Ticket à gratter"
+
+msgid "Paket"
+msgstr "Pack"
+
+msgid "Team-Angebot"
+msgstr "Offre de l'équipe"
+
+msgid "Bann"
+msgstr "Bannissement"
+
+msgid "Einführungsfilm"
+msgstr "Film d'introduction"
+
+msgid "Rundgang"
+msgstr "Visite guidée"
+
+msgid "Einstellungen"
+msgstr "Paramètres"
+
+msgid "Status-Studio"
+msgstr "Studio de statut"
+
+msgid "Entdecken"
+msgstr "Découvrir"
+
+msgid "Nachrichtenanfragen"
+msgstr "Demandes de message"
+
+msgid "Fiber-Startseite"
+msgstr "Page Fiber"
+
+msgid "Finde deinen Teampartner"
+msgstr "Trouve ton coéquipier"
+
+msgid "Freunde"
+msgstr "Amis"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " est prête. Clique pour redémarrer."
+
+msgid "Profil ansehen"
+msgstr "Voir le profil"
+
+msgid "Nachricht schreiben"
+msgstr "Écrire un message"
+
+msgid "SUBNET-ID kopieren"
+msgstr "Copier l'ID SUBNET"
+
+msgid "Willkommen zurück"
+msgstr "Content de te revoir"
+
+msgid "Konto erstellen"
+msgstr "Créer un compte"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "Connecte-toi avec ton compte SUBNET."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Ton compte est sur le serveur SUBNET, ton mot de passe seulement sous forme de hachage sécurisé."
+
+msgid "Gespeicherte Konten"
+msgstr "Comptes enregistrés"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "Ou connecte-toi avec un autre compte :"
+
+msgid "z. B. nova"
+msgstr "p. ex. nova"
+
+msgid "So sehen dich andere"
+msgstr "C'est ainsi que les autres te voient"
+
+msgid "E-Mail-Adresse"
+msgstr "Adresse e-mail"
+
+msgid "Telefonnummer"
+msgstr "Numéro de téléphone"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "8 caractères minimum"
+
+msgid "Passwort wiederholen"
+msgstr "Répéter le mot de passe"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Code de ton appli d'authentification"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 chiffres ou code de secours"
+
+msgid "Angemeldet bleiben"
+msgstr "Rester connecté"
+
+msgid "Einen Moment …"
+msgstr "Un instant …"
+
+msgid "Anmelden"
+msgstr "Se connecter"
+
+msgid "Schon ein Konto?"
+msgstr "Déjà un compte ?"
+
+msgid "Neu hier?"
+msgstr "Nouveau ici ?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Indique ton adresse e-mail."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Indique ton numéro de téléphone."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Les mots de passe ne correspondent pas."
+
+msgid "Profilbild ändern"
+msgstr "Modifier la photo de profil"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Envoie une image, reprends-en une ancienne ou choisis un GIF."
+
+msgid "Bild hochladen"
+msgstr "Envoyer une image"
+
+msgid "Zuletzt benutzt"
+msgstr "Utilisées récemment"
+
+msgid "GIF als Profilbild"
+msgstr "GIF comme photo de profil"
+
+msgid "GIFs durchsuchen"
+msgstr "Parcourir les GIF"
+
+msgid "Vorschläge:"
+msgstr "Suggestions :"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Cherche un mot en haut ou touche une suggestion."
+
+msgid "Wird übernommen …"
+msgstr "Application …"
+
+msgid "Abzeichen von "
+msgstr "Badges de "
+
+msgid " Abzeichen"
+msgstr " badges"
+
+msgid ", fahr über eines für mehr."
+msgstr ", passe sur l'un d'eux pour en savoir plus."
+
+msgid "Nur einmal vergeben"
+msgstr "Attribué une seule fois"
+
+msgid "Gehört"
+msgstr "À toi"
+
+msgid "SOFORT"
+msgstr "TOUT DE SUITE"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  SOLDE"
+
+msgid "GUTHABEN"
+msgstr "SOLDE"
+
+msgid "Kontonummer"
+msgstr "Numéro de compte"
+
+msgid "Inhaber"
+msgstr "Titulaire"
+
+msgid "Karte"
+msgstr "Carte"
+
+msgid "Bankkonto"
+msgstr "Compte bancaire"
+
+msgid "INHABER"
+msgstr "TITULAIRE"
+
+msgid "DEIN NAME"
+msgstr "TON NOM"
+
+msgid "GÜLTIG BIS"
+msgstr "EXPIRE FIN"
+
+msgid "MM/JJ"
+msgstr "MM/AA"
+
+msgid "Name auf der Karte"
+msgstr "Nom sur la carte"
+
+msgid "Max Mustermann"
+msgstr "Jean Dupont"
+
+msgid "Kartennummer"
+msgstr "Numéro de carte"
+
+msgid "Gültig bis"
+msgstr "Expire fin"
+
+msgid "Prüfnummer"
+msgstr "Cryptogramme"
+
+msgid "4 Ziffern"
+msgstr "4 chiffres"
+
+msgid "3 Ziffern"
+msgstr "3 chiffres"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "E-mail de ton compte PayPal"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "Au premier paiement, tu te connectes à PayPal. SUBNET ne voit jamais ton mot de passe PayPal."
+
+msgid "Kontoinhaber"
+msgstr "Titulaire du compte"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "Le cryptogramme est seulement vérifié, jamais enregistré."
+
+msgid "Code einlösen"
+msgstr "Utiliser un code"
+
+msgid "Zu Fiber"
+msgstr "Vers Fiber"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Avec ton solde, tu paies Fiber et les Uplinks. Tu obtiens du solde avec des codes cadeaux ou en rechargeant. Le numéro sur la carte est ton ID SUBNET."
+
+msgid "An Freunde senden"
+msgstr "Envoyer à des amis"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "Tu peux donner du solde à tes amis, par exemple ce que tu as gagné avec les missions. L'envoi se fait dans le chat direct avec l'icône du portefeuille en haut à droite."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Compte confirmé, 18 ans et plus"
+
+msgid "Bestätigt."
+msgstr "Confirmé."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "Ton ami et toi devez tous les deux prouver votre majorité avec une vérification d'âge."
+
+msgid "Bestätigen"
+msgstr "Confirmer"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "La vérification d'âge arrive avec la mise à jour réseau."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Amis depuis trois mois"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Valable pour chaque ami séparément. Dans le chat, tu vois si vous êtes amis depuis assez longtemps."
+
+msgid "Keine Auszahlung"
+msgstr "Aucun versement"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "Le solde reste du solde pour SUBNET. Il ne peut pas être versé sur un compte bancaire ni en espèces, même après un envoi."
+
+msgid "Nicht an dich selbst"
+msgstr "Pas à toi-même"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "Envoyer à tes propres seconds comptes et partager des comptes est interdit. Plus d'infos dans les conditions du portefeuille."
+
+msgid "Guthaben aufladen"
+msgstr "Recharger le solde"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "Tu paies chez le prestataire que tu ajoutes plus bas. SUBNET ne voit aucun numéro de carte."
+
+msgid "Weiter zur Zahlung"
+msgstr "Continuer vers le paiement"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Ajoute d'abord un moyen de paiement."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Carte, PayPal ou compte bancaire. Seuls le type, le titulaire, les quatre derniers chiffres et la date d'expiration sont enregistrés. Les achats ne sont pas encore possibles, ils arrivent avec le lancement des paiements."
+
+msgid "Standard"
+msgstr "Par défaut"
+
+msgid "Als Standard"
+msgstr "Par défaut"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "Aucun moyen de paiement."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Ajouter un moyen de paiement"
+
+msgid "Transaktionen"
+msgstr "Transactions"
+
+msgid "Noch keine Buchungen."
+msgstr "Aucune opération."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Codes cadeaux pour du solde, Fiber, des Uplinks ou des articles de la boutique. Certains codes ne valent que pour ton ID SUBNET "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", d'autres peuvent être utilisés par tout le monde."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "Tu as reçu un code ?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 caractères, comme XXXX-XXXX-XXXX-XXXX."
+
+msgid "Einlösen"
+msgstr "Utiliser"
+
+msgid "Deine Geschenke"
+msgstr "Tes cadeaux"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "Ce que l'équipe SUBNET t'offre : des codes pour SUBNET, des jeux et des boutiques. Les codes d'autres marques n'apparaissent que si tu les dévoiles."
+
+msgid "Wird geladen …"
+msgstr "Chargement …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "Le serveur SUBNET n'est pas joignable pour le moment. Tes cadeaux sont en sécurité et apparaîtront plus tard."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "Aucun cadeau pour l'instant. Si quelqu'un t'envoie quelque chose, ce sera ici."
+
+msgid "Nur Fiber"
+msgstr "Fiber uniquement"
+
+msgid "Auf deiner Wunschliste"
+msgstr "Dans ta liste de souhaits"
+
+msgid "Bald im Shop"
+msgstr "Bientôt en boutique"
+
+msgid "Gehört dir"
+msgstr "À toi"
+
+msgid "Kaufen"
+msgstr "Acheter"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Cadres, effets et couleurs de nom pour ton profil. C'est purement visuel, rien ne te rend plus fort."
+
+msgid "Guthaben: "
+msgstr "Solde : "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Réduction Fiber active : 20 %"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "20 % moins cher avec Fiber"
+
+msgid "Profilrahmen"
+msgstr "Cadres de profil"
+
+msgid "Profileffekte"
+msgstr "Effets de profil"
+
+msgid "Namensfarben"
+msgstr "Couleurs de nom"
+
+msgid "Pakete"
+msgstr "Packs"
+
+msgid "Aufgaben"
+msgstr "Missions"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "De petites missions autour de ton profil. Chacune donne une récompense pour ton inventaire."
+
+msgid "Offen und erledigt"
+msgstr "En cours et terminées"
+
+msgid "  Belohnung: "
+msgstr "  Récompense : "
+
+msgid "Abgeholt"
+msgstr "Récupérée"
+
+msgid "Abholen"
+msgstr "Récupérer"
+
+msgid "im Monat"
+msgstr "par mois"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Photos de profil et bannières animées"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Styles de nom avec effets"
+
+msgid "Mehr eigene Emojis"
+msgstr "Plus d'emojis perso"
+
+msgid "Ein Zweitkonto"
+msgstr "Un second compte"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Lumière de bannière sur ton profil"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "Badge qui grandit chaque mois"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "Le badge Classic qui grandit avec toi"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "Soutiens SUBNET à petit prix"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "Passe à Fiber quand tu veux"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "Ton badge Uplink en 13 niveaux"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Chaque mois apporte le niveau suivant"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Les Uplinks à lier arrivent bientôt"
+
+msgid "Für immer aktiv"
+msgstr "Actif pour toujours"
+
+msgid "Aktiv"
+msgstr "Actif"
+
+msgid "Nicht aktiv"
+msgstr "Inactif"
+
+msgid "Läuft nie ab"
+msgstr "N'expire jamais"
+
+msgid "Läuft bis "
+msgstr "Jusqu'au "
+
+msgid "Noch nicht dabei"
+msgstr "Pas encore inclus"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "Si tu paies avec ton solde, rien ne se renouvelle tout seul."
+
+msgid "1 Monat gesammelt"
+msgstr "1 mois cumulé"
+
+msgid " Monate gesammelt"
+msgstr " mois cumulés"
+
+msgid "Um 1 Monat verlängern"
+msgstr "Prolonger d'un mois"
+
+msgid "Mit Guthaben holen"
+msgstr "Prendre avec le solde"
+
+msgid "Deine Abonnements"
+msgstr "Tes abonnements"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "Merci de soutenir SUBNET. Pippa est ravie."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "Pas encore d'abonnement. Avec Fiber, tu as plus d'emojis perso, un second compte et un badge qui grandit avec toi."
+
+msgid " Mon."
+msgstr " mois"
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "par mois, ou 79,90 € par an"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "L'abonnement fait grandir ton badge Uplink. Les Uplinks pour lier des serveurs arrivent bientôt."
+
+msgid "im Monat pro Uplink"
+msgstr "par mois et par Uplink"
+
+msgid "Verwalten"
+msgstr "Gérer"
+
+msgid "Kündigen"
+msgstr "Résilier"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Un abonnement ne dure que tant que tu le paies. Avec le solde, il n'y a pas de renouvellement automatique."
+
+msgid "Bedingungen"
+msgstr "Conditions"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Conditions d'abonnement, rétractation et prix."
+
+msgid "Ansehen"
+msgstr "Voir"
+
+msgid "Stand "
+msgstr "Version du "
+
+msgid " Abschnitte"
+msgstr " sections"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Brouillon, la vérification juridique suivra"
+
+msgid "Sei respektvoll"
+msgstr "Sois respectueux"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Débattre c'est bien, les attaques personnelles non. Pas d'insultes, pas de haine, pas de discrimination."
+
+msgid "Keine Belästigung"
+msgstr "Pas de harcèlement"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "Ne menace, ne traque et ne poursuis personne, même avec d'autres comptes ou serveurs."
+
+msgid "Privates bleibt privat"
+msgstr "Le privé reste privé"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "Ne partage pas les adresses, numéros, photos ou chats des autres sans permission. Ne te fais pas passer pour quelqu'un d'autre."
+
+msgid "Nichts Illegales"
+msgstr "Rien d'illégal"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "Pas de contenu interdit ou dangereux. Les contenus sexuels avec des mineurs sont signalés aux autorités."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "Pas de spam, pas d'arnaque"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "Pas d'hameçonnage, de faux concours ni de logiciels malveillants. L'équipe SUBNET ne demande jamais ton mot de passe."
+
+msgid "Eigenes teilen"
+msgstr "Partage tes créations"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Partage seulement ce que tu as le droit de partager et ne fais pas passer le travail des autres pour le tien."
+
+msgid "Spiel fair"
+msgstr "Joue franc jeu"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "Pas de bots, pas d'abus de bugs, pas de vente de comptes ou de codes. Signale plutôt les bugs et deviens Bug Hunter."
+
+msgid "Server fair führen"
+msgstr "Gère ton serveur avec justice"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Qui gère un serveur veille à la bonne ambiance. Tes propres règles peuvent compléter les nôtres, jamais les affaiblir."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "Un endroit où tout le monde se sent bien"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Voici ce à quoi nous veillons, ce qui se passe en cas d'infraction et les documents associés."
+
+msgid "8 Regeln"
+msgstr "8 règles"
+
+msgid "5 Stufen Kontostatus"
+msgstr "5 niveaux d'état du compte"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "Tous les documents à lire"
+
+msgid "Community-Richtlinien"
+msgstr "Règles de la communauté"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "Elles valent partout dans SUBNET : serveurs, salons, messages privés, profils et noms."
+
+msgid "Was bei Verstößen passiert"
+msgstr "Ce qui se passe en cas d'infraction"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "Chaque compte a un état à cinq niveaux. Les avertissements le font baisser, les avertissements levés le font remonter. Tu vois le tien dans Mon compte."
+
+msgid "Alles in Ordnung"
+msgstr "Tout va bien"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "Aucun avertissement. C'est l'idéal."
+
+msgid "Eingeschränkt"
+msgstr "Limité"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "Un avertissement léger. Un rappel à faire plus attention."
+
+msgid "Sehr eingeschränkt"
+msgstr "Très limité"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Plusieurs avertissements ou un grave. L'équipe peut te rendre muet."
+
+msgid "Gefährdet"
+msgstr "En danger"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "Encore une infraction et le compte peut être bloqué."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "Le compte ne peut plus se connecter. En cas de faute grave, cela peut être immédiat."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "Nous te disons toujours pourquoi. Signale un problème par clic droit sur un message, et si quelqu'un est en danger, appelle tout de suite le 112."
+
+msgid "Dokumente"
+msgstr "Documents"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "Les textes complets à lire. Clique sur un document pour l'ouvrir en bas."
+
+msgid "Bald"
+msgstr "Bientôt"
+
+msgid "Kommt bald"
+msgstr "Arrive bientôt"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "Ce document est en cours de finalisation et paraîtra avec une prochaine mise à jour."
+
+msgid "Du"
+msgstr "Toi"
+
+msgid "Klingelt bei "
+msgstr "Appel de "
+
+msgid "Verbinde …"
+msgstr "Connexion …"
+
+msgid "Videoanruf …"
+msgstr "Appel vidéo …"
+
+msgid "Ruft dich an …"
+msgstr "T'appelle …"
+
+msgid "Im Anruf mit "
+msgstr "En appel avec "
+
+msgid "Ruft "
+msgstr "Appelle "
+
+msgid "Sticker"
+msgstr "Stickers"
+
+msgid "Favoriten"
+msgstr "Favoris"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Parcourir tous les GIF"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "Pas encore de favoris. Passe sur un GIF dans le chat ou la recherche et touche le cœur."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Écris en haut ce que tu cherches."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "Le pack de stickers SUBNET, gratuit pour tous"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Clique sur un sticker pour l'envoyer."
+
+msgid "Finde das passende Emoji"
+msgstr "Trouve l'emoji parfait"
+
+msgid "Kein Emoji gefunden."
+msgstr "Aucun emoji trouvé."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Un clic droit sur un emoji le range ici."
+
+msgid "Favorit"
+msgstr "Favori"
+
+msgid "Favorisieren"
+msgstr "Mettre en favori"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "Tu as envoyé un cadeau"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " t'a envoyé un cadeau"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "En attente d'être ouvert."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Repris. Le solde est de nouveau à toi."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Utilisé. Profites-en bien !"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "Ce cadeau n'est plus là."
+
+msgid "Selbst einlösen"
+msgstr "L'utiliser moi-même"
+
+msgid "Zurücknehmen"
+msgstr "Reprendre"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " a épinglé un message ici : "
+
+msgid "Chat"
+msgstr "chat"
+
+msgid "Kanal"
+msgstr "Salon"
+
+msgid " angepinnt.  "
+msgstr " .  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "Afficher tous les messages épinglés."
+
+msgid "(bearbeitet)"
+msgstr "(modifié)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Échap pour annuler, Entrée pour enregistrer"
+
+msgid "Sprachanruf starten"
+msgstr "Démarrer un appel vocal"
+
+msgid "Videoanruf starten"
+msgstr "Démarrer un appel vidéo"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Messages épinglés"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Ajouter des amis au groupe"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Ajouter des amis au chat"
+
+msgid " Mitglieder"
+msgstr " membres"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "Chiffré de bout en bout"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Enregistré seulement sur ton appareil"
+
+msgid "Willkommen in #"
+msgstr "Bienvenue dans #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Bienvenue dans le groupe avec "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". Vous êtes "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr " ici, et avec le plus en haut tu ajoutes d'autres amis."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "C'est le début de ton chat direct avec "
+
+msgid ". Ihr seid seit "
+msgstr ". Vous êtes amis depuis "
+
+msgid " Tagen befreundet."
+msgstr " jours."
+
+msgid "Das ist der Anfang von #"
+msgstr "C'est le début de #"
+
+msgid " auf "
+msgstr " sur "
+
+msgid "Reaktion hinzufügen"
+msgstr "Ajouter une réaction"
+
+msgid "Antworten"
+msgstr "Répondre"
+
+msgid "Weiterleiten"
+msgstr "Transférer"
+
+msgid "Nachricht bearbeiten"
+msgstr "Modifier le message"
+
+msgid "Text kopieren"
+msgstr "Copier le texte"
+
+msgid "Text auswählen"
+msgstr "Sélectionner le texte"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Désépingler"
+
+msgid "Nachricht anpinnen"
+msgstr "Épingler le message"
+
+msgid "Lesezeichen entfernen"
+msgstr "Retirer le marque-page"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "Marquer le message"
+
+msgid "Erinnerung erstellen"
+msgstr "Créer un rappel"
+
+msgid "In 20 Minuten"
+msgstr "Dans 20 minutes"
+
+msgid "In 1 Stunde"
+msgstr "Dans 1 heure"
+
+msgid "In 3 Stunden"
+msgstr "Dans 3 heures"
+
+msgid "Morgen"
+msgstr "Demain"
+
+msgid "Als ungelesen markieren"
+msgstr "Marquer comme non lu"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Copier le lien du message"
+
+msgid "Nachricht vorlesen"
+msgstr "Lire le message à voix haute"
+
+msgid "Nachricht melden"
+msgstr "Signaler le message"
+
+msgid "Nachricht löschen"
+msgstr "Supprimer le message"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Copier l'ID du message"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Rien n'est épinglé ici pour l'instant."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Clic droit sur un message puis Épingler le message, et il arrive ici."
+
+msgid "Antwort an "
+msgstr "Réponse à "
+
+msgid " schreibt …"
+msgstr " écrit …"
+
+msgid "Nachricht an @"
+msgstr "Message à @"
+
+msgid "Nachricht an #"
+msgstr "Message dans #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Désactiver la saisie discrète"
+
+msgid "Leise tippen einschalten"
+msgstr "Activer la saisie discrète"
+
+msgid "Ein Geschenk senden"
+msgstr "Envoyer un cadeau"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Tu y es. La voix passera chiffrée de bout en bout par les serveurs SUBNET dès que la mise à jour réseau sera là. En attendant, tu peux essayer ici le micro, le filtre de bruit et le soundboard."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Rejoins le salon pour parler avec les autres. En bas à gauche, tu verras la connexion, la durée et le soundboard."
+
+msgid "Mikrofon an"
+msgstr "Micro activé"
+
+msgid "Ton an"
+msgstr "Son activé"
+
+msgid "Ton aus"
+msgstr "Son coupé"
+
+msgid "Beitreten"
+msgstr "Rejoindre"
+
+msgid "Verlassen"
+msgstr "Quitter"
+
+msgid "Fiber Classic holen"
+msgstr "Prendre Fiber Classic"
+
+msgid "Fiber Lifetime holen"
+msgstr "Prendre Fiber Lifetime"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Paie une fois, Fiber pour toujours. Avec son propre badge."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "Tu reçois le premier badge tout de suite."
+
+msgid "Laufzeit"
+msgstr "Durée"
+
+msgid "1 Jahr"
+msgstr "1 an"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Une fois par an, deux mois économisés"
+
+msgid "SPARE 17 %"
+msgstr "ÉCONOMISE 17 %"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Paie une fois, ne renouvelle plus jamais. Avec 4 Uplinks permanents, 250 emojis et 25 € de solde."
+
+msgid "FÜR IMMER"
+msgstr "POUR TOUJOURS"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Mensuel, résiliable à tout moment"
+
+msgid "Bezahlen mit"
+msgstr "Payer avec"
+
+msgid "SUBNET Guthaben"
+msgstr "Solde SUBNET"
+
+msgid "Verfügbar: "
+msgstr "Disponible : "
+
+msgid "Kreditkarte"
+msgstr "Carte de crédit"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Payer chez le prestataire"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Ajouter un nouveau moyen de paiement"
+
+msgid "Heute fällig"
+msgstr "À payer aujourd'hui"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "Renouvellement automatique jusqu'à la résiliation. Tu peux résilier à tout moment pour la fin de la période dans Abonnements. Les conditions d'abonnement s'appliquent."
+
+msgid "Jetzt kaufen, "
+msgstr "Acheter, "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "Tu veux vraiment supprimer ce message ?"
+
+msgid "Geschenk"
+msgstr "Cadeau"
+
+msgid "Tipp"
+msgstr "Astuce"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Garde la touche Maj enfoncée en cliquant sur Supprimer le message, et SUBNET le supprime sans demander."
+
+msgid "s Server"
+msgstr " (serveur)"
+
+msgid "Deinen Server erstellen"
+msgstr "Créer ton serveur"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Ton serveur est l'endroit où tu passes du temps avec tes proches. Il est sur ton appareil, aucun serveur étranger ne lit."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Partir d'un modèle"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "Tu as déjà une invitation ?"
+
+msgid "Einem Server beitreten"
+msgstr "Rejoindre un serveur"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Saisis une invitation ci-dessous pour rejoindre un serveur existant."
+
+msgid "Einladung *"
+msgstr "Invitation *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Les invitations ressemblent à ça"
+
+msgid "Du hast keine Einladung?"
+msgstr "Tu n'as pas d'invitation ?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "Regarde les communautés publiques dans « Découvrir »."
+
+msgid "Zurück"
+msgstr "Retour"
+
+msgid "Server beitreten"
+msgstr "Rejoindre le serveur"
+
+msgid "Server bearbeiten"
+msgstr "Modifier le serveur"
+
+msgid "Eigenen Server erstellen"
+msgstr "Créer son propre serveur"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Donne un nom et une image à ton serveur. Tu pourras changer les deux plus tard."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP ou GIF jusqu'à 10 Mo."
+
+msgid "Bild entfernen"
+msgstr "Retirer l'image"
+
+msgid "Servername"
+msgstr "Nom du serveur"
+
+msgid "Farbe"
+msgstr "Couleur"
+
+msgid "Erstellen"
+msgstr "Créer"
+
+msgid "“ löschen"
+msgstr "“ : supprimer"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "Tous les salons et messages de ce serveur seront supprimés de ton appareil. C'est irréversible."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Saisis le nom du serveur pour confirmer"
+
+msgid "Server löschen"
+msgstr "Supprimer le serveur"
+
+msgid "Kanal erstellen"
+msgstr "Créer un salon"
+
+msgid "Kanaltyp"
+msgstr "Type de salon"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Écris des messages, envoie des images, GIF, stickers et emojis"
+
+msgid "Sprache"
+msgstr "Voix"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Parle avec tes amis, avec le son, la vidéo et l'écran"
+
+msgid "Kanalname"
+msgstr "Nom du salon"
+
+msgid "neuer-kanal"
+msgstr "nouveau-salon"
+
+msgid "Privater Kanal"
+msgstr "Salon privé"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Seuls les rôles et membres que tu autorises dans les paramètres du salon voient ce salon."
+
+msgid "Kategorie erstellen"
+msgstr "Créer une catégorie"
+
+msgid "Kategoriename"
+msgstr "Nom de la catégorie"
+
+msgid "Neue Kategorie"
+msgstr "Nouvelle catégorie"
+
+msgid "Private Kategorie"
+msgstr "Catégorie privée"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Seuls les rôles et membres que tu autorises voient une catégorie privée. Tous ses salons deviennent aussi privés."
+
+msgid "Wohin willst du?"
+msgstr "Où veux-tu aller ?"
+
+msgid "Nichts gefunden."
+msgstr "Rien trouvé."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "Ce lien est dangereux"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Attention à ce lien"
+
+msgid "Ziel:"
+msgstr "Destination :"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET vérifie les liens uniquement sur ton appareil. Ne saisis jamais de mots de passe ou de codes sur ce genre de page."
+
+msgid "Nicht öffnen"
+msgstr "Ne pas ouvrir"
+
+msgid "Trotzdem öffnen"
+msgstr "Ouvrir quand même"
+
+msgid "Als gelesen markieren"
+msgstr "Marquer comme lu"
+
+msgid "Lösen"
+msgstr "Détacher"
+
+msgid "Anpinnen"
+msgstr "Épingler"
+
+msgid "Anruf starten"
+msgstr "Appeler"
+
+msgid "Notiz hinzufügen"
+msgstr "Ajouter une note"
+
+msgid "Nur für dich sichtbar"
+msgstr "Visible seulement par toi"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Donner un surnom à cet ami"
+
+msgid "Nickname ändern"
+msgstr "Modifier le surnom"
+
+msgid "Direktnachricht schließen"
+msgstr "Fermer le message privé"
+
+msgid "Freund entfernen"
+msgstr "Retirer cet ami"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Ne plus ignorer"
+
+msgid "Ignorieren"
+msgstr "Ignorer"
+
+msgid "Blockieren"
+msgstr "Bloquer"
+
+msgid " stummschalten"
+msgstr " : rendre muet"
+
+msgid "Stummschaltung aufheben"
+msgstr "Réactiver le son"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Copier l'ID de l'utilisateur"
+
+msgid "Kanal-ID kopieren"
+msgstr "Copier l'ID du salon"
+
+msgid "Für 15 Minuten"
+msgstr "Pendant 15 minutes"
+
+msgid "Für 1 Stunde"
+msgstr "Pendant 1 heure"
+
+msgid "Für 8 Stunden"
+msgstr "Pendant 8 heures"
+
+msgid "Für 24 Stunden"
+msgstr "Pendant 24 heures"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Jusqu'à ce que je le réactive"
+
+msgid "Nickname für "
+msgstr "Surnom pour "
+
+msgid "Notiz zu "
+msgstr "Note sur "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Toi seul vois ce nom. Laisse vide pour le retirer."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Toi seul vois cette note. Elle est dans le profil de la personne."
+
+msgid "Notiz"
+msgstr "Note"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Clique ici pour ajouter une note"
+
+msgid "Sprachchat verbunden"
+msgstr "Chat vocal connecté"
+
+msgid "Anruf verbunden"
+msgstr "Appel connecté"
+
+msgid "Klingelt …"
+msgstr "Ça sonne …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Les activités arrivent avec la mise à jour réseau."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Suppression du bruit désactivée"
+
+msgid "Rauschunterdrückung an"
+msgstr "Suppression du bruit activée"
+
+msgid "Auflegen"
+msgstr "Raccrocher"
+
+msgid "Verbindung trennen"
+msgstr "Se déconnecter"
+
+msgid "Kamera aus"
+msgstr "Caméra désactivée"
+
+msgid "Kamera an"
+msgstr "Caméra activée"
+
+msgid "Übertragung beenden ("
+msgstr "Arrêter le partage ("
+
+msgid "Bildschirm teilen"
+msgstr "Partager l'écran"
+
+msgid "Aktivitäten"
+msgstr "Activités"
+
+msgid "Bildschirm übertragen"
+msgstr "Diffuser l'écran"
+
+msgid "Gesamter Bildschirm"
+msgstr "Écran entier"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Ton écran principal, tel que tu le vois. Les fenêtres séparées et les appareils arriveront plus tard."
+
+msgid "Stream-Modus"
+msgstr "Mode de diffusion"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Fluide, 60 images"
+
+msgid "Bildschirm"
+msgstr "Écran"
+
+msgid "Scharfer Text"
+msgstr "Texte net"
+
+msgid "Benutzerdefiniert"
+msgstr "Personnalisé"
+
+msgid "Du entscheidest"
+msgstr "À toi de choisir"
+
+msgid "Auflösung"
+msgstr "Résolution"
+
+msgid "Bilder pro Sekunde"
+msgstr "Images par seconde"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "Avec Fiber : 1080p et 1440p à 60 FPS, ou 4K à 30 FPS."
+
+msgid "Live gehen · "
+msgstr "Diffuser · "
+
+msgid "Pling"
+msgstr "Pling"
+
+msgid "Applaus"
+msgstr "Applaudissements"
+
+msgid "Trommel"
+msgstr "Tambour"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "Tu entends les sons tout de suite, dans le salon ils arrivent avec la mise à jour réseau."
+
+msgid ": ist schon dabei"
+msgstr ": est déjà là"
+
+msgid ": hinzufügen"
+msgstr ": ajouter"
+
+msgid "Emojis des Servers"
+msgstr "Emojis du serveur"
+
+msgid "Deine Emojis"
+msgstr "Tes emojis"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "Jusqu'à 50 emojis d'emoji.gg. Tous les membres les trouvent dans le sélecteur d'emojis, sous le serveur."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "Tes emojis d'emoji.gg, utilisables partout dans SUBNET. 20 sans Fiber, 50 avec Fiber Classic et 150 avec Fiber, animés ou non."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "Le serveur n'a pas encore d'emojis. Choisis-en plus bas."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "Pas encore d'emojis perso. Choisis-en plus bas."
+
+msgid "Von emoji.gg holen"
+msgstr "Prendre sur emoji.gg"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Cherche un nom ou colle un lien d'emoji.gg, SUBNET trouve l'emoji tout seul. Un clic et il est à toi."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Nom ou lien, p. ex. pepe ou https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Recherche …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "Les emojis viennent d'emoji.gg et appartiennent à leurs auteurs."
+
+msgid "Beliebt"
+msgstr "Populaire"
+
+msgid "/Monat"
+msgstr "/mois"
+
+msgid "Verlängern"
+msgstr "Prolonger"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber est à toi, pour toujours. Merci !"
+
+msgid "Du hast Fiber bis "
+msgstr "Tu as Fiber jusqu'au "
+
+msgid ". Danke!"
+msgstr ". Merci !"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "Soutiens SUBNET et profite d'un petit plus."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber est un pur soutien. Les messages, les appels, tes serveurs et ton statut restent gratuits pour tous, pour toujours."
+
+msgid "9 Stufen"
+msgstr "9 niveaux"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "Pour tous ceux qui font grandir SUBNET"
+
+msgid "79,90 € im Jahr"
+msgstr "79,90 € par an"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 emojis perso, partout"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Badge Fiber en neuf niveaux"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Badge Early Supporter (seulement au lancement)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "4 Uplinks chaque mois"
+
+msgid "Dateien bis 5 GB"
+msgstr "Fichiers jusqu'à 5 Go"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "Thèmes de profil à deux couleurs"
+
+msgid "Animierte Kante am Profil"
+msgstr "Bord animé sur le profil"
+
+msgid "Der kleine Beitrag"
+msgstr "La petite contribution"
+
+msgid "29,90 € im Jahr"
+msgstr "29,90 € par an"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 emojis perso, partout"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Badge argenté Fiber Classic"
+
+msgid "Dateien bis 500 MB"
+msgstr "Fichiers jusqu'à 500 Mo"
+
+msgid "Abzeichen wächst mit"
+msgstr "Le badge grandit avec toi"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Neuf niveaux, selon la durée de ton Fiber."
+
+msgid "Fiber verschenken"
+msgstr "Offrir Fiber"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa apporte le cadeau directement dans le chat."
+
+msgid "Server linken"
+msgstr "Lier des serveurs"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Les Uplinks font monter un serveur au niveau suivant."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "À toi, pour toujours, sans jamais renouveler."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Paie une fois et Fiber est à toi pour toujours, sans jamais renouveler."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "En plus : 4 Uplinks permanents  •  250 emojis perso  •  25 € de solde SUBNET  •  Bientôt : fichiers jusqu'à 2 Go"
+
+msgid "Lifetime holen"
+msgstr "Prendre Lifetime"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "Avec les Uplinks, tu lies les serveurs qui comptent pour toi. À partir de 2, 7 et 14 Uplinks, le serveur porte un cristal devant son nom. Fiber Lifetime comprend 4 Uplinks, avec Fiber au mois ils arrivent bientôt."
+
+msgid "Übertragen an @"
+msgstr "Transféré à @"
+
+msgid "Gelinkt: "
+msgstr "Lié : "
+
+msgid "Frei"
+msgstr "Libre"
+
+msgid "Von @"
+msgstr "De @"
+
+msgid "seit "
+msgstr "depuis le "
+
+msgid ", lösbar ab "
+msgstr ", détachable dès le "
+
+msgid "Bereit zum Linken"
+msgstr "Prêt à être lié"
+
+msgid "Noch nicht gelinkt"
+msgstr "Pas encore lié"
+
+msgid "Übertragen"
+msgstr "Transférer"
+
+msgid "Zurückziehen"
+msgstr "Reprendre"
+
+msgid "Server wählen"
+msgstr "Choisir un serveur"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Rejoins un serveur ou crée-en un pour lier l'Uplink."
+
+msgid "@Benutzername"
+msgstr "@utilisateur"
+
+msgid "Basis"
+msgstr "Base"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "Ce que chaque serveur a gratuitement."
+
+msgid "Stufe 1"
+msgstr "Niveau 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "Plus d'emojis, des voix plus claires et une image de serveur animée."
+
+msgid "Stufe 2"
+msgstr "Niveau 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Icônes de rôle et taille d'envoi doublée pour tous."
+
+msgid "Stufe 3"
+msgstr "Niveau 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Tout : invitation perso, couleurs de serveur, 500 Mo pour tous."
+
+msgid "Eigene Emojis"
+msgstr "Emojis perso"
+
+msgid "Sprachqualität"
+msgstr "Qualité vocale"
+
+msgid "Uploads für alle"
+msgstr "Envois pour tous"
+
+msgid "Animiertes Serverbild"
+msgstr "Image de serveur animée"
+
+msgid "Server-Banner"
+msgstr "Bannière du serveur"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Icônes de rôle perso"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Fonds de salon et couleurs de serveur"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Invitation perso (subnet://join/nom)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Les Uplinks renforcent les serveurs"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "Avec un Uplink, tu lies un serveur. Plus il est lié, par exemple 4x, plus son niveau monte. Dès le niveau 1, il porte un cristal devant son nom. D'autres avantages pour tout le serveur arrivent bientôt."
+
+msgid "Noch keine Uplinks"
+msgstr "Pas encore d'Uplinks"
+
+msgid "Frei zum Linken"
+msgstr "Libres à lier"
+
+msgid "Auf Servern"
+msgstr "Sur des serveurs"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "Tes Uplinks sont ici"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Tu les lies à un serveur, tu les détaches après 14 jours ou tu les transfères à quelqu'un."
+
+msgid "So funktioniert es"
+msgstr "Comment ça marche"
+
+msgid "Uplinks holen"
+msgstr "Prendre des Uplinks"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "Fiber Lifetime comprend 4 Uplinks. Avec Fiber au mois ou à l'unité, ils arrivent bientôt."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Choisis un serveur en haut sur un Uplink libre. Après 14 jours, tu peux le détacher et le déplacer."
+
+msgid "Stufe steigt"
+msgstr "Le niveau monte"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "Les Uplinks de tous les membres s'additionnent. À 2x, 7x et 14x, le serveur monte d'un niveau."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "Ce qu'un serveur reçoit par niveau"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "C'est le plan. Aujourd'hui, le niveau affiche le cristal devant le nom, et chaque serveur du réseau SUBNET a déjà une bannière gratuite."
+
+msgid "ab "
+msgstr "dès "
+
+msgid "x gelinkt"
+msgstr "x lié"
+
+msgid "kostenlos"
+msgstr "gratuit"
+
+msgid "Was du selbst davon hast"
+msgstr "Ce que tu y gagnes"
+
+msgid "Treue-Stufen:"
+msgstr "Niveaux de fidélité :"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 13 niveaux jusqu'à deux ans, chacun avec sa couleur et plus de flèches."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Bientôt : cristal Uplink"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " à côté de ton nom dans la liste des membres du serveur."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Bientôt : rôle « Uplinker »"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", auquel le propriétaire du serveur peut donner ses propres permissions."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "Un abonnement Uplink à 3,49 € par mois fait grandir ton badge Uplink. Les Uplinks à lier seront bientôt inclus."
+
+msgid "Hallo, "
+msgstr "Bonjour, "
+
+msgid "Schön, dass du da bist."
+msgstr "Contents de te voir ici."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "Écris avec tes proches."
+
+msgid "allgemein"
+msgstr "général"
+
+msgid "Heute Abend zocken?"
+msgstr "On joue ce soir ?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "Je suis partant ! À huit heures ?"
+
+msgid "Ich bring Snacks mit"
+msgstr "J'apporte des snacks"
+
+msgid "Perfekt, bis gleich!"
+msgstr "Parfait, à tout de suite !"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Construis ton propre serveur."
+
+msgid "Mein Server"
+msgstr "Mon serveur"
+
+msgid "bilder"
+msgstr "images"
+
+msgid "zocken"
+msgstr "jeux"
+
+msgid "Quatschen"
+msgstr "Papotage"
+
+msgid "Musik"
+msgstr "Musique"
+
+msgid "ist beigetreten"
+msgstr "a rejoint"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Parle comme si vous étiez côte à côte."
+
+msgid "Und sei ganz du."
+msgstr "Et sois vraiment toi."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Ta photo, ta bannière, ton style."
+
+msgid "Willkommen bei SUBNET"
+msgstr "Bienvenue sur SUBNET"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "Je te fais une petite visite ?"
+
+msgid "Ich kenn mich aus"
+msgstr "Je connais déjà"
+
+msgid "Zeig her!"
+msgstr "Montre-moi !"
+
+msgid "Überspringen"
+msgstr "Passer"
+
+msgid "Deine Server"
+msgstr "Tes serveurs"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "Tout en haut, tu trouves tes messages privés. En dessous, tes serveurs, et avec le plus tu en crées un nouveau ou tu en rejoins un."
+
+msgid "Chats und Bereiche"
+msgstr "Chats et rubriques"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Ici, tu trouves les amis, la boutique et Fiber, et en dessous tous tes chats."
+
+msgid "Freunde finden"
+msgstr "Trouver des amis"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Avec Ajouter un ami, tu invites quelqu'un par son nom d'utilisateur. Dès que la demande est acceptée, vous pouvez écrire et appeler."
+
+msgid "Das bist du"
+msgstr "C'est toi"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Un clic sur ta photo ouvre ton profil. À côté, il y a le micro, le son et les paramètres."
+
+msgid "Fertig!"
+msgstr "Terminé !"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "Tu n'as pas besoin d'en savoir plus. Amuse-toi bien avec SUBNET !"
+
+msgid " von 5"
+msgstr " sur 5"
+
+msgid "Beenden"
+msgstr "Quitter"
+
+msgid "Weiter"
+msgstr "Suivant"
+
+msgid "Los geht's"
+msgstr "C'est parti"
+
+msgid "Klar"
+msgstr "Clair"
+
+msgid "Plakat"
+msgstr "Affiche"
+
+msgid "Welle"
+msgstr "Vague"
+
+msgid "Handschrift"
+msgstr "Manuscrit"
+
+msgid "Keiner"
+msgstr "Aucun"
+
+msgid "Blüten"
+msgstr "Fleurs"
+
+msgid "Flamme"
+msgstr "Flamme"
+
+msgid "Galaxie"
+msgstr "Galaxie"
+
+msgid "Keins"
+msgstr "Aucun"
+
+msgid "Polarlicht"
+msgstr "Aurore boréale"
+
+msgid "Abendrot"
+msgstr "Crépuscule"
+
+msgid "Tiefsee"
+msgstr "Abysses"
+
+msgid "Kirschblüte"
+msgstr "Fleur de cerisier"
+
+msgid "Sternennacht"
+msgstr "Nuit étoilée"
+
+msgid "Glut"
+msgstr "Braise"
+
+msgid "/Jahr"
+msgstr "/an"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 emojis perso et un second compte"
+
+msgid "4 Uplinks im Monat"
+msgstr "4 Uplinks par mois"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 emojis perso et un second compte"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "Le badge Fiber Classic"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Fais plaisir à quelqu'un. Tu paies avec ton solde SUBNET."
+
+msgid " verschenken"
+msgstr " à offrir"
+
+msgid "Konfetti"
+msgstr "Confettis"
+
+msgid "Sternenregen"
+msgstr "Pluie d'étoiles"
+
+msgid "Dein Guthaben: "
+msgstr "Ton solde : "
+
+msgid "Senden an"
+msgstr "Envoyer à"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Ajouter un message (facultatif)"
+
+msgid "Geschenk auswählen"
+msgstr "Choisir un cadeau"
+
+msgid "1 Jahr "
+msgstr "1 an "
+
+msgid "Einmalig "
+msgstr "Une fois "
+
+msgid " von deinem Guthaben"
+msgstr " de ton solde"
+
+msgid "1 Monat "
+msgstr "1 mois "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Acheter avec le solde"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "Le cadeau arrive dans le salon sous forme de carte. Tant que personne ne l'a utilisé, tu peux le reprendre et récupérer ton solde."
+
+msgid "GESCHENK"
+msgstr "CADEAU"
+
+msgid "NEU"
+msgstr "NOUVEAU"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "De l'équipe SUBNET  ·  "
+
+msgid "Code anzeigen"
+msgstr "Afficher le code"
+
+msgid "Kopiert"
+msgstr "Copié"
+
+msgid "-Geschenk"
+msgstr " en cadeau"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "Tu as reçu un cadeau !"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "N'ouvre que les liens en lesquels tu as confiance."
+
+msgid "Wird geprüft …"
+msgstr "Vérification …"
+
+msgid "Noch "
+msgstr "Encore "
+
+msgid "Noch einlösbar"
+msgstr "Encore utilisable"
+
+msgid "Hast du schon eingelöst."
+msgstr "Tu l'as déjà utilisé."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Dommage, tu ne peux plus l'utiliser. Il n'y en a plus."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Dommage, tu ne peux plus l'utiliser. Il a expiré."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Dommage, tu ne peux plus l'utiliser. Il est désactivé."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Appartient à un autre compte."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "Ce code n'existe pas."
+
+msgid "Eingelöst"
+msgstr "Utilisé"
+
+msgid "Vorbei"
+msgstr "Terminé"
+
+msgid " Mitglieder  •  "
+msgstr " membres  •  "
+
+msgid " Rollen"
+msgstr " rôles"
+
+msgid "Netzwerk"
+msgstr "Réseau"
+
+msgid "Rollen"
+msgstr "Rôles"
+
+msgid "Rechte erklärt"
+msgstr "Permissions expliquées"
+
+msgid "Leute"
+msgstr "Personnes"
+
+msgid "Mitglieder"
+msgstr "Membres"
+
+msgid "Audit-Log"
+msgstr "Journal d'audit"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "L'image du serveur peut être un GIF. Elle bouge quand on passe dessus dans la barre, et ici tout le temps."
+
+msgid "Name und Bild ändern"
+msgstr "Modifier le nom et l'image"
+
+msgid "Inhaberschaft"
+msgstr "Propriété"
+
+msgid "Du bist Inhaber"
+msgstr "Tu es propriétaire"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Personne ne peut expulser ou bannir le propriétaire. Il peut céder le serveur à quelqu'un d'autre dans Membres."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "Des règles que SUBNET vérifie à l'envoi. Elles valent pour tous ceux qui n'ont pas la permission « Gérer les messages ». En tant que propriétaire, tu en es toujours exempté."
+
+msgid "Links sperren"
+msgstr "Bloquer les liens"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "Pas de liens dans les messages. Les GIF restent possibles."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Bloquer les invitations externes"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "Pas de liens d'invitation vers d'autres serveurs."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Filtre de majuscules"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Bloque les messages écrits presque uniquement en majuscules."
+
+msgid "Wiederholungen sperren"
+msgstr "Bloquer les répétitions"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "Impossible d'envoyer deux fois le même message en une minute."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Mentions par message"
+
+msgid "Kein Limit."
+msgstr "Pas de limite."
+
+msgid "Höchstens "
+msgstr "Au maximum "
+
+msgid " @-Erwähnungen."
+msgstr " mentions @."
+
+msgid "Kein Limit"
+msgstr "Pas de limite"
+
+msgid "Mindestalter des Kontos"
+msgstr "Ancienneté minimale du compte"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Tout le monde peut écrire tout de suite."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "Les nouveaux comptes n'écrivent qu'après "
+
+msgid " Tagen."
+msgstr " jours."
+
+msgid " Tage"
+msgstr " jours"
+
+msgid "1 Tage"
+msgstr "1 jour"
+
+msgid "3 Tage"
+msgstr "3 jours"
+
+msgid "Gesperrte Wörter"
+msgstr "Mots bloqués"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Mots séparés par des virgules"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "Un message contenant l'un de ces mots n'est pas envoyé. Les majuscules ne comptent pas."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "Voici comment ton serveur apparaît dans le réseau SUBNET et sur les invitations."
+
+msgid "Noch kein Banner"
+msgstr "Pas encore de bannière"
+
+msgid "Banner hochladen"
+msgstr "Envoyer une bannière"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG ou GIF, au moins 960 × 540 pixels, jusqu'à 10 Mo. Elle apparaît dans le réseau SUBNET au-dessus de ton serveur."
+
+msgid "Kurzbeschreibung"
+msgstr "Courte description"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "De quoi parle ton serveur ?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "Afficher dans le réseau SUBNET"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Pour l'instant, le réseau n'affiche que les serveurs vérifiés. Dès que le tien l'est, il y apparaît. Qui le trouve peut le rejoindre aussitôt."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Ton serveur apparaît dans Découvrir. Qui le trouve peut le rejoindre aussitôt."
+
+msgid "Verifizierung und Partner"
+msgstr "Vérification et partenariat"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "Une coche devant le nom du serveur. Pour les serveurs authentiques qui respectent les règles."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "Pour les grandes communautés actives. Tu reçois le badge partenaire sur ton profil."
+
+msgid "Bewerben"
+msgstr "Postuler"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Seul le propriétaire peut postuler. L'équipe SUBNET regarde ton serveur et te répond."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Les rôles classent les membres et leur donnent des permissions. Le rôle le plus élevé est en haut : qui a un rôle supérieur peut gérer les rôles inférieurs. Tout le monde a @everyone, il ne peut pas être supprimé."
+
+msgid "Rolle erstellen"
+msgstr "Créer un rôle"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "Voir le serveur avec ce rôle"
+
+msgid "Farbe übernehmen"
+msgstr "Utiliser la couleur"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Afficher à part les membres de ce rôle"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "Ils ont leur propre groupe à droite dans la liste des membres."
+
+msgid "Jeder darf @"
+msgstr "Tout le monde peut mentionner @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Tous ceux qui ont ce rôle reçoivent alors une notification."
+
+msgid "Rechte"
+msgstr "Permissions"
+
+msgid "Rolle löschen"
+msgstr "Supprimer le rôle"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "Voici comment SUBNET décide qui peut faire quoi. L'appli vérifie vraiment tout ce qui est écrit ici avant d'agir."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Les rôles donnent des permissions de base"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "Chaque membre a @everyone et autant de rôles que tu veux. Les permissions de tous ses rôles réunies forment ses permissions de base sur tout le serveur."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Les salons peuvent s'en écarter"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "Dans les paramètres du salon, sous Permissions, tu règles chaque rôle : la croix interdit une permission dans ce salon, la coche l'autorise, le tiret reprend les permissions de base. D'abord @everyone, puis les rôles perso. L'interdiction d'un rôle est annulée par la coche d'un autre."
+
+msgid "3. Private Kanäle"
+msgstr "3. Salons privés"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "Un salon privé est invisible pour tous, sauf pour les rôles à qui tu y autorises \"Voir les salons\" avec la coche."
+
+msgid "4. Rangfolge"
+msgstr "4. Hiérarchie"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "Le rôle le plus élevé est en haut de la liste. Gérer les rôles, expulser et bannir ne marche qu'avec les membres et rôles situés sous ton rôle le plus élevé."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Propriétaire et administrateur"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "Le propriétaire peut toujours tout faire et ne peut être ni expulsé ni banni. Il peut céder le serveur à quelqu'un d'autre dans Membres. L'administrateur a toutes les permissions et contourne les limites des salons."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Tout est noté"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Rôles, permissions de salon, expulsions, bannissements et cessions sont dans le journal d'audit, expulsions et bannissements toujours avec un motif."
+
+msgid "Alle Rechte"
+msgstr "Toutes les permissions"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " membres. Un clic droit sur quelqu'un dans la liste des membres marche aussi."
+
+msgid "Mitglieder suchen"
+msgstr "Rechercher des membres"
+
+msgid "  (du)"
+msgstr "  (toi)"
+
+msgid "Keine Rolle"
+msgstr "Aucun rôle"
+
+msgid "Übergeben"
+msgstr "Céder"
+
+msgid "Kicken"
+msgstr "Expulser"
+
+msgid "Bannen"
+msgstr "Bannir"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Les personnes bannies ne peuvent pas revenir sur le serveur tant que tu ne lèves pas le bannissement."
+
+msgid "Niemand ist gebannt."
+msgstr "Personne n'est banni."
+
+msgid "Bann aufheben"
+msgstr "Lever le bannissement"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Qui a changé quoi et quand sur le serveur. Les expulsions et bannissements sont ici avec leur motif."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "Il te manque la permission \"Voir le journal d'audit\"."
+
+msgid "Begründung: "
+msgstr "Motif : "
+
+msgid "Sprachkanal"
+msgstr "Salon vocal"
+
+msgid "Textkanal"
+msgstr "Salon textuel"
+
+msgid "  •  privat"
+msgstr "  •  privé"
+
+msgid "Berechtigungen"
+msgstr "Permissions"
+
+msgid "Teilen"
+msgstr "Partager"
+
+msgid "Einladungen"
+msgstr "Invitations"
+
+msgid "Integrationen"
+msgstr "Intégrations"
+
+msgid "Zum Server"
+msgstr "Vers le serveur"
+
+msgid "Kanal löschen"
+msgstr "Supprimer le salon"
+
+msgid "Thema"
+msgstr "Sujet"
+
+msgid "Worum geht es hier?"
+msgstr "De quoi parle-t-on ici ?"
+
+msgid "Slow-Modus"
+msgstr "Mode lent"
+
+msgid "1 Min."
+msgstr "1 min"
+
+msgid "5 Min."
+msgstr "5 min"
+
+msgid "1 Std."
+msgstr "1 h"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "Combien de temps attendre entre deux messages. Ceux qui peuvent gérer les messages en sont exemptés."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "Visibilité du contenu"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Tout s'affiche normalement."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Les images et GIF sont masqués jusqu'au clic."
+
+msgid "Ab 18"
+msgstr "18 ans et plus"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Seulement pour les membres dont la majorité est confirmée. Un avertissement s'affiche avant l'ouverture."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Plus c'est haut, meilleur est le son, mais il faut plus de débit. 64 kbps est un bon compromis."
+
+msgid "Videoqualität"
+msgstr "Qualité vidéo"
+
+msgid "Personenlimit"
+msgstr "Limite de personnes"
+
+msgid " Personen"
+msgstr " personnes"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Seuls les rôles et membres à qui tu autorises \"Voir les salons\" plus bas voient ce salon."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Permissions avancées"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Par rôle : la croix interdit, le tiret reprend les permissions de base du rôle, la coche autorise dans ce salon."
+
+msgid "Noch keine Einladungslinks"
+msgstr "Pas encore de liens d'invitation"
+
+msgid "Noch keine Integrationen"
+msgstr "Pas encore d'intégrations"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "Tu peux déjà inviter des amis avec \"Inviter des gens\". Les liens pour les personnes sur d'autres appareils arrivent avec la mise à jour réseau."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Les bots et webhooks pour ce salon arrivent avec la mise à jour réseau."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "Tu as des modifications non enregistrées."
+
+msgid "Zurücksetzen"
+msgstr "Réinitialiser"
+
+msgid " kicken"
+msgstr " : expulser"
+
+msgid " bannen"
+msgstr " : bannir"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Céder la propriété"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " quitte le serveur et peut revenir avec une nouvelle invitation."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " quitte le serveur et ne peut pas revenir tant que tu ne lèves pas le bannissement."
+
+msgid " wird Inhaber von "
+msgstr " devient propriétaire de "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". Tu restes membre, mais tu ne pourras plus supprimer ni récupérer le serveur."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " et tous ses messages seront supprimés. C'est irréversible."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Motif (inscrit dans le journal d'audit)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "p. ex. spam dans #général"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Retirer des favoris"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Ajouter aux favoris"
+
+msgid "In Kanal einladen"
+msgstr "Inviter dans le salon"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Ne plus épingler en haut"
+
+msgid "Kanal oben anpinnen"
+msgstr "Épingler le salon en haut"
+
+msgid "Link kopieren"
+msgstr "Copier le lien"
+
+msgid "Kanal stummschalten"
+msgstr "Rendre le salon muet"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Paramètres de notification"
+
+msgid "Verschieben nach …"
+msgstr "Déplacer vers …"
+
+msgid "Kanal bearbeiten"
+msgstr "Modifier le salon"
+
+msgid "Kanal duplizieren"
+msgstr "Dupliquer le salon"
+
+msgid "Sprachkanal erstellen"
+msgstr "Créer un salon vocal"
+
+msgid "Textkanal erstellen"
+msgstr "Créer un salon textuel"
+
+msgid "Zum Mithören einladen"
+msgstr "Inviter à écouter"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Masquer les salons muets"
+
+msgid "Zu Server einladen"
+msgstr "Inviter sur le serveur"
+
+msgid "Ein- oder ausklappen"
+msgstr "Replier ou déplier"
+
+msgid "Kategorie löschen"
+msgstr "Supprimer la catégorie"
+
+msgid "Für 3 Stunden"
+msgstr "Pendant 3 heures"
+
+msgid "Alle Nachrichten"
+msgstr "Tous les messages"
+
+msgid "Nur @Erwähnungen"
+msgstr "Seulement les @mentions"
+
+msgid "Nichts"
+msgstr "Rien"
+
+msgid "Ohne Kategorie"
+msgstr "Sans catégorie"
+
+msgid "Ausstehend  "
+msgstr "En attente  "
+
+msgid "Ausstehend"
+msgstr "En attente"
+
+msgid "Blockiert"
+msgstr "Bloqués"
+
+msgid "Freund hinzufügen"
+msgstr "Ajouter un ami"
+
+msgid "Noch niemand online"
+msgstr "Personne en ligne"
+
+msgid "Noch keine Freunde"
+msgstr "Pas encore d'amis"
+
+msgid "Keine offenen Anfragen"
+msgstr "Aucune demande en attente"
+
+msgid "Niemand blockiert"
+msgstr "Personne n'est bloqué"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "Dès que des amis sont en ligne, tu les vois ici."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Ajoute des gens avec leur ID SUBNET ou leur nom d'utilisateur."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Les demandes que tu envoies ou reçois attendent ici."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Les personnes bloquées ne peuvent ni t'écrire ni t'appeler."
+
+msgid "Alle Freunde"
+msgstr "Tous les amis"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Saisis l'ID SUBNET ou le nom d'utilisateur de la personne. Chaque nom d'utilisateur est unique et a au moins trois caractères."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Nom d'utilisateur ou p. ex. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "Envoyer la demande"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "Tu trouves tout de suite les comptes de ce PC. Les demandes vers d'autres appareils partiront avec la mise à jour réseau."
+
+msgid "Deine SUBNET-ID"
+msgstr "Ton ID SUBNET"
+
+msgid "Gerade aktiv"
+msgstr "Actifs maintenant"
+
+msgid "Hört "
+msgstr "Écoute "
+
+msgid "Spielt gerade"
+msgstr "Joue maintenant"
+
+msgid "Hier ist es ruhig"
+msgstr "C'est calme ici"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "Quand tes amis jouent, écoutent de la musique ou sont dans un salon vocal, tu le vois ici."
+
+msgid "Erhalten"
+msgstr "Reçues"
+
+msgid "Gesendet"
+msgstr "Envoyées"
+
+msgid "Gefiltert"
+msgstr "Filtrées"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "Aucune demande de message"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "Aucune demande envoyée"
+
+msgid "Kein Spam gefiltert"
+msgstr "Aucun spam filtré"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "Si quelqu'un qui n'est pas encore ton ami t'écrit, le message arrive d'abord ici. Tu décides si tu l'acceptes."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Les messages aux gens qui ne sont pas encore amis attendent ici leur réponse."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "SUBNET range ici les messages qui ressemblent à du spam ou à de l'hameçonnage. Leurs liens sont bloqués.\nFiltre anti-spam : "
+
+msgid "Filter einstellen"
+msgstr "Régler le filtre"
+
+msgid "Gaming-Crews"
+msgstr "Équipes de jeu"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Escouades, clips et recherche de joueurs pour ton jeu préféré."
+
+msgid "Musik & Producer"
+msgstr "Musique et producteurs"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Soirées d'écoute, morceaux perso et avis."
+
+msgid "Serien & Filme"
+msgstr "Séries et films"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Soirées visionnage et discussions sans spoilers."
+
+msgid "Lerngruppen"
+msgstr "Groupes d'étude"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Devoirs, ressources et salles d'étude pour l'école et la fac."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Montre tes créations, reçois des avis, participe à des défis."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Projets, aide et idées autour du code et du matériel."
+
+msgid "Unterhaltung"
+msgstr "Divertissement"
+
+msgid "Lernen"
+msgstr "Apprendre"
+
+msgid "Kreativ"
+msgstr "Créatif"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "Trouve ta communauté sur SUBNET"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "Des jeux à la musique en passant par les groupes d'étude : trouve ici des serveurs publics qui te ressemblent."
+
+msgid "SUBNET Netzwerk"
+msgstr "Réseau SUBNET"
+
+msgid "lädt …"
+msgstr "chargement …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "Aucun serveur ici pour l'instant. Mets le tien dans le réseau : Paramètres du serveur, puis Réseau."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "Un serveur du réseau SUBNET."
+
+msgid " im Sprachkanal"
+msgstr " dans le salon vocal"
+
+msgid "Öffnen"
+msgstr "Ouvrir"
+
+msgid "Beliebte Bereiche"
+msgstr "Rubriques populaires"
+
+msgid "Lieber selbst loslegen?"
+msgstr "Tu préfères te lancer ?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Crée ton propre serveur à partir d'un modèle et invite tes proches."
+
+msgid "Server erstellen"
+msgstr "Créer un serveur"
+
+msgid "Bald verfügbar"
+msgstr "Bientôt disponible"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Ici, ça va bientôt briller."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "La boutique est encore vide. Elle ouvre avec SUBNET 1.0, et les Shards que tu gagnes d'ici là t'attendent."
+
+msgid "Shards sammeln"
+msgstr "Gagner des Shards"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "Tu as déjà essayé le nouveau thème de couleur ?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Oui, Barbe à papa. C'est vraiment mignon."
+
+msgid "Heute um "
+msgstr "Aujourd'hui à "
+
+msgid "Farbthema"
+msgstr "Thème de couleur"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Vaut seulement pour ton compte. Chaque compte de ce PC a son propre thème."
+
+msgid "Dunkel"
+msgstr "Sombre"
+
+msgid "Lebendig"
+msgstr "Vivant"
+
+msgid "Mit deinem Fiber"
+msgstr "Avec ton Fiber"
+
+msgid "Nur mit Fiber"
+msgstr "Seulement avec Fiber"
+
+msgid "Hell"
+msgstr "Clair"
+
+msgid "Nachrichten"
+msgstr "Messages"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "Avec photo de profil et nom au-dessus de chaque groupe."
+
+msgid "Kompakt"
+msgstr "Compact"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "Plus de messages à la fois, l'heure devant, sans photos de profil."
+
+msgid "Bewegung"
+msgstr "Mouvement"
+
+msgid "Weniger Bewegung"
+msgstr "Moins de mouvement"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "Désactive les transitions dans SUBNET. L'animation de démarrage reste."
+
+msgid "Vollbild"
+msgstr "Plein écran"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 bascule à tout moment."
+
+msgid "Umschalten"
+msgstr "Basculer"
+
+msgid "Schrift"
+msgstr "Police"
+
+msgid "Textgröße im Chat"
+msgstr "Taille du texte dans le chat"
+
+msgid "Dichte"
+msgstr "Densité"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "L'espace entre les listes, les salons et les messages."
+
+msgid "Mehr auf einen Blick."
+msgstr "Plus en un coup d'œil."
+
+msgid "Die ausgewogene Mitte."
+msgstr "Le juste milieu."
+
+msgid "Luftig"
+msgstr "Aéré"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "Plus d'espace, plus reposant pour les yeux."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Espace entre les groupes de messages"
+
+msgid "Farbe & Kontrast"
+msgstr "Couleur et contraste"
+
+msgid "Sättigung"
+msgstr "Saturation"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Atténue les couleurs d'accent et de statut si elles te semblent trop vives."
+
+msgid "Höherer Kontrast"
+msgstr "Contraste plus élevé"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Lignes plus marquées et textes secondaires plus clairs."
+
+msgid "Links immer unterstreichen"
+msgstr "Toujours souligner les liens"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "Pour que les liens ne se reconnaissent pas qu'à la couleur."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "Allemand"
+
+msgid "Englisch"
+msgstr "Anglais"
+
+msgid "Japanisch"
+msgstr "Japonais"
+
+msgid "Russisch"
+msgstr "Russe"
+
+msgid "Spanisch"
+msgstr "Espagnol"
+
+msgid "Französisch"
+msgstr "Français"
+
+msgid "Türkisch"
+msgstr "Turc"
+
+msgid "Polnisch"
+msgstr "Polonais"
+
+msgid "Zeitformat"
+msgstr "Format de l'heure"
+
+msgid "Uhrzeit"
+msgstr "Heure"
+
+msgid "Jetzt: "
+msgstr "Maintenant : "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Auto suit la langue de l'appli)"
+
+msgid "12 Std."
+msgstr "12 h"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "Infobereich"
+msgstr "Zone de notification"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Fermer vers la zone de notification"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "Le X cache SUBNET en bas à droite, près de l'horloge. Un clic droit y ouvre le menu."
+
+msgid "SUBNET beenden"
+msgstr "Quitter SUBNET"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "Ferme complètement SUBNET, aussi dans la zone de notification."
+
+msgid "Jetzt beenden"
+msgstr "Quitter maintenant"
+
+msgid "Mit Windows starten"
+msgstr "Lancer avec Windows"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "SUBNET s'ouvre quand tu te connectes à Windows."
+
+msgid "Versteckt starten"
+msgstr "Lancer caché"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "Au démarrage de Windows, seulement dans la zone de notification, sans fenêtre."
+
+msgid "Entwickler"
+msgstr "Développeur"
+
+msgid "Entwicklermodus"
+msgstr "Mode développeur"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Affiche en haut à droite les outils de développement : version, dossier de données, taille de fenêtre et tests."
+
+msgid "Werkzeuge"
+msgstr "Outils"
+
+msgid "Datenordner öffnen"
+msgstr "Ouvrir le dossier de données"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Ton compte, tes serveurs et tes messages sous forme de fichiers."
+
+msgid "Start-Animation zeigen"
+msgstr "Afficher l'animation de démarrage"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "Rejoue l'intro."
+
+msgid "Abspielen"
+msgstr "Lire"
+
+msgid "Technische Infos kopieren"
+msgstr "Copier les infos techniques"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "Pour les rapports de bug : version, système et paramètres, sans messages."
+
+msgid "Echtgeld"
+msgstr "Argent réel"
+
+msgid "Aus Freundschaft"
+msgstr "Par amitié"
+
+msgid "× gelobt"
+msgstr "× félicité"
+
+msgid " Anfragen bisher"
+msgstr " demandes jusqu'ici"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "Demande envoyée. Sans se presser."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "Ajoute un petit message si tu veux. Ou prends un modèle :"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Tranquille, je suis partant"
+
+msgid "Lieber nur Text"
+msgstr "Plutôt texte seulement"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Ton message (facultatif)"
+
+msgid "In Treuhand"
+msgstr "En dépôt"
+
+msgid "Session läuft"
+msgstr "Session en cours"
+
+msgid "Erledigt markiert"
+msgstr "Marquée comme terminée"
+
+msgid "Ausgezahlt"
+msgstr "Versée"
+
+msgid "Euer Sprachkanal"
+msgstr "Votre salon vocal"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "Vous y êtes tous les deux  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "Tu y es. Ton mate arrive quand il est prêt."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Juste pour vous deux. Entrez et sortez quand vous voulez."
+
+msgid "Mikro an"
+msgstr "Micro activé"
+
+msgid "dein Mate"
+msgstr "ton mate"
+
+msgid "hat die Quest gestellt"
+msgstr "a créé la quête"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "En vérification. L'équipe SUBNET regarde la partie tranquillement, rien n'est rendu public."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Ton mate a marqué la quête comme terminée. Libère la prime si tout s'est bien passé. Sinon, cela se fait "
+
+msgid " von selbst."
+msgstr " tout seul."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Marquée comme terminée. La prime arrive dès qu'elle est libérée, au plus tard "
+
+msgid "Session starten"
+msgstr "Démarrer la session"
+
+msgid "Quest als erledigt markieren"
+msgstr "Marquer la quête comme terminée"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Libérer la prime maintenant"
+
+msgid "Etwas stimmt nicht"
+msgstr "Quelque chose ne va pas"
+
+msgid "Guter Mate!"
+msgstr "Super mate !"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "Tu as félicité ton mate. Merci !"
+
+msgid "Shards schenken"
+msgstr "Offrir des Shards"
+
+msgid "Runde beendet, GG"
+msgstr "Partie terminée, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "Partie terminée, GG !"
+
+msgid "Ruhig beenden"
+msgstr "Finir en douceur"
+
+msgid "Chat mit "
+msgstr "Chat avec "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "La salle est ouverte. Personne n'est obligé de parler. Un petit bonjour suffit, ou lancez-vous."
+
+msgid "Direkt loslegen?"
+msgstr "On commence tout de suite ?"
+
+msgid "Ich schreibe lieber"
+msgstr "Je préfère écrire"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Prêt quand tu l'es"
+
+msgid "Der Raum ist geschlossen"
+msgstr "La salle est fermée"
+
+msgid "Nachricht an "
+msgstr "Message à "
+
+msgid "Entspannt"
+msgstr "Détendu"
+
+msgid "Neue Quest"
+msgstr "Nouvelle quête"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "Une personne se propose, tu décides avec qui tu joues."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Jeu, p. ex. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "Quand, p. ex. ce soir"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Titre, p. ex. Soirée survie tranquille"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "Ce que tu imagines, avec tes mots (facultatif)"
+
+msgid "So redet ihr"
+msgstr "Comment vous parlez"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Texte seul : vous écrivez seulement. Texte d'abord : écrire d'abord, vocal si les deux veulent. Vocal calme : vous parlez, sans pression."
+
+msgid "Nur Text"
+msgstr "Texte seul"
+
+msgid "Text zuerst"
+msgstr "Texte d'abord"
+
+msgid "Ruhiger Voice"
+msgstr "Vocal calme"
+
+msgid "Alter"
+msgstr "Âge"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Qui devrait se proposer. SUBNET ne vérifie pas l'âge, c'est une indication pour tous."
+
+msgid "Egal"
+msgstr "Peu importe"
+
+msgid "Plattform"
+msgstr "Plateforme"
+
+msgid "Konsole"
+msgstr "Console"
+
+msgid "Mobil"
+msgstr "Mobile"
+
+msgid "Stil"
+msgstr "Style"
+
+msgid "Ambitioniert"
+msgstr "Ambitieux"
+
+msgid "Was euch wichtig ist"
+msgstr "Ce qui compte pour vous"
+
+msgid "Kein Flame"
+msgstr "Pas d'insultes"
+
+msgid "Geduldig"
+msgstr "Patient"
+
+msgid "Kein Smalltalk"
+msgstr "Pas de bavardage"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Ouvrir un salon vocal pour vous"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "Dès que vous vous êtes trouvés, un salon avec toutes les infos vous attend."
+
+msgid "Belohnung"
+msgstr "Récompense"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Les Shards attendent en dépôt jusqu'à la fin. Si la partie s'arrête en douceur, ils te reviennent."
+
+msgid "Ohne Bounty"
+msgstr "Sans prime"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Argent réel dès SUBNET 1.0"
+
+msgid "Du hast "
+msgstr "Tu as "
+
+msgid "Quest erstellen"
+msgstr "Créer la quête"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  ta quête"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  tu joues avec "
+
+msgid " Anfrage"
+msgstr " demande"
+
+msgid " Anfragen"
+msgstr " demandes"
+
+msgid "Wartet auf Anfragen"
+msgstr "En attente de demandes"
+
+msgid "Mate gefunden"
+msgstr "Mate trouvé"
+
+msgid "Wird geprüft"
+msgstr "En vérification"
+
+msgid "Ruhig beendet"
+msgstr "Finie en douceur"
+
+msgid "Ohne Nachricht"
+msgstr "Sans message"
+
+msgid "Quest schließen"
+msgstr "Fermer la quête"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "Vers la salle 1 contre 1"
+
+msgid "Quest-Feed"
+msgstr "Fil des quêtes"
+
+msgid "Meine Quests"
+msgstr "Mes quêtes"
+
+msgid "Dankeschön"
+msgstr "Merci"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Un seul mate. Sans aucune pression."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "Une quête est une invitation à une seule personne. Tu choisis qui joue avec toi. Vous avez votre propre salle calme avec chat et, si vous voulez, un salon vocal. Une prime reste en dépôt et ne part que quand vous avez fini tous les deux."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Choisis une quête ou crée la tienne."
+
+msgid "Finden"
+msgstr "Trouver"
+
+msgid "Anfragen"
+msgstr "Demandes"
+
+msgid "Zusammen spielen"
+msgstr "Jouer ensemble"
+
+msgid "Spiel oder Titel"
+msgstr "Jeu ou titre"
+
+msgid "Mit Bounty"
+msgstr "Avec prime"
+
+msgid "Ruhe-Status  "
+msgstr "Statut calme  "
+
+msgid "Ruhe-Status"
+msgstr "Statut calme"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Personne ne cherche de mate pour l'instant"
+
+msgid "Quests werden geladen …"
+msgstr "Chargement des quêtes …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Crée toi-même une quête. La première du tableau se remarque le plus."
+
+msgid "Neue Quest erstellen"
+msgstr "Créer une nouvelle quête"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "Ce que tu as créé et où tu joues. Tu acceptes les demandes quand tu veux. Personne ne voit qui tu n'as pas choisi."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Rien ici pour l'instant. Dans le fil des quêtes, tu trouves des parties ouvertes."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "Aucune salle à deux en cours"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "Dès que quelqu'un accepte ta demande ou que tu choisis un mate, votre salle calme s'ouvre ici."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "Après une partie détendue, envoie quelques Shards, sans grand discours. Ton mate voit seulement qu'un coéquipier l'a remercié."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "Dès que tu as joué une quête avec quelqu'un, tu peux le remercier ici."
+
+msgid "Teampartner"
+msgstr "Coéquipier"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Cadeau anonyme en argent réel"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "Arrive avec SUBNET 1.0. Personne ne voit de noms ni de données de paiement."
+
+msgid "Mein Ruhe-Status"
+msgstr "Mon statut calme"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Ton mate le voit dans la salle à deux."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "Tu ne veux pas parler, seulement écrire. Personne ne demande de vocal, et le salon vocal reste facultatif."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "Vous allez droit au jeu. Pas de présentations, pas de questions, on joue."
+
+msgid "Kurze Pause"
+msgstr "Petite pause"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "Batterie vide ou tête pleine ? Ton mate reçoit un message calme disant que tu reviens vite."
+
+msgid "Verlauf"
+msgstr "Dégradé"
+
+msgid "Bonbon"
+msgstr "Bonbon"
+
+msgid "Sonne"
+msgstr "Soleil"
+
+msgid "Lagune"
+msgstr "Lagon"
+
+msgid "Wald"
+msgstr "Forêt"
+
+msgid "Eis"
+msgstr "Glace"
+
+msgid "Anzeigename-Stil"
+msgstr "Style du nom affiché"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Choisis police, effet et couleurs. C'est ainsi que ton nom apparaît partout : dans le chat, sur ta carte et dans la liste des membres."
+
+msgid "SCHRIFT"
+msgstr "POLICE"
+
+msgid "EFFEKT"
+msgstr "EFFET"
+
+msgid "FARBEN"
+msgstr "COULEURS"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "L'ordre : le dégradé commence à gauche avec la couleur 1 et finit à droite avec la couleur 2."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Un clic sur la couleur ouvre le sélecteur."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism parcourt toutes les couleurs et commence par celle de ton profil."
+
+msgid "VORSCHAU"
+msgstr "APERÇU"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "Hé, regarde mon nouveau nom !"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Les effets viennent avec Fiber. Tu peux garder la police."
+
+msgid "Überrasche mich"
+msgstr "Surprends-moi"
+
+msgid "Anwenden"
+msgstr "Appliquer"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime actif"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "Profiter davantage de SUBNET"
+
+msgid "Dein fünfter Status"
+msgstr "Ton cinquième statut"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "Tout le monde a En ligne, Occupé, Ne pas déranger et Hors ligne. Le cinquième, tu le dessines toi-même : pixel par pixel, fixe ou animé avec jusqu'à 60 images."
+
+msgid "Im Studio bearbeiten"
+msgstr "Modifier dans le studio"
+
+msgid "Status-Studio öffnen"
+msgstr "Ouvrir le studio de statut"
+
+msgid "Jetzt tragen"
+msgstr "Porter maintenant"
+
+msgid "Aktuell: "
+msgstr "Actuel : "
+
+msgid "Name & Pronomen"
+msgstr "Nom et pronoms"
+
+msgid "Pronomen"
+msgstr "Pronoms"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "p. ex. elle, il, iel"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Affiché avec un point à côté de ton nom."
+
+msgid "Profilbild & Banner"
+msgstr "Photo de profil et bannière"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Clique dans l'aperçu sur la photo ou la bannière pour la changer, ou colle une image avec Ctrl+V. PNG, JPG, WEBP ou GIF jusqu'à 10 Mo. Un GIF ne bouge qu'avec Fiber, sinon la première image reste fixe."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Colore toute ta carte de profil, aussi derrière la photo, et ta bannière tant qu'elle n'a pas d'image. Avec une seconde couleur, cela devient un dégradé. Tout le monde te voit ainsi, dans le chat, sur les serveurs et dans ton profil."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "Dégradé avec une seconde couleur"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Police, effet et couleurs de ton nom. Il apparaît ainsi dans le chat, sur ta carte et dans la liste des membres."
+
+msgid "Stil ändern"
+msgstr "Modifier le style"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Apparaît en bulle à côté de ta photo de profil."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "Sur quoi travailles-tu en ce moment ?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "Jusqu'à 1000 caractères. **gras**, *italique*, ~~barré~~, `code`, liens et tes emotes d'emoji.gg sont possibles."
+
+msgid " übrig"
+msgstr " restants"
+
+msgid "Ein paar Worte über dich"
+msgstr "Quelques mots sur toi"
+
+msgid "Deine Spiele"
+msgstr "Tes jeux"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Cherche tes jeux et touche-les. Chacun reçoit sa vraie image de la boutique Steam. L'étoile en fait ton jeu préféré, les flèches le mettent en rotation. Jusqu'à 8 jeux."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Chercher un jeu, par exemple Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Recherche sur Steam …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Dessine ton propre cinquième statut."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "Cet utilisateur a été banni"
+
+msgid "Banner ändern"
+msgstr "Modifier la bannière"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Coller depuis le presse-papiers"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  tu l'appelles „"
+
+msgid "“ genannt"
+msgstr "“"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Envoyer une demande d'ami"
+
+msgid "Anrufen"
+msgstr "Appeler"
+
+msgid "Profil bearbeiten"
+msgstr "Modifier le profil"
+
+msgid "Mitglied seit"
+msgstr "Membre depuis"
+
+msgid "Befreundet seit"
+msgstr "Amis depuis"
+
+msgid "Verknüpfungen"
+msgstr "Liaisons"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Note (visible seulement par toi)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Clique ici pour écrire une note"
+
+msgid "Aktivität"
+msgstr "Activité"
+
+msgid "Gemeinsame Freunde"
+msgstr "Amis en commun"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Amis en commun ("
+
+msgid "Gemeinsame Server ("
+msgstr "Serveurs en commun ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Ton tableau est encore vide"
+
+msgid "Noch nichts auf dem Board"
+msgstr "Rien sur le tableau pour l'instant"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "Dans Profil, Tableau, tu ajoutes ton jeu préféré et les jeux auxquels tu joues en ce moment."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " n'a pas encore ajouté de jeux."
+
+msgid "Lieblingsspiel"
+msgstr "Jeu préféré"
+
+msgid "Lieblingsspiel von "
+msgstr "Jeu préféré de "
+
+msgid "Spiele in Rotation"
+msgstr "Jeux en rotation"
+
+msgid "Spiele, die ich mag"
+msgstr "Jeux que j'aime"
+
+msgid "Gerade"
+msgstr "En ce moment"
+
+msgid "Zuletzt"
+msgstr "Récemment"
+
+msgid "Hörte "
+msgstr "A écouté "
+
+msgid "Spielte "
+msgstr "A joué à "
+
+msgid "Gerade keine Aktivität"
+msgstr "Aucune activité en ce moment"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "Quand tu joues ou écoutes de la musique, c'est affiché ici. Tu règles ce qui s'affiche dans Activité."
+
+msgid "Wenn "
+msgstr "Quand "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " joue ou écoute de la musique, tu le vois ici."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "Aucun ami en commun"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "Vous n'avez pas encore d'amis que vous connaissez tous les deux."
+
+msgid "Keine gemeinsamen Server"
+msgstr "Aucun serveur en commun"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "Vous n'êtes encore ensemble sur aucun serveur."
+
+msgid "Direktnachrichten"
+msgstr "Messages privés"
+
+msgid "Server entdecken"
+msgstr "Découvrir des serveurs"
+
+msgid "Leute einladen"
+msgstr "Inviter des gens"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Afficher les salons muets"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Masquer les salons muets"
+
+msgid "Servereinstellungen"
+msgstr "Paramètres du serveur"
+
+msgid "Server verlassen"
+msgstr "Quitter le serveur"
+
+msgid "Server-ID kopieren"
+msgstr "Copier l'ID du serveur"
+
+msgid "VERWARNUNG"
+msgstr "AVERTISSEMENT"
+
+msgid "RANG"
+msgstr "RANG"
+
+msgid "NEUER RANG"
+msgstr "NOUVEAU RANG"
+
+msgid "SPERRE"
+msgstr "BLOCAGE"
+
+msgid "ABZEICHEN"
+msgstr "BADGE"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "Un message de l'équipe SUBNET"
+
+msgid "Das ist alles für dich"
+msgstr "Tout ça est pour toi"
+
+msgid "Das ist für dich"
+msgstr "C'est pour toi"
+
+msgid "Verstanden"
+msgstr "Compris"
+
+msgid "Danke!"
+msgstr "Merci !"
+
+msgid "Gehört dir!"
+msgstr "À toi !"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Gratte avec la pièce"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "BON SUBNET"
+
+msgid "Hier rubbeln"
+msgstr "Gratte ici"
+
+msgid "Einsacken"
+msgstr "Je prends"
+
+msgid "Später"
+msgstr "Plus tard"
+
+msgid "Das ist für dich!"
+msgstr "C'est pour toi !"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "Tu as reçu un cadeau"
+
+msgid "Aufmachen"
+msgstr "Ouvrir"
+
+msgid "Super!"
+msgstr "Super !"
+
+msgid "Willkommen im Team, als "
+msgstr "Bienvenue dans l'équipe, en tant que "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "L'équipe SUBNET aimerait t'avoir avec elle. Tu aides à garder SUBNET sûr et accueillant, et tu reçois des outils et ton propre badge."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "Pour l'équipe, nous avons besoin de quelques vraies informations. Seule l'équipe SUBNET les voit."
+
+msgid "Vor- und Nachname"
+msgstr "Prénom et nom"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Date de naissance, p. ex. 14/03/2004"
+
+msgid "Wohnort und Land"
+msgstr "Ville et pays"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "Pourquoi veux-tu rejoindre l'équipe ? (facultatif)"
+
+msgid "Ins Team"
+msgstr "Rejoindre l'équipe"
+
+msgid "KONTO GESPERRT"
+msgstr "COMPTE BLOQUÉ"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "Ton compte est bloqué définitivement"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "Ton compte est bloqué temporairement"
+
+msgid "Bis "
+msgstr "Jusqu'au "
+
+msgid "Grund"
+msgstr "Motif"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "L'équipe n'a pas indiqué de motif."
+
+msgid "Was das heißt"
+msgstr "Ce que cela signifie"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "Tu peux toujours te connecter et lire"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "Pas de messages, de réactions ni d'appels"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Profil, serveurs et paramètres restent tels quels"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Les autres voient le marteau chez toi"
+
+msgid "Konto: "
+msgstr "Compte : "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  ID SUBNET "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Ta demande est chez l'équipe"
+
+msgid "Entbannungsantrag"
+msgstr "Demande de déblocage"
+
+msgid "Antrag schreiben"
+msgstr "Écrire la demande"
+
+msgid "Das Team prüft ihn"
+msgstr "L'équipe l'examine"
+
+msgid "Du bekommst eine Antwort"
+msgstr "Tu reçois une réponse"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "Que s'est-il passé, et pourquoi veux-tu revenir ?"
+
+msgid "noch "
+msgstr "encore "
+
+msgid " Zeichen"
+msgstr " caractères"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "L'équipe la lit et te répond. Tu n'as rien d'autre à faire."
+
+msgid "Vorschau schließen"
+msgstr "Fermer l'aperçu"
+
+msgid "Abmelden"
+msgstr "Se déconnecter"
+
+msgid "Antrag senden"
+msgstr "Envoyer la demande"
+
+msgid "Bearbeiten"
+msgstr "Modifier"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (fixé par l'équipe SUBNET)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (modifiable une fois tous les 360 jours)"
+
+msgid "Wieder änderbar in"
+msgstr "De nouveau modifiable dans"
+
+msgid "Noch keine angegeben"
+msgstr "Pas encore indiqué"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "Pas encore indiqué, à compléter"
+
+msgid "Hinzufügen"
+msgstr "Ajouter"
+
+msgid "Kontostatus"
+msgstr "État du compte"
+
+msgid "Dein Konto ist"
+msgstr "Ton compte est"
+
+msgid "Danke, dass du die "
+msgstr "Merci de respecter les "
+
+msgid "Nutzungsbedingungen"
+msgstr "conditions d'utilisation"
+
+msgid " und "
+msgstr " et les "
+
+msgid " von SUBNET einhältst."
+msgstr " de SUBNET."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "Tu vois tous les avertissements ici."
+
+msgid "Du bist stummgeschaltet "
+msgstr "Tu es muet "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " et ne peux pas envoyer de messages d'ici là."
+
+msgid "Verwarnung vom "
+msgstr "Avertissement du "
+
+msgid ", schwer"
+msgstr ", grave"
+
+msgid "Passwort & Sicherheit"
+msgstr "Mot de passe et sécurité"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Protégé par Argon2id. Modifiable seulement avec ton mot de passe actuel."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Connexion en deux étapes"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "À la connexion, SUBNET demande en plus un code de ton appli d'authentification."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Protège ton compte avec un second code d'une appli comme Google Authenticator, Aegis ou 1Password."
+
+msgid "Verbunden"
+msgstr "Connecté"
+
+msgid "Noch nicht verbunden"
+msgstr "Pas encore connecté"
+
+msgid "Trennen"
+msgstr "Déconnecter"
+
+msgid "Verbinden"
+msgstr "Connecter"
+
+msgid "Wo deine Daten liegen"
+msgstr "Où sont tes données"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "Sur ce PC, et tes chats aussi chiffrés sur le serveur SUBNET, pour les retrouver sur chaque PC après connexion. Leur clé est verrouillée par ton mot de passe."
+
+msgid "Konto entfernen"
+msgstr "Retirer le compte"
+
+msgid "Konto löschen"
+msgstr "Supprimer le compte"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Supprime ton compte, tes serveurs et tous les messages de cet appareil."
+
+msgid "Alle Abzeichen"
+msgstr "Tous les badges"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Passe sur un badge. À côté, tu vois comment l'obtenir et, pour les badges à niveaux, ta progression et quand arrive chaque niveau."
+
+msgid "Freigeschaltet"
+msgstr "Débloqué"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Pas encore débloqué"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Personne n'a encore ce badge"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1 personne a ce badge"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " personnes ont ce badge"
+
+msgid "Vergeben an"
+msgstr "Attribué à"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "Tu vois ce badge sur ton profil."
+
+msgid "Noch keine Stufe"
+msgstr "Pas encore de niveau"
+
+msgid "Dein Fortschritt"
+msgstr "Ta progression"
+
+msgid "Alle Stufen"
+msgstr "Tous les niveaux"
+
+msgid "nach "
+msgstr "après "
+
+msgid "Auf deinem Profil"
+msgstr "Sur ton profil"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "Voici comment tout le monde voit tes badges. Fais-en glisser un à une autre place, l'œil le masque. Sans ordre perso, SUBNET trie : équipe et partenaires d'abord, puis par couleur."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "Utiliser l'ordre de SUBNET"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "Tu reçois les badges d'équipe sous forme de code de l'équipe SUBNET. Un code ressemble à ça : XXXX-XXXX-XXXX-XXXX. Tu peux aussi omettre les tirets."
+
+msgid "Link-Schutz"
+msgstr "Protection des liens"
+
+msgid "Phishing-Links erkennen"
+msgstr "Détecter les liens d'hameçonnage"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Vérifie sur ton appareil chaque lien des messages : faux domaines de marques, destinations cachées, Punycode, offres pièges. Les liens suspects demandent avant de s'ouvrir."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Colle un lien à tester, p. ex. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Semble propre"
+
+msgid "Vorsicht"
+msgstr "Attention"
+
+msgid "Gefährlich"
+msgstr "Dangereux"
+
+msgid "Spamfilter"
+msgstr "Filtre anti-spam"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Filtrer tous les messages"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "Les messages d'amis sont aussi vérifiés."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Filtrer les messages d'inconnus"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Recommandé. Les amis passent directement."
+
+msgid "Nichts filtern"
+msgstr "Ne rien filtrer"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Tout t'arrive sans vérification."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Messages privés des membres du serveur"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "Les personnes avec qui tu partages un serveur peuvent t'écrire."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Les messages de gens qui ne sont pas amis arrivent d'abord dans les demandes."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Demandes d'ami de"
+
+msgid "Jedem"
+msgstr "Tout le monde"
+
+msgid "Freunden von Freunden"
+msgstr "Amis d'amis"
+
+msgid "Servermitgliedern"
+msgstr "Membres du serveur"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "Ton micro est coupé. Le test marche quand même, mais personne ne t'entend dans les appels."
+
+msgid "Stumm aufheben"
+msgstr "Réactiver le micro"
+
+msgid "Geräte"
+msgstr "Appareils"
+
+msgid "Eingabegerät"
+msgstr "Périphérique d'entrée"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Ton micro pour les appels et les salons vocaux."
+
+msgid "Ausgabegerät"
+msgstr "Périphérique de sortie"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Casque ou haut-parleurs."
+
+msgid "Testen"
+msgstr "Tester"
+
+msgid "Eingangslautstärke"
+msgstr "Volume d'entrée"
+
+msgid "Ausgangslautstärke"
+msgstr "Volume de sortie"
+
+msgid "Mikrofontest"
+msgstr "Test du micro"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Dis quelque chose. En haut, ton micro arrive tel quel, en bas ce que les autres entendraient. Avec M'écouter, tu t'entends toi-même. Rien n'est enregistré ni envoyé."
+
+msgid "Mikrofon roh"
+msgstr "Micro brut"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "Après la suppression du bruit"
+
+msgid "Stimme erkannt"
+msgstr "Voix détectée"
+
+msgid "Test beenden"
+msgstr "Arrêter le test"
+
+msgid "Test starten"
+msgstr "Démarrer le test"
+
+msgid "Mithören beenden"
+msgstr "Ne plus m'écouter"
+
+msgid "Mithören"
+msgstr "M'écouter"
+
+msgid "Rauschunterdrückung"
+msgstr "Suppression du bruit"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "Un réseau de neurones sépare ta voix des ventilateurs, du clavier, du bruit de la rue et de l'écho. Fonctionne entièrement sur ton PC."
+
+msgid "Stark"
+msgstr "Forte"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "Avec en plus une porte vocale stricte. Presque seule ta voix passe."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Son naturel, la porte vocale s'ouvre même avec une voix basse."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Ton micro tel quel. Bien pour la musique."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Sensibilité d'entrée"
+
+msgid "Automatisch einstellen"
+msgstr "Régler automatiquement"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET détecte tout seul quand tu parles."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Tout ce qui est à gauche du trait reste muet. Le trait blanc du test montre le seuil."
+
+msgid "Automatische Lautstärke"
+msgstr "Volume automatique"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Relève les voix basses et freine les fortes, pour qu'on t'entende toujours aussi bien."
+
+msgid "Kamera"
+msgstr "Caméra"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Choisis ta caméra et regarde de quoi tu as l'air. Dans le salon vocal, tu l'actives avec le bouton caméra en bas à gauche."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "Aucune caméra trouvée. Branches-en une et regarde à nouveau."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET utilise cette caméra."
+
+msgid "Kamera startet …"
+msgstr "Démarrage de la caméra …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "Tu te verras ici dès que la caméra tourne."
+
+msgid "Kamera testen"
+msgstr "Tester la caméra"
+
+msgid "Töne"
+msgstr "Sons"
+
+msgid "Lautstärke der Töne"
+msgstr "Volume des sons"
+
+msgid "Nachrichten-Ton"
+msgstr "Son des messages"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Joué quand un message arrive. En mode Ne pas déranger, c'est silencieux."
+
+msgid "Bedien-Töne"
+msgstr "Sons de commande"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Micro coupé, son coupé et retour."
+
+msgid "Start-Klang"
+msgstr "Son de démarrage"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "Un petit son quand tu ouvres SUBNET ou te connectes."
+
+msgid "Anhören"
+msgstr "Écouter"
+
+msgid "Neue Nachricht"
+msgstr "Nouveau message"
+
+msgid "Stumm aus"
+msgstr "Micro réactivé"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Rechercher et y aller"
+
+msgid "Pfeil hoch"
+msgstr "Flèche haut"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Modifier ton dernier message"
+
+msgid "Fenster schließen"
+msgstr "Fermer la fenêtre"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Tes données en local, tout est chiffré."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "Les nouvelles versions paraissent en préversion sur GitHub."
+
+msgid "Versionen ansehen"
+msgstr "Voir les versions"
+
+msgid "Lizenz"
+msgstr "Licence"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET est un logiciel propriétaire. Tous droits réservés à TentixTV."
+
+msgid "Deine Daten"
+msgstr "Tes données"
+
+msgid "Liegen "
+msgstr "Elles sont "
+
+msgid "auf diesem Mac"
+msgstr "sur ce Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "sur cet ordinateur Linux"
+
+msgid "auf diesem PC"
+msgstr "sur ce PC"
+
+msgid " unter "
+msgstr " dans "
+
+msgid "Im Finder zeigen"
+msgstr "Afficher dans le Finder"
+
+msgid "Ordner öffnen"
+msgstr "Ouvrir le dossier"
+
+msgid "Im Explorer zeigen"
+msgstr "Afficher dans l'Explorateur"
+
+msgid "Gebaut von T3x"
+msgstr "Créé par T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "Idée, design et développement de SUBNET."
+
+msgid "Anzeigename ändern"
+msgstr "Modifier le nom affiché"
+
+msgid "Benutzername ändern"
+msgstr "Modifier le nom d'utilisateur"
+
+msgid "Neuer Benutzername"
+msgstr "Nouveau nom d'utilisateur"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "Tu ne peux changer ton nom d'utilisateur qu'une fois tous les 360 jours. Ensuite, tes amis te trouvent sous ton nouveau nom."
+
+msgid "Kontaktdaten"
+msgstr "Coordonnées"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "Les deux sont obligatoires. Les autres ne voient ni ton e-mail ni ton numéro."
+
+msgid "Passwort ändern"
+msgstr "Modifier le mot de passe"
+
+msgid "Aktuelles Passwort"
+msgstr "Mot de passe actuel"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Confirmer le nouveau mot de passe"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "Double authentification connectée"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "Connecter la double authentification"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Garde bien ces codes de secours. Chacun marche une fois, si tu n'as pas accès à ton appli. Ils ne sont affichés que maintenant."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Scanne le code avec ton appli d'authentification et saisis les 6 chiffres affichés."
+
+msgid "Schlüssel kopiert."
+msgstr "Clé copiée."
+
+msgid "Wird vorbereitet …"
+msgstr "Préparation …"
+
+msgid "Alle kopieren"
+msgstr "Tout copier"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Codes de secours copiés."
+
+msgid "Hab ich gesichert"
+msgstr "Je les ai notés"
+
+msgid "Zwei-Faktor trennen"
+msgstr "Déconnecter la double authentification"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "Ensuite, ton mot de passe seul suffira de nouveau pour te connecter."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Code de l'appli ou code de secours"
+
+msgid "Das löscht @"
+msgstr "Cela supprime @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " serveurs et tous les messages de cet appareil. C'est irréversible."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Mot de passe pour confirmer"
+
+msgid "Endgültig löschen"
+msgstr "Supprimer définitivement"
+
+msgid "Konto"
+msgstr "Compte"
+
+msgid "Mein Konto"
+msgstr "Mon compte"
+
+msgid "Verbindungen"
+msgstr "Connexions"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Confidentialité et sécurité"
+
+msgid "Freundschaftsanfragen"
+msgstr "Demandes d'ami"
+
+msgid "Zahlungen"
+msgstr "Paiements"
+
+msgid "Abonnements"
+msgstr "Abonnements"
+
+msgid "Wallet & Guthaben"
+msgstr "Portefeuille et solde"
+
+msgid "Aufladen"
+msgstr "Recharger"
+
+msgid "Geschenkinventar"
+msgstr "Inventaire de cadeaux"
+
+msgid "Darstellung"
+msgstr "Apparence"
+
+msgid "Barrierefreiheit"
+msgstr "Accessibilité"
+
+msgid "Sprache & Zeit"
+msgstr "Langue et heure"
+
+msgid "Sprache & Video"
+msgstr "Voix et vidéo"
+
+msgid "Empfindlichkeit"
+msgstr "Sensibilité"
+
+msgid "Töne & Hinweise"
+msgstr "Sons et notifications"
+
+msgid "Tastenkürzel"
+msgstr "Raccourcis clavier"
+
+msgid "Erweitert"
+msgstr "Avancé"
+
+msgid "Regeln & Rechtliches"
+msgstr "Règles et mentions légales"
+
+msgid "Richtlinien"
+msgstr "Règles"
+
+msgid "Über SUBNET"
+msgstr "À propos de SUBNET"
+
+msgid "Suche"
+msgstr "Recherche"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "Cette rubrique a besoin d'une connexion au serveur SUBNET et d'un rang d'équipe. Reconnecte-toi une fois avec internet et elle se chargera."
+
+msgid "Verdiene "
+msgstr "Gagne "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Tes Shards attendent la boutique"
+
+msgid "Sammle deine ersten Shards"
+msgstr "Gagne tes premiers Shards"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "La boutique ouvre avec SUBNET 1.0. D'ici là, tu en gagnes, tu les offres à ton coéquipier ou tu les mets en prime."
+
+msgid "Shards einlösen"
+msgstr "Utiliser des Shards"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Termine une quête"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Remercie un coéquipier"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "Sois là 7 jours de suite"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "Avec Fiber, tu reçois 1,6x plus de Shards par mission, avec Fiber Classic 1,2x."
+
+msgid "Insgesamt "
+msgstr "Au total "
+
+msgid " verdient  ·  "
+msgstr " gagnés  ·  "
+
+msgid " ausgegeben"
+msgstr " dépensés"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "Tu vois ce serveur en tant que"
+
+msgid "Deaktivieren"
+msgstr "Désactiver"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "Tu es encore en appel"
+
+msgid "Bleiben"
+msgstr "Rester"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Trouve ou lance une conversation"
+
+msgid "Finde dein"
+msgstr "Trouve ton"
+
+msgid "Gruppe erstellen"
+msgstr "Créer un groupe"
+
+msgid "Spielt "
+msgstr "Joue à "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Tes messages privés apparaîtront ici dès que tu auras des amis."
+
+msgid "Einladung erstellen"
+msgstr "Créer une invitation"
+
+msgid " zu"
+msgstr " à"
+
+msgid "Spielt"
+msgstr "Joue à"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Veut devenir ton ami"
+
+msgid "Anfrage gesendet"
+msgstr "Demande envoyée"
+
+msgid "Nicht mehr blockieren"
+msgstr "Débloquer"
+
+msgid "Beschäftigt"
+msgstr "Occupé"
+
+msgid "Nicht stören"
+msgstr "Ne pas déranger"
+
+msgid "  •  Testfreund"
+msgstr "  •  Ami de test"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Il n'y a encore rien à voir ici."
+
+msgid "Rolle"
+msgstr "Rôle"
+
+msgid " Tag)"
+msgstr " jour)"
+
+msgid " Tage)"
+msgstr " jours)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "Voir le profil complet"
+
+msgid "Guthaben senden"
+msgstr "Envoyer du solde"
+
+msgid "Fiber schenken"
+msgstr "Offrir Fiber"
+
+msgid "Guthaben an "
+msgstr "Envoyer du solde à "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Autre montant, p. ex. 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Frais (4 %, 1 centime minimum)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "1.000 € maximum par envoi"
+
+msgid "Du zahlst insgesamt"
+msgstr "Tu paies au total"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "Amis depuis 90 jours"
+
+msgid "Ihr seid seit "
+msgstr "Vous êtes amis depuis "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Vérification d'âge confirmée, 18 ans et plus"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "La vérification d'âge arrive avec la mise à jour réseau. L'envoi est bloqué d'ici là."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "Le solde envoyé reste du solde pour SUBNET, pour toi et pour "
+
+msgid "Freunde zu "
+msgstr "Inviter des amis sur "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "Qui vient arrive dans # "
+
+msgid "Nach Freunden suchen"
+msgstr "Rechercher des amis"
+
+msgid "Eingeladen"
+msgstr "Invité"
+
+msgid "Einladen"
+msgstr "Inviter"
+
+msgid "Niemand mit \""
+msgstr "Personne avec \""
+
+msgid "\" gefunden."
+msgstr "\"."
+
+msgid "Noch keine Freunde hier"
+msgstr "Pas encore d'amis ici"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Ajoute des gens avec leur ID SUBNET ou leur nom d'utilisateur. Ou envoie-leur le lien ci-dessous."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "Ou envoie un lien d'invitation à un ami"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Qui ouvre le lien ou le colle dans « Rejoindre un serveur » est aussitôt dedans. La partie après # est la clé de vos messages."
+
+msgid "Auf Profil zeigen"
+msgstr "Afficher sur le profil"
+
+msgid "Warte auf den Browser …"
+msgstr "En attente du navigateur …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Configuration en cours"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET reconnaît les jeux connus et la chanson que Spotify joue. Cela se passe seulement sur ton PC, avec les noms des programmes en cours."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "Aucun jeu ni musique en ce moment."
+
+msgid "Spiele anzeigen"
+msgstr "Afficher les jeux"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Tes amis voient à quoi tu joues et depuis quand."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Afficher la musique de Spotify"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Tes amis voient la chanson et l'artiste tant que Spotify joue. Si un jeu tourne aussi, il apparaît à côté en +1."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "Ce que tu as joué et écouté récemment. Ça reste chez toi et, si tu veux, ça apparaît dans l'onglet Activité de ton profil."
+
+msgid "Verlauf speichern"
+msgstr "Enregistrer l'historique"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "Les jeux de plus de 30 secondes et les chansons entrent dans l'historique."
+
+msgid "Im Profil zeigen"
+msgstr "Afficher sur le profil"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Les autres voient l'historique dans l'onglet Activité."
+
+msgid "Noch nichts im Verlauf."
+msgstr "L'historique est encore vide."
+
+msgid "Verlauf löschen"
+msgstr "Effacer l'historique"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Relie tes comptes pour que les autres voient sur ton profil où te trouver ailleurs. Tu te connectes au service dans le navigateur, SUBNET ne reçoit que ton nom là-bas, jamais ton mot de passe."
+
+msgid "Freunde auswählen"
+msgstr "Choisir des amis"
+
+msgid "Du kannst noch "
+msgstr "Tu peux encore ajouter "
+
+msgid " weitere Person"
+msgstr " personne"
+
+msgid " weitere Personen"
+msgstr " personnes"
+
+msgid " hinzufügen."
+msgstr " ."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "Le groupe est plein : dix personnes maximum."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Saisis le nom d'utilisateur d'un ami"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "Tu n'as pas encore d'amis à ajouter."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "Personne ne correspond à ta recherche."
+
+msgid "Schon im Chat"
+msgstr "Déjà dans le chat"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " : ajouter au groupe"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Ajouter au groupe"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Créer un message de groupe"
+
+msgid "in Ordnung"
+msgstr "en ordre"
+
+msgid "eingeschränkt"
+msgstr "limité"
+
+msgid "sehr eingeschränkt"
+msgstr "très limité"
+
+msgid "gefährdet"
+msgstr "en danger"
+
+msgid "Nachrichten von Fremden"
+msgstr "Messages d'inconnus"
+
+msgid "Eigener Status"
+msgstr "Statut perso"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "Tu es génial. Profite bien de ton cadeau !"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink niveau 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink niveau 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink niveau 3"
+
+msgid "Hallo"
+msgstr "Bonjour"
+
+msgid "Verliebt"
+msgstr "Amoureux"
+
+msgid "Traurig"
+msgstr "Triste"
+
+msgid "Müde"
+msgstr "Fatigué"
+
+msgid "Daumen hoch"
+msgstr "Pouce en l'air"
+
+msgid "Wütend"
+msgstr "En colère"
+
+msgid "Danke"
+msgstr "Merci"
+
+msgid "Nacht"
+msgstr "Nuit"
+
+msgid "Puls"
+msgstr "Pulsation"
+
+msgid "Funkeln"
+msgstr "Étincelle"
+
+msgid "Herz"
+msgstr "Cœur"
+
+msgid "Katze"
+msgstr "Chat"
+
+msgid "Lagerfeuer"
+msgstr "Feu de camp"
+
+msgid "Finsternis"
+msgstr "Éclipse"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Dessine ton propre point de statut rond : une image pour un point fixe, jusqu'à 60 pour une animation."
+
+msgid "Stift (B)"
+msgstr "Crayon (B)"
+
+msgid "Radierer (E)"
+msgstr "Gomme (E)"
+
+msgid "Füllen (G)"
+msgstr "Remplir (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Prélever une couleur (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Couleur actuelle"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Voir l'image précédente en transparence"
+
+msgid "Leeres Bild danach"
+msgstr "Image vide après"
+
+msgid "Bild duplizieren"
+msgstr "Dupliquer l'image"
+
+msgid "Nach links schieben"
+msgstr "Déplacer à gauche"
+
+msgid "Nach rechts schieben"
+msgstr "Déplacer à droite"
+
+msgid "Bild löschen"
+msgstr "Supprimer l'image"
+
+msgid "Deine Status  "
+msgstr "Tes statuts  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Remplacer par l'actuel"
+
+msgid "Vorheriges Bild"
+msgstr "Image précédente"
+
+msgid "Nächstes Bild"
+msgstr "Image suivante"
+
+msgid "Fester Punkt"
+msgstr "Point fixe"
+
+msgid "Bild "
+msgstr "Image "
+
+msgid "Tempo: "
+msgstr "Vitesse : "
+
+msgid " Bilder pro Sekunde"
+msgstr " images par seconde"
+
+msgid "Name deines Status"
+msgstr "Nom de ton statut"
+
+msgid "z. B. Im Flow"
+msgstr "p. ex. Concentré"
+
+msgid "Hover-Bubble"
+msgstr "Bulle au survol"
+
+msgid "Vorlagen"
+msgstr "Modèles"
+
+msgid " / 60 Bilder"
+msgstr " / 60 images"
+
+msgid "Speichern und tragen"
+msgstr "Enregistrer et porter"
+
+msgid "Mitternacht"
+msgstr "Minuit"
+
+msgid "Code Dunkel"
+msgstr "Code sombre"
+
+msgid "Code Gedimmt"
+msgstr "Code tamisé"
+
+msgid "Zuckerwatte"
+msgstr "Barbe à papa"
+
+msgid "Erdbeermilch"
+msgstr "Lait fraise"
+
+msgid "Lavendel"
+msgstr "Lavande"
+
+msgid "Minze"
+msgstr "Menthe"
+
+msgid "Pfirsich"
+msgstr "Pêche"
+
+msgid "Code Hell"
+msgstr "Code clair"
+
+msgid "Nicht angemeldet"
+msgstr "Non connecté"
+
+msgid "SUBNET öffnen"
+msgstr "Ouvrir SUBNET"
+
+msgid "Ton wieder an"
+msgstr "Réactiver le son"
+
+msgid "Suche nach Updates …"
+msgstr "Recherche de mises à jour …"
+
+msgid "Nach Updates suchen"
+msgstr "Rechercher des mises à jour"
+
+msgid "Update fehlgeschlagen"
+msgstr "Échec de la mise à jour"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET redémarre"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET se met à jour"
+
+msgid "Trotzdem starten"
+msgstr "Démarrer quand même"
+
+msgid "Emoji suchen"
+msgstr "Rechercher un emoji"
+
+msgid "Kein Emoji"
+msgstr "Aucun emoji"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Réactiver le micro (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Couper le micro (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Options d'entrée"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Activer le son (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Couper le son (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Options de sortie"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Paramètres (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Volume de sortie"
+
+msgid "Pegel"
+msgstr "Niveau"
+
+msgid "Spracheinstellungen"
+msgstr "Paramètres vocaux"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Dessiner son statut"
+
+msgid "Konto wechseln"
+msgstr "Changer de compte"
+
+msgid "Konten  ("
+msgstr "Comptes  ("
+
+msgid " von 2)"
+msgstr " sur 2)"
+
+msgid "Zweitkonto"
+msgstr "Second compte"
+
+msgid "Hauptkonto"
+msgstr "Compte principal"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  Membre depuis "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Verrouillé jusqu'au retour de Fiber"
+
+msgid "Keine Beschreibung"
+msgstr "Aucune description"
+
+msgid "Konten verwalten"
+msgstr "Gérer les comptes"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "Tu ne reçois ni sons ni notifications"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "Les autres te voient hors ligne"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "Le statut que tu as dessiné"
+
+msgid "Benutzernamen kopieren"
+msgstr "Copier le nom d'utilisateur"
+
+msgid "6 Ziffern"
+msgstr "6 chiffres"
+
+msgid "Legendär"
+msgstr "Légendaire"
+
+msgid "Episch"
+msgstr "Épique"
+
+msgid "Mythisch"
+msgstr "Mythique"
+
+msgid "Erleuchtet"
+msgstr "Éclairé"
+
+msgid "Kosmisch"
+msgstr "Cosmique"
+
+msgid "Besonders"
+msgstr "Spécial"
+
+msgid "Visionär"
+msgstr "Visionnaire"
+
+msgid "Selten"
+msgstr "Rare"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Langue"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "Historique"
+
+msgctxt "song"
+msgid " von "
+msgstr " de "
+
+msgid "1-on-1-Raum"
+msgstr "Salle à deux"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Synchronisation …"
+
+msgid "Chats in deinem Konto"
+msgstr "Chats dans ton compte"
+
+msgid "Ältere Chats öffnen"
+msgstr "Ouvrir les anciens chats"
+
+msgid "Deine Chats kommen mit"
+msgstr "Tes chats te suivent"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Une partie de tes chats est encore verrouillée avec un ancien mot de passe. Saisis-le, et ils reviendront aussi."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "Désormais, tes chats font partie de ton compte et sont sur chaque PC après connexion. Ils sont chiffrés ici, ton mot de passe verrouille la clé. Saisis-le une fois pour cela."
+
+msgid "Früheres Passwort"
+msgstr "Ancien mot de passe"
+
+msgid "Chats mitnehmen"
+msgstr "Emporter les chats"
+
+msgid "Passwort eingeben"
+msgstr "Saisir le mot de passe"
+
+msgid "Spoiler aufheben"
+msgstr "Retirer le spoiler"
+
+msgid "Als Spoiler verdecken"
+msgstr "Masquer comme spoiler"
+
+msgid "Online"
+msgstr "En ligne"
+
+msgid "Offline"
+msgstr "Hors ligne"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Start"
+msgstr "Démarrage"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Region"
+msgstr "Région"
+
+msgid "Moderation"
+msgstr "Modération"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Niederländisch"
+msgstr "Néerlandais"
+
+msgid "Hört {} zu"
+msgstr "Écoute {}"
+
+msgid "läuft seit {}"
+msgstr "depuis {}"
+
+msgid "App"
+msgstr "Application"
+
+msgid "Team"
+msgstr "Équipe"
+
+msgid "Auto"
+msgstr "Auto"

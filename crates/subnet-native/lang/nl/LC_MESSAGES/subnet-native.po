@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Opgeslagen"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  Tweede account"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Hoofdaccount"
+
+msgid "Angemeldet"
+msgstr "Aangemeld"
+
+msgid "Wechseln"
+msgstr "Wisselen"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Vergrendeld zonder Fiber"
+
+msgid "Konten"
+msgstr "Accounts"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Wissel met één klik tussen alle accounts die op deze pc aangemeld waren. Met Fiber krijg je er een tweede account bij dat je tegoed deelt."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Je Fiber is verlopen, daarom is het tweede account vergrendeld. Neem Fiber weer of voeg beide accounts samen: servers, vrienden, berichten en inventaris komen dan in het hoofdaccount."
+
+msgid "Fiber holen"
+msgstr "Fiber nemen"
+
+msgid "Zusammenführen"
+msgstr "Samenvoegen"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "Tweede account toevoegen"
+
+msgid "Neues Zweitkonto"
+msgstr "Nieuw tweede account"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Gebruikersnaam (minstens 3 tekens)"
+
+msgid "Anzeigename"
+msgstr "Weergavenaam"
+
+msgid "Passwort"
+msgstr "Wachtwoord"
+
+msgid "Abbrechen"
+msgstr "Annuleren"
+
+msgid "Wird erstellt …"
+msgstr "Wordt aangemaakt …"
+
+msgid "Erstellen und wechseln"
+msgstr "Aanmaken en wisselen"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "Een account hoort bij één persoon. Accounts delen, doorgeven of tegoed naar jezelf sturen is niet toegestaan."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Nog een account toevoegen"
+
+msgid "Tage"
+msgstr "Dagen"
+
+msgid "Minuten"
+msgstr "Minuten"
+
+msgid "Stunden"
+msgstr "Uren"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Maanden"
+
+msgid "Gesperrt"
+msgstr "Geblokkeerd"
+
+msgid "Stumm"
+msgstr "Gedempt"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " waarschuwingen"
+
+msgid "Kleiner Schwimmer"
+msgstr "Kleine zwemmer"
+
+msgid "1 Monat"
+msgstr "1 maand"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Bug Hunter Legende"
+
+msgid "Verifizierter Server"
+msgstr "Geverifieerde server"
+
+msgid "Partner-Server"
+msgstr "Partnerserver"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Gedempt "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplinks"
+
+msgid "SUBNET-ID"
+msgstr "SUBNET-ID"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Telefon"
+msgstr "Telefoon"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Tegoed"
+
+msgid "Zahlungsarten"
+msgstr "Betaalmethoden"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Profiel"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Voor altijd"
+
+msgid "7 Tage"
+msgstr "7 dagen"
+
+msgid "30 Tage"
+msgstr "30 dagen"
+
+msgid "90 Tage"
+msgstr "90 dagen"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Dempen"
+
+msgid "1 Stunde"
+msgstr "1 uur"
+
+msgid "6 Stunden"
+msgstr "6 uur"
+
+msgid "24 Stunden"
+msgstr "24 uur"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Permanent"
+
+msgid "1 Tag"
+msgstr "1 dag"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Waarschuwingen"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Profielfoto verwijderen"
+
+msgid "Banner entfernen"
+msgstr "Banner verwijderen"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Wijzigen"
+
+msgid "Über mich"
+msgstr "Over mij"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Profielkleur"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "SUBNET-tegoed"
+
+msgid "Vom SUBNET-Team"
+msgstr "Van het SUBNET-team"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Opslaan"
+
+msgid "Abzeichen"
+msgstr "Badges"
+
+msgid "Data Distributor Legende"
+msgstr "Data Distributor Legende"
+
+msgid "Data Distributor Ikone"
+msgstr "Data Distributor Icoon"
+
+msgid "Vergeben"
+msgstr "Toekennen"
+
+msgid "Entfernen"
+msgstr "Verwijderen"
+
+msgid "3 Monate"
+msgstr "3 maanden"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 maanden"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Lifetime-Uplinks"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "Alle"
+
+msgid "Keine"
+msgstr "Geen"
+
+msgid " vergeben"
+msgstr " toegekend"
+
+msgid "Anzahl"
+msgstr "Aantal"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Kopiëren"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Rang"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Ideeën"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " ideeën aangenomen"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Gebruikersnaam"
+
+msgid "Umbenennen"
+msgstr "Naam wijzigen"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "Tweestaps"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "Nieuw wachtwoord"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "ID kopiëren"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "Alle accounts"
+
+msgid "Nutzer prüfen"
+msgstr "Gebruikers controleren"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Laden …"
+
+msgid "Aktualisieren"
+msgstr "Vernieuwen"
+
+msgid " Konto"
+msgstr " account"
+
+msgid " Konten"
+msgstr " accounts"
+
+msgid "Übersicht"
+msgstr "Overzicht"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Pagina "
+
+msgid " von "
+msgstr " van "
+
+msgid "Noch keine Einträge."
+msgstr "Nog geen items."
+
+msgid "Konto anlegen"
+msgstr "Account aanmaken"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Profielfoto kiezen"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Banner kiezen"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Geverifieerd"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Afwijzen"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "Server-ID"
+
+msgid "Suchen"
+msgstr "Zoeken"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Klaar"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Idee"
+
+msgid "Angenommen"
+msgstr "Aangenomen"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Aannemen"
+
+msgid "Löschen"
+msgstr "Verwijderen"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Feedback & bugs"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Bestand bijvoegen"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "De SUBNET-server is even niet bereikbaar."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Bevestigd"
+
+msgid "Offen"
+msgstr "Open"
+
+msgid "Geschenke verschicken"
+msgstr "Cadeaus versturen"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Automatisch"
+
+msgid " Monate"
+msgstr " maanden"
+
+msgid "An"
+msgstr "Aan"
+
+msgid "Ein Konto"
+msgstr "Eén account"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Soort"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "Inhoud"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Andere"
+
+msgid "Bild"
+msgstr "Afbeelding"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Bericht"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Doorgeven"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Wordt verstuurd …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Versturen"
+
+msgid "Vorschau"
+msgstr "Voorbeeld"
+
+msgid "Ohne Namen"
+msgstr "Zonder naam"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Codes om door te geven"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x in te wisselen"
+
+msgid "Gültig"
+msgstr "Geldig"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  tot "
+
+msgid "Ausgeschaltet"
+msgstr "Uitgeschakeld"
+
+msgid "Abgelaufen"
+msgstr "Verlopen"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " ingewisseld"
+
+msgid "Aus"
+msgstr "Uit"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Meldingen"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Postvak IN"
+
+msgid "Für dich"
+msgstr "Voor jou"
+
+msgid "Ungelesen"
+msgstr "Ongelezen"
+
+msgid "Erwähnungen"
+msgstr "Vermeldingen"
+
+msgid "Keine Erwähnungen"
+msgstr "Geen vermeldingen"
+
+msgid "Alles erledigt"
+msgstr "Alles gelezen"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "Als iemand je met @ vermeldt, zie je het hier."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Vriendschapsverzoeken, vermeldingen en berichten van het SUBNET-team komen hier binnen."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Ontwikkelaarstools"
+
+msgid "Datenordner"
+msgstr "Gegevensmap"
+
+msgid "Intro abspielen"
+msgstr "Intro afspelen"
+
+msgid "Ton testen"
+msgstr "Geluid testen"
+
+msgid "Animationen ansehen"
+msgstr "Animaties bekijken"
+
+msgid "Geschenke"
+msgstr "Cadeaus"
+
+msgid "Verwarnung"
+msgstr "Waarschuwing"
+
+msgid "Rubbellos"
+msgstr "Kraslot"
+
+msgid "Paket"
+msgstr "Pakket"
+
+msgid "Team-Angebot"
+msgstr "Teamaanbod"
+
+msgid "Bann"
+msgstr "Ban"
+
+msgid "Einführungsfilm"
+msgstr "Introductiefilm"
+
+msgid "Rundgang"
+msgstr "Rondleiding"
+
+msgid "Einstellungen"
+msgstr "Instellingen"
+
+msgid "Status-Studio"
+msgstr "Statusstudio"
+
+msgid "Entdecken"
+msgstr "Ontdekken"
+
+msgid "Nachrichtenanfragen"
+msgstr "Berichtverzoeken"
+
+msgid "Fiber-Startseite"
+msgstr "Fiber-startpagina"
+
+msgid "Finde deinen Teampartner"
+msgstr "Vind je teampartner"
+
+msgid "Freunde"
+msgstr "Vrienden"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " is klaar. Klik om opnieuw te starten."
+
+msgid "Profil ansehen"
+msgstr "Profiel bekijken"
+
+msgid "Nachricht schreiben"
+msgstr "Bericht schrijven"
+
+msgid "SUBNET-ID kopieren"
+msgstr "SUBNET-ID kopiëren"
+
+msgid "Willkommen zurück"
+msgstr "Welkom terug"
+
+msgid "Konto erstellen"
+msgstr "Account aanmaken"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "Meld je aan met je SUBNET-account."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Je account staat op de SUBNET-server, je wachtwoord alleen als veilige hash."
+
+msgid "Gespeicherte Konten"
+msgstr "Opgeslagen accounts"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "Of meld je aan met een ander account:"
+
+msgid "z. B. nova"
+msgstr "bijv. nova"
+
+msgid "So sehen dich andere"
+msgstr "Zo zien anderen je"
+
+msgid "E-Mail-Adresse"
+msgstr "E-mailadres"
+
+msgid "Telefonnummer"
+msgstr "Telefoonnummer"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "Minstens 8 tekens"
+
+msgid "Passwort wiederholen"
+msgstr "Wachtwoord herhalen"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Code uit je authenticator-app"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 cijfers of reservecode"
+
+msgid "Angemeldet bleiben"
+msgstr "Aangemeld blijven"
+
+msgid "Einen Moment …"
+msgstr "Een moment …"
+
+msgid "Anmelden"
+msgstr "Aanmelden"
+
+msgid "Schon ein Konto?"
+msgstr "Al een account?"
+
+msgid "Neu hier?"
+msgstr "Nieuw hier?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Vul je e-mailadres in."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Vul je telefoonnummer in."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "De wachtwoorden komen niet overeen."
+
+msgid "Profilbild ändern"
+msgstr "Profielfoto wijzigen"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Upload een afbeelding, neem er een van eerder of zoek een GIF uit."
+
+msgid "Bild hochladen"
+msgstr "Afbeelding uploaden"
+
+msgid "Zuletzt benutzt"
+msgstr "Laatst gebruikt"
+
+msgid "GIF als Profilbild"
+msgstr "GIF als profielfoto"
+
+msgid "GIFs durchsuchen"
+msgstr "GIF's doorzoeken"
+
+msgid "Vorschläge:"
+msgstr "Suggesties:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Zoek hierboven op een woord of tik op een suggestie."
+
+msgid "Wird übernommen …"
+msgstr "Wordt toegepast …"
+
+msgid "Abzeichen von "
+msgstr "Badges van "
+
+msgid " Abzeichen"
+msgstr " badges"
+
+msgid ", fahr über eines für mehr."
+msgstr ", ga met de muis over een badge voor meer."
+
+msgid "Nur einmal vergeben"
+msgstr "Slechts één keer toegekend"
+
+msgid "Gehört"
+msgstr "Van jou"
+
+msgid "SOFORT"
+msgstr "METEEN"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  TEGOED"
+
+msgid "GUTHABEN"
+msgstr "TEGOED"
+
+msgid "Kontonummer"
+msgstr "Rekeningnummer"
+
+msgid "Inhaber"
+msgstr "Houder"
+
+msgid "Karte"
+msgstr "Kaart"
+
+msgid "Bankkonto"
+msgstr "Bankrekening"
+
+msgid "INHABER"
+msgstr "HOUDER"
+
+msgid "DEIN NAME"
+msgstr "JOUW NAAM"
+
+msgid "GÜLTIG BIS"
+msgstr "GELDIG TOT"
+
+msgid "MM/JJ"
+msgstr "MM/JJ"
+
+msgid "Name auf der Karte"
+msgstr "Naam op de kaart"
+
+msgid "Max Mustermann"
+msgstr "Jan Jansen"
+
+msgid "Kartennummer"
+msgstr "Kaartnummer"
+
+msgid "Gültig bis"
+msgstr "Geldig tot"
+
+msgid "Prüfnummer"
+msgstr "Beveiligingscode"
+
+msgid "4 Ziffern"
+msgstr "4 cijfers"
+
+msgid "3 Ziffern"
+msgstr "3 cijfers"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "E-mail van je PayPal-account"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "Bij de eerste betaling meld je je aan bij PayPal. SUBNET ziet je PayPal-wachtwoord nooit."
+
+msgid "Kontoinhaber"
+msgstr "Rekeninghouder"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "De beveiligingscode wordt alleen gecontroleerd en nooit opgeslagen."
+
+msgid "Code einlösen"
+msgstr "Code inwisselen"
+
+msgid "Zu Fiber"
+msgstr "Naar Fiber"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Met tegoed betaal je Fiber en Uplinks. Tegoed krijg je met cadeaucodes of door op te waarderen. Het nummer op de kaart is je SUBNET-ID."
+
+msgid "An Freunde senden"
+msgstr "Naar vrienden sturen"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "Je kunt tegoed aan vrienden geven, bijvoorbeeld wat je met taken hebt verdiend. Versturen gaat in de privéchat via het walletsymbool rechtsboven."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Account bevestigd, 18+"
+
+msgid "Bestätigt."
+msgstr "Bevestigd."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "Jij en je vriend moeten allebei met een leeftijdscontrole laten zien dat jullie volwassen zijn."
+
+msgid "Bestätigen"
+msgstr "Bevestigen"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "De leeftijdscontrole komt met de netwerkupdate."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Drie maanden bevriend"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Geldt voor elke vriend apart. In de chat zie je of jullie al zo lang bevriend zijn."
+
+msgid "Keine Auszahlung"
+msgstr "Geen uitbetaling"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "Tegoed blijft tegoed voor SUBNET. Het kan niet op een bankrekening of contant worden uitbetaald, ook niet na het versturen."
+
+msgid "Nicht an dich selbst"
+msgstr "Niet naar jezelf"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "Versturen naar eigen tweede accounts en accounts delen is niet toegestaan. Meer staat in de walletvoorwaarden."
+
+msgid "Guthaben aufladen"
+msgstr "Tegoed opwaarderen"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "Je betaalt bij de aanbieder die je hieronder instelt. SUBNET ziet geen kaartnummers."
+
+msgid "Weiter zur Zahlung"
+msgstr "Verder naar betaling"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Voeg eerst een betaalmethode toe."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Kaart, PayPal of bankrekening. Alleen soort, houder, de laatste vier cijfers en de vervaldatum worden opgeslagen. Kopen kan nog niet, dat komt met de start van betalingen."
+
+msgid "Standard"
+msgstr "Standaard"
+
+msgid "Als Standard"
+msgstr "Als standaard"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "Nog geen betaalmethode ingesteld."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Betaalmethode toevoegen"
+
+msgid "Transaktionen"
+msgstr "Transacties"
+
+msgid "Noch keine Buchungen."
+msgstr "Nog geen boekingen."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Cadeaucodes voor tegoed, Fiber, Uplinks of shopartikelen. Sommige codes gelden alleen voor jouw SUBNET-ID "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", andere kan iedereen inwisselen."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "Heb je een code gekregen?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 tekens, zoals XXXX-XXXX-XXXX-XXXX."
+
+msgid "Einlösen"
+msgstr "Inwisselen"
+
+msgid "Deine Geschenke"
+msgstr "Jouw cadeaus"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "Wat het SUBNET-team je geeft: codes voor SUBNET, games en shops. Codes van andere merken zie je pas als je ze onthult."
+
+msgid "Wird geladen …"
+msgstr "Laden …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "De SUBNET-server is even niet bereikbaar. Je cadeaus zijn veilig en verschijnen later."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "Nog geen cadeaus. Als iemand je iets stuurt, ligt het hier."
+
+msgid "Nur Fiber"
+msgstr "Alleen Fiber"
+
+msgid "Auf deiner Wunschliste"
+msgstr "Op je verlanglijst"
+
+msgid "Bald im Shop"
+msgstr "Binnenkort in de shop"
+
+msgid "Gehört dir"
+msgstr "Van jou"
+
+msgid "Kaufen"
+msgstr "Kopen"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Randen, effecten en naamkleuren voor je profiel. Alleen uiterlijk, niets ervan maakt je sterker."
+
+msgid "Guthaben: "
+msgstr "Tegoed: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Fiber-korting actief: 20 %"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "Met Fiber 20 % goedkoper"
+
+msgid "Profilrahmen"
+msgstr "Profielranden"
+
+msgid "Profileffekte"
+msgstr "Profieleffecten"
+
+msgid "Namensfarben"
+msgstr "Naamkleuren"
+
+msgid "Pakete"
+msgstr "Pakketten"
+
+msgid "Aufgaben"
+msgstr "Taken"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "Kleine taken rond je profiel. Voor elke taak krijg je een beloning in je inventaris."
+
+msgid "Offen und erledigt"
+msgstr "Open en klaar"
+
+msgid "  Belohnung: "
+msgstr "  Beloning: "
+
+msgid "Abgeholt"
+msgstr "Opgehaald"
+
+msgid "Abholen"
+msgstr "Ophalen"
+
+msgid "im Monat"
+msgstr "per maand"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Bewegende profielfoto's en banners"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Weergavenaamstijlen met effecten"
+
+msgid "Mehr eigene Emojis"
+msgstr "Meer eigen emoji's"
+
+msgid "Ein Zweitkonto"
+msgstr "Een tweede account"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Bannerlicht op je profiel"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "Badge die elke maand groeit"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "De Classic-badge die meegroeit"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "Steunt SUBNET voor een kleine prijs"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "Altijd overstappen naar Fiber"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "Je Uplink-badge in 13 niveaus"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Elke maand het volgende niveau"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Uplinks om te linken komen binnenkort"
+
+msgid "Für immer aktiv"
+msgstr "Voor altijd actief"
+
+msgid "Aktiv"
+msgstr "Actief"
+
+msgid "Nicht aktiv"
+msgstr "Niet actief"
+
+msgid "Läuft nie ab"
+msgstr "Verloopt nooit"
+
+msgid "Läuft bis "
+msgstr "Loopt tot "
+
+msgid "Noch nicht dabei"
+msgstr "Nog niet erbij"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "Betaal je met tegoed, dan wordt niets vanzelf verlengd."
+
+msgid "1 Monat gesammelt"
+msgstr "1 maand verzameld"
+
+msgid " Monate gesammelt"
+msgstr " maanden verzameld"
+
+msgid "Um 1 Monat verlängern"
+msgstr "Met 1 maand verlengen"
+
+msgid "Mit Guthaben holen"
+msgstr "Met tegoed nemen"
+
+msgid "Deine Abonnements"
+msgstr "Jouw abonnementen"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "Bedankt dat je SUBNET steunt. Pippa is er blij mee."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "Nog geen abonnement. Met Fiber krijg je meer eigen emoji's, een tweede account en een badge die meegroeit."
+
+msgid " Mon."
+msgstr " mnd."
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "per maand, of 79,90 € per jaar"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "Het abonnement laat je Uplink-badge groeien. Uplinks waarmee je servers linkt, komen binnenkort."
+
+msgid "im Monat pro Uplink"
+msgstr "per maand per Uplink"
+
+msgid "Verwalten"
+msgstr "Beheren"
+
+msgid "Kündigen"
+msgstr "Opzeggen"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Abonnementen lopen alleen zolang je ze betaalt. Met tegoed is er geen automatische verlenging."
+
+msgid "Bedingungen"
+msgstr "Voorwaarden"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Abonnementsvoorwaarden, herroeping en prijzen."
+
+msgid "Ansehen"
+msgstr "Bekijken"
+
+msgid "Stand "
+msgstr "Versie van "
+
+msgid " Abschnitte"
+msgstr " onderdelen"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Concept, de juridische controle volgt"
+
+msgid "Sei respektvoll"
+msgstr "Wees respectvol"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Discussiëren is goed, persoonlijke aanvallen niet. Geen beledigingen, geen haat, geen discriminatie."
+
+msgid "Keine Belästigung"
+msgstr "Geen intimidatie"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "Bedreig, stalk of achtervolg niemand, ook niet via andere accounts of servers."
+
+msgid "Privates bleibt privat"
+msgstr "Privé blijft privé"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "Deel geen adressen, nummers, foto's of chats van anderen zonder toestemming. Doe je niet voor als iemand anders."
+
+msgid "Nichts Illegales"
+msgstr "Niets illegaals"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "Geen verboden of gevaarlijke inhoud. Seksuele inhoud met minderjarigen melden we bij de autoriteiten."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "Geen spam, geen oplichting"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "Geen phishing, geen nepwinacties, geen malware. Het SUBNET-team vraagt nooit om je wachtwoord."
+
+msgid "Eigenes teilen"
+msgstr "Eigen werk delen"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Deel alleen wat je mag delen en geef werk van anderen niet uit als je eigen werk."
+
+msgid "Spiel fair"
+msgstr "Speel eerlijk"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "Geen bots, geen trucs met fouten, geen handel in accounts of codes. Meld fouten liever en word Bug Hunter."
+
+msgid "Server fair führen"
+msgstr "Leid servers eerlijk"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Wie een server beheert, zorgt voor een goede sfeer. Eigen regels mogen aanvullen, maar nooit afzwakken."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "Een plek waar iedereen zich goed voelt"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Hier staat waar we op letten, wat er bij overtredingen gebeurt en welke documenten erbij horen."
+
+msgid "8 Regeln"
+msgstr "8 regels"
+
+msgid "5 Stufen Kontostatus"
+msgstr "5 niveaus accountstatus"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "Alle documenten om na te lezen"
+
+msgid "Community-Richtlinien"
+msgstr "Communityrichtlijnen"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "Ze gelden overal in SUBNET: in servers, kanalen, privéberichten, profielen en namen."
+
+msgid "Was bei Verstößen passiert"
+msgstr "Wat er bij overtredingen gebeurt"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "Elk account heeft een accountstatus met vijf niveaus. Waarschuwingen verlagen die, ingetrokken waarschuwingen verhogen die weer. Die van jou zie je bij Mijn account."
+
+msgid "Alles in Ordnung"
+msgstr "Alles in orde"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "Geen waarschuwingen. Zo hoort het."
+
+msgid "Eingeschränkt"
+msgstr "Beperkt"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "Een lichte waarschuwing. Een hint om beter op te letten."
+
+msgid "Sehr eingeschränkt"
+msgstr "Sterk beperkt"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Meerdere waarschuwingen of een zware. Het team kan je dempen."
+
+msgid "Gefährdet"
+msgstr "In gevaar"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "Nog één overtreding en het account kan geblokkeerd worden."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "Het account kan zich niet meer aanmelden. Bij zware overtredingen gebeurt dat ook meteen."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "We zeggen je altijd waarom. Meld iets met een rechtermuisklik op een bericht, en als iemand in gevaar is, bel dan meteen het alarmnummer 112."
+
+msgid "Dokumente"
+msgstr "Documenten"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "De volledige teksten om na te lezen. Klik op een document om het hieronder te openen."
+
+msgid "Bald"
+msgstr "Binnenkort"
+
+msgid "Kommt bald"
+msgstr "Komt binnenkort"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "Dit document wordt nu afgemaakt en verschijnt met een van de volgende updates."
+
+msgid "Du"
+msgstr "Jij"
+
+msgid "Klingelt bei "
+msgstr "Gaat over bij "
+
+msgid "Verbinde …"
+msgstr "Verbinden …"
+
+msgid "Videoanruf …"
+msgstr "Videogesprek …"
+
+msgid "Ruft dich an …"
+msgstr "Belt je …"
+
+msgid "Im Anruf mit "
+msgstr "In gesprek met "
+
+msgid "Ruft "
+msgstr "Belt "
+
+msgid "Sticker"
+msgstr "Stickers"
+
+msgid "Favoriten"
+msgstr "Favorieten"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Alle GIF's doorzoeken"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "Nog geen favorieten. Ga in de chat of bij het zoeken over een GIF en tik op het hart."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Typ hierboven waar je naar zoekt."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "Het SUBNET-stickerpakket, gratis voor iedereen"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Klik op een sticker om die te versturen."
+
+msgid "Finde das passende Emoji"
+msgstr "Vind de juiste emoji"
+
+msgid "Kein Emoji gefunden."
+msgstr "Geen emoji gevonden."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Rechtsklik op een emoji om die hier neer te leggen."
+
+msgid "Favorit"
+msgstr "Favoriet"
+
+msgid "Favorisieren"
+msgstr "Als favoriet"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "Je hebt een cadeau gestuurd"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " heeft je een cadeau gestuurd"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "Wacht om ingewisseld te worden."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Teruggenomen. Het tegoed is weer bij jou."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Ingewisseld. Veel plezier ermee!"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "Dit cadeau is er niet meer."
+
+msgid "Selbst einlösen"
+msgstr "Zelf inwisselen"
+
+msgid "Zurücknehmen"
+msgstr "Terugnemen"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " heeft een bericht vastgezet in deze "
+
+msgid "Chat"
+msgstr "chat"
+
+msgid "Kanal"
+msgstr "Kanaal"
+
+msgid " angepinnt.  "
+msgstr " .  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "Alle vastgezette berichten tonen."
+
+msgid "(bearbeitet)"
+msgstr "(bewerkt)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc om te annuleren, Enter om op te slaan"
+
+msgid "Sprachanruf starten"
+msgstr "Spraakoproep starten"
+
+msgid "Videoanruf starten"
+msgstr "Videogesprek starten"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Vastgezette berichten"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Vrienden aan groep toevoegen"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Vrienden aan chat toevoegen"
+
+msgid " Mitglieder"
+msgstr " leden"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "End-to-end versleuteld"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Alleen op je apparaat opgeslagen"
+
+msgid "Willkommen in #"
+msgstr "Welkom in #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Welkom in de groep met "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". Hier schrijven jullie met "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr ", en met de plus bovenaan haal je meer vrienden erbij."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "Dit is het begin van je privéchat met "
+
+msgid ". Ihr seid seit "
+msgstr ". Jullie zijn al "
+
+msgid " Tagen befreundet."
+msgstr " dagen bevriend."
+
+msgid "Das ist der Anfang von #"
+msgstr "Dit is het begin van #"
+
+msgid " auf "
+msgstr " op "
+
+msgid "Reaktion hinzufügen"
+msgstr "Reactie toevoegen"
+
+msgid "Antworten"
+msgstr "Antwoorden"
+
+msgid "Weiterleiten"
+msgstr "Doorsturen"
+
+msgid "Nachricht bearbeiten"
+msgstr "Bericht bewerken"
+
+msgid "Text kopieren"
+msgstr "Tekst kopiëren"
+
+msgid "Text auswählen"
+msgstr "Tekst selecteren"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Niet meer vastzetten"
+
+msgid "Nachricht anpinnen"
+msgstr "Bericht vastzetten"
+
+msgid "Lesezeichen entfernen"
+msgstr "Bladwijzer verwijderen"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "Bladwijzer voor bericht maken"
+
+msgid "Erinnerung erstellen"
+msgstr "Herinnering maken"
+
+msgid "In 20 Minuten"
+msgstr "Over 20 minuten"
+
+msgid "In 1 Stunde"
+msgstr "Over 1 uur"
+
+msgid "In 3 Stunden"
+msgstr "Over 3 uur"
+
+msgid "Morgen"
+msgstr "Morgen"
+
+msgid "Als ungelesen markieren"
+msgstr "Als ongelezen markeren"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Berichtlink kopiëren"
+
+msgid "Nachricht vorlesen"
+msgstr "Bericht voorlezen"
+
+msgid "Nachricht melden"
+msgstr "Bericht melden"
+
+msgid "Nachricht löschen"
+msgstr "Bericht verwijderen"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Bericht-ID kopiëren"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Hier is nog niets vastgezet."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Rechtsklik op een bericht en kies Bericht vastzetten, dan komt het hier."
+
+msgid "Antwort an "
+msgstr "Antwoord aan "
+
+msgid " schreibt …"
+msgstr " typt …"
+
+msgid "Nachricht an @"
+msgstr "Bericht aan @"
+
+msgid "Nachricht an #"
+msgstr "Bericht in #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Stil typen uitzetten"
+
+msgid "Leise tippen einschalten"
+msgstr "Stil typen aanzetten"
+
+msgid "Ein Geschenk senden"
+msgstr "Een cadeau sturen"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Je bent binnen. Spraak gaat end-to-end versleuteld via de SUBNET-servers zodra de netwerkupdate er is. Tot dan kun je microfoon, ruisfilter en soundboard hier uitproberen."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Doe mee om met de anderen te praten. Linksonder zie je dan de verbinding, de tijd en het soundboard."
+
+msgid "Mikrofon an"
+msgstr "Microfoon aan"
+
+msgid "Ton an"
+msgstr "Geluid aan"
+
+msgid "Ton aus"
+msgstr "Geluid uit"
+
+msgid "Beitreten"
+msgstr "Deelnemen"
+
+msgid "Verlassen"
+msgstr "Verlaten"
+
+msgid "Fiber Classic holen"
+msgstr "Fiber Classic nemen"
+
+msgid "Fiber Lifetime holen"
+msgstr "Fiber Lifetime nemen"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Eén keer betalen, voor altijd Fiber. Met een eigen badge."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "De eerste badge krijg je meteen."
+
+msgid "Laufzeit"
+msgstr "Looptijd"
+
+msgid "1 Jahr"
+msgstr "1 jaar"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Eén keer per jaar, bespaart twee maanden"
+
+msgid "SPARE 17 %"
+msgstr "BESPAAR 17 %"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Eén keer betalen, nooit meer verlengen. Met 4 Uplinks die blijven, 250 emoji's en 25 € tegoed."
+
+msgid "FÜR IMMER"
+msgstr "VOOR ALTIJD"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Maandelijks, altijd opzegbaar"
+
+msgid "Bezahlen mit"
+msgstr "Betalen met"
+
+msgid "SUBNET Guthaben"
+msgstr "SUBNET-tegoed"
+
+msgid "Verfügbar: "
+msgstr "Beschikbaar: "
+
+msgid "Kreditkarte"
+msgstr "Creditcard"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Bij de aanbieder betalen"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Nieuwe betaalmethode toevoegen"
+
+msgid "Heute fällig"
+msgstr "Vandaag te betalen"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "Wordt automatisch verlengd tot je opzegt. Opzeggen kan altijd tegen het einde van de looptijd bij Abonnementen. De abonnementsvoorwaarden gelden."
+
+msgid "Jetzt kaufen, "
+msgstr "Nu kopen, "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "Weet je zeker dat je dit bericht wilt verwijderen?"
+
+msgid "Geschenk"
+msgstr "Cadeau"
+
+msgid "Tipp"
+msgstr "Tip"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Houd Shift ingedrukt terwijl je op Bericht verwijderen klikt, dan verwijdert SUBNET het meteen zonder deze vraag."
+
+msgid "s Server"
+msgstr "s server"
+
+msgid "Deinen Server erstellen"
+msgstr "Je server maken"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Je server is de plek waar je met je mensen rondhangt. Hij staat op je apparaat, geen vreemde server leest mee."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Beginnen met een sjabloon"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "Heb je al een uitnodiging?"
+
+msgid "Einem Server beitreten"
+msgstr "Lid worden van een server"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Vul hieronder een uitnodiging in om lid te worden van een bestaande server."
+
+msgid "Einladung *"
+msgstr "Uitnodiging *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Uitnodigingen zien er zo uit"
+
+msgid "Du hast keine Einladung?"
+msgstr "Heb je geen uitnodiging?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "Bekijk openbare community's bij \"Ontdekken\"."
+
+msgid "Zurück"
+msgstr "Terug"
+
+msgid "Server beitreten"
+msgstr "Lid worden"
+
+msgid "Server bearbeiten"
+msgstr "Server bewerken"
+
+msgid "Eigenen Server erstellen"
+msgstr "Eigen server maken"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Geef je server een naam en een afbeelding. Beide kun je later wijzigen."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP of GIF tot 10 MB."
+
+msgid "Bild entfernen"
+msgstr "Afbeelding verwijderen"
+
+msgid "Servername"
+msgstr "Servernaam"
+
+msgid "Farbe"
+msgstr "Kleur"
+
+msgid "Erstellen"
+msgstr "Aanmaken"
+
+msgid "“ löschen"
+msgstr "“ verwijderen"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "Alle kanalen en berichten van deze server worden van je apparaat verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Typ de servernaam om te bevestigen"
+
+msgid "Server löschen"
+msgstr "Server verwijderen"
+
+msgid "Kanal erstellen"
+msgstr "Kanaal maken"
+
+msgid "Kanaltyp"
+msgstr "Kanaaltype"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Schrijf berichten, stuur afbeeldingen, GIF's, stickers en emoji's"
+
+msgid "Sprache"
+msgstr "Spraak"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Praat met je vrienden, met geluid, video en scherm"
+
+msgid "Kanalname"
+msgstr "Kanaalnaam"
+
+msgid "neuer-kanal"
+msgstr "nieuw-kanaal"
+
+msgid "Privater Kanal"
+msgstr "Privékanaal"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Dit kanaal zien alleen rollen en leden die je in de kanaalinstellingen toelaat."
+
+msgid "Kategorie erstellen"
+msgstr "Categorie maken"
+
+msgid "Kategoriename"
+msgstr "Categorienaam"
+
+msgid "Neue Kategorie"
+msgstr "Nieuwe categorie"
+
+msgid "Private Kategorie"
+msgstr "Privécategorie"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Een privécategorie zien alleen rollen en leden die je toelaat. Alle kanalen erin worden automatisch ook privé."
+
+msgid "Wohin willst du?"
+msgstr "Waar wil je heen?"
+
+msgid "Nichts gefunden."
+msgstr "Niets gevonden."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Pijltjestoetsen om te kiezen, Enter om te openen, Esc om te sluiten"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "Deze link is gevaarlijk"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Pas op met deze link"
+
+msgid "Ziel:"
+msgstr "Doel:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET controleert links alleen op je apparaat. Vul op zulke pagina's nooit wachtwoorden of codes in."
+
+msgid "Nicht öffnen"
+msgstr "Niet openen"
+
+msgid "Trotzdem öffnen"
+msgstr "Toch openen"
+
+msgid "Als gelesen markieren"
+msgstr "Als gelezen markeren"
+
+msgid "Lösen"
+msgstr "Losmaken"
+
+msgid "Anpinnen"
+msgstr "Vastzetten"
+
+msgid "Anruf starten"
+msgstr "Bellen"
+
+msgid "Notiz hinzufügen"
+msgstr "Notitie toevoegen"
+
+msgid "Nur für dich sichtbar"
+msgstr "Alleen voor jou zichtbaar"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Bijnaam aan vriend toevoegen"
+
+msgid "Nickname ändern"
+msgstr "Bijnaam wijzigen"
+
+msgid "Direktnachricht schließen"
+msgstr "Privébericht sluiten"
+
+msgid "Freund entfernen"
+msgstr "Vriend verwijderen"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Niet meer negeren"
+
+msgid "Ignorieren"
+msgstr "Negeren"
+
+msgid "Blockieren"
+msgstr "Blokkeren"
+
+msgid " stummschalten"
+msgstr " dempen"
+
+msgid "Stummschaltung aufheben"
+msgstr "Dempen opheffen"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Gebruikers-ID kopiëren"
+
+msgid "Kanal-ID kopieren"
+msgstr "Kanaal-ID kopiëren"
+
+msgid "Für 15 Minuten"
+msgstr "15 minuten"
+
+msgid "Für 1 Stunde"
+msgstr "1 uur"
+
+msgid "Für 8 Stunden"
+msgstr "8 uur"
+
+msgid "Für 24 Stunden"
+msgstr "24 uur"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Tot ik het weer aanzet"
+
+msgid "Nickname für "
+msgstr "Bijnaam voor "
+
+msgid "Notiz zu "
+msgstr "Notitie over "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Alleen jij ziet deze naam. Laat leeg om hem te verwijderen."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Alleen jij ziet deze notitie. Ze staat in het profiel van de persoon."
+
+msgid "Notiz"
+msgstr "Notitie"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Klik hier om een notitie toe te voegen"
+
+msgid "Sprachchat verbunden"
+msgstr "Spraakchat verbonden"
+
+msgid "Anruf verbunden"
+msgstr "Gesprek verbonden"
+
+msgid "Klingelt …"
+msgstr "Gaat over …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Activiteiten komen met de netwerkupdate."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Ruisonderdrukking uit"
+
+msgid "Rauschunterdrückung an"
+msgstr "Ruisonderdrukking aan"
+
+msgid "Auflegen"
+msgstr "Ophangen"
+
+msgid "Verbindung trennen"
+msgstr "Verbinding verbreken"
+
+msgid "Kamera aus"
+msgstr "Camera uit"
+
+msgid "Kamera an"
+msgstr "Camera aan"
+
+msgid "Übertragung beenden ("
+msgstr "Delen stoppen ("
+
+msgid "Bildschirm teilen"
+msgstr "Scherm delen"
+
+msgid "Aktivitäten"
+msgstr "Activiteiten"
+
+msgid "Bildschirm übertragen"
+msgstr "Scherm uitzenden"
+
+msgid "Gesamter Bildschirm"
+msgstr "Volledig scherm"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Je hoofdscherm, zoals jij het ziet. Losse vensters en apparaten komen nog."
+
+msgid "Stream-Modus"
+msgstr "Streammodus"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Vloeiend, 60 beelden"
+
+msgid "Bildschirm"
+msgstr "Scherm"
+
+msgid "Scharfer Text"
+msgstr "Scherpe tekst"
+
+msgid "Benutzerdefiniert"
+msgstr "Aangepast"
+
+msgid "Du entscheidest"
+msgstr "Jij beslist"
+
+msgid "Auflösung"
+msgstr "Resolutie"
+
+msgid "Bilder pro Sekunde"
+msgstr "Beelden per seconde"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "Met Fiber: 1080p en 1440p met 60 FPS, of 4K met 30 FPS."
+
+msgid "Live gehen · "
+msgstr "Live gaan · "
+
+msgid "Pling"
+msgstr "Pling"
+
+msgid "Applaus"
+msgstr "Applaus"
+
+msgid "Trommel"
+msgstr "Trommel"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "Je hoort de geluiden meteen, in het kanaal werken ze met de netwerkupdate."
+
+msgid ": ist schon dabei"
+msgstr ": is er al bij"
+
+msgid ": hinzufügen"
+msgstr ": toevoegen"
+
+msgid "Emojis des Servers"
+msgstr "Emoji's van de server"
+
+msgid "Deine Emojis"
+msgstr "Jouw emoji's"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "Tot 50 emoji's van emoji.gg. Alle leden vinden ze in de emojikiezer onder de server."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "Eigen emoji's van emoji.gg, overal in SUBNET te gebruiken. Zonder Fiber passen er 20 in, met Fiber Classic 50 en met Fiber 150, bewegend of niet."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "De server heeft nog geen emoji's. Zoek er hieronder een paar uit."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "Nog geen eigen emoji's. Zoek er hieronder een paar uit."
+
+msgid "Von emoji.gg holen"
+msgstr "Van emoji.gg halen"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Zoek op een naam of plak een link van emoji.gg, dan vindt SUBNET de emoji vanzelf. Eén klik maakt hem van jou."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Naam of link, bijv. pepe of https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Zoeken …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "De emoji's komen van emoji.gg en zijn van hun makers."
+
+msgid "Beliebt"
+msgstr "Populair"
+
+msgid "/Monat"
+msgstr "/maand"
+
+msgid "Verlängern"
+msgstr "Verlengen"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber is van jou, voor altijd. Bedankt!"
+
+msgid "Du hast Fiber bis "
+msgstr "Je hebt Fiber tot "
+
+msgid ". Danke!"
+msgstr ". Bedankt!"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "Steun SUBNET en krijg dat beetje extra."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber is puur steun. Berichten, gesprekken, eigen servers en je status blijven voor iedereen gratis, voor altijd."
+
+msgid "9 Stufen"
+msgstr "9 niveaus"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "Voor iedereen die SUBNET groot maakt"
+
+msgid "79,90 € im Jahr"
+msgstr "79,90 € per jaar"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 eigen emoji's, overal"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Fiber-badge in negen niveaus"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Early Supporter-badge (alleen in de startfase)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "4 Uplinks elke maand"
+
+msgid "Dateien bis 5 GB"
+msgstr "Bestanden tot 5 GB"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "Profielthema's met twee kleuren"
+
+msgid "Animierte Kante am Profil"
+msgstr "Bewegende rand om je profiel"
+
+msgid "Der kleine Beitrag"
+msgstr "De kleine bijdrage"
+
+msgid "29,90 € im Jahr"
+msgstr "29,90 € per jaar"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 eigen emoji's, overal"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Zilveren Fiber Classic-badge"
+
+msgid "Dateien bis 500 MB"
+msgstr "Bestanden tot 500 MB"
+
+msgid "Abzeichen wächst mit"
+msgstr "Badge groeit mee"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Negen niveaus, hoe langer je Fiber hebt."
+
+msgid "Fiber verschenken"
+msgstr "Fiber cadeau doen"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa brengt het cadeau direct in de chat."
+
+msgid "Server linken"
+msgstr "Servers linken"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Uplinks brengen een server naar het volgende niveau."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "Van jou, voor altijd, zonder ooit te verlengen."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Eén keer betalen en Fiber is voor altijd van jou, zonder ooit te verlengen."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "Erbij: 4 Uplinks die voor altijd blijven  •  250 eigen emoji's  •  25 € SUBNET-tegoed  •  Binnenkort: bestanden tot 2 GB"
+
+msgid "Lifetime holen"
+msgstr "Lifetime nemen"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "Met Uplinks link je servers die je belangrijk vindt. Vanaf 2, 7 en 14 Uplinks krijgt de server een kristal voor zijn naam. 4 Uplinks zitten bij Fiber Lifetime, bij Fiber per maand komen ze binnenkort."
+
+msgid "Übertragen an @"
+msgstr "Overgedragen aan @"
+
+msgid "Gelinkt: "
+msgstr "Gelinkt: "
+
+msgid "Frei"
+msgstr "Vrij"
+
+msgid "Von @"
+msgstr "Van @"
+
+msgid "seit "
+msgstr "sinds "
+
+msgid ", lösbar ab "
+msgstr ", los te maken vanaf "
+
+msgid "Bereit zum Linken"
+msgstr "Klaar om te linken"
+
+msgid "Noch nicht gelinkt"
+msgstr "Nog niet gelinkt"
+
+msgid "Übertragen"
+msgstr "Overdragen"
+
+msgid "Zurückziehen"
+msgstr "Terugtrekken"
+
+msgid "Server wählen"
+msgstr "Server kiezen"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Word lid van een server of maak er een om de Uplink te linken."
+
+msgid "@Benutzername"
+msgstr "@gebruikersnaam"
+
+msgid "Basis"
+msgstr "Basis"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "Wat elke server gratis heeft."
+
+msgid "Stufe 1"
+msgstr "Niveau 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "Meer emoji's, helderder geluid en een bewegende serverafbeelding."
+
+msgid "Stufe 2"
+msgstr "Niveau 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Rolpictogrammen en dubbele uploadgrootte voor iedereen."
+
+msgid "Stufe 3"
+msgstr "Niveau 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Alles: eigen uitnodiging, serverkleuren, 500 MB voor iedereen."
+
+msgid "Eigene Emojis"
+msgstr "Eigen emoji's"
+
+msgid "Sprachqualität"
+msgstr "Spraakkwaliteit"
+
+msgid "Uploads für alle"
+msgstr "Uploads voor iedereen"
+
+msgid "Animiertes Serverbild"
+msgstr "Bewegende serverafbeelding"
+
+msgid "Server-Banner"
+msgstr "Serverbanner"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Eigen rolpictogrammen"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Kanaalachtergronden en serverkleuren"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Eigen uitnodiging (subnet://join/naam)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Uplinks maken servers sterker"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "Met een Uplink link je een server. Hoe vaker een server gelinkt is, bijvoorbeeld 4x gelinkt, hoe hoger zijn niveau. Vanaf niveau 1 krijgt hij een kristal voor zijn naam. Meer voordelen voor iedereen op de server komen binnenkort."
+
+msgid "Noch keine Uplinks"
+msgstr "Nog geen Uplinks"
+
+msgid "Frei zum Linken"
+msgstr "Vrij om te linken"
+
+msgid "Auf Servern"
+msgstr "Op servers"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "Hier liggen je Uplinks"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Je linkt ze aan een server, maakt ze na 14 dagen weer los of draagt ze over aan iemand."
+
+msgid "So funktioniert es"
+msgstr "Zo werkt het"
+
+msgid "Uplinks holen"
+msgstr "Uplinks nemen"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "Bij Fiber Lifetime zitten 4 Uplinks. Met Fiber per maand en los komen ze binnenkort."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Kies hierboven bij een vrije Uplink een server. Na 14 dagen kun je hem weer losmaken en verhuizen."
+
+msgid "Stufe steigt"
+msgstr "Niveau stijgt"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "De Uplinks van alle leden tellen samen. Vanaf 2x, 7x en 14x gelinkt stijgt de server een niveau."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "Wat een server per niveau krijgt"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "Dit is het plan. Nu toont het niveau het kristal voor de servernaam, een banner heeft elke server in het SUBNET-netwerk al gratis."
+
+msgid "ab "
+msgstr "vanaf "
+
+msgid "x gelinkt"
+msgstr "x gelinkt"
+
+msgid "kostenlos"
+msgstr "gratis"
+
+msgid "Was du selbst davon hast"
+msgstr "Wat jij er zelf aan hebt"
+
+msgid "Treue-Stufen:"
+msgstr "Trouwniveaus:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 13 niveaus tot twee jaar, elk met een eigen kleur en meer pijlen."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Binnenkort: Uplink-kristal"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " naast je naam in de ledenlijst van de server."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Binnenkort: rol \"Uplinker\""
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", die de servereigenaar eigen rechten kan geven."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "Een Uplink-abonnement voor 3,49 € per maand laat je Uplink-badge groeien. Uplinks om te linken zitten er binnenkort bij."
+
+msgid "Hallo, "
+msgstr "Hallo, "
+
+msgid "Schön, dass du da bist."
+msgstr "Fijn dat je er bent."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "Schrijf met je mensen."
+
+msgid "allgemein"
+msgstr "algemeen"
+
+msgid "Heute Abend zocken?"
+msgstr "Vanavond gamen?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "Ik doe mee! Om acht uur?"
+
+msgid "Ich bring Snacks mit"
+msgstr "Ik neem snacks mee"
+
+msgid "Perfekt, bis gleich!"
+msgstr "Perfect, tot zo!"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Bouw je eigen server."
+
+msgid "Mein Server"
+msgstr "Mijn server"
+
+msgid "bilder"
+msgstr "foto's"
+
+msgid "zocken"
+msgstr "gamen"
+
+msgid "Quatschen"
+msgstr "Kletsen"
+
+msgid "Musik"
+msgstr "Muziek"
+
+msgid "ist beigetreten"
+msgstr "doet mee"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Praat alsof je naast elkaar zit."
+
+msgid "Und sei ganz du."
+msgstr "En wees helemaal jezelf."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Jouw foto, jouw banner, jouw stijl."
+
+msgid "Willkommen bei SUBNET"
+msgstr "Welkom bij SUBNET"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "Zal ik je even alles laten zien?"
+
+msgid "Ich kenn mich aus"
+msgstr "Ik ken de weg al"
+
+msgid "Zeig her!"
+msgstr "Laat zien!"
+
+msgid "Überspringen"
+msgstr "Overslaan"
+
+msgid "Deine Server"
+msgstr "Jouw servers"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "Helemaal bovenaan ga je naar je privéberichten. Daaronder staan je servers, en met de plus maak je een nieuwe of word je lid van een andere."
+
+msgid "Chats und Bereiche"
+msgstr "Chats en onderdelen"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Hier vind je vrienden, shop en Fiber en daaronder al je chats."
+
+msgid "Freunde finden"
+msgstr "Vrienden vinden"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Via Vriend toevoegen nodig je iemand uit met de gebruikersnaam. Zodra het verzoek is aangenomen, kunnen jullie schrijven en bellen."
+
+msgid "Das bist du"
+msgstr "Dit ben jij"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Een klik op je foto opent je profiel. Ernaast staan microfoon, geluid en de instellingen."
+
+msgid "Fertig!"
+msgstr "Klaar!"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "Meer hoef je niet te weten. Veel plezier met SUBNET!"
+
+msgid " von 5"
+msgstr " van 5"
+
+msgid "Beenden"
+msgstr "Afsluiten"
+
+msgid "Weiter"
+msgstr "Verder"
+
+msgid "Los geht's"
+msgstr "Aan de slag"
+
+msgid "Klar"
+msgstr "Helder"
+
+msgid "Plakat"
+msgstr "Affiche"
+
+msgid "Welle"
+msgstr "Golf"
+
+msgid "Handschrift"
+msgstr "Handschrift"
+
+msgid "Keiner"
+msgstr "Geen"
+
+msgid "Blüten"
+msgstr "Bloesem"
+
+msgid "Flamme"
+msgstr "Vlam"
+
+msgid "Galaxie"
+msgstr "Sterrenstelsel"
+
+msgid "Keins"
+msgstr "Geen"
+
+msgid "Polarlicht"
+msgstr "Poollicht"
+
+msgid "Abendrot"
+msgstr "Avondrood"
+
+msgid "Tiefsee"
+msgstr "Diepzee"
+
+msgid "Kirschblüte"
+msgstr "Kersenbloesem"
+
+msgid "Sternennacht"
+msgstr "Sterrennacht"
+
+msgid "Glut"
+msgstr "Gloed"
+
+msgid "/Jahr"
+msgstr "/jaar"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 eigen emoji's en een tweede account"
+
+msgid "4 Uplinks im Monat"
+msgstr "4 Uplinks per maand"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 eigen emoji's en een tweede account"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "De Fiber Classic-badge"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Maak iemand blij. Je betaalt met je SUBNET-tegoed."
+
+msgid " verschenken"
+msgstr " cadeau doen"
+
+msgid "Konfetti"
+msgstr "Confetti"
+
+msgid "Sternenregen"
+msgstr "Sterrenregen"
+
+msgid "Dein Guthaben: "
+msgstr "Jouw tegoed: "
+
+msgid "Senden an"
+msgstr "Sturen naar"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Bericht toevoegen (optioneel)"
+
+msgid "Geschenk auswählen"
+msgstr "Cadeau kiezen"
+
+msgid "1 Jahr "
+msgstr "1 jaar "
+
+msgid "Einmalig "
+msgstr "Eenmalig "
+
+msgid " von deinem Guthaben"
+msgstr " van je tegoed"
+
+msgid "1 Monat "
+msgstr "1 maand "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Met tegoed kopen"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "Het cadeau komt als kaart in het kanaal. Tot iemand het inwisselt, kun je het terugnemen en krijg je het tegoed terug."
+
+msgid "GESCHENK"
+msgstr "CADEAU"
+
+msgid "NEU"
+msgstr "NIEUW"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "Van het SUBNET-team  ·  "
+
+msgid "Code anzeigen"
+msgstr "Code tonen"
+
+msgid "Kopiert"
+msgstr "Gekopieerd"
+
+msgid "-Geschenk"
+msgstr "-cadeau"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "Je hebt een cadeau gekregen!"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "Open alleen links die je vertrouwt."
+
+msgid "Wird geprüft …"
+msgstr "Wordt gecontroleerd …"
+
+msgid "Noch "
+msgstr "Nog "
+
+msgid "Noch einlösbar"
+msgstr "Nog in te wisselen"
+
+msgid "Hast du schon eingelöst."
+msgstr "Heb je al ingewisseld."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Helaas, je kunt het niet meer inwisselen. Ze zijn allemaal op."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Helaas, je kunt het niet meer inwisselen. Verlopen."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Helaas, je kunt het niet meer inwisselen. Uitgeschakeld."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Hoort bij een ander account."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "Deze code bestaat niet."
+
+msgid "Eingelöst"
+msgstr "Ingewisseld"
+
+msgid "Vorbei"
+msgstr "Voorbij"
+
+msgid " Mitglieder  •  "
+msgstr " leden  •  "
+
+msgid " Rollen"
+msgstr " rollen"
+
+msgid "Netzwerk"
+msgstr "Netwerk"
+
+msgid "Rollen"
+msgstr "Rollen"
+
+msgid "Rechte erklärt"
+msgstr "Rechten uitgelegd"
+
+msgid "Leute"
+msgstr "Mensen"
+
+msgid "Mitglieder"
+msgstr "Leden"
+
+msgid "Audit-Log"
+msgstr "Auditlogboek"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "De serverafbeelding mag een GIF zijn. Hij beweegt als je er in de balk overheen gaat, en hier altijd."
+
+msgid "Name und Bild ändern"
+msgstr "Naam en afbeelding wijzigen"
+
+msgid "Inhaberschaft"
+msgstr "Eigendom"
+
+msgid "Du bist Inhaber"
+msgstr "Jij bent eigenaar"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Niemand kan de eigenaar kicken of bannen. De eigenaar kan de server bij Leden aan iemand anders overdragen."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "Regels die SUBNET bij het versturen zelf controleert. Ze gelden voor iedereen zonder het recht \"Berichten beheren\". Jij als eigenaar bent altijd uitgezonderd."
+
+msgid "Links sperren"
+msgstr "Links blokkeren"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "Geen links in berichten. GIF's mogen wel."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Vreemde uitnodigingen blokkeren"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "Geen uitnodigingslinks naar andere servers."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Hoofdletterfilter"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Blokkeert berichten die bijna alleen uit hoofdletters bestaan."
+
+msgid "Wiederholungen sperren"
+msgstr "Herhalingen blokkeren"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "Hetzelfde bericht twee keer binnen een minuut kan niet."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Vermeldingen per bericht"
+
+msgid "Kein Limit."
+msgstr "Geen limiet."
+
+msgid "Höchstens "
+msgstr "Hoogstens "
+
+msgid " @-Erwähnungen."
+msgstr " @-vermeldingen."
+
+msgid "Kein Limit"
+msgstr "Geen limiet"
+
+msgid "Mindestalter des Kontos"
+msgstr "Minimale leeftijd van het account"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Iedereen kan meteen schrijven."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "Nieuwe accounts schrijven pas na "
+
+msgid " Tagen."
+msgstr " dagen."
+
+msgid " Tage"
+msgstr " dagen"
+
+msgid "1 Tage"
+msgstr "1 dag"
+
+msgid "3 Tage"
+msgstr "3 dagen"
+
+msgid "Gesperrte Wörter"
+msgstr "Geblokkeerde woorden"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Woorden gescheiden door komma's"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "Een bericht met een van deze woorden wordt niet verstuurd. Hoofdletters maken niet uit."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "Zo ziet je server eruit in het SUBNET-netwerk en op uitnodigingen."
+
+msgid "Noch kein Banner"
+msgstr "Nog geen banner"
+
+msgid "Banner hochladen"
+msgstr "Banner uploaden"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG of GIF, minstens 960 × 540 pixels, tot 10 MB. Hij verschijnt in het SUBNET-netwerk boven je server."
+
+msgid "Kurzbeschreibung"
+msgstr "Korte beschrijving"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "Waar gaat je server over?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "In het SUBNET-netwerk tonen"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Nu toont het netwerk alleen geverifieerde servers. Zodra die van jou geverifieerd is, verschijnt hij daar. Wie hem vindt, kan meteen lid worden."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Je server verschijnt bij Ontdekken. Wie hem vindt, kan meteen lid worden."
+
+msgid "Verifizierung und Partner"
+msgstr "Verificatie en partners"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "Een vinkje voor de servernaam. Voor servers die echt zijn en zich aan de regels houden."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "Voor grote, actieve community's. Je krijgt de partnerbadge op je profiel."
+
+msgid "Bewerben"
+msgstr "Aanmelden"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Alleen de eigenaar kan zich aanmelden. Het SUBNET-team bekijkt je server en laat iets weten."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Rollen ordenen leden en geven ze rechten. Bovenaan staat de hoogste rol: wie een hogere rol heeft, kan lagere beheren. @everyone heeft iedereen, die kan niet worden verwijderd."
+
+msgid "Rolle erstellen"
+msgstr "Rol maken"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "Server als deze rol bekijken"
+
+msgid "Farbe übernehmen"
+msgstr "Kleur overnemen"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Leden van deze rol apart tonen"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "Ze krijgen rechts in de ledenlijst een eigen groep."
+
+msgid "Jeder darf @"
+msgstr "Iedereen mag @"
+
+msgid " erwähnen"
+msgstr " vermelden"
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Iedereen met deze rol krijgt dan een melding."
+
+msgid "Rechte"
+msgstr "Rechten"
+
+msgid "Rolle löschen"
+msgstr "Rol verwijderen"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "Zo beslist SUBNET wie wat mag. Alles wat hier staat, controleert de app echt voordat er iets gebeurt."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Rollen geven basisrechten"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "Elk lid heeft @everyone en daarnaast zoveel eigen rollen als je wilt. De rechten van alle rollen samen zijn de basisrechten op de hele server."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Kanalen kunnen afwijken"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "In de kanaalinstellingen stel je bij Rechten per rol in: kruis verbiedt een recht in dit kanaal, vinkje staat het toe, streepje neemt de basisrechten over. Eerst geldt @everyone, dan de eigen rollen. Een verbod van de ene rol wordt opgeheven door een vinkje van een andere rol."
+
+msgid "3. Private Kanäle"
+msgstr "3. Privékanalen"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "Een privékanaal is voor iedereen onzichtbaar, behalve voor rollen die je daar \"Kanalen bekijken\" met een vinkje toestaat."
+
+msgid "4. Rangfolge"
+msgstr "4. Rangorde"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "Bovenaan in de rollenlijst staat de hoogste rol. Rollen beheren, kicken en bannen kan alleen bij leden en rollen die onder je eigen hoogste rol staan."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Eigenaar en beheerder"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "De eigenaar mag altijd alles en kan niet worden gekickt of gebannen. De eigenaar kan de server bij Leden aan iemand anders overdragen. Beheerder heeft elk recht en omzeilt alle kanaalbeperkingen."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Alles wordt vastgelegd"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Rollen, kanaalrechten, kicks, bans en overdrachten staan in het auditlogboek, kicks en bans altijd met reden."
+
+msgid "Alle Rechte"
+msgstr "Alle rechten"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " leden. Rechtsklikken op iemand in de ledenlijst kan ook."
+
+msgid "Mitglieder suchen"
+msgstr "Leden zoeken"
+
+msgid "  (du)"
+msgstr "  (jij)"
+
+msgid "Keine Rolle"
+msgstr "Geen rol"
+
+msgid "Übergeben"
+msgstr "Overdragen"
+
+msgid "Kicken"
+msgstr "Kicken"
+
+msgid "Bannen"
+msgstr "Bannen"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Gebande personen kunnen niet terugkomen op de server tot je de ban opheft."
+
+msgid "Niemand ist gebannt."
+msgstr "Niemand is geband."
+
+msgid "Bann aufheben"
+msgstr "Ban opheffen"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Wie heeft wanneer wat op de server gewijzigd. Kicks en bans staan hier met reden."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "Daarvoor mis je het recht \"Auditlogboek bekijken\"."
+
+msgid "Begründung: "
+msgstr "Reden: "
+
+msgid "Sprachkanal"
+msgstr "Spraakkanaal"
+
+msgid "Textkanal"
+msgstr "Tekstkanaal"
+
+msgid "  •  privat"
+msgstr "  •  privé"
+
+msgid "Berechtigungen"
+msgstr "Rechten"
+
+msgid "Teilen"
+msgstr "Delen"
+
+msgid "Einladungen"
+msgstr "Uitnodigingen"
+
+msgid "Integrationen"
+msgstr "Integraties"
+
+msgid "Zum Server"
+msgstr "Naar de server"
+
+msgid "Kanal löschen"
+msgstr "Kanaal verwijderen"
+
+msgid "Thema"
+msgstr "Onderwerp"
+
+msgid "Worum geht es hier?"
+msgstr "Waar gaat het hier over?"
+
+msgid "Slow-Modus"
+msgstr "Langzame modus"
+
+msgid "1 Min."
+msgstr "1 min"
+
+msgid "5 Min."
+msgstr "5 min"
+
+msgid "1 Std."
+msgstr "1 uur"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "Hoelang iemand tussen twee berichten moet wachten. Wie berichten mag beheren, is uitgezonderd."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "Zichtbaarheid van inhoud"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Alles wordt gewoon getoond."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Afbeeldingen en GIF's zijn verborgen tot je erop klikt."
+
+msgid "Ab 18"
+msgstr "18+"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Alleen voor leden die bevestigd volwassen zijn. Voor het openen verschijnt een melding."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Hoger klinkt beter, maar kost meer bandbreedte. 64 kbps is een goede middenweg."
+
+msgid "Videoqualität"
+msgstr "Videokwaliteit"
+
+msgid "Personenlimit"
+msgstr "Maximum aantal personen"
+
+msgid " Personen"
+msgstr " personen"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Alleen rollen en leden die je hieronder \"Kanalen bekijken\" toestaat, zien dit kanaal."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Uitgebreide rechten"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Per rol: kruis verbiedt, streepje neemt de basisrechten van de rol over, vinkje staat het in dit kanaal toe."
+
+msgid "Noch keine Einladungslinks"
+msgstr "Nog geen uitnodigingslinks"
+
+msgid "Noch keine Integrationen"
+msgstr "Nog geen integraties"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "Vrienden nodig je nu al uit via \"Mensen uitnodigen\". Links voor mensen op andere apparaten komen met de netwerkupdate."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Bots en webhooks voor dit kanaal komen met de netwerkupdate."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "Je hebt niet-opgeslagen wijzigingen."
+
+msgid "Zurücksetzen"
+msgstr "Herstellen"
+
+msgid " kicken"
+msgstr " kicken"
+
+msgid " bannen"
+msgstr " bannen"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Eigendom overdragen"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " gaat van de server af en kan met een nieuwe uitnodiging terugkomen."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " gaat van de server af en kan niet terug tot je de ban opheft."
+
+msgid " wird Inhaber von "
+msgstr " wordt eigenaar van "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". Jij blijft lid, maar kunt de server daarna niet meer verwijderen of terughalen."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " en alle berichten erin worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Reden (staat in het auditlogboek)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "bijv. spam in #algemeen"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Uit favorieten verwijderen"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Aan favorieten toevoegen"
+
+msgid "In Kanal einladen"
+msgstr "In kanaal uitnodigen"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Niet meer bovenaan vastzetten"
+
+msgid "Kanal oben anpinnen"
+msgstr "Kanaal bovenaan vastzetten"
+
+msgid "Link kopieren"
+msgstr "Link kopiëren"
+
+msgid "Kanal stummschalten"
+msgstr "Kanaal dempen"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Meldingsinstellingen"
+
+msgid "Verschieben nach …"
+msgstr "Verplaatsen naar …"
+
+msgid "Kanal bearbeiten"
+msgstr "Kanaal bewerken"
+
+msgid "Kanal duplizieren"
+msgstr "Kanaal dupliceren"
+
+msgid "Sprachkanal erstellen"
+msgstr "Spraakkanaal maken"
+
+msgid "Textkanal erstellen"
+msgstr "Tekstkanaal maken"
+
+msgid "Zum Mithören einladen"
+msgstr "Uitnodigen om mee te luisteren"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Gedempte kanalen verbergen"
+
+msgid "Zu Server einladen"
+msgstr "Voor server uitnodigen"
+
+msgid "Ein- oder ausklappen"
+msgstr "In- of uitklappen"
+
+msgid "Kategorie löschen"
+msgstr "Categorie verwijderen"
+
+msgid "Für 3 Stunden"
+msgstr "3 uur"
+
+msgid "Alle Nachrichten"
+msgstr "Alle berichten"
+
+msgid "Nur @Erwähnungen"
+msgstr "Alleen @vermeldingen"
+
+msgid "Nichts"
+msgstr "Niets"
+
+msgid "Ohne Kategorie"
+msgstr "Zonder categorie"
+
+msgid "Ausstehend  "
+msgstr "In afwachting  "
+
+msgid "Ausstehend"
+msgstr "In afwachting"
+
+msgid "Blockiert"
+msgstr "Geblokkeerd"
+
+msgid "Freund hinzufügen"
+msgstr "Vriend toevoegen"
+
+msgid "Noch niemand online"
+msgstr "Nog niemand online"
+
+msgid "Noch keine Freunde"
+msgstr "Nog geen vrienden"
+
+msgid "Keine offenen Anfragen"
+msgstr "Geen openstaande verzoeken"
+
+msgid "Niemand blockiert"
+msgstr "Niemand geblokkeerd"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "Zodra vrienden online zijn, zie je ze hier."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Voeg mensen toe met hun SUBNET-ID of gebruikersnaam."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Verzoeken die je stuurt of krijgt, wachten hier."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Geblokkeerde personen kunnen je niet schrijven en niet bellen."
+
+msgid "Alle Freunde"
+msgstr "Alle vrienden"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Vul de SUBNET-ID of gebruikersnaam van de persoon in. Elke gebruikersnaam is uniek en heeft minstens drie tekens."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Gebruikersnaam of bijv. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "Verzoek sturen"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "Accounts op deze pc vind je meteen. Verzoeken naar andere apparaten worden met de netwerkupdate verstuurd."
+
+msgid "Deine SUBNET-ID"
+msgstr "Jouw SUBNET-ID"
+
+msgid "Gerade aktiv"
+msgstr "Nu actief"
+
+msgid "Hört "
+msgstr "Luistert naar "
+
+msgid "Spielt gerade"
+msgstr "Speelt nu"
+
+msgid "Hier ist es ruhig"
+msgstr "Het is hier rustig"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "Als je vrienden spelen, muziek luisteren of in een spraakkanaal zitten, zie je het hier."
+
+msgid "Erhalten"
+msgstr "Ontvangen"
+
+msgid "Gesendet"
+msgstr "Verstuurd"
+
+msgid "Gefiltert"
+msgstr "Gefilterd"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "Geen berichtverzoeken"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "Geen verstuurde verzoeken"
+
+msgid "Kein Spam gefiltert"
+msgstr "Geen spam gefilterd"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "Als iemand je schrijft met wie je nog niet bevriend bent, komt het bericht eerst hier. Jij beslist of je het aanneemt."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Berichten aan mensen die nog geen vrienden zijn, wachten hier op hun antwoord."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "Berichten die op spam of phishing lijken, sorteert SUBNET hierheen. Links erin zijn geblokkeerd.\nSpamfilter: "
+
+msgid "Filter einstellen"
+msgstr "Filter instellen"
+
+msgid "Gaming-Crews"
+msgstr "Gamingcrews"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Squads, clips en medespelers voor je favoriete game."
+
+msgid "Musik & Producer"
+msgstr "Muziek & producers"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Luisterparty's, eigen tracks en feedback."
+
+msgid "Serien & Filme"
+msgstr "Series & films"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Watchparty's en discussies zonder spoilers."
+
+msgid "Lerngruppen"
+msgstr "Studiegroepen"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Opdrachten, bronnen en studieruimtes voor school en universiteit."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Laat je werk zien, krijg feedback, doe mee aan challenges."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Projecten, hulp en ideeën rond code en hardware."
+
+msgid "Unterhaltung"
+msgstr "Entertainment"
+
+msgid "Lernen"
+msgstr "Leren"
+
+msgid "Kreativ"
+msgstr "Creatief"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "Vind je community op SUBNET"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "Van games en muziek tot studiegroepen: hier vind je openbare servers die bij je passen."
+
+msgid "SUBNET Netzwerk"
+msgstr "SUBNET-netwerk"
+
+msgid "lädt …"
+msgstr "laden …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "Hier is nog geen server. Zet je eigen server in het netwerk: Serverinstellingen, dan Netwerk."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "Een server in het SUBNET-netwerk."
+
+msgid " im Sprachkanal"
+msgstr " in spraakkanaal"
+
+msgid "Öffnen"
+msgstr "Openen"
+
+msgid "Beliebte Bereiche"
+msgstr "Populaire onderdelen"
+
+msgid "Lieber selbst loslegen?"
+msgstr "Liever zelf beginnen?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Maak je eigen server met een sjabloon en nodig je mensen uit."
+
+msgid "Server erstellen"
+msgstr "Server maken"
+
+msgid "Bald verfügbar"
+msgstr "Binnenkort beschikbaar"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Hier gaat het binnenkort fonkelen."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "De shop is nog leeg. Hij opent met SUBNET 1.0, en de Shards die je tot dan verzamelt, wachten op je."
+
+msgid "Shards sammeln"
+msgstr "Shards verzamelen"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "Heb je het nieuwe kleurthema al geprobeerd?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Ja, Suikerspin. Ziet er echt lief uit."
+
+msgid "Heute um "
+msgstr "Vandaag om "
+
+msgid "Farbthema"
+msgstr "Kleurthema"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Geldt alleen voor jouw account. Elk account op deze pc heeft zijn eigen thema."
+
+msgid "Dunkel"
+msgstr "Donker"
+
+msgid "Lebendig"
+msgstr "Levendig"
+
+msgid "Mit deinem Fiber"
+msgstr "Met jouw Fiber"
+
+msgid "Nur mit Fiber"
+msgstr "Alleen met Fiber"
+
+msgid "Hell"
+msgstr "Licht"
+
+msgid "Nachrichten"
+msgstr "Berichten"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "Met profielfoto en naam boven elke groep."
+
+msgid "Kompakt"
+msgstr "Compact"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "Meer berichten tegelijk, tijd vooraan, zonder profielfoto's."
+
+msgid "Bewegung"
+msgstr "Beweging"
+
+msgid "Weniger Bewegung"
+msgstr "Minder beweging"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "Zet overgangen in SUBNET uit. De startanimatie blijft."
+
+msgid "Vollbild"
+msgstr "Volledig scherm"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 schakelt altijd om."
+
+msgid "Umschalten"
+msgstr "Omschakelen"
+
+msgid "Schrift"
+msgstr "Lettertype"
+
+msgid "Textgröße im Chat"
+msgstr "Tekstgrootte in de chat"
+
+msgid "Dichte"
+msgstr "Dichtheid"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "Hoeveel ruimte er tussen lijsten, kanalen en berichten zit."
+
+msgid "Mehr auf einen Blick."
+msgstr "Meer in één oogopslag."
+
+msgid "Die ausgewogene Mitte."
+msgstr "De mooie middenweg."
+
+msgid "Luftig"
+msgstr "Ruim"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "Meer afstand, rustiger voor je ogen."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Afstand tussen berichtgroepen"
+
+msgid "Farbe & Kontrast"
+msgstr "Kleur & contrast"
+
+msgid "Sättigung"
+msgstr "Verzadiging"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Maakt accent- en statuskleuren valer als ze je te fel zijn."
+
+msgid "Höherer Kontrast"
+msgstr "Hoger contrast"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Sterkere lijnen en lichtere bijteksten."
+
+msgid "Links immer unterstreichen"
+msgstr "Links altijd onderstrepen"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "Zodat links niet alleen aan de kleur te herkennen zijn."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "Duits"
+
+msgid "Englisch"
+msgstr "Engels"
+
+msgid "Japanisch"
+msgstr "Japans"
+
+msgid "Russisch"
+msgstr "Russisch"
+
+msgid "Spanisch"
+msgstr "Spaans"
+
+msgid "Französisch"
+msgstr "Frans"
+
+msgid "Türkisch"
+msgstr "Turks"
+
+msgid "Polnisch"
+msgstr "Pools"
+
+msgid "Zeitformat"
+msgstr "Tijdnotatie"
+
+msgid "Uhrzeit"
+msgstr "Tijd"
+
+msgid "Jetzt: "
+msgstr "Nu: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Auto volgt je app-taal)"
+
+msgid "12 Std."
+msgstr "12 uur"
+
+msgid "24 Std."
+msgstr "24 uur"
+
+msgid "Infobereich"
+msgstr "Systeemvak"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Bij sluiten naar het systeemvak"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "Het X verbergt SUBNET rechtsonder naast de klok. Rechtsklik daar voor het menu."
+
+msgid "SUBNET beenden"
+msgstr "SUBNET afsluiten"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "Sluit SUBNET helemaal, ook in het systeemvak."
+
+msgid "Jetzt beenden"
+msgstr "Nu afsluiten"
+
+msgid "Mit Windows starten"
+msgstr "Met Windows starten"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "SUBNET opent als je je bij Windows aanmeldt."
+
+msgid "Versteckt starten"
+msgstr "Verborgen starten"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "Bij het starten van Windows alleen in het systeemvak, zonder venster."
+
+msgid "Entwickler"
+msgstr "Ontwikkelaar"
+
+msgid "Entwicklermodus"
+msgstr "Ontwikkelaarsmodus"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Toont rechtsboven de ontwikkelaarstools: versie, gegevensmap, venstergrootte en testacties."
+
+msgid "Werkzeuge"
+msgstr "Tools"
+
+msgid "Datenordner öffnen"
+msgstr "Gegevensmap openen"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Je account, servers en berichten als bestanden."
+
+msgid "Start-Animation zeigen"
+msgstr "Startanimatie tonen"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "Speelt de intro nog een keer af."
+
+msgid "Abspielen"
+msgstr "Afspelen"
+
+msgid "Technische Infos kopieren"
+msgstr "Technische info kopiëren"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "Voor foutmeldingen: versie, systeem en instellingen, zonder berichten."
+
+msgid "Echtgeld"
+msgstr "Echt geld"
+
+msgid "Aus Freundschaft"
+msgstr "Uit vriendschap"
+
+msgid "× gelobt"
+msgstr "× geprezen"
+
+msgid " Anfragen bisher"
+msgstr " verzoeken tot nu toe"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "Verzoek verstuurd. Geen haast."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "Een kort bericht erbij, als je wilt. Of neem een sjabloon:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Rustig aan, ik doe mee"
+
+msgid "Lieber nur Text"
+msgstr "Liever alleen tekst"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Jouw bericht (vrijwillig)"
+
+msgid "In Treuhand"
+msgstr "In bewaring"
+
+msgid "Session läuft"
+msgstr "Sessie loopt"
+
+msgid "Erledigt markiert"
+msgstr "Als klaar gemarkeerd"
+
+msgid "Ausgezahlt"
+msgstr "Uitbetaald"
+
+msgid "Euer Sprachkanal"
+msgstr "Jullie spraakkanaal"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "Jullie zijn er allebei  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "Je bent er. Je mate komt als die er klaar voor is."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Alleen voor jullie twee. Erin en eruit wanneer je wilt."
+
+msgid "Mikro an"
+msgstr "Micro aan"
+
+msgid "dein Mate"
+msgstr "je mate"
+
+msgid "hat die Quest gestellt"
+msgstr "heeft de quest geplaatst"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "Wordt gecontroleerd. Het SUBNET-team bekijkt de ronde in alle rust, er wordt niets openbaar."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Je mate heeft de quest als klaar gemarkeerd. Geef de bounty vrij als alles goed was. Anders gebeurt dat "
+
+msgid " von selbst."
+msgstr " vanzelf."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Als klaar gemarkeerd. De bounty komt zodra die is vrijgegeven, uiterlijk "
+
+msgid "Session starten"
+msgstr "Sessie starten"
+
+msgid "Quest als erledigt markieren"
+msgstr "Quest als klaar markeren"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Bounty nu vrijgeven"
+
+msgid "Etwas stimmt nicht"
+msgstr "Er klopt iets niet"
+
+msgid "Guter Mate!"
+msgstr "Goede mate!"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "Je hebt je mate geprezen. Bedankt!"
+
+msgid "Shards schenken"
+msgstr "Shards geven"
+
+msgid "Runde beendet, GG"
+msgstr "Ronde klaar, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "Ronde klaar, GG!"
+
+msgid "Ruhig beenden"
+msgstr "Rustig stoppen"
+
+msgid "Chat mit "
+msgstr "Chat met "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "De ruimte is open. Niemand hoeft iets te zeggen. Een kort hallo is genoeg, of begin gewoon."
+
+msgid "Direkt loslegen?"
+msgstr "Meteen beginnen?"
+
+msgid "Ich schreibe lieber"
+msgstr "Ik schrijf liever"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Klaar als jij het bent"
+
+msgid "Der Raum ist geschlossen"
+msgstr "De ruimte is gesloten"
+
+msgid "Nachricht an "
+msgstr "Bericht aan "
+
+msgid "Entspannt"
+msgstr "Relaxed"
+
+msgid "Neue Quest"
+msgstr "Nieuwe quest"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "Eén persoon meldt zich, jij beslist met wie je speelt."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Game, bijv. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "Wanneer, bijv. vanavond"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Titel, bijv. rustige survivalavond"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "Wat je voor je ziet, in je eigen woorden (vrijwillig)"
+
+msgid "So redet ihr"
+msgstr "Zo praten jullie"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Alleen tekst: jullie schrijven alleen. Eerst tekst: eerst schrijven, voice als allebei willen. Rustige voice: jullie praten, maar zonder druk."
+
+msgid "Nur Text"
+msgstr "Alleen tekst"
+
+msgid "Text zuerst"
+msgstr "Eerst tekst"
+
+msgid "Ruhiger Voice"
+msgstr "Rustige voice"
+
+msgid "Alter"
+msgstr "Leeftijd"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Wie zich zou moeten melden. SUBNET controleert de leeftijd niet, het is een hint voor iedereen."
+
+msgid "Egal"
+msgstr "Maakt niet uit"
+
+msgid "Plattform"
+msgstr "Platform"
+
+msgid "Konsole"
+msgstr "Console"
+
+msgid "Mobil"
+msgstr "Mobiel"
+
+msgid "Stil"
+msgstr "Stijl"
+
+msgid "Ambitioniert"
+msgstr "Ambitieus"
+
+msgid "Was euch wichtig ist"
+msgstr "Wat jullie belangrijk vinden"
+
+msgid "Kein Flame"
+msgstr "Geen gescheld"
+
+msgid "Geduldig"
+msgstr "Geduldig"
+
+msgid "Kein Smalltalk"
+msgstr "Geen smalltalk"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Spraakkanaal voor jullie openen"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "Zodra jullie elkaar gevonden hebben, staat er een eigen kanaal met alle info klaar."
+
+msgid "Belohnung"
+msgstr "Beloning"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Shards worden bewaard tot jullie klaar zijn. Stopt de ronde rustig, dan komen ze bij jou terug."
+
+msgid "Ohne Bounty"
+msgstr "Zonder bounty"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Echt geld vanaf SUBNET 1.0"
+
+msgid "Du hast "
+msgstr "Je hebt "
+
+msgid "Quest erstellen"
+msgstr "Quest maken"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  jouw quest"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  je speelt met "
+
+msgid " Anfrage"
+msgstr " verzoek"
+
+msgid " Anfragen"
+msgstr " verzoeken"
+
+msgid "Wartet auf Anfragen"
+msgstr "Wacht op verzoeken"
+
+msgid "Mate gefunden"
+msgstr "Mate gevonden"
+
+msgid "Wird geprüft"
+msgstr "Wordt gecontroleerd"
+
+msgid "Ruhig beendet"
+msgstr "Rustig gestopt"
+
+msgid "Ohne Nachricht"
+msgstr "Zonder bericht"
+
+msgid "Quest schließen"
+msgstr "Quest sluiten"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "Naar de 1-op-1-ruimte"
+
+msgid "Quest-Feed"
+msgstr "Questfeed"
+
+msgid "Meine Quests"
+msgstr "Mijn quests"
+
+msgid "Dankeschön"
+msgstr "Bedankje"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Precies één mate. Helemaal zonder druk."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "Een quest is een uitnodiging voor precies één persoon. Jij kiest wie meespeelt. Jullie krijgen een eigen rustige ruimte met chat en, als je wilt, een spraakkanaal. Een bounty wordt bewaard en gaat pas weg als jullie allebei klaar zijn."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Kies een quest of plaats er zelf een."
+
+msgid "Finden"
+msgstr "Vinden"
+
+msgid "Anfragen"
+msgstr "Verzoeken"
+
+msgid "Zusammen spielen"
+msgstr "Samen spelen"
+
+msgid "Spiel oder Titel"
+msgstr "Game of titel"
+
+msgid "Mit Bounty"
+msgstr "Met bounty"
+
+msgid "Ruhe-Status  "
+msgstr "Ruststatus  "
+
+msgid "Ruhe-Status"
+msgstr "Ruststatus"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Nu zoekt niemand een mate"
+
+msgid "Quests werden geladen …"
+msgstr "Quests worden geladen …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Plaats zelf een quest. De eerste op het board valt het meest op."
+
+msgid "Neue Quest erstellen"
+msgstr "Nieuwe quest maken"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "Wat je hebt geplaatst en waar je meespeelt. Verzoeken neem je aan wanneer je wilt. Niemand ziet wie je niet hebt gekozen."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Nog niets hier. In de questfeed vind je open rondes."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "Er loopt nu geen 1-op-1-ruimte"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "Zodra iemand je verzoek aanneemt of jij een mate kiest, opent hier jullie rustige ruimte."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "Stuur na een relaxte ronde een paar Shards, zonder bedankspeech. Je mate ziet alleen dat een teampartner bedankt heeft."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "Zodra je een quest met iemand hebt gespeeld, kun je hier bedanken."
+
+msgid "Teampartner"
+msgstr "Teampartner"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Anoniem geldcadeau"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "Komt met SUBNET 1.0. Niemand ziet daarbij namen of betaalgegevens."
+
+msgid "Mein Ruhe-Status"
+msgstr "Mijn ruststatus"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Je mate ziet het in de 1-op-1-ruimte."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "Je wilt niet praten, alleen schrijven. Niemand vraagt om voice, en het spraakkanaal blijft vrijwillig."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "Jullie gaan direct het spel in. Niet voorstellen, geen vragen, gewoon beginnen."
+
+msgid "Kurze Pause"
+msgstr "Korte pauze"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "Batterij leeg of hoofd vol? Je mate krijgt een rustig bericht dat je zo terug bent."
+
+msgid "Verlauf"
+msgstr "Verloop"
+
+msgid "Bonbon"
+msgstr "Snoepje"
+
+msgid "Sonne"
+msgstr "Zon"
+
+msgid "Lagune"
+msgstr "Lagune"
+
+msgid "Wald"
+msgstr "Bos"
+
+msgid "Eis"
+msgstr "IJs"
+
+msgid "Anzeigename-Stil"
+msgstr "Weergavenaamstijl"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Kies lettertype, effect en kleuren. Zo staat je naam overal, in de chat, op je kaart en in de ledenlijst."
+
+msgid "SCHRIFT"
+msgstr "LETTERTYPE"
+
+msgid "EFFEKT"
+msgstr "EFFECT"
+
+msgid "FARBEN"
+msgstr "KLEUREN"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "De volgorde: links begint het verloop met kleur 1 en rechts eindigt het met kleur 2."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Een klik op de kleur opent de kleurkiezer."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism loopt door alle kleuren en begint bij je profielkleur."
+
+msgid "VORSCHAU"
+msgstr "VOORBEELD"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "Hé, kijk eens naar mijn nieuwe naam!"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Effecten krijg je met Fiber. Het lettertype mag je zo houden."
+
+msgid "Überrasche mich"
+msgstr "Verras me"
+
+msgid "Anwenden"
+msgstr "Toepassen"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime actief"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "Meer uit SUBNET halen"
+
+msgid "Dein fünfter Status"
+msgstr "Je vijfde status"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "Online, Bezig, Niet storen en Offline heeft iedereen. De vijfde teken je zelf: pixel voor pixel, stil of bewegend met tot 60 beelden."
+
+msgid "Im Studio bearbeiten"
+msgstr "In de studio bewerken"
+
+msgid "Status-Studio öffnen"
+msgstr "Statusstudio openen"
+
+msgid "Jetzt tragen"
+msgstr "Nu dragen"
+
+msgid "Aktuell: "
+msgstr "Nu: "
+
+msgid "Name & Pronomen"
+msgstr "Naam & voornaamwoorden"
+
+msgid "Pronomen"
+msgstr "Voornaamwoorden"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "bijv. zij/haar, hij/hem, die/hen"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Staat met een punt naast je naam."
+
+msgid "Profilbild & Banner"
+msgstr "Profielfoto & banner"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Klik in het voorbeeld op foto of banner om die te wijzigen, of plak een afbeelding met Ctrl+V. PNG, JPG, WEBP of GIF tot 10 MB. Een GIF beweegt alleen met Fiber, anders staat het eerste beeld stil."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Kleurt je hele profielkaart, ook achter de profielfoto, en je banner zolang er geen afbeelding in zit. Met een tweede kleur wordt het een verloop. Zo ziet iedereen je, in de chat, op servers en in je profiel."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "Verloop met tweede kleur"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Lettertype, effect en kleuren van je naam. Zo staat hij in de chat, op je kaart en in de ledenlijst."
+
+msgid "Stil ändern"
+msgstr "Stijl wijzigen"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Verschijnt als tekstballon naast je profielfoto."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "Waar werk je nu aan?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "Tot 1000 tekens. **vet**, *cursief*, ~~doorgestreept~~, `code`, links en je emotes van emoji.gg werken."
+
+msgid " übrig"
+msgstr " over"
+
+msgid "Ein paar Worte über dich"
+msgstr "Een paar woorden over jou"
+
+msgid "Deine Spiele"
+msgstr "Jouw games"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Zoek je games en tik ze aan. Elke game krijgt zijn echte afbeelding uit de Steam-store. Met de ster wordt er één je favoriet, met de pijlen komt hij in de rotatie. Tot 8 games."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Game zoeken, bijvoorbeeld Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Zoeken op Steam …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Teken je eigen vijfde status."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "Deze gebruiker is geband"
+
+msgid "Banner ändern"
+msgstr "Banner wijzigen"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Plakken vanaf klembord"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  door jou „"
+
+msgid "“ genannt"
+msgstr "“ genoemd"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Vriendschapsverzoek sturen"
+
+msgid "Anrufen"
+msgstr "Bellen"
+
+msgid "Profil bearbeiten"
+msgstr "Profiel bewerken"
+
+msgid "Mitglied seit"
+msgstr "Lid sinds"
+
+msgid "Befreundet seit"
+msgstr "Bevriend sinds"
+
+msgid "Verknüpfungen"
+msgstr "Koppelingen"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Notitie (alleen voor jou zichtbaar)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Klik hier om een notitie te schrijven"
+
+msgid "Aktivität"
+msgstr "Activiteit"
+
+msgid "Gemeinsame Freunde"
+msgstr "Gemeenschappelijke vrienden"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Gemeenschappelijke vrienden ("
+
+msgid "Gemeinsame Server ("
+msgstr "Gemeenschappelijke servers ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Je board is nog leeg"
+
+msgid "Noch nichts auf dem Board"
+msgstr "Nog niets op het board"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "Bij Profiel, Board vul je je favoriete game in en de games die je nu speelt."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " heeft nog geen games ingevuld."
+
+msgid "Lieblingsspiel"
+msgstr "Favoriete game"
+
+msgid "Lieblingsspiel von "
+msgstr "Favoriete game van "
+
+msgid "Spiele in Rotation"
+msgstr "Games in rotatie"
+
+msgid "Spiele, die ich mag"
+msgstr "Games die ik leuk vind"
+
+msgid "Gerade"
+msgstr "Nu"
+
+msgid "Zuletzt"
+msgstr "Laatst"
+
+msgid "Hörte "
+msgstr "Luisterde naar "
+
+msgid "Spielte "
+msgstr "Speelde "
+
+msgid "Gerade keine Aktivität"
+msgstr "Nu geen activiteit"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "Als je speelt of muziek luistert, staat het hier. Wat er wordt getoond, stel je in bij Activiteit."
+
+msgid "Wenn "
+msgstr "Als "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " speelt of muziek luistert, zie je het hier."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "Geen gemeenschappelijke vrienden"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "Jullie hebben nog geen vrienden die jullie allebei kennen."
+
+msgid "Keine gemeinsamen Server"
+msgstr "Geen gemeenschappelijke servers"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "Jullie zitten nog niet samen op een server."
+
+msgid "Direktnachrichten"
+msgstr "Privéberichten"
+
+msgid "Server entdecken"
+msgstr "Servers ontdekken"
+
+msgid "Leute einladen"
+msgstr "Mensen uitnodigen"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Gedempte kanalen tonen"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Gedempte kanalen verbergen"
+
+msgid "Servereinstellungen"
+msgstr "Serverinstellingen"
+
+msgid "Server verlassen"
+msgstr "Server verlaten"
+
+msgid "Server-ID kopieren"
+msgstr "Server-ID kopiëren"
+
+msgid "VERWARNUNG"
+msgstr "WAARSCHUWING"
+
+msgid "RANG"
+msgstr "RANG"
+
+msgid "NEUER RANG"
+msgstr "NIEUWE RANG"
+
+msgid "SPERRE"
+msgstr "BLOKKADE"
+
+msgid "ABZEICHEN"
+msgstr "BADGE"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "Een bericht van het SUBNET-team"
+
+msgid "Das ist alles für dich"
+msgstr "Dit is allemaal voor jou"
+
+msgid "Das ist für dich"
+msgstr "Dit is voor jou"
+
+msgid "Verstanden"
+msgstr "Begrepen"
+
+msgid "Danke!"
+msgstr "Bedankt!"
+
+msgid "Gehört dir!"
+msgstr "Van jou!"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Kras vrij met de munt"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "SUBNET-BON"
+
+msgid "Hier rubbeln"
+msgstr "Hier krassen"
+
+msgid "Einsacken"
+msgstr "Pakken"
+
+msgid "Später"
+msgstr "Later"
+
+msgid "Das ist für dich!"
+msgstr "Dit is voor jou!"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "Je hebt een cadeau gekregen"
+
+msgid "Aufmachen"
+msgstr "Openmaken"
+
+msgid "Super!"
+msgstr "Super!"
+
+msgid "Willkommen im Team, als "
+msgstr "Welkom in het team, als "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "Het SUBNET-team wil je er graag bij hebben. Je helpt SUBNET veilig en vriendelijk te houden en krijgt daarvoor tools en een eigen badge."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "Voor het team hebben we een paar echte gegevens nodig. Alleen het SUBNET-team ziet ze."
+
+msgid "Vor- und Nachname"
+msgstr "Voor- en achternaam"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Geboortedatum, bijv. 14-03-2004"
+
+msgid "Wohnort und Land"
+msgstr "Woonplaats en land"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "Waarom wil je bij het team? (vrijwillig)"
+
+msgid "Ins Team"
+msgstr "Bij het team"
+
+msgid "KONTO GESPERRT"
+msgstr "ACCOUNT GEBLOKKEERD"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "Je bent permanent geblokkeerd"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "Je bent tijdelijk geblokkeerd"
+
+msgid "Bis "
+msgstr "Tot "
+
+msgid "Grund"
+msgstr "Reden"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "Het team heeft geen reden opgegeven."
+
+msgid "Was das heißt"
+msgstr "Wat dat betekent"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "Aanmelden en lezen kan gewoon"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "Geen berichten, reacties of gesprekken"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Profiel, servers en instellingen blijven zoals ze zijn"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Anderen zien bij jou de hamer"
+
+msgid "Konto: "
+msgstr "Account: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  SUBNET-ID "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Je verzoek ligt bij het team"
+
+msgid "Entbannungsantrag"
+msgstr "Verzoek tot opheffing"
+
+msgid "Antrag schreiben"
+msgstr "Verzoek schrijven"
+
+msgid "Das Team prüft ihn"
+msgstr "Het team bekijkt het"
+
+msgid "Du bekommst eine Antwort"
+msgstr "Je krijgt antwoord"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "Wat is er gebeurd, en waarom wil je weer meedoen?"
+
+msgid "noch "
+msgstr "nog "
+
+msgid " Zeichen"
+msgstr " tekens"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "Het team leest het en laat iets weten. Je hoeft verder niets te doen."
+
+msgid "Vorschau schließen"
+msgstr "Voorbeeld sluiten"
+
+msgid "Abmelden"
+msgstr "Afmelden"
+
+msgid "Antrag senden"
+msgstr "Verzoek sturen"
+
+msgid "Bearbeiten"
+msgstr "Bewerken"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (vastgelegd door het SUBNET-team)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (één keer per 360 dagen te wijzigen)"
+
+msgid "Wieder änderbar in"
+msgstr "Weer te wijzigen over"
+
+msgid "Noch keine angegeben"
+msgstr "Nog niet ingevuld"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "Nog niet ingevuld, vul het aan"
+
+msgid "Hinzufügen"
+msgstr "Toevoegen"
+
+msgid "Kontostatus"
+msgstr "Accountstatus"
+
+msgid "Dein Konto ist"
+msgstr "Je account is"
+
+msgid "Danke, dass du die "
+msgstr "Bedankt dat je je aan de "
+
+msgid "Nutzungsbedingungen"
+msgstr "gebruiksvoorwaarden"
+
+msgid " und "
+msgstr " en "
+
+msgid " von SUBNET einhältst."
+msgstr " van SUBNET houdt."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "Alle waarschuwingen zie je hier."
+
+msgid "Du bist stummgeschaltet "
+msgstr "Je bent gedempt "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " en kunt tot dan geen berichten sturen."
+
+msgid "Verwarnung vom "
+msgstr "Waarschuwing van "
+
+msgid ", schwer"
+msgstr ", zwaar"
+
+msgid "Passwort & Sicherheit"
+msgstr "Wachtwoord & beveiliging"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Beschermd met Argon2id. Wijzigen kan alleen met je huidige wachtwoord."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Tweestapsaanmelding"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "Bij het aanmelden vraagt SUBNET ook om een code uit je authenticator-app."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Beschermt je account met een tweede code uit een app zoals Google Authenticator, Aegis of 1Password."
+
+msgid "Verbunden"
+msgstr "Verbonden"
+
+msgid "Noch nicht verbunden"
+msgstr "Nog niet verbonden"
+
+msgid "Trennen"
+msgstr "Ontkoppelen"
+
+msgid "Verbinden"
+msgstr "Verbinden"
+
+msgid "Wo deine Daten liegen"
+msgstr "Waar je gegevens staan"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "Op deze pc, en je chats ook versleuteld op de SUBNET-server, zodat ze na het aanmelden op elke pc staan. De sleutel daarvoor is met je wachtwoord vergrendeld."
+
+msgid "Konto entfernen"
+msgstr "Account verwijderen"
+
+msgid "Konto löschen"
+msgstr "Account wissen"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Verwijdert je account, je servers en alle berichten van dit apparaat."
+
+msgid "Alle Abzeichen"
+msgstr "Alle badges"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Ga over een badge. Ernaast staat hoe je hem krijgt, en bij badges met niveaus je voortgang en wanneer elk niveau komt."
+
+msgid "Freigeschaltet"
+msgstr "Ontgrendeld"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Nog niet ontgrendeld"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Nog niemand heeft deze badge"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1 persoon heeft deze badge"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " personen hebben deze badge"
+
+msgid "Vergeben an"
+msgstr "Toegekend aan"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "Deze badge zie je op je profiel."
+
+msgid "Noch keine Stufe"
+msgstr "Nog geen niveau"
+
+msgid "Dein Fortschritt"
+msgstr "Je voortgang"
+
+msgid "Alle Stufen"
+msgstr "Alle niveaus"
+
+msgid "nach "
+msgstr "na "
+
+msgid "Auf deinem Profil"
+msgstr "Op je profiel"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "Zo ziet iedereen je badges. Sleep er een naar een nieuwe plek, met het oog verberg je hem. Zonder eigen volgorde sorteert SUBNET: eerst team en partners, dan op kleur."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "Volgorde van SUBNET gebruiken"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "Teambadges krijg je als code van het SUBNET-team. Een code ziet er zo uit: XXXX-XXXX-XXXX-XXXX. De streepjes mag je ook weglaten."
+
+msgid "Link-Schutz"
+msgstr "Linkbescherming"
+
+msgid "Phishing-Links erkennen"
+msgstr "Phishinglinks herkennen"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Controleert elke link in berichten op je apparaat: valse merkdomeinen, verborgen doelen, Punycode, lokaanbiedingen. Verdachte links vragen het voor het openen."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Link om te testen, bijv. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Ziet er schoon uit"
+
+msgid "Vorsicht"
+msgstr "Pas op"
+
+msgid "Gefährlich"
+msgstr "Gevaarlijk"
+
+msgid "Spamfilter"
+msgstr "Spamfilter"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Alle berichten filteren"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "Ook berichten van vrienden worden gecontroleerd."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Berichten van onbekenden filteren"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Aanbevolen. Vrienden komen direct door."
+
+msgid "Nichts filtern"
+msgstr "Niets filteren"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Alles komt ongecontroleerd bij je binnen."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Privéberichten van serverleden"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "Mensen met wie je een server deelt, mogen je schrijven."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Berichten van mensen die geen vrienden zijn, komen eerst bij de verzoeken."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Vriendschapsverzoeken van"
+
+msgid "Jedem"
+msgstr "Iedereen"
+
+msgid "Freunden von Freunden"
+msgstr "Vrienden van vrienden"
+
+msgid "Servermitgliedern"
+msgstr "Serverleden"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "Je bent nu gedempt. De test werkt toch, maar in gesprekken hoort niemand je."
+
+msgid "Stumm aufheben"
+msgstr "Dempen opheffen"
+
+msgid "Geräte"
+msgstr "Apparaten"
+
+msgid "Eingabegerät"
+msgstr "Invoerapparaat"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Je microfoon voor gesprekken en spraakkanalen."
+
+msgid "Ausgabegerät"
+msgstr "Uitvoerapparaat"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Koptelefoon of luidsprekers."
+
+msgid "Testen"
+msgstr "Testen"
+
+msgid "Eingangslautstärke"
+msgstr "Invoervolume"
+
+msgid "Ausgangslautstärke"
+msgstr "Uitvoervolume"
+
+msgid "Mikrofontest"
+msgstr "Microfoontest"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Zeg iets. Bovenaan zie je je microfoon zoals hij binnenkomt, onderaan wat anderen zouden horen. Met Meeluisteren hoor je jezelf. Er wordt niets opgenomen of verstuurd."
+
+msgid "Mikrofon roh"
+msgstr "Microfoon onbewerkt"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "Na de ruisonderdrukking"
+
+msgid "Stimme erkannt"
+msgstr "Stem herkend"
+
+msgid "Test beenden"
+msgstr "Test stoppen"
+
+msgid "Test starten"
+msgstr "Test starten"
+
+msgid "Mithören beenden"
+msgstr "Meeluisteren stoppen"
+
+msgid "Mithören"
+msgstr "Meeluisteren"
+
+msgid "Rauschunterdrückung"
+msgstr "Ruisonderdrukking"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "Een neuraal netwerk scheidt je stem van ventilatoren, toetsenbord, straatlawaai en galm. Draait helemaal op je pc."
+
+msgid "Stark"
+msgstr "Sterk"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "Met een strenge spraakpoort erbij. Bijna alleen je stem komt erdoor."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Natuurlijke klank, de spraakpoort gaat al open bij een zachte stem."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Je microfoon zoals hij is. Goed voor muziek."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Invoergevoeligheid"
+
+msgid "Automatisch einstellen"
+msgstr "Automatisch instellen"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET herkent zelf wanneer je praat."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Alles links van de streep blijft stil. De witte streep in de test toont de drempel."
+
+msgid "Automatische Lautstärke"
+msgstr "Automatisch volume"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Maakt zachte stemmen harder en remt luide af, zodat je altijd even goed te horen bent."
+
+msgid "Kamera"
+msgstr "Camera"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Kies je camera en kijk hoe je eruitziet. In het spraakkanaal zet je hem aan met de cameraknop linksonder."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "Geen camera gevonden. Sluit er een aan en kijk nog eens."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET gebruikt deze camera."
+
+msgid "Kamera startet …"
+msgstr "Camera start …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "Hier zie je jezelf zodra de camera loopt."
+
+msgid "Kamera testen"
+msgstr "Camera testen"
+
+msgid "Töne"
+msgstr "Geluiden"
+
+msgid "Lautstärke der Töne"
+msgstr "Volume van de geluiden"
+
+msgid "Nachrichten-Ton"
+msgstr "Berichtgeluid"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Klinkt als er een bericht binnenkomt. Bij Niet storen blijft het stil."
+
+msgid "Bedien-Töne"
+msgstr "Bedieningsgeluiden"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Dempen, geluid uit en terug."
+
+msgid "Start-Klang"
+msgstr "Startgeluid"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "Een kort geluid als je SUBNET opent of je aanmeldt."
+
+msgid "Anhören"
+msgstr "Beluisteren"
+
+msgid "Neue Nachricht"
+msgstr "Nieuw bericht"
+
+msgid "Stumm aus"
+msgstr "Dempen uit"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Zoeken en springen"
+
+msgid "Pfeil hoch"
+msgstr "Pijl omhoog"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Laatste eigen bericht bewerken"
+
+msgid "Fenster schließen"
+msgstr "Venster sluiten"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Je gegevens lokaal, alles versleuteld."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "Nieuwe versies verschijnen als voorlopige versie op GitHub."
+
+msgid "Versionen ansehen"
+msgstr "Versies bekijken"
+
+msgid "Lizenz"
+msgstr "Licentie"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET is propriëtaire software. Alle rechten bij TentixTV."
+
+msgid "Deine Daten"
+msgstr "Jouw gegevens"
+
+msgid "Liegen "
+msgstr "Staan "
+
+msgid "auf diesem Mac"
+msgstr "op deze Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "op deze Linux-computer"
+
+msgid "auf diesem PC"
+msgstr "op deze pc"
+
+msgid " unter "
+msgstr " in "
+
+msgid "Im Finder zeigen"
+msgstr "In Finder tonen"
+
+msgid "Ordner öffnen"
+msgstr "Map openen"
+
+msgid "Im Explorer zeigen"
+msgstr "In Verkenner tonen"
+
+msgid "Gebaut von T3x"
+msgstr "Gebouwd door T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "Idee, ontwerp en ontwikkeling van SUBNET."
+
+msgid "Anzeigename ändern"
+msgstr "Weergavenaam wijzigen"
+
+msgid "Benutzername ändern"
+msgstr "Gebruikersnaam wijzigen"
+
+msgid "Neuer Benutzername"
+msgstr "Nieuwe gebruikersnaam"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "Je kunt je gebruikersnaam maar één keer per 360 dagen wijzigen. Daarna vinden vrienden je onder de nieuwe naam."
+
+msgid "Kontaktdaten"
+msgstr "Contactgegevens"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "Beide zijn verplicht. Anderen zien je e-mailadres en je nummer niet."
+
+msgid "Passwort ändern"
+msgstr "Wachtwoord wijzigen"
+
+msgid "Aktuelles Passwort"
+msgstr "Huidig wachtwoord"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Nieuw wachtwoord bevestigen"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "Tweestaps is verbonden"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "Tweestaps verbinden"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Bewaar deze reservecodes goed. Elke code werkt één keer, voor als je niet bij je app kunt. Ze worden alleen nu getoond."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Scan de code met je authenticator-app en vul de 6 cijfers in die je ziet."
+
+msgid "Schlüssel kopiert."
+msgstr "Sleutel gekopieerd."
+
+msgid "Wird vorbereitet …"
+msgstr "Wordt voorbereid …"
+
+msgid "Alle kopieren"
+msgstr "Alles kopiëren"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Reservecodes gekopieerd."
+
+msgid "Hab ich gesichert"
+msgstr "Ik heb ze bewaard"
+
+msgid "Zwei-Faktor trennen"
+msgstr "Tweestaps ontkoppelen"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "Daarna is alleen je wachtwoord weer genoeg om je aan te melden."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Code uit de app of reservecode"
+
+msgid "Das löscht @"
+msgstr "Dit verwijdert @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " servers en alle berichten van dit apparaat. Dit kan niet ongedaan worden gemaakt."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Wachtwoord ter bevestiging"
+
+msgid "Endgültig löschen"
+msgstr "Definitief verwijderen"
+
+msgid "Konto"
+msgstr "Account"
+
+msgid "Mein Konto"
+msgstr "Mijn account"
+
+msgid "Verbindungen"
+msgstr "Verbindingen"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Privacy & veiligheid"
+
+msgid "Freundschaftsanfragen"
+msgstr "Vriendschapsverzoeken"
+
+msgid "Zahlungen"
+msgstr "Betalingen"
+
+msgid "Abonnements"
+msgstr "Abonnementen"
+
+msgid "Wallet & Guthaben"
+msgstr "Wallet & tegoed"
+
+msgid "Aufladen"
+msgstr "Opwaarderen"
+
+msgid "Geschenkinventar"
+msgstr "Cadeau-inventaris"
+
+msgid "Darstellung"
+msgstr "Weergave"
+
+msgid "Barrierefreiheit"
+msgstr "Toegankelijkheid"
+
+msgid "Sprache & Zeit"
+msgstr "Taal & tijd"
+
+msgid "Sprache & Video"
+msgstr "Spraak & video"
+
+msgid "Empfindlichkeit"
+msgstr "Gevoeligheid"
+
+msgid "Töne & Hinweise"
+msgstr "Geluiden & meldingen"
+
+msgid "Tastenkürzel"
+msgstr "Sneltoetsen"
+
+msgid "Erweitert"
+msgstr "Geavanceerd"
+
+msgid "Regeln & Rechtliches"
+msgstr "Regels & juridisch"
+
+msgid "Richtlinien"
+msgstr "Richtlijnen"
+
+msgid "Über SUBNET"
+msgstr "Over SUBNET"
+
+msgid "Suche"
+msgstr "Zoeken"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "Dit onderdeel heeft een verbinding met de SUBNET-server en een teamrang nodig. Meld je één keer opnieuw aan met internet, dan laadt het."
+
+msgid "Verdiene "
+msgstr "Verdien "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Je Shards wachten op de shop"
+
+msgid "Sammle deine ersten Shards"
+msgstr "Verzamel je eerste Shards"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "De shop opent met SUBNET 1.0. Tot dan verzamel je, geef je ze aan je teampartner of zet je ze in als bounty."
+
+msgid "Shards einlösen"
+msgstr "Shards inwisselen"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Speel een quest uit"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Bedank een teampartner"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "Wees er 7 dagen op rij"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "Met Fiber krijg je 1,6x zoveel Shards per taak, met Fiber Classic 1,2x."
+
+msgid "Insgesamt "
+msgstr "In totaal "
+
+msgid " verdient  ·  "
+msgstr " verdiend  ·  "
+
+msgid " ausgegeben"
+msgstr " uitgegeven"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "Je bekijkt deze server als"
+
+msgid "Deaktivieren"
+msgstr "Uitschakelen"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "Je zit nog in een gesprek"
+
+msgid "Bleiben"
+msgstr "Blijven"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Zoek of start een gesprek"
+
+msgid "Finde dein"
+msgstr "Vind je"
+
+msgid "Gruppe erstellen"
+msgstr "Groep maken"
+
+msgid "Spielt "
+msgstr "Speelt "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Hier verschijnen je privéberichten zodra je vrienden hebt."
+
+msgid "Einladung erstellen"
+msgstr "Uitnodiging maken"
+
+msgid " zu"
+msgstr " naar"
+
+msgid "Spielt"
+msgstr "Speelt"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Wil met je bevriend zijn"
+
+msgid "Anfrage gesendet"
+msgstr "Verzoek verstuurd"
+
+msgid "Nicht mehr blockieren"
+msgstr "Niet meer blokkeren"
+
+msgid "Beschäftigt"
+msgstr "Bezig"
+
+msgid "Nicht stören"
+msgstr "Niet storen"
+
+msgid "  •  Testfreund"
+msgstr "  •  Testvriend"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Hier is nog niets te zien."
+
+msgid "Rolle"
+msgstr "Rol"
+
+msgid " Tag)"
+msgstr " dag)"
+
+msgid " Tage)"
+msgstr " dagen)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "Volledig profiel bekijken"
+
+msgid "Guthaben senden"
+msgstr "Tegoed sturen"
+
+msgid "Fiber schenken"
+msgstr "Fiber geven"
+
+msgid "Guthaben an "
+msgstr "Tegoed aan "
+
+msgid " senden"
+msgstr " sturen"
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Eigen bedrag, bijv. 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Kosten (4 %, minstens 1 cent)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "Hoogstens 1.000 € per overdracht"
+
+msgid "Du zahlst insgesamt"
+msgstr "Je betaalt in totaal"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "90 dagen bevriend"
+
+msgid "Ihr seid seit "
+msgstr "Jullie zijn al "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Leeftijdscontrole bevestigd, 18+"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "De leeftijdscontrole komt met de netwerkupdate. Tot dan is versturen geblokkeerd."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "Verstuurd tegoed blijft tegoed voor SUBNET, voor jou en voor "
+
+msgid "Freunde zu "
+msgstr "Vrienden voor "
+
+msgid " einladen"
+msgstr " uitnodigen"
+
+msgid "Wer kommt, landet in # "
+msgstr "Wie komt, belandt in # "
+
+msgid "Nach Freunden suchen"
+msgstr "Vrienden zoeken"
+
+msgid "Eingeladen"
+msgstr "Uitgenodigd"
+
+msgid "Einladen"
+msgstr "Uitnodigen"
+
+msgid "Niemand mit \""
+msgstr "Niemand met \""
+
+msgid "\" gefunden."
+msgstr "\" gevonden."
+
+msgid "Noch keine Freunde hier"
+msgstr "Nog geen vrienden hier"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Voeg mensen toe met hun SUBNET-ID of gebruikersnaam. Of stuur ze gewoon de link hieronder."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "Of stuur een uitnodigingslink naar een vriend"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Wie de link opent of plakt bij \"Lid worden van een server\", is meteen binnen. Het deel na # is de sleutel voor jullie berichten."
+
+msgid "Auf Profil zeigen"
+msgstr "Op profiel tonen"
+
+msgid "Warte auf den Browser …"
+msgstr "Wachten op de browser …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Wordt nu ingesteld"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET herkent bekende games en het nummer dat Spotify nu speelt. Dat gebeurt alleen op je pc, via de namen van de programma's die draaien."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "Er draait nu geen game en geen muziek."
+
+msgid "Spiele anzeigen"
+msgstr "Games tonen"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Vrienden zien wat je speelt en sinds wanneer."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Muziek van Spotify tonen"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Vrienden zien nummer en artiest zolang Spotify speelt. Draait er ook een game, dan staat die er als +1 naast."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "Wat je laatst hebt gespeeld en geluisterd. Het staat alleen bij jou en, als je wilt, op het tabblad Activiteit van je profiel."
+
+msgid "Verlauf speichern"
+msgstr "Geschiedenis opslaan"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "Games vanaf 30 seconden en nummers komen in de geschiedenis."
+
+msgid "Im Profil zeigen"
+msgstr "Op profiel tonen"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Anderen zien de geschiedenis op het tabblad Activiteit."
+
+msgid "Noch nichts im Verlauf."
+msgstr "Nog niets in de geschiedenis."
+
+msgid "Verlauf löschen"
+msgstr "Geschiedenis wissen"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Verbind je accounts, zodat anderen op je profiel zien waar je nog meer te vinden bent. Je meldt je in de browser bij de dienst aan, SUBNET krijgt alleen je naam daar, nooit je wachtwoord."
+
+msgid "Freunde auswählen"
+msgstr "Vrienden kiezen"
+
+msgid "Du kannst noch "
+msgstr "Je kunt nog "
+
+msgid " weitere Person"
+msgstr " persoon"
+
+msgid " weitere Personen"
+msgstr " personen"
+
+msgid " hinzufügen."
+msgstr " toevoegen."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "De groep is vol: er passen tien mensen in."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Typ de gebruikersnaam van een vriend"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "Je hebt nog geen vrienden die je kunt toevoegen."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "Niemand past bij je zoekopdracht."
+
+msgid "Schon im Chat"
+msgstr "Al in de chat"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " aan de groep toevoegen"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Aan groep toevoegen"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Groepsbericht maken"
+
+msgid "in Ordnung"
+msgstr "in orde"
+
+msgid "eingeschränkt"
+msgstr "beperkt"
+
+msgid "sehr eingeschränkt"
+msgstr "sterk beperkt"
+
+msgid "gefährdet"
+msgstr "in gevaar"
+
+msgid "Nachrichten von Fremden"
+msgstr "Berichten van onbekenden"
+
+msgid "Eigener Status"
+msgstr "Eigen status"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "Je bent geweldig. Veel plezier met je cadeau!"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink niveau 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink niveau 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink niveau 3"
+
+msgid "Hallo"
+msgstr "Hallo"
+
+msgid "Verliebt"
+msgstr "Verliefd"
+
+msgid "Traurig"
+msgstr "Verdrietig"
+
+msgid "Müde"
+msgstr "Moe"
+
+msgid "Daumen hoch"
+msgstr "Duim omhoog"
+
+msgid "Wütend"
+msgstr "Boos"
+
+msgid "Danke"
+msgstr "Bedankt"
+
+msgid "Nacht"
+msgstr "Nacht"
+
+msgid "Puls"
+msgstr "Puls"
+
+msgid "Funkeln"
+msgstr "Fonkeling"
+
+msgid "Herz"
+msgstr "Hart"
+
+msgid "Katze"
+msgstr "Kat"
+
+msgid "Lagerfeuer"
+msgstr "Kampvuur"
+
+msgid "Finsternis"
+msgstr "Eclips"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Teken je eigen ronde statuspunt: één beeld voor een vaste punt, tot 60 voor een animatie."
+
+msgid "Stift (B)"
+msgstr "Pen (B)"
+
+msgid "Radierer (E)"
+msgstr "Gum (E)"
+
+msgid "Füllen (G)"
+msgstr "Vullen (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Kleur opnemen (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Huidige kleur"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Vorige beeld laten doorschijnen"
+
+msgid "Leeres Bild danach"
+msgstr "Leeg beeld erna"
+
+msgid "Bild duplizieren"
+msgstr "Beeld dupliceren"
+
+msgid "Nach links schieben"
+msgstr "Naar links schuiven"
+
+msgid "Nach rechts schieben"
+msgstr "Naar rechts schuiven"
+
+msgid "Bild löschen"
+msgstr "Beeld verwijderen"
+
+msgid "Deine Status  "
+msgstr "Jouw statussen  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Met de huidige overschrijven"
+
+msgid "Vorheriges Bild"
+msgstr "Vorige beeld"
+
+msgid "Nächstes Bild"
+msgstr "Volgende beeld"
+
+msgid "Fester Punkt"
+msgstr "Vaste punt"
+
+msgid "Bild "
+msgstr "Beeld "
+
+msgid "Tempo: "
+msgstr "Tempo: "
+
+msgid " Bilder pro Sekunde"
+msgstr " beelden per seconde"
+
+msgid "Name deines Status"
+msgstr "Naam van je status"
+
+msgid "z. B. Im Flow"
+msgstr "bijv. In de flow"
+
+msgid "Hover-Bubble"
+msgstr "Hoverballon"
+
+msgid "Vorlagen"
+msgstr "Sjablonen"
+
+msgid " / 60 Bilder"
+msgstr " / 60 beelden"
+
+msgid "Speichern und tragen"
+msgstr "Opslaan en dragen"
+
+msgid "Mitternacht"
+msgstr "Middernacht"
+
+msgid "Code Dunkel"
+msgstr "Code Donker"
+
+msgid "Code Gedimmt"
+msgstr "Code Gedimd"
+
+msgid "Zuckerwatte"
+msgstr "Suikerspin"
+
+msgid "Erdbeermilch"
+msgstr "Aardbeienmelk"
+
+msgid "Lavendel"
+msgstr "Lavendel"
+
+msgid "Minze"
+msgstr "Munt"
+
+msgid "Pfirsich"
+msgstr "Perzik"
+
+msgid "Code Hell"
+msgstr "Code Licht"
+
+msgid "Nicht angemeldet"
+msgstr "Niet aangemeld"
+
+msgid "SUBNET öffnen"
+msgstr "SUBNET openen"
+
+msgid "Ton wieder an"
+msgstr "Geluid weer aan"
+
+msgid "Suche nach Updates …"
+msgstr "Zoeken naar updates …"
+
+msgid "Nach Updates suchen"
+msgstr "Naar updates zoeken"
+
+msgid "Update fehlgeschlagen"
+msgstr "Update mislukt"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET start opnieuw"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET wordt bijgewerkt"
+
+msgid "Trotzdem starten"
+msgstr "Toch starten"
+
+msgid "Emoji suchen"
+msgstr "Emoji zoeken"
+
+msgid "Kein Emoji"
+msgstr "Geen emoji"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Dempen opheffen (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Dempen (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Invoeropties"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Geluid aan (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Geluid uit (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Uitvoeropties"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Instellingen (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Uitvoervolume"
+
+msgid "Pegel"
+msgstr "Niveau"
+
+msgid "Spracheinstellungen"
+msgstr "Spraakinstellingen"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Eigen status tekenen"
+
+msgid "Konto wechseln"
+msgstr "Account wisselen"
+
+msgid "Konten  ("
+msgstr "Accounts  ("
+
+msgid " von 2)"
+msgstr " van 2)"
+
+msgid "Zweitkonto"
+msgstr "Tweede account"
+
+msgid "Hauptkonto"
+msgstr "Hoofdaccount"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  Lid sinds "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Vergrendeld tot Fiber weer loopt"
+
+msgid "Keine Beschreibung"
+msgstr "Geen beschrijving"
+
+msgid "Konten verwalten"
+msgstr "Accounts beheren"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "Je krijgt geen geluiden en geen meldingen"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "Anderen zien je als offline"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "Je zelf getekende status"
+
+msgid "Benutzernamen kopieren"
+msgstr "Gebruikersnaam kopiëren"
+
+msgid "6 Ziffern"
+msgstr "6 cijfers"
+
+msgid "Legendär"
+msgstr "Legendarisch"
+
+msgid "Episch"
+msgstr "Episch"
+
+msgid "Mythisch"
+msgstr "Mythisch"
+
+msgid "Erleuchtet"
+msgstr "Verlicht"
+
+msgid "Kosmisch"
+msgstr "Kosmisch"
+
+msgid "Besonders"
+msgstr "Bijzonder"
+
+msgid "Visionär"
+msgstr "Visionair"
+
+msgid "Selten"
+msgstr "Zeldzaam"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Taal"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "Geschiedenis"
+
+msgctxt "song"
+msgid " von "
+msgstr " van "
+
+msgid "1-on-1-Raum"
+msgstr "1-op-1-ruimte"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Wordt gesynchroniseerd …"
+
+msgid "Chats in deinem Konto"
+msgstr "Chats in je account"
+
+msgid "Ältere Chats öffnen"
+msgstr "Oudere chats openen"
+
+msgid "Deine Chats kommen mit"
+msgstr "Je chats gaan mee"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Een deel van je chats is nog met een eerder wachtwoord vergrendeld. Vul het in, dan zijn die ook weer terug."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "Vanaf nu horen je chats bij je account en staan ze na het aanmelden op elke pc. Ze worden hier versleuteld, je wachtwoord vergrendelt de sleutel. Vul het daarvoor één keer in."
+
+msgid "Früheres Passwort"
+msgstr "Eerder wachtwoord"
+
+msgid "Chats mitnehmen"
+msgstr "Chats meenemen"
+
+msgid "Passwort eingeben"
+msgstr "Wachtwoord invullen"
+
+msgid "Spoiler aufheben"
+msgstr "Spoiler opheffen"
+
+msgid "Als Spoiler verdecken"
+msgstr "Als spoiler verbergen"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Region"
+msgstr "Regio"
+
+msgid "Moderation"
+msgstr "Moderatie"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Niederländisch"
+msgstr "Nederlands"
+
+msgid "Hört {} zu"
+msgstr "Luistert naar {}"
+
+msgid "läuft seit {}"
+msgstr "al {} bezig"
+
+msgid "App"
+msgstr "App"
+
+msgid "Team"
+msgstr "Team"
+
+msgid "Auto"
+msgstr "Auto"

@@ -231,20 +231,19 @@ export component AccessPage inherits VerticalLayout {
 export component LanguagePage inherits VerticalLayout {
     Section {
         sid: "l-lang"; first: true; title: @tr("language" => "Sprache");
-        hint: @tr("SUBNET spricht Deutsch und Englisch. Weitere Sprachen folgen.");
         Card {
             for l[i] in [
-                { id: "de", name: @tr("Deutsch"), native: "Deutsch", ready: true },
-                { id: "en", name: @tr("Englisch"), native: "English", ready: true },
-                { id: "ja", name: @tr("Japanisch"), native: "日本語", ready: false },
-                { id: "ru", name: @tr("Russisch"), native: "Русский", ready: false },
-                { id: "es", name: @tr("Spanisch"), native: "Español", ready: false },
-                { id: "fr", name: @tr("Französisch"), native: "Français", ready: false },
-                { id: "tr", name: @tr("Türkisch"), native: "Türkçe", ready: false },
-                { id: "pl", name: @tr("Polnisch"), native: "Polski", ready: false },
+                { id: "de", name: @tr("Deutsch"), native: "Deutsch" },
+                { id: "en", name: @tr("Englisch"), native: "English" },
+                { id: "nl", name: @tr("Niederländisch"), native: "Nederlands" },
+                { id: "ja", name: @tr("Japanisch"), native: "日本語" },
+                { id: "ru", name: @tr("Russisch"), native: "Русский" },
+                { id: "es", name: @tr("Spanisch"), native: "Español" },
+                { id: "fr", name: @tr("Französisch"), native: "Français" },
+                { id: "tr", name: @tr("Türkisch"), native: "Türkçe" },
+                { id: "pl", name: @tr("Polnisch"), native: "Polski" },
             ]: Rectangle {
                 height: 56px;
-                opacity: l.ready ? 1 : 0.55;
                 Rectangle {
                     x: 0; y: 18px; width: 20px; height: 20px; border-radius: 10px;
                     border-width: 2px; border-color: Ui.s-language == l.id ? Theme.orbit : Theme.line-strong;
@@ -252,9 +251,8 @@ export component LanguagePage inherits VerticalLayout {
                 }
                 Text { x: 34px; y: 9px; text: l.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
                 Text { x: 34px; y: 30px; text: l.native; color: Theme.mist; font-size: 13px; }
-                if !l.ready: Chip { x: parent.width - self.width; y: 17px; text: @tr("Kommt bald"); tone: Theme.mist; }
-                if i < 7: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
-                TouchArea { enabled: l.ready; mouse-cursor: l.ready ? pointer : default; clicked => { Ui.set-text("language", l.id); } }
+                if i < 8: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                TouchArea { mouse-cursor: pointer; clicked => { Ui.set-text("language", l.id); } }
             }
         }
     }
@@ -267,7 +265,7 @@ export component LanguagePage inherits VerticalLayout {
                 last: true;
                 Segmented {
                     value: Ui.s-time-format;
-                    options: [{ id: "auto", label: "Auto" }, { id: "12", label: @tr("12 Std.") }, { id: "24", label: @tr("24 Std.") }];
+                    options: [{ id: "auto", label: @tr("Auto") }, { id: "12", label: @tr("12 Std.") }, { id: "24", label: @tr("24 Std.") }];
                     picked(v) => { Ui.set-text("time_format", v); }
                 }
             }
@@ -284,7 +282,7 @@ export component SystemPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "w-start"; prev: "w-tray"; title: "Start";
+        sid: "w-start"; prev: "w-tray"; title: @tr("Start");
         Card {
             Row { title: @tr("Mit Windows starten"); desc: @tr("SUBNET öffnet sich, wenn du dich bei Windows anmeldest."); Toggle { checked: Ui.s-autostart; toggled(v) => { Ui.set-flag("start_with_windows", v); } } }
             Row { title: @tr("Versteckt starten"); desc: @tr("Beim Windows-Start nur im Infobereich, ohne Fenster."); last: true; Toggle { checked: Ui.s-start-min; toggled(v) => { Ui.set-flag("start_minimized", v); } } }

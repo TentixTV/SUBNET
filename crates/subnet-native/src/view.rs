@@ -1,7 +1,7 @@
 //! Turns stored data into what the window shows.
 
 use crate::lang::tr;
-use chrono::{Datelike, Local, TimeZone};
+use chrono::{Local, TimeZone};
 use slint::Color;
 use subnet_core::{
     userdata::{PresenceKind, Server, UserData},
@@ -52,23 +52,21 @@ pub fn presence_code(kind: PresenceKind) -> &'static str {
 
 pub fn presence_label(kind: PresenceKind, data: &UserData) -> String {
     match kind {
-        PresenceKind::Online => "Online".into(),
+        PresenceKind::Online => tr("Online").into(),
         PresenceKind::Busy => tr("Beschäftigt").into(),
         PresenceKind::Dnd => tr("Nicht stören").into(),
-        PresenceKind::Offline => "Offline".into(),
+        PresenceKind::Offline => tr("Offline").into(),
         PresenceKind::Custom => data
             .status_design
             .as_ref()
             .map(|d| if d.name.is_empty() { tr("Eigener Status").to_string() } else { d.name.clone() })
-            .unwrap_or_else(|| "Eigener Status".into()),
+            .unwrap_or_else(|| tr("Eigener Status").into()),
     }
 }
 
-const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-
 fn day_label(ts: u64) -> String {
     let d = Local.timestamp_opt(ts as i64, 0).single().unwrap_or_else(Local::now).date_naive();
-    format!("{}{} {} {}", d.day(), if crate::lang::english() { "" } else { "." }, tr(MONTHS[d.month0() as usize]), d.year())
+    crate::lang::date(d)
 }
 
 /// When a message was written: "heute um 18:22 Uhr", "gestern um 18:22 Uhr", else "20.12.2026 22:16".

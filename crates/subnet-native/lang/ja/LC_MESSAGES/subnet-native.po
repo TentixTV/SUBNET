@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  保存済み"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  サブアカウント"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  メインアカウント"
+
+msgid "Angemeldet"
+msgstr "ログイン中"
+
+msgid "Wechseln"
+msgstr "切り替え"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Fiber がないためロック中"
+
+msgid "Konten"
+msgstr "アカウント"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "この PC でログインしたことのあるアカウントを、ワンクリックで切り替えられます。Fiber があれば、残高を共有するサブアカウントも持てます。"
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Fiber の期限が切れたため、サブアカウントはロックされています。もう一度 Fiber を手に入れるか、2つのアカウントを統合してください。サーバー、友達、メッセージ、インベントリはメインアカウントに移ります。"
+
+msgid "Fiber holen"
+msgstr "Fiber を手に入れる"
+
+msgid "Zusammenführen"
+msgstr "統合する"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "サブアカウントを追加"
+
+msgid "Neues Zweitkonto"
+msgstr "新しいサブアカウント"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "ユーザー名 (3文字以上)"
+
+msgid "Anzeigename"
+msgstr "表示名"
+
+msgid "Passwort"
+msgstr "パスワード"
+
+msgid "Abbrechen"
+msgstr "キャンセル"
+
+msgid "Wird erstellt …"
+msgstr "作成中 …"
+
+msgid "Erstellen und wechseln"
+msgstr "作成して切り替え"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "アカウントは1人だけのものです。アカウントの共有、譲渡、自分自身への残高の送金は禁止されています。"
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "別のアカウントを追加"
+
+msgid "Tage"
+msgstr "日"
+
+msgid "Minuten"
+msgstr "分"
+
+msgid "Stunden"
+msgstr "時間"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "か月"
+
+msgid "Gesperrt"
+msgstr "ブロック済み"
+
+msgid "Stumm"
+msgstr "ミュート中"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " 件の警告"
+
+msgid "Kleiner Schwimmer"
+msgstr "小さなスイマー"
+
+msgid "1 Monat"
+msgstr "1か月"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Bug Hunter レジェンド"
+
+msgid "Verifizierter Server"
+msgstr "認証済みサーバー"
+
+msgid "Partner-Server"
+msgstr "パートナーサーバー"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "発言禁止 "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplink"
+
+msgid "SUBNET-ID"
+msgstr "SUBNET ID"
+
+msgid "E-Mail"
+msgstr "メール"
+
+msgid "Telefon"
+msgstr "電話"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "残高"
+
+msgid "Zahlungsarten"
+msgstr "支払い方法"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "プロフィール"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "永久"
+
+msgid "7 Tage"
+msgstr "7日"
+
+msgid "30 Tage"
+msgstr "30日"
+
+msgid "90 Tage"
+msgstr "90日"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "ミュート"
+
+msgid "1 Stunde"
+msgstr "1時間"
+
+msgid "6 Stunden"
+msgstr "6時間"
+
+msgid "24 Stunden"
+msgstr "24時間"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "永久"
+
+msgid "1 Tag"
+msgstr "1日"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "警告"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "プロフィール画像を削除"
+
+msgid "Banner entfernen"
+msgstr "バナーを削除"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "変更"
+
+msgid "Über mich"
+msgstr "自己紹介"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "プロフィールの色"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "SUBNET 残高"
+
+msgid "Vom SUBNET-Team"
+msgstr "SUBNET チームから"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "保存"
+
+msgid "Abzeichen"
+msgstr "バッジ"
+
+msgid "Data Distributor Legende"
+msgstr "Data Distributor レジェンド"
+
+msgid "Data Distributor Ikone"
+msgstr "Data Distributor アイコン"
+
+msgid "Vergeben"
+msgstr "付与"
+
+msgid "Entfernen"
+msgstr "削除"
+
+msgid "3 Monate"
+msgstr "3か月"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12か月"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Lifetime Uplink"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "すべて"
+
+msgid "Keine"
+msgstr "なし"
+
+msgid " vergeben"
+msgstr " 付与済み"
+
+msgid "Anzahl"
+msgstr "数"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "コピー"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "ランク"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "アイデア"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " 件のアイデアを採用"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "ユーザー名"
+
+msgid "Umbenennen"
+msgstr "名前を変更"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "2段階認証"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "新しいパスワード"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "ID をコピー"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "すべてのアカウント"
+
+msgid "Nutzer prüfen"
+msgstr "ユーザーを確認"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "読み込み中 …"
+
+msgid "Aktualisieren"
+msgstr "更新"
+
+msgid " Konto"
+msgstr " アカウント"
+
+msgid " Konten"
+msgstr " アカウント"
+
+msgid "Übersicht"
+msgstr "プレビュー"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "ページ "
+
+msgid " von "
+msgstr " / "
+
+msgid "Noch keine Einträge."
+msgstr "まだ何もありません。"
+
+msgid "Konto anlegen"
+msgstr "アカウントを作成"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "プロフィール画像を選ぶ"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "バナーを選ぶ"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "認証済み"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "却下"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "サーバー ID"
+
+msgid "Suchen"
+msgstr "検索"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "完了"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "アイデア"
+
+msgid "Angenommen"
+msgstr "採用済み"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "採用する"
+
+msgid "Löschen"
+msgstr "削除"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "フィードバックと不具合"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "ファイルを添付"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "SUBNET サーバーに今つながりません。"
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "確認済み"
+
+msgid "Offen"
+msgstr "受付中"
+
+msgid "Geschenke verschicken"
+msgstr "ギフトを送る"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "自動"
+
+msgid " Monate"
+msgstr " か月"
+
+msgid "An"
+msgstr "オン"
+
+msgid "Ein Konto"
+msgstr "1つのアカウント"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "種類"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "内容"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "その他"
+
+msgid "Bild"
+msgstr "画像"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "メッセージ"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "配布"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "送信中 …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "送信"
+
+msgid "Vorschau"
+msgstr "プレビュー"
+
+msgid "Ohne Namen"
+msgstr "名前なし"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "配布用コード"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "回まで利用可能"
+
+msgid "Gültig"
+msgstr "有効"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  期限 "
+
+msgid "Ausgeschaltet"
+msgstr "無効化済み"
+
+msgid "Abgelaufen"
+msgstr "期限切れ"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " 使用済み"
+
+msgid "Aus"
+msgstr "オフ"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "報告"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "受信箱"
+
+msgid "Für dich"
+msgstr "あなた宛て"
+
+msgid "Ungelesen"
+msgstr "未読"
+
+msgid "Erwähnungen"
+msgstr "メンション"
+
+msgid "Keine Erwähnungen"
+msgstr "メンションはありません"
+
+msgid "Alles erledigt"
+msgstr "すべて既読"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "誰かが @ であなたをメンションすると、ここに届きます。"
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "友達申請、メンション、SUBNET チームからのメッセージがここに届きます。"
+
+msgid "Entwickler-Werkzeuge"
+msgstr "開発者ツール"
+
+msgid "Datenordner"
+msgstr "データフォルダー"
+
+msgid "Intro abspielen"
+msgstr "イントロを再生"
+
+msgid "Ton testen"
+msgstr "サウンドテスト"
+
+msgid "Animationen ansehen"
+msgstr "アニメーションを見る"
+
+msgid "Geschenke"
+msgstr "ギフト"
+
+msgid "Verwarnung"
+msgstr "警告"
+
+msgid "Rubbellos"
+msgstr "スクラッチカード"
+
+msgid "Paket"
+msgstr "小包"
+
+msgid "Team-Angebot"
+msgstr "チームへの招待"
+
+msgid "Bann"
+msgstr "アカウント停止"
+
+msgid "Einführungsfilm"
+msgstr "紹介ムービー"
+
+msgid "Rundgang"
+msgstr "ツアー"
+
+msgid "Einstellungen"
+msgstr "設定"
+
+msgid "Status-Studio"
+msgstr "ステータススタジオ"
+
+msgid "Entdecken"
+msgstr "見つける"
+
+msgid "Nachrichtenanfragen"
+msgstr "メッセージリクエスト"
+
+msgid "Fiber-Startseite"
+msgstr "Fiber のページ"
+
+msgid "Finde deinen Teampartner"
+msgstr "ゲーム仲間を探そう"
+
+msgid "Freunde"
+msgstr "友達"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " の準備ができました。クリックで再起動します。"
+
+msgid "Profil ansehen"
+msgstr "プロフィールを見る"
+
+msgid "Nachricht schreiben"
+msgstr "メッセージを書く"
+
+msgid "SUBNET-ID kopieren"
+msgstr "SUBNET ID をコピー"
+
+msgid "Willkommen zurück"
+msgstr "おかえりなさい"
+
+msgid "Konto erstellen"
+msgstr "アカウントを作成"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "SUBNET アカウントでログインしてください。"
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "アカウントは SUBNET サーバーに保存され、パスワードは安全なハッシュとしてのみ保存されます。"
+
+msgid "Gespeicherte Konten"
+msgstr "保存済みアカウント"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "または別のアカウントでログイン:"
+
+msgid "z. B. nova"
+msgstr "例: nova"
+
+msgid "So sehen dich andere"
+msgstr "ほかの人にはこう見えます"
+
+msgid "E-Mail-Adresse"
+msgstr "メールアドレス"
+
+msgid "Telefonnummer"
+msgstr "電話番号"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "8文字以上"
+
+msgid "Passwort wiederholen"
+msgstr "パスワードをもう一度"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "認証アプリのコード"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6桁の数字またはバックアップコード"
+
+msgid "Angemeldet bleiben"
+msgstr "ログインしたままにする"
+
+msgid "Einen Moment …"
+msgstr "少々お待ちください …"
+
+msgid "Anmelden"
+msgstr "ログイン"
+
+msgid "Schon ein Konto?"
+msgstr "もうアカウントがありますか？"
+
+msgid "Neu hier?"
+msgstr "はじめてですか？"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "メールアドレスを入力してください。"
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "電話番号を入力してください。"
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "パスワードが一致しません。"
+
+msgid "Profilbild ändern"
+msgstr "プロフィール画像を変更"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "画像をアップロードするか、最近の画像を使うか、GIF を選んでください。"
+
+msgid "Bild hochladen"
+msgstr "画像をアップロード"
+
+msgid "Zuletzt benutzt"
+msgstr "最近使ったもの"
+
+msgid "GIF als Profilbild"
+msgstr "GIF をプロフィール画像にする"
+
+msgid "GIFs durchsuchen"
+msgstr "GIF を見る"
+
+msgid "Vorschläge:"
+msgstr "おすすめ:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "上でキーワードを検索するか、おすすめを選んでください。"
+
+msgid "Wird übernommen …"
+msgstr "適用中 …"
+
+msgid "Abzeichen von "
+msgstr "バッジ: "
+
+msgid " Abzeichen"
+msgstr " 個のバッジ"
+
+msgid ", fahr über eines für mehr."
+msgstr "。カーソルを合わせると説明が出ます。"
+
+msgid "Nur einmal vergeben"
+msgstr "1回だけ付与されました"
+
+msgid "Gehört"
+msgstr "所持済み"
+
+msgid "SOFORT"
+msgstr "すぐに"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  残高"
+
+msgid "GUTHABEN"
+msgstr "残高"
+
+msgid "Kontonummer"
+msgstr "口座番号"
+
+msgid "Inhaber"
+msgstr "名義人"
+
+msgid "Karte"
+msgstr "カード"
+
+msgid "Bankkonto"
+msgstr "銀行口座"
+
+msgid "INHABER"
+msgstr "カード名義人"
+
+msgid "DEIN NAME"
+msgstr "あなたの名前"
+
+msgid "GÜLTIG BIS"
+msgstr "有効期限"
+
+msgid "MM/JJ"
+msgstr "MM/YY"
+
+msgid "Name auf der Karte"
+msgstr "カードの名義"
+
+msgid "Max Mustermann"
+msgstr "山田花子"
+
+msgid "Kartennummer"
+msgstr "カード番号"
+
+msgid "Gültig bis"
+msgstr "有効期限"
+
+msgid "Prüfnummer"
+msgstr "セキュリティコード"
+
+msgid "4 Ziffern"
+msgstr "4桁"
+
+msgid "3 Ziffern"
+msgstr "3桁"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "PayPal アカウントのメールアドレス"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "最初の支払いのときに PayPal でログインします。SUBNET が PayPal のパスワードを見ることはありません。"
+
+msgid "Kontoinhaber"
+msgstr "口座名義人"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "セキュリティコードは確認するだけで、保存されることはありません。"
+
+msgid "Code einlösen"
+msgstr "コードを使う"
+
+msgid "Zu Fiber"
+msgstr "Fiber へ"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "残高で Fiber や Uplink の支払いができます。残高はギフトコードかチャージで手に入ります。カードの番号はあなたの SUBNET ID です。"
+
+msgid "An Freunde senden"
+msgstr "友達に送る"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "クエストで得たものなど、残高を友達に渡せます。ダイレクトチャットの右上にある財布のアイコンから送れます。"
+
+msgid "Konto bestätigt, ab 18"
+msgstr "アカウント確認済み、18歳以上"
+
+msgid "Bestätigt."
+msgstr "確認済み。"
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "あなたと友達の両方が、年齢確認で成人であることを確認する必要があります。"
+
+msgid "Bestätigen"
+msgstr "確認する"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "年齢確認はネットワークアップデートで追加されます。"
+
+msgid "Seit drei Monaten befreundet"
+msgstr "友達になって3か月"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "友達ごとに数えます。十分な期間が経ったかどうかはチャットで確認できます。"
+
+msgid "Keine Auszahlung"
+msgstr "出金はできません"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "残高はずっと SUBNET 残高のままです。送ったあとも、銀行口座への出金や現金化はできません。"
+
+msgid "Nicht an dich selbst"
+msgstr "自分には送れません"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "自分のサブアカウントへの送金やアカウントの共有は禁止されています。詳しくはウォレットの規約をご覧ください。"
+
+msgid "Guthaben aufladen"
+msgstr "残高をチャージ"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "支払いは、下で追加する決済サービスで行います。SUBNET がカード番号を見ることはありません。"
+
+msgid "Weiter zur Zahlung"
+msgstr "支払いへ進む"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "先に支払い方法を追加してください。"
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "カード、PayPal、銀行口座が使えます。保存されるのは種類、名義、下4桁、有効期限だけです。購入はまだできず、決済の開始とともに使えるようになります。"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Als Standard"
+msgstr "標準にする"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "支払い方法が登録されていません。"
+
+msgid "Zahlungsart hinzufügen"
+msgstr "支払い方法を追加"
+
+msgid "Transaktionen"
+msgstr "取引履歴"
+
+msgid "Noch keine Buchungen."
+msgstr "取引はまだありません。"
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "残高、Fiber、Uplink、ショップアイテムのギフトコードです。一部のコードは、あなたの SUBNET ID "
+
+msgid ", andere kann jeder einlösen."
+msgstr " 専用です。それ以外は誰でも使えます。"
+
+msgid "Hast du einen Code bekommen?"
+msgstr "コードをお持ちですか？"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "XXXX-XXXX-XXXX-XXXX のような16文字です。"
+
+msgid "Einlösen"
+msgstr "使う"
+
+msgid "Deine Geschenke"
+msgstr "あなたのギフト"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "SUBNET チームからの贈り物です。SUBNET、ゲーム、ショップのコードがあります。ほかのブランドのコードは、開くまで表示されません。"
+
+msgid "Wird geladen …"
+msgstr "読み込み中 …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "SUBNET サーバーに今つながりません。ギフトは無事なので、あとでここに表示されます。"
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "ギフトはまだありません。誰かが送ってくれると、ここに表示されます。"
+
+msgid "Nur Fiber"
+msgstr "Fiber 限定"
+
+msgid "Auf deiner Wunschliste"
+msgstr "ほしいものリストに追加済み"
+
+msgid "Bald im Shop"
+msgstr "近日ショップに登場"
+
+msgid "Gehört dir"
+msgstr "所持済み"
+
+msgid "Kaufen"
+msgstr "購入"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "プロフィール用のフレーム、エフェクト、名前の色です。すべて見た目だけで、有利になるものはありません。"
+
+msgid "Guthaben: "
+msgstr "残高: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Fiber 割引が有効: 20パーセント"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "Fiber なら20パーセント引き"
+
+msgid "Profilrahmen"
+msgstr "プロフィールフレーム"
+
+msgid "Profileffekte"
+msgstr "プロフィールエフェクト"
+
+msgid "Namensfarben"
+msgstr "名前の色"
+
+msgid "Pakete"
+msgstr "セット"
+
+msgid "Aufgaben"
+msgstr "クエスト"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "プロフィールにまつわる小さなクエストです。達成するとインベントリに報酬が入ります。"
+
+msgid "Offen und erledigt"
+msgstr "進行中と達成済み"
+
+msgid "  Belohnung: "
+msgstr "  報酬: "
+
+msgid "Abgeholt"
+msgstr "受け取り済み"
+
+msgid "Abholen"
+msgstr "受け取る"
+
+msgid "im Monat"
+msgstr "/月"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "動くプロフィール画像とバナー"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "エフェクト付きの名前スタイル"
+
+msgid "Mehr eigene Emojis"
+msgstr "カスタム絵文字がもっと使える"
+
+msgid "Ein Zweitkonto"
+msgstr "サブアカウント"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "プロフィールのバナーライト"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "毎月成長するバッジ"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "あなたと一緒に育つ Classic バッジ"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "少しの金額で SUBNET を応援"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "いつでも Fiber に切り替え可能"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "13段階の Uplink バッジ"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "毎月次のレベルへ"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "接続用の Uplink は近日登場"
+
+msgid "Für immer aktiv"
+msgstr "永久に有効"
+
+msgid "Aktiv"
+msgstr "有効"
+
+msgid "Nicht aktiv"
+msgstr "無効"
+
+msgid "Läuft nie ab"
+msgstr "期限なし"
+
+msgid "Läuft bis "
+msgstr "期限 "
+
+msgid "Noch nicht dabei"
+msgstr "まだ含まれていません"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "残高で支払う場合、自動更新はありません。"
+
+msgid "1 Monat gesammelt"
+msgstr "1か月分たまっています"
+
+msgid " Monate gesammelt"
+msgstr " か月分たまっています"
+
+msgid "Um 1 Monat verlängern"
+msgstr "さらに1か月延長"
+
+msgid "Mit Guthaben holen"
+msgstr "残高で手に入れる"
+
+msgid "Deine Abonnements"
+msgstr "あなたのサブスクリプション"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "SUBNET を応援してくれてありがとう。Pippa も喜んでいます。"
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "サブスクリプションはまだありません。Fiber なら、カスタム絵文字が増え、サブアカウントと、あなたと一緒に育つバッジがもらえます。"
+
+msgid " Mon."
+msgstr " か月"
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "/月、または年79,90 €"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "サブスクリプションで Uplink バッジが育ちます。サーバーに接続する Uplink は近日登場します。"
+
+msgid "im Monat pro Uplink"
+msgstr "/月、Uplink 1つあたり"
+
+msgid "Verwalten"
+msgstr "管理"
+
+msgid "Kündigen"
+msgstr "解約"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "サブスクリプションは支払っている間だけ続きます。残高での自動更新はありません。"
+
+msgid "Bedingungen"
+msgstr "規約"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "サブスクリプション規約、解約、料金。"
+
+msgid "Ansehen"
+msgstr "見る"
+
+msgid "Stand "
+msgstr "更新日 "
+
+msgid " Abschnitte"
+msgstr " セクション"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "草案、法的確認はこれからです"
+
+msgid "Sei respektvoll"
+msgstr "相手を大切に"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "議論は OK、人格攻撃は NG。侮辱、ヘイト、差別は禁止です。"
+
+msgid "Keine Belästigung"
+msgstr "嫌がらせをしない"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "別のアカウントやサーバーを使う場合も含め、誰かを脅したり、困らせたり、つきまとったりしないでください。"
+
+msgid "Privates bleibt privat"
+msgstr "プライベートはプライベートのままに"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "許可なく他人の住所、番号、写真、チャットを広めないでください。他人になりすまさないでください。"
+
+msgid "Nichts Illegales"
+msgstr "違法なことをしない"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "禁止されたものや危険なものは投稿しないでください。未成年者に関する性的なコンテンツは当局に通報します。"
+
+msgid "Kein Spam, kein Betrug"
+msgstr "スパムと詐欺をしない"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "フィッシング、偽の抽選、マルウェアは禁止です。SUBNET チームがパスワードを尋ねることはありません。"
+
+msgid "Eigenes teilen"
+msgstr "自分のものを共有する"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "権利を持っているものだけを共有し、他人の作品を自分のものとして見せないでください。"
+
+msgid "Spiel fair"
+msgstr "フェアにプレイ"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "ボット、バグの悪用、アカウントやコードの売買は禁止です。バグは報告して Bug Hunter になりましょう。"
+
+msgid "Server fair führen"
+msgstr "サーバーを公平に運営する"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "サーバーを運営する人は、良い雰囲気を守ります。独自のルールは私たちのルールを補えますが、弱めることはできません。"
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "みんなが心地よくいられる場所"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "ここでは、私たちが大切にしていること、違反するとどうなるか、関連する文書を読めます。"
+
+msgid "8 Regeln"
+msgstr "8つのルール"
+
+msgid "5 Stufen Kontostatus"
+msgstr "アカウント状態は5段階"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "すべての文書を読む"
+
+msgid "Community-Richtlinien"
+msgstr "コミュニティルール"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "SUBNET のすべての場所で適用されます。サーバー、チャンネル、ダイレクトメッセージ、プロフィール、名前も対象です。"
+
+msgid "Was bei Verstößen passiert"
+msgstr "違反するとどうなるか"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "各アカウントには5段階の状態があります。警告で下がり、警告が取り消されると上がります。あなたの状態はマイアカウントで確認できます。"
+
+msgid "Alles in Ordnung"
+msgstr "問題なし"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "警告はありません。これが理想です。"
+
+msgid "Eingeschränkt"
+msgstr "制限あり"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "軽い警告です。もう少し気をつけるようにというお知らせです。"
+
+msgid "Sehr eingeschränkt"
+msgstr "大きく制限"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "複数の警告、または重い警告です。チームがあなたを発言禁止にすることがあります。"
+
+msgid "Gefährdet"
+msgstr "危険な状態"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "もう一度違反すると、アカウントが停止される可能性があります。"
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "アカウントにログインできなくなります。重大な違反の場合はすぐに停止されます。"
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "理由は必ずお伝えします。問題はメッセージを右クリックして報告してください。誰かが危険なときは、すぐに112番などの緊急番号に電話してください。"
+
+msgid "Dokumente"
+msgstr "文書"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "全文を読めます。文書をクリックすると下に開きます。"
+
+msgid "Bald"
+msgstr "近日"
+
+msgid "Kommt bald"
+msgstr "近日公開"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "この文書はまだ準備中で、今後のアップデートで追加されます。"
+
+msgid "Du"
+msgstr "あなた"
+
+msgid "Klingelt bei "
+msgstr "着信: "
+
+msgid "Verbinde …"
+msgstr "接続中 …"
+
+msgid "Videoanruf …"
+msgstr "ビデオ通話 …"
+
+msgid "Ruft dich an …"
+msgstr "着信中 …"
+
+msgid "Im Anruf mit "
+msgstr "通話中: "
+
+msgid "Ruft "
+msgstr "発信中: "
+
+msgid "Sticker"
+msgstr "ステッカー"
+
+msgid "Favoriten"
+msgstr "お気に入り"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "すべての GIF を見る"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "お気に入りはまだありません。チャットや検索で GIF にカーソルを合わせ、ハートを押してください。"
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "探したいものを上に入力してください。"
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "SUBNET ステッカーパック、誰でも無料"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "ステッカーをクリックすると送信されます。"
+
+msgid "Finde das passende Emoji"
+msgstr "ぴったりの絵文字を探そう"
+
+msgid "Kein Emoji gefunden."
+msgstr "絵文字が見つかりません。"
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "絵文字を右クリックすると、ここに登録されます。"
+
+msgid "Favorit"
+msgstr "お気に入り"
+
+msgid "Favorisieren"
+msgstr "お気に入りに追加"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "ギフトを送りました"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " からギフトが届きました"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "開封を待っています。"
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "取り戻しました。残高はあなたに戻りました。"
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "使用されました。楽しんでください！"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "このギフトはもうありません。"
+
+msgid "Selbst einlösen"
+msgstr "自分で使う"
+
+msgid "Zurücknehmen"
+msgstr "取り戻す"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " がメッセージをピン留めしました: "
+
+msgid "Chat"
+msgstr "チャット"
+
+msgid "Kanal"
+msgstr "チャンネル"
+
+msgid " angepinnt.  "
+msgstr " 。  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "ピン留めしたメッセージをすべて表示。"
+
+msgid "(bearbeitet)"
+msgstr "(編集済み)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc でキャンセル、Enter で保存"
+
+msgid "Sprachanruf starten"
+msgstr "音声通話を開始"
+
+msgid "Videoanruf starten"
+msgstr "ビデオ通話を開始"
+
+msgid "Angeheftete Nachrichten"
+msgstr "ピン留めしたメッセージ"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "グループに友達を追加"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "チャットに友達を追加"
+
+msgid " Mitglieder"
+msgstr " 人のメンバー"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "エンドツーエンド暗号化"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "あなたのデバイスにのみ保存"
+
+msgid "Willkommen in #"
+msgstr "ようこそ #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "グループへようこそ。メンバー: "
+
+msgid ". Hier schreibt ihr zu "
+msgstr "。ここには "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr " 人います。上のプラスからさらに友達を追加できます。"
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "ここからダイレクトチャットが始まります: "
+
+msgid ". Ihr seid seit "
+msgstr "。友達になって "
+
+msgid " Tagen befreundet."
+msgstr " 日です。"
+
+msgid "Das ist der Anfang von #"
+msgstr "ここがチャンネルの始まりです: #"
+
+msgid " auf "
+msgstr " 、サーバー: "
+
+msgid "Reaktion hinzufügen"
+msgstr "リアクションを追加"
+
+msgid "Antworten"
+msgstr "返信"
+
+msgid "Weiterleiten"
+msgstr "転送"
+
+msgid "Nachricht bearbeiten"
+msgstr "メッセージを編集"
+
+msgid "Text kopieren"
+msgstr "テキストをコピー"
+
+msgid "Text auswählen"
+msgstr "テキストを選択"
+
+msgid "Nicht mehr anpinnen"
+msgstr "ピン留めを解除"
+
+msgid "Nachricht anpinnen"
+msgstr "メッセージをピン留め"
+
+msgid "Lesezeichen entfernen"
+msgstr "ブックマークを解除"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "メッセージをブックマーク"
+
+msgid "Erinnerung erstellen"
+msgstr "リマインダーを作成"
+
+msgid "In 20 Minuten"
+msgstr "20分後"
+
+msgid "In 1 Stunde"
+msgstr "1時間後"
+
+msgid "In 3 Stunden"
+msgstr "3時間後"
+
+msgid "Morgen"
+msgstr "明日"
+
+msgid "Als ungelesen markieren"
+msgstr "未読にする"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "メッセージのリンクをコピー"
+
+msgid "Nachricht vorlesen"
+msgstr "メッセージを読み上げる"
+
+msgid "Nachricht melden"
+msgstr "メッセージを報告"
+
+msgid "Nachricht löschen"
+msgstr "メッセージを削除"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "メッセージ ID をコピー"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "ピン留めされたものはまだありません。"
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "メッセージを右クリックして「メッセージをピン留め」を選ぶと、ここに表示されます。"
+
+msgid "Antwort an "
+msgstr "返信先: "
+
+msgid " schreibt …"
+msgstr " が入力中 …"
+
+msgid "Nachricht an @"
+msgstr "メッセージの宛先: @"
+
+msgid "Nachricht an #"
+msgstr "メッセージを書く: #"
+
+msgid "Leise tippen ausschalten"
+msgstr "サイレント入力をオフにする"
+
+msgid "Leise tippen einschalten"
+msgstr "サイレント入力をオンにする"
+
+msgid "Ein Geschenk senden"
+msgstr "ギフトを送る"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "参加しました。音声はネットワークアップデートの公開後、SUBNET サーバーを通じてエンドツーエンド暗号化で届きます。それまではマイク、ノイズフィルター、サウンドボードをここで試せます。"
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "チャンネルに参加してみんなと話しましょう。左下に接続、時間、サウンドボードが表示されます。"
+
+msgid "Mikrofon an"
+msgstr "マイク オン"
+
+msgid "Ton an"
+msgstr "音声 オン"
+
+msgid "Ton aus"
+msgstr "スピーカーミュート"
+
+msgid "Beitreten"
+msgstr "参加"
+
+msgid "Verlassen"
+msgstr "退出"
+
+msgid "Fiber Classic holen"
+msgstr "Fiber Classic を手に入れる"
+
+msgid "Fiber Lifetime holen"
+msgstr "Fiber Lifetime を手に入れる"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "一度の支払いで、Fiber がずっとあなたのもの。専用バッジ付きです。"
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "最初のバッジはすぐにもらえます。"
+
+msgid "Laufzeit"
+msgstr "期間"
+
+msgid "1 Jahr"
+msgstr "1年"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "年1回払い、2か月分お得"
+
+msgid "SPARE 17 %"
+msgstr "17パーセントお得"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "一度の支払いで、更新は不要。永久 Uplink 4つ、絵文字250個、残高25 €付きです。"
+
+msgid "FÜR IMMER"
+msgstr "永久"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "月払い、いつでも解約可能"
+
+msgid "Bezahlen mit"
+msgstr "支払い方法"
+
+msgid "SUBNET Guthaben"
+msgstr "SUBNET 残高"
+
+msgid "Verfügbar: "
+msgstr "利用可能: "
+
+msgid "Kreditkarte"
+msgstr "クレジットカード"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "決済サービスで支払う"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "新しい支払い方法を追加"
+
+msgid "Heute fällig"
+msgstr "本日のお支払い"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "解約するまで自動で更新されます。サブスクリプションでいつでも期間終了時の解約ができます。サブスクリプション規約が適用されます。"
+
+msgid "Jetzt kaufen, "
+msgstr "購入、 "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "このメッセージを本当に削除しますか？"
+
+msgid "Geschenk"
+msgstr "ギフト"
+
+msgid "Tipp"
+msgstr "ヒント"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Shift を押しながら「メッセージを削除」をクリックすると、SUBNET は確認なしで削除します。"
+
+msgid "s Server"
+msgstr " (サーバー)"
+
+msgid "Deinen Server erstellen"
+msgstr "サーバーを作ろう"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "サーバーは、仲間と過ごす場所です。あなたのデバイスに保存され、他人のサーバーに読まれることはありません。"
+
+msgid "Mit einer Vorlage starten"
+msgstr "テンプレートから始める"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "もう招待がありますか？"
+
+msgid "Einem Server beitreten"
+msgstr "サーバーに参加"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "既存のサーバーに参加するには、下に招待を入力してください。"
+
+msgid "Einladung *"
+msgstr "招待 *"
+
+msgid "Einladungen sehen so aus"
+msgstr "招待の例"
+
+msgid "Du hast keine Einladung?"
+msgstr "招待がありませんか？"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "「見つける」で公開コミュニティをのぞいてみましょう。"
+
+msgid "Zurück"
+msgstr "戻る"
+
+msgid "Server beitreten"
+msgstr "サーバーに参加"
+
+msgid "Server bearbeiten"
+msgstr "サーバーを編集"
+
+msgid "Eigenen Server erstellen"
+msgstr "自分のサーバーを作る"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "サーバーに名前と画像をつけましょう。どちらもあとで変更できます。"
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG、JPG、WEBP、GIF、最大10 MB。"
+
+msgid "Bild entfernen"
+msgstr "画像を削除"
+
+msgid "Servername"
+msgstr "サーバー名"
+
+msgid "Farbe"
+msgstr "色"
+
+msgid "Erstellen"
+msgstr "作成"
+
+msgid "“ löschen"
+msgstr "“を削除"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "このサーバーのすべてのチャンネルとメッセージが、あなたのデバイスから削除されます。元に戻せません。"
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "確認のためサーバー名を入力"
+
+msgid "Server löschen"
+msgstr "サーバーを削除"
+
+msgid "Kanal erstellen"
+msgstr "チャンネルを作成"
+
+msgid "Kanaltyp"
+msgstr "チャンネルの種類"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "メッセージ、画像、GIF、ステッカー、絵文字を送れます"
+
+msgid "Sprache"
+msgstr "ボイス"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "音声、ビデオ、画面共有で友達と話せます"
+
+msgid "Kanalname"
+msgstr "チャンネル名"
+
+msgid "neuer-kanal"
+msgstr "新しいチャンネル"
+
+msgid "Privater Kanal"
+msgstr "非公開チャンネル"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "チャンネル設定で許可したロールとメンバーだけが、このチャンネルを見られます。"
+
+msgid "Kategorie erstellen"
+msgstr "カテゴリーを作成"
+
+msgid "Kategoriename"
+msgstr "カテゴリー名"
+
+msgid "Neue Kategorie"
+msgstr "新しいカテゴリー"
+
+msgid "Private Kategorie"
+msgstr "非公開カテゴリー"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "非公開カテゴリーは、許可したロールとメンバーだけが見られます。中のチャンネルもすべて非公開になります。"
+
+msgid "Wohin willst du?"
+msgstr "どこへ行きますか？"
+
+msgid "Nichts gefunden."
+msgstr "何も見つかりません。"
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "矢印キーで選択、Enter で開く、Esc で閉じる"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "このリンクは危険です"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "このリンクに注意"
+
+msgid "Ziel:"
+msgstr "リンク先:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET はリンクをあなたのデバイス上だけで確認します。こうしたページでは、パスワードやコードを絶対に入力しないでください。"
+
+msgid "Nicht öffnen"
+msgstr "開かない"
+
+msgid "Trotzdem öffnen"
+msgstr "それでも開く"
+
+msgid "Als gelesen markieren"
+msgstr "既読にする"
+
+msgid "Lösen"
+msgstr "ピン留めを解除"
+
+msgid "Anpinnen"
+msgstr "ピン留め"
+
+msgid "Anruf starten"
+msgstr "電話する"
+
+msgid "Notiz hinzufügen"
+msgstr "メモを追加"
+
+msgid "Nur für dich sichtbar"
+msgstr "あなただけに表示"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "友達にニックネームをつける"
+
+msgid "Nickname ändern"
+msgstr "ニックネームを変更"
+
+msgid "Direktnachricht schließen"
+msgstr "ダイレクトメッセージを閉じる"
+
+msgid "Freund entfernen"
+msgstr "友達から削除"
+
+msgid "Nicht mehr ignorieren"
+msgstr "無視を解除"
+
+msgid "Ignorieren"
+msgstr "無視"
+
+msgid "Blockieren"
+msgstr "ブロック"
+
+msgid " stummschalten"
+msgstr " をミュート"
+
+msgid "Stummschaltung aufheben"
+msgstr "ミュートを解除"
+
+msgid "Nutzer-ID kopieren"
+msgstr "ユーザー ID をコピー"
+
+msgid "Kanal-ID kopieren"
+msgstr "チャンネル ID をコピー"
+
+msgid "Für 15 Minuten"
+msgstr "15分間"
+
+msgid "Für 1 Stunde"
+msgstr "1時間"
+
+msgid "Für 8 Stunden"
+msgstr "8時間"
+
+msgid "Für 24 Stunden"
+msgstr "24時間"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "自分で解除するまで"
+
+msgid "Nickname für "
+msgstr "ニックネーム: "
+
+msgid "Notiz zu "
+msgstr "メモ: "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "この名前はあなただけに見えます。消すには空欄にしてください。"
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "このメモはあなただけに見えます。相手のプロフィールに表示されます。"
+
+msgid "Notiz"
+msgstr "メモ"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "クリックしてメモを追加"
+
+msgid "Sprachchat verbunden"
+msgstr "ボイスチャット接続中"
+
+msgid "Anruf verbunden"
+msgstr "通話接続中"
+
+msgid "Klingelt …"
+msgstr "呼び出し中 …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "アクティビティはネットワークアップデートで追加されます。"
+
+msgid "Rauschunterdrückung aus"
+msgstr "ノイズ抑制 オフ"
+
+msgid "Rauschunterdrückung an"
+msgstr "ノイズ抑制 オン"
+
+msgid "Auflegen"
+msgstr "電話を切る"
+
+msgid "Verbindung trennen"
+msgstr "切断"
+
+msgid "Kamera aus"
+msgstr "カメラ オフ"
+
+msgid "Kamera an"
+msgstr "カメラ オン"
+
+msgid "Übertragung beenden ("
+msgstr "共有を終了 ("
+
+msgid "Bildschirm teilen"
+msgstr "画面を共有"
+
+msgid "Aktivitäten"
+msgstr "アクティビティ"
+
+msgid "Bildschirm übertragen"
+msgstr "画面を配信"
+
+msgid "Gesamter Bildschirm"
+msgstr "画面全体"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "メイン画面を、見えているそのままに。ウィンドウごとやデバイスの共有はあとで追加されます。"
+
+msgid "Stream-Modus"
+msgstr "配信モード"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "なめらか、60フレーム"
+
+msgid "Bildschirm"
+msgstr "画面"
+
+msgid "Scharfer Text"
+msgstr "くっきりした文字"
+
+msgid "Benutzerdefiniert"
+msgstr "カスタム"
+
+msgid "Du entscheidest"
+msgstr "自分で選ぶ"
+
+msgid "Auflösung"
+msgstr "解像度"
+
+msgid "Bilder pro Sekunde"
+msgstr "1秒あたりのフレーム"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "Fiber なら: 60 FPS で1080pと1440p、または30 FPS で4K。"
+
+msgid "Live gehen · "
+msgstr "配信 · "
+
+msgid "Pling"
+msgstr "チン"
+
+msgid "Applaus"
+msgstr "拍手"
+
+msgid "Trommel"
+msgstr "太鼓"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "サウンドはすぐに聞こえます。チャンネルへはネットワークアップデートで届くようになります。"
+
+msgid ": ist schon dabei"
+msgstr " は追加済みです"
+
+msgid ": hinzufügen"
+msgstr " を追加"
+
+msgid "Emojis des Servers"
+msgstr "サーバーの絵文字"
+
+msgid "Deine Emojis"
+msgstr "あなたの絵文字"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "emoji.gg から最大50個。すべてのメンバーが、絵文字の選択画面でサーバー名の下に見つけられます。"
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "emoji.gg から追加した、SUBNET のどこでも使える絵文字です。Fiber なしで20個、Fiber Classic で50個、Fiber で150個。動くものも使えます。"
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "サーバーにはまだ絵文字がありません。下から選んでください。"
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "自分の絵文字はまだありません。下から選んでください。"
+
+msgid "Von emoji.gg holen"
+msgstr "emoji.gg から追加"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "名前を検索するか、emoji.gg のリンクを貼り付けると、SUBNET が絵文字を探します。クリックするだけであなたのものです。"
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "名前またはリンク、例: pepe や https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "検索中 …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "絵文字は emoji.gg のもので、作者に帰属します。"
+
+msgid "Beliebt"
+msgstr "人気"
+
+msgid "/Monat"
+msgstr "/月"
+
+msgid "Verlängern"
+msgstr "延長"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber はずっとあなたのものです。ありがとう！"
+
+msgid "Du hast Fiber bis "
+msgstr "Fiber の期限: "
+
+msgid ". Danke!"
+msgstr "。ありがとう！"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "SUBNET を応援して、少し特別な体験を。"
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber は純粋な応援です。メッセージ、通話、自分のサーバー、自分のステータスは、みんなずっと無料です。"
+
+msgid "9 Stufen"
+msgstr "9段階"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "SUBNET を前に進めるすべての人へ"
+
+msgid "79,90 € im Jahr"
+msgstr "年79,90 €"
+
+msgid "150 eigene Emojis, überall"
+msgstr "カスタム絵文字150個、どこでも"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "9段階の Fiber バッジ"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Early Supporter バッジ (開始時のみ)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "毎月 Uplink 4つ"
+
+msgid "Dateien bis 5 GB"
+msgstr "最大5 GB のファイル"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "2色のプロフィールテーマ"
+
+msgid "Animierte Kante am Profil"
+msgstr "動くプロフィールの縁"
+
+msgid "Der kleine Beitrag"
+msgstr "小さな応援"
+
+msgid "29,90 € im Jahr"
+msgstr "年29,90 €"
+
+msgid "50 eigene Emojis, überall"
+msgstr "カスタム絵文字50個、どこでも"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "銀色の Fiber Classic バッジ"
+
+msgid "Dateien bis 500 MB"
+msgstr "最大500 MB のファイル"
+
+msgid "Abzeichen wächst mit"
+msgstr "バッジはあなたと一緒に育ちます"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Fiber の継続期間に応じた9段階。"
+
+msgid "Fiber verschenken"
+msgstr "Fiber を贈る"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa がギフトをチャットに直接届けます。"
+
+msgid "Server linken"
+msgstr "サーバーを接続"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Uplink はサーバーを次のレベルへ引き上げます。"
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "ずっとあなたのもの、更新は不要。"
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "一度支払えば、Fiber をずっと使えて、更新は一切不要です。"
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "さらに: 永久 Uplink 4つ  •  カスタム絵文字250個  •  SUBNET 残高25 €  •  近日: 最大2 GB のファイル"
+
+msgid "Lifetime holen"
+msgstr "Lifetime を手に入れる"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "Uplink で、大切なサーバーを接続できます。Uplink が2、7、14個になると、サーバー名の前にクリスタルが付きます。Fiber Lifetime には Uplink 4つが含まれ、月額の Fiber にも近日追加されます。"
+
+msgid "Übertragen an @"
+msgstr "譲渡先: @"
+
+msgid "Gelinkt: "
+msgstr "接続先: "
+
+msgid "Frei"
+msgstr "未使用"
+
+msgid "Von @"
+msgstr "譲渡元: @"
+
+msgid "seit "
+msgstr "開始日 "
+
+msgid ", lösbar ab "
+msgstr "、解除できる日 "
+
+msgid "Bereit zum Linken"
+msgstr "接続できます"
+
+msgid "Noch nicht gelinkt"
+msgstr "まだ接続されていません"
+
+msgid "Übertragen"
+msgstr "譲渡"
+
+msgid "Zurückziehen"
+msgstr "取り戻す"
+
+msgid "Server wählen"
+msgstr "サーバーを選ぶ"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Uplink を接続するには、サーバーに参加するか自分のサーバーを作ってください。"
+
+msgid "@Benutzername"
+msgstr "@ユーザー名"
+
+msgid "Basis"
+msgstr "基本"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "すべてのサーバーが無料で使えるもの。"
+
+msgid "Stufe 1"
+msgstr "レベル1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "絵文字が増え、音声がよりクリアに、サーバー画像も動きます。"
+
+msgid "Stufe 2"
+msgstr "レベル2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "ロールアイコンと、全員のアップロード容量が2倍に。"
+
+msgid "Stufe 3"
+msgstr "レベル3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "全部入り: 専用の招待、サーバーカラー、全員500 MB。"
+
+msgid "Eigene Emojis"
+msgstr "カスタム絵文字"
+
+msgid "Sprachqualität"
+msgstr "音声の品質"
+
+msgid "Uploads für alle"
+msgstr "全員のアップロード"
+
+msgid "Animiertes Serverbild"
+msgstr "動くサーバー画像"
+
+msgid "Server-Banner"
+msgstr "サーバーバナー"
+
+msgid "Eigene Rollen-Icons"
+msgstr "専用のロールアイコン"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "チャンネル背景とサーバーカラー"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "専用の招待 (subnet://join/名前)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Uplink がサーバーを強くする"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "Uplink 1つでサーバー1つを接続します。4x のように接続が多いほど、レベルが上がります。レベル1からは名前の前にクリスタルが付きます。サーバー全体の特典は近日追加されます。"
+
+msgid "Noch keine Uplinks"
+msgstr "Uplink はまだありません"
+
+msgid "Frei zum Linken"
+msgstr "接続できます"
+
+msgid "Auf Servern"
+msgstr "サーバーに接続中"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "あなたの Uplink はここにあります"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "サーバーに接続し、14日後に解除したり、ほかの人に譲渡したりできます。"
+
+msgid "So funktioniert es"
+msgstr "使い方"
+
+msgid "Uplinks holen"
+msgstr "Uplink を手に入れる"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "Fiber Lifetime には Uplink 4つが含まれます。月額の Fiber と単品は近日登場します。"
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "上の未使用の Uplink でサーバーを選んでください。14日後に解除して移動できます。"
+
+msgid "Stufe steigt"
+msgstr "レベルが上がる"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "全メンバーの Uplink が合算されます。2x、7x、14x でサーバーのレベルが上がります。"
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "各レベルでサーバーが得るもの"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "これは予定です。今はレベルに応じて名前の前にクリスタルが表示されます。SUBNET ネットワークのバナーは、すでにすべてのサーバーが無料で使えます。"
+
+msgid "ab "
+msgstr "接続数 "
+
+msgid "x gelinkt"
+msgstr "x 以上"
+
+msgid "kostenlos"
+msgstr "無料"
+
+msgid "Was du selbst davon hast"
+msgstr "あなたが得るもの"
+
+msgid "Treue-Stufen:"
+msgstr "継続レベル:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 2年までに13段階。それぞれに色があり、矢印が増えていきます。"
+
+msgid "Bald: Uplink-Kristall"
+msgstr "近日: Uplink クリスタル"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " 。サーバーのメンバーリストで、あなたの名前の横に表示されます。"
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "近日: 「Uplinker」ロール"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr "。サーバーのオーナーが独自の権限を付けられます。"
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "月3,49 €の Uplink サブスクリプションで Uplink バッジが育ちます。接続用の Uplink も近日含まれます。"
+
+msgid "Hallo, "
+msgstr "こんにちは、 "
+
+msgid "Schön, dass du da bist."
+msgstr "来てくれてうれしいです。"
+
+msgid "Schreib mit deinen Leuten."
+msgstr "仲間とチャットしよう。"
+
+msgid "allgemein"
+msgstr "雑談"
+
+msgid "Heute Abend zocken?"
+msgstr "今夜あそぶ？"
+
+msgid "Bin dabei! Um acht?"
+msgstr "いいね！8時でどう？"
+
+msgid "Ich bring Snacks mit"
+msgstr "お菓子持っていくね"
+
+msgid "Perfekt, bis gleich!"
+msgstr "最高、またあとで！"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "自分のサーバーを作ろう。"
+
+msgid "Mein Server"
+msgstr "私のサーバー"
+
+msgid "bilder"
+msgstr "画像"
+
+msgid "zocken"
+msgstr "ゲーム"
+
+msgid "Quatschen"
+msgstr "おしゃべり"
+
+msgid "Musik"
+msgstr "音楽"
+
+msgid "ist beigetreten"
+msgstr "が参加しました"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "隣にいるみたいに話そう。"
+
+msgid "Und sei ganz du."
+msgstr "そして、ありのままの自分で。"
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "あなたの画像、あなたのバナー、あなたのスタイル。"
+
+msgid "Willkommen bei SUBNET"
+msgstr "SUBNET へようこそ"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "ざっと案内しましょうか？"
+
+msgid "Ich kenn mich aus"
+msgstr "もう知っています"
+
+msgid "Zeig her!"
+msgstr "見せて！"
+
+msgid "Überspringen"
+msgstr "スキップ"
+
+msgid "Deine Server"
+msgstr "あなたのサーバー"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "一番上がダイレクトメッセージです。その下にサーバーが並び、プラスで新しく作成または参加できます。"
+
+msgid "Chats und Bereiche"
+msgstr "チャットとセクション"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "ここには友達、ショップ、Fiber があり、その下にすべてのチャットが並びます。"
+
+msgid "Freunde finden"
+msgstr "友達を探す"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "「友達を追加」から、ユーザー名で招待できます。申請が承認されると、チャットや通話ができます。"
+
+msgid "Das bist du"
+msgstr "これがあなたです"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "画像をクリックするとプロフィールが開きます。横にはマイク、音声、設定があります。"
+
+msgid "Fertig!"
+msgstr "準備完了！"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "これだけ知っていれば大丈夫。SUBNET を楽しんでください！"
+
+msgid " von 5"
+msgstr " / 5"
+
+msgid "Beenden"
+msgstr "完了"
+
+msgid "Weiter"
+msgstr "次へ"
+
+msgid "Los geht's"
+msgstr "はじめよう"
+
+msgid "Klar"
+msgstr "くっきり"
+
+msgid "Plakat"
+msgstr "ポスター"
+
+msgid "Welle"
+msgstr "ウェーブ"
+
+msgid "Handschrift"
+msgstr "手書き"
+
+msgid "Keiner"
+msgstr "なし"
+
+msgid "Blüten"
+msgstr "花"
+
+msgid "Flamme"
+msgstr "炎"
+
+msgid "Galaxie"
+msgstr "銀河"
+
+msgid "Keins"
+msgstr "なし"
+
+msgid "Polarlicht"
+msgstr "オーロラ"
+
+msgid "Abendrot"
+msgstr "夕焼け"
+
+msgid "Tiefsee"
+msgstr "深海"
+
+msgid "Kirschblüte"
+msgstr "桜"
+
+msgid "Sternennacht"
+msgstr "星月夜"
+
+msgid "Glut"
+msgstr "残り火"
+
+msgid "/Jahr"
+msgstr "/年"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "カスタム絵文字150個とサブアカウント"
+
+msgid "4 Uplinks im Monat"
+msgstr "毎月 Uplink 4つ"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "カスタム絵文字50個とサブアカウント"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "Fiber Classic バッジ"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "誰かを喜ばせよう。SUBNET 残高で支払います。"
+
+msgid " verschenken"
+msgstr " を贈る"
+
+msgid "Konfetti"
+msgstr "紙吹雪"
+
+msgid "Sternenregen"
+msgstr "流星群"
+
+msgid "Dein Guthaben: "
+msgstr "あなたの残高: "
+
+msgid "Senden an"
+msgstr "宛先"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "メッセージを追加 (任意)"
+
+msgid "Geschenk auswählen"
+msgstr "ギフトを選ぶ"
+
+msgid "1 Jahr "
+msgstr "1年 "
+
+msgid "Einmalig "
+msgstr "買い切り "
+
+msgid " von deinem Guthaben"
+msgstr " (残高から)"
+
+msgid "1 Monat "
+msgstr "1か月 "
+
+msgid "Mit Guthaben kaufen"
+msgstr "残高で購入"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "ギフトはカードとしてチャンネルに届きます。誰かが使うまでは取り戻すことができ、残高も戻ります。"
+
+msgid "GESCHENK"
+msgstr "ギフト"
+
+msgid "NEU"
+msgstr "新着"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "SUBNET チームから  ·  "
+
+msgid "Code anzeigen"
+msgstr "コードを表示"
+
+msgid "Kopiert"
+msgstr "コピーしました"
+
+msgid "-Geschenk"
+msgstr " のギフト"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "ギフトが届きました！"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "信頼できるリンクだけを開いてください。"
+
+msgid "Wird geprüft …"
+msgstr "確認中 …"
+
+msgid "Noch "
+msgstr "残り "
+
+msgid "Noch einlösbar"
+msgstr "まだ使えます"
+
+msgid "Hast du schon eingelöst."
+msgstr "すでに使用済みです。"
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "残念ながらもう使えません。すべてなくなりました。"
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "残念ながらもう使えません。期限切れです。"
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "残念ながらもう使えません。無効化されています。"
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "別のアカウントのものです。"
+
+msgid "Diesen Code gibt es nicht."
+msgstr "このコードは存在しません。"
+
+msgid "Eingelöst"
+msgstr "使用済み"
+
+msgid "Vorbei"
+msgstr "終了"
+
+msgid " Mitglieder  •  "
+msgstr " 人のメンバー  •  "
+
+msgid " Rollen"
+msgstr " 個のロール"
+
+msgid "Netzwerk"
+msgstr "ネットワーク"
+
+msgid "Rollen"
+msgstr "ロール"
+
+msgid "Rechte erklärt"
+msgstr "権限の説明"
+
+msgid "Leute"
+msgstr "人"
+
+msgid "Mitglieder"
+msgstr "メンバー"
+
+msgid "Audit-Log"
+msgstr "監査ログ"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "サーバー画像には GIF も使えます。サイドバーではカーソルを合わせたときに、ここでは常に動きます。"
+
+msgid "Name und Bild ändern"
+msgstr "名前と画像を変更"
+
+msgid "Inhaberschaft"
+msgstr "所有権"
+
+msgid "Du bist Inhaber"
+msgstr "あなたがオーナーです"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "オーナーをキックや BAN することは誰にもできません。オーナーは「メンバー」でサーバーを譲渡できます。"
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "送信時に SUBNET が確認するルールです。「メッセージの管理」権限のない全員に適用されます。オーナーのあなたは常に対象外です。"
+
+msgid "Links sperren"
+msgstr "リンクをブロック"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "メッセージ内のリンクを禁止します。GIF は使えます。"
+
+msgid "Fremde Einladungen sperren"
+msgstr "ほかのサーバーへの招待をブロック"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "ほかのサーバーへの招待リンクを禁止します。"
+
+msgid "Großbuchstaben-Filter"
+msgstr "大文字フィルター"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "ほとんどが大文字のメッセージをブロックします。"
+
+msgid "Wiederholungen sperren"
+msgstr "繰り返しをブロック"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "1分以内に同じメッセージを2回送ることはできません。"
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "1メッセージあたりのメンション"
+
+msgid "Kein Limit."
+msgstr "制限なし。"
+
+msgid "Höchstens "
+msgstr "最大 "
+
+msgid " @-Erwähnungen."
+msgstr " 件の @メンション。"
+
+msgid "Kein Limit"
+msgstr "制限なし"
+
+msgid "Mindestalter des Kontos"
+msgstr "アカウントの最低作成日数"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "誰でもすぐに書き込めます。"
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "新しいアカウントが書き込めるのは "
+
+msgid " Tagen."
+msgstr " 日後からです。"
+
+msgid " Tage"
+msgstr " 日"
+
+msgid "1 Tage"
+msgstr "1日"
+
+msgid "3 Tage"
+msgstr "3日"
+
+msgid "Gesperrte Wörter"
+msgstr "禁止ワード"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "カンマで区切った単語"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "これらの単語を含むメッセージは送信されません。大文字と小文字は区別しません。"
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "SUBNET ネットワークと招待では、サーバーがこのように表示されます。"
+
+msgid "Noch kein Banner"
+msgstr "バナーはまだありません"
+
+msgid "Banner hochladen"
+msgstr "バナーをアップロード"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG または GIF、960 × 540 ピクセル以上、最大10 MB。SUBNET ネットワークでサーバーの上に表示されます。"
+
+msgid "Kurzbeschreibung"
+msgstr "短い説明"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "どんなサーバーですか？"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "SUBNET ネットワークに表示"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "現在、ネットワークには認証済みサーバーだけが表示されます。あなたのサーバーも認証されると表示されます。見つけた人はすぐに参加できます。"
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "サーバーは「見つける」に表示されています。見つけた人はすぐに参加できます。"
+
+msgid "Verifizierung und Partner"
+msgstr "認証とパートナー"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "サーバー名の前にチェックマークが付きます。ルールを守る本物のサーバー向けです。"
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "大きく活発なコミュニティ向けです。プロフィールにパートナーバッジが付きます。"
+
+msgid "Bewerben"
+msgstr "申請する"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "申請できるのはオーナーだけです。SUBNET チームがサーバーを確認して連絡します。"
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "ロールはメンバーを整理し、権限を与えます。一番上が最上位のロールで、上位のロールを持つ人は下のロールを管理できます。全員が @everyone を持っており、これは削除できません。"
+
+msgid "Rolle erstellen"
+msgstr "ロールを作成"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "このロールでサーバーを見る"
+
+msgid "Farbe übernehmen"
+msgstr "色を適用"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "このロールのメンバーを分けて表示"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "右のメンバーリストに専用のグループができます。"
+
+msgid "Jeder darf @"
+msgstr "全員がメンションできます: @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "このロールを持つ全員に通知が届きます。"
+
+msgid "Rechte"
+msgstr "権限"
+
+msgid "Rolle löschen"
+msgstr "ロールを削除"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "SUBNET は、誰が何をできるかをこのように決めます。アプリは何かを実行する前に、ここに書かれたことを実際に確認します。"
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. ロールが基本権限を与える"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "すべてのメンバーは @everyone と、任意の数のロールを持ちます。持っているロールの権限の合計が、サーバー全体での基本権限です。"
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. チャンネルごとに変えられる"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "チャンネル設定の「権限」で、ロールごとに設定します。バツはこのチャンネルで禁止、チェックは許可、横線は基本権限のままです。まず @everyone、次に各ロールが適用されます。あるロールの禁止は、別のロールのチェックで解除されます。"
+
+msgid "3. Private Kanäle"
+msgstr "3. 非公開チャンネル"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "非公開チャンネルは、そこでチェックを付けて \"チャンネルを見る\" を許可したロール以外には見えません。"
+
+msgid "4. Rangfolge"
+msgstr "4. 順番"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "リストの一番上が最上位のロールです。ロールの管理、キック、BAN は、自分の最上位ロールより下のメンバーとロールに対してのみできます。"
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. オーナーと管理者"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "オーナーは常に何でもでき、キックや BAN をされることはありません。「メンバー」でサーバーを譲渡できます。管理者はすべての権限を持ち、チャンネルの制限を受けません。"
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. すべて記録される"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "ロール、チャンネル権限、キック、BAN、譲渡は監査ログに残り、キックと BAN には必ず理由が付きます。"
+
+msgid "Alle Rechte"
+msgstr "すべての権限"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " 人のメンバー。メンバーリストで右クリックしても操作できます。"
+
+msgid "Mitglieder suchen"
+msgstr "メンバーを検索"
+
+msgid "  (du)"
+msgstr "  (あなた)"
+
+msgid "Keine Rolle"
+msgstr "ロールなし"
+
+msgid "Übergeben"
+msgstr "譲渡"
+
+msgid "Kicken"
+msgstr "キック"
+
+msgid "Bannen"
+msgstr "BAN"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "BAN された人は、あなたが解除するまでサーバーに戻れません。"
+
+msgid "Niemand ist gebannt."
+msgstr "BAN された人はいません。"
+
+msgid "Bann aufheben"
+msgstr "BAN を解除"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "誰がいつサーバーで何を変更したか。キックと BAN は理由付きでここに表示されます。"
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "\"監査ログを見る\" 権限がありません。"
+
+msgid "Begründung: "
+msgstr "理由: "
+
+msgid "Sprachkanal"
+msgstr "ボイスチャンネル"
+
+msgid "Textkanal"
+msgstr "テキストチャンネル"
+
+msgid "  •  privat"
+msgstr "  •  非公開"
+
+msgid "Berechtigungen"
+msgstr "権限"
+
+msgid "Teilen"
+msgstr "公開設定"
+
+msgid "Einladungen"
+msgstr "招待"
+
+msgid "Integrationen"
+msgstr "連携"
+
+msgid "Zum Server"
+msgstr "サーバーへ"
+
+msgid "Kanal löschen"
+msgstr "チャンネルを削除"
+
+msgid "Thema"
+msgstr "トピック"
+
+msgid "Worum geht es hier?"
+msgstr "ここでは何を話しますか？"
+
+msgid "Slow-Modus"
+msgstr "低速モード"
+
+msgid "1 Min."
+msgstr "1分"
+
+msgid "5 Min."
+msgstr "5分"
+
+msgid "1 Std."
+msgstr "1時間"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "次のメッセージまでの待ち時間です。メッセージを管理できる人は対象外です。"
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "内容の表示"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "すべて通常どおり表示されます。"
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "画像と GIF はクリックするまで隠されます。"
+
+msgid "Ab 18"
+msgstr "18歳以上"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "成人確認が済んだメンバー専用です。開く前に注意が表示されます。"
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "高いほど音が良くなりますが、通信量も増えます。64 kbps がちょうど良い設定です。"
+
+msgid "Videoqualität"
+msgstr "映像の品質"
+
+msgid "Personenlimit"
+msgstr "人数制限"
+
+msgid " Personen"
+msgstr " 人"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "このチャンネルは、下で \"チャンネルを見る\" を許可したロールとメンバーだけに見えます。"
+
+msgid "Erweiterte Berechtigungen"
+msgstr "詳細な権限"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "ロールごとの設定: バツは禁止、横線はロールの基本権限のまま、チェックはこのチャンネルで許可します。"
+
+msgid "Noch keine Einladungslinks"
+msgstr "招待リンクはまだありません"
+
+msgid "Noch keine Integrationen"
+msgstr "連携はまだありません"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "友達は今すぐ \"招待する\" から招待できます。ほかのデバイスの人へのリンクはネットワークアップデートで追加されます。"
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "このチャンネルのボットと Webhook はネットワークアップデートで追加されます。"
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "保存されていない変更があります。"
+
+msgid "Zurücksetzen"
+msgstr "リセット"
+
+msgid " kicken"
+msgstr " をキック"
+
+msgid " bannen"
+msgstr " を BAN"
+
+msgid "Inhaberschaft übergeben"
+msgstr "所有権を譲渡"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " はサーバーから外れます。新しい招待があれば戻れます。"
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " はサーバーから外れ、あなたが BAN を解除するまで戻れません。"
+
+msgid " wird Inhaber von "
+msgstr " が新しいオーナーになります。サーバー: "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr "。あなたはメンバーとして残りますが、サーバーの削除や取り戻しはできなくなります。"
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " と、その中のすべてのメッセージが削除されます。元に戻せません。"
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "理由 (監査ログに残ります)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "例: #雑談 でのスパム"
+
+msgid "Aus Favoriten entfernen"
+msgstr "お気に入りから削除"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "お気に入りに追加"
+
+msgid "In Kanal einladen"
+msgstr "チャンネルに招待"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "上部への固定を解除"
+
+msgid "Kanal oben anpinnen"
+msgstr "チャンネルを上部に固定"
+
+msgid "Link kopieren"
+msgstr "リンクをコピー"
+
+msgid "Kanal stummschalten"
+msgstr "チャンネルをミュート"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "通知設定"
+
+msgid "Verschieben nach …"
+msgstr "移動先 …"
+
+msgid "Kanal bearbeiten"
+msgstr "チャンネルを編集"
+
+msgid "Kanal duplizieren"
+msgstr "チャンネルを複製"
+
+msgid "Sprachkanal erstellen"
+msgstr "ボイスチャンネルを作成"
+
+msgid "Textkanal erstellen"
+msgstr "テキストチャンネルを作成"
+
+msgid "Zum Mithören einladen"
+msgstr "一緒に聴くよう招待"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "ミュートしたチャンネルを隠す"
+
+msgid "Zu Server einladen"
+msgstr "サーバーに招待"
+
+msgid "Ein- oder ausklappen"
+msgstr "折りたたむ／広げる"
+
+msgid "Kategorie löschen"
+msgstr "カテゴリーを削除"
+
+msgid "Für 3 Stunden"
+msgstr "3時間"
+
+msgid "Alle Nachrichten"
+msgstr "すべてのメッセージ"
+
+msgid "Nur @Erwähnungen"
+msgstr "@メンションのみ"
+
+msgid "Nichts"
+msgstr "なし"
+
+msgid "Ohne Kategorie"
+msgstr "カテゴリーなし"
+
+msgid "Ausstehend  "
+msgstr "保留中  "
+
+msgid "Ausstehend"
+msgstr "保留中"
+
+msgid "Blockiert"
+msgstr "ブロック中"
+
+msgid "Freund hinzufügen"
+msgstr "友達を追加"
+
+msgid "Noch niemand online"
+msgstr "今オンラインの人はいません"
+
+msgid "Noch keine Freunde"
+msgstr "友達はまだいません"
+
+msgid "Keine offenen Anfragen"
+msgstr "保留中の申請はありません"
+
+msgid "Niemand blockiert"
+msgstr "ブロックした人はいません"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "友達がオンラインになると、ここに表示されます。"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "SUBNET ID またはユーザー名で友達を追加しましょう。"
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "送った申請と届いた申請がここに並びます。"
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "ブロックした人は、あなたにメッセージや電話ができません。"
+
+msgid "Alle Freunde"
+msgstr "すべての友達"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "相手の SUBNET ID またはユーザー名を入力してください。ユーザー名は重複せず、3文字以上です。"
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "ユーザー名、または例: 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "申請を送る"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "この PC のアカウントはすぐに見つかります。ほかのデバイスへの申請はネットワークアップデートで送れるようになります。"
+
+msgid "Deine SUBNET-ID"
+msgstr "あなたの SUBNET ID"
+
+msgid "Gerade aktiv"
+msgstr "今アクティブ"
+
+msgid "Hört "
+msgstr "再生中: "
+
+msgid "Spielt gerade"
+msgstr "プレイ中"
+
+msgid "Hier ist es ruhig"
+msgstr "今は静かです"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "友達がゲーム、音楽、ボイスチャンネルを楽しんでいると、ここに表示されます。"
+
+msgid "Erhalten"
+msgstr "受信"
+
+msgid "Gesendet"
+msgstr "送信済み"
+
+msgid "Gefiltert"
+msgstr "フィルター済み"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "メッセージリクエストはありません"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "送信したリクエストはありません"
+
+msgid "Kein Spam gefiltert"
+msgstr "フィルターされたスパムはありません"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "まだ友達でない人からのメッセージは、まずここに届きます。承認するかどうかはあなたが決めます。"
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "まだ友達でない人へのメッセージは、ここで返事を待ちます。"
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "スパムやフィッシングのように見えるメッセージは、SUBNET がここに振り分けます。中のリンクはブロックされます。\nスパムフィルター: "
+
+msgid "Filter einstellen"
+msgstr "フィルターを設定"
+
+msgid "Gaming-Crews"
+msgstr "ゲームチーム"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "好きなゲームのチーム、クリップ、メンバー募集。"
+
+msgid "Musik & Producer"
+msgstr "音楽とプロデューサー"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "リスニングパーティー、自作の曲、フィードバック。"
+
+msgid "Serien & Filme"
+msgstr "ドラマと映画"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "みんなで観る夜と、ネタバレなしの感想トーク。"
+
+msgid "Lerngruppen"
+msgstr "勉強グループ"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "学校や大学の宿題、資料、自習室。"
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "作品を見せて、感想をもらって、チャレンジに参加しよう。"
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "コードとハードウェアのプロジェクト、助け合い、アイデア。"
+
+msgid "Unterhaltung"
+msgstr "エンタメ"
+
+msgid "Lernen"
+msgstr "学習"
+
+msgid "Kreativ"
+msgstr "クリエイティブ"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "SUBNET でコミュニティを見つけよう"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "ゲームから音楽、勉強グループまで。あなたに合う公開サーバーがここで見つかります。"
+
+msgid "SUBNET Netzwerk"
+msgstr "SUBNET ネットワーク"
+
+msgid "lädt …"
+msgstr "読み込み中 …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "ここにはまだサーバーがありません。サーバー設定の「ネットワーク」から、あなたのサーバーを追加しましょう。"
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "SUBNET ネットワークのサーバーです。"
+
+msgid " im Sprachkanal"
+msgstr " 人がボイス中"
+
+msgid "Öffnen"
+msgstr "開く"
+
+msgid "Beliebte Bereiche"
+msgstr "人気のカテゴリー"
+
+msgid "Lieber selbst loslegen?"
+msgstr "自分で始めてみますか？"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "テンプレートからサーバーを作って、仲間を招待しましょう。"
+
+msgid "Server erstellen"
+msgstr "サーバーを作成"
+
+msgid "Bald verfügbar"
+msgstr "近日公開"
+
+msgid "Hier wird es bald funkeln."
+msgstr "もうすぐここが輝きます。"
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "ショップはまだ空です。SUBNET 1.0 で開店し、それまでに集めた Shard が待っています。"
+
+msgid "Shards sammeln"
+msgstr "Shard を集める"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "新しいカラーテーマ、もう見た？"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "うん、わたあめだよね。すごくかわいい。"
+
+msgid "Heute um "
+msgstr "今日 "
+
+msgid "Farbthema"
+msgstr "カラーテーマ"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "あなたのアカウントだけに適用されます。この PC のアカウントごとに別のテーマを使えます。"
+
+msgid "Dunkel"
+msgstr "ダーク"
+
+msgid "Lebendig"
+msgstr "アニメーション"
+
+msgid "Mit deinem Fiber"
+msgstr "Fiber に含まれています"
+
+msgid "Nur mit Fiber"
+msgstr "Fiber 限定"
+
+msgid "Hell"
+msgstr "ライト"
+
+msgid "Nachrichten"
+msgstr "メッセージ"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "グループごとにプロフィール画像と名前を表示。"
+
+msgid "Kompakt"
+msgstr "コンパクト"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "一度に多くのメッセージを表示。時刻が先頭で、プロフィール画像はなし。"
+
+msgid "Bewegung"
+msgstr "動き"
+
+msgid "Weniger Bewegung"
+msgstr "動きを減らす"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "SUBNET の切り替え効果をオフにします。起動アニメーションは残ります。"
+
+msgid "Vollbild"
+msgstr "全画面表示"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 でいつでも切り替えられます。"
+
+msgid "Umschalten"
+msgstr "切り替え"
+
+msgid "Schrift"
+msgstr "フォント"
+
+msgid "Textgröße im Chat"
+msgstr "チャットの文字サイズ"
+
+msgid "Dichte"
+msgstr "密度"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "リスト、チャンネル、メッセージの間隔。"
+
+msgid "Mehr auf einen Blick."
+msgstr "一目でより多く。"
+
+msgid "Die ausgewogene Mitte."
+msgstr "バランスの良い標準。"
+
+msgid "Luftig"
+msgstr "ゆったり"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "余白が多く、目にやさしい。"
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "メッセージグループの間隔"
+
+msgid "Farbe & Kontrast"
+msgstr "色とコントラスト"
+
+msgid "Sättigung"
+msgstr "彩度"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "アクセントやステータスの色が強すぎるときに和らげます。"
+
+msgid "Höherer Kontrast"
+msgstr "ハイコントラスト"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "線をはっきりと、補助テキストを明るく。"
+
+msgid "Links immer unterstreichen"
+msgstr "リンクに常に下線を付ける"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "色だけに頼らずリンクが分かるようにします。"
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "ドイツ語"
+
+msgid "Englisch"
+msgstr "英語"
+
+msgid "Japanisch"
+msgstr "日本語"
+
+msgid "Russisch"
+msgstr "ロシア語"
+
+msgid "Spanisch"
+msgstr "スペイン語"
+
+msgid "Französisch"
+msgstr "フランス語"
+
+msgid "Türkisch"
+msgstr "トルコ語"
+
+msgid "Polnisch"
+msgstr "ポーランド語"
+
+msgid "Zeitformat"
+msgstr "時刻の形式"
+
+msgid "Uhrzeit"
+msgstr "時刻"
+
+msgid "Jetzt: "
+msgstr "現在: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (自動、アプリの言語に従う)"
+
+msgid "12 Std."
+msgstr "12時間"
+
+msgid "24 Std."
+msgstr "24時間"
+
+msgid "Infobereich"
+msgstr "通知領域"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "閉じると通知領域へ"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "X を押すと、SUBNET は右下の時計の横に隠れます。そこを右クリックするとメニューが開きます。"
+
+msgid "SUBNET beenden"
+msgstr "SUBNET を終了"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "通知領域も含めて SUBNET を完全に閉じます。"
+
+msgid "Jetzt beenden"
+msgstr "今すぐ終了"
+
+msgid "Mit Windows starten"
+msgstr "Windows と同時に起動"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "Windows にサインインすると SUBNET が開きます。"
+
+msgid "Versteckt starten"
+msgstr "隠して起動"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "Windows の起動時は、ウィンドウなしで通知領域だけに表示します。"
+
+msgid "Entwickler"
+msgstr "開発者"
+
+msgid "Entwicklermodus"
+msgstr "開発者モード"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "右上に開発者ツールを表示します。バージョン、データフォルダー、ウィンドウサイズ、テストがあります。"
+
+msgid "Werkzeuge"
+msgstr "ツール"
+
+msgid "Datenordner öffnen"
+msgstr "データフォルダーを開く"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "アカウント、サーバー、メッセージのファイルです。"
+
+msgid "Start-Animation zeigen"
+msgstr "起動アニメーションを表示"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "イントロをもう一度再生します。"
+
+msgid "Abspielen"
+msgstr "再生"
+
+msgid "Technische Infos kopieren"
+msgstr "技術情報をコピー"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "不具合の報告用: バージョン、システム、設定。メッセージは含みません。"
+
+msgid "Echtgeld"
+msgstr "現金"
+
+msgid "Aus Freundschaft"
+msgstr "友情で"
+
+msgid "× gelobt"
+msgstr "× 高評価"
+
+msgid " Anfragen bisher"
+msgstr " 件のリクエスト"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "リクエストを送りました。急がなくて大丈夫です。"
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "よければ短いメッセージを添えましょう。テンプレートも使えます:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "気楽に、参加します"
+
+msgid "Lieber nur Text"
+msgstr "テキストだけがいいです"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "メッセージ (任意)"
+
+msgid "In Treuhand"
+msgstr "預かり中"
+
+msgid "Session läuft"
+msgstr "セッション進行中"
+
+msgid "Erledigt markiert"
+msgstr "完了としてマーク済み"
+
+msgid "Ausgezahlt"
+msgstr "支払い済み"
+
+msgid "Euer Sprachkanal"
+msgstr "2人のボイスチャンネル"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "2人とも参加中  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "参加しました。仲間は準備ができたら来ます。"
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "2人だけの場所です。いつでも出入りできます。"
+
+msgid "Mikro an"
+msgstr "マイク オン"
+
+msgid "dein Mate"
+msgstr "あなたの仲間"
+
+msgid "hat die Quest gestellt"
+msgstr "がクエストを作成しました"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "確認中です。SUBNET チームが落ち着いて内容を見ます。何も公開されません。"
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "仲間がクエストを完了としてマークしました。問題がなければ報酬を渡してください。何もしない場合は、次の時点で自動的に渡されます: "
+
+msgid " von selbst."
+msgstr " 。"
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "完了としてマークされました。報酬は渡されると届きます。遅くとも "
+
+msgid "Session starten"
+msgstr "ゲームセッションを始める"
+
+msgid "Quest als erledigt markieren"
+msgstr "クエストを完了にする"
+
+msgid "Bounty jetzt freigeben"
+msgstr "報酬を今すぐ渡す"
+
+msgid "Etwas stimmt nicht"
+msgstr "何かおかしい"
+
+msgid "Guter Mate!"
+msgstr "最高の仲間！"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "仲間を高く評価しました。ありがとう！"
+
+msgid "Shards schenken"
+msgstr "Shard を贈る"
+
+msgid "Runde beendet, GG"
+msgstr "ラウンド終了、GG"
+
+msgid "Runde beendet, GG!"
+msgstr "ラウンド終了、GG！"
+
+msgid "Ruhig beenden"
+msgstr "そっと終える"
+
+msgid "Chat mit "
+msgstr "チャット: "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "ルームが開きました。無理に話す必要はありません。軽いあいさつで十分ですし、すぐ始めても大丈夫です。"
+
+msgid "Direkt loslegen?"
+msgstr "すぐに始めますか？"
+
+msgid "Ich schreibe lieber"
+msgstr "テキストのほうがいいです"
+
+msgid "Bereit, wenn du es bist"
+msgstr "そちらに合わせます"
+
+msgid "Der Raum ist geschlossen"
+msgstr "ルームは閉じています"
+
+msgid "Nachricht an "
+msgstr "メッセージの宛先: "
+
+msgid "Entspannt"
+msgstr "のんびり"
+
+msgid "Neue Quest"
+msgstr "新しいクエスト"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "応募するのは1人で、誰と遊ぶかはあなたが決めます。"
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "ゲーム、例: Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "いつ、例: 今夜"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "タイトル、例: のんびりサバイバルの夜"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "どんなふうに遊びたいか、自分の言葉で (任意)"
+
+msgid "So redet ihr"
+msgstr "話し方"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "テキストのみ: 書くだけです。まずテキスト: 最初は文字で、2人が望めば音声も。落ち着いた音声: 話しますが、プレッシャーはありません。"
+
+msgid "Nur Text"
+msgstr "テキストのみ"
+
+msgid "Text zuerst"
+msgstr "まずテキスト"
+
+msgid "Ruhiger Voice"
+msgstr "落ち着いた音声"
+
+msgid "Alter"
+msgstr "年齢"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "応募してほしい人の年齢です。SUBNET は年齢を確認しません。みんなへの目安です。"
+
+msgid "Egal"
+msgstr "問わない"
+
+msgid "Plattform"
+msgstr "プラットフォーム"
+
+msgid "Konsole"
+msgstr "ゲーム機"
+
+msgid "Mobil"
+msgstr "スマホ"
+
+msgid "Stil"
+msgstr "スタイル"
+
+msgid "Ambitioniert"
+msgstr "本気で"
+
+msgid "Was euch wichtig ist"
+msgstr "大切にしたいこと"
+
+msgid "Kein Flame"
+msgstr "暴言なし"
+
+msgid "Geduldig"
+msgstr "気長に"
+
+msgid "Kein Smalltalk"
+msgstr "世間話なし"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "2人のボイスチャンネルを開く"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "相手が見つかると、必要な情報がそろった専用チャンネルができます。"
+
+msgid "Belohnung"
+msgstr "報酬"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Shard は2人が終わるまで預かられます。ラウンドが途中で終わったときは、あなたに戻ります。"
+
+msgid "Ohne Bounty"
+msgstr "報酬なし"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "現金は SUBNET 1.0 から"
+
+msgid "Du hast "
+msgstr "所持: "
+
+msgid "Quest erstellen"
+msgstr "クエストを作成"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  あなたのクエスト"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  一緒に遊ぶ相手: "
+
+msgid " Anfrage"
+msgstr " 件のリクエスト"
+
+msgid " Anfragen"
+msgstr " 件のリクエスト"
+
+msgid "Wartet auf Anfragen"
+msgstr "リクエスト待ち"
+
+msgid "Mate gefunden"
+msgstr "仲間が見つかりました"
+
+msgid "Wird geprüft"
+msgstr "確認中"
+
+msgid "Ruhig beendet"
+msgstr "そっと終了"
+
+msgid "Ohne Nachricht"
+msgstr "メッセージなし"
+
+msgid "Quest schließen"
+msgstr "クエストを閉じる"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "1対1ルームへ"
+
+msgid "Quest-Feed"
+msgstr "クエスト一覧"
+
+msgid "Meine Quests"
+msgstr "自分のクエスト"
+
+msgid "Dankeschön"
+msgstr "お礼"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "仲間は1人だけ。プレッシャーはゼロ。"
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "クエストは1人への招待です。誰と遊ぶかはあなたが選びます。2人専用の静かなルームに、チャットと、望めばボイスチャンネルが付きます。報酬は預かられ、2人が終わったときに初めて渡されます。"
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "クエストを選ぶか、自分で作りましょう。"
+
+msgid "Finden"
+msgstr "探す"
+
+msgid "Anfragen"
+msgstr "リクエスト"
+
+msgid "Zusammen spielen"
+msgstr "一緒に遊ぶ"
+
+msgid "Spiel oder Titel"
+msgstr "ゲームまたはタイトル"
+
+msgid "Mit Bounty"
+msgstr "報酬あり"
+
+msgid "Ruhe-Status  "
+msgstr "静かなステータス  "
+
+msgid "Ruhe-Status"
+msgstr "静かなステータス"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "今は仲間を探している人がいません"
+
+msgid "Quests werden geladen …"
+msgstr "クエストを読み込み中 …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "自分でクエストを作ってみましょう。掲示板の1件目は一番目立ちます。"
+
+msgid "Neue Quest erstellen"
+msgstr "新しいクエストを作成"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "作ったクエストと参加中のクエストです。リクエストは好きなときに承認できます。選ばなかったことは誰にも見えません。"
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "ここにはまだ何もありません。募集中のものはクエスト一覧にあります。"
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "進行中の1対1ルームはありません"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "リクエストが承認されるか、あなたが仲間を選ぶと、ここに2人の静かなルームが開きます。"
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "楽しいラウンドのあとは、大げさな言葉なしで Shard を少し送りましょう。相手には、チームメイトからのお礼とだけ表示されます。"
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "誰かとクエストを遊ぶと、ここでお礼ができます。"
+
+msgid "Teampartner"
+msgstr "チームメイト"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "現金の匿名ギフト"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "SUBNET 1.0 で登場します。名前や支払い情報は誰にも見えません。"
+
+msgid "Mein Ruhe-Status"
+msgstr "自分の静かなステータス"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "仲間は1対1ルームでこれを見られます。"
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "話さずにテキストだけがいいとき。誰も音声を求めず、ボイスチャンネルは自由のままです。"
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "すぐにゲームを始めます。自己紹介も質問もなしで、ただ遊びます。"
+
+msgid "Kurze Pause"
+msgstr "ちょっと休憩"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "充電切れや、頭がいっぱいのときに。すぐ戻ることが仲間にそっと伝わります。"
+
+msgid "Verlauf"
+msgstr "グラデーション"
+
+msgid "Bonbon"
+msgstr "キャンディ"
+
+msgid "Sonne"
+msgstr "太陽"
+
+msgid "Lagune"
+msgstr "ラグーン"
+
+msgid "Wald"
+msgstr "森"
+
+msgid "Eis"
+msgstr "氷"
+
+msgid "Anzeigename-Stil"
+msgstr "表示名のスタイル"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "フォント、エフェクト、色を選びましょう。チャット、カード、メンバーリストなど、どこでもこの見た目になります。"
+
+msgid "SCHRIFT"
+msgstr "フォント"
+
+msgid "EFFEKT"
+msgstr "エフェクト"
+
+msgid "FARBEN"
+msgstr "色"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "順番: グラデーションは左の色1から始まり、右の色2で終わります。"
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "色をクリックすると選択画面が開きます。"
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism はすべての色をめぐり、プロフィールの色から始まります。"
+
+msgid "VORSCHAU"
+msgstr "プレビュー"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "ねえ、新しい名前を見て！"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "エフェクトは Fiber に含まれます。フォントはそのまま使えます。"
+
+msgid "Überrasche mich"
+msgstr "おまかせ"
+
+msgid "Anwenden"
+msgstr "適用"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime 有効"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "SUBNET をもっと楽しむ"
+
+msgid "Dein fünfter Status"
+msgstr "あなたの5つ目のステータス"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "オンライン、多忙、取り込み中、オフラインは全員が使えます。5つ目は自分で描きます。1ピクセルずつ、静止画でも、最大60フレームのアニメーションでも。"
+
+msgid "Im Studio bearbeiten"
+msgstr "スタジオで編集"
+
+msgid "Status-Studio öffnen"
+msgstr "ステータススタジオを開く"
+
+msgid "Jetzt tragen"
+msgstr "今すぐ設定"
+
+msgid "Aktuell: "
+msgstr "現在: "
+
+msgid "Name & Pronomen"
+msgstr "名前と代名詞"
+
+msgid "Pronomen"
+msgstr "代名詞"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "例: 彼女、彼、they"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "名前の横に点で区切って表示されます。"
+
+msgid "Profilbild & Banner"
+msgstr "プロフィール画像とバナー"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "変更するには、プレビューの画像かバナーをクリックするか、Ctrl+V で画像を貼り付けてください。PNG、JPG、WEBP、GIF、最大10 MB。GIF が動くのは Fiber のみで、それ以外は最初のフレームが表示されます。"
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "プロフィールカード全体に色を付けます。画像の後ろと、画像がない場合はバナーも対象です。2色目を加えるとグラデーションになります。チャット、サーバー、プロフィールで全員にこう見えます。"
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "2色目でグラデーション"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "名前のフォント、エフェクト、色です。チャット、カード、メンバーリストでこう見えます。"
+
+msgid "Stil ändern"
+msgstr "スタイルを変更"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "プロフィール画像の横に吹き出しで表示されます。"
+
+msgid "Woran arbeitest du gerade?"
+msgstr "今、何に取り組んでいますか？"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "最大1000文字。**太字**、*斜体*、~~取り消し線~~、`コード`、リンク、emoji.gg のあなたの絵文字が使えます。"
+
+msgid " übrig"
+msgstr " 文字残り"
+
+msgid "Ein paar Worte über dich"
+msgstr "自分について一言"
+
+msgid "Deine Spiele"
+msgstr "あなたのゲーム"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "ゲームを検索してクリックしましょう。Steam ストアの画像が付きます。星で一番のお気に入りに、矢印でローテーションに追加できます。最大8本。"
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "ゲームを検索、例: Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Steam で検索中 …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "5つ目のステータスを自分で描こう。"
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "このユーザーは停止されています"
+
+msgid "Banner ändern"
+msgstr "バナーを変更"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "クリップボードから貼り付け"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  あなたが付けた名前: „"
+
+msgid "“ genannt"
+msgstr "“"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "友達申請を送る"
+
+msgid "Anrufen"
+msgstr "通話"
+
+msgid "Profil bearbeiten"
+msgstr "プロフィールを編集"
+
+msgid "Mitglied seit"
+msgstr "登録日"
+
+msgid "Befreundet seit"
+msgstr "友達になった日"
+
+msgid "Verknüpfungen"
+msgstr "連携"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "メモ (あなただけに表示)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "クリックしてメモを書く"
+
+msgid "Aktivität"
+msgstr "アクティビティ"
+
+msgid "Gemeinsame Freunde"
+msgstr "共通の友達"
+
+msgid "Gemeinsame Freunde ("
+msgstr "共通の友達 ("
+
+msgid "Gemeinsame Server ("
+msgstr "共通のサーバー ("
+
+msgid "Dein Board ist noch leer"
+msgstr "ボードはまだ空です"
+
+msgid "Noch nichts auf dem Board"
+msgstr "ボードにはまだ何もありません"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "プロフィールの「ボード」で、一番好きなゲームと今遊んでいるゲームを追加できます。"
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " はまだゲームを追加していません。"
+
+msgid "Lieblingsspiel"
+msgstr "一番好きなゲーム"
+
+msgid "Lieblingsspiel von "
+msgstr "一番好きなゲーム: "
+
+msgid "Spiele in Rotation"
+msgstr "ローテーション中のゲーム"
+
+msgid "Spiele, die ich mag"
+msgstr "好きなゲーム"
+
+msgid "Gerade"
+msgstr "現在"
+
+msgid "Zuletzt"
+msgstr "最近"
+
+msgid "Hörte "
+msgstr "再生: "
+
+msgid "Spielte "
+msgstr "プレイ: "
+
+msgid "Gerade keine Aktivität"
+msgstr "今はアクティビティがありません"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "ゲームや音楽を楽しむと、ここに表示されます。表示する内容は「アクティビティ」で設定できます。"
+
+msgid "Wenn "
+msgstr "ここでは "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " のゲームや音楽が表示されます。"
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "共通の友達はいません"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "2人が共に知っている友達はまだいません。"
+
+msgid "Keine gemeinsamen Server"
+msgstr "共通のサーバーはありません"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "まだ同じサーバーに参加していません。"
+
+msgid "Direktnachrichten"
+msgstr "ダイレクトメッセージ"
+
+msgid "Server entdecken"
+msgstr "サーバーを見つける"
+
+msgid "Leute einladen"
+msgstr "招待する"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "ミュートしたチャンネルを表示"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "ミュートしたチャンネルを隠す"
+
+msgid "Servereinstellungen"
+msgstr "サーバー設定"
+
+msgid "Server verlassen"
+msgstr "サーバーを退出"
+
+msgid "Server-ID kopieren"
+msgstr "サーバー ID をコピー"
+
+msgid "VERWARNUNG"
+msgstr "警告"
+
+msgid "RANG"
+msgstr "ランク"
+
+msgid "NEUER RANG"
+msgstr "新しいランク"
+
+msgid "SPERRE"
+msgstr "停止"
+
+msgid "ABZEICHEN"
+msgstr "バッジ"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "SUBNET チームからのメッセージ"
+
+msgid "Das ist alles für dich"
+msgstr "これ全部あなたのもの"
+
+msgid "Das ist für dich"
+msgstr "これはあなたのもの"
+
+msgid "Verstanden"
+msgstr "了解"
+
+msgid "Danke!"
+msgstr "ありがとう！"
+
+msgid "Gehört dir!"
+msgstr "あなたのもの！"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "コインで削ろう"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "SUBNET クーポン"
+
+msgid "Hier rubbeln"
+msgstr "ここを削る"
+
+msgid "Einsacken"
+msgstr "もらう"
+
+msgid "Später"
+msgstr "あとで"
+
+msgid "Das ist für dich!"
+msgstr "あなたへの贈り物！"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "ギフトが届きました"
+
+msgid "Aufmachen"
+msgstr "開ける"
+
+msgid "Super!"
+msgstr "すごい！"
+
+msgid "Willkommen im Team, als "
+msgstr "チームへようこそ。役割: "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "SUBNET チームはあなたを迎えたいと思っています。SUBNET を安全で親しみやすい場所に保つ手助けをして、ツールと専用バッジを受け取れます。"
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "チームに入るには、いくつか本当の情報が必要です。見られるのは SUBNET チームだけです。"
+
+msgid "Vor- und Nachname"
+msgstr "氏名"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "生年月日、例: 14.03.2004"
+
+msgid "Wohnort und Land"
+msgstr "市区町村と国"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "チームに入りたい理由 (任意)"
+
+msgid "Ins Team"
+msgstr "チームに参加"
+
+msgid "KONTO GESPERRT"
+msgstr "アカウント停止"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "アカウントは永久に停止されました"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "アカウントは一時的に停止されました"
+
+msgid "Bis "
+msgstr "期限 "
+
+msgid "Grund"
+msgstr "理由"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "チームは理由を記載していません。"
+
+msgid "Was das heißt"
+msgstr "どういうこと？"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "ログインと閲覧は引き続きできます"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "メッセージ、リアクション、通話はできません"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "プロフィール、サーバー、設定はそのまま残ります"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "ほかの人にはハンマーのマークが見えます"
+
+msgid "Konto: "
+msgstr "アカウント: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  SUBNET ID "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "申し立てはチームに届いています"
+
+msgid "Entbannungsantrag"
+msgstr "停止解除の申し立て"
+
+msgid "Antrag schreiben"
+msgstr "申し立てを書く"
+
+msgid "Das Team prüft ihn"
+msgstr "チームが確認"
+
+msgid "Du bekommst eine Antwort"
+msgstr "返事が届く"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "何があったのか、なぜ戻りたいのかを教えてください。"
+
+msgid "noch "
+msgstr "残り "
+
+msgid " Zeichen"
+msgstr " 文字"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "チームが読んで返事をします。ほかに必要なことはありません。"
+
+msgid "Vorschau schließen"
+msgstr "プレビューを閉じる"
+
+msgid "Abmelden"
+msgstr "ログアウト"
+
+msgid "Antrag senden"
+msgstr "申し立てを送る"
+
+msgid "Bearbeiten"
+msgstr "編集"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (SUBNET チームにより固定)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (360日に1回変更可能)"
+
+msgid "Wieder änderbar in"
+msgstr "次に変更できるまで:"
+
+msgid "Noch keine angegeben"
+msgstr "まだ登録されていません"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "まだ登録されていません。追加してください"
+
+msgid "Hinzufügen"
+msgstr "追加"
+
+msgid "Kontostatus"
+msgstr "アカウントの状態"
+
+msgid "Dein Konto ist"
+msgstr "アカウントの状態:"
+
+msgid "Danke, dass du die "
+msgstr "守ってくれてありがとう: "
+
+msgid "Nutzungsbedingungen"
+msgstr "利用規約"
+
+msgid " und "
+msgstr " と "
+
+msgid " von SUBNET einhältst."
+msgstr " (SUBNET)。"
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "すべての警告はここで確認できます。"
+
+msgid "Du bist stummgeschaltet "
+msgstr "発言禁止の期限: "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " 。それまではメッセージを送れません。"
+
+msgid "Verwarnung vom "
+msgstr "警告の日付: "
+
+msgid ", schwer"
+msgstr "、重大"
+
+msgid "Passwort & Sicherheit"
+msgstr "パスワードとセキュリティ"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Argon2id で保護されています。変更には現在のパスワードが必要です。"
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "2段階ログイン"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "ログイン時に、SUBNET は認証アプリのコードも求めます。"
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Google Authenticator、Aegis、1Password などのアプリの2つ目のコードで、アカウントを保護しましょう。"
+
+msgid "Verbunden"
+msgstr "接続済み"
+
+msgid "Noch nicht verbunden"
+msgstr "まだ接続されていません"
+
+msgid "Trennen"
+msgstr "接続を解除"
+
+msgid "Verbinden"
+msgstr "接続する"
+
+msgid "Wo deine Daten liegen"
+msgstr "データの保存場所"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "この PC です。チャットは暗号化して SUBNET サーバーにも保存されるので、ログインすればどの PC でも使えます。その鍵はあなたのパスワードで守られています。"
+
+msgid "Konto entfernen"
+msgstr "アカウントを外す"
+
+msgid "Konto löschen"
+msgstr "アカウントを削除"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "アカウント、サーバー、すべてのメッセージをこのデバイスから削除します。"
+
+msgid "Alle Abzeichen"
+msgstr "すべてのバッジ"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "バッジにカーソルを合わせると、入手方法が表示されます。レベルのあるバッジでは、進み具合と次のレベルの時期も分かります。"
+
+msgid "Freigeschaltet"
+msgstr "獲得済み"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "未獲得"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "このバッジを持っている人はまだいません"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1人がこのバッジを持っています"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " 人がこのバッジを持っています"
+
+msgid "Vergeben an"
+msgstr "付与日:"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "このバッジはプロフィールに表示されます。"
+
+msgid "Noch keine Stufe"
+msgstr "まだレベルがありません"
+
+msgid "Dein Fortschritt"
+msgstr "進み具合"
+
+msgid "Alle Stufen"
+msgstr "すべてのレベル"
+
+msgid "nach "
+msgstr "必要な期間: "
+
+msgid "Auf deinem Profil"
+msgstr "プロフィールでの表示"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "あなたのバッジは全員にこう見えます。ドラッグで並べ替え、目のアイコンで非表示にできます。並べ替えない場合は、SUBNET がチームとパートナーを先に、そのあと色順に並べます。"
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "SUBNET の順番を使う"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "チームのバッジは、SUBNET チームからコードで届きます。コードの形式: XXXX-XXXX-XXXX-XXXX。ハイフンは省略できます。"
+
+msgid "Link-Schutz"
+msgstr "リンク保護"
+
+msgid "Phishing-Links erkennen"
+msgstr "フィッシングリンクを検出"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "メッセージ内のすべてのリンクをデバイス上で確認します。偽のブランドドメイン、隠されたリンク先、Punycode、釣り文句が対象です。怪しいリンクは開く前に確認します。"
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "試しにリンクを貼り付け、例: steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "問題なさそうです"
+
+msgid "Vorsicht"
+msgstr "注意"
+
+msgid "Gefährlich"
+msgstr "危険"
+
+msgid "Spamfilter"
+msgstr "スパムフィルター"
+
+msgid "Alle Nachrichten filtern"
+msgstr "すべてのメッセージをフィルター"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "友達からのメッセージも確認します。"
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "知らない人のメッセージをフィルター"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "おすすめです。友達のメッセージはそのまま届きます。"
+
+msgid "Nichts filtern"
+msgstr "フィルターしない"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "すべて確認なしで届きます。"
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "サーバーメンバーからのダイレクトメッセージ"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "同じサーバーにいる人があなたにメッセージを送れます。"
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "友達でない人からのメッセージは、まずリクエストに入ります。"
+
+msgid "Freundschaftsanfragen von"
+msgstr "友達申請を受け取る相手"
+
+msgid "Jedem"
+msgstr "全員"
+
+msgid "Freunden von Freunden"
+msgstr "友達の友達"
+
+msgid "Servermitgliedern"
+msgstr "サーバーメンバー"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "今マイクがミュートされています。テストはできますが、通話では誰にも聞こえません。"
+
+msgid "Stumm aufheben"
+msgstr "マイクをオンにする"
+
+msgid "Geräte"
+msgstr "デバイス"
+
+msgid "Eingabegerät"
+msgstr "入力デバイス"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "通話とボイスチャンネルで使うマイク。"
+
+msgid "Ausgabegerät"
+msgstr "出力デバイス"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "ヘッドホンまたはスピーカー。"
+
+msgid "Testen"
+msgstr "テスト"
+
+msgid "Eingangslautstärke"
+msgstr "入力音量"
+
+msgid "Ausgangslautstärke"
+msgstr "出力音量"
+
+msgid "Mikrofontest"
+msgstr "マイクテスト"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "何か話してみてください。上は処理前のマイク、下はほかの人に聞こえる音です。「自分の声を聞く」で自分の声を確認できます。録音や送信は一切されません。"
+
+msgid "Mikrofon roh"
+msgstr "処理前のマイク"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "ノイズ抑制後"
+
+msgid "Stimme erkannt"
+msgstr "声を検出しました"
+
+msgid "Test beenden"
+msgstr "テストを終了"
+
+msgid "Test starten"
+msgstr "テストを開始"
+
+msgid "Mithören beenden"
+msgstr "自分の声を聞くのをやめる"
+
+msgid "Mithören"
+msgstr "自分の声を聞く"
+
+msgid "Rauschunterdrückung"
+msgstr "ノイズ抑制"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "ニューラルネットワークが、ファン、キーボード、街の騒音、反響からあなたの声を分けます。すべてあなたの PC 上で動きます。"
+
+msgid "Stark"
+msgstr "強力"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "さらに厳しいボイスゲートを加えます。ほぼあなたの声だけが通ります。"
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "自然な音質。小さな声でもゲートが開きます。"
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "マイクの音をそのまま。音楽に向いています。"
+
+msgid "Eingabeempfindlichkeit"
+msgstr "入力感度"
+
+msgid "Automatisch einstellen"
+msgstr "自動で調整"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "話しているかどうかを SUBNET が判断します。"
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "線より左の音は無音になります。テストの白い線がしきい値です。"
+
+msgid "Automatische Lautstärke"
+msgstr "自動音量調整"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "小さな声を大きく、大きな声を抑えて、いつも同じように聞こえるようにします。"
+
+msgid "Kamera"
+msgstr "カメラ"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "カメラを選んで、映りを確認しましょう。ボイスチャンネルでは、左下のカメラボタンでオンにできます。"
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "カメラが見つかりません。接続してもう一度確認してください。"
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET はこのカメラを使います。"
+
+msgid "Kamera startet …"
+msgstr "カメラを起動中 …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "カメラが動くと、ここに自分が映ります。"
+
+msgid "Kamera testen"
+msgstr "カメラをテスト"
+
+msgid "Töne"
+msgstr "サウンド"
+
+msgid "Lautstärke der Töne"
+msgstr "サウンドの音量"
+
+msgid "Nachrichten-Ton"
+msgstr "メッセージ音"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "メッセージが届くと鳴ります。「取り込み中」のときは鳴りません。"
+
+msgid "Bedien-Töne"
+msgstr "操作音"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "マイクやスピーカーのミュートと解除。"
+
+msgid "Start-Klang"
+msgstr "起動音"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "SUBNET を開いたときやログインしたときの短い音。"
+
+msgid "Anhören"
+msgstr "試聴"
+
+msgid "Neue Nachricht"
+msgstr "新しいメッセージ"
+
+msgid "Stumm aus"
+msgstr "マイクのミュート解除"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "検索とジャンプ"
+
+msgid "Pfeil hoch"
+msgstr "上矢印"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "自分の最後のメッセージを編集"
+
+msgid "Fenster schließen"
+msgstr "ウィンドウを閉じる"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · データはローカル、すべて暗号化。"
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "新しいバージョンは GitHub でプレリリースとして公開されます。"
+
+msgid "Versionen ansehen"
+msgstr "リリースを見る"
+
+msgid "Lizenz"
+msgstr "ライセンス"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET はプロプライエタリソフトウェアです。すべての権利は TentixTV に帰属します。"
+
+msgid "Deine Daten"
+msgstr "あなたのデータ"
+
+msgid "Liegen "
+msgstr "保存先: "
+
+msgid "auf diesem Mac"
+msgstr "この Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "この Linux パソコン"
+
+msgid "auf diesem PC"
+msgstr "この PC"
+
+msgid " unter "
+msgstr " 、場所: "
+
+msgid "Im Finder zeigen"
+msgstr "Finder で表示"
+
+msgid "Ordner öffnen"
+msgstr "フォルダーを開く"
+
+msgid "Im Explorer zeigen"
+msgstr "エクスプローラーで表示"
+
+msgid "Gebaut von T3x"
+msgstr "制作: T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "SUBNET のアイデア、デザイン、開発。"
+
+msgid "Anzeigename ändern"
+msgstr "表示名を変更"
+
+msgid "Benutzername ändern"
+msgstr "ユーザー名を変更"
+
+msgid "Neuer Benutzername"
+msgstr "新しいユーザー名"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "ユーザー名は360日に1回だけ変更できます。変更後、友達は新しい名前であなたを見つけられます。"
+
+msgid "Kontaktdaten"
+msgstr "連絡先"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "どちらも必須です。ほかの人にメールや電話番号は見えません。"
+
+msgid "Passwort ändern"
+msgstr "パスワードを変更"
+
+msgid "Aktuelles Passwort"
+msgstr "現在のパスワード"
+
+msgid "Neues Passwort bestätigen"
+msgstr "新しいパスワードの確認"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "2段階認証を接続しました"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "2段階認証を接続"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "このバックアップコードを大切に保管してください。アプリが使えないとき、それぞれ1回ずつ使えます。表示されるのは今だけです。"
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "認証アプリでコードを読み取り、表示された6桁の数字を入力してください。"
+
+msgid "Schlüssel kopiert."
+msgstr "キーをコピーしました。"
+
+msgid "Wird vorbereitet …"
+msgstr "準備中 …"
+
+msgid "Alle kopieren"
+msgstr "すべてコピー"
+
+msgid "Ersatzcodes kopiert."
+msgstr "バックアップコードをコピーしました。"
+
+msgid "Hab ich gesichert"
+msgstr "保存しました"
+
+msgid "Zwei-Faktor trennen"
+msgstr "2段階認証を解除"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "解除後は、パスワードだけでログインできます。"
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "アプリのコードまたはバックアップコード"
+
+msgid "Das löscht @"
+msgstr "削除するアカウント: @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " 個のサーバーと、このデバイスのすべてのメッセージが削除されます。元に戻せません。"
+
+msgid "Passwort zur Bestätigung"
+msgstr "確認のためのパスワード"
+
+msgid "Endgültig löschen"
+msgstr "完全に削除"
+
+msgid "Konto"
+msgstr "アカウント"
+
+msgid "Mein Konto"
+msgstr "マイアカウント"
+
+msgid "Verbindungen"
+msgstr "連携"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "プライバシーとセキュリティ"
+
+msgid "Freundschaftsanfragen"
+msgstr "友達申請"
+
+msgid "Zahlungen"
+msgstr "支払い"
+
+msgid "Abonnements"
+msgstr "サブスクリプション"
+
+msgid "Wallet & Guthaben"
+msgstr "ウォレットと残高"
+
+msgid "Aufladen"
+msgstr "チャージ"
+
+msgid "Geschenkinventar"
+msgstr "ギフトのインベントリ"
+
+msgid "Darstellung"
+msgstr "外観"
+
+msgid "Barrierefreiheit"
+msgstr "アクセシビリティ"
+
+msgid "Sprache & Zeit"
+msgstr "言語と時刻"
+
+msgid "Sprache & Video"
+msgstr "音声とビデオ"
+
+msgid "Empfindlichkeit"
+msgstr "感度"
+
+msgid "Töne & Hinweise"
+msgstr "サウンドと通知"
+
+msgid "Tastenkürzel"
+msgstr "キーボードショートカット"
+
+msgid "Erweitert"
+msgstr "詳細設定"
+
+msgid "Regeln & Rechtliches"
+msgstr "ルールと法的情報"
+
+msgid "Richtlinien"
+msgstr "ルール"
+
+msgid "Über SUBNET"
+msgstr "SUBNET について"
+
+msgid "Suche"
+msgstr "検索"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "このセクションには SUBNET サーバーへの接続とチームランクが必要です。インターネットに接続してもう一度ログインすると読み込まれます。"
+
+msgid "Verdiene "
+msgstr "獲得: "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Shard がショップを待っています"
+
+msgid "Sammle deine ersten Shards"
+msgstr "最初の Shard を集めよう"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "ショップは SUBNET 1.0 で開店します。それまでは集めたり、チームメイトに贈ったり、報酬にしたりできます。"
+
+msgid "Shards einlösen"
+msgstr "Shard を使う"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "クエストを完了する"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "チームメイトにお礼をする"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "7日連続でログインする"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "クエストごとの Shard は、Fiber で1,6倍、Fiber Classic で1,2倍になります。"
+
+msgid "Insgesamt "
+msgstr "合計 "
+
+msgid " verdient  ·  "
+msgstr " 獲得  ·  "
+
+msgid " ausgegeben"
+msgstr " 使用"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "次のロールでサーバーを表示中:"
+
+msgid "Deaktivieren"
+msgstr "オフにする"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "まだ通話中です"
+
+msgid "Bleiben"
+msgstr "残る"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "会話を探す、または始める"
+
+msgid "Finde dein"
+msgstr "探す"
+
+msgid "Gruppe erstellen"
+msgstr "グループを作成"
+
+msgid "Spielt "
+msgstr "プレイ中: "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "友達ができると、ダイレクトメッセージがここに表示されます。"
+
+msgid "Einladung erstellen"
+msgstr "招待を作成"
+
+msgid " zu"
+msgstr " –"
+
+msgid "Spielt"
+msgstr "プレイ中:"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "あなたと友達になりたいそうです"
+
+msgid "Anfrage gesendet"
+msgstr "申請を送りました"
+
+msgid "Nicht mehr blockieren"
+msgstr "ブロックを解除"
+
+msgid "Beschäftigt"
+msgstr "多忙"
+
+msgid "Nicht stören"
+msgstr "取り込み中"
+
+msgid "  •  Testfreund"
+msgstr "  •  テスト用の友達"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "ここにはまだ何もありません。"
+
+msgid "Rolle"
+msgstr "ロール"
+
+msgid " Tag)"
+msgstr " 日)"
+
+msgid " Tage)"
+msgstr " 日)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "プロフィール全体を見る"
+
+msgid "Guthaben senden"
+msgstr "残高を送る"
+
+msgid "Fiber schenken"
+msgstr "Fiber を贈る"
+
+msgid "Guthaben an "
+msgstr "残高の送り先: "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "別の金額、例: 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "手数料 (4パーセント、最低1セント)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "1回の送金は最大1.000 €"
+
+msgid "Du zahlst insgesamt"
+msgstr "支払い合計"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "友達になって90日"
+
+msgid "Ihr seid seit "
+msgstr "友達の期間: "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "年齢確認済み、18歳以上"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "年齢確認はネットワークアップデートで追加されます。それまで送金はできません。"
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "送った残高は、あなたにとっても相手にとっても SUBNET 残高のままです。相手: "
+
+msgid "Freunde zu "
+msgstr "友達を招待: "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "参加した人が最初に入る場所: # "
+
+msgid "Nach Freunden suchen"
+msgstr "友達を検索"
+
+msgid "Eingeladen"
+msgstr "招待済み"
+
+msgid "Einladen"
+msgstr "招待"
+
+msgid "Niemand mit \""
+msgstr "見つかりません: \""
+
+msgid "\" gefunden."
+msgstr "\"。"
+
+msgid "Noch keine Freunde hier"
+msgstr "ここにはまだ友達がいません"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "SUBNET ID またはユーザー名で追加しましょう。下のリンクを送ることもできます。"
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "または友達に招待リンクを送る"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "リンクを開くか、「サーバーに参加」に貼り付けると、すぐに参加できます。# より後ろは、メッセージの鍵です。"
+
+msgid "Auf Profil zeigen"
+msgstr "プロフィールに表示"
+
+msgid "Warte auf den Browser …"
+msgstr "ブラウザーを待っています …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "準備中です"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET は有名なゲームと Spotify で再生中の曲を認識します。実行中のプログラム名をもとに、あなたの PC 上だけで行われます。"
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "今はゲームも音楽もありません。"
+
+msgid "Spiele anzeigen"
+msgstr "ゲームを表示"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "友達に、遊んでいるゲームと時間が見えます。"
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Spotify の音楽を表示"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Spotify の再生中、友達に曲とアーティストが見えます。ゲームも動いていると、横に +1 と表示されます。"
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "最近遊んだゲームと聴いた曲です。あなたのところだけに保存され、希望すればプロフィールの「アクティビティ」タブに表示されます。"
+
+msgid "Verlauf speichern"
+msgstr "履歴を保存"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "30秒以上のゲームと曲が履歴に残ります。"
+
+msgid "Im Profil zeigen"
+msgstr "プロフィールに表示"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "ほかの人が「アクティビティ」タブで履歴を見られます。"
+
+msgid "Noch nichts im Verlauf."
+msgstr "履歴はまだありません。"
+
+msgid "Verlauf löschen"
+msgstr "履歴を消去"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "アカウントを連携すると、ほかの場所のあなたをプロフィールで紹介できます。ログインはブラウザーでサービス側に直接行い、SUBNET が受け取るのはそこでの名前だけです。パスワードは受け取りません。"
+
+msgid "Freunde auswählen"
+msgstr "友達を選ぶ"
+
+msgid "Du kannst noch "
+msgstr "あと "
+
+msgid " weitere Person"
+msgstr " 人追加できます"
+
+msgid " weitere Personen"
+msgstr " 人追加できます"
+
+msgid " hinzufügen."
+msgstr " 。"
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "グループは満員です。定員は10人です。"
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "友達のユーザー名を入力"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "追加できる友達がまだいません。"
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "検索に合う人がいません。"
+
+msgid "Schon im Chat"
+msgstr "すでにチャットにいます"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " 人をグループに追加"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "グループに追加"
+
+msgid "Gruppennachricht erstellen"
+msgstr "グループメッセージを作成"
+
+msgid "in Ordnung"
+msgstr "良好"
+
+msgid "eingeschränkt"
+msgstr "制限あり"
+
+msgid "sehr eingeschränkt"
+msgstr "大きく制限"
+
+msgid "gefährdet"
+msgstr "危険な状態"
+
+msgid "Nachrichten von Fremden"
+msgstr "知らない人からのメッセージ"
+
+msgid "Eigener Status"
+msgstr "カスタムステータス"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "あなたは最高です。ギフトを楽しんで！"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink レベル1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink レベル2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink レベル3"
+
+msgid "Hallo"
+msgstr "こんにちは"
+
+msgid "Verliebt"
+msgstr "大好き"
+
+msgid "Traurig"
+msgstr "悲しい"
+
+msgid "Müde"
+msgstr "眠い"
+
+msgid "Daumen hoch"
+msgstr "いいね"
+
+msgid "Wütend"
+msgstr "怒り"
+
+msgid "Danke"
+msgstr "ありがとう"
+
+msgid "Nacht"
+msgstr "夜"
+
+msgid "Puls"
+msgstr "鼓動"
+
+msgid "Funkeln"
+msgstr "きらめき"
+
+msgid "Herz"
+msgstr "ハート"
+
+msgid "Katze"
+msgstr "猫"
+
+msgid "Lagerfeuer"
+msgstr "たき火"
+
+msgid "Finsternis"
+msgstr "日食"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "丸いステータスの点を自分で描こう。1フレームなら静止画、最大60フレームでアニメーションになります。"
+
+msgid "Stift (B)"
+msgstr "鉛筆 (B)"
+
+msgid "Radierer (E)"
+msgstr "消しゴム (E)"
+
+msgid "Füllen (G)"
+msgstr "塗りつぶし (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "色を取る (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "現在の色"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "前のフレームを薄く表示"
+
+msgid "Leeres Bild danach"
+msgstr "後ろに空のフレーム"
+
+msgid "Bild duplizieren"
+msgstr "フレームを複製"
+
+msgid "Nach links schieben"
+msgstr "左へ移動"
+
+msgid "Nach rechts schieben"
+msgstr "右へ移動"
+
+msgid "Bild löschen"
+msgstr "フレームを削除"
+
+msgid "Deine Status  "
+msgstr "あなたのステータス  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "現在のもので上書き"
+
+msgid "Vorheriges Bild"
+msgstr "前のフレーム"
+
+msgid "Nächstes Bild"
+msgstr "次のフレーム"
+
+msgid "Fester Punkt"
+msgstr "静止した点"
+
+msgid "Bild "
+msgstr "フレーム "
+
+msgid "Tempo: "
+msgstr "速度: "
+
+msgid " Bilder pro Sekunde"
+msgstr " フレーム/秒"
+
+msgid "Name deines Status"
+msgstr "ステータスの名前"
+
+msgid "z. B. Im Flow"
+msgstr "例: 集中モード"
+
+msgid "Hover-Bubble"
+msgstr "カーソルを合わせたときの吹き出し"
+
+msgid "Vorlagen"
+msgstr "テンプレート"
+
+msgid " / 60 Bilder"
+msgstr " / 60 フレーム"
+
+msgid "Speichern und tragen"
+msgstr "保存して設定"
+
+msgid "Mitternacht"
+msgstr "ミッドナイト"
+
+msgid "Code Dunkel"
+msgstr "ダークコード"
+
+msgid "Code Gedimmt"
+msgstr "ソフトコード"
+
+msgid "Zuckerwatte"
+msgstr "わたあめ"
+
+msgid "Erdbeermilch"
+msgstr "いちごミルク"
+
+msgid "Lavendel"
+msgstr "ラベンダー"
+
+msgid "Minze"
+msgstr "ミント"
+
+msgid "Pfirsich"
+msgstr "ピーチ"
+
+msgid "Code Hell"
+msgstr "ライトコード"
+
+msgid "Nicht angemeldet"
+msgstr "ログインしていません"
+
+msgid "SUBNET öffnen"
+msgstr "SUBNET を開く"
+
+msgid "Ton wieder an"
+msgstr "音声をオンに戻す"
+
+msgid "Suche nach Updates …"
+msgstr "アップデートを確認中 …"
+
+msgid "Nach Updates suchen"
+msgstr "アップデートを確認"
+
+msgid "Update fehlgeschlagen"
+msgstr "アップデートに失敗しました"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET を再起動しています"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET を更新しています"
+
+msgid "Trotzdem starten"
+msgstr "それでも起動"
+
+msgid "Emoji suchen"
+msgstr "絵文字を検索"
+
+msgid "Kein Emoji"
+msgstr "絵文字なし"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "マイクのミュートを解除 (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "マイクをミュート (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "入力オプション"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "音声をオンにする (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "音声をオフにする (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "出力オプション"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "設定 (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "出力音量"
+
+msgid "Pegel"
+msgstr "レベル"
+
+msgid "Spracheinstellungen"
+msgstr "音声設定"
+
+msgid "Eigenen Status zeichnen"
+msgstr "自分のステータスを描く"
+
+msgid "Konto wechseln"
+msgstr "アカウントを切り替え"
+
+msgid "Konten  ("
+msgstr "アカウント  ("
+
+msgid " von 2)"
+msgstr " / 2)"
+
+msgid "Zweitkonto"
+msgstr "サブアカウント"
+
+msgid "Hauptkonto"
+msgstr "メインアカウント"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  登録日 "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Fiber が戻るまでロック中"
+
+msgid "Keine Beschreibung"
+msgstr "説明なし"
+
+msgid "Konten verwalten"
+msgstr "アカウントを管理"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "音も通知もありません"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "ほかの人にはオフラインに見えます"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "自分で描いたステータス"
+
+msgid "Benutzernamen kopieren"
+msgstr "ユーザー名をコピー"
+
+msgid "6 Ziffern"
+msgstr "6桁の数字"
+
+msgid "Legendär"
+msgstr "レジェンダリー"
+
+msgid "Episch"
+msgstr "エピック"
+
+msgid "Mythisch"
+msgstr "ミシック"
+
+msgid "Erleuchtet"
+msgstr "悟り"
+
+msgid "Kosmisch"
+msgstr "コズミック"
+
+msgid "Besonders"
+msgstr "スペシャル"
+
+msgid "Visionär"
+msgstr "ビジョナリー"
+
+msgid "Selten"
+msgstr "レア"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "言語"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "履歴"
+
+msgctxt "song"
+msgid " von "
+msgstr " – "
+
+msgid "1-on-1-Raum"
+msgstr "1対1ルーム"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "同期中 …"
+
+msgid "Chats in deinem Konto"
+msgstr "アカウントのチャット"
+
+msgid "Ältere Chats öffnen"
+msgstr "古いチャットを開く"
+
+msgid "Deine Chats kommen mit"
+msgstr "チャットも一緒に移動"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "チャットの一部は、まだ以前のパスワードでロックされています。入力すると、それらも戻ってきます。"
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "チャットがアカウントに属するようになり、ログインすればどの PC でも使えます。暗号化はここで行い、鍵はあなたのパスワードで守られます。一度だけ入力してください。"
+
+msgid "Früheres Passwort"
+msgstr "以前のパスワード"
+
+msgid "Chats mitnehmen"
+msgstr "チャットを持っていく"
+
+msgid "Passwort eingeben"
+msgstr "パスワードを入力"
+
+msgid "Spoiler aufheben"
+msgstr "ネタバレを解除"
+
+msgid "Als Spoiler verdecken"
+msgstr "ネタバレとして隠す"
+
+msgid "Online"
+msgstr "オンライン"
+
+msgid "Offline"
+msgstr "オフライン"
+
+msgid "Server"
+msgstr "サーバー"
+
+msgid "Status"
+msgstr "ステータス"
+
+msgid "Start"
+msgstr "起動"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Region"
+msgstr "地域"
+
+msgid "Moderation"
+msgstr "モデレーション"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Niederländisch"
+msgstr "オランダ語"
+
+msgid "Hört {} zu"
+msgstr "再生中: {}"
+
+msgid "läuft seit {}"
+msgstr "{}経過"
+
+msgid "App"
+msgstr "アプリ"
+
+msgid "Team"
+msgstr "チーム"
+
+msgid "Auto"
+msgstr "自動"

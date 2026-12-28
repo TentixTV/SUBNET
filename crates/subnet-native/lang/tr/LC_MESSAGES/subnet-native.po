@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Kayıtlı"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  İkinci hesap"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Ana hesap"
+
+msgid "Angemeldet"
+msgstr "Oturum açık"
+
+msgid "Wechseln"
+msgstr "Değiştir"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Fiber olmadan kilitli"
+
+msgid "Konten"
+msgstr "Hesaplar"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Bu PC'de daha önce oturum açmış hesaplar arasında tek tıkla geçiş yap. Fiber ile ayrıca bakiyeni paylaşan ikinci bir hesabın olur."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Fiber süren doldu, bu yüzden ikinci hesap kilitli. Fiber'ı yeniden al ya da iki hesabı birleştir: sunucular, arkadaşlar, mesajlar ve envanter ana hesaba taşınır."
+
+msgid "Fiber holen"
+msgstr "Fiber al"
+
+msgid "Zusammenführen"
+msgstr "Birleştir"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "İkinci hesap ekle"
+
+msgid "Neues Zweitkonto"
+msgstr "Yeni ikinci hesap"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Kullanıcı adı (en az 3 karakter)"
+
+msgid "Anzeigename"
+msgstr "Görünen ad"
+
+msgid "Passwort"
+msgstr "Şifre"
+
+msgid "Abbrechen"
+msgstr "İptal"
+
+msgid "Wird erstellt …"
+msgstr "Oluşturuluyor …"
+
+msgid "Erstellen und wechseln"
+msgstr "Oluştur ve geç"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "Bir hesap yalnızca tek bir kişiye aittir. Hesap paylaşmak, devretmek ve kendine bakiye göndermek yasaktır."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Başka hesap ekle"
+
+msgid "Tage"
+msgstr "Gün"
+
+msgid "Minuten"
+msgstr "Dakika"
+
+msgid "Stunden"
+msgstr "Saat"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Ay"
+
+msgid "Gesperrt"
+msgstr "Engelli"
+
+msgid "Stumm"
+msgstr "Susturulmuş"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " uyarı"
+
+msgid "Kleiner Schwimmer"
+msgstr "Küçük yüzücü"
+
+msgid "1 Monat"
+msgstr "1 ay"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Bug Hunter efsanesi"
+
+msgid "Verifizierter Server"
+msgstr "Doğrulanmış sunucu"
+
+msgid "Partner-Server"
+msgstr "İş ortağı sunucusu"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Susturma: "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplink"
+
+msgid "SUBNET-ID"
+msgstr "SUBNET ID"
+
+msgid "E-Mail"
+msgstr "E-posta"
+
+msgid "Telefon"
+msgstr "Telefon"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Bakiye"
+
+msgid "Zahlungsarten"
+msgstr "Ödeme yöntemleri"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Profil"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Sonsuza dek"
+
+msgid "7 Tage"
+msgstr "7 gün"
+
+msgid "30 Tage"
+msgstr "30 gün"
+
+msgid "90 Tage"
+msgstr "90 gün"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Sustur"
+
+msgid "1 Stunde"
+msgstr "1 saat"
+
+msgid "6 Stunden"
+msgstr "6 saat"
+
+msgid "24 Stunden"
+msgstr "24 saat"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Kalıcı"
+
+msgid "1 Tag"
+msgstr "1 gün"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Uyarılar"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Profil fotoğrafını kaldır"
+
+msgid "Banner entfernen"
+msgstr "Banner'ı kaldır"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Değiştir"
+
+msgid "Über mich"
+msgstr "Hakkımda"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Profil rengi"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "SUBNET bakiyesi"
+
+msgid "Vom SUBNET-Team"
+msgstr "SUBNET ekibinden"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Kaydet"
+
+msgid "Abzeichen"
+msgstr "Rozetler"
+
+msgid "Data Distributor Legende"
+msgstr "Data Distributor efsanesi"
+
+msgid "Data Distributor Ikone"
+msgstr "Data Distributor ikonu"
+
+msgid "Vergeben"
+msgstr "Ver"
+
+msgid "Entfernen"
+msgstr "Kaldır"
+
+msgid "3 Monate"
+msgstr "3 ay"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 ay"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Lifetime Uplink"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "Hepsi"
+
+msgid "Keine"
+msgstr "Yok"
+
+msgid " vergeben"
+msgstr " verildi"
+
+msgid "Anzahl"
+msgstr "Adet"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Kopyala"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Rütbe"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Fikirler"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " fikir kabul edildi"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Kullanıcı adı"
+
+msgid "Umbenennen"
+msgstr "Yeniden adlandır"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "İki adımlı doğrulama"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "Yeni şifre"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "ID'yi kopyala"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "Tüm hesaplar"
+
+msgid "Nutzer prüfen"
+msgstr "Kullanıcıları incele"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Yükleniyor …"
+
+msgid "Aktualisieren"
+msgstr "Yenile"
+
+msgid " Konto"
+msgstr " hesap"
+
+msgid " Konten"
+msgstr " hesap"
+
+msgid "Übersicht"
+msgstr "Önizleme"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Sayfa "
+
+msgid " von "
+msgstr " / "
+
+msgid "Noch keine Einträge."
+msgstr "Henüz bir şey yok."
+
+msgid "Konto anlegen"
+msgstr "Hesap oluştur"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Profil fotoğrafı seç"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Banner seç"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Doğrulandı"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Reddet"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "Sunucu ID'si"
+
+msgid "Suchen"
+msgstr "Ara"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Tamamlandı"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Fikir"
+
+msgid "Angenommen"
+msgstr "Kabul edildi"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Kabul et"
+
+msgid "Löschen"
+msgstr "Sil"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Geri bildirim ve hatalar"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Dosya ekle"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "SUBNET sunucusuna şu an ulaşılamıyor."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Onaylandı"
+
+msgid "Offen"
+msgstr "Açık"
+
+msgid "Geschenke verschicken"
+msgstr "Hediye gönder"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Otomatik"
+
+msgid " Monate"
+msgstr " ay"
+
+msgid "An"
+msgstr "Açık"
+
+msgid "Ein Konto"
+msgstr "Tek hesap"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Tür"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "İçerik"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Diğer"
+
+msgid "Bild"
+msgstr "Görsel"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Mesaj"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Dağıt"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Gönderiliyor …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Gönder"
+
+msgid "Vorschau"
+msgstr "Önizleme"
+
+msgid "Ohne Namen"
+msgstr "Adsız"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Paylaşılacak kodlar"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x kullanılabilir"
+
+msgid "Gültig"
+msgstr "Geçerli"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  bitiş: "
+
+msgid "Ausgeschaltet"
+msgstr "Devre dışı"
+
+msgid "Abgelaufen"
+msgstr "Süresi doldu"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " kullanıldı"
+
+msgid "Aus"
+msgstr "Kapalı"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Bildirimler"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Gelen kutusu"
+
+msgid "Für dich"
+msgstr "Senin için"
+
+msgid "Ungelesen"
+msgstr "Okunmamış"
+
+msgid "Erwähnungen"
+msgstr "Bahsetmeler"
+
+msgid "Keine Erwähnungen"
+msgstr "Bahsetme yok"
+
+msgid "Alles erledigt"
+msgstr "Hepsi okundu"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "Biri senden @ ile bahsederse buraya düşer."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Arkadaşlık istekleri, bahsetmeler ve SUBNET ekibinin mesajları buraya düşer."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Geliştirici araçları"
+
+msgid "Datenordner"
+msgstr "Veri klasörü"
+
+msgid "Intro abspielen"
+msgstr "İntroyu oynat"
+
+msgid "Ton testen"
+msgstr "Ses testi"
+
+msgid "Animationen ansehen"
+msgstr "Animasyonlara bak"
+
+msgid "Geschenke"
+msgstr "Hediyeler"
+
+msgid "Verwarnung"
+msgstr "Uyarı"
+
+msgid "Rubbellos"
+msgstr "Kazı kazan"
+
+msgid "Paket"
+msgstr "Paket"
+
+msgid "Team-Angebot"
+msgstr "Ekip teklifi"
+
+msgid "Bann"
+msgstr "Yasak"
+
+msgid "Einführungsfilm"
+msgstr "Tanıtım filmi"
+
+msgid "Rundgang"
+msgstr "Tur"
+
+msgid "Einstellungen"
+msgstr "Ayarlar"
+
+msgid "Status-Studio"
+msgstr "Durum stüdyosu"
+
+msgid "Entdecken"
+msgstr "Keşfet"
+
+msgid "Nachrichtenanfragen"
+msgstr "Mesaj istekleri"
+
+msgid "Fiber-Startseite"
+msgstr "Fiber sayfası"
+
+msgid "Finde deinen Teampartner"
+msgstr "Oyun arkadaşını bul"
+
+msgid "Freunde"
+msgstr "Arkadaşlar"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " hazır. Yeniden başlatmak için tıkla."
+
+msgid "Profil ansehen"
+msgstr "Profili gör"
+
+msgid "Nachricht schreiben"
+msgstr "Mesaj yaz"
+
+msgid "SUBNET-ID kopieren"
+msgstr "SUBNET ID'sini kopyala"
+
+msgid "Willkommen zurück"
+msgstr "Tekrar hoş geldin"
+
+msgid "Konto erstellen"
+msgstr "Hesap oluştur"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "SUBNET hesabınla giriş yap."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Hesabın SUBNET sunucusunda, şifren ise yalnızca güvenli bir özet olarak durur."
+
+msgid "Gespeicherte Konten"
+msgstr "Kayıtlı hesaplar"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "Ya da başka bir hesapla giriş yap:"
+
+msgid "z. B. nova"
+msgstr "ör. nova"
+
+msgid "So sehen dich andere"
+msgstr "Başkaları seni böyle görür"
+
+msgid "E-Mail-Adresse"
+msgstr "E-posta adresi"
+
+msgid "Telefonnummer"
+msgstr "Telefon numarası"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "en az 8 karakter"
+
+msgid "Passwort wiederholen"
+msgstr "Şifreyi tekrarla"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Doğrulama uygulamandaki kod"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 hane ya da yedek kod"
+
+msgid "Angemeldet bleiben"
+msgstr "Oturum açık kalsın"
+
+msgid "Einen Moment …"
+msgstr "Bir saniye …"
+
+msgid "Anmelden"
+msgstr "Giriş yap"
+
+msgid "Schon ein Konto?"
+msgstr "Zaten hesabın var mı?"
+
+msgid "Neu hier?"
+msgstr "Yeni misin?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Lütfen e-posta adresini gir."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Lütfen telefon numaranı gir."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Şifreler eşleşmiyor."
+
+msgid "Profilbild ändern"
+msgstr "Profil fotoğrafını değiştir"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Bir görsel yükle, son kullandıklarından birini al ya da bir GIF seç."
+
+msgid "Bild hochladen"
+msgstr "Görsel yükle"
+
+msgid "Zuletzt benutzt"
+msgstr "Son kullanılanlar"
+
+msgid "GIF als Profilbild"
+msgstr "Profil fotoğrafı olarak GIF"
+
+msgid "GIFs durchsuchen"
+msgstr "GIF'lere göz at"
+
+msgid "Vorschläge:"
+msgstr "Öneriler:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Yukarıda bir kelime ara ya da bir öneriye dokun."
+
+msgid "Wird übernommen …"
+msgstr "Uygulanıyor …"
+
+msgid "Abzeichen von "
+msgstr "Rozetler: "
+
+msgid " Abzeichen"
+msgstr " rozet"
+
+msgid ", fahr über eines für mehr."
+msgstr ", hakkında bilgi için birinin üzerine gel."
+
+msgid "Nur einmal vergeben"
+msgstr "Yalnızca bir kez verildi"
+
+msgid "Gehört"
+msgstr "Senin"
+
+msgid "SOFORT"
+msgstr "HEMEN"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  BAKİYE"
+
+msgid "GUTHABEN"
+msgstr "BAKİYE"
+
+msgid "Kontonummer"
+msgstr "Hesap numarası"
+
+msgid "Inhaber"
+msgstr "Hesap sahibi"
+
+msgid "Karte"
+msgstr "Kart"
+
+msgid "Bankkonto"
+msgstr "Banka hesabı"
+
+msgid "INHABER"
+msgstr "KART SAHİBİ"
+
+msgid "DEIN NAME"
+msgstr "ADIN SOYADIN"
+
+msgid "GÜLTIG BIS"
+msgstr "SON KULLANMA"
+
+msgid "MM/JJ"
+msgstr "AA/YY"
+
+msgid "Name auf der Karte"
+msgstr "Kart üzerindeki ad"
+
+msgid "Max Mustermann"
+msgstr "Ayşe Yılmaz"
+
+msgid "Kartennummer"
+msgstr "Kart numarası"
+
+msgid "Gültig bis"
+msgstr "Son kullanma"
+
+msgid "Prüfnummer"
+msgstr "Güvenlik kodu"
+
+msgid "4 Ziffern"
+msgstr "4 hane"
+
+msgid "3 Ziffern"
+msgstr "3 hane"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "PayPal hesabının e-postası"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "İlk ödemede PayPal'da oturum açarsın. SUBNET, PayPal şifreni asla görmez."
+
+msgid "Kontoinhaber"
+msgstr "Hesap sahibi"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "Güvenlik kodu yalnızca kontrol edilir, asla kaydedilmez."
+
+msgid "Code einlösen"
+msgstr "Kod kullan"
+
+msgid "Zu Fiber"
+msgstr "Fiber'a git"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Bakiyenle Fiber ve Uplink ödersin. Bakiyeyi hediye kodlarıyla ya da yükleme yaparak alırsın. Kartın üzerindeki numara SUBNET ID'ndir."
+
+msgid "An Freunde senden"
+msgstr "Arkadaşlara gönderme"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "Bakiyeni, örneğin görevlerden kazandığını, arkadaşlarına aktarabilirsin. Doğrudan sohbette sağ üstteki cüzdan ikonuyla gönderirsin."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Hesap onaylandı, 18 yaş ve üzeri"
+
+msgid "Bestätigt."
+msgstr "Onaylandı."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "Sen ve arkadaşın, yaş doğrulamasıyla reşit olduğunuzu kanıtlamalısınız."
+
+msgid "Bestätigen"
+msgstr "Onayla"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "Yaş doğrulaması ağ güncellemesiyle geliyor."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Üç aydır arkadaş"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Her arkadaş için ayrı geçerlidir. Yeterince uzun süredir arkadaş olup olmadığınızı sohbette görürsün."
+
+msgid "Keine Auszahlung"
+msgstr "Para çekme yok"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "Bakiye, SUBNET bakiyesi olarak kalır. Gönderildikten sonra bile banka hesabına ya da nakit olarak çekilemez."
+
+msgid "Nicht an dich selbst"
+msgstr "Kendine değil"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "Kendi ikinci hesaplarına göndermek ve hesap paylaşmak yasaktır. Ayrıntılar cüzdan koşullarında."
+
+msgid "Guthaben aufladen"
+msgstr "Bakiye yükle"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "Ödemeyi aşağıda eklediğin sağlayıcıda yaparsın. SUBNET kart numarası görmez."
+
+msgid "Weiter zur Zahlung"
+msgstr "Ödemeye devam et"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Önce bir ödeme yöntemi ekle."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Kart, PayPal ya da banka hesabı. Yalnızca tür, sahip, son dört hane ve son kullanma tarihi kaydedilir. Satın alma henüz mümkün değil, ödemelerin başlamasıyla gelecek."
+
+msgid "Standard"
+msgstr "Varsayılan"
+
+msgid "Als Standard"
+msgstr "Varsayılan"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "Kayıtlı ödeme yöntemi yok."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Ödeme yöntemi ekle"
+
+msgid "Transaktionen"
+msgstr "İşlemler"
+
+msgid "Noch keine Buchungen."
+msgstr "Henüz işlem yok."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Bakiye, Fiber, Uplink ya da mağaza ürünleri için hediye kodları. Bazı kodlar yalnızca şu SUBNET ID'n için geçerlidir: "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", diğerlerini herkes kullanabilir."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "Bir kodun mu var?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 karakter, XXXX-XXXX-XXXX-XXXX gibi."
+
+msgid "Einlösen"
+msgstr "Kullan"
+
+msgid "Deine Geschenke"
+msgstr "Hediyelerin"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "SUBNET ekibinin sana hediyeleri: SUBNET, oyunlar ve mağazalar için kodlar. Başka markaların kodları ancak sen açınca görünür."
+
+msgid "Wird geladen …"
+msgstr "Yükleniyor …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "SUBNET sunucusuna şu an ulaşılamıyor. Hediyelerin güvende, daha sonra burada görünecek."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "Henüz hediye yok. Biri sana bir şey gönderirse burada durur."
+
+msgid "Nur Fiber"
+msgstr "Yalnızca Fiber"
+
+msgid "Auf deiner Wunschliste"
+msgstr "İstek listende"
+
+msgid "Bald im Shop"
+msgstr "Yakında mağazada"
+
+msgid "Gehört dir"
+msgstr "Senin"
+
+msgid "Kaufen"
+msgstr "Satın al"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Profilin için çerçeveler, efektler ve ad renkleri. Hepsi yalnızca görsel, hiçbiri avantaj sağlamaz."
+
+msgid "Guthaben: "
+msgstr "Bakiye: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Fiber indirimi etkin: yüzde 20"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "Fiber ile yüzde 20 daha ucuz"
+
+msgid "Profilrahmen"
+msgstr "Profil çerçeveleri"
+
+msgid "Profileffekte"
+msgstr "Profil efektleri"
+
+msgid "Namensfarben"
+msgstr "Ad renkleri"
+
+msgid "Pakete"
+msgstr "Paketler"
+
+msgid "Aufgaben"
+msgstr "Görevler"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "Profilinle ilgili küçük görevler. Her biri envanterine bir ödül getirir."
+
+msgid "Offen und erledigt"
+msgstr "Süren ve tamamlanan"
+
+msgid "  Belohnung: "
+msgstr "  Ödül: "
+
+msgid "Abgeholt"
+msgstr "Alındı"
+
+msgid "Abholen"
+msgstr "Al"
+
+msgid "im Monat"
+msgstr "aylık"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Hareketli profil fotoğrafları ve banner'lar"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Efektli ad stilleri"
+
+msgid "Mehr eigene Emojis"
+msgstr "Daha fazla özel emoji"
+
+msgid "Ein Zweitkonto"
+msgstr "İkinci bir hesap"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Profilinde banner ışığı"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "Her ay büyüyen rozet"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "Seninle büyüyen Classic rozeti"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "SUBNET'i küçük bir ücretle desteklersin"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "İstediğin zaman Fiber'a geçebilirsin"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "13 seviyeli Uplink rozetin"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Her ay bir sonraki seviye gelir"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Bağlanacak Uplink'ler yakında geliyor"
+
+msgid "Für immer aktiv"
+msgstr "Sonsuza dek etkin"
+
+msgid "Aktiv"
+msgstr "Etkin"
+
+msgid "Nicht aktiv"
+msgstr "Etkin değil"
+
+msgid "Läuft nie ab"
+msgstr "Süresi hiç dolmaz"
+
+msgid "Läuft bis "
+msgstr "Bitiş: "
+
+msgid "Noch nicht dabei"
+msgstr "Henüz dahil değil"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "Bakiyeyle ödersen hiçbir şey kendiliğinden yenilenmez."
+
+msgid "1 Monat gesammelt"
+msgstr "1 ay birikti"
+
+msgid " Monate gesammelt"
+msgstr " ay birikti"
+
+msgid "Um 1 Monat verlängern"
+msgstr "1 ay daha uzat"
+
+msgid "Mit Guthaben holen"
+msgstr "Bakiyeyle al"
+
+msgid "Deine Abonnements"
+msgstr "Aboneliklerin"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "SUBNET'i desteklediğin için teşekkürler. Pippa çok mutlu."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "Henüz abonelik yok. Fiber ile daha fazla özel emoji, ikinci bir hesap ve seninle büyüyen bir rozet alırsın."
+
+msgid " Mon."
+msgstr " ay"
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "aylık ya da yılda 79,90 €"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "Abonelik Uplink rozetini büyütür. Sunuculara bağlanacak Uplink'ler yakında geliyor."
+
+msgid "im Monat pro Uplink"
+msgstr "aylık, Uplink başına"
+
+msgid "Verwalten"
+msgstr "Yönet"
+
+msgid "Kündigen"
+msgstr "İptal et"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Bir abonelik yalnızca ödediğin sürece devam eder. Bakiyede otomatik yenileme yoktur."
+
+msgid "Bedingungen"
+msgstr "Koşullar"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Abonelik koşulları, cayma hakkı ve fiyatlar."
+
+msgid "Ansehen"
+msgstr "Göster"
+
+msgid "Stand "
+msgstr "Tarih: "
+
+msgid " Abschnitte"
+msgstr " bölüm"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Taslak, hukuki inceleme sürüyor"
+
+msgid "Sei respektvoll"
+msgstr "Saygılı ol"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Tartışmak serbest, kişisel saldırı değil. Hakaret, nefret ve ayrımcılık yok."
+
+msgid "Keine Belästigung"
+msgstr "Taciz yok"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "Kimseyi tehdit etme, rahatsız etme ya da takip etme, başka hesap ve sunucularla da."
+
+msgid "Privates bleibt privat"
+msgstr "Özel olan özel kalır"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "Başkalarının adresini, numarasını, fotoğrafını ya da sohbetini izinsiz paylaşma. Kendini başkası gibi gösterme."
+
+msgid "Nichts Illegales"
+msgstr "Yasa dışı hiçbir şey yok"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "Yasak ya da tehlikeli içerik yok. Çocuklarla ilgili cinsel içerikler yetkililere bildirilir."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "Spam ve dolandırıcılık yok"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "Kimlik avı, sahte çekiliş ve zararlı yazılım yok. SUBNET ekibi asla şifreni sormaz."
+
+msgid "Eigenes teilen"
+msgstr "Kendine ait olanı paylaş"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Yalnızca paylaşma hakkın olan şeyleri paylaş ve başkasının işini kendininmiş gibi gösterme."
+
+msgid "Spiel fair"
+msgstr "Dürüst oyna"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "Bot yok, hata istismarı yok, hesap ya da kod ticareti yok. Hataları bildir ve Bug Hunter ol."
+
+msgid "Server fair führen"
+msgstr "Sunucunu adil yönet"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Sunucu yöneten, ortamın iyi olmasına dikkat eder. Kendi kuralların bizimkileri tamamlayabilir, zayıflatamaz."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "Herkesin kendini iyi hissettiği bir yer"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Burada nelere dikkat ettiğimizi, ihlalde ne olduğunu ve ilgili belgeleri okuyabilirsin."
+
+msgid "8 Regeln"
+msgstr "8 kural"
+
+msgid "5 Stufen Kontostatus"
+msgstr "Hesap durumunda 5 seviye"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "Okunacak tüm belgeler"
+
+msgid "Community-Richtlinien"
+msgstr "Topluluk kuralları"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "SUBNET'in her yerinde geçerlidir: sunucular, kanallar, doğrudan mesajlar, profiller ve adlar."
+
+msgid "Was bei Verstößen passiert"
+msgstr "İhlalde ne olur"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "Her hesabın beş seviyeli bir durumu vardır. Uyarılar düşürür, geri alınan uyarılar yükseltir. Seninkini Hesabım bölümünde görürsün."
+
+msgid "Alles in Ordnung"
+msgstr "Her şey yolunda"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "Uyarı yok. Olması gereken bu."
+
+msgid "Eingeschränkt"
+msgstr "Sınırlı"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "Hafif bir uyarı. Daha dikkatli olman için bir hatırlatma."
+
+msgid "Sehr eingeschränkt"
+msgstr "Çok sınırlı"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Birden fazla uyarı ya da ağır bir uyarı. Ekip seni susturabilir."
+
+msgid "Gefährdet"
+msgstr "Tehlikede"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "Bir ihlal daha olursa hesap engellenebilir."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "Hesap artık giriş yapamaz. Ağır ihlallerde hemen de olabilir."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "Nedenini her zaman söyleriz. Bir sorunu mesaja sağ tıklayarak bildir, biri tehlikedeyse hemen 112'yi ara."
+
+msgid "Dokumente"
+msgstr "Belgeler"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "Okunacak tam metinler. Bir belgeye tıkla, aşağıda açılır."
+
+msgid "Bald"
+msgstr "Yakında"
+
+msgid "Kommt bald"
+msgstr "Yakında geliyor"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "Bu belge hâlâ hazırlanıyor ve sonraki güncellemelerden biriyle gelecek."
+
+msgid "Du"
+msgstr "Sen"
+
+msgid "Klingelt bei "
+msgstr "Arayan: "
+
+msgid "Verbinde …"
+msgstr "Bağlanıyor …"
+
+msgid "Videoanruf …"
+msgstr "Görüntülü arama …"
+
+msgid "Ruft dich an …"
+msgstr "Seni arıyor …"
+
+msgid "Im Anruf mit "
+msgstr "Görüşmede: "
+
+msgid "Ruft "
+msgstr "Aranıyor: "
+
+msgid "Sticker"
+msgstr "Çıkartmalar"
+
+msgid "Favoriten"
+msgstr "Favoriler"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Tüm GIF'lere göz at"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "Henüz favori yok. Sohbette ya da aramada bir GIF'in üzerine gel ve kalbe dokun."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Aradığını yukarıya yaz."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "SUBNET çıkartma paketi, herkese ücretsiz"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Göndermek için bir çıkartmaya tıkla."
+
+msgid "Finde das passende Emoji"
+msgstr "Mükemmel emojiyi bul"
+
+msgid "Kein Emoji gefunden."
+msgstr "Emoji bulunamadı."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Bir emojiye sağ tıklarsan buraya kaydedilir."
+
+msgid "Favorit"
+msgstr "Favori"
+
+msgid "Favorisieren"
+msgstr "Favorilere ekle"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "Bir hediye gönderdin"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " sana bir hediye gönderdi"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "Açılmayı bekliyor."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Geri alındı. Bakiye yeniden senin."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Kullanıldı. İyi eğlenceler!"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "Bu hediye artık yok."
+
+msgid "Selbst einlösen"
+msgstr "Kendim kullanayım"
+
+msgid "Zurücknehmen"
+msgstr "Geri al"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " buraya bir mesaj sabitledi: "
+
+msgid "Chat"
+msgstr "sohbet"
+
+msgid "Kanal"
+msgstr "Kanal"
+
+msgid " angepinnt.  "
+msgstr " .  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "Tüm sabitlenen mesajları göster."
+
+msgid "(bearbeitet)"
+msgstr "(düzenlendi)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc iptal eder, Enter kaydeder"
+
+msgid "Sprachanruf starten"
+msgstr "Sesli arama başlat"
+
+msgid "Videoanruf starten"
+msgstr "Görüntülü arama başlat"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Sabitlenen mesajlar"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Gruba arkadaş ekle"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Sohbete arkadaş ekle"
+
+msgid " Mitglieder"
+msgstr " üye"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "Uçtan uca şifreli"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Yalnızca senin cihazında kayıtlı"
+
+msgid "Willkommen in #"
+msgstr "Hoş geldin: #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Gruba hoş geldin. Gruptakiler: "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". Buradaki kişi sayısı: "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr ". Yukarıdaki artıyla daha fazla arkadaş ekleyebilirsin."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "Doğrudan sohbetinizin başlangıcı: "
+
+msgid ". Ihr seid seit "
+msgstr ". Arkadaşlığınız: "
+
+msgid " Tagen befreundet."
+msgstr " gün."
+
+msgid "Das ist der Anfang von #"
+msgstr "Kanalın başlangıcı: #"
+
+msgid " auf "
+msgstr " , sunucu: "
+
+msgid "Reaktion hinzufügen"
+msgstr "Tepki ekle"
+
+msgid "Antworten"
+msgstr "Yanıtla"
+
+msgid "Weiterleiten"
+msgstr "İlet"
+
+msgid "Nachricht bearbeiten"
+msgstr "Mesajı düzenle"
+
+msgid "Text kopieren"
+msgstr "Metni kopyala"
+
+msgid "Text auswählen"
+msgstr "Metni seç"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Sabitlemeyi kaldır"
+
+msgid "Nachricht anpinnen"
+msgstr "Mesajı sabitle"
+
+msgid "Lesezeichen entfernen"
+msgstr "Yer imini kaldır"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "Mesajı işaretle"
+
+msgid "Erinnerung erstellen"
+msgstr "Hatırlatıcı oluştur"
+
+msgid "In 20 Minuten"
+msgstr "20 dakika sonra"
+
+msgid "In 1 Stunde"
+msgstr "1 saat sonra"
+
+msgid "In 3 Stunden"
+msgstr "3 saat sonra"
+
+msgid "Morgen"
+msgstr "Yarın"
+
+msgid "Als ungelesen markieren"
+msgstr "Okunmadı olarak işaretle"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Mesaj bağlantısını kopyala"
+
+msgid "Nachricht vorlesen"
+msgstr "Mesajı sesli oku"
+
+msgid "Nachricht melden"
+msgstr "Mesajı bildir"
+
+msgid "Nachricht löschen"
+msgstr "Mesajı sil"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Mesaj ID'sini kopyala"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Burada henüz sabitlenen bir şey yok."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Bir mesaja sağ tıkla, Mesajı sabitle de, buraya gelir."
+
+msgid "Antwort an "
+msgstr "Yanıtlanan: "
+
+msgid " schreibt …"
+msgstr " yazıyor …"
+
+msgid "Nachricht an @"
+msgstr "Mesaj gönder: @"
+
+msgid "Nachricht an #"
+msgstr "Mesaj yaz: #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Sessiz yazmayı kapat"
+
+msgid "Leise tippen einschalten"
+msgstr "Sessiz yazmayı aç"
+
+msgid "Ein Geschenk senden"
+msgstr "Hediye gönder"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "İçeridesin. Ses, ağ güncellemesi gelir gelmez SUBNET sunucuları üzerinden uçtan uca şifreli gidecek. O zamana kadar mikrofonu, gürültü filtresini ve soundboard'u burada deneyebilirsin."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Diğerleriyle konuşmak için kanala katıl. Sol altta bağlantıyı, süreyi ve soundboard'u görürsün."
+
+msgid "Mikrofon an"
+msgstr "Mikrofon açık"
+
+msgid "Ton an"
+msgstr "Ses açık"
+
+msgid "Ton aus"
+msgstr "Sağır"
+
+msgid "Beitreten"
+msgstr "Katıl"
+
+msgid "Verlassen"
+msgstr "Ayrıl"
+
+msgid "Fiber Classic holen"
+msgstr "Fiber Classic al"
+
+msgid "Fiber Lifetime holen"
+msgstr "Fiber Lifetime al"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Bir kez öde, Fiber sonsuza dek senin. Kendi rozetiyle."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "İlk rozeti hemen alırsın."
+
+msgid "Laufzeit"
+msgstr "Süre"
+
+msgid "1 Jahr"
+msgstr "1 yıl"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Yılda bir kez, iki ay tasarruf"
+
+msgid "SPARE 17 %"
+msgstr "YÜZDE 17 TASARRUF"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Bir kez öde, bir daha uzatma. 4 kalıcı Uplink, 250 emoji ve 25 € bakiyeyle."
+
+msgid "FÜR IMMER"
+msgstr "SONSUZA DEK"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Aylık, istediğin zaman iptal edilebilir"
+
+msgid "Bezahlen mit"
+msgstr "Ödeme şekli"
+
+msgid "SUBNET Guthaben"
+msgstr "SUBNET bakiyesi"
+
+msgid "Verfügbar: "
+msgstr "Kullanılabilir: "
+
+msgid "Kreditkarte"
+msgstr "Kredi kartı"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Sağlayıcıda öde"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Yeni ödeme yöntemi ekle"
+
+msgid "Heute fällig"
+msgstr "Bugün ödenecek"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "İptal edilene kadar otomatik yenilenir. Abonelikler bölümünde istediğin zaman dönem sonuna iptal edebilirsin. Abonelik koşulları geçerlidir."
+
+msgid "Jetzt kaufen, "
+msgstr "Satın al, "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "Bu mesajı gerçekten silmek istiyor musun?"
+
+msgid "Geschenk"
+msgstr "Hediye"
+
+msgid "Tipp"
+msgstr "İpucu"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Mesajı sil'e tıklarken Shift tuşunu basılı tutarsan SUBNET sormadan siler."
+
+msgid "s Server"
+msgstr " (sunucu)"
+
+msgid "Deinen Server erstellen"
+msgstr "Sunucunu oluştur"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Sunucun, insanlarınla takıldığın yerdir. Senin cihazında durur, hiçbir yabancı sunucu okumaz."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Şablonla başla"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "Zaten davetin var mı?"
+
+msgid "Einem Server beitreten"
+msgstr "Bir sunucuya katıl"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Var olan bir sunucuya katılmak için aşağıya bir davet gir."
+
+msgid "Einladung *"
+msgstr "Davet *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Davetler böyle görünür"
+
+msgid "Du hast keine Einladung?"
+msgstr "Davetin yok mu?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "„Keşfet“ bölümündeki herkese açık topluluklara bak."
+
+msgid "Zurück"
+msgstr "Geri"
+
+msgid "Server beitreten"
+msgstr "Sunucuya katıl"
+
+msgid "Server bearbeiten"
+msgstr "Sunucuyu düzenle"
+
+msgid "Eigenen Server erstellen"
+msgstr "Kendi sunucunu oluştur"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Sunucuna bir ad ve görsel ver. İkisini de sonra değiştirebilirsin."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP ya da GIF, en fazla 10 MB."
+
+msgid "Bild entfernen"
+msgstr "Görseli kaldır"
+
+msgid "Servername"
+msgstr "Sunucu adı"
+
+msgid "Farbe"
+msgstr "Renk"
+
+msgid "Erstellen"
+msgstr "Oluştur"
+
+msgid "“ löschen"
+msgstr "“: sil"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "Bu sunucunun tüm kanalları ve mesajları cihazından silinir. Geri alınamaz."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Onaylamak için sunucu adını yaz"
+
+msgid "Server löschen"
+msgstr "Sunucuyu sil"
+
+msgid "Kanal erstellen"
+msgstr "Kanal oluştur"
+
+msgid "Kanaltyp"
+msgstr "Kanal türü"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Mesaj yaz, görsel, GIF, çıkartma ve emoji gönder"
+
+msgid "Sprache"
+msgstr "Ses"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Arkadaşlarınla ses, görüntü ve ekranla konuş"
+
+msgid "Kanalname"
+msgstr "Kanal adı"
+
+msgid "neuer-kanal"
+msgstr "yeni-kanal"
+
+msgid "Privater Kanal"
+msgstr "Özel kanal"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Bu kanalı yalnızca kanal ayarlarında izin verdiğin roller ve üyeler görür."
+
+msgid "Kategorie erstellen"
+msgstr "Kategori oluştur"
+
+msgid "Kategoriename"
+msgstr "Kategori adı"
+
+msgid "Neue Kategorie"
+msgstr "Yeni kategori"
+
+msgid "Private Kategorie"
+msgstr "Özel kategori"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Özel bir kategoriyi yalnızca izin verdiğin roller ve üyeler görür. İçindeki tüm kanallar da özel olur."
+
+msgid "Wohin willst du?"
+msgstr "Nereye gitmek istersin?"
+
+msgid "Nichts gefunden."
+msgstr "Bir şey bulunamadı."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Oklar seçer, Enter açar, Esc kapatır"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "Bu bağlantı tehlikeli"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Bu bağlantıya dikkat"
+
+msgid "Ziel:"
+msgstr "Hedef:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET bağlantıları yalnızca senin cihazında kontrol eder. Böyle bir sayfaya asla şifre ya da kod girme."
+
+msgid "Nicht öffnen"
+msgstr "Açma"
+
+msgid "Trotzdem öffnen"
+msgstr "Yine de aç"
+
+msgid "Als gelesen markieren"
+msgstr "Okundu olarak işaretle"
+
+msgid "Lösen"
+msgstr "Sabitlemeyi kaldır"
+
+msgid "Anpinnen"
+msgstr "Sabitle"
+
+msgid "Anruf starten"
+msgstr "Ara"
+
+msgid "Notiz hinzufügen"
+msgstr "Not ekle"
+
+msgid "Nur für dich sichtbar"
+msgstr "Yalnızca sana görünür"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Arkadaşa takma ad ver"
+
+msgid "Nickname ändern"
+msgstr "Takma adı değiştir"
+
+msgid "Direktnachricht schließen"
+msgstr "Doğrudan mesajı kapat"
+
+msgid "Freund entfernen"
+msgstr "Arkadaşı çıkar"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Artık yok sayma"
+
+msgid "Ignorieren"
+msgstr "Yok say"
+
+msgid "Blockieren"
+msgstr "Engelle"
+
+msgid " stummschalten"
+msgstr " : sustur"
+
+msgid "Stummschaltung aufheben"
+msgstr "Susturmayı kaldır"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Kullanıcı ID'sini kopyala"
+
+msgid "Kanal-ID kopieren"
+msgstr "Kanal ID'sini kopyala"
+
+msgid "Für 15 Minuten"
+msgstr "15 dakika"
+
+msgid "Für 1 Stunde"
+msgstr "1 saat"
+
+msgid "Für 8 Stunden"
+msgstr "8 saat"
+
+msgid "Für 24 Stunden"
+msgstr "24 saat"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Ben yeniden açana kadar"
+
+msgid "Nickname für "
+msgstr "Takma ad: "
+
+msgid "Notiz zu "
+msgstr "Not: "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Bu adı yalnızca sen görürsün. Kaldırmak için boş bırak."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Bu notu yalnızca sen görürsün. Kişinin profilinde durur."
+
+msgid "Notiz"
+msgstr "Not"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Not eklemek için buraya tıkla"
+
+msgid "Sprachchat verbunden"
+msgstr "Sesli sohbet bağlı"
+
+msgid "Anruf verbunden"
+msgstr "Arama bağlı"
+
+msgid "Klingelt …"
+msgstr "Çalıyor …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Etkinlikler ağ güncellemesiyle geliyor."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Gürültü engelleme kapalı"
+
+msgid "Rauschunterdrückung an"
+msgstr "Gürültü engelleme açık"
+
+msgid "Auflegen"
+msgstr "Kapat"
+
+msgid "Verbindung trennen"
+msgstr "Bağlantıyı kes"
+
+msgid "Kamera aus"
+msgstr "Kamera kapalı"
+
+msgid "Kamera an"
+msgstr "Kamera açık"
+
+msgid "Übertragung beenden ("
+msgstr "Paylaşımı bitir ("
+
+msgid "Bildschirm teilen"
+msgstr "Ekranı paylaş"
+
+msgid "Aktivitäten"
+msgstr "Etkinlikler"
+
+msgid "Bildschirm übertragen"
+msgstr "Ekranı yayınla"
+
+msgid "Gesamter Bildschirm"
+msgstr "Tüm ekran"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Ana ekranın, tam gördüğün gibi. Tek tek pencereler ve cihazlar sonra geliyor."
+
+msgid "Stream-Modus"
+msgstr "Yayın modu"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Akıcı, 60 kare"
+
+msgid "Bildschirm"
+msgstr "Ekran"
+
+msgid "Scharfer Text"
+msgstr "Net yazı"
+
+msgid "Benutzerdefiniert"
+msgstr "Özel"
+
+msgid "Du entscheidest"
+msgstr "Kendin seç"
+
+msgid "Auflösung"
+msgstr "Çözünürlük"
+
+msgid "Bilder pro Sekunde"
+msgstr "Saniyedeki kare"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "Fiber ile: 60 FPS'de 1080p ve 1440p ya da 30 FPS'de 4K."
+
+msgid "Live gehen · "
+msgstr "Yayınla · "
+
+msgid "Pling"
+msgstr "Çın"
+
+msgid "Applaus"
+msgstr "Alkış"
+
+msgid "Trommel"
+msgstr "Davul"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "Sesleri hemen duyarsın, kanala ağ güncellemesiyle ulaşacaklar."
+
+msgid ": ist schon dabei"
+msgstr ": zaten ekli"
+
+msgid ": hinzufügen"
+msgstr ": ekle"
+
+msgid "Emojis des Servers"
+msgstr "Sunucu emojileri"
+
+msgid "Deine Emojis"
+msgstr "Emojilerin"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "emoji.gg'den en fazla 50 emoji. Tüm üyeler onları emoji seçicide sunucunun altında bulur."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "emoji.gg'den emojilerin, SUBNET'in her yerinde kullanılabilir. Fiber olmadan 20, Fiber Classic ile 50, Fiber ile 150, hareketli ya da değil."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "Sunucunun henüz emojisi yok. Aşağıdan birkaç tane seç."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "Henüz kendi emojin yok. Aşağıdan birkaç tane seç."
+
+msgid "Von emoji.gg holen"
+msgstr "emoji.gg'den al"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Bir ad ara ya da emoji.gg bağlantısı yapıştır, SUBNET emojiyi kendisi bulur. Bir tıkla senindir."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Ad ya da bağlantı, ör. pepe ya da https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Aranıyor …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "Emojiler emoji.gg'den gelir ve üreticilerine aittir."
+
+msgid "Beliebt"
+msgstr "Popüler"
+
+msgid "/Monat"
+msgstr "/ay"
+
+msgid "Verlängern"
+msgstr "Uzat"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber senin, sonsuza dek. Teşekkürler!"
+
+msgid "Du hast Fiber bis "
+msgstr "Fiber bitiş tarihin: "
+
+msgid ". Danke!"
+msgstr ". Teşekkürler!"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "SUBNET'i destekle ve fazladan bir şeyler al."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber tamamen destektir. Mesajlar, aramalar, kendi sunucuların ve kendi durumun herkes için sonsuza dek ücretsiz kalır."
+
+msgid "9 Stufen"
+msgstr "9 seviye"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "SUBNET'i ileri taşıyan herkes için"
+
+msgid "79,90 € im Jahr"
+msgstr "yıllık 79,90 €"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 özel emoji, her yerde"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Dokuz seviyeli Fiber rozeti"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Early Supporter rozeti (yalnızca başlangıçta)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "Her ay 4 Uplink"
+
+msgid "Dateien bis 5 GB"
+msgstr "5 GB'a kadar dosyalar"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "İki renkli profil temaları"
+
+msgid "Animierte Kante am Profil"
+msgstr "Profilde hareketli kenar"
+
+msgid "Der kleine Beitrag"
+msgstr "Küçük katkı"
+
+msgid "29,90 € im Jahr"
+msgstr "yıllık 29,90 €"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 özel emoji, her yerde"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Gümüş Fiber Classic rozeti"
+
+msgid "Dateien bis 500 MB"
+msgstr "500 MB'a kadar dosyalar"
+
+msgid "Abzeichen wächst mit"
+msgstr "Rozet seninle büyür"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Fiber'ın ne kadar sürdüğüne göre dokuz seviye."
+
+msgid "Fiber verschenken"
+msgstr "Fiber hediye et"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa hediyeyi doğrudan sohbete getirir."
+
+msgid "Server linken"
+msgstr "Sunucu bağla"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Uplink'ler bir sunucuyu sonraki seviyeye taşır."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "Sonsuza dek senin, uzatmak yok."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Bir kez öde, Fiber sonsuza dek senin olsun ve hiç uzatılması gerekmesin."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "Ayrıca: 4 kalıcı Uplink  •  250 özel emoji  •  25 € SUBNET bakiyesi  •  Yakında: 2 GB'a kadar dosyalar"
+
+msgid "Lifetime holen"
+msgstr "Lifetime al"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "Uplink'lerle senin için önemli sunucuları bağlarsın. 2, 7 ve 14 Uplink'ten itibaren sunucu adının önünde bir kristal taşır. 4 Uplink, Fiber Lifetime'a dahildir, aylık Fiber'da yakında geliyor."
+
+msgid "Übertragen an @"
+msgstr "Devredildi: @"
+
+msgid "Gelinkt: "
+msgstr "Bağlı: "
+
+msgid "Frei"
+msgstr "Boşta"
+
+msgid "Von @"
+msgstr "Gönderen: @"
+
+msgid "seit "
+msgstr "başlangıç: "
+
+msgid ", lösbar ab "
+msgstr ", ayrılabilir: "
+
+msgid "Bereit zum Linken"
+msgstr "Bağlanmaya hazır"
+
+msgid "Noch nicht gelinkt"
+msgstr "Henüz bağlı değil"
+
+msgid "Übertragen"
+msgstr "Devret"
+
+msgid "Zurückziehen"
+msgstr "Geri al"
+
+msgid "Server wählen"
+msgstr "Sunucu seç"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Uplink'i bağlamak için bir sunucuya katıl ya da kendininkini oluştur."
+
+msgid "@Benutzername"
+msgstr "@kullanıcı"
+
+msgid "Basis"
+msgstr "Temel"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "Her sunucunun ücretsiz sahip olduğu."
+
+msgid "Stufe 1"
+msgstr "Seviye 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "Daha fazla emoji, daha net sesler ve hareketli sunucu görseli."
+
+msgid "Stufe 2"
+msgstr "Seviye 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Rol ikonları ve herkes için iki kat yükleme."
+
+msgid "Stufe 3"
+msgstr "Seviye 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Her şey: özel davet, sunucu renkleri, herkes için 500 MB."
+
+msgid "Eigene Emojis"
+msgstr "Özel emojiler"
+
+msgid "Sprachqualität"
+msgstr "Ses kalitesi"
+
+msgid "Uploads für alle"
+msgstr "Herkes için yükleme"
+
+msgid "Animiertes Serverbild"
+msgstr "Hareketli sunucu görseli"
+
+msgid "Server-Banner"
+msgstr "Sunucu banner'ı"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Özel rol ikonları"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Kanal arka planları ve sunucu renkleri"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Özel davet (subnet://join/ad)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Uplink'ler sunucuları güçlendirir"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "Bir Uplink ile bir sunucuyu bağlarsın. Ne kadar çok bağlanırsa, örneğin 4x, seviyesi o kadar yükselir. Seviye 1'den itibaren adının önünde bir kristal taşır. Tüm sunucu için başka avantajlar yakında geliyor."
+
+msgid "Noch keine Uplinks"
+msgstr "Henüz Uplink yok"
+
+msgid "Frei zum Linken"
+msgstr "Bağlanabilir"
+
+msgid "Auf Servern"
+msgstr "Sunucularda"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "Uplink'lerin burada"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Onları bir sunucuya bağlar, 14 gün sonra ayırır ya da başkasına devredersin."
+
+msgid "So funktioniert es"
+msgstr "Nasıl çalışır"
+
+msgid "Uplinks holen"
+msgstr "Uplink al"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "4 Uplink, Fiber Lifetime'a dahildir. Aylık Fiber'da ve tek tek yakında geliyor."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Yukarıda boş bir Uplink için sunucu seç. 14 gün sonra ayırıp taşıyabilirsin."
+
+msgid "Stufe steigt"
+msgstr "Seviye yükselir"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "Tüm üyelerin Uplink'leri toplanır. 2x, 7x ve 14x olunca sunucu bir seviye yükselir."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "Bir sunucu her seviyede ne alır"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "Plan bu. Bugün seviye, adın önünde kristali gösteriyor ve SUBNET ağında her sunucunun zaten ücretsiz bir banner'ı var."
+
+msgid "ab "
+msgstr "en az "
+
+msgid "x gelinkt"
+msgstr "x bağlı"
+
+msgid "kostenlos"
+msgstr "ücretsiz"
+
+msgid "Was du selbst davon hast"
+msgstr "Sen ne kazanırsın"
+
+msgid "Treue-Stufen:"
+msgstr "Sadakat seviyeleri:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " İki yıla kadar 13 seviye, her biri kendi renginde ve daha fazla okla."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Yakında: Uplink kristali"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " sunucunun üye listesinde adının yanında."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Yakında: „Uplinker“ rolü"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", sunucu sahibi ona kendi izinlerini verebilir."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "Ayda 3,49 €'luk Uplink aboneliği Uplink rozetini büyütür. Bağlanacak Uplink'ler yakında dahil olacak."
+
+msgid "Hallo, "
+msgstr "Merhaba, "
+
+msgid "Schön, dass du da bist."
+msgstr "Burada olman ne güzel."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "İnsanlarınla yazış."
+
+msgid "allgemein"
+msgstr "genel"
+
+msgid "Heute Abend zocken?"
+msgstr "Bu akşam oynuyor muyuz?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "Ben varım! Saat sekizde mi?"
+
+msgid "Ich bring Snacks mit"
+msgstr "Atıştırmalık getiririm"
+
+msgid "Perfekt, bis gleich!"
+msgstr "Süper, görüşürüz!"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Kendi sunucunu kur."
+
+msgid "Mein Server"
+msgstr "Sunucum"
+
+msgid "bilder"
+msgstr "görseller"
+
+msgid "zocken"
+msgstr "oyunlar"
+
+msgid "Quatschen"
+msgstr "Muhabbet"
+
+msgid "Musik"
+msgstr "Müzik"
+
+msgid "ist beigetreten"
+msgstr "katıldı"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Yan yanaymışsınız gibi konuş."
+
+msgid "Und sei ganz du."
+msgstr "Ve gerçekten kendin ol."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Senin fotoğrafın, senin banner'ın, senin tarzın."
+
+msgid "Willkommen bei SUBNET"
+msgstr "SUBNET'e hoş geldin"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "Sana kısaca göstereyim mi?"
+
+msgid "Ich kenn mich aus"
+msgstr "Zaten biliyorum"
+
+msgid "Zeig her!"
+msgstr "Göster bana!"
+
+msgid "Überspringen"
+msgstr "Atla"
+
+msgid "Deine Server"
+msgstr "Sunucuların"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "En üstte doğrudan mesajların var. Altında sunucuların durur, artıyla yenisini oluşturur ya da birine katılırsın."
+
+msgid "Chats und Bereiche"
+msgstr "Sohbetler ve bölümler"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Burada arkadaşları, mağazayı ve Fiber'ı, altında da tüm sohbetlerini bulursun."
+
+msgid "Freunde finden"
+msgstr "Arkadaş bul"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Arkadaş ekle ile birini kullanıcı adıyla davet edersin. İstek kabul edilince yazışıp arayabilirsiniz."
+
+msgid "Das bist du"
+msgstr "Bu sensin"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Fotoğrafına tıklayınca profilin açılır. Yanında mikrofon, ses ve ayarlar var."
+
+msgid "Fertig!"
+msgstr "Hazır!"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "Daha fazlasını bilmen gerekmiyor. SUBNET ile iyi eğlenceler!"
+
+msgid " von 5"
+msgstr " / 5"
+
+msgid "Beenden"
+msgstr "Bitir"
+
+msgid "Weiter"
+msgstr "İleri"
+
+msgid "Los geht's"
+msgstr "Başlayalım"
+
+msgid "Klar"
+msgstr "Sade"
+
+msgid "Plakat"
+msgstr "Afiş"
+
+msgid "Welle"
+msgstr "Dalga"
+
+msgid "Handschrift"
+msgstr "El yazısı"
+
+msgid "Keiner"
+msgstr "Yok"
+
+msgid "Blüten"
+msgstr "Çiçekler"
+
+msgid "Flamme"
+msgstr "Alev"
+
+msgid "Galaxie"
+msgstr "Galaksi"
+
+msgid "Keins"
+msgstr "Yok"
+
+msgid "Polarlicht"
+msgstr "Kuzey ışıkları"
+
+msgid "Abendrot"
+msgstr "Akşam kızıllığı"
+
+msgid "Tiefsee"
+msgstr "Derin deniz"
+
+msgid "Kirschblüte"
+msgstr "Kiraz çiçeği"
+
+msgid "Sternennacht"
+msgstr "Yıldızlı gece"
+
+msgid "Glut"
+msgstr "Kor"
+
+msgid "/Jahr"
+msgstr "/yıl"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 özel emoji ve ikinci bir hesap"
+
+msgid "4 Uplinks im Monat"
+msgstr "Ayda 4 Uplink"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 özel emoji ve ikinci bir hesap"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "Fiber Classic rozeti"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Birini sevindir. SUBNET bakiyenle ödenir."
+
+msgid " verschenken"
+msgstr " hediye et"
+
+msgid "Konfetti"
+msgstr "Konfeti"
+
+msgid "Sternenregen"
+msgstr "Yıldız yağmuru"
+
+msgid "Dein Guthaben: "
+msgstr "Bakiyen: "
+
+msgid "Senden an"
+msgstr "Alıcı"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Mesaj ekle (isteğe bağlı)"
+
+msgid "Geschenk auswählen"
+msgstr "Hediye seç"
+
+msgid "1 Jahr "
+msgstr "1 yıl "
+
+msgid "Einmalig "
+msgstr "Tek sefer "
+
+msgid " von deinem Guthaben"
+msgstr " (bakiyenden)"
+
+msgid "1 Monat "
+msgstr "1 ay "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Bakiyeyle satın al"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "Hediye kanala bir kart olarak düşer. Kimse kullanmadığı sürece geri alabilir ve bakiyeni geri kazanabilirsin."
+
+msgid "GESCHENK"
+msgstr "HEDİYE"
+
+msgid "NEU"
+msgstr "YENİ"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "SUBNET ekibinden  ·  "
+
+msgid "Code anzeigen"
+msgstr "Kodu göster"
+
+msgid "Kopiert"
+msgstr "Kopyalandı"
+
+msgid "-Geschenk"
+msgstr " hediye"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "Bir hediye aldın!"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "Yalnızca güvendiğin bağlantıları aç."
+
+msgid "Wird geprüft …"
+msgstr "Kontrol ediliyor …"
+
+msgid "Noch "
+msgstr "Kalan: "
+
+msgid "Noch einlösbar"
+msgstr "Hâlâ kullanılabilir"
+
+msgid "Hast du schon eingelöst."
+msgstr "Bunu zaten kullandın."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Ne yazık ki artık kullanamazsın. Hepsi tükendi."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Ne yazık ki artık kullanamazsın. Süresi doldu."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Ne yazık ki artık kullanamazsın. Devre dışı."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Başka bir hesaba ait."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "Böyle bir kod yok."
+
+msgid "Eingelöst"
+msgstr "Kullanıldı"
+
+msgid "Vorbei"
+msgstr "Bitti"
+
+msgid " Mitglieder  •  "
+msgstr " üye  •  "
+
+msgid " Rollen"
+msgstr " rol"
+
+msgid "Netzwerk"
+msgstr "Ağ"
+
+msgid "Rollen"
+msgstr "Roller"
+
+msgid "Rechte erklärt"
+msgstr "İzinler açıklaması"
+
+msgid "Leute"
+msgstr "Kişiler"
+
+msgid "Mitglieder"
+msgstr "Üyeler"
+
+msgid "Audit-Log"
+msgstr "Denetim kaydı"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "Sunucu görseli GIF olabilir. Çubukta üzerine gelince hareket eder, burada ise hep."
+
+msgid "Name und Bild ändern"
+msgstr "Adı ve görseli değiştir"
+
+msgid "Inhaberschaft"
+msgstr "Sahiplik"
+
+msgid "Du bist Inhaber"
+msgstr "Sahibi sensin"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Kimse sahibi atamaz ya da yasaklayamaz. Sahip, sunucuyu Üyeler bölümünde başkasına devredebilir."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "SUBNET'in gönderirken kontrol ettiği kurallar. „Mesajları yönet“ izni olmayan herkes için geçerlidir. Sahip olarak sen her zaman muafsın."
+
+msgid "Links sperren"
+msgstr "Bağlantıları engelle"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "Mesajlarda bağlantı yok. GIF'ler yine gönderilebilir."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Yabancı davetleri engelle"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "Başka sunuculara davet bağlantısı yok."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Büyük harf filtresi"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Neredeyse tamamı büyük harfle yazılmış mesajları engeller."
+
+msgid "Wiederholungen sperren"
+msgstr "Tekrarları engelle"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "Aynı mesaj bir dakika içinde iki kez gönderilemez."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Mesaj başına bahsetme"
+
+msgid "Kein Limit."
+msgstr "Sınır yok."
+
+msgid "Höchstens "
+msgstr "En fazla "
+
+msgid " @-Erwähnungen."
+msgstr " @bahsetme."
+
+msgid "Kein Limit"
+msgstr "Sınır yok"
+
+msgid "Mindestalter des Kontos"
+msgstr "En düşük hesap yaşı"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Herkes hemen yazabilir."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "Yeni hesaplar için bekleme süresi: "
+
+msgid " Tagen."
+msgstr " gün."
+
+msgid " Tage"
+msgstr " gün"
+
+msgid "1 Tage"
+msgstr "1 gün"
+
+msgid "3 Tage"
+msgstr "3 gün"
+
+msgid "Gesperrte Wörter"
+msgstr "Engelli kelimeler"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Virgülle ayrılmış kelimeler"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "Bu kelimelerden birini içeren mesaj gönderilmez. Büyük ve küçük harf fark etmez."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "Sunucun SUBNET ağında ve davetlerde böyle görünür."
+
+msgid "Noch kein Banner"
+msgstr "Henüz banner yok"
+
+msgid "Banner hochladen"
+msgstr "Banner yükle"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG ya da GIF, en az 960 × 540 piksel, en fazla 10 MB. SUBNET ağında sunucunun üstünde görünür."
+
+msgid "Kurzbeschreibung"
+msgstr "Kısa açıklama"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "Sunucun ne hakkında?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "SUBNET ağında göster"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Ağ şu an yalnızca doğrulanmış sunucuları gösteriyor. Seninki doğrulanınca orada görünür. Bulan herkes hemen katılabilir."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Sunucun Keşfet bölümünde görünüyor. Bulan herkes hemen katılabilir."
+
+msgid "Verifizierung und Partner"
+msgstr "Doğrulama ve iş ortaklığı"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "Sunucu adının önünde bir onay işareti. Kurallara uyan gerçek sunucular için."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "Büyük, aktif topluluklar için. Profilinde iş ortağı rozetini alırsın."
+
+msgid "Bewerben"
+msgstr "Başvur"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Yalnızca sahip başvurabilir. SUBNET ekibi sunucuna bakar ve sana döner."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Roller üyeleri düzenler ve onlara izin verir. En üstte en yüksek rol durur: daha yüksek rolü olan, altındaki rolleri yönetebilir. Herkeste @everyone vardır, silinemez."
+
+msgid "Rolle erstellen"
+msgstr "Rol oluştur"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "Sunucuyu bu rolle gör"
+
+msgid "Farbe übernehmen"
+msgstr "Rengi uygula"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Bu rolün üyelerini ayrı göster"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "Sağdaki üye listesinde kendi grupları olur."
+
+msgid "Jeder darf @"
+msgstr "Herkes şu rolden bahsedebilir: @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Bu role sahip herkes o zaman bildirim alır."
+
+msgid "Rechte"
+msgstr "İzinler"
+
+msgid "Rolle löschen"
+msgstr "Rolü sil"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "SUBNET kimin ne yapabileceğine böyle karar verir. Uygulama, bir şey yapmadan önce burada yazan her şeyi gerçekten kontrol eder."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Roller temel izinleri verir"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "Her üyede @everyone ve ayrıca istediğin kadar rol bulunur. Tüm rollerinin izinleri birlikte, tüm sunucudaki temel izinleridir."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Kanallar farklı olabilir"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "Kanal ayarlarında İzinler altında her rol için ayarlarsın: çarpı bu kanalda izni yasaklar, onay verir, çizgi temel izinleri alır. Önce @everyone, sonra kendi rolleri geçerlidir. Bir rolün yasağı, başka bir rolün onayıyla kalkar."
+
+msgid "3. Private Kanäle"
+msgstr "3. Özel kanallar"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "Özel bir kanal, orada onay işaretiyle \"Kanalları gör\" izni verdiğin roller dışında herkese görünmez."
+
+msgid "4. Rangfolge"
+msgstr "4. Sıralama"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "Listenin en üstünde en yüksek rol durur. Rol yönetmek, atmak ve yasaklamak yalnızca en yüksek rolünün altındaki üyeler ve rollerde olur."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Sahip ve yönetici"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "Sahip her zaman her şeyi yapabilir, atılamaz ve yasaklanamaz. Sunucuyu Üyeler bölümünde başkasına devredebilir. Yöneticinin tüm izinleri vardır ve kanal sınırlarını aşar."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Her şey kaydedilir"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Roller, kanal izinleri, atmalar, yasaklar ve devirler denetim kaydında durur, atma ve yasaklar her zaman nedeniyle."
+
+msgid "Alle Rechte"
+msgstr "Tüm izinler"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " üye. Üye listesinde birine sağ tıklamak da olur."
+
+msgid "Mitglieder suchen"
+msgstr "Üye ara"
+
+msgid "  (du)"
+msgstr "  (sen)"
+
+msgid "Keine Rolle"
+msgstr "Rol yok"
+
+msgid "Übergeben"
+msgstr "Devret"
+
+msgid "Kicken"
+msgstr "At"
+
+msgid "Bannen"
+msgstr "Yasakla"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Yasaklı kişiler, sen yasağı kaldırana kadar sunucuya dönemez."
+
+msgid "Niemand ist gebannt."
+msgstr "Kimse yasaklı değil."
+
+msgid "Bann aufheben"
+msgstr "Yasağı kaldır"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Sunucuda kim neyi ne zaman değiştirdi. Atmalar ve yasaklar burada nedeniyle durur."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "\"Denetim kaydını gör\" iznin yok."
+
+msgid "Begründung: "
+msgstr "Neden: "
+
+msgid "Sprachkanal"
+msgstr "Ses kanalı"
+
+msgid "Textkanal"
+msgstr "Metin kanalı"
+
+msgid "  •  privat"
+msgstr "  •  özel"
+
+msgid "Berechtigungen"
+msgstr "İzinler"
+
+msgid "Teilen"
+msgstr "Paylaşım"
+
+msgid "Einladungen"
+msgstr "Davetler"
+
+msgid "Integrationen"
+msgstr "Entegrasyonlar"
+
+msgid "Zum Server"
+msgstr "Sunucuya git"
+
+msgid "Kanal löschen"
+msgstr "Kanalı sil"
+
+msgid "Thema"
+msgstr "Konu"
+
+msgid "Worum geht es hier?"
+msgstr "Burada ne konuşuluyor?"
+
+msgid "Slow-Modus"
+msgstr "Yavaş mod"
+
+msgid "1 Min."
+msgstr "1 dk"
+
+msgid "5 Min."
+msgstr "5 dk"
+
+msgid "1 Std."
+msgstr "1 sa"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "İki mesaj arasında ne kadar bekleneceği. Mesajları yönetebilenler muaftır."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "İçerik görünürlüğü"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Her şey normal gösterilir."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Görseller ve GIF'ler tıklanana kadar kapalıdır."
+
+msgid "Ab 18"
+msgstr "18 yaş ve üzeri"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Yalnızca reşit olduğu onaylanan üyeler için. Açmadan önce bir uyarı görünür."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Yükseği daha iyi duyulur ama daha çok bant genişliği ister. 64 kbps iyi bir ortadır."
+
+msgid "Videoqualität"
+msgstr "Görüntü kalitesi"
+
+msgid "Personenlimit"
+msgstr "Kişi sınırı"
+
+msgid " Personen"
+msgstr " kişi"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Bu kanalı yalnızca aşağıda \"Kanalları gör\" izni verdiğin roller ve üyeler görür."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Gelişmiş izinler"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Her rol için: çarpı yasaklar, çizgi rolün temel izinlerini alır, onay bu kanalda izin verir."
+
+msgid "Noch keine Einladungslinks"
+msgstr "Henüz davet bağlantısı yok"
+
+msgid "Noch keine Integrationen"
+msgstr "Henüz entegrasyon yok"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "Arkadaşlarını \"Kişi davet et\" ile şimdiden davet edebilirsin. Başka cihazlardaki kişiler için bağlantılar ağ güncellemesiyle geliyor."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Bu kanal için botlar ve webhook'lar ağ güncellemesiyle geliyor."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "Kaydedilmemiş değişikliklerin var."
+
+msgid "Zurücksetzen"
+msgstr "Sıfırla"
+
+msgid " kicken"
+msgstr " : at"
+
+msgid " bannen"
+msgstr " : yasakla"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Sahipliği devret"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " sunucudan ayrılır ve yeni bir davetle dönebilir."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " sunucudan ayrılır ve sen yasağı kaldırana kadar dönemez."
+
+msgid " wird Inhaber von "
+msgstr " yeni sahip olur: "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". Sen üye kalırsın ama sunucuyu artık silemez ve geri alamazsın."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " ve içindeki tüm mesajlar silinir. Geri alınamaz."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Neden (denetim kaydına yazılır)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "ör. #genel kanalında spam"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Favorilerden çıkar"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Favorilere ekle"
+
+msgid "In Kanal einladen"
+msgstr "Kanala davet et"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Artık üstte sabitleme"
+
+msgid "Kanal oben anpinnen"
+msgstr "Kanalı üste sabitle"
+
+msgid "Link kopieren"
+msgstr "Bağlantıyı kopyala"
+
+msgid "Kanal stummschalten"
+msgstr "Kanalı sustur"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Bildirim ayarları"
+
+msgid "Verschieben nach …"
+msgstr "Şuraya taşı …"
+
+msgid "Kanal bearbeiten"
+msgstr "Kanalı düzenle"
+
+msgid "Kanal duplizieren"
+msgstr "Kanalı çoğalt"
+
+msgid "Sprachkanal erstellen"
+msgstr "Ses kanalı oluştur"
+
+msgid "Textkanal erstellen"
+msgstr "Metin kanalı oluştur"
+
+msgid "Zum Mithören einladen"
+msgstr "Birlikte dinlemeye davet et"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Susturulan kanalları gizle"
+
+msgid "Zu Server einladen"
+msgstr "Sunucuya davet et"
+
+msgid "Ein- oder ausklappen"
+msgstr "Daralt ya da genişlet"
+
+msgid "Kategorie löschen"
+msgstr "Kategoriyi sil"
+
+msgid "Für 3 Stunden"
+msgstr "3 saat"
+
+msgid "Alle Nachrichten"
+msgstr "Tüm mesajlar"
+
+msgid "Nur @Erwähnungen"
+msgstr "Yalnızca @bahsetmeler"
+
+msgid "Nichts"
+msgstr "Hiçbiri"
+
+msgid "Ohne Kategorie"
+msgstr "Kategorisiz"
+
+msgid "Ausstehend  "
+msgstr "Bekleyen  "
+
+msgid "Ausstehend"
+msgstr "Bekleyen"
+
+msgid "Blockiert"
+msgstr "Engellenen"
+
+msgid "Freund hinzufügen"
+msgstr "Arkadaş ekle"
+
+msgid "Noch niemand online"
+msgstr "Şu an kimse çevrimiçi değil"
+
+msgid "Noch keine Freunde"
+msgstr "Henüz arkadaş yok"
+
+msgid "Keine offenen Anfragen"
+msgstr "Bekleyen istek yok"
+
+msgid "Niemand blockiert"
+msgstr "Kimse engelli değil"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "Arkadaşların çevrimiçi olunca onları burada görürsün."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Kişileri SUBNET ID'leri ya da kullanıcı adlarıyla ekle."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Gönderdiğin ya da aldığın istekler burada bekler."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Engellenen kişiler sana yazamaz ve seni arayamaz."
+
+msgid "Alle Freunde"
+msgstr "Tüm arkadaşlar"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Kişinin SUBNET ID'sini ya da kullanıcı adını gir. Her kullanıcı adı yalnızca bir kez vardır ve en az üç karakterdir."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Kullanıcı adı ya da ör. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "İstek gönder"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "Bu PC'deki hesapları hemen bulursun. Başka cihazlara istekler ağ güncellemesiyle gönderilecek."
+
+msgid "Deine SUBNET-ID"
+msgstr "SUBNET ID'n"
+
+msgid "Gerade aktiv"
+msgstr "Şu an aktif"
+
+msgid "Hört "
+msgstr "Dinliyor: "
+
+msgid "Spielt gerade"
+msgstr "Şu an oynuyor"
+
+msgid "Hier ist es ruhig"
+msgstr "Burası şu an sakin"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "Arkadaşların oyun oynadığında, müzik dinlediğinde ya da ses kanalında olduğunda burada görürsün."
+
+msgid "Erhalten"
+msgstr "Alınan"
+
+msgid "Gesendet"
+msgstr "Gönderilen"
+
+msgid "Gefiltert"
+msgstr "Filtrelenen"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "Mesaj isteği yok"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "Gönderilen istek yok"
+
+msgid "Kein Spam gefiltert"
+msgstr "Filtrelenen spam yok"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "Henüz arkadaşın olmayan biri yazarsa mesaj önce buraya düşer. Kabul edip etmeyeceğine sen karar verirsin."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Henüz arkadaş olmayan kişilere mesajlar yanıt için burada bekler."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "SUBNET, spam ya da kimlik avı gibi görünen mesajları buraya ayırır. İçindeki bağlantılar engellidir.\nSpam filtresi: "
+
+msgid "Filter einstellen"
+msgstr "Filtreyi ayarla"
+
+msgid "Gaming-Crews"
+msgstr "Oyun ekipleri"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Favori oyunun için takımlar, klipler ve oyuncu arama."
+
+msgid "Musik & Producer"
+msgstr "Müzik ve yapımcılar"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Dinleme partileri, kendi parçaların ve geri bildirim."
+
+msgid "Serien & Filme"
+msgstr "Dizi ve film"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Birlikte izleme akşamları ve spoilersız sohbetler."
+
+msgid "Lerngruppen"
+msgstr "Çalışma grupları"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Okul ve üniversite için ödevler, kaynaklar ve çalışma odaları."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Eserlerini göster, geri bildirim topla, meydan okumalara katıl."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Kod ve donanımla ilgili projeler, yardım ve fikirler."
+
+msgid "Unterhaltung"
+msgstr "Eğlence"
+
+msgid "Lernen"
+msgstr "Öğrenme"
+
+msgid "Kreativ"
+msgstr "Yaratıcı"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "SUBNET'te topluluğunu bul"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "Oyundan müziğe ve çalışma gruplarına: sana uyan herkese açık sunucuları burada bul."
+
+msgid "SUBNET Netzwerk"
+msgstr "SUBNET ağı"
+
+msgid "lädt …"
+msgstr "yükleniyor …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "Burada henüz sunucu yok. Seninkini ağa ekle: Sunucu ayarları, sonra Ağ."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "SUBNET ağında bir sunucu."
+
+msgid " im Sprachkanal"
+msgstr " kişi ses kanalında"
+
+msgid "Öffnen"
+msgstr "Aç"
+
+msgid "Beliebte Bereiche"
+msgstr "Popüler bölümler"
+
+msgid "Lieber selbst loslegen?"
+msgstr "Kendin mi başlamak istersin?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Şablonla kendi sunucunu oluştur ve insanlarını davet et."
+
+msgid "Server erstellen"
+msgstr "Sunucu oluştur"
+
+msgid "Bald verfügbar"
+msgstr "Yakında"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Burası yakında parlayacak."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "Mağaza hâlâ boş. SUBNET 1.0 ile açılıyor ve o zamana kadar topladığın Shard'lar seni bekliyor."
+
+msgid "Shards sammeln"
+msgstr "Shard topla"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "Yeni renk temasını denedin mi?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Evet, Pamuk şeker. Gerçekten çok tatlı."
+
+msgid "Heute um "
+msgstr "Bugün saat "
+
+msgid "Farbthema"
+msgstr "Renk teması"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Yalnızca senin hesabın için geçerli. Bu PC'deki her hesabın kendi teması var."
+
+msgid "Dunkel"
+msgstr "Koyu"
+
+msgid "Lebendig"
+msgstr "Canlı"
+
+msgid "Mit deinem Fiber"
+msgstr "Fiber'ına dahil"
+
+msgid "Nur mit Fiber"
+msgstr "Yalnızca Fiber ile"
+
+msgid "Hell"
+msgstr "Açık"
+
+msgid "Nachrichten"
+msgstr "Mesajlar"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "Her grubun üstünde profil fotoğrafı ve adla."
+
+msgid "Kompakt"
+msgstr "Kompakt"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "Aynı anda daha çok mesaj, saat başta, profil fotoğrafı yok."
+
+msgid "Bewegung"
+msgstr "Hareket"
+
+msgid "Weniger Bewegung"
+msgstr "Daha az hareket"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "SUBNET'teki geçişleri kapatır. Açılış animasyonu kalır."
+
+msgid "Vollbild"
+msgstr "Tam ekran"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 her zaman geçiş yapar."
+
+msgid "Umschalten"
+msgstr "Geçiş yap"
+
+msgid "Schrift"
+msgstr "Yazı tipi"
+
+msgid "Textgröße im Chat"
+msgstr "Sohbette metin boyutu"
+
+msgid "Dichte"
+msgstr "Yoğunluk"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "Listeler, kanallar ve mesajlar arasındaki boşluk."
+
+msgid "Mehr auf einen Blick."
+msgstr "Tek bakışta daha fazlası."
+
+msgid "Die ausgewogene Mitte."
+msgstr "Dengeli orta."
+
+msgid "Luftig"
+msgstr "Ferah"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "Daha çok boşluk, göze daha rahat."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Mesaj grupları arasındaki boşluk"
+
+msgid "Farbe & Kontrast"
+msgstr "Renk ve kontrast"
+
+msgid "Sättigung"
+msgstr "Doygunluk"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Vurgu ve durum renkleri sana fazla güçlü geliyorsa yumuşatır."
+
+msgid "Höherer Kontrast"
+msgstr "Daha yüksek kontrast"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Daha belirgin çizgiler ve daha açık yardımcı metinler."
+
+msgid "Links immer unterstreichen"
+msgstr "Bağlantıların altını hep çiz"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "Bağlantılar yalnızca renkten anlaşılmasın diye."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "Almanca"
+
+msgid "Englisch"
+msgstr "İngilizce"
+
+msgid "Japanisch"
+msgstr "Japonca"
+
+msgid "Russisch"
+msgstr "Rusça"
+
+msgid "Spanisch"
+msgstr "İspanyolca"
+
+msgid "Französisch"
+msgstr "Fransızca"
+
+msgid "Türkisch"
+msgstr "Türkçe"
+
+msgid "Polnisch"
+msgstr "Lehçe"
+
+msgid "Zeitformat"
+msgstr "Saat biçimi"
+
+msgid "Uhrzeit"
+msgstr "Saat"
+
+msgid "Jetzt: "
+msgstr "Şimdi: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Otomatik, uygulama dilini izler)"
+
+msgid "12 Std."
+msgstr "12 saat"
+
+msgid "24 Std."
+msgstr "24 saat"
+
+msgid "Infobereich"
+msgstr "Bildirim alanı"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Kapatınca bildirim alanına"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "X, SUBNET'i sağ altta saatin yanına gizler. Menü için oradaki simgeye sağ tıkla."
+
+msgid "SUBNET beenden"
+msgstr "SUBNET'ten çık"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "SUBNET'i bildirim alanı dahil tamamen kapatır."
+
+msgid "Jetzt beenden"
+msgstr "Şimdi çık"
+
+msgid "Mit Windows starten"
+msgstr "Windows ile başlat"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "Windows'ta oturum açınca SUBNET açılır."
+
+msgid "Versteckt starten"
+msgstr "Gizli başlat"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "Windows başlarken yalnızca bildirim alanında, pencere olmadan."
+
+msgid "Entwickler"
+msgstr "Geliştirici"
+
+msgid "Entwicklermodus"
+msgstr "Geliştirici modu"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Sağ üstte geliştirici araçlarını gösterir: sürüm, veri klasörü, pencere boyutu ve testler."
+
+msgid "Werkzeuge"
+msgstr "Araçlar"
+
+msgid "Datenordner öffnen"
+msgstr "Veri klasörünü aç"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Hesabın, sunucuların ve mesajların dosya olarak."
+
+msgid "Start-Animation zeigen"
+msgstr "Açılış animasyonunu göster"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "İntroyu bir kez daha oynatır."
+
+msgid "Abspielen"
+msgstr "Oynat"
+
+msgid "Technische Infos kopieren"
+msgstr "Teknik bilgileri kopyala"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "Hata bildirimleri için: sürüm, sistem ve ayarlar, mesajlar olmadan."
+
+msgid "Echtgeld"
+msgstr "Gerçek para"
+
+msgid "Aus Freundschaft"
+msgstr "Dostluk için"
+
+msgid "× gelobt"
+msgstr "× övüldü"
+
+msgid " Anfragen bisher"
+msgstr " istek geldi"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "İstek gönderildi. Aceleye gerek yok."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "İstersen kısa bir mesaj ekle. Ya da bir şablon kullan:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Sakince, ben varım"
+
+msgid "Lieber nur Text"
+msgstr "Yalnızca yazı olsun"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Mesajın (isteğe bağlı)"
+
+msgid "In Treuhand"
+msgstr "Emanette"
+
+msgid "Session läuft"
+msgstr "Oturum sürüyor"
+
+msgid "Erledigt markiert"
+msgstr "Bitti olarak işaretlendi"
+
+msgid "Ausgezahlt"
+msgstr "Ödendi"
+
+msgid "Euer Sprachkanal"
+msgstr "Ses kanalınız"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "İkiniz de içeridesiniz  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "İçeridesin. Mate'in hazır olunca gelir."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Yalnızca ikiniz için. İstediğiniz zaman girip çıkın."
+
+msgid "Mikro an"
+msgstr "Mikrofon açık"
+
+msgid "dein Mate"
+msgstr "mate'in"
+
+msgid "hat die Quest gestellt"
+msgstr "görevi oluşturdu"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "İnceleniyor. SUBNET ekibi tura sakince bakıyor, hiçbir şey herkese açık olmaz."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Mate'in görevi bitti olarak işaretledi. Her şey yolundaysa ödülü serbest bırak. Yoksa kendiliğinden olacağı zaman: "
+
+msgid " von selbst."
+msgstr " ."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Bitti olarak işaretlendi. Ödül serbest bırakılınca gelir, en geç "
+
+msgid "Session starten"
+msgstr "Oyun oturumunu başlat"
+
+msgid "Quest als erledigt markieren"
+msgstr "Görevi bitti olarak işaretle"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Ödülü şimdi serbest bırak"
+
+msgid "Etwas stimmt nicht"
+msgstr "Bir sorun var"
+
+msgid "Guter Mate!"
+msgstr "Harika mate!"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "Mate'ini övdün. Teşekkürler!"
+
+msgid "Shards schenken"
+msgstr "Shard hediye et"
+
+msgid "Runde beendet, GG"
+msgstr "Tur bitti, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "Tur bitti, GG!"
+
+msgid "Ruhig beenden"
+msgstr "Sakince bitir"
+
+msgid "Chat mit "
+msgstr "Sohbet: "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "Oda açık. Kimse bir şey söylemek zorunda değil. Kısa bir selam yeter ya da hemen başlayın."
+
+msgid "Direkt loslegen?"
+msgstr "Hemen başlayalım mı?"
+
+msgid "Ich schreibe lieber"
+msgstr "Yazmayı tercih ederim"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Sen hazırsan ben de hazırım"
+
+msgid "Der Raum ist geschlossen"
+msgstr "Oda kapandı"
+
+msgid "Nachricht an "
+msgstr "Mesaj: "
+
+msgid "Entspannt"
+msgstr "Rahat"
+
+msgid "Neue Quest"
+msgstr "Yeni görev"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "Bir kişi başvurur, kiminle oynayacağına sen karar verirsin."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Oyun, ör. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "Ne zaman, ör. bu akşam"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Başlık, ör. Sakin survival akşamı"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "Nasıl hayal ediyorsun, kendi sözlerinle (isteğe bağlı)"
+
+msgid "So redet ihr"
+msgstr "Nasıl konuşursunuz"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Yalnızca yazı: sadece yazarsınız. Önce yazı: önce yazışma, ikiniz de isterseniz ses. Sakin ses: konuşursunuz ama baskı yok."
+
+msgid "Nur Text"
+msgstr "Yalnızca yazı"
+
+msgid "Text zuerst"
+msgstr "Önce yazı"
+
+msgid "Ruhiger Voice"
+msgstr "Sakin ses"
+
+msgid "Alter"
+msgstr "Yaş"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Kim başvurmalı. SUBNET yaşı kontrol etmez, herkes için bir bilgidir."
+
+msgid "Egal"
+msgstr "Fark etmez"
+
+msgid "Plattform"
+msgstr "Platform"
+
+msgid "Konsole"
+msgstr "Konsol"
+
+msgid "Mobil"
+msgstr "Mobil"
+
+msgid "Stil"
+msgstr "Tarz"
+
+msgid "Ambitioniert"
+msgstr "Hırslı"
+
+msgid "Was euch wichtig ist"
+msgstr "Sizin için önemli olan"
+
+msgid "Kein Flame"
+msgstr "Hakaret yok"
+
+msgid "Geduldig"
+msgstr "Sabırlı"
+
+msgid "Kein Smalltalk"
+msgstr "Havadan sudan sohbet yok"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Sizin için ses kanalı aç"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "Birbirinizi bulunca tüm bilgilerin olduğu kendi kanalınız olur."
+
+msgid "Belohnung"
+msgstr "Ödül"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Shard'lar siz bitirene kadar emanette bekler. Tur sakince biterse sana geri döner."
+
+msgid "Ohne Bounty"
+msgstr "Ödülsüz"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Gerçek para SUBNET 1.0 ile"
+
+msgid "Du hast "
+msgstr "Sende olan: "
+
+msgid "Quest erstellen"
+msgstr "Görev oluştur"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  senin görevin"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  oynadığın kişi: "
+
+msgid " Anfrage"
+msgstr " istek"
+
+msgid " Anfragen"
+msgstr " istek"
+
+msgid "Wartet auf Anfragen"
+msgstr "İstek bekliyor"
+
+msgid "Mate gefunden"
+msgstr "Mate bulundu"
+
+msgid "Wird geprüft"
+msgstr "İnceleniyor"
+
+msgid "Ruhig beendet"
+msgstr "Sakince bitti"
+
+msgid "Ohne Nachricht"
+msgstr "Mesajsız"
+
+msgid "Quest schließen"
+msgstr "Görevi kapat"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "1'e 1 odaya git"
+
+msgid "Quest-Feed"
+msgstr "Görev akışı"
+
+msgid "Meine Quests"
+msgstr "Görevlerim"
+
+msgid "Dankeschön"
+msgstr "Teşekkür"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Yalnızca bir mate. Hiç baskı yok."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "Görev, tek bir kişiye davettir. Kiminle oynayacağını sen seçersin. Sohbeti ve isterseniz ses kanalı olan kendi sakin odanız olur. Ödül emanette durur ve ancak ikiniz de bitirince gider."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Bir görev seç ya da kendininkini oluştur."
+
+msgid "Finden"
+msgstr "Bul"
+
+msgid "Anfragen"
+msgstr "İstekler"
+
+msgid "Zusammen spielen"
+msgstr "Birlikte oyna"
+
+msgid "Spiel oder Titel"
+msgstr "Oyun ya da başlık"
+
+msgid "Mit Bounty"
+msgstr "Ödüllü"
+
+msgid "Ruhe-Status  "
+msgstr "Sakin durum  "
+
+msgid "Ruhe-Status"
+msgstr "Sakin durum"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Şu an mate arayan yok"
+
+msgid "Quests werden geladen …"
+msgstr "Görevler yükleniyor …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Bir görev de sen oluştur. Panodaki ilk görev en çok dikkati çeker."
+
+msgid "Neue Quest erstellen"
+msgstr "Yeni görev oluştur"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "Oluşturdukların ve oynadıkların. İstekleri istediğin zaman kabul edersin. Kimi seçmediğini kimse görmez."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Burada henüz bir şey yok. Açık turları görev akışında bulursun."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "Süren bir 1'e 1 oda yok"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "Biri isteğini kabul edince ya da sen bir mate seçince sakin odanız burada açılır."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "Rahat bir turun ardından birkaç Shard gönder, uzun konuşma olmadan. Mate'in yalnızca bir takım arkadaşının teşekkür ettiğini görür."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "Biriyle görev oynadıktan sonra burada teşekkür edebilirsin."
+
+msgid "Teampartner"
+msgstr "Takım arkadaşı"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Gerçek parayla anonim hediye"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "SUBNET 1.0 ile geliyor. Kimse ad ya da ödeme bilgisi görmez."
+
+msgid "Mein Ruhe-Status"
+msgstr "Sakin durumum"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Mate'in bunu 1'e 1 odada görür."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "Konuşmak istemiyorsun, yalnızca yazmak. Kimse ses istemez, ses kanalı isteğe bağlı kalır."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "Doğrudan oyuna geçersiniz. Tanışma yok, soru yok, sadece oyun."
+
+msgid "Kurze Pause"
+msgstr "Kısa mola"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "Pilin mi bitti, kafan mı dolu? Mate'in birazdan döneceğine dair sakin bir not alır."
+
+msgid "Verlauf"
+msgstr "Renk geçişi"
+
+msgid "Bonbon"
+msgstr "Şeker"
+
+msgid "Sonne"
+msgstr "Güneş"
+
+msgid "Lagune"
+msgstr "Lagün"
+
+msgid "Wald"
+msgstr "Orman"
+
+msgid "Eis"
+msgstr "Buz"
+
+msgid "Anzeigename-Stil"
+msgstr "Görünen ad stili"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Yazı tipi, efekt ve renk seç. Adın her yerde böyle görünür: sohbette, kartında ve üye listesinde."
+
+msgid "SCHRIFT"
+msgstr "YAZI TİPİ"
+
+msgid "EFFEKT"
+msgstr "EFEKT"
+
+msgid "FARBEN"
+msgstr "RENKLER"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "Sıra: renk geçişi solda 1. renkle başlar, sağda 2. renkle biter."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Renge tıklayınca seçici açılır."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism tüm renklerden geçer ve profil renginle başlar."
+
+msgid "VORSCHAU"
+msgstr "ÖNİZLEME"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "Hey, yeni adıma bak!"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Efektler Fiber ile gelir. Yazı tipi sende kalabilir."
+
+msgid "Überrasche mich"
+msgstr "Beni şaşırt"
+
+msgid "Anwenden"
+msgstr "Uygula"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime etkin"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "SUBNET'ten daha fazlasını al"
+
+msgid "Dein fünfter Status"
+msgstr "Beşinci durumun"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "Herkeste Çevrimiçi, Meşgul, Rahatsız etme ve Çevrimdışı var. Beşinciyi sen çizersin: piksel piksel, sabit ya da 60 kareye kadar hareketli."
+
+msgid "Im Studio bearbeiten"
+msgstr "Stüdyoda düzenle"
+
+msgid "Status-Studio öffnen"
+msgstr "Durum stüdyosunu aç"
+
+msgid "Jetzt tragen"
+msgstr "Şimdi kullan"
+
+msgid "Aktuell: "
+msgstr "Şu an: "
+
+msgid "Name & Pronomen"
+msgstr "Ad ve zamirler"
+
+msgid "Pronomen"
+msgstr "Zamirler"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "ör. o, they, she"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Adının yanında bir noktayla görünür."
+
+msgid "Profilbild & Banner"
+msgstr "Profil fotoğrafı ve banner"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Değiştirmek için önizlemede fotoğrafa ya da banner'a tıkla ya da Ctrl+V ile bir görsel yapıştır. PNG, JPG, WEBP ya da GIF, en fazla 10 MB. GIF yalnızca Fiber ile hareket eder, yoksa ilk karesi sabit kalır."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Tüm profil kartını, fotoğrafın arkasını ve görseli olmadığı sürece banner'ını renklendirir. İkinci renkle bir renk geçişi olur. Herkes seni böyle görür, sohbette, sunucularda ve profilinde."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "İkinci renkle renk geçişi"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Adının yazı tipi, efekti ve renkleri. Sohbette, kartında ve üye listesinde böyle görünür."
+
+msgid "Stil ändern"
+msgstr "Stili değiştir"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Profil fotoğrafının yanında bir balon olarak görünür."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "Şu an ne üzerinde çalışıyorsun?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "En fazla 1000 karakter. **kalın**, *italik*, ~~üstü çizili~~, `kod`, bağlantılar ve emoji.gg'den emotelerin kullanılabilir."
+
+msgid " übrig"
+msgstr " kaldı"
+
+msgid "Ein paar Worte über dich"
+msgstr "Kendin hakkında birkaç söz"
+
+msgid "Deine Spiele"
+msgstr "Oyunların"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Oyunlarını ara ve dokun. Her biri Steam mağazasındaki gerçek görselini alır. Yıldızla favori oyunun olur, oklarla rotasyona girer. En fazla 8 oyun."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Oyun ara, örneğin Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Steam'de aranıyor …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Kendi beşinci durumunu çiz."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "Bu kullanıcı yasaklandı"
+
+msgid "Banner ändern"
+msgstr "Banner'ı değiştir"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Panodan yapıştır"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  senin verdiğin ad: „"
+
+msgid "“ genannt"
+msgstr "“"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Arkadaşlık isteği gönder"
+
+msgid "Anrufen"
+msgstr "Ara"
+
+msgid "Profil bearbeiten"
+msgstr "Profili düzenle"
+
+msgid "Mitglied seit"
+msgstr "Üyelik başlangıcı"
+
+msgid "Befreundet seit"
+msgstr "Arkadaşlık başlangıcı"
+
+msgid "Verknüpfungen"
+msgstr "Bağlantılar"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Not (yalnızca sana görünür)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Not yazmak için buraya tıkla"
+
+msgid "Aktivität"
+msgstr "Etkinlik"
+
+msgid "Gemeinsame Freunde"
+msgstr "Ortak arkadaşlar"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Ortak arkadaşlar ("
+
+msgid "Gemeinsame Server ("
+msgstr "Ortak sunucular ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Panon hâlâ boş"
+
+msgid "Noch nichts auf dem Board"
+msgstr "Panoda henüz bir şey yok"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "Profil, Pano bölümünde favori oyununu ve şu an oynadığın oyunları eklersin."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " henüz oyun eklemedi."
+
+msgid "Lieblingsspiel"
+msgstr "Favori oyun"
+
+msgid "Lieblingsspiel von "
+msgstr "Favori oyun: "
+
+msgid "Spiele in Rotation"
+msgstr "Rotasyondaki oyunlar"
+
+msgid "Spiele, die ich mag"
+msgstr "Sevdiğim oyunlar"
+
+msgid "Gerade"
+msgstr "Şu an"
+
+msgid "Zuletzt"
+msgstr "Son zamanlarda"
+
+msgid "Hörte "
+msgstr "Dinledi: "
+
+msgid "Spielte "
+msgstr "Oynadı: "
+
+msgid "Gerade keine Aktivität"
+msgstr "Şu an etkinlik yok"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "Oyun oynar ya da müzik dinlersen burada görünür. Neyin gösterileceğini Etkinlik bölümünde ayarlarsın."
+
+msgid "Wenn "
+msgstr "Şu kişi: "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " oyun oynar ya da müzik dinlerse burada görürsün."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "Ortak arkadaş yok"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "İkinizin de tanıdığı bir arkadaşınız henüz yok."
+
+msgid "Keine gemeinsamen Server"
+msgstr "Ortak sunucu yok"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "Henüz hiçbir sunucuda birlikte değilsiniz."
+
+msgid "Direktnachrichten"
+msgstr "Doğrudan mesajlar"
+
+msgid "Server entdecken"
+msgstr "Sunucuları keşfet"
+
+msgid "Leute einladen"
+msgstr "Kişi davet et"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Susturulan kanalları göster"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Susturulan kanalları gizle"
+
+msgid "Servereinstellungen"
+msgstr "Sunucu ayarları"
+
+msgid "Server verlassen"
+msgstr "Sunucudan ayrıl"
+
+msgid "Server-ID kopieren"
+msgstr "Sunucu ID'sini kopyala"
+
+msgid "VERWARNUNG"
+msgstr "UYARI"
+
+msgid "RANG"
+msgstr "RÜTBE"
+
+msgid "NEUER RANG"
+msgstr "YENİ RÜTBE"
+
+msgid "SPERRE"
+msgstr "ENGEL"
+
+msgid "ABZEICHEN"
+msgstr "ROZET"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "SUBNET ekibinden bir mesaj"
+
+msgid "Das ist alles für dich"
+msgstr "Bunların hepsi senin için"
+
+msgid "Das ist für dich"
+msgstr "Bu senin için"
+
+msgid "Verstanden"
+msgstr "Anladım"
+
+msgid "Danke!"
+msgstr "Teşekkürler!"
+
+msgid "Gehört dir!"
+msgstr "Senin!"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Parayla kazı"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "SUBNET KUPONU"
+
+msgid "Hier rubbeln"
+msgstr "Burayı kazı"
+
+msgid "Einsacken"
+msgstr "Alıyorum"
+
+msgid "Später"
+msgstr "Sonra"
+
+msgid "Das ist für dich!"
+msgstr "Bu senin için!"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "Bir hediye aldın"
+
+msgid "Aufmachen"
+msgstr "Aç"
+
+msgid "Super!"
+msgstr "Harika!"
+
+msgid "Willkommen im Team, als "
+msgstr "Ekibe hoş geldin, görevin: "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "SUBNET ekibi seni yanında görmek istiyor. SUBNET'in güvenli ve sıcak kalmasına yardım edersin, karşılığında araçlar ve kendi rozetini alırsın."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "Ekip için birkaç gerçek bilgiye ihtiyacımız var. Bunları yalnızca SUBNET ekibi görür."
+
+msgid "Vor- und Nachname"
+msgstr "Ad ve soyad"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Doğum tarihi, ör. 14.03.2004"
+
+msgid "Wohnort und Land"
+msgstr "Şehir ve ülke"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "Neden ekibe katılmak istiyorsun? (isteğe bağlı)"
+
+msgid "Ins Team"
+msgstr "Ekibe katıl"
+
+msgid "KONTO GESPERRT"
+msgstr "HESAP ENGELLENDİ"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "Hesabın kalıcı olarak engellendi"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "Hesabın geçici olarak engellendi"
+
+msgid "Bis "
+msgstr "Bitiş: "
+
+msgid "Grund"
+msgstr "Neden"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "Ekip bir neden belirtmedi."
+
+msgid "Was das heißt"
+msgstr "Bunun anlamı"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "Giriş yapıp okumaya devam edebilirsin"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "Mesaj, tepki ve arama yok"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Profil, sunucular ve ayarlar olduğu gibi kalır"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Başkaları sende çekici görür"
+
+msgid "Konto: "
+msgstr "Hesap: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  SUBNET ID "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Başvurun ekipte"
+
+msgid "Entbannungsantrag"
+msgstr "Engel kaldırma başvurusu"
+
+msgid "Antrag schreiben"
+msgstr "Başvuru yaz"
+
+msgid "Das Team prüft ihn"
+msgstr "Ekip inceler"
+
+msgid "Du bekommst eine Antwort"
+msgstr "Yanıt alırsın"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "Ne oldu ve neden tekrar katılmak istiyorsun?"
+
+msgid "noch "
+msgstr "kalan: "
+
+msgid " Zeichen"
+msgstr " karakter"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "Ekip okuyup sana yanıt verecek. Başka bir şey yapman gerekmiyor."
+
+msgid "Vorschau schließen"
+msgstr "Önizlemeyi kapat"
+
+msgid "Abmelden"
+msgstr "Çıkış yap"
+
+msgid "Antrag senden"
+msgstr "Başvuruyu gönder"
+
+msgid "Bearbeiten"
+msgstr "Düzenle"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (SUBNET ekibi tarafından belirlendi)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (360 günde bir değiştirilebilir)"
+
+msgid "Wieder änderbar in"
+msgstr "Yeniden değiştirilebilir:"
+
+msgid "Noch keine angegeben"
+msgstr "Henüz belirtilmedi"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "Henüz belirtilmedi, lütfen ekle"
+
+msgid "Hinzufügen"
+msgstr "Ekle"
+
+msgid "Kontostatus"
+msgstr "Hesap durumu"
+
+msgid "Dein Konto ist"
+msgstr "Hesabının durumu:"
+
+msgid "Danke, dass du die "
+msgstr "Uyduğun için teşekkürler: "
+
+msgid "Nutzungsbedingungen"
+msgstr "kullanım koşulları"
+
+msgid " und "
+msgstr " ve "
+
+msgid " von SUBNET einhältst."
+msgstr " (SUBNET)."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "Tüm uyarıları burada görürsün."
+
+msgid "Du bist stummgeschaltet "
+msgstr "Susturuldun: "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " . O zamana kadar mesaj gönderemezsin."
+
+msgid "Verwarnung vom "
+msgstr "Uyarı tarihi: "
+
+msgid ", schwer"
+msgstr ", ağır"
+
+msgid "Passwort & Sicherheit"
+msgstr "Şifre ve güvenlik"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Argon2id ile korunur. Yalnızca mevcut şifrenle değiştirilebilir."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "İki adımlı giriş"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "Girişte SUBNET ayrıca doğrulama uygulamandaki bir kodu sorar."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Hesabını Google Authenticator, Aegis ya da 1Password gibi bir uygulamadan ikinci bir kodla koru."
+
+msgid "Verbunden"
+msgstr "Bağlı"
+
+msgid "Noch nicht verbunden"
+msgstr "Henüz bağlı değil"
+
+msgid "Trennen"
+msgstr "Bağlantıyı kes"
+
+msgid "Verbinden"
+msgstr "Bağla"
+
+msgid "Wo deine Daten liegen"
+msgstr "Verilerin nerede"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "Bu PC'de, sohbetlerin ayrıca SUBNET sunucusunda şifreli, böylece giriş yapınca her PC'de olurlar. Anahtarları şifrenle kilitlidir."
+
+msgid "Konto entfernen"
+msgstr "Hesabı kaldır"
+
+msgid "Konto löschen"
+msgstr "Hesabı sil"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Hesabını, sunucularını ve tüm mesajları bu cihazdan siler."
+
+msgid "Alle Abzeichen"
+msgstr "Tüm rozetler"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Bir rozetin üzerine gel. Yanında nasıl alındığı, seviyeli rozetlerde ilerlemen ve her seviyenin ne zaman geleceği yazar."
+
+msgid "Freigeschaltet"
+msgstr "Açıldı"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Henüz açılmadı"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Bu rozet henüz kimsede yok"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "1 kişide bu rozet var"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " kişide bu rozet var"
+
+msgid "Vergeben an"
+msgstr "Verilen:"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "Bu rozeti profilinde görürsün."
+
+msgid "Noch keine Stufe"
+msgstr "Henüz seviye yok"
+
+msgid "Dein Fortschritt"
+msgstr "İlerlemen"
+
+msgid "Alle Stufen"
+msgstr "Tüm seviyeler"
+
+msgid "nach "
+msgstr "şu süreden sonra: "
+
+msgid "Auf deinem Profil"
+msgstr "Profilinde"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "Herkes rozetlerini böyle görür. Birini başka bir yere sürükle, gözle gizle. Kendi sıran yoksa SUBNET sıralar: önce ekip ve iş ortakları, sonra renge göre."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "SUBNET sırasını kullan"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "Ekip rozetlerini SUBNET ekibinden kod olarak alırsın. Kod böyle görünür: XXXX-XXXX-XXXX-XXXX. Tireleri yazmasan da olur."
+
+msgid "Link-Schutz"
+msgstr "Bağlantı koruması"
+
+msgid "Phishing-Links erkennen"
+msgstr "Kimlik avı bağlantılarını algıla"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Mesajlardaki her bağlantıyı cihazında kontrol eder: sahte marka alan adları, gizli hedefler, Punycode, yem teklifler. Şüpheli bağlantılar açılmadan önce sorar."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Test için bağlantı yapıştır, ör. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Temiz görünüyor"
+
+msgid "Vorsicht"
+msgstr "Dikkat"
+
+msgid "Gefährlich"
+msgstr "Tehlikeli"
+
+msgid "Spamfilter"
+msgstr "Spam filtresi"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Tüm mesajları filtrele"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "Arkadaşların mesajları da kontrol edilir."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Yabancıların mesajlarını filtrele"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Önerilir. Arkadaşlar doğrudan geçer."
+
+msgid "Nichts filtern"
+msgstr "Hiçbir şeyi filtreleme"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Her şey kontrol edilmeden sana ulaşır."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Sunucu üyelerinden doğrudan mesajlar"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "Aynı sunucuda olduğun kişiler sana yazabilir."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Arkadaş olmayanların mesajları önce isteklere düşer."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Arkadaşlık isteği gönderebilenler"
+
+msgid "Jedem"
+msgstr "Herkes"
+
+msgid "Freunden von Freunden"
+msgstr "Arkadaşların arkadaşları"
+
+msgid "Servermitgliedern"
+msgstr "Sunucu üyeleri"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "Şu an mikrofonun kapalı. Test yine de çalışır ama aramalarda seni kimse duymaz."
+
+msgid "Stumm aufheben"
+msgstr "Mikrofonu aç"
+
+msgid "Geräte"
+msgstr "Cihazlar"
+
+msgid "Eingabegerät"
+msgstr "Giriş cihazı"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Aramalar ve ses kanalları için mikrofonun."
+
+msgid "Ausgabegerät"
+msgstr "Çıkış cihazı"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Kulaklık ya da hoparlör."
+
+msgid "Testen"
+msgstr "Test et"
+
+msgid "Eingangslautstärke"
+msgstr "Giriş ses düzeyi"
+
+msgid "Ausgangslautstärke"
+msgstr "Çıkış ses düzeyi"
+
+msgid "Mikrofontest"
+msgstr "Mikrofon testi"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Bir şey söyle. Üstte mikrofonun ham hâli, altta başkalarının duyacağı ses var. Kendimi dinle ile kendini duyarsın. Hiçbir şey kaydedilmez ya da gönderilmez."
+
+msgid "Mikrofon roh"
+msgstr "Ham mikrofon"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "Gürültü engellemeden sonra"
+
+msgid "Stimme erkannt"
+msgstr "Ses algılandı"
+
+msgid "Test beenden"
+msgstr "Testi bitir"
+
+msgid "Test starten"
+msgstr "Testi başlat"
+
+msgid "Mithören beenden"
+msgstr "Kendimi dinlemeyi bırak"
+
+msgid "Mithören"
+msgstr "Kendimi dinle"
+
+msgid "Rauschunterdrückung"
+msgstr "Gürültü engelleme"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "Bir sinir ağı sesini fanlardan, klavyeden, sokak gürültüsünden ve yankıdan ayırır. Tamamen kendi PC'nde çalışır."
+
+msgid "Stark"
+msgstr "Güçlü"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "Ayrıca sıkı bir ses kapısı. Neredeyse yalnızca senin sesin geçer."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Doğal ses, ses kapısı alçak sesle de açılır."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Mikrofonun olduğu gibi. Müzik için iyi."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Giriş hassasiyeti"
+
+msgid "Automatisch einstellen"
+msgstr "Otomatik ayarla"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET ne zaman konuştuğunu kendisi anlar."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Çizginin solundaki her şey sessiz kalır. Testteki beyaz çizgi eşiği gösterir."
+
+msgid "Automatische Lautstärke"
+msgstr "Otomatik ses düzeyi"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Alçak sesleri yükseltir, yüksekleri kısar, böylece hep aynı iyilikte duyulursun."
+
+msgid "Kamera"
+msgstr "Kamera"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Kameranı seç ve nasıl göründüğüne bak. Ses kanalında sol alttaki kamera düğmesiyle açarsın."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "Kamera bulunamadı. Bir tane tak ve yeniden bak."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET bu kamerayı kullanıyor."
+
+msgid "Kamera startet …"
+msgstr "Kamera başlatılıyor …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "Kamera çalışınca kendini burada görürsün."
+
+msgid "Kamera testen"
+msgstr "Kamerayı test et"
+
+msgid "Töne"
+msgstr "Sesler"
+
+msgid "Lautstärke der Töne"
+msgstr "Seslerin düzeyi"
+
+msgid "Nachrichten-Ton"
+msgstr "Mesaj sesi"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Mesaj gelince çalar. Rahatsız etme modunda sessiz kalır."
+
+msgid "Bedien-Töne"
+msgstr "Kontrol sesleri"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Mikrofon kapama, sağır olma ve geri açma."
+
+msgid "Start-Klang"
+msgstr "Açılış sesi"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "SUBNET'i açınca ya da giriş yapınca kısa bir ses."
+
+msgid "Anhören"
+msgstr "Dinle"
+
+msgid "Neue Nachricht"
+msgstr "Yeni mesaj"
+
+msgid "Stumm aus"
+msgstr "Mikrofon açıldı"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Ara ve git"
+
+msgid "Pfeil hoch"
+msgstr "Yukarı ok"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Son mesajını düzenle"
+
+msgid "Fenster schließen"
+msgstr "Pencereyi kapat"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Verilerin yerel, her şey şifreli."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "Yeni sürümler GitHub'da ön sürüm olarak yayımlanır."
+
+msgid "Versionen ansehen"
+msgstr "Sürümlere bak"
+
+msgid "Lizenz"
+msgstr "Lisans"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET özel mülk yazılımdır. Tüm haklar TentixTV'ye aittir."
+
+msgid "Deine Daten"
+msgstr "Verilerin"
+
+msgid "Liegen "
+msgstr "Şurada durur: "
+
+msgid "auf diesem Mac"
+msgstr "bu Mac'te"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "bu Linux bilgisayarda"
+
+msgid "auf diesem PC"
+msgstr "bu PC'de"
+
+msgid " unter "
+msgstr " , konum: "
+
+msgid "Im Finder zeigen"
+msgstr "Finder'da göster"
+
+msgid "Ordner öffnen"
+msgstr "Klasörü aç"
+
+msgid "Im Explorer zeigen"
+msgstr "Dosya Gezgini'nde göster"
+
+msgid "Gebaut von T3x"
+msgstr "Yapan: T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "SUBNET'in fikri, tasarımı ve geliştirmesi."
+
+msgid "Anzeigename ändern"
+msgstr "Görünen adı değiştir"
+
+msgid "Benutzername ändern"
+msgstr "Kullanıcı adını değiştir"
+
+msgid "Neuer Benutzername"
+msgstr "Yeni kullanıcı adı"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "Kullanıcı adını yalnızca 360 günde bir değiştirebilirsin. Sonra arkadaşların seni yeni adınla bulur."
+
+msgid "Kontaktdaten"
+msgstr "İletişim bilgileri"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "İkisi de zorunlu. Başkaları e-postanı ve numaranı görmez."
+
+msgid "Passwort ändern"
+msgstr "Şifreyi değiştir"
+
+msgid "Aktuelles Passwort"
+msgstr "Mevcut şifre"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Yeni şifreyi onayla"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "İki adımlı doğrulama bağlandı"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "İki adımlı doğrulamayı bağla"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Bu yedek kodları iyi sakla. Uygulamana ulaşamazsan her biri bir kez çalışır. Yalnızca şimdi gösterilirler."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Kodu doğrulama uygulamanla tara ve gösterdiği 6 haneyi gir."
+
+msgid "Schlüssel kopiert."
+msgstr "Anahtar kopyalandı."
+
+msgid "Wird vorbereitet …"
+msgstr "Hazırlanıyor …"
+
+msgid "Alle kopieren"
+msgstr "Hepsini kopyala"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Yedek kodlar kopyalandı."
+
+msgid "Hab ich gesichert"
+msgstr "Kaydettim"
+
+msgid "Zwei-Faktor trennen"
+msgstr "İki adımlı doğrulamayı kaldır"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "Sonrasında giriş için yine yalnızca şifren yeter."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Uygulamadaki kod ya da yedek kod"
+
+msgid "Das löscht @"
+msgstr "Silinecek hesap: @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " sunucu ve bu cihazdaki tüm mesajlar silinir. Geri alınamaz."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Onaylamak için şifre"
+
+msgid "Endgültig löschen"
+msgstr "Kalıcı olarak sil"
+
+msgid "Konto"
+msgstr "Hesap"
+
+msgid "Mein Konto"
+msgstr "Hesabım"
+
+msgid "Verbindungen"
+msgstr "Bağlantılar"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Gizlilik ve güvenlik"
+
+msgid "Freundschaftsanfragen"
+msgstr "Arkadaşlık istekleri"
+
+msgid "Zahlungen"
+msgstr "Ödemeler"
+
+msgid "Abonnements"
+msgstr "Abonelikler"
+
+msgid "Wallet & Guthaben"
+msgstr "Cüzdan ve bakiye"
+
+msgid "Aufladen"
+msgstr "Yükle"
+
+msgid "Geschenkinventar"
+msgstr "Hediye envanteri"
+
+msgid "Darstellung"
+msgstr "Görünüm"
+
+msgid "Barrierefreiheit"
+msgstr "Erişilebilirlik"
+
+msgid "Sprache & Zeit"
+msgstr "Dil ve saat"
+
+msgid "Sprache & Video"
+msgstr "Ses ve görüntü"
+
+msgid "Empfindlichkeit"
+msgstr "Hassasiyet"
+
+msgid "Töne & Hinweise"
+msgstr "Sesler ve bildirimler"
+
+msgid "Tastenkürzel"
+msgstr "Klavye kısayolları"
+
+msgid "Erweitert"
+msgstr "Gelişmiş"
+
+msgid "Regeln & Rechtliches"
+msgstr "Kurallar ve hukuk"
+
+msgid "Richtlinien"
+msgstr "Kurallar"
+
+msgid "Über SUBNET"
+msgstr "SUBNET hakkında"
+
+msgid "Suche"
+msgstr "Arama"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "Bu bölüm için SUBNET sunucusuna bağlantı ve ekip rütbesi gerekir. İnternetle bir kez yeniden giriş yap, sonra yüklenir."
+
+msgid "Verdiene "
+msgstr "Kazan: "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Shard'ların mağazayı bekliyor"
+
+msgid "Sammle deine ersten Shards"
+msgstr "İlk Shard'larını topla"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "Mağaza SUBNET 1.0 ile açılıyor. O zamana kadar toplar, takım arkadaşına hediye eder ya da ödül olarak koyarsın."
+
+msgid "Shards einlösen"
+msgstr "Shard kullan"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Bir görevi bitir"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Bir takım arkadaşına teşekkür et"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "7 gün üst üste gel"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "Fiber ile görev başına 1,6x, Fiber Classic ile 1,2x Shard alırsın."
+
+msgid "Insgesamt "
+msgstr "Toplam "
+
+msgid " verdient  ·  "
+msgstr " kazanıldı  ·  "
+
+msgid " ausgegeben"
+msgstr " harcandı"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "Bu sunucuyu şu rolle görüyorsun:"
+
+msgid "Deaktivieren"
+msgstr "Kapat"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "Hâlâ bir görüşmedesin"
+
+msgid "Bleiben"
+msgstr "Kal"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Bir sohbet bul ya da başlat"
+
+msgid "Finde dein"
+msgstr "Bul:"
+
+msgid "Gruppe erstellen"
+msgstr "Grup oluştur"
+
+msgid "Spielt "
+msgstr "Oynuyor: "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Arkadaşların olunca doğrudan mesajların burada görünür."
+
+msgid "Einladung erstellen"
+msgstr "Davet oluştur"
+
+msgid " zu"
+msgstr " –"
+
+msgid "Spielt"
+msgstr "Oynuyor:"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Arkadaşın olmak istiyor"
+
+msgid "Anfrage gesendet"
+msgstr "İstek gönderildi"
+
+msgid "Nicht mehr blockieren"
+msgstr "Engeli kaldır"
+
+msgid "Beschäftigt"
+msgstr "Meşgul"
+
+msgid "Nicht stören"
+msgstr "Rahatsız etme"
+
+msgid "  •  Testfreund"
+msgstr "  •  Test arkadaşı"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Burada henüz görülecek bir şey yok."
+
+msgid "Rolle"
+msgstr "Rol"
+
+msgid " Tag)"
+msgstr " gün)"
+
+msgid " Tage)"
+msgstr " gün)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "Tam profili gör"
+
+msgid "Guthaben senden"
+msgstr "Bakiye gönder"
+
+msgid "Fiber schenken"
+msgstr "Fiber hediye et"
+
+msgid "Guthaben an "
+msgstr "Bakiye alıcısı: "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Başka tutar, ör. 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Ücret (yüzde 4, en az 1 sent)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "Gönderim başına en fazla 1.000 €"
+
+msgid "Du zahlst insgesamt"
+msgstr "Toplam ödeyeceğin"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "90 gündür arkadaş"
+
+msgid "Ihr seid seit "
+msgstr "Arkadaşlığınız: "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Yaş doğrulaması onaylandı, 18 yaş ve üzeri"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "Yaş doğrulaması ağ güncellemesiyle geliyor. O zamana kadar gönderme kapalı."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "Gönderilen bakiye SUBNET bakiyesi olarak kalır, senin için ve alıcı için: "
+
+msgid "Freunde zu "
+msgstr "Arkadaş davet et: "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "Gelenlerin varacağı yer: # "
+
+msgid "Nach Freunden suchen"
+msgstr "Arkadaş ara"
+
+msgid "Eingeladen"
+msgstr "Davet edildi"
+
+msgid "Einladen"
+msgstr "Davet et"
+
+msgid "Niemand mit \""
+msgstr "Aramada kimse yok: \""
+
+msgid "\" gefunden."
+msgstr "\"."
+
+msgid "Noch keine Freunde hier"
+msgstr "Burada henüz arkadaş yok"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Kişileri SUBNET ID'leri ya da kullanıcı adlarıyla ekle. Ya da onlara aşağıdaki bağlantıyı gönder."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "Ya da bir arkadaşına davet bağlantısı gönder"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Bağlantıyı açan ya da „Bir sunucuya katıl“ bölümüne yapıştıran hemen içeridedir. # işaretinden sonraki kısım mesajlarınızın anahtarıdır."
+
+msgid "Auf Profil zeigen"
+msgstr "Profilde göster"
+
+msgid "Warte auf den Browser …"
+msgstr "Tarayıcı bekleniyor …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Şu an kuruluyor"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET bilinen oyunları ve Spotify'da çalan şarkıyı tanır. Bu yalnızca senin PC'nde, çalışan programların adlarıyla olur."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "Şu an oyun ya da müzik yok."
+
+msgid "Spiele anzeigen"
+msgstr "Oyunları göster"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Arkadaşların ne oynadığını ve ne zamandır oynadığını görür."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Spotify müziğini göster"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Spotify çalarken arkadaşların şarkıyı ve sanatçıyı görür. Bir oyun da açıksa yanında +1 olarak durur."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "Son zamanlarda oynadıkların ve dinlediklerin. Yalnızca sende durur ve istersen profilinin Etkinlik sekmesinde görünür."
+
+msgid "Verlauf speichern"
+msgstr "Geçmişi kaydet"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "30 saniyeden uzun oyunlar ve şarkılar geçmişe girer."
+
+msgid "Im Profil zeigen"
+msgstr "Profilde göster"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Başkaları geçmişi Etkinlik sekmesinde görür."
+
+msgid "Noch nichts im Verlauf."
+msgstr "Geçmişte henüz bir şey yok."
+
+msgid "Verlauf löschen"
+msgstr "Geçmişi temizle"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Hesaplarını bağla ki başkaları profilinde seni başka nerede bulacağını görsün. Tarayıcıda hizmetin kendisinde giriş yaparsın, SUBNET yalnızca oradaki adını alır, şifreni asla."
+
+msgid "Freunde auswählen"
+msgstr "Arkadaş seç"
+
+msgid "Du kannst noch "
+msgstr "Ekleyebileceğin "
+
+msgid " weitere Person"
+msgstr " kişi daha var"
+
+msgid " weitere Personen"
+msgstr " kişi daha var"
+
+msgid " hinzufügen."
+msgstr " ."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "Grup dolu: on kişi sığar."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Bir arkadaşının kullanıcı adını gir"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "Henüz ekleyebileceğin arkadaşın yok."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "Aramana uyan kimse yok."
+
+msgid "Schon im Chat"
+msgstr "Zaten sohbette"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " : gruba ekle"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Gruba ekle"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Grup mesajı oluştur"
+
+msgid "in Ordnung"
+msgstr "iyi"
+
+msgid "eingeschränkt"
+msgstr "sınırlı"
+
+msgid "sehr eingeschränkt"
+msgstr "çok sınırlı"
+
+msgid "gefährdet"
+msgstr "tehlikede"
+
+msgid "Nachrichten von Fremden"
+msgstr "Yabancılardan mesajlar"
+
+msgid "Eigener Status"
+msgstr "Özel durum"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "Harikasın. Hediyenle iyi eğlenceler!"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink seviye 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink seviye 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink seviye 3"
+
+msgid "Hallo"
+msgstr "Merhaba"
+
+msgid "Verliebt"
+msgstr "Âşık"
+
+msgid "Traurig"
+msgstr "Üzgün"
+
+msgid "Müde"
+msgstr "Yorgun"
+
+msgid "Daumen hoch"
+msgstr "Beğendim"
+
+msgid "Wütend"
+msgstr "Kızgın"
+
+msgid "Danke"
+msgstr "Teşekkürler"
+
+msgid "Nacht"
+msgstr "Gece"
+
+msgid "Puls"
+msgstr "Nabız"
+
+msgid "Funkeln"
+msgstr "Parıltı"
+
+msgid "Herz"
+msgstr "Kalp"
+
+msgid "Katze"
+msgstr "Kedi"
+
+msgid "Lagerfeuer"
+msgstr "Kamp ateşi"
+
+msgid "Finsternis"
+msgstr "Tutulma"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Kendi yuvarlak durum noktanı çiz: sabit nokta için tek kare, animasyon için 60 kareye kadar."
+
+msgid "Stift (B)"
+msgstr "Kalem (B)"
+
+msgid "Radierer (E)"
+msgstr "Silgi (E)"
+
+msgid "Füllen (G)"
+msgstr "Doldur (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Renk al (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Geçerli renk"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Önceki kareyi saydam göster"
+
+msgid "Leeres Bild danach"
+msgstr "Sonrasına boş kare"
+
+msgid "Bild duplizieren"
+msgstr "Kareyi çoğalt"
+
+msgid "Nach links schieben"
+msgstr "Sola taşı"
+
+msgid "Nach rechts schieben"
+msgstr "Sağa taşı"
+
+msgid "Bild löschen"
+msgstr "Kareyi sil"
+
+msgid "Deine Status  "
+msgstr "Durumların  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Geçerli olanla üzerine yaz"
+
+msgid "Vorheriges Bild"
+msgstr "Önceki kare"
+
+msgid "Nächstes Bild"
+msgstr "Sonraki kare"
+
+msgid "Fester Punkt"
+msgstr "Sabit nokta"
+
+msgid "Bild "
+msgstr "Kare "
+
+msgid "Tempo: "
+msgstr "Hız: "
+
+msgid " Bilder pro Sekunde"
+msgstr " kare/saniye"
+
+msgid "Name deines Status"
+msgstr "Durumunun adı"
+
+msgid "z. B. Im Flow"
+msgstr "ör. Odaklanmış"
+
+msgid "Hover-Bubble"
+msgstr "Üzerine gelince balon"
+
+msgid "Vorlagen"
+msgstr "Şablonlar"
+
+msgid " / 60 Bilder"
+msgstr " / 60 kare"
+
+msgid "Speichern und tragen"
+msgstr "Kaydet ve kullan"
+
+msgid "Mitternacht"
+msgstr "Gece yarısı"
+
+msgid "Code Dunkel"
+msgstr "Koyu kod"
+
+msgid "Code Gedimmt"
+msgstr "Yumuşak kod"
+
+msgid "Zuckerwatte"
+msgstr "Pamuk şeker"
+
+msgid "Erdbeermilch"
+msgstr "Çilekli süt"
+
+msgid "Lavendel"
+msgstr "Lavanta"
+
+msgid "Minze"
+msgstr "Nane"
+
+msgid "Pfirsich"
+msgstr "Şeftali"
+
+msgid "Code Hell"
+msgstr "Açık kod"
+
+msgid "Nicht angemeldet"
+msgstr "Giriş yapılmadı"
+
+msgid "SUBNET öffnen"
+msgstr "SUBNET'i aç"
+
+msgid "Ton wieder an"
+msgstr "Sesi yeniden aç"
+
+msgid "Suche nach Updates …"
+msgstr "Güncellemeler aranıyor …"
+
+msgid "Nach Updates suchen"
+msgstr "Güncelleme ara"
+
+msgid "Update fehlgeschlagen"
+msgstr "Güncelleme başarısız oldu"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET yeniden başlıyor"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET kendini güncelliyor"
+
+msgid "Trotzdem starten"
+msgstr "Yine de başlat"
+
+msgid "Emoji suchen"
+msgstr "Emoji ara"
+
+msgid "Kein Emoji"
+msgstr "Emoji yok"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Mikrofonu aç (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Mikrofonu kapat (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Giriş seçenekleri"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Sesi aç (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Sesi kapat (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Çıkış seçenekleri"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Ayarlar (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Çıkış ses düzeyi"
+
+msgid "Pegel"
+msgstr "Düzey"
+
+msgid "Spracheinstellungen"
+msgstr "Ses ayarları"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Kendi durumunu çiz"
+
+msgid "Konto wechseln"
+msgstr "Hesap değiştir"
+
+msgid "Konten  ("
+msgstr "Hesaplar  ("
+
+msgid " von 2)"
+msgstr " / 2)"
+
+msgid "Zweitkonto"
+msgstr "İkinci hesap"
+
+msgid "Hauptkonto"
+msgstr "Ana hesap"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  Üyelik başlangıcı: "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Fiber dönene kadar kilitli"
+
+msgid "Keine Beschreibung"
+msgstr "Açıklama yok"
+
+msgid "Konten verwalten"
+msgstr "Hesapları yönet"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "Ses ve bildirim almazsın"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "Başkaları seni çevrimdışı görür"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "Kendi çizdiğin durum"
+
+msgid "Benutzernamen kopieren"
+msgstr "Kullanıcı adını kopyala"
+
+msgid "6 Ziffern"
+msgstr "6 hane"
+
+msgid "Legendär"
+msgstr "Efsanevi"
+
+msgid "Episch"
+msgstr "Destansı"
+
+msgid "Mythisch"
+msgstr "Mitik"
+
+msgid "Erleuchtet"
+msgstr "Aydınlanmış"
+
+msgid "Kosmisch"
+msgstr "Kozmik"
+
+msgid "Besonders"
+msgstr "Özel"
+
+msgid "Visionär"
+msgstr "Vizyoner"
+
+msgid "Selten"
+msgstr "Nadir"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Dil"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "Geçmiş"
+
+msgctxt "song"
+msgid " von "
+msgstr " – "
+
+msgid "1-on-1-Raum"
+msgstr "1'e 1 oda"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Eşitleniyor …"
+
+msgid "Chats in deinem Konto"
+msgstr "Hesabındaki sohbetler"
+
+msgid "Ältere Chats öffnen"
+msgstr "Eski sohbetleri aç"
+
+msgid "Deine Chats kommen mit"
+msgstr "Sohbetlerin seninle gelir"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Sohbetlerinin bir kısmı hâlâ eski bir şifreyle kilitli. Onu gir, onlar da geri gelir."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "Artık sohbetlerin hesabına ait ve giriş yapınca her PC'de. Burada şifrelenirler, şifren anahtarı kilitler. Bunun için bir kez gir."
+
+msgid "Früheres Passwort"
+msgstr "Eski şifre"
+
+msgid "Chats mitnehmen"
+msgstr "Sohbetleri yanıma al"
+
+msgid "Passwort eingeben"
+msgstr "Şifreyi gir"
+
+msgid "Spoiler aufheben"
+msgstr "Spoiler'ı kaldır"
+
+msgid "Als Spoiler verdecken"
+msgstr "Spoiler olarak kapat"
+
+msgid "Online"
+msgstr "Çevrimiçi"
+
+msgid "Offline"
+msgstr "Çevrimdışı"
+
+msgid "Server"
+msgstr "Sunucu"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Start"
+msgstr "Başlangıç"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Region"
+msgstr "Bölge"
+
+msgid "Moderation"
+msgstr "Moderasyon"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Niederländisch"
+msgstr "Felemenkçe"
+
+msgid "Hört {} zu"
+msgstr "Dinliyor: {}"
+
+msgid "läuft seit {}"
+msgstr "{} süredir"
+
+msgid "App"
+msgstr "Uygulama"
+
+msgid "Team"
+msgstr "Ekip"
+
+msgid "Auto"
+msgstr "Otomatik"

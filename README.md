@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen verschlüsselt mit dir mit, auf jeden PC.**
 
-![Version](https://img.shields.io/badge/version-v0.4.046-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.050-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.046, Alpha. Für den Mac gibt es unten eine [Alpha zum Herunterladen](#macos-alpha-herunterladen). Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.050, Alpha. Für den Mac gibt es unten eine [Alpha zum Herunterladen](#macos-alpha-herunterladen). Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -36,7 +36,7 @@ wird auf deinem PC verschlüsselt, bevor es losgeht.
 | **Deine Chats gehören zu deinem Konto** | Anmelden, und alles ist wieder da: Chats, Bilder, Gruppen und Lesezeichen, auf jedem PC. |
 | **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm in Rust, das seine Oberfläche selbst über die Grafikkarte zeichnet. |
 | **Viel Persönlichkeit** | 51 Abzeichen, 12 Farbthemen, ein Status zum Selberzeichnen und Pippa. |
-| **Deutsch und Englisch** | Die Sprache wechselst du in den Einstellungen, ohne Neustart. |
+| **Neun Sprachen** | Deutsch, Englisch, Niederländisch, Spanisch, Französisch, Polnisch, Türkisch, Russisch und Japanisch. Die Sprache wechselst du in den Einstellungen, ohne Neustart. |
 | **Immer aktuell** | Updates kommen von selbst und sind signiert, damit niemand etwas unterschieben kann. |
 
 ![So bleibt dein Chat bei dir](docs/readme/schutz.webp)
@@ -260,7 +260,7 @@ Echte Zahlungen starten erst mit dem offiziellen Start. Bis dahin gibt es Guthab
 - **Überall anmelden:** Dein Konto geht auf jedem PC, und deine Chats kommen mit. Mehrere Konten bleiben gespeichert, du wechselst mit einem Klick.
 - **Das Kino-Intro:** Beim ersten Start zeigt ein kurzer Film in 3D und mit eigener Musik, was SUBNET kann.
 - **Der Start:** Der Stern aus dem Logo fliegt einmal um den Planeten und zeichnet dabei den Ring. Ein Klick überspringt es.
-- **Sprache:** Deutsch oder Englisch, umgestellt wird sofort.
+- **Sprache:** neun Sprachen, umgestellt wird sofort.
 - **Updates** lädt SUBNET beim Start von selbst.
 - **Im Hintergrund:** Nach dem Schließen läuft SUBNET unten rechts weiter, wenn du willst.
 - **Installer** mit Verknüpfungen und sauberem Deinstallieren. Deine Daten bleiben dabei erhalten.
@@ -278,6 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.050**](docs/changelog/v0.4.050.md) **GROSS** | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
 | [**v0.4.044**](docs/changelog/v0.4.044.md) | 25.12.2026 | Das Kino-Intro |
@@ -348,7 +349,6 @@ Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 - **Anrufe** Ende-zu-Ende verschlüsseln.
 - **Profil-Themes** und die animierte Kante für Fiber, dazu 4 Uplinks im Monat und mehr Vorteile pro Server-Stufe.
 - **Shop und Shards:** Profil-Designs, Dankeschöns und Bounties. Der Shop öffnet mit SUBNET 1.0.
-- **Weitere Sprachen** nach Deutsch und Englisch.
 - **Altersprüfung** und **echte Zahlungen** zum offiziellen Start.
 
 ## Roadmap
@@ -359,8 +359,8 @@ Alles auf einer Seite: [CHANGELOG.md](CHANGELOG.md)
 | v0.1.x | Haupt-App: Server, Rollen und Rechte, Chat, Freunde, Profile, Wallet, Fiber | fertig |
 | v0.2.x | Online-Konten, verschlüsselte Nachrichten, Anrufe, Moderation, Teampartner | fertig |
 | v0.3.x | Shards, eigener Sprachkanal für Mates, Anrufe, die durchkommen | fertig |
-| v0.4.x | Server im Netzwerk, AutoMod, Kino-Intro, Englisch, Chats im Konto, Bilder im Chat | läuft |
-| v0.5 und weiter | Beta, Dateien im Chat, Bildschirm teilen, weitere Sprachen | geplant |
+| v0.4.x | Server im Netzwerk, AutoMod, Kino-Intro, neun Sprachen, Chats im Konto, Bilder im Chat | läuft |
+| v0.5 und weiter | Beta, Dateien im Chat, Bildschirm teilen | geplant |
 | **v1.0.000** | **offizielle Veröffentlichung** | **geplant für Q2 2027** |
 
 ## Entwickeln
@@ -390,7 +390,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.46`) und werden als `v0.4.046` angezeigt.
+Versionen laufen intern als SemVer (`0.4.50`) und werden als `v0.4.050` angezeigt.
 
 ---
 
@@ -404,7 +404,7 @@ Versionen laufen intern als SemVer (`0.4.46`) und werden als `v0.4.046` angezeig
 
 | Angefangen | Versionen | Code (grob) | Sprache |
 |:---:|:---:|:---:|:---:|
-| 9.12.2026 | 52 | ~50.000 Zeilen | Rust und Slint |
+| 9.12.2026 | 53 | ~50.000 Zeilen | Rust und Slint |
 
 <sub>Gezählt ist nur Programmcode, ohne Texte, Bilder und Sounds.</sub>
 

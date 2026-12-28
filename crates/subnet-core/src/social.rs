@@ -140,7 +140,8 @@ pub fn ensure_test_friend(d: &mut UserData) {
         ..Default::default()
     });
     d.dms.push(Message {
-        id: new_id(),
+        // the same on every PC, so the account keeps one greeting
+        id: "subnet-test-hello".into(),
         channel_id: TEST_ID.into(),
         author_id: TEST_ID.into(),
         content: "Hey! Ich bin dein Testfreund. Schreib mir etwas, schick mir ein GIF oder ein Geschenk, ich antworte dir.".into(),

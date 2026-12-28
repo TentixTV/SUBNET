@@ -317,7 +317,7 @@ export component ProfilePage inherits Rectangle {
                 }
             }
             Section {
-                sid: "p-status"; prev: "p-font"; title: "Status";
+                sid: "p-status"; prev: "p-font"; title: @tr("Status");
                 hint: @tr("Erscheint als Sprechblase neben deinem Profilbild.");
                 Input { placeholder: @tr("Woran arbeitest du gerade?"); text <=> Ui.d-status; }
             }

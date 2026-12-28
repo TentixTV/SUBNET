@@ -156,8 +156,8 @@ pub fn fetch(dir: &Path, me: &str, token: &str) -> Result<Vec<Event>, NetError> 
     if !crate::history::ready(dir, me) {
         return Ok(Vec::new());
     }
-    let skip = SHUT.lock().map(|s| s.iter().rev().take(200).cloned().collect::<Vec<_>>().join(",")).unwrap_or_default();
-    let v = net::call_within(30, "GET", &format!("/v1/mail?skip={skip}"), Some(token), None)?;
+    let skip = SHUT.lock().map(|s| s.clone()).unwrap_or_default();
+    let v = net::call_within(30, "POST", "/v1/mail/waiting", Some(token), Some(json!({ "skip": skip })))?;
     let mut mine = vec![secret(dir, me)];
     mine.extend(fs::read(old_file(dir, me)).unwrap_or_default().chunks_exact(32).filter_map(|c| <[u8; 32]>::try_from(c).ok()).map(StaticSecret::from));
     let mut out = Vec::new();
@@ -173,8 +173,7 @@ pub fn fetch(dir: &Path, me: &str, token: &str) -> Result<Vec<Event>, NetError> 
         let plain = try_open(m["key"].as_str().and_then(unhex)).or_else(|| try_open(their_key(token, from, false))).or_else(|| try_open(their_key(token, from, true)));
         match plain {
             Some(p) => out.push(Event { id: id.to_string(), from: from.to_string(), body: serde_json::from_slice(&p).unwrap_or_default() }),
-            // after two weeks nobody will open it any more
-            None if m["at"].as_u64().unwrap_or(0) + 14 * 86_400 < subnet_core::account::now_secs() => done.push(id.to_string()),
+            // shortcut: never thrown away, another PC may still have the key; clean up on the server once full inboxes show up
             None => {
                 if let Ok(mut s) = SHUT.lock() {
                     s.push(id.to_string());

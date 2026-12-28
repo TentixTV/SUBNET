@@ -39,7 +39,7 @@ async function open(url) {
   for (let i = 0; i < 100 && !(await run("document.readyState==='complete'").catch(() => false)); i++) await new Promise((r) => setTimeout(r, 100));
   return { run, send, close: () => p.kill() };
 }
-const shot = async (c, t, format = "jpeg", quality = 96) => { await c.run(`draw(${t})`); return (await c.send("Page.captureScreenshot", { format, quality, optimizeForSpeed: true })).data; };
+const shot = async (c, t, format = "jpeg", quality = 100) => { await c.run(`draw(${t})`); return (await c.send("Page.captureScreenshot", { format, quality, optimizeForSpeed: true })).data; };
 
 if (mode === "stills") {
   const times = rest[0].split(",").map(Number), c = await open(`${base}film.html?lang=${rest[1] ?? "de"}`);

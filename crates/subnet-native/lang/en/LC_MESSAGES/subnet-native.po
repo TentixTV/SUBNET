@@ -5592,9 +5592,6 @@ msgstr "Visionary"
 msgid "Selten"
 msgstr "Rare"
 
-msgid "SUBNET spricht Deutsch und Englisch. Weitere Sprachen folgen."
-msgstr "SUBNET speaks German and English. More languages will follow."
-
 msgid "0,00 €"
 msgstr "€0.00"
 
@@ -5663,3 +5660,48 @@ msgstr "Remove spoiler"
 
 msgid "Als Spoiler verdecken"
 msgstr "Hide as spoiler"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Region"
+msgstr "Region"
+
+msgid "Moderation"
+msgstr "Moderation"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Niederländisch"
+msgstr "Dutch"
+
+msgid "Hört {} zu"
+msgstr "Listening to {}"
+
+msgid "läuft seit {}"
+msgstr "running for {}"
+
+msgid "App"
+msgstr "App"
+
+msgid "Team"
+msgstr "Team"
+
+msgid "Auto"
+msgstr "Auto"

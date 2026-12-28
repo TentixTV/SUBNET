@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-52-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-53-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -19,6 +19,14 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <table>
 <tr>
 <td width="50%" valign="top">
+<a href="docs/changelog/v0.4.050.md"><img src="docs/promo/intro.png" alt="v0.4.050"></a>
+
+**[v0.4.050](docs/changelog/v0.4.050.md)**, 28.12.2026<br>
+**Neun Sprachen, neues Intro, neue Kristalle**<br>
+<sub>Sieben neue Sprachen, ein neues Intro in Full HD mit neuer Musik und Kristalle, in denen sich das Licht bricht.</sub>
+
+</td>
+<td width="50%" valign="top">
 <a href="docs/changelog/v0.3.000.md"><img src="docs/promo/social.png" alt="v0.3.000"></a>
 
 **[v0.3.000](docs/changelog/v0.3.000.md)**, 14.12.2026<br>
@@ -26,6 +34,8 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Finde deinen Mate neu gebaut mit eigenem Sprachkanal, das Shard-Fenster, ein eigener Shop und Anrufe, die durchkommen.</sub>
 
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.2.000.md"><img src="docs/promo/update.png" alt="v0.2.000"></a>
 
@@ -34,8 +44,6 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Sprachkanäle mit Soundboard, Spotify-Player, Abzeichen mit Fortschritt, Uplinks in 13 Farben und Status mit Emoji.</sub>
 
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.1.008.md"><img src="docs/promo/server.png" alt="v0.1.008"></a>
 
@@ -44,6 +52,8 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Das bisher größte Update: Freunde, Direktchats, Rollen, Rechte, die richtig greifen, und ein Zweitkonto.</sub>
 
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.1.007.md"><img src="docs/promo/chat.png" alt="v0.1.007"></a>
 
@@ -52,8 +62,6 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>12 Farbthemen, GIFs, Sticker, Geschenke, Wallet, Shop, Aufgaben und Rauschunterdrückung.</sub>
 
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.1.004.md"><img src="docs/promo/social.png" alt="v0.1.004"></a>
 
@@ -62,6 +70,8 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>SUBNET wird eine eigene App, ohne Browser, ohne Web-View, schneller und leichter.</sub>
 
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.1.000.md"><img src="docs/promo/hero.png" alt="v0.1.000"></a>
 
@@ -70,8 +80,6 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Nach dem Anmelden gibt es zum ersten Mal eine richtige App mit Servern, Chat und Status-Studio.</sub>
 
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/changelog/v0.0.001.md"><img src="docs/promo/local.png" alt="v0.0.001"></a>
 
@@ -80,7 +88,6 @@ Die Meilensteine von SUBNET. Klick auf ein Bild, um alles zu dieser Version zu l
 <sub>Der Anfang: Fenster, Start-Animation, lokale Konten und das erste Design.</sub>
 
 </td>
-<td width="50%"></td>
 </tr>
 </table>
 
@@ -92,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| **GROSS** | [**v0.4.050**](docs/changelog/v0.4.050.md) | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | klein | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | klein | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
 | klein | [**v0.4.044**](docs/changelog/v0.4.044.md) | 25.12.2026 | Das Kino-Intro |
@@ -166,6 +174,29 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.050](docs/changelog/v0.4.050.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
+
+### Neun Sprachen
+- SUBNET spricht jetzt auch **Niederländisch, Spanisch, Französisch, Polnisch, Türkisch, Russisch und Japanisch**. Umgestellt wird sofort, in den Einstellungen unter **Sprache & Zeit**.
+- Datum, Meldungen und Fehler vom SUBNET-Server kommen in der gewählten Sprache.
+- Den Team-Bereich und das Intro gibt es auf Deutsch und Englisch. In allen anderen Sprachen erscheinen sie auf Englisch.
+
+### Neues Intro
+- Das Logo steht jetzt wirklich in **3D** da: Der Strich läuft vorne durch die Sprechblase, und der Stern schwebt frei darüber.
+- Dazu gibt es **neue Musik**, und der Film läuft in **Full HD** mit 60 Bildern pro Sekunde.
+- Im bewegten Logo und beim Start fliegt der Stern mit Abstand voraus und zieht den lila Strich hinter sich her. Der Ring flackert links nicht mehr.
+
+### Neue Kristalle im Shop
+- Die Kristalle sind neu gezeichnet: Licht bricht sich in ihnen wie in echten Edelsteinen.
+- Beim Drehen springen sie nicht mehr voreinander.
+
+### Behoben
+- Wer sehr lange nicht online war, bekommt wieder **alle wartenden Nachrichten**, auch wenn sich viele angesammelt haben.
+- Ist der Platz für Bilder auf dem Server voll, werden **Texte trotzdem gesichert**. Bilder kommen beim Sichern zuletzt dran.
+- Angehängte Bilder bleiben in **ihrem Chat**, wenn du zwischendurch in einen anderen wechselst.
+- Noch nicht gesendete Nachrichten und der gesicherte Stand überstehen auch einen **Absturz beim Speichern**.
+- Die Begrüßung vom Test-Freund kommt auf mehreren PCs nicht mehr doppelt.
 
 ## [v0.4.046](docs/changelog/v0.4.046.md)
 

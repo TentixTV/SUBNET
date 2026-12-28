@@ -47,8 +47,9 @@ fn ring(dir: &Path, me: &str) -> Vec<Key> {
 }
 
 /// Writes next to the file first, so a crash never leaves half of it.
-fn write(path: &Path, text: &str) -> bool {
-    let tmp = path.with_extension("part");
+pub fn write(path: &Path, text: impl AsRef<[u8]>) -> bool {
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".part");
     let _ = fs::create_dir_all(path.parent().unwrap_or(path));
     fs::write(&tmp, text).and_then(|_| fs::rename(&tmp, path)).is_ok()
 }
@@ -163,6 +164,9 @@ fn not_now() -> NetError {
     NetError::Said(NOT_NOW, String::new())
 }
 
+/// Whose account has no room for more pictures, since when, and what the server said. Asked again after ten minutes.
+static FULL: Mutex<Option<(String, std::time::Instant, String)>> = Mutex::new(None);
+
 /// One round: takes what is new, then sends what changed here. Returns whether some chats could not be opened.
 fn round(dir: &Path, me: &str, token: &str, put: &Put) -> Result<bool, NetError> {
     let keys = ring(dir, me);
@@ -202,7 +206,7 @@ fn round(dir: &Path, me: &str, token: &str, put: &Put) -> Result<bool, NetError>
                 }
                 let file = media.join(name);
                 let _ = fs::create_dir_all(&media);
-                if !file.exists() && fs::write(&file, plain).is_err() {
+                if !file.exists() && !write(&file, plain) {
                     return Err(not_now());
                 }
                 name.to_string()
@@ -237,14 +241,18 @@ fn round(dir: &Path, me: &str, token: &str, put: &Put) -> Result<bool, NetError>
     let names: HashSet<&str> = now.iter().map(|n| n.0.as_str()).collect();
     let gone: Vec<String> = st.sent.keys().filter(|k| !names.contains(k.as_str())).cloned().collect();
     let mut todo: Vec<(String, Option<String>)> = now.iter().filter(|(k, v)| st.sent.get(k) != Some(&digest(v))).map(|(k, v)| (k.clone(), Some(v.clone()))).collect();
-    // texts first, pictures take longer
-    todo.sort_by_key(|t| t.0.starts_with("p:"));
     todo.extend(gone.into_iter().map(|k| (k, None)));
+    // pictures last and on their own: they take longer, and a full account only refuses them
+    let picture = |t: &(String, Option<String>)| t.1.is_some() && t.0.starts_with("p:");
+    todo.sort_by_key(picture);
     let mut todo = todo.into_iter().peekable();
-    while todo.peek().is_some() {
+    while let Some(pictures) = todo.peek().map(picture) {
+        if let Some(f) = FULL.lock().ok().and_then(|f| f.clone()).filter(|f| pictures && f.0 == me && f.1.elapsed().as_secs() < 600) {
+            return Err(NetError::Said(413, f.2));
+        }
         let (mut batch, mut done, mut size) = (Vec::new(), Vec::new(), 0);
         while batch.len() < 200 && size < 1_500_000 {
-            let Some((item, plain)) = todo.next() else { break };
+            let Some((item, plain)) = todo.next_if(|t| picture(t) == pictures) else { break };
             let body = match &plain {
                 None => String::new(),
                 Some(p) => {
@@ -266,7 +274,11 @@ fn round(dir: &Path, me: &str, token: &str, put: &Put) -> Result<bool, NetError>
         if batch.is_empty() {
             continue;
         }
-        let v = net::call_within(60, "POST", "/v1/me/history", Some(token), Some(json!({ "items": batch })))?;
+        let v = net::call_within(60, "POST", "/v1/me/history", Some(token), Some(json!({ "items": batch })));
+        if let (Err(NetError::Said(413, m)), true, Ok(mut f)) = (&v, pictures, FULL.lock()) {
+            *f = Some((me.to_string(), std::time::Instant::now(), m.clone()));
+        }
+        let v = v?;
         for (item, d) in done {
             match d {
                 Some(d) => st.sent.insert(item, d),
@@ -330,7 +342,7 @@ pub fn start(ui: &AppWindow, dir: &Path, me: &str) {
             })
         };
         // until then a new PC keeps waiting; an older server knows nothing of this and has nothing to wait for
-        if (r.is_ok() && !none) || matches!(r, Err(NetError::Said(404, _))) {
+        if (r.is_ok() && !none) || matches!(r, Err(NetError::Said(404 | 413, _))) {
             looked(&me);
         }
         let count = UserDataStore::open(&dir).load(&me).map(|d| d.dms.len()).unwrap_or(0);
@@ -463,6 +475,7 @@ mod tests {
         seq: i64,
         /// everything that ever came in, to look for readable words
         heard: String,
+        full: bool,
     }
 
     /// Answers like the SUBNET server does (history.rs there), pages of three items.
@@ -487,6 +500,8 @@ mod tests {
             let after: i64 = after.split(' ').next().unwrap().parse().unwrap();
             s.items.sort_by_key(|i| i.3);
             (200, json!({ "items": s.items.iter().filter(|i| i.3 > after).take(3).map(|i| json!({ "item": i.0, "kid": i.1, "body": i.2, "seq": i.3 })).collect::<Vec<_>>() }))
+        } else if s.full && v["items"].as_array().unwrap().iter().any(|i| t(i, "item").starts_with("p:") && !t(i, "body").is_empty()) {
+            (413, json!({ "error": "full" }))
         } else {
             let from = s.seq;
             for i in v["items"].as_array().unwrap() {
@@ -531,6 +546,10 @@ mod tests {
 
     /// The same as `put`, without a window.
     fn sync(dir: &Path) -> bool {
+        one(dir).ok().expect("round")
+    }
+
+    fn one(dir: &Path) -> Result<bool, NetError> {
         round(dir, ME, "t", &|page, sent, mark| {
             let mut l = local(dir, ME);
             UserDataStore::open(dir).update(ME, |d| { apply(d, &mut l, &page, &sent); d.hist = mark; Ok(()) }).unwrap();
@@ -539,7 +558,7 @@ mod tests {
             for (g, k) in &l.gkeys { netguild::store_key(dir, ME, g, k); }
             if l.e2e != mail::stored(dir, ME) { mail::adopt(dir, ME, &l.e2e); }
             true
-        }).ok().expect("round")
+        })
     }
 
     fn change(dir: &Path, f: impl FnOnce(&mut UserData)) {
@@ -609,6 +628,17 @@ mod tests {
         sync(&c);
         sync(&a);
         assert_eq!(all(&a).dms.len(), 451);
+
+        // no room for more pictures: texts still arrive
+        s.lock().unwrap().full = true;
+        fs::write(a.join("media/voll.jpg"), [7u8; 50]).unwrap();
+        change(&a, |d| d.dms.extend([msg("pic2", "pic:voll.jpg"), msg("text", "kommt an")]));
+        for _ in 0..2 {
+            assert!(matches!(one(&a), Err(NetError::Said(413, _))));
+        }
+        // the note about the full account is shared by all PCs of this test, so the round ends with it here too
+        let _ = one(&c);
+        assert!(all(&c).dms.iter().any(|m| m.id == "text"));
         let _ = fs::remove_dir_all(root);
     }
 }

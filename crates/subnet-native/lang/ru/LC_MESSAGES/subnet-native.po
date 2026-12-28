@@ -1,0 +1,5707 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  •  Gespeichert"
+msgstr "  •  Сохранён"
+
+msgid "  •  Zweitkonto"
+msgstr "  •  Второй аккаунт"
+
+msgid "  •  Hauptkonto"
+msgstr "  •  Основной аккаунт"
+
+msgid "Angemeldet"
+msgstr "Вход выполнен"
+
+msgid "Wechseln"
+msgstr "Сменить"
+
+msgid "Gesperrt ohne Fiber"
+msgstr "Закрыт без Fiber"
+
+msgid "Konten"
+msgstr "Аккаунты"
+
+msgid "Wechsle mit einem Klick zwischen allen Konten, die auf diesem PC angemeldet waren. Mit Fiber gibt es dazu ein Zweitkonto, das sich dein Guthaben teilt."
+msgstr "Переключайся одним щелчком между аккаунтами, в которые уже входили на этом ПК. С Fiber у тебя есть ещё второй аккаунт с общим балансом."
+
+msgid "Dein Fiber ist abgelaufen, deshalb ist das Zweitkonto gesperrt. Hol dir Fiber wieder oder führe beide Konten zusammen: Server, Freunde, Nachrichten und Inventar landen dann im Hauptkonto."
+msgstr "Твой Fiber закончился, поэтому второй аккаунт закрыт. Оформи Fiber снова или объедини оба аккаунта: серверы, друзья, сообщения и инвентарь перейдут в основной аккаунт."
+
+msgid "Fiber holen"
+msgstr "Взять Fiber"
+
+msgid "Zusammenführen"
+msgstr "Объединить"
+
+msgid "Zweitkonto hinzufügen"
+msgstr "Добавить второй аккаунт"
+
+msgid "Neues Zweitkonto"
+msgstr "Новый второй аккаунт"
+
+msgid "Benutzername (mindestens 3 Zeichen)"
+msgstr "Имя пользователя (не менее 3 символов)"
+
+msgid "Anzeigename"
+msgstr "Отображаемое имя"
+
+msgid "Passwort"
+msgstr "Пароль"
+
+msgid "Abbrechen"
+msgstr "Отмена"
+
+msgid "Wird erstellt …"
+msgstr "Создание …"
+
+msgid "Erstellen und wechseln"
+msgstr "Создать и перейти"
+
+msgid "Ein Konto gehört einer Person. Konten teilen, weitergeben oder dir selbst Guthaben schicken ist nicht erlaubt."
+msgstr "Аккаунт принадлежит только одному человеку. Делиться аккаунтами, передавать их и отправлять баланс самому себе запрещено."
+
+msgid "Weiteres Konto hinzufügen"
+msgstr "Добавить другой аккаунт"
+
+msgid "Tage"
+msgstr "Дни"
+
+msgid "Minuten"
+msgstr "Минуты"
+
+msgid "Stunden"
+msgstr "Часы"
+
+msgid "Wochen"
+msgstr "Weeks"
+
+msgid "Monate"
+msgstr "Месяцы"
+
+msgid "Gesperrt"
+msgstr "Заблокирован"
+
+msgid "Stumm"
+msgstr "Без звука"
+
+msgid "1 Verwarnung"
+msgstr "1 warning"
+
+msgid " Verwarnungen"
+msgstr " предупреждений"
+
+msgid "Kleiner Schwimmer"
+msgstr "Маленький пловец"
+
+msgid "1 Monat"
+msgstr "1 месяц"
+
+msgid "1 Lifetime-Uplink"
+msgstr "1 lifetime uplink"
+
+msgid "Leicht, eine Stufe"
+msgstr "Light, one level"
+
+msgid "Bug Hunter Legende"
+msgstr "Легенда Bug Hunter"
+
+msgid "Verifizierter Server"
+msgstr "Проверенный сервер"
+
+msgid "Partner-Server"
+msgstr "Сервер-партнёр"
+
+msgid "Dauerhaft gesperrt"
+msgstr "Banned permanently"
+
+msgid "Gesperrt bis "
+msgstr "Banned until "
+
+msgid "Stumm "
+msgstr "Молчание "
+
+msgid " Uplink"
+msgstr " Uplink"
+
+msgid " Uplinks"
+msgstr " Uplink"
+
+msgid "SUBNET-ID"
+msgstr "SUBNET ID"
+
+msgid "E-Mail"
+msgstr "Эл. почта"
+
+msgid "Telefon"
+msgstr "Телефон"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Zuletzt online"
+msgstr "Last online"
+
+msgid "Guthaben"
+msgstr "Баланс"
+
+msgid "Zahlungsarten"
+msgstr "Способы оплаты"
+
+msgid "Keine hinterlegt"
+msgstr "None saved"
+
+msgid "Kontostatus:"
+msgstr "Account status:"
+
+msgid "· stumm "
+msgstr "· muted "
+
+msgid "Notizen"
+msgstr "Notes"
+
+msgid "Belohnungen"
+msgstr "Rewards"
+
+msgid "Profil"
+msgstr "Профиль"
+
+msgid "Rang & Konto"
+msgstr "Rank & account"
+
+msgid "Verwarnen"
+msgstr "Warn"
+
+msgid "Grund, den die Person sieht"
+msgstr "Reason, shown to the person"
+
+msgid "Schwer, zwei Stufen"
+msgstr "Heavy, two levels"
+
+msgid "Für immer"
+msgstr "Навсегда"
+
+msgid "7 Tage"
+msgstr "7 дней"
+
+msgid "30 Tage"
+msgstr "30 дней"
+
+msgid "90 Tage"
+msgstr "90 дней"
+
+msgid "Eigene Zeit"
+msgstr "Custom time"
+
+msgid "Stummschalten"
+msgstr "Заглушить"
+
+msgid "1 Stunde"
+msgstr "1 час"
+
+msgid "6 Stunden"
+msgstr "6 часов"
+
+msgid "24 Stunden"
+msgstr "24 часа"
+
+msgid "Aufheben"
+msgstr "Lift"
+
+msgid "Sperre"
+msgstr "Ban"
+
+msgid "Dauerhaft"
+msgstr "Навсегда"
+
+msgid "1 Tag"
+msgstr "1 день"
+
+msgid "Konto sperren"
+msgstr "Ban account"
+
+msgid "Entsperren"
+msgstr "Unban"
+
+msgid "Das Konto sieht nur die Sperre und kann einen Antrag stellen."
+msgstr "The account only sees the ban and can file an appeal."
+
+msgid "Der Grund oben wird der Person gezeigt."
+msgstr "The reason above is shown to the person."
+
+msgid "Keine Verwarnungen. Alles sauber."
+msgstr "No warnings. All clean."
+
+msgid "Verwarnungen"
+msgstr "Предупреждения"
+
+msgid " · schwer"
+msgstr " · heavy"
+
+msgid " · leicht"
+msgstr " · light"
+
+msgid "Was du hier änderst, gilt sofort. Die Person bekommt jedes Mal eine Nachricht, was das SUBNET-Team geändert hat."
+msgstr "Changes here apply at once. Each time, the person gets a message saying what the SUBNET team changed."
+
+msgid "Banner ersetzen"
+msgstr "Replace banner"
+
+msgid "Banner setzen"
+msgstr "Set banner"
+
+msgid " · kein Profilbild"
+msgstr " · no profile picture"
+
+msgid "Wird hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Profilbild ersetzen"
+msgstr "Replace profile picture"
+
+msgid "Profilbild entfernen"
+msgstr "Удалить фото профиля"
+
+msgid "Banner entfernen"
+msgstr "Удалить баннер"
+
+msgid "Neuer Anzeigename"
+msgstr "New display name"
+
+msgid "Ändern"
+msgstr "Изменить"
+
+msgid "Über mich"
+msgstr "Обо мне"
+
+msgid "Text im Profil"
+msgstr "Text on the profile"
+
+msgid "Profilfarbe"
+msgstr "Цвет профиля"
+
+msgid "Farbwähler zu"
+msgstr "Close colour picker"
+
+msgid "Farbe wählen"
+msgstr "Choose colour"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "SUBNET-Guthaben"
+msgstr "Баланс SUBNET"
+
+msgid "Vom SUBNET-Team"
+msgstr "От команды SUBNET"
+
+msgid "Eigene Beträge und Gründe unter „Belohnungen“."
+msgstr "Custom amounts and reasons are under “Rewards”."
+
+msgid "Ein Minus zieht ab, nie unter null."
+msgstr "A minus takes away, never below zero."
+
+msgid "Notizen sieht nur das Team. Gut für Absprachen und frühere Fälle."
+msgstr "Only the team sees notes. Good for agreements and earlier cases."
+
+msgid "Neue Notiz"
+msgstr "New note"
+
+msgid "Speichern"
+msgstr "Сохранить"
+
+msgid "Abzeichen"
+msgstr "Значки"
+
+msgid "Data Distributor Legende"
+msgstr "Легенда Data Distributor"
+
+msgid "Data Distributor Ikone"
+msgstr "Иконка Data Distributor"
+
+msgid "Vergeben"
+msgstr "Выдать"
+
+msgid "Entfernen"
+msgstr "Удалить"
+
+msgid "3 Monate"
+msgstr "3 месяца"
+
+msgid "6 Monate"
+msgstr "6 months"
+
+msgid "12 Monate"
+msgstr "12 месяцев"
+
+msgid "Schenken"
+msgstr "Gift"
+
+msgid "Lifetime entziehen"
+msgstr "Take away lifetime"
+
+msgid "2 Lifetime-Uplinks"
+msgstr "2 Lifetime Uplink"
+
+msgid "3 Lifetime-Uplinks"
+msgstr "3 lifetime uplinks"
+
+msgid "5 Lifetime-Uplinks"
+msgstr "5 lifetime uplinks"
+
+msgid "10 Lifetime-Uplinks"
+msgstr "10 lifetime uplinks"
+
+msgid "Alle"
+msgstr "Все"
+
+msgid "Keine"
+msgstr "Нет"
+
+msgid " vergeben"
+msgstr " выдано"
+
+msgid "Anzahl"
+msgstr "Количество"
+
+msgid "Geben"
+msgstr "Give"
+
+msgid "Abziehen"
+msgstr "Take away"
+
+msgid "Grund (sieht die Person)"
+msgstr "Reason (shown to the person)"
+
+msgid "Gutschreiben"
+msgstr "Credit"
+
+msgid "Code erstellen"
+msgstr "Create code"
+
+msgid "SUBNET-GESCHENKCODE"
+msgstr "SUBNET GIFT CODE"
+
+msgid "Gilt nur für @"
+msgstr "Only for @"
+
+msgid "Kopieren"
+msgstr "Копировать"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Rang"
+msgstr "Ранг"
+
+msgid "Kein Rang"
+msgstr "No rank"
+
+msgid "Der Founder behält seinen Rang."
+msgstr "The founder keeps their rank."
+
+msgid "Rang entziehen"
+msgstr "Take away rank"
+
+msgid "Sofort vergeben"
+msgstr "Give now"
+
+msgid "Erst anfragen"
+msgstr "Ask first"
+
+msgid "Anfrage läuft: "
+msgstr "Request pending: "
+
+msgid "Sofort gilt gleich. Eine Anfrage muss die Person erst annehmen."
+msgstr "Now applies at once. A request has to be accepted by the person first."
+
+msgid "Verifiziert: darf ohne 10 Minuten Wartezeit Bugs und Ideen schicken. Nur für das Team sichtbar."
+msgstr "Verified: may send bugs and ideas without the 10 minute wait. Only the team sees this."
+
+msgid "Ideen"
+msgstr "Идеи"
+
+msgid "1 Idee angenommen"
+msgstr "1 idea accepted"
+
+msgid " Ideen angenommen"
+msgstr " принятых идей"
+
+msgid "· hat den Data Distributor"
+msgstr "· has the Data Distributor"
+
+msgid "· ab 10 gibt es den Data Distributor"
+msgstr "· the Data Distributor comes at 10"
+
+msgid "Benutzername"
+msgstr "Имя пользователя"
+
+msgid "Umbenennen"
+msgstr "Переименовать"
+
+msgid "Ohne Wartezeit."
+msgstr "No waiting time."
+
+msgid "Selbst ändern"
+msgstr "Change it themselves"
+
+msgid "Für immer gesperrt"
+msgstr "Locked forever"
+
+msgid "Darf sofort"
+msgstr "Allowed now"
+
+msgid "Erst wieder ab "
+msgstr "Not before "
+
+msgid "360 Tage zurücksetzen"
+msgstr "Reset the 360 days"
+
+msgid "Für immer sperren"
+msgstr "Lock forever"
+
+msgid "Sperre aufheben"
+msgstr "Lift lock"
+
+msgid "Zwei-Faktor"
+msgstr "Двухфакторная защита"
+
+msgid "Eingeschaltet"
+msgstr "Turned on"
+
+msgid "Ausschalten"
+msgstr "Turn off"
+
+msgid "Nur wenn die Person nicht mehr reinkommt."
+msgstr "Only if the person can't get in any more."
+
+msgid "Neues Passwort"
+msgstr "Новый пароль"
+
+msgid "Setzen"
+msgstr "Set"
+
+msgid "Meldet das Konto überall ab."
+msgstr "Signs the account out everywhere."
+
+msgid "Sitzungen"
+msgstr "Sessions"
+
+msgid "Überall abmelden"
+msgstr "Sign out everywhere"
+
+msgid "ID kopieren"
+msgstr "Копировать ID"
+
+msgid "Konto-ID kopiert."
+msgstr "Account ID copied."
+
+msgid "Alle Konten"
+msgstr "Все аккаунты"
+
+msgid "Nutzer prüfen"
+msgstr "Проверка пользователей"
+
+msgid "Jedes Konto auf dem SUBNET-Server. Klick auf eine Zeile für Kontostatus, Moderation, Belohnungen und Kontowerkzeuge."
+msgstr "Every account on the SUBNET server. Click a row for account status, moderation, rewards and account tools."
+
+msgid "Such ein Konto nach Name, @Benutzername oder SUBNET-ID. Du kannst verwarnen, stummschalten, sperren und Notizen schreiben."
+msgstr "Find an account by name, @username or SUBNET ID. You can warn, mute, ban and write notes."
+
+msgid "Name, @Benutzername oder ID suchen"
+msgstr "Search name, @username or ID"
+
+msgid "Lädt …"
+msgstr "Загрузка …"
+
+msgid "Aktualisieren"
+msgstr "Обновить"
+
+msgid " Konto"
+msgstr " аккаунт"
+
+msgid " Konten"
+msgstr " аккаунтов"
+
+msgid "Übersicht"
+msgstr "Предпросмотр"
+
+msgid "Was gerade auf SUBNET los ist, und was das Team zuletzt getan hat."
+msgstr "What is happening on SUBNET right now, and what the team did last."
+
+msgid "Team-Protokoll"
+msgstr "Team log"
+
+msgid "Seite "
+msgstr "Страница "
+
+msgid " von "
+msgstr " из "
+
+msgid "Noch keine Einträge."
+msgstr "Пока ничего."
+
+msgid "Konto anlegen"
+msgstr "Создать аккаунт"
+
+msgid "Leg ein Konto für jemanden an, mit Passwort, Profilbild und Banner. Gib die Zugangsdaten danach sicher weiter."
+msgstr "Create an account for someone, with password, profile picture and banner. Pass the details on safely afterwards."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Email address (optional)"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
+
+msgid "Passwort, mindestens 8 Zeichen"
+msgstr "Password, at least 8 characters"
+
+msgid "Über mich (optional)"
+msgstr "About me (optional)"
+
+msgid "Profilbild wählen"
+msgstr "Выбрать фото профиля"
+
+msgid "Profilbild: "
+msgstr "Profile picture: "
+
+msgid "Banner wählen"
+msgstr "Выбрать баннер"
+
+msgid "Wird angelegt …"
+msgstr "Creating …"
+
+msgid " Mitglieder, seit "
+msgstr " members, since "
+
+msgid "Bewerbung: "
+msgstr "Application: "
+
+msgid "Verifiziert"
+msgstr "Проверено"
+
+msgid "Im Netzwerk"
+msgstr "In the network"
+
+msgid "Ablehnen"
+msgstr "Отклонить"
+
+msgid "Server im Netzwerk"
+msgstr "Servers in the network"
+
+msgid "Hier stehen Server, die sich beworben haben. Jeden anderen findest du nur über seine Server-ID (Rechtsklick auf den Server, „Server-ID kopieren“)."
+msgstr "These servers have applied. You can find any other one only by its server ID (right-click the server, “Copy server ID”)."
+
+msgid "Server-ID"
+msgstr "ID сервера"
+
+msgid "Suchen"
+msgstr "Искать"
+
+msgid "Was das SUBNET Netzwerk zeigt"
+msgstr "What the SUBNET Network shows"
+
+msgid "Jeder Server, den sein Inhaber öffentlich stellt."
+msgstr "Every server its owner makes public."
+
+msgid "Nur verifizierte Server und Partner."
+msgstr "Only verified servers and partners."
+
+msgid "Alle öffentlichen"
+msgstr "All public ones"
+
+msgid "Nur verifizierte"
+msgstr "Only verified"
+
+msgid "Zu dieser Server-ID gibt es keinen Server."
+msgstr "There is no server with this ID."
+
+msgid "Keine offenen Bewerbungen."
+msgstr "No open applications."
+
+msgid "Erledigt"
+msgstr "Готово"
+
+msgid " von @"
+msgstr " by @"
+
+msgid "Als erledigt markieren"
+msgstr "Mark as done"
+
+msgid "Idee"
+msgstr "Идея"
+
+msgid "Angenommen"
+msgstr "Принято"
+
+msgid "Abgelehnt"
+msgstr "Declined"
+
+msgid " öffnen ("
+msgstr " open ("
+
+msgid "Annehmen"
+msgstr "Принять"
+
+msgid "Löschen"
+msgstr "Удалить"
+
+msgid "Was Leute unter „Feedback & Bugs“ schicken, mit Dateien. Offene stehen oben. Ein angenommener Bug bringt das Bug-Hunter-Abzeichen, 10 angenommene Ideen den Data Distributor."
+msgstr "What people send under “Feedback & bugs”, with files. Open ones are on top. An accepted bug earns the Bug Hunter badge, 10 accepted ideas the Data Distributor."
+
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+msgid "Alle ansehen ("
+msgstr "View all ("
+
+msgid "Noch nichts gemeldet."
+msgstr "Nothing reported yet."
+
+msgid "Feedback & Bugs"
+msgstr "Отзывы и ошибки"
+
+msgid "Etwas kaputt oder eine Idee? Schreib es hier rein. Das SUBNET-Team liest alles. Für bestätigte Bugs gibt es das Bug-Hunter-Abzeichen."
+msgstr "Something broken, or an idea? Write it here. The SUBNET team reads everything. Confirmed bugs earn the Bug Hunter badge."
+
+msgid "Bug melden"
+msgstr "Report a bug"
+
+msgid "Idee teilen"
+msgstr "Share an idea"
+
+msgid "Was ist passiert? Was hast du davor gemacht? Was hättest du erwartet?"
+msgstr "What happened? What did you do before that? What did you expect?"
+
+msgid "Was wünschst du dir in SUBNET?"
+msgstr "What would you like to see in SUBNET?"
+
+msgid "Datei anhängen"
+msgstr "Прикрепить файл"
+
+msgid "Datei: "
+msgstr "File: "
+
+msgid "Bilder, Videos, Logs, alles bis 100 MB."
+msgstr "Pictures, videos, logs, anything up to 100 MB."
+
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+msgid "Absenden"
+msgstr "Submit"
+
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+msgid "Alles, was du eingeschickt hast, und was das SUBNET-Team damit gemacht hat."
+msgstr "Everything you sent in, and what the SUBNET team did with it."
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar."
+msgstr "Сервер SUBNET сейчас недоступен."
+
+msgid "Du hast noch nichts eingeschickt."
+msgstr "You haven't sent anything yet."
+
+msgid "Bestätigt"
+msgstr "Подтверждено"
+
+msgid "Offen"
+msgstr "Открыто"
+
+msgid "Geschenke verschicken"
+msgstr "Отправить подарки"
+
+msgid "Landet im Geschenkinventar. Ein SUBNET-Geschenk bekommt für jedes Konto einen eigenen Code, den die Person auch weitergeben kann. Bei anderen Marken erkennt SUBNET die Marke am Namen oder am Code, ein eigenes Bild geht auch."
+msgstr "Lands in the gift inventory. For a SUBNET gift, every account gets its own code, which the person can also pass on. For other brands SUBNET recognises the brand by name or code, and you can use your own picture."
+
+msgid "Automatisch"
+msgstr "Автоматически"
+
+msgid " Monate"
+msgstr " мес."
+
+msgid "An"
+msgstr "Включено"
+
+msgid "Ein Konto"
+msgstr "Один аккаунт"
+
+msgid "@benutzername"
+msgstr "@username"
+
+msgid "Art"
+msgstr "Тип"
+
+msgid "Andere Marke"
+msgstr "Other brand"
+
+msgid "Inhalt"
+msgstr "Содержимое"
+
+msgid "Monate (1 bis 12)"
+msgstr "Months (1 to 12)"
+
+msgid "z. B. Steam Guthaben 20 €"
+msgstr "e.g. Steam credit €20"
+
+msgid "Code oder Link"
+msgstr "Code or link"
+
+msgid "Wert"
+msgstr "Value"
+
+msgid "Andere"
+msgstr "Другие"
+
+msgid "Bild"
+msgstr "Картинка"
+
+msgid "Anderes Bild"
+msgstr "Other picture"
+
+msgid "Eigenes Bild"
+msgstr "Own picture"
+
+msgid "Erkannt: "
+msgstr "Recognised: "
+
+msgid "Sonst die Karte der Marke."
+msgstr "Otherwise the brand's card."
+
+msgid "Nachricht"
+msgstr "Сообщение"
+
+msgid "Optional, steht auf dem Geschenk"
+msgstr "Optional, shown on the gift"
+
+msgid "Weitergeben"
+msgstr "Раздать"
+
+msgid "Nur dieses Konto kann den Code einlösen."
+msgstr "Only this account can redeem the code."
+
+msgid "Der Code geht auch bei anderen."
+msgstr "The code also works for others."
+
+msgid "Wird verschickt …"
+msgstr "Отправка …"
+
+msgid "Wirklich an alle senden"
+msgstr "Really send to everyone"
+
+msgid "An alle senden"
+msgstr "Send to everyone"
+
+msgid "Senden"
+msgstr "Отправить"
+
+msgid "Vorschau"
+msgstr "Предпросмотр"
+
+msgid "Ohne Namen"
+msgstr "Без имени"
+
+msgid "An alle Konten"
+msgstr "To all accounts"
+
+msgid "An …"
+msgstr "To …"
+
+msgid "An @"
+msgstr "To @"
+
+msgid "Codes zum Weitergeben"
+msgstr "Коды для раздачи"
+
+msgid "An keine Person gebunden. Schick den Code in einen Chat oder poste ihn irgendwo. Du legst fest, wie oft er insgesamt und wie oft er pro Person geht. Im Chat sieht jeder sofort, ob er noch einlösbar ist."
+msgstr "Not tied to a person. Send the code in a chat or post it anywhere. You decide how often it works in total and per person. In the chat everyone sees at once whether it can still be redeemed."
+
+msgid "€ (bis 1000)"
+msgstr "€ (up to 1000)"
+
+msgid "z. B. Weihnachtsgeschenk"
+msgstr "e.g. holiday gift"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Pro Person"
+msgstr "Per person"
+
+msgid "x einlösbar"
+msgstr "x можно активировать"
+
+msgid "Gültig"
+msgstr "Действует"
+
+msgid "Tage, 0 heißt: läuft nie ab"
+msgstr "Days, 0 means it never expires"
+
+msgid "x pro Person"
+msgstr "x per person"
+
+msgid "  ·  bis "
+msgstr "  ·  до "
+
+msgid "Ausgeschaltet"
+msgstr "Отключён"
+
+msgid "Abgelaufen"
+msgstr "Истёк"
+
+msgid "Alle eingelöst"
+msgstr "All redeemed"
+
+msgid " eingelöst"
+msgstr " использовано"
+
+msgid "Aus"
+msgstr "Выключено"
+
+msgid "Dein Rang: "
+msgstr "Your rank: "
+
+msgid "Alles, auch neue Konten anlegen und Ränge vergeben."
+msgstr "Everything, including creating accounts and giving ranks."
+
+msgid "Alles im Team-Bereich: Konten, Server, Codes, Geschenke, Guthaben und Abzeichen. Admin und Developer sind gleichgestellt."
+msgstr "Everything in the team area: accounts, servers, codes, gifts, balance and badges. Admin and developer are equal."
+
+msgid "Meldungen, Bugs und Ideen, dazu Konten verwarnen, stummschalten und sperren."
+msgstr "Reports, bugs and ideas, plus warning, muting and banning accounts."
+
+msgid "Meldungen lesen und erledigen, Bugs und Ideen beantworten."
+msgstr "Read and resolve reports, answer bugs and ideas."
+
+msgid "Meldungen"
+msgstr "Жалобы"
+
+msgid "Was Leute über Rechtsklick auf eine Nachricht melden. Offene Meldungen stehen oben."
+msgstr "What people report by right-clicking a message. Open reports are on top."
+
+msgid "Keine Meldungen. Alles ruhig."
+msgstr "No reports. All quiet."
+
+msgid "Posteingang"
+msgstr "Входящие"
+
+msgid "Für dich"
+msgstr "Для тебя"
+
+msgid "Ungelesen"
+msgstr "Непрочитанные"
+
+msgid "Erwähnungen"
+msgstr "Упоминания"
+
+msgid "Keine Erwähnungen"
+msgstr "Нет упоминаний"
+
+msgid "Alles erledigt"
+msgstr "Всё прочитано"
+
+msgid "Wenn dich jemand mit @ erwähnt, landet es hier."
+msgstr "Если кто-то упомянет тебя через @, это появится здесь."
+
+msgid "Freundschaftsanfragen, Erwähnungen und Hinweise vom SUBNET-Team landen hier."
+msgstr "Сюда приходят заявки в друзья, упоминания и сообщения от команды SUBNET."
+
+msgid "Entwickler-Werkzeuge"
+msgstr "Инструменты разработчика"
+
+msgid "Datenordner"
+msgstr "Папка с данными"
+
+msgid "Intro abspielen"
+msgstr "Показать интро"
+
+msgid "Ton testen"
+msgstr "Проверка звука"
+
+msgid "Animationen ansehen"
+msgstr "Посмотреть анимации"
+
+msgid "Geschenke"
+msgstr "Подарки"
+
+msgid "Verwarnung"
+msgstr "Предупреждение"
+
+msgid "Rubbellos"
+msgstr "Скретч-карта"
+
+msgid "Paket"
+msgstr "Посылка"
+
+msgid "Team-Angebot"
+msgstr "Приглашение в команду"
+
+msgid "Bann"
+msgstr "Блокировка"
+
+msgid "Einführungsfilm"
+msgstr "Вступительный фильм"
+
+msgid "Rundgang"
+msgstr "Экскурсия"
+
+msgid "Einstellungen"
+msgstr "Настройки"
+
+msgid "Status-Studio"
+msgstr "Студия статусов"
+
+msgid "Entdecken"
+msgstr "Обзор"
+
+msgid "Nachrichtenanfragen"
+msgstr "Запросы на переписку"
+
+msgid "Fiber-Startseite"
+msgstr "Страница Fiber"
+
+msgid "Finde deinen Teampartner"
+msgstr "Найди напарника для игры"
+
+msgid "Freunde"
+msgstr "Друзья"
+
+msgid " ist bereit. Klick zum Neustarten."
+msgstr " готова. Щёлкни, чтобы перезапустить."
+
+msgid "Profil ansehen"
+msgstr "Открыть профиль"
+
+msgid "Nachricht schreiben"
+msgstr "Написать сообщение"
+
+msgid "SUBNET-ID kopieren"
+msgstr "Копировать SUBNET ID"
+
+msgid "Willkommen zurück"
+msgstr "С возвращением"
+
+msgid "Konto erstellen"
+msgstr "Создать аккаунт"
+
+msgid "Melde dich mit deinem SUBNET-Konto an."
+msgstr "Войди в свой аккаунт SUBNET."
+
+msgid "Dein Konto liegt auf dem SUBNET-Server, dein Passwort nur als sicherer Hash."
+msgstr "Твой аккаунт хранится на сервере SUBNET, а пароль только в виде надёжного хеша."
+
+msgid "Gespeicherte Konten"
+msgstr "Сохранённые аккаунты"
+
+msgid "Oder melde dich mit einem anderen Konto an:"
+msgstr "Или войди в другой аккаунт:"
+
+msgid "z. B. nova"
+msgstr "напр. nova"
+
+msgid "So sehen dich andere"
+msgstr "Так тебя видят другие"
+
+msgid "E-Mail-Adresse"
+msgstr "Адрес эл. почты"
+
+msgid "Telefonnummer"
+msgstr "Номер телефона"
+
+msgid "Mindestens 8 Zeichen"
+msgstr "не менее 8 символов"
+
+msgid "Passwort wiederholen"
+msgstr "Повтори пароль"
+
+msgid "Code aus deiner Authenticator-App"
+msgstr "Код из приложения-аутентификатора"
+
+msgid "6 Ziffern oder Ersatzcode"
+msgstr "6 цифр или резервный код"
+
+msgid "Angemeldet bleiben"
+msgstr "Оставаться в системе"
+
+msgid "Einen Moment …"
+msgstr "Секунду …"
+
+msgid "Anmelden"
+msgstr "Войти"
+
+msgid "Schon ein Konto?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Neu hier?"
+msgstr "Впервые здесь?"
+
+msgid "Bitte gib deine E-Mail-Adresse an."
+msgstr "Укажи адрес эл. почты."
+
+msgid "Bitte gib deine Telefonnummer an."
+msgstr "Укажи номер телефона."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Пароли не совпадают."
+
+msgid "Profilbild ändern"
+msgstr "Изменить фото профиля"
+
+msgid "Lad ein Bild hoch, nimm eins von vorher oder such dir ein GIF aus."
+msgstr "Загрузи картинку, возьми одну из недавних или выбери GIF."
+
+msgid "Bild hochladen"
+msgstr "Загрузить картинку"
+
+msgid "Zuletzt benutzt"
+msgstr "Недавние"
+
+msgid "GIF als Profilbild"
+msgstr "GIF как фото профиля"
+
+msgid "GIFs durchsuchen"
+msgstr "Смотреть GIF"
+
+msgid "Vorschläge:"
+msgstr "Варианты:"
+
+msgid "Such oben nach einem Wort oder tipp auf einen Vorschlag."
+msgstr "Введи слово сверху или нажми на вариант."
+
+msgid "Wird übernommen …"
+msgstr "Применение …"
+
+msgid "Abzeichen von "
+msgstr "Значки: "
+
+msgid " Abzeichen"
+msgstr " значков"
+
+msgid ", fahr über eines für mehr."
+msgstr ", наведи на любой, чтобы узнать о нём."
+
+msgid "Nur einmal vergeben"
+msgstr "Выдан только один раз"
+
+msgid "Gehört"
+msgstr "Твоё"
+
+msgid "SOFORT"
+msgstr "СРАЗУ"
+
+msgid "FIBER  ·  GUTHABEN"
+msgstr "FIBER  ·  БАЛАНС"
+
+msgid "GUTHABEN"
+msgstr "БАЛАНС"
+
+msgid "Kontonummer"
+msgstr "Номер счёта"
+
+msgid "Inhaber"
+msgstr "Владелец"
+
+msgid "Karte"
+msgstr "Карта"
+
+msgid "Bankkonto"
+msgstr "Банковский счёт"
+
+msgid "INHABER"
+msgstr "ВЛАДЕЛЕЦ КАРТЫ"
+
+msgid "DEIN NAME"
+msgstr "ТВОЁ ИМЯ"
+
+msgid "GÜLTIG BIS"
+msgstr "ДЕЙСТВУЕТ ДО"
+
+msgid "MM/JJ"
+msgstr "ММ/ГГ"
+
+msgid "Name auf der Karte"
+msgstr "Имя на карте"
+
+msgid "Max Mustermann"
+msgstr "Иван Иванов"
+
+msgid "Kartennummer"
+msgstr "Номер карты"
+
+msgid "Gültig bis"
+msgstr "Действует до"
+
+msgid "Prüfnummer"
+msgstr "Код безопасности"
+
+msgid "4 Ziffern"
+msgstr "4 цифры"
+
+msgid "3 Ziffern"
+msgstr "3 цифры"
+
+msgid "E-Mail deines PayPal-Kontos"
+msgstr "Эл. почта твоего аккаунта PayPal"
+
+msgid "Beim ersten Bezahlen meldest du dich bei PayPal an. SUBNET sieht dein PayPal-Passwort nie."
+msgstr "При первом платеже ты входишь в PayPal. SUBNET никогда не видит твой пароль PayPal."
+
+msgid "Kontoinhaber"
+msgstr "Владелец счёта"
+
+msgid "Die Prüfnummer wird nur geprüft und nie gespeichert."
+msgstr "Код безопасности только проверяется и никогда не сохраняется."
+
+msgid "Code einlösen"
+msgstr "Активировать код"
+
+msgid "Zu Fiber"
+msgstr "К Fiber"
+
+msgid "Mit Guthaben bezahlst du Fiber und Uplinks. Guthaben bekommst du über Geschenkcodes oder durch Aufladen. Die Kontonummer auf der Karte ist deine SUBNET-ID."
+msgstr "Балансом ты оплачиваешь Fiber и Uplink. Баланс можно получить подарочными кодами или пополнением. Номер на карте это твой SUBNET ID."
+
+msgid "An Freunde senden"
+msgstr "Отправка друзьям"
+
+msgid "Du kannst Guthaben an Freunde weitergeben, zum Beispiel was du bei Aufgaben verdient hast. Senden geht im Direktchat über das Wallet-Symbol oben rechts."
+msgstr "Балансом можно делиться с друзьями, например заработанным на заданиях. Он отправляется в личном чате через значок кошелька справа вверху."
+
+msgid "Konto bestätigt, ab 18"
+msgstr "Аккаунт подтверждён, 18+"
+
+msgid "Bestätigt."
+msgstr "Подтверждено."
+
+msgid "Du und dein Freund müsst beide mit einer Altersprüfung zeigen, dass ihr volljährig seid."
+msgstr "Тебе и другу нужно подтвердить совершеннолетие проверкой возраста."
+
+msgid "Bestätigen"
+msgstr "Подтвердить"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update."
+msgstr "Проверка возраста появится с сетевым обновлением."
+
+msgid "Seit drei Monaten befreundet"
+msgstr "Три месяца дружбы"
+
+msgid "Gilt für jeden Freund einzeln. Im Chat siehst du, ob ihr schon so lange befreundet seid."
+msgstr "Считается для каждого друга отдельно. В чате видно, достаточно ли долго вы дружите."
+
+msgid "Keine Auszahlung"
+msgstr "Без вывода"
+
+msgid "Guthaben bleibt Guthaben für SUBNET. Es kann nicht auf ein Bankkonto oder in Bargeld ausgezahlt werden, auch nicht nach dem Senden."
+msgstr "Баланс остаётся балансом SUBNET. Его нельзя вывести на счёт или получить наличными, даже после отправки."
+
+msgid "Nicht an dich selbst"
+msgstr "Не самому себе"
+
+msgid "Senden an eigene Zweitkonten und Konten teilen ist nicht erlaubt. Mehr steht in den Wallet-Bedingungen."
+msgstr "Отправлять на свои вторые аккаунты и делиться аккаунтами запрещено. Подробнее в условиях кошелька."
+
+msgid "Guthaben aufladen"
+msgstr "Пополнить баланс"
+
+msgid "Bezahlt wird beim Anbieter, den du unten hinterlegst. SUBNET sieht keine Kartennummern."
+msgstr "Ты платишь у провайдера, которого добавишь ниже. SUBNET не видит номеров карт."
+
+msgid "Weiter zur Zahlung"
+msgstr "К оплате"
+
+msgid "Leg zuerst eine Zahlungsart an."
+msgstr "Сначала добавь способ оплаты."
+
+msgid "Karte, PayPal oder Bankkonto. Gespeichert werden nur Art, Inhaber, die letzten vier Ziffern und das Ablaufdatum. Kaufen geht noch nicht, das kommt mit dem Start der Zahlungen."
+msgstr "Карта, PayPal или банковский счёт. Сохраняются только тип, владелец, последние четыре цифры и срок действия. Покупки пока невозможны, они появятся с запуском платежей."
+
+msgid "Standard"
+msgstr "По умолчанию"
+
+msgid "Als Standard"
+msgstr "По умолчанию"
+
+msgid "Noch keine Zahlungsart hinterlegt."
+msgstr "Способов оплаты нет."
+
+msgid "Zahlungsart hinzufügen"
+msgstr "Добавить способ оплаты"
+
+msgid "Transaktionen"
+msgstr "Операции"
+
+msgid "Noch keine Buchungen."
+msgstr "Операций пока нет."
+
+msgid "Geschenkcodes für Guthaben, Fiber, Uplinks oder Shop-Artikel. Manche Codes gelten nur für deine SUBNET-ID "
+msgstr "Подарочные коды на баланс, Fiber, Uplink или товары магазина. Некоторые коды действуют только для твоего SUBNET ID "
+
+msgid ", andere kann jeder einlösen."
+msgstr ", другие может активировать кто угодно."
+
+msgid "Hast du einen Code bekommen?"
+msgstr "Есть код?"
+
+msgid "16 Zeichen, wie XXXX-XXXX-XXXX-XXXX."
+msgstr "16 символов, например XXXX-XXXX-XXXX-XXXX."
+
+msgid "Einlösen"
+msgstr "Активировать"
+
+msgid "Deine Geschenke"
+msgstr "Твои подарки"
+
+msgid "Was dir das SUBNET-Team schenkt: Codes für SUBNET, Spiele und Shops. Codes anderer Marken siehst du erst, wenn du sie aufdeckst."
+msgstr "То, что дарит команда SUBNET: коды для SUBNET, игр и магазинов. Коды других брендов видны, только когда ты их откроешь."
+
+msgid "Wird geladen …"
+msgstr "Загрузка …"
+
+msgid "Der SUBNET-Server ist gerade nicht erreichbar. Deine Geschenke sind sicher und erscheinen später."
+msgstr "Сервер SUBNET сейчас недоступен. Твои подарки в безопасности и появятся здесь позже."
+
+msgid "Noch keine Geschenke da. Wenn dir jemand etwas schickt, liegt es hier."
+msgstr "Подарков пока нет. Если кто-то что-то пришлёт, это будет здесь."
+
+msgid "Nur Fiber"
+msgstr "Только Fiber"
+
+msgid "Auf deiner Wunschliste"
+msgstr "В списке желаний"
+
+msgid "Bald im Shop"
+msgstr "Скоро в магазине"
+
+msgid "Gehört dir"
+msgstr "Твоё"
+
+msgid "Kaufen"
+msgstr "Купить"
+
+msgid "Rahmen, Effekte und Namensfarben für dein Profil. Alles nur Optik, nichts davon macht dich stärker."
+msgstr "Рамки, эффекты и цвета имени для твоего профиля. Это только внешний вид, преимуществ ничего не даёт."
+
+msgid "Guthaben: "
+msgstr "Баланс: "
+
+msgid "Fiber-Rabatt aktiv: 20 %"
+msgstr "Скидка Fiber активна: 20 %"
+
+msgid "Mit Fiber 20 % günstiger"
+msgstr "С Fiber дешевле на 20 %"
+
+msgid "Profilrahmen"
+msgstr "Рамки профиля"
+
+msgid "Profileffekte"
+msgstr "Эффекты профиля"
+
+msgid "Namensfarben"
+msgstr "Цвета имени"
+
+msgid "Pakete"
+msgstr "Наборы"
+
+msgid "Aufgaben"
+msgstr "Задания"
+
+msgid "Kleine Aufgaben rund um dein Profil. Für jede gibt es eine Belohnung für dein Inventar."
+msgstr "Небольшие задания вокруг твоего профиля. За каждое дают награду в инвентарь."
+
+msgid "Offen und erledigt"
+msgstr "Текущие и выполненные"
+
+msgid "  Belohnung: "
+msgstr "  Награда: "
+
+msgid "Abgeholt"
+msgstr "Получено"
+
+msgid "Abholen"
+msgstr "Забрать"
+
+msgid "im Monat"
+msgstr "в месяц"
+
+msgid "Bewegte Profilbilder und Banner"
+msgstr "Анимированные фото профиля и баннеры"
+
+msgid "Anzeigename-Stile mit Effekten"
+msgstr "Стили имени с эффектами"
+
+msgid "Mehr eigene Emojis"
+msgstr "Больше своих эмодзи"
+
+msgid "Ein Zweitkonto"
+msgstr "Второй аккаунт"
+
+msgid "Banner-Licht an deinem Profil"
+msgstr "Свет баннера в твоём профиле"
+
+msgid "Abzeichen, das jeden Monat wächst"
+msgstr "Значок, который растёт каждый месяц"
+
+msgid "Das Classic-Abzeichen, das mitwächst"
+msgstr "Значок Classic, который растёт вместе с тобой"
+
+msgid "Unterstützt SUBNET zum kleinen Preis"
+msgstr "Поддержка SUBNET небольшой суммой"
+
+msgid "Jederzeit zu Fiber wechseln"
+msgstr "Перейти на Fiber можно в любой момент"
+
+msgid "Dein Uplink-Abzeichen in 13 Stufen"
+msgstr "Твой значок Uplink, 13 уровней"
+
+msgid "Jeder Monat bringt die nächste Stufe"
+msgstr "Каждый месяц новый уровень"
+
+msgid "Uplinks zum Linken sind bald dabei"
+msgstr "Uplink для серверов скоро появятся"
+
+msgid "Für immer aktiv"
+msgstr "Активно навсегда"
+
+msgid "Aktiv"
+msgstr "Активно"
+
+msgid "Nicht aktiv"
+msgstr "Не активно"
+
+msgid "Läuft nie ab"
+msgstr "Не истекает"
+
+msgid "Läuft bis "
+msgstr "До "
+
+msgid "Noch nicht dabei"
+msgstr "Пока не включено"
+
+msgid "Zahlst du mit Guthaben, verlängert sich nichts von allein."
+msgstr "При оплате балансом ничего не продлевается само."
+
+msgid "1 Monat gesammelt"
+msgstr "1 месяц накоплен"
+
+msgid " Monate gesammelt"
+msgstr " мес. накоплено"
+
+msgid "Um 1 Monat verlängern"
+msgstr "Продлить на месяц"
+
+msgid "Mit Guthaben holen"
+msgstr "Взять за баланс"
+
+msgid "Deine Abonnements"
+msgstr "Твои подписки"
+
+msgid "Danke, dass du SUBNET unterstützt. Pippa freut sich."
+msgstr "Спасибо за поддержку SUBNET. Pippa рада."
+
+msgid "Noch kein Abo. Mit Fiber bekommst du mehr eigene Emojis, ein Zweitkonto und ein Abzeichen, das mitwächst."
+msgstr "Подписки пока нет. С Fiber у тебя больше своих эмодзи, второй аккаунт и значок, который растёт вместе с тобой."
+
+msgid " Mon."
+msgstr " мес."
+
+msgid "im Monat, oder 79,90 € im Jahr"
+msgstr "в месяц или 79,90 € в год"
+
+msgid "Das Abo lässt dein Uplink-Abzeichen wachsen. Uplinks, mit denen du Server linkst, sind bald dabei."
+msgstr "Подписка растит твой значок Uplink. Uplink для серверов скоро появятся."
+
+msgid "im Monat pro Uplink"
+msgstr "в месяц за каждый Uplink"
+
+msgid "Verwalten"
+msgstr "Управлять"
+
+msgid "Kündigen"
+msgstr "Отменить"
+
+msgid "Abos laufen nur so lange, wie du sie bezahlst. Es gibt keine automatische Verlängerung mit Guthaben."
+msgstr "Подписка действует, только пока ты её оплачиваешь. При оплате балансом автопродления нет."
+
+msgid "Bedingungen"
+msgstr "Условия"
+
+msgid "Abo-Bedingungen, Widerruf und Preise."
+msgstr "Условия подписки, отказ и цены."
+
+msgid "Ansehen"
+msgstr "Показать"
+
+msgid "Stand "
+msgstr "Версия от "
+
+msgid " Abschnitte"
+msgstr " разделов"
+
+msgid "Entwurf, die rechtliche Prüfung folgt"
+msgstr "Черновик, юридическая проверка впереди"
+
+msgid "Sei respektvoll"
+msgstr "Уважай других"
+
+msgid "Diskutieren ist gut, persönliche Angriffe nicht. Keine Beleidigungen, keine Hetze, keine Diskriminierung."
+msgstr "Спорить можно, переходить на личности нельзя. Без оскорблений, ненависти и дискриминации."
+
+msgid "Keine Belästigung"
+msgstr "Без травли"
+
+msgid "Niemanden bedrohen, stalken oder verfolgen, auch nicht über andere Konten oder Server."
+msgstr "Никому не угрожай, никого не преследуй, в том числе с других аккаунтов и серверов."
+
+msgid "Privates bleibt privat"
+msgstr "Личное остаётся личным"
+
+msgid "Keine Adressen, Nummern, Fotos oder Chats anderer ohne Erlaubnis teilen. Gib dich nicht als jemand anderes aus."
+msgstr "Не публикуй чужие адреса, номера, фото или чаты без разрешения. Не выдавай себя за другого."
+
+msgid "Nichts Illegales"
+msgstr "Ничего незаконного"
+
+msgid "Keine verbotenen oder gefährlichen Inhalte. Sexuelle Inhalte mit Minderjährigen melden wir den Behörden."
+msgstr "Никакого запрещённого или опасного контента. О сексуальном контенте с несовершеннолетними мы сообщаем властям."
+
+msgid "Kein Spam, kein Betrug"
+msgstr "Без спама и обмана"
+
+msgid "Kein Phishing, keine Fake-Gewinnspiele, keine Schadsoftware. Das SUBNET-Team fragt nie nach deinem Passwort."
+msgstr "Без фишинга, фальшивых розыгрышей и вредоносных программ. Команда SUBNET никогда не спрашивает твой пароль."
+
+msgid "Eigenes teilen"
+msgstr "Делись своим"
+
+msgid "Teile nur, was du teilen darfst, und gib fremde Werke nicht als deine eigenen aus."
+msgstr "Публикуй только то, на что у тебя есть права, и не выдавай чужую работу за свою."
+
+msgid "Spiel fair"
+msgstr "Играй честно"
+
+msgid "Keine Bots, keine Tricks mit Fehlern, kein Handel mit Konten oder Codes. Fehler meldest du lieber und wirst Bug Hunter."
+msgstr "Без ботов, без злоупотребления ошибками, без торговли аккаунтами и кодами. Лучше сообщай об ошибках и стань Bug Hunter."
+
+msgid "Server fair führen"
+msgstr "Веди свой сервер честно"
+
+msgid "Wer einen Server betreibt, sorgt für gute Stimmung. Eigene Regeln dürfen ergänzen, aber nie aufweichen."
+msgstr "Кто ведёт сервер, следит за порядком. Свои правила могут дополнять наши, но не ослаблять."
+
+msgid "Ein Ort, an dem sich alle wohlfühlen"
+msgstr "Место, где всем хорошо"
+
+msgid "Hier steht, worauf wir achten, was bei Verstößen passiert und welche Dokumente dazugehören."
+msgstr "Здесь написано, за чем мы следим, что бывает при нарушениях и какие документы к этому относятся."
+
+msgid "8 Regeln"
+msgstr "8 правил"
+
+msgid "5 Stufen Kontostatus"
+msgstr "5 уровней состояния аккаунта"
+
+msgid "Alle Dokumente zum Nachlesen"
+msgstr "Все документы для чтения"
+
+msgid "Community-Richtlinien"
+msgstr "Правила сообщества"
+
+msgid "Sie gelten überall in SUBNET: in Servern, Kanälen, Direktnachrichten, Profilen und Namen."
+msgstr "Они действуют во всём SUBNET: на серверах, в каналах, личных сообщениях, профилях и именах."
+
+msgid "Was bei Verstößen passiert"
+msgstr "Что бывает при нарушениях"
+
+msgid "Jedes Konto hat einen Kontostatus in fünf Stufen. Verwarnungen setzen ihn herunter, aufgehobene Verwarnungen wieder hoch. Deinen eigenen siehst du unter Mein Konto."
+msgstr "У каждого аккаунта есть состояние из пяти уровней. Предупреждения его снижают, отменённые предупреждения повышают. Своё ты видишь в разделе Мой аккаунт."
+
+msgid "Alles in Ordnung"
+msgstr "Всё в порядке"
+
+msgid "Keine Verwarnungen. So soll es sein."
+msgstr "Предупреждений нет. Так и должно быть."
+
+msgid "Eingeschränkt"
+msgstr "Ограничен"
+
+msgid "Eine leichte Verwarnung. Ein Hinweis, besser aufzupassen."
+msgstr "Лёгкое предупреждение. Напоминание быть внимательнее."
+
+msgid "Sehr eingeschränkt"
+msgstr "Сильно ограничен"
+
+msgid "Mehrere oder eine schwere Verwarnung. Das Team kann dich stummschalten."
+msgstr "Несколько предупреждений или одно серьёзное. Команда может тебя заглушить."
+
+msgid "Gefährdet"
+msgstr "Под угрозой"
+
+msgid "Noch ein Verstoß, und das Konto kann gesperrt werden."
+msgstr "Ещё одно нарушение, и аккаунт могут заблокировать."
+
+msgid "Das Konto kann sich nicht mehr anmelden. Bei schweren Verstößen geht das auch sofort."
+msgstr "Войти в аккаунт больше нельзя. При тяжёлых нарушениях сразу."
+
+msgid "Wir sagen dir immer, warum. Melde etwas über Rechtsklick auf eine Nachricht, und wenn jemand in Gefahr ist, ruf sofort die Polizei unter 110."
+msgstr "Мы всегда говорим почему. Сообщить о проблеме можно правым щелчком по сообщению, а если кто-то в опасности, сразу звони 112."
+
+msgid "Dokumente"
+msgstr "Документы"
+
+msgid "Die vollständigen Texte zum Nachlesen. Klick auf ein Dokument, um es unten zu öffnen."
+msgstr "Полные тексты для чтения. Щёлкни по документу, и он откроется ниже."
+
+msgid "Bald"
+msgstr "Скоро"
+
+msgid "Kommt bald"
+msgstr "Скоро появится"
+
+msgid "Dieses Dokument wird gerade fertig gemacht und erscheint mit einem der nächsten Updates."
+msgstr "Этот документ ещё готовится и появится с одним из следующих обновлений."
+
+msgid "Du"
+msgstr "Ты"
+
+msgid "Klingelt bei "
+msgstr "Звонок от "
+
+msgid "Verbinde …"
+msgstr "Соединение …"
+
+msgid "Videoanruf …"
+msgstr "Видеозвонок …"
+
+msgid "Ruft dich an …"
+msgstr "Звонит тебе …"
+
+msgid "Im Anruf mit "
+msgstr "Разговор с "
+
+msgid "Ruft "
+msgstr "Вызов: "
+
+msgid "Sticker"
+msgstr "Стикеры"
+
+msgid "Favoriten"
+msgstr "Избранное"
+
+msgid "Alle GIFs durchsuchen"
+msgstr "Смотреть все GIF"
+
+msgid "Noch keine Favoriten. Fahr im Chat oder in der Suche über ein GIF und tipp aufs Herz."
+msgstr "Избранного пока нет. Наведи на GIF в чате или поиске и нажми на сердце."
+
+msgid "Gib oben ein, wonach du suchst."
+msgstr "Напиши сверху, что ищешь."
+
+msgid "Das SUBNET Stickerpaket, für alle kostenlos"
+msgstr "Набор стикеров SUBNET, бесплатно для всех"
+
+msgid "Klick auf einen Sticker, um ihn zu senden."
+msgstr "Щёлкни по стикеру, чтобы отправить."
+
+msgid "Finde das passende Emoji"
+msgstr "Найди идеальный эмодзи"
+
+msgid "Kein Emoji gefunden."
+msgstr "Эмодзи не найдены."
+
+msgid "Rechtsklick auf ein Emoji legt es hier ab."
+msgstr "Правый щелчок по эмодзи кладёт его сюда."
+
+msgid "Favorit"
+msgstr "Избранное"
+
+msgid "Favorisieren"
+msgstr "В избранное"
+
+msgid "Du hast ein Geschenk verschickt"
+msgstr "Ты отправляешь подарок"
+
+msgid " hat dir ein Geschenk geschickt"
+msgstr " дарит тебе подарок"
+
+msgid "Wartet darauf, eingelöst zu werden."
+msgstr "Ждёт, когда откроют."
+
+msgid "Zurückgenommen. Das Guthaben ist wieder bei dir."
+msgstr "Возвращено. Баланс снова твой."
+
+msgid "Eingelöst. Viel Spaß damit!"
+msgstr "Активировано. Приятного пользования!"
+
+msgid "Dieses Geschenk ist nicht mehr da."
+msgstr "Этого подарка уже нет."
+
+msgid "Selbst einlösen"
+msgstr "Активировать себе"
+
+msgid "Zurücknehmen"
+msgstr "Вернуть"
+
+msgid " hat eine Nachricht an diesen "
+msgstr " закрепляет сообщение: "
+
+msgid "Chat"
+msgstr "чат"
+
+msgid "Kanal"
+msgstr "канал"
+
+msgid " angepinnt.  "
+msgstr " .  "
+
+msgid "Alle angepinnten Nachrichten anzeigen."
+msgstr "Показать все закреплённые сообщения."
+
+msgid "(bearbeitet)"
+msgstr "(изменено)"
+
+msgid "Esc zum Abbrechen, Enter zum Speichern"
+msgstr "Esc отменяет, Enter сохраняет"
+
+msgid "Sprachanruf starten"
+msgstr "Начать голосовой звонок"
+
+msgid "Videoanruf starten"
+msgstr "Начать видеозвонок"
+
+msgid "Angeheftete Nachrichten"
+msgstr "Закреплённые сообщения"
+
+msgid "Freunde zur Gruppe hinzufügen"
+msgstr "Добавить друзей в группу"
+
+msgid "Freunde zur DM hinzufügen"
+msgstr "Добавить друзей в чат"
+
+msgid " Mitglieder"
+msgstr " участников"
+
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "Сквозное шифрование"
+
+msgid "Nur auf deinem Gerät gespeichert"
+msgstr "Хранится только на твоём устройстве"
+
+msgid "Willkommen in #"
+msgstr "Добро пожаловать в #"
+
+msgid "Willkommen in der Gruppe mit "
+msgstr "Добро пожаловать в группу: "
+
+msgid ". Hier schreibt ihr zu "
+msgstr ". Вас здесь "
+
+msgid ", und mit dem Plus oben holst du weitere Freunde dazu."
+msgstr ", а плюсом сверху можно добавить ещё друзей."
+
+msgid "Das ist der Anfang deines Direktchats mit "
+msgstr "Это начало твоего личного чата с "
+
+msgid ". Ihr seid seit "
+msgstr ". Вы дружите дней: "
+
+msgid " Tagen befreundet."
+msgstr " ."
+
+msgid "Das ist der Anfang von #"
+msgstr "Это начало #"
+
+msgid " auf "
+msgstr " на "
+
+msgid "Reaktion hinzufügen"
+msgstr "Добавить реакцию"
+
+msgid "Antworten"
+msgstr "Ответить"
+
+msgid "Weiterleiten"
+msgstr "Переслать"
+
+msgid "Nachricht bearbeiten"
+msgstr "Изменить сообщение"
+
+msgid "Text kopieren"
+msgstr "Копировать текст"
+
+msgid "Text auswählen"
+msgstr "Выделить текст"
+
+msgid "Nicht mehr anpinnen"
+msgstr "Открепить"
+
+msgid "Nachricht anpinnen"
+msgstr "Закрепить сообщение"
+
+msgid "Lesezeichen entfernen"
+msgstr "Убрать закладку"
+
+msgid "Nachricht mit Lesezeichen versehen"
+msgstr "В закладки"
+
+msgid "Erinnerung erstellen"
+msgstr "Создать напоминание"
+
+msgid "In 20 Minuten"
+msgstr "Через 20 минут"
+
+msgid "In 1 Stunde"
+msgstr "Через 1 час"
+
+msgid "In 3 Stunden"
+msgstr "Через 3 часа"
+
+msgid "Morgen"
+msgstr "Завтра"
+
+msgid "Als ungelesen markieren"
+msgstr "Отметить как непрочитанное"
+
+msgid "Nachrichtenlink kopieren"
+msgstr "Копировать ссылку на сообщение"
+
+msgid "Nachricht vorlesen"
+msgstr "Прочитать сообщение вслух"
+
+msgid "Nachricht melden"
+msgstr "Пожаловаться на сообщение"
+
+msgid "Nachricht löschen"
+msgstr "Удалить сообщение"
+
+msgid "Nachrichten-ID kopieren"
+msgstr "Копировать ID сообщения"
+
+msgid "Hier ist noch nichts angeheftet."
+msgstr "Здесь пока ничего не закреплено."
+
+msgid "Rechtsklick auf eine Nachricht und dann Nachricht anheften, dann landet sie hier."
+msgstr "Правый щелчок по сообщению, затем Закрепить сообщение, и оно появится здесь."
+
+msgid "Antwort an "
+msgstr "Ответ для "
+
+msgid " schreibt …"
+msgstr " печатает …"
+
+msgid "Nachricht an @"
+msgstr "Сообщение для @"
+
+msgid "Nachricht an #"
+msgstr "Сообщение в #"
+
+msgid "Leise tippen ausschalten"
+msgstr "Выключить тихий набор"
+
+msgid "Leise tippen einschalten"
+msgstr "Включить тихий набор"
+
+msgid "Ein Geschenk senden"
+msgstr "Отправить подарок"
+
+msgid "Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Ты в канале. Голос пойдёт со сквозным шифрованием через серверы SUBNET, как только выйдет сетевое обновление. А пока здесь можно проверить микрофон, фильтр шума и звуковую панель."
+
+msgid "Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard."
+msgstr "Зайди в канал, чтобы говорить с другими. Слева внизу появятся соединение, время и звуковая панель."
+
+msgid "Mikrofon an"
+msgstr "Микрофон включён"
+
+msgid "Ton an"
+msgstr "Звук включён"
+
+msgid "Ton aus"
+msgstr "Звук выключен"
+
+msgid "Beitreten"
+msgstr "Войти"
+
+msgid "Verlassen"
+msgstr "Выйти"
+
+msgid "Fiber Classic holen"
+msgstr "Взять Fiber Classic"
+
+msgid "Fiber Lifetime holen"
+msgstr "Взять Fiber Lifetime"
+
+msgid "Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen."
+msgstr "Один платёж, и Fiber навсегда. Со своим значком."
+
+msgid "Das erste Abzeichen bekommst du sofort."
+msgstr "Первый значок даётся сразу."
+
+msgid "Laufzeit"
+msgstr "Срок"
+
+msgid "1 Jahr"
+msgstr "1 год"
+
+msgid "Einmal im Jahr, spart zwei Monate"
+msgstr "Раз в год, экономия два месяца"
+
+msgid "SPARE 17 %"
+msgstr "ЭКОНОМИЯ 17 %"
+
+msgid "Einmal zahlen, nie wieder verlängern. Mit 4 Uplinks, die bleiben, 250 Emojis und 25 € Guthaben."
+msgstr "Один платёж и никаких продлений. С 4 постоянными Uplink, 250 эмодзи и балансом 25 €."
+
+msgid "FÜR IMMER"
+msgstr "НАВСЕГДА"
+
+msgid "Monatlich, jederzeit kündbar"
+msgstr "Ежемесячно, отмена в любой момент"
+
+msgid "Bezahlen mit"
+msgstr "Способ оплаты"
+
+msgid "SUBNET Guthaben"
+msgstr "Баланс SUBNET"
+
+msgid "Verfügbar: "
+msgstr "Доступно: "
+
+msgid "Kreditkarte"
+msgstr "Банковская карта"
+
+msgid "Beim Anbieter bezahlen"
+msgstr "Оплата у провайдера"
+
+msgid "Neue Zahlungsart hinzufügen"
+msgstr "Добавить новый способ оплаты"
+
+msgid "Heute fällig"
+msgstr "К оплате сегодня"
+
+msgid "Verlängert sich automatisch, bis du kündigst. Kündigen geht jederzeit zum Ende der Laufzeit unter Abonnements. Es gelten die Abo-Bedingungen."
+msgstr "Продлевается автоматически до отмены. Отменить можно в любой момент к концу срока в разделе Подписки. Действуют условия подписки."
+
+msgid "Jetzt kaufen, "
+msgstr "Купить, "
+
+msgid "Bist du sicher, dass du diese Nachricht löschen möchtest?"
+msgstr "Точно удалить это сообщение?"
+
+msgid "Geschenk"
+msgstr "Подарок"
+
+msgid "Tipp"
+msgstr "Совет"
+
+msgid "Halte die Umschalttaste gedrückt, während du auf Nachricht löschen klickst, dann löscht SUBNET sofort ohne diese Frage."
+msgstr "Удерживай Shift, когда нажимаешь Удалить сообщение, и SUBNET удалит его без вопроса."
+
+msgid "s Server"
+msgstr " (сервер)"
+
+msgid "Deinen Server erstellen"
+msgstr "Создай свой сервер"
+
+msgid "Dein Server ist der Ort, an dem du mit deinen Leuten abhängst. Er liegt auf deinem Gerät, kein fremder Server liest mit."
+msgstr "Твой сервер это место, где ты проводишь время со своими людьми. Он лежит на твоём устройстве, никто чужой не читает."
+
+msgid "Mit einer Vorlage starten"
+msgstr "Начать с шаблона"
+
+msgid "Hast du schon eine Einladung?"
+msgstr "Уже есть приглашение?"
+
+msgid "Einem Server beitreten"
+msgstr "Войти на сервер"
+
+msgid "Gib unten eine Einladung ein, um einem bestehenden Server beizutreten."
+msgstr "Введи ниже приглашение, чтобы войти на существующий сервер."
+
+msgid "Einladung *"
+msgstr "Приглашение *"
+
+msgid "Einladungen sehen so aus"
+msgstr "Приглашения выглядят так"
+
+msgid "Du hast keine Einladung?"
+msgstr "Нет приглашения?"
+
+msgid "Schau dir unter „Entdecken“ öffentliche Communitys an."
+msgstr "Загляни в открытые сообщества в разделе «Обзор»."
+
+msgid "Zurück"
+msgstr "Назад"
+
+msgid "Server beitreten"
+msgstr "Войти на сервер"
+
+msgid "Server bearbeiten"
+msgstr "Изменить сервер"
+
+msgid "Eigenen Server erstellen"
+msgstr "Создать свой сервер"
+
+msgid "Gib deinem Server einen Namen und ein Bild. Beides kannst du später ändern."
+msgstr "Дай серверу имя и картинку. И то и другое можно потом изменить."
+
+msgid "PNG, JPG, WEBP oder GIF bis 10 MB."
+msgstr "PNG, JPG, WEBP или GIF до 10 МБ."
+
+msgid "Bild entfernen"
+msgstr "Удалить картинку"
+
+msgid "Servername"
+msgstr "Название сервера"
+
+msgid "Farbe"
+msgstr "Цвет"
+
+msgid "Erstellen"
+msgstr "Создать"
+
+msgid "“ löschen"
+msgstr "“: удалить"
+
+msgid "Alle Kanäle und Nachrichten dieses Servers werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden."
+msgstr "Все каналы и сообщения этого сервера будут удалены с твоего устройства. Отменить это нельзя."
+
+msgid "Gib zur Bestätigung den Servernamen ein"
+msgstr "Введи название сервера для подтверждения"
+
+msgid "Server löschen"
+msgstr "Удалить сервер"
+
+msgid "Kanal erstellen"
+msgstr "Создать канал"
+
+msgid "Kanaltyp"
+msgstr "Тип канала"
+
+msgid "Schreibe Nachrichten, schick Bilder, GIFs, Sticker und Emojis"
+msgstr "Пиши сообщения, отправляй картинки, GIF, стикеры и эмодзи"
+
+msgid "Sprache"
+msgstr "Голос"
+
+msgid "Rede mit deinen Freunden, mit Ton, Video und Bildschirm"
+msgstr "Говори с друзьями, со звуком, видео и экраном"
+
+msgid "Kanalname"
+msgstr "Название канала"
+
+msgid "neuer-kanal"
+msgstr "новый-канал"
+
+msgid "Privater Kanal"
+msgstr "Закрытый канал"
+
+msgid "Diesen Kanal sehen nur Rollen und Mitglieder, die du in den Kanaleinstellungen freigibst."
+msgstr "Канал видят только роли и участники, которым ты разрешишь это в настройках канала."
+
+msgid "Kategorie erstellen"
+msgstr "Создать категорию"
+
+msgid "Kategoriename"
+msgstr "Название категории"
+
+msgid "Neue Kategorie"
+msgstr "Новая категория"
+
+msgid "Private Kategorie"
+msgstr "Закрытая категория"
+
+msgid "Eine private Kategorie sehen nur Rollen und Mitglieder, die du freigibst. Alle Kanäle darin werden automatisch auch privat."
+msgstr "Закрытую категорию видят только роли и участники, которым ты это разрешишь. Все её каналы тоже станут закрытыми."
+
+msgid "Wohin willst du?"
+msgstr "Куда перейти?"
+
+msgid "Nichts gefunden."
+msgstr "Ничего не найдено."
+
+msgid "Pfeiltasten zum Wählen, Enter zum Öffnen, Esc zum Schließen"
+msgstr "Стрелки выбирают, Enter открывает, Esc закрывает"
+
+msgid "Dieser Link ist gefährlich"
+msgstr "Эта ссылка опасна"
+
+msgid "Vorsicht bei diesem Link"
+msgstr "Осторожно с этой ссылкой"
+
+msgid "Ziel:"
+msgstr "Ведёт на:"
+
+msgid "SUBNET prüft Links nur auf deinem Gerät. Gib auf solchen Seiten nie Passwörter oder Codes ein."
+msgstr "SUBNET проверяет ссылки только на твоём устройстве. Никогда не вводи пароли или коды на такой странице."
+
+msgid "Nicht öffnen"
+msgstr "Не открывать"
+
+msgid "Trotzdem öffnen"
+msgstr "Всё равно открыть"
+
+msgid "Als gelesen markieren"
+msgstr "Отметить как прочитанное"
+
+msgid "Lösen"
+msgstr "Открепить"
+
+msgid "Anpinnen"
+msgstr "Закрепить"
+
+msgid "Anruf starten"
+msgstr "Позвонить"
+
+msgid "Notiz hinzufügen"
+msgstr "Добавить заметку"
+
+msgid "Nur für dich sichtbar"
+msgstr "Видно только тебе"
+
+msgid "Nickname zu Freund hinzufügen"
+msgstr "Дать другу прозвище"
+
+msgid "Nickname ändern"
+msgstr "Изменить прозвище"
+
+msgid "Direktnachricht schließen"
+msgstr "Закрыть личную переписку"
+
+msgid "Freund entfernen"
+msgstr "Удалить из друзей"
+
+msgid "Nicht mehr ignorieren"
+msgstr "Больше не игнорировать"
+
+msgid "Ignorieren"
+msgstr "Игнорировать"
+
+msgid "Blockieren"
+msgstr "Заблокировать"
+
+msgid " stummschalten"
+msgstr " : заглушить"
+
+msgid "Stummschaltung aufheben"
+msgstr "Включить звук"
+
+msgid "Nutzer-ID kopieren"
+msgstr "Копировать ID пользователя"
+
+msgid "Kanal-ID kopieren"
+msgstr "Копировать ID канала"
+
+msgid "Für 15 Minuten"
+msgstr "На 15 минут"
+
+msgid "Für 1 Stunde"
+msgstr "На 1 час"
+
+msgid "Für 8 Stunden"
+msgstr "На 8 часов"
+
+msgid "Für 24 Stunden"
+msgstr "На 24 часа"
+
+msgid "Bis ich es wieder einschalte"
+msgstr "Пока не включу снова"
+
+msgid "Nickname für "
+msgstr "Прозвище для "
+
+msgid "Notiz zu "
+msgstr "Заметка о "
+
+msgid "Nur du siehst diesen Namen. Leer lassen, um ihn zu entfernen."
+msgstr "Это имя видишь только ты. Оставь пустым, чтобы убрать."
+
+msgid "Nur du siehst diese Notiz. Sie steht im Profil der Person."
+msgstr "Эту заметку видишь только ты. Она есть в профиле человека."
+
+msgid "Notiz"
+msgstr "Заметка"
+
+msgid "Hier klicken, um eine Notiz hinzuzufügen"
+msgstr "Щёлкни здесь, чтобы добавить заметку"
+
+msgid "Sprachchat verbunden"
+msgstr "Голосовой чат подключён"
+
+msgid "Anruf verbunden"
+msgstr "Звонок подключён"
+
+msgid "Klingelt …"
+msgstr "Гудки …"
+
+msgid "Aktivitäten kommen mit dem Netzwerk-Update."
+msgstr "Активности появятся с сетевым обновлением."
+
+msgid "Rauschunterdrückung aus"
+msgstr "Шумоподавление выключено"
+
+msgid "Rauschunterdrückung an"
+msgstr "Шумоподавление включено"
+
+msgid "Auflegen"
+msgstr "Завершить звонок"
+
+msgid "Verbindung trennen"
+msgstr "Отключиться"
+
+msgid "Kamera aus"
+msgstr "Камера выключена"
+
+msgid "Kamera an"
+msgstr "Камера включена"
+
+msgid "Übertragung beenden ("
+msgstr "Остановить показ ("
+
+msgid "Bildschirm teilen"
+msgstr "Показать экран"
+
+msgid "Aktivitäten"
+msgstr "Активности"
+
+msgid "Bildschirm übertragen"
+msgstr "Транслировать экран"
+
+msgid "Gesamter Bildschirm"
+msgstr "Весь экран"
+
+msgid "Dein Hauptbildschirm, so wie du ihn siehst. Einzelne Fenster und Geräte kommen noch."
+msgstr "Твой основной экран, ровно так, как ты его видишь. Отдельные окна и устройства появятся позже."
+
+msgid "Stream-Modus"
+msgstr "Режим трансляции"
+
+msgid "Flüssig, 60 Bilder"
+msgstr "Плавно, 60 кадров"
+
+msgid "Bildschirm"
+msgstr "Экран"
+
+msgid "Scharfer Text"
+msgstr "Чёткий текст"
+
+msgid "Benutzerdefiniert"
+msgstr "Свои настройки"
+
+msgid "Du entscheidest"
+msgstr "Выбрать вручную"
+
+msgid "Auflösung"
+msgstr "Разрешение"
+
+msgid "Bilder pro Sekunde"
+msgstr "Кадров в секунду"
+
+msgid "Mit Fiber: 1080p und 1440p mit 60 FPS, oder 4K mit 30 FPS."
+msgstr "С Fiber: 1080p и 1440p при 60 FPS или 4K при 30 FPS."
+
+msgid "Live gehen · "
+msgstr "Транслировать · "
+
+msgid "Pling"
+msgstr "Дзынь"
+
+msgid "Applaus"
+msgstr "Аплодисменты"
+
+msgid "Trommel"
+msgstr "Барабан"
+
+msgid "Du hörst die Klänge gleich, im Kanal laufen sie mit dem Netzwerk-Update."
+msgstr "Звуки ты слышишь сразу, в канал они попадут с сетевым обновлением."
+
+msgid ": ist schon dabei"
+msgstr ": уже есть"
+
+msgid ": hinzufügen"
+msgstr ": добавить"
+
+msgid "Emojis des Servers"
+msgstr "Эмодзи сервера"
+
+msgid "Deine Emojis"
+msgstr "Твои эмодзи"
+
+msgid "Bis zu 50 Emojis von emoji.gg. Alle Mitglieder finden sie in der Emoji-Auswahl unter dem Server."
+msgstr "До 50 эмодзи с emoji.gg. Все участники найдут их в выборе эмодзи под названием сервера."
+
+msgid "Eigene Emojis von emoji.gg, nutzbar überall in SUBNET. Ohne Fiber passen 20 hinein, mit Fiber Classic 50 und mit Fiber 150, animiert oder nicht."
+msgstr "Твои эмодзи с emoji.gg, работают во всём SUBNET. 20 без Fiber, 50 с Fiber Classic и 150 с Fiber, анимированные или нет."
+
+msgid "Der Server hat noch keine Emojis. Such unten welche aus."
+msgstr "У сервера пока нет эмодзи. Выбери ниже."
+
+msgid "Noch keine eigenen Emojis. Such dir unten welche aus."
+msgstr "Своих эмодзи пока нет. Выбери ниже."
+
+msgid "Von emoji.gg holen"
+msgstr "Взять с emoji.gg"
+
+msgid "Such nach einem Namen oder füge einen Link von emoji.gg ein, SUBNET findet das Emoji dann von selbst. Ein Klick macht es zu deinem."
+msgstr "Введи название или вставь ссылку с emoji.gg, SUBNET сам найдёт эмодзи. Один щелчок, и он твой."
+
+msgid "Name oder Link, z. B. pepe oder https://emoji.gg/emoji/…"
+msgstr "Название или ссылка, напр. pepe или https://emoji.gg/emoji/…"
+
+msgid "Sucht …"
+msgstr "Поиск …"
+
+msgid "Die Emojis kommen von emoji.gg und gehören ihren Urhebern."
+msgstr "Эмодзи взяты с emoji.gg и принадлежат их авторам."
+
+msgid "Beliebt"
+msgstr "Популярное"
+
+msgid "/Monat"
+msgstr "/мес."
+
+msgid "Verlängern"
+msgstr "Продлить"
+
+msgid "Fiber gehört dir, für immer. Danke!"
+msgstr "Fiber твой навсегда. Спасибо!"
+
+msgid "Du hast Fiber bis "
+msgstr "Fiber действует до "
+
+msgid ". Danke!"
+msgstr ". Спасибо!"
+
+msgid "Unterstütze SUBNET und hol dir das Extra."
+msgstr "Поддержи SUBNET и получи кое-что ещё."
+
+msgid "Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."
+msgstr "Fiber это чистая поддержка. Сообщения, звонки, свои серверы и свой статус навсегда бесплатны для всех."
+
+msgid "9 Stufen"
+msgstr "9 уровней"
+
+msgid "Für alle, die SUBNET groß machen"
+msgstr "Для всех, кто помогает SUBNET расти"
+
+msgid "79,90 € im Jahr"
+msgstr "79,90 € в год"
+
+msgid "150 eigene Emojis, überall"
+msgstr "150 своих эмодзи, везде"
+
+msgid "Fiber-Abzeichen in neun Stufen"
+msgstr "Значок Fiber, девять уровней"
+
+msgid "Early-Supporter-Abzeichen (nur in der Startphase)"
+msgstr "Значок Early Supporter (только на старте)"
+
+msgid "4 Uplinks jeden Monat"
+msgstr "4 Uplink каждый месяц"
+
+msgid "Dateien bis 5 GB"
+msgstr "Файлы до 5 ГБ"
+
+msgid "Profil-Themes mit zwei Farben"
+msgstr "Темы профиля в двух цветах"
+
+msgid "Animierte Kante am Profil"
+msgstr "Живая рамка профиля"
+
+msgid "Der kleine Beitrag"
+msgstr "Небольшой вклад"
+
+msgid "29,90 € im Jahr"
+msgstr "29,90 € в год"
+
+msgid "50 eigene Emojis, überall"
+msgstr "50 своих эмодзи, везде"
+
+msgid "Silbernes Fiber Classic Abzeichen"
+msgstr "Серебряный значок Fiber Classic"
+
+msgid "Dateien bis 500 MB"
+msgstr "Файлы до 500 МБ"
+
+msgid "Abzeichen wächst mit"
+msgstr "Значок растёт вместе с тобой"
+
+msgid "Neun Stufen, je länger du Fiber hast."
+msgstr "Девять уровней, смотря как долго у тебя Fiber."
+
+msgid "Fiber verschenken"
+msgstr "Подарить Fiber"
+
+msgid "Pippa bringt das Geschenk direkt in den Chat."
+msgstr "Pippa принесёт подарок прямо в чат."
+
+msgid "Server linken"
+msgstr "Связать серверы"
+
+msgid "Uplinks bringen einen Server auf die nächste Stufe."
+msgstr "Uplink поднимают сервер на следующий уровень."
+
+msgid "Gehört dir, für immer, ohne je zu verlängern."
+msgstr "Твоё навсегда, без продлений."
+
+msgid "Einmal zahlen und Fiber gehört dir für immer, ohne je zu verlängern."
+msgstr "Заплати один раз, и Fiber твой навсегда, без продлений."
+
+msgid "Dazu: 4 Uplinks, die für immer bleiben  •  250 eigene Emojis  •  25 € SUBNET Guthaben  •  Bald: Dateien bis 2 GB"
+msgstr "Дополнительно: 4 постоянных Uplink  •  250 своих эмодзи  •  баланс SUBNET 25 €  •  Скоро: файлы до 2 ГБ"
+
+msgid "Lifetime holen"
+msgstr "Взять Lifetime"
+
+msgid "Mit Uplinks linkst du Server, die dir wichtig sind. Ab 2, 7 und 14 Uplinks trägt der Server einen Kristall vor seinem Namen. 4 Uplinks sind bei Fiber Lifetime dabei, mit Fiber im Monat kommen sie bald."
+msgstr "С Uplink ты связываешь важные для тебя серверы. С 2, 7 и 14 Uplink перед названием сервера появляется кристалл. 4 Uplink входят в Fiber Lifetime, в помесячном Fiber они скоро появятся."
+
+msgid "Übertragen an @"
+msgstr "Передан: @"
+
+msgid "Gelinkt: "
+msgstr "Связан: "
+
+msgid "Frei"
+msgstr "Свободен"
+
+msgid "Von @"
+msgstr "От @"
+
+msgid "seit "
+msgstr "с "
+
+msgid ", lösbar ab "
+msgstr ", отвязать можно с "
+
+msgid "Bereit zum Linken"
+msgstr "Готов к связи"
+
+msgid "Noch nicht gelinkt"
+msgstr "Пока не связан"
+
+msgid "Übertragen"
+msgstr "Передать"
+
+msgid "Zurückziehen"
+msgstr "Забрать"
+
+msgid "Server wählen"
+msgstr "Выбрать сервер"
+
+msgid "Tritt einem Server bei oder erstell einen, um den Uplink zu linken."
+msgstr "Войди на сервер или создай свой, чтобы связать Uplink."
+
+msgid "@Benutzername"
+msgstr "@пользователь"
+
+msgid "Basis"
+msgstr "Основа"
+
+msgid "Was jeder Server kostenlos hat."
+msgstr "То, что есть у каждого сервера бесплатно."
+
+msgid "Stufe 1"
+msgstr "Уровень 1"
+
+msgid "Mehr Emojis, klarere Stimmen und ein animiertes Serverbild."
+msgstr "Больше эмодзи, чище голос и живая картинка сервера."
+
+msgid "Stufe 2"
+msgstr "Уровень 2"
+
+msgid "Rollen-Icons und doppelte Upload-Größe für alle."
+msgstr "Иконки ролей и вдвое больше размер файлов для всех."
+
+msgid "Stufe 3"
+msgstr "Уровень 3"
+
+msgid "Alles: eigene Einladung, Server-Farben, 500 MB für alle."
+msgstr "Всё: своё приглашение, цвета сервера, 500 МБ для всех."
+
+msgid "Eigene Emojis"
+msgstr "Свои эмодзи"
+
+msgid "Sprachqualität"
+msgstr "Качество голоса"
+
+msgid "Uploads für alle"
+msgstr "Файлы для всех"
+
+msgid "Animiertes Serverbild"
+msgstr "Живая картинка сервера"
+
+msgid "Server-Banner"
+msgstr "Баннер сервера"
+
+msgid "Eigene Rollen-Icons"
+msgstr "Свои иконки ролей"
+
+msgid "Kanal-Hintergründe und Server-Farben"
+msgstr "Фоны каналов и цвета сервера"
+
+msgid "Eigene Einladung (subnet://join/name)"
+msgstr "Своё приглашение (subnet://join/имя)"
+
+msgid "Uplinks machen Server stärker"
+msgstr "Uplink усиливают серверы"
+
+msgid "Mit einem Uplink linkst du einen Server. Je öfter ein Server gelinkt ist, zum Beispiel 4x gelinkt, desto höher steigt er in der Stufe. Ab Stufe 1 trägt er einen Kristall vor seinem Namen. Weitere Vorteile für alle auf dem Server kommen bald."
+msgstr "С Uplink ты связываешь сервер. Чем чаще он связан, например 4x, тем выше его уровень. С уровня 1 перед его названием стоит кристалл. Другие преимущества для всего сервера скоро появятся."
+
+msgid "Noch keine Uplinks"
+msgstr "Uplink пока нет"
+
+msgid "Frei zum Linken"
+msgstr "Свободны для связи"
+
+msgid "Auf Servern"
+msgstr "На серверах"
+
+msgid "Hier liegen deine Uplinks"
+msgstr "Твои Uplink хранятся здесь"
+
+msgid "Du linkst sie auf einen Server, löst sie nach 14 Tagen wieder oder überträgst sie an jemanden."
+msgstr "Ты связываешь их с сервером, через 14 дней отвязываешь или передаёшь другому."
+
+msgid "So funktioniert es"
+msgstr "Как это работает"
+
+msgid "Uplinks holen"
+msgstr "Взять Uplink"
+
+msgid "Bei Fiber Lifetime sind 4 Uplinks dabei. Mit Fiber im Monat und einzeln kommen sie bald."
+msgstr "4 Uplink входят в Fiber Lifetime. В помесячном Fiber и по отдельности они скоро появятся."
+
+msgid "Wähl oben bei einem freien Uplink einen Server aus. Nach 14 Tagen kannst du ihn wieder lösen und umziehen."
+msgstr "Выбери сервер сверху у свободного Uplink. Через 14 дней его можно отвязать и перенести."
+
+msgid "Stufe steigt"
+msgstr "Уровень растёт"
+
+msgid "Die Uplinks aller Mitglieder zählen zusammen. Ab 2x, 7x und 14x gelinkt steigt der Server eine Stufe."
+msgstr "Uplink всех участников складываются. При 2x, 7x и 14x сервер поднимается на уровень."
+
+msgid "Was ein Server pro Stufe bekommt"
+msgstr "Что получает сервер на каждом уровне"
+
+msgid "Das ist der Plan. Heute zeigt die Stufe den Kristall vor dem Servernamen, ein Banner hat jeder Server im SUBNET Netzwerk schon kostenlos."
+msgstr "Таков план. Сейчас уровень показывает кристалл перед названием, а баннер в сети SUBNET уже бесплатен для каждого сервера."
+
+msgid "ab "
+msgstr "от "
+
+msgid "x gelinkt"
+msgstr "x связан"
+
+msgid "kostenlos"
+msgstr "бесплатно"
+
+msgid "Was du selbst davon hast"
+msgstr "Что получаешь ты"
+
+msgid "Treue-Stufen:"
+msgstr "Уровни верности:"
+
+msgid " 13 Stufen bis zwei Jahre, jede in eigener Farbe und mit mehr Pfeilen."
+msgstr " 13 уровней до двух лет, каждый в своём цвете и с большим числом стрелок."
+
+msgid "Bald: Uplink-Kristall"
+msgstr "Скоро: кристалл Uplink"
+
+msgid " neben deinem Namen in der Mitgliederliste des Servers."
+msgstr " рядом с твоим именем в списке участников сервера."
+
+msgid "Bald: Rolle „Uplinker“"
+msgstr "Скоро: роль «Uplinker»"
+
+msgid ", die der Server-Besitzer mit eigenen Rechten versehen kann."
+msgstr ", которой владелец сервера может дать свои права."
+
+msgid "Ein Uplink-Abo für 3,49 € im Monat lässt dein Uplink-Abzeichen wachsen. Uplinks zum Linken sind im Abo bald dabei."
+msgstr "Подписка Uplink за 3,49 € в месяц растит твой значок Uplink. Uplink для серверов скоро войдут в неё."
+
+msgid "Hallo, "
+msgstr "Привет, "
+
+msgid "Schön, dass du da bist."
+msgstr "Здорово, что ты здесь."
+
+msgid "Schreib mit deinen Leuten."
+msgstr "Пиши своим людям."
+
+msgid "allgemein"
+msgstr "общий"
+
+msgid "Heute Abend zocken?"
+msgstr "Играем вечером?"
+
+msgid "Bin dabei! Um acht?"
+msgstr "Я за! В восемь?"
+
+msgid "Ich bring Snacks mit"
+msgstr "Принесу перекус"
+
+msgid "Perfekt, bis gleich!"
+msgstr "Отлично, до скорого!"
+
+msgid "Bau dir deinen eigenen Server."
+msgstr "Построй свой сервер."
+
+msgid "Mein Server"
+msgstr "Мой сервер"
+
+msgid "bilder"
+msgstr "картинки"
+
+msgid "zocken"
+msgstr "игры"
+
+msgid "Quatschen"
+msgstr "Болтовня"
+
+msgid "Musik"
+msgstr "Музыка"
+
+msgid "ist beigetreten"
+msgstr "присоединяется"
+
+msgid "Rede, als säßt ihr nebeneinander."
+msgstr "Говори, будто вы рядом."
+
+msgid "Und sei ganz du."
+msgstr "И будь собой по-настоящему."
+
+msgid "Dein Bild, dein Banner, dein Stil."
+msgstr "Твоё фото, твой баннер, твой стиль."
+
+msgid "Willkommen bei SUBNET"
+msgstr "Добро пожаловать в SUBNET"
+
+msgid "Soll ich dir kurz alles zeigen?"
+msgstr "Показать, что тут где?"
+
+msgid "Ich kenn mich aus"
+msgstr "Я уже знаю"
+
+msgid "Zeig her!"
+msgstr "Покажи!"
+
+msgid "Überspringen"
+msgstr "Пропустить"
+
+msgid "Deine Server"
+msgstr "Твои серверы"
+
+msgid "Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."
+msgstr "В самом верху твои личные сообщения. Под ними серверы, а плюсом можно создать новый или войти на другой."
+
+msgid "Chats und Bereiche"
+msgstr "Чаты и разделы"
+
+msgid "Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."
+msgstr "Здесь друзья, магазин и Fiber, а под ними все твои чаты."
+
+msgid "Freunde finden"
+msgstr "Найти друзей"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."
+msgstr "Через Добавить друга ты приглашаешь человека по имени пользователя. Как только заявку примут, можно писать и звонить."
+
+msgid "Das bist du"
+msgstr "Это ты"
+
+msgid "Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."
+msgstr "Щелчок по твоему фото открывает профиль. Рядом микрофон, звук и настройки."
+
+msgid "Fertig!"
+msgstr "Готово!"
+
+msgid "Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"
+msgstr "Больше знать не нужно. Приятного времени в SUBNET!"
+
+msgid " von 5"
+msgstr " из 5"
+
+msgid "Beenden"
+msgstr "Закончить"
+
+msgid "Weiter"
+msgstr "Далее"
+
+msgid "Los geht's"
+msgstr "Поехали"
+
+msgid "Klar"
+msgstr "Чёткий"
+
+msgid "Plakat"
+msgstr "Плакат"
+
+msgid "Welle"
+msgstr "Волна"
+
+msgid "Handschrift"
+msgstr "Рукописный"
+
+msgid "Keiner"
+msgstr "Нет"
+
+msgid "Blüten"
+msgstr "Цветы"
+
+msgid "Flamme"
+msgstr "Пламя"
+
+msgid "Galaxie"
+msgstr "Галактика"
+
+msgid "Keins"
+msgstr "Нет"
+
+msgid "Polarlicht"
+msgstr "Северное сияние"
+
+msgid "Abendrot"
+msgstr "Закат"
+
+msgid "Tiefsee"
+msgstr "Морская глубина"
+
+msgid "Kirschblüte"
+msgstr "Цветущая вишня"
+
+msgid "Sternennacht"
+msgstr "Звёздная ночь"
+
+msgid "Glut"
+msgstr "Жар"
+
+msgid "/Jahr"
+msgstr "/год"
+
+msgid "150 eigene Emojis und ein Zweitkonto"
+msgstr "150 своих эмодзи и второй аккаунт"
+
+msgid "4 Uplinks im Monat"
+msgstr "4 Uplink в месяц"
+
+msgid "50 eigene Emojis und ein Zweitkonto"
+msgstr "50 своих эмодзи и второй аккаунт"
+
+msgid "Das Fiber Classic Abzeichen"
+msgstr "Значок Fiber Classic"
+
+msgid "Mach jemandem eine Freude. Bezahlt wird mit deinem SUBNET Guthaben."
+msgstr "Порадуй кого-нибудь. Оплата с твоего баланса SUBNET."
+
+msgid " verschenken"
+msgstr " в подарок"
+
+msgid "Konfetti"
+msgstr "Конфетти"
+
+msgid "Sternenregen"
+msgstr "Звездопад"
+
+msgid "Dein Guthaben: "
+msgstr "Твой баланс: "
+
+msgid "Senden an"
+msgstr "Кому"
+
+msgid "Nachricht hinzufügen (optional)"
+msgstr "Добавить сообщение (необязательно)"
+
+msgid "Geschenk auswählen"
+msgstr "Выбрать подарок"
+
+msgid "1 Jahr "
+msgstr "1 год "
+
+msgid "Einmalig "
+msgstr "Разово "
+
+msgid " von deinem Guthaben"
+msgstr " с твоего баланса"
+
+msgid "1 Monat "
+msgstr "1 месяц "
+
+msgid "Mit Guthaben kaufen"
+msgstr "Купить за баланс"
+
+msgid "Das Geschenk kommt als Karte in den Kanal. Bis es jemand eingelöst hat, kannst du es zurücknehmen und bekommst das Guthaben zurück."
+msgstr "Подарок появится в канале карточкой. Пока его никто не активировал, можно забрать его обратно и вернуть баланс."
+
+msgid "GESCHENK"
+msgstr "ПОДАРОК"
+
+msgid "NEU"
+msgstr "НОВОЕ"
+
+msgid "Vom SUBNET-Team  ·  "
+msgstr "От команды SUBNET  ·  "
+
+msgid "Code anzeigen"
+msgstr "Показать код"
+
+msgid "Kopiert"
+msgstr "Скопировано"
+
+msgid "-Geschenk"
+msgstr " в подарок"
+
+msgid "Du hast ein Geschenk bekommen!"
+msgstr "Тебе подарок!"
+
+msgid "Öffne nur Links, denen du vertraust."
+msgstr "Открывай только ссылки, которым доверяешь."
+
+msgid "Wird geprüft …"
+msgstr "Проверка …"
+
+msgid "Noch "
+msgstr "Осталось "
+
+msgid "Noch einlösbar"
+msgstr "Ещё можно активировать"
+
+msgid "Hast du schon eingelöst."
+msgstr "Этот код у тебя уже активирован."
+
+msgid "Schade, kannst du nicht mehr einlösen. Alle sind weg."
+msgstr "Увы, активировать уже нельзя. Все разобрали."
+
+msgid "Schade, kannst du nicht mehr einlösen. Abgelaufen."
+msgstr "Увы, активировать уже нельзя. Срок истёк."
+
+msgid "Schade, kannst du nicht mehr einlösen. Ausgeschaltet."
+msgstr "Увы, активировать уже нельзя. Код отключён."
+
+msgid "Gehört zu einem anderen Konto."
+msgstr "Принадлежит другому аккаунту."
+
+msgid "Diesen Code gibt es nicht."
+msgstr "Такого кода нет."
+
+msgid "Eingelöst"
+msgstr "Активировано"
+
+msgid "Vorbei"
+msgstr "Закончено"
+
+msgid " Mitglieder  •  "
+msgstr " участников  •  "
+
+msgid " Rollen"
+msgstr " ролей"
+
+msgid "Netzwerk"
+msgstr "Сеть"
+
+msgid "Rollen"
+msgstr "Роли"
+
+msgid "Rechte erklärt"
+msgstr "О правах"
+
+msgid "Leute"
+msgstr "Люди"
+
+msgid "Mitglieder"
+msgstr "Участники"
+
+msgid "Audit-Log"
+msgstr "Журнал аудита"
+
+msgid "Das Serverbild darf ein GIF sein. Es bewegt sich, wenn man in der Leiste darüberfährt, und hier immer."
+msgstr "Картинка сервера может быть GIF. На панели она движется при наведении, а здесь всегда."
+
+msgid "Name und Bild ändern"
+msgstr "Изменить название и картинку"
+
+msgid "Inhaberschaft"
+msgstr "Владение"
+
+msgid "Du bist Inhaber"
+msgstr "Сервер принадлежит тебе"
+
+msgid "Den Inhaber kann niemand kicken oder bannen. Er kann den Server unter Mitglieder an jemand anderen übergeben."
+msgstr "Никто не может выгнать или забанить владельца. Он может передать сервер другому в разделе Участники."
+
+msgid "Regeln, die SUBNET beim Senden selbst prüft. Sie gelten für alle ohne das Recht „Nachrichten verwalten“. Du als Inhaber bist immer ausgenommen."
+msgstr "Правила, которые SUBNET проверяет при отправке. Они действуют для всех без права «Управление сообщениями». Тебя как владельца они не касаются."
+
+msgid "Links sperren"
+msgstr "Блокировать ссылки"
+
+msgid "Keine Links in Nachrichten. GIFs gehen weiter."
+msgstr "Никаких ссылок в сообщениях. GIF по-прежнему можно."
+
+msgid "Fremde Einladungen sperren"
+msgstr "Блокировать чужие приглашения"
+
+msgid "Keine Einladungslinks zu anderen Servern."
+msgstr "Никаких приглашений на другие серверы."
+
+msgid "Großbuchstaben-Filter"
+msgstr "Фильтр заглавных букв"
+
+msgid "Blockt Nachrichten, die fast nur aus Großbuchstaben bestehen."
+msgstr "Блокирует сообщения почти из одних заглавных букв."
+
+msgid "Wiederholungen sperren"
+msgstr "Блокировать повторы"
+
+msgid "Dieselbe Nachricht zweimal innerhalb einer Minute geht nicht."
+msgstr "Одно и то же сообщение нельзя отправить дважды за минуту."
+
+msgid "Erwähnungen pro Nachricht"
+msgstr "Упоминаний в сообщении"
+
+msgid "Kein Limit."
+msgstr "Без ограничений."
+
+msgid "Höchstens "
+msgstr "Не больше "
+
+msgid " @-Erwähnungen."
+msgstr " упоминаний @."
+
+msgid "Kein Limit"
+msgstr "Без ограничений"
+
+msgid "Mindestalter des Kontos"
+msgstr "Минимальный возраст аккаунта"
+
+msgid "Jeder kann sofort schreiben."
+msgstr "Все могут писать сразу."
+
+msgid "Neue Konten schreiben erst nach "
+msgstr "Новые аккаунты пишут только через "
+
+msgid " Tagen."
+msgstr " дн."
+
+msgid " Tage"
+msgstr " дн."
+
+msgid "1 Tage"
+msgstr "1 день"
+
+msgid "3 Tage"
+msgstr "3 дня"
+
+msgid "Gesperrte Wörter"
+msgstr "Запрещённые слова"
+
+msgid "Wörter mit Komma getrennt"
+msgstr "Слова через запятую"
+
+msgid "Eine Nachricht mit einem dieser Wörter wird nicht gesendet. Groß- und Kleinschreibung ist egal."
+msgstr "Сообщение с одним из этих слов не отправится. Регистр букв не важен."
+
+msgid "So zeigt sich dein Server im SUBNET Netzwerk und auf Einladungen."
+msgstr "Так твой сервер выглядит в сети SUBNET и в приглашениях."
+
+msgid "Noch kein Banner"
+msgstr "Баннера пока нет"
+
+msgid "Banner hochladen"
+msgstr "Загрузить баннер"
+
+msgid "PNG oder GIF, mindestens 960 × 540 Pixel, bis 10 MB. Er erscheint im SUBNET Netzwerk über deinem Server."
+msgstr "PNG или GIF, не менее 960 × 540 пикселей, до 10 МБ. Он виден в сети SUBNET над твоим сервером."
+
+msgid "Kurzbeschreibung"
+msgstr "Краткое описание"
+
+msgid "Worum geht es auf deinem Server?"
+msgstr "О чём твой сервер?"
+
+msgid "Im SUBNET Netzwerk zeigen"
+msgstr "Показывать в сети SUBNET"
+
+msgid "Gerade zeigt das Netzwerk nur verifizierte Server. Sobald deiner verifiziert ist, erscheint er dort. Wer ihn findet, kann sofort beitreten."
+msgstr "Сейчас сеть показывает только проверенные серверы. Как только твой станет таким, он появится там. Кто его найдёт, сможет сразу войти."
+
+msgid "Dein Server erscheint unter Entdecken. Wer ihn findet, kann sofort beitreten."
+msgstr "Твой сервер виден в разделе Обзор. Кто его найдёт, сможет сразу войти."
+
+msgid "Verifizierung und Partner"
+msgstr "Проверка и партнёрство"
+
+msgid "Ein Haken vor dem Servernamen. Für Server, die echt sind und sich an die Regeln halten."
+msgstr "Галочка перед названием сервера. Для настоящих серверов, которые соблюдают правила."
+
+msgid "Für große, aktive Communitys. Du bekommst das Partner-Abzeichen in dein Profil."
+msgstr "Для больших активных сообществ. Ты получишь значок партнёра в профиле."
+
+msgid "Bewerben"
+msgstr "Подать заявку"
+
+msgid "Nur der Inhaber kann sich bewerben. Das SUBNET-Team schaut sich deinen Server an und meldet sich."
+msgstr "Заявку может подать только владелец. Команда SUBNET посмотрит сервер и ответит."
+
+msgid "Rollen ordnen Mitglieder und geben ihnen Rechte. Oben steht die höchste Rolle: Wer eine höhere Rolle hat, kann niedrigere verwalten. @everyone hat jeder, sie lässt sich nicht löschen."
+msgstr "Роли упорядочивают участников и дают им права. Высшая роль сверху: у кого роль выше, тот может управлять ролями ниже. У всех есть @everyone, её нельзя удалить."
+
+msgid "Rolle erstellen"
+msgstr "Создать роль"
+
+msgid "Server als diese Rolle ansehen"
+msgstr "Посмотреть сервер с этой ролью"
+
+msgid "Farbe übernehmen"
+msgstr "Применить цвет"
+
+msgid "Mitglieder dieser Rolle getrennt anzeigen"
+msgstr "Показывать участников этой роли отдельно"
+
+msgid "Sie bekommen rechts in der Mitgliederliste eine eigene Gruppe."
+msgstr "У них своя группа справа в списке участников."
+
+msgid "Jeder darf @"
+msgstr "Все могут упоминать @"
+
+msgid " erwähnen"
+msgstr " "
+
+msgid "Alle mit dieser Rolle bekommen dann eine Meldung."
+msgstr "Все с этой ролью получат тогда уведомление."
+
+msgid "Rechte"
+msgstr "Права"
+
+msgid "Rolle löschen"
+msgstr "Удалить роль"
+
+msgid "So entscheidet SUBNET, wer was darf. Alles, was hier steht, prüft die App wirklich, bevor etwas passiert."
+msgstr "Так SUBNET решает, кто что может. Приложение действительно проверяет всё, что здесь написано, прежде чем что-то сделать."
+
+msgid "1. Rollen geben Grundrechte"
+msgstr "1. Роли дают основные права"
+
+msgid "Jedes Mitglied hat @everyone und dazu beliebig viele eigene Rollen. Die Rechte aller Rollen zusammen sind seine Grundrechte im ganzen Server."
+msgstr "У каждого участника есть @everyone и сколько угодно ролей. Права всех его ролей вместе и есть его основные права на всём сервере."
+
+msgid "2. Kanäle können davon abweichen"
+msgstr "2. Каналы могут отличаться"
+
+msgid "In den Kanaleinstellungen unter Berechtigungen stellst du pro Rolle ein: Kreuz verbietet ein Recht in diesem Kanal, Haken erlaubt es, Strich übernimmt die Grundrechte. Zuerst gilt @everyone, dann die eigenen Rollen, ein Verbot einer Rolle wird von einem Haken einer anderen Rolle aufgehoben."
+msgstr "В настройках канала, в разделе Права, настраивается каждая роль: крестик запрещает право в этом канале, галочка разрешает, черта берёт основные права. Сначала действует @everyone, потом свои роли. Запрет одной роли снимается галочкой другой."
+
+msgid "3. Private Kanäle"
+msgstr "3. Закрытые каналы"
+
+msgid "Ein privater Kanal ist für alle unsichtbar, außer für Rollen, denen du dort \"Kanäle ansehen\" mit Haken erlaubst."
+msgstr "Закрытый канал не виден никому, кроме ролей, которым ты там галочкой разрешишь \"Просмотр каналов\"."
+
+msgid "4. Rangfolge"
+msgstr "4. Порядок"
+
+msgid "Oben in der Rollenliste steht die höchste Rolle. Rollen verwalten, kicken und bannen geht nur bei Mitgliedern und Rollen, die unter deiner eigenen höchsten Rolle stehen."
+msgstr "Сверху списка стоит высшая роль. Управлять ролями, выгонять и банить можно только участников и роли ниже твоей высшей роли."
+
+msgid "5. Inhaber und Administrator"
+msgstr "5. Владелец и администратор"
+
+msgid "Der Inhaber darf immer alles und kann nicht gekickt oder gebannt werden. Er kann den Server unter Mitglieder an jemand anderen übergeben. Administrator hat jedes Recht und umgeht alle Kanal-Einschränkungen."
+msgstr "Владелец может всё и всегда, его нельзя выгнать или забанить. Он может передать сервер другому в разделе Участники. У администратора есть все права, и ограничения каналов на него не действуют."
+
+msgid "6. Alles wird festgehalten"
+msgstr "6. Всё записывается"
+
+msgid "Rollen, Kanalrechte, Kicks, Bans und Übergaben stehen im Audit-Log, Kicks und Bans immer mit Begründung."
+msgstr "Роли, права каналов, исключения, баны и передачи попадают в журнал аудита, исключения и баны всегда с причиной."
+
+msgid "Alle Rechte"
+msgstr "Все права"
+
+msgid " Mitglieder. Rechtsklick auf jemanden in der Mitgliederliste geht auch."
+msgstr " участников. Можно и правым щелчком по человеку в списке участников."
+
+msgid "Mitglieder suchen"
+msgstr "Искать участников"
+
+msgid "  (du)"
+msgstr "  (ты)"
+
+msgid "Keine Rolle"
+msgstr "Без роли"
+
+msgid "Übergeben"
+msgstr "Передать"
+
+msgid "Kicken"
+msgstr "Выгнать"
+
+msgid "Bannen"
+msgstr "Забанить"
+
+msgid "Gebannte Personen können dem Server nicht wieder beitreten, bis du den Bann aufhebst."
+msgstr "Забаненные не смогут вернуться на сервер, пока ты не снимешь бан."
+
+msgid "Niemand ist gebannt."
+msgstr "Никто не забанен."
+
+msgid "Bann aufheben"
+msgstr "Снять бан"
+
+msgid "Wer hat wann was im Server geändert. Kicks und Bans stehen hier mit Begründung."
+msgstr "Кто, что и когда изменил на сервере. Исключения и баны указаны здесь с причиной."
+
+msgid "Dafür fehlt dir das Recht \"Audit-Log ansehen\"."
+msgstr "У тебя нет права \"Просмотр журнала аудита\"."
+
+msgid "Begründung: "
+msgstr "Причина: "
+
+msgid "Sprachkanal"
+msgstr "Голосовой канал"
+
+msgid "Textkanal"
+msgstr "Текстовый канал"
+
+msgid "  •  privat"
+msgstr "  •  закрытый"
+
+msgid "Berechtigungen"
+msgstr "Права"
+
+msgid "Teilen"
+msgstr "Доступ"
+
+msgid "Einladungen"
+msgstr "Приглашения"
+
+msgid "Integrationen"
+msgstr "Интеграции"
+
+msgid "Zum Server"
+msgstr "К серверу"
+
+msgid "Kanal löschen"
+msgstr "Удалить канал"
+
+msgid "Thema"
+msgstr "Тема"
+
+msgid "Worum geht es hier?"
+msgstr "О чём здесь говорят?"
+
+msgid "Slow-Modus"
+msgstr "Медленный режим"
+
+msgid "1 Min."
+msgstr "1 мин"
+
+msgid "5 Min."
+msgstr "5 мин"
+
+msgid "1 Std."
+msgstr "1 ч"
+
+msgid "Wie lange jemand zwischen zwei Nachrichten warten muss. Wer Nachrichten verwalten darf, ist ausgenommen."
+msgstr "Сколько ждать между двумя сообщениями. Не действует на тех, кто может управлять сообщениями."
+
+msgid "Sichtbarkeit der Inhalte"
+msgstr "Видимость содержимого"
+
+msgid "Alles wird ganz normal angezeigt."
+msgstr "Всё показывается как обычно."
+
+msgid "Bilder und GIFs sind verdeckt, bis man draufklickt."
+msgstr "Картинки и GIF закрыты, пока не щёлкнешь."
+
+msgid "Ab 18"
+msgstr "18+"
+
+msgid "Nur für bestätigt volljährige Mitglieder. Vor dem Öffnen kommt ein Hinweis."
+msgstr "Только для участников с подтверждённым совершеннолетием. Перед открытием появится предупреждение."
+
+msgid "Höher klingt besser, braucht aber mehr Bandbreite. 64 kbps ist ein guter Mittelweg."
+msgstr "Чем выше, тем лучше звук, но нужно больше трафика. 64 kbps хорошая середина."
+
+msgid "Videoqualität"
+msgstr "Качество видео"
+
+msgid "Personenlimit"
+msgstr "Лимит людей"
+
+msgid " Personen"
+msgstr " человек"
+
+msgid "Nur Rollen und Mitglieder, denen du \"Kanäle ansehen\" unten erlaubst, sehen diesen Kanal."
+msgstr "Этот канал видят только роли и участники, которым ты ниже разрешишь \"Просмотр каналов\"."
+
+msgid "Erweiterte Berechtigungen"
+msgstr "Расширенные права"
+
+msgid "Pro Rolle: Kreuz verbietet, Strich übernimmt die Grundrechte der Rolle, Haken erlaubt in diesem Kanal."
+msgstr "Для каждой роли: крестик запрещает, черта берёт основные права роли, галочка разрешает в этом канале."
+
+msgid "Noch keine Einladungslinks"
+msgstr "Ссылок-приглашений пока нет"
+
+msgid "Noch keine Integrationen"
+msgstr "Интеграций пока нет"
+
+msgid "Freunde lädst du schon über \"Leute einladen\" ein. Links für Leute auf anderen Geräten kommen mit dem Netzwerk-Update."
+msgstr "Друзей уже можно приглашать через \"Пригласить людей\". Ссылки для людей на других устройствах появятся с сетевым обновлением."
+
+msgid "Bots und Webhooks für diesen Kanal kommen mit dem Netzwerk-Update."
+msgstr "Боты и вебхуки для этого канала появятся с сетевым обновлением."
+
+msgid "Du hast ungespeicherte Änderungen."
+msgstr "У тебя есть несохранённые изменения."
+
+msgid "Zurücksetzen"
+msgstr "Сбросить"
+
+msgid " kicken"
+msgstr " : выгнать"
+
+msgid " bannen"
+msgstr " : забанить"
+
+msgid "Inhaberschaft übergeben"
+msgstr "Передать владение"
+
+msgid " fliegt aus dem Server und kann mit einer neuen Einladung zurückkommen."
+msgstr " покинет сервер и сможет вернуться по новому приглашению."
+
+msgid " fliegt aus dem Server und kann nicht zurück, bis du den Bann aufhebst."
+msgstr " покинет сервер и не сможет вернуться, пока ты не снимешь бан."
+
+msgid " wird Inhaber von "
+msgstr " станет владельцем сервера "
+
+msgid ". Du bleibst Mitglied, kannst den Server aber danach nicht mehr löschen oder zurückholen."
+msgstr ". Ты останешься участником, но больше не сможешь удалить или вернуть сервер."
+
+msgid " und alle Nachrichten darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr " и все сообщения в нём будут удалены. Отменить это нельзя."
+
+msgid "Begründung (steht im Audit-Log)"
+msgstr "Причина (попадёт в журнал аудита)"
+
+msgid "z. B. Spam in #allgemein"
+msgstr "напр. спам в #общий"
+
+msgid "Aus Favoriten entfernen"
+msgstr "Убрать из избранного"
+
+msgid "Zu Favoriten hinzufügen"
+msgstr "Добавить в избранное"
+
+msgid "In Kanal einladen"
+msgstr "Пригласить в канал"
+
+msgid "Nicht mehr oben anpinnen"
+msgstr "Больше не закреплять сверху"
+
+msgid "Kanal oben anpinnen"
+msgstr "Закрепить канал сверху"
+
+msgid "Link kopieren"
+msgstr "Копировать ссылку"
+
+msgid "Kanal stummschalten"
+msgstr "Заглушить канал"
+
+msgid "Benachrichtigungseinstellungen"
+msgstr "Настройки уведомлений"
+
+msgid "Verschieben nach …"
+msgstr "Переместить в …"
+
+msgid "Kanal bearbeiten"
+msgstr "Изменить канал"
+
+msgid "Kanal duplizieren"
+msgstr "Дублировать канал"
+
+msgid "Sprachkanal erstellen"
+msgstr "Создать голосовой канал"
+
+msgid "Textkanal erstellen"
+msgstr "Создать текстовый канал"
+
+msgid "Zum Mithören einladen"
+msgstr "Пригласить послушать вместе"
+
+msgid "Stummgeschaltete Kanäle ausblenden"
+msgstr "Скрыть заглушённые каналы"
+
+msgid "Zu Server einladen"
+msgstr "Пригласить на сервер"
+
+msgid "Ein- oder ausklappen"
+msgstr "Свернуть или развернуть"
+
+msgid "Kategorie löschen"
+msgstr "Удалить категорию"
+
+msgid "Für 3 Stunden"
+msgstr "На 3 часа"
+
+msgid "Alle Nachrichten"
+msgstr "Все сообщения"
+
+msgid "Nur @Erwähnungen"
+msgstr "Только @упоминания"
+
+msgid "Nichts"
+msgstr "Ничего"
+
+msgid "Ohne Kategorie"
+msgstr "Без категории"
+
+msgid "Ausstehend  "
+msgstr "Ожидают  "
+
+msgid "Ausstehend"
+msgstr "Ожидают"
+
+msgid "Blockiert"
+msgstr "Заблокированные"
+
+msgid "Freund hinzufügen"
+msgstr "Добавить друга"
+
+msgid "Noch niemand online"
+msgstr "Сейчас никого нет в сети"
+
+msgid "Noch keine Freunde"
+msgstr "Друзей пока нет"
+
+msgid "Keine offenen Anfragen"
+msgstr "Ожидающих заявок нет"
+
+msgid "Niemand blockiert"
+msgstr "Никто не заблокирован"
+
+msgid "Sobald Freunde online sind, siehst du sie hier."
+msgstr "Когда друзья будут в сети, ты увидишь их здесь."
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu."
+msgstr "Добавляй людей по их SUBNET ID или имени пользователя."
+
+msgid "Anfragen, die du sendest oder bekommst, warten hier."
+msgstr "Отправленные и полученные заявки ждут здесь."
+
+msgid "Blockierte Personen können dir nicht schreiben und dich nicht anrufen."
+msgstr "Заблокированные не могут писать и звонить тебе."
+
+msgid "Alle Freunde"
+msgstr "Все друзья"
+
+msgid "Gib die SUBNET-ID oder den Benutzernamen der Person ein. Jeder Benutzername ist einmalig und hat mindestens drei Zeichen."
+msgstr "Введи SUBNET ID или имя пользователя человека. Каждое имя пользователя уникально и содержит не менее трёх символов."
+
+msgid "Benutzername oder z. B. 4F2A-91C0-77BE-0D13"
+msgstr "Имя пользователя или напр. 4F2A-91C0-77BE-0D13"
+
+msgid "Anfrage senden"
+msgstr "Отправить заявку"
+
+msgid "Konten auf diesem PC findest du sofort. Anfragen an andere Geräte werden mit dem Netzwerk-Update verschickt."
+msgstr "Аккаунты этого ПК найдутся сразу. Заявки на другие устройства уйдут с сетевым обновлением."
+
+msgid "Deine SUBNET-ID"
+msgstr "Твой SUBNET ID"
+
+msgid "Gerade aktiv"
+msgstr "Сейчас активны"
+
+msgid "Hört "
+msgstr "Слушает "
+
+msgid "Spielt gerade"
+msgstr "Сейчас играет"
+
+msgid "Hier ist es ruhig"
+msgstr "Здесь пока тихо"
+
+msgid "Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."
+msgstr "Когда друзья играют, слушают музыку или сидят в голосовом канале, это видно здесь."
+
+msgid "Erhalten"
+msgstr "Получено"
+
+msgid "Gesendet"
+msgstr "Отправлено"
+
+msgid "Gefiltert"
+msgstr "Отфильтровано"
+
+msgid "Keine Nachrichtenanfragen"
+msgstr "Запросов на переписку нет"
+
+msgid "Keine gesendeten Anfragen"
+msgstr "Отправленных заявок нет"
+
+msgid "Kein Spam gefiltert"
+msgstr "Спама не найдено"
+
+msgid "Wenn dir jemand schreibt, mit dem du noch nicht befreundet bist, landet die Nachricht zuerst hier. Du entscheidest, ob du sie annimmst."
+msgstr "Если напишет тот, кто ещё не друг, сообщение сначала попадёт сюда. Принять его или нет, решаешь ты."
+
+msgid "Nachrichten an Leute, die noch keine Freunde sind, warten hier auf ihre Antwort."
+msgstr "Сообщения людям, которые ещё не друзья, ждут здесь ответа."
+
+msgid "Nachrichten, die nach Spam oder Phishing aussehen, sortiert SUBNET hier aus. Links darin sind gesperrt.\nSpamfilter: "
+msgstr "SUBNET складывает сюда сообщения, похожие на спам или фишинг. Ссылки в них заблокированы.\nФильтр спама: "
+
+msgid "Filter einstellen"
+msgstr "Настроить фильтр"
+
+msgid "Gaming-Crews"
+msgstr "Игровые команды"
+
+msgid "Squads, Clips und Mitspieler-Suche für dein Lieblingsspiel."
+msgstr "Отряды, клипы и поиск игроков для твоей любимой игры."
+
+msgid "Musik & Producer"
+msgstr "Музыка и продюсеры"
+
+msgid "Listening Partys, eigene Tracks und Feedback."
+msgstr "Совместное прослушивание, свои треки и отзывы."
+
+msgid "Serien & Filme"
+msgstr "Сериалы и кино"
+
+msgid "Watch-Partys und Diskussionen ohne Spoiler."
+msgstr "Совместные просмотры и обсуждения без спойлеров."
+
+msgid "Lerngruppen"
+msgstr "Учебные группы"
+
+msgid "Aufgaben, Ressourcen und Lernräume für Schule und Uni."
+msgstr "Домашка, материалы и комнаты для учёбы в школе и вузе."
+
+msgid "Zeig deine Werke, hol dir Feedback, mach mit bei Challenges."
+msgstr "Показывай работы, получай отзывы, участвуй в челленджах."
+
+msgid "Projekte, Hilfe und Ideen rund um Code und Hardware."
+msgstr "Проекты, помощь и идеи о коде и железе."
+
+msgid "Unterhaltung"
+msgstr "Развлечения"
+
+msgid "Lernen"
+msgstr "Учёба"
+
+msgid "Kreativ"
+msgstr "Творчество"
+
+msgid "Finde deine Community auf SUBNET"
+msgstr "Найди своё сообщество в SUBNET"
+
+msgid "Von Games über Musik bis zu Lerngruppen: hier findest du öffentliche Server, die zu dir passen."
+msgstr "От игр и музыки до учебных групп: здесь есть открытые серверы для тебя."
+
+msgid "SUBNET Netzwerk"
+msgstr "Сеть SUBNET"
+
+msgid "lädt …"
+msgstr "загрузка …"
+
+msgid "Hier ist noch kein Server. Stell deinen eigenen ins Netzwerk: Servereinstellungen, dann Netzwerk."
+msgstr "Серверов здесь пока нет. Добавь свой в сеть: Настройки сервера, затем Сеть."
+
+msgid "Ein Server im SUBNET Netzwerk."
+msgstr "Сервер в сети SUBNET."
+
+msgid " im Sprachkanal"
+msgstr " в голосовом канале"
+
+msgid "Öffnen"
+msgstr "Открыть"
+
+msgid "Beliebte Bereiche"
+msgstr "Популярные разделы"
+
+msgid "Lieber selbst loslegen?"
+msgstr "Хочешь начать со своего?"
+
+msgid "Erstell deinen eigenen Server aus einer Vorlage und lade deine Leute ein."
+msgstr "Создай свой сервер по шаблону и пригласи своих людей."
+
+msgid "Server erstellen"
+msgstr "Создать сервер"
+
+msgid "Bald verfügbar"
+msgstr "Скоро будет"
+
+msgid "Hier wird es bald funkeln."
+msgstr "Скоро здесь всё засияет."
+
+msgid "Der Shop ist noch leer. Er öffnet mit SUBNET 1.0, und die Shards, die du bis dahin sammelst, warten auf dich."
+msgstr "Магазин пока пуст. Он откроется с SUBNET 1.0, а собранные до того Shard ждут тебя."
+
+msgid "Shards sammeln"
+msgstr "Собирать Shard"
+
+msgid "Hast du das neue Farbthema schon ausprobiert?"
+msgstr "Уже видно новую цветовую тему?"
+
+msgid "Ja, Zuckerwatte. Sieht richtig süß aus."
+msgstr "Да, Сладкая вата. Выглядит очень мило."
+
+msgid "Heute um "
+msgstr "Сегодня в "
+
+msgid "Farbthema"
+msgstr "Цветовая тема"
+
+msgid "Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema."
+msgstr "Действует только для твоего аккаунта. У каждого аккаунта на этом ПК своя тема."
+
+msgid "Dunkel"
+msgstr "Тёмная"
+
+msgid "Lebendig"
+msgstr "Живая"
+
+msgid "Mit deinem Fiber"
+msgstr "С твоим Fiber"
+
+msgid "Nur mit Fiber"
+msgstr "Только с Fiber"
+
+msgid "Hell"
+msgstr "Светлая"
+
+msgid "Nachrichten"
+msgstr "Сообщения"
+
+msgid "Mit Profilbild und Name über jeder Gruppe."
+msgstr "С фото профиля и именем над каждой группой."
+
+msgid "Kompakt"
+msgstr "Компактно"
+
+msgid "Mehr Nachrichten auf einmal, Uhrzeit vorne, ohne Profilbilder."
+msgstr "Больше сообщений сразу, время впереди, без фото профиля."
+
+msgid "Bewegung"
+msgstr "Движение"
+
+msgid "Weniger Bewegung"
+msgstr "Меньше движения"
+
+msgid "Schaltet Übergänge in SUBNET ab. Die Start-Animation bleibt."
+msgstr "Отключает переходы в SUBNET. Анимация запуска остаётся."
+
+msgid "Vollbild"
+msgstr "Полный экран"
+
+msgid "F11 schaltet jederzeit um."
+msgstr "F11 переключает в любой момент."
+
+msgid "Umschalten"
+msgstr "Переключить"
+
+msgid "Schrift"
+msgstr "Шрифт"
+
+msgid "Textgröße im Chat"
+msgstr "Размер текста в чате"
+
+msgid "Dichte"
+msgstr "Плотность"
+
+msgid "Wie viel Platz zwischen Listen, Kanälen und Nachrichten ist."
+msgstr "Сколько места между списками, каналами и сообщениями."
+
+msgid "Mehr auf einen Blick."
+msgstr "Больше на одном экране."
+
+msgid "Die ausgewogene Mitte."
+msgstr "Золотая середина."
+
+msgid "Luftig"
+msgstr "Свободно"
+
+msgid "Größere Abstände, ruhiger fürs Auge."
+msgstr "Больше места, спокойнее для глаз."
+
+msgid "Abstand zwischen Nachrichtengruppen"
+msgstr "Расстояние между группами сообщений"
+
+msgid "Farbe & Kontrast"
+msgstr "Цвет и контраст"
+
+msgid "Sättigung"
+msgstr "Насыщенность"
+
+msgid "Macht Akzent- und Statusfarben blasser, wenn sie dir zu kräftig sind."
+msgstr "Смягчает цвета акцента и статуса, если они слишком яркие."
+
+msgid "Höherer Kontrast"
+msgstr "Высокий контраст"
+
+msgid "Kräftigere Linien und hellere Zweittexte."
+msgstr "Чётче линии и светлее второстепенный текст."
+
+msgid "Links immer unterstreichen"
+msgstr "Всегда подчёркивать ссылки"
+
+msgid "Damit Links nicht nur an der Farbe zu erkennen sind."
+msgstr "Чтобы ссылки было видно не только по цвету."
+
+msgid "SUBNET spricht Deutsch. Englisch kommt als Nächstes, danach weitere Sprachen."
+msgstr "SUBNET speaks German and English. More languages will follow."
+
+msgid "Deutsch"
+msgstr "Немецкий"
+
+msgid "Englisch"
+msgstr "Английский"
+
+msgid "Japanisch"
+msgstr "Японский"
+
+msgid "Russisch"
+msgstr "Русский"
+
+msgid "Spanisch"
+msgstr "Испанский"
+
+msgid "Französisch"
+msgstr "Французский"
+
+msgid "Türkisch"
+msgstr "Турецкий"
+
+msgid "Polnisch"
+msgstr "Польский"
+
+msgid "Zeitformat"
+msgstr "Формат времени"
+
+msgid "Uhrzeit"
+msgstr "Время"
+
+msgid "Jetzt: "
+msgstr "Сейчас: "
+
+msgid " (Auto folgt deiner App-Sprache)"
+msgstr " (Авто по языку приложения)"
+
+msgid "12 Std."
+msgstr "12 ч"
+
+msgid "24 Std."
+msgstr "24 ч"
+
+msgid "Infobereich"
+msgstr "Область уведомлений"
+
+msgid "Beim Schließen in den Infobereich"
+msgstr "Закрывать в область уведомлений"
+
+msgid "Das X versteckt SUBNET unten rechts neben der Uhr. Rechtsklick dort zeigt das Menü."
+msgstr "Крестик прячет SUBNET справа внизу у часов. Правый щелчок там открывает меню."
+
+msgid "SUBNET beenden"
+msgstr "Выйти из SUBNET"
+
+msgid "Schließt SUBNET ganz, auch im Infobereich."
+msgstr "Полностью закрывает SUBNET, в том числе в области уведомлений."
+
+msgid "Jetzt beenden"
+msgstr "Выйти сейчас"
+
+msgid "Mit Windows starten"
+msgstr "Запускать с Windows"
+
+msgid "SUBNET öffnet sich, wenn du dich bei Windows anmeldest."
+msgstr "SUBNET открывается, когда ты входишь в Windows."
+
+msgid "Versteckt starten"
+msgstr "Запускать скрыто"
+
+msgid "Beim Windows-Start nur im Infobereich, ohne Fenster."
+msgstr "При запуске Windows только в области уведомлений, без окна."
+
+msgid "Entwickler"
+msgstr "Разработчик"
+
+msgid "Entwicklermodus"
+msgstr "Режим разработчика"
+
+msgid "Zeigt oben rechts die Entwickler-Werkzeuge: Version, Datenordner, Fenstergröße und Testaktionen."
+msgstr "Показывает справа вверху инструменты разработчика: версию, папку с данными, размер окна и тесты."
+
+msgid "Werkzeuge"
+msgstr "Инструменты"
+
+msgid "Datenordner öffnen"
+msgstr "Открыть папку с данными"
+
+msgid "Dein Konto, Server und Nachrichten als Dateien."
+msgstr "Твой аккаунт, серверы и сообщения в виде файлов."
+
+msgid "Start-Animation zeigen"
+msgstr "Показать анимацию запуска"
+
+msgid "Spielt das Intro noch einmal ab."
+msgstr "Проигрывает интро ещё раз."
+
+msgid "Abspielen"
+msgstr "Проиграть"
+
+msgid "Technische Infos kopieren"
+msgstr "Копировать технические данные"
+
+msgid "Für Fehlerberichte: Version, System und Einstellungen, ohne Nachrichten."
+msgstr "Для сообщений об ошибках: версия, система и настройки, без сообщений."
+
+msgid "Echtgeld"
+msgstr "Реальные деньги"
+
+msgid "Aus Freundschaft"
+msgstr "По дружбе"
+
+msgid "× gelobt"
+msgstr "× похвал"
+
+msgid " Anfragen bisher"
+msgstr " заявок пока"
+
+msgid "Anfrage gesendet. Ganz ohne Eile."
+msgstr "Заявка отправлена. Без спешки."
+
+msgid "Eine kurze Nachricht dazu, wenn du magst. Oder nimm eine Vorlage:"
+msgstr "Добавь короткое сообщение, если хочешь. Или возьми шаблон:"
+
+msgid "Ganz entspannt, ich bin dabei"
+msgstr "Спокойно, я за"
+
+msgid "Lieber nur Text"
+msgstr "Лучше только текст"
+
+msgid "Deine Nachricht (freiwillig)"
+msgstr "Твоё сообщение (необязательно)"
+
+msgid "In Treuhand"
+msgstr "На хранении"
+
+msgid "Session läuft"
+msgstr "Сессия идёт"
+
+msgid "Erledigt markiert"
+msgstr "Отмечено как готовое"
+
+msgid "Ausgezahlt"
+msgstr "Выплачено"
+
+msgid "Euer Sprachkanal"
+msgstr "Ваш голосовой канал"
+
+msgid "Ihr seid beide drin  ·  "
+msgstr "Вы оба внутри  ·  "
+
+msgid "Du bist drin. Dein Mate kommt, wenn er bereit ist."
+msgstr "Ты в канале. Напарник зайдёт, когда будет готов."
+
+msgid "Nur für euch zwei. Rein und raus, wann ihr wollt."
+msgstr "Только для вас двоих. Заходите и выходите когда угодно."
+
+msgid "Mikro an"
+msgstr "Микрофон вкл."
+
+msgid "dein Mate"
+msgstr "твой напарник"
+
+msgid "hat die Quest gestellt"
+msgstr "создаёт квест"
+
+msgid "Wird geprüft. Das SUBNET-Team schaut sich die Runde in Ruhe an, öffentlich wird nichts."
+msgstr "На проверке. Команда SUBNET спокойно смотрит раунд, ничего не станет публичным."
+
+msgid "Dein Mate hat die Quest als erledigt markiert. Gib die Bounty frei, wenn alles gepasst hat. Sonst passiert das "
+msgstr "Напарник отметил квест как готовый. Отдай награду, если всё прошло хорошо. Иначе это случится "
+
+msgid " von selbst."
+msgstr " само."
+
+msgid "Erledigt markiert. Die Bounty kommt, sobald sie freigegeben ist, spätestens "
+msgstr "Отмечено как готовое. Награда придёт, когда её отдадут, самое позднее "
+
+msgid "Session starten"
+msgstr "Начать игровую сессию"
+
+msgid "Quest als erledigt markieren"
+msgstr "Отметить квест как готовый"
+
+msgid "Bounty jetzt freigeben"
+msgstr "Отдать награду сейчас"
+
+msgid "Etwas stimmt nicht"
+msgstr "Что-то не так"
+
+msgid "Guter Mate!"
+msgstr "Отличный напарник!"
+
+msgid "Du hast deinen Mate gelobt. Danke!"
+msgstr "Похвала отправлена. Спасибо!"
+
+msgid "Shards schenken"
+msgstr "Подарить Shard"
+
+msgid "Runde beendet, GG"
+msgstr "Раунд окончен, GG"
+
+msgid "Runde beendet, GG!"
+msgstr "Раунд окончен, GG!"
+
+msgid "Ruhig beenden"
+msgstr "Закончить спокойно"
+
+msgid "Chat mit "
+msgstr "Чат с "
+
+msgid "Der Raum ist offen. Niemand muss etwas sagen. Ein kurzes Hallo reicht, oder ihr legt einfach los."
+msgstr "Комната открыта. Говорить никто не обязан. Хватит короткого привета, или просто начинайте."
+
+msgid "Direkt loslegen?"
+msgstr "Начнём сразу?"
+
+msgid "Ich schreibe lieber"
+msgstr "Мне удобнее писать"
+
+msgid "Bereit, wenn du es bist"
+msgstr "Начнём, когда скажешь"
+
+msgid "Der Raum ist geschlossen"
+msgstr "Комната закрыта"
+
+msgid "Nachricht an "
+msgstr "Сообщение для "
+
+msgid "Entspannt"
+msgstr "Спокойно"
+
+msgid "Neue Quest"
+msgstr "Новый квест"
+
+msgid "Eine Person meldet sich, du entscheidest, mit wem du spielst."
+msgstr "Откликается один человек, а с кем играть, решаешь ты."
+
+msgid "Spiel, z. B. Minecraft"
+msgstr "Игра, напр. Minecraft"
+
+msgid "Wann, z. B. heute Abend"
+msgstr "Когда, напр. сегодня вечером"
+
+msgid "Titel, z. B. Ruhiger Survival-Abend"
+msgstr "Заголовок, напр. Спокойный вечер выживания"
+
+msgid "Was du dir vorstellst, ganz in deinen Worten (freiwillig)"
+msgstr "Как ты это представляешь, своими словами (необязательно)"
+
+msgid "So redet ihr"
+msgstr "Как вы общаетесь"
+
+msgid "Nur Text: ihr schreibt nur. Text zuerst: erst schreiben, Voice wenn beide wollen. Ruhiger Voice: ihr redet, aber ohne Druck."
+msgstr "Только текст: вы только пишете. Сначала текст: сначала переписка, голос, если оба хотят. Спокойный голос: вы говорите, но без давления."
+
+msgid "Nur Text"
+msgstr "Только текст"
+
+msgid "Text zuerst"
+msgstr "Сначала текст"
+
+msgid "Ruhiger Voice"
+msgstr "Спокойный голос"
+
+msgid "Alter"
+msgstr "Возраст"
+
+msgid "Wer sich melden sollte. SUBNET prüft das Alter nicht, es ist ein Hinweis für alle."
+msgstr "Кому откликаться. SUBNET не проверяет возраст, это подсказка для всех."
+
+msgid "Egal"
+msgstr "Неважно"
+
+msgid "Plattform"
+msgstr "Платформа"
+
+msgid "Konsole"
+msgstr "Консоль"
+
+msgid "Mobil"
+msgstr "Телефон"
+
+msgid "Stil"
+msgstr "Стиль"
+
+msgid "Ambitioniert"
+msgstr "На результат"
+
+msgid "Was euch wichtig ist"
+msgstr "Что для вас важно"
+
+msgid "Kein Flame"
+msgstr "Без оскорблений"
+
+msgid "Geduldig"
+msgstr "Терпеливо"
+
+msgid "Kein Smalltalk"
+msgstr "Без пустой болтовни"
+
+msgid "Sprachkanal für euch öffnen"
+msgstr "Открыть для вас голосовой канал"
+
+msgid "Sobald ihr euch gefunden habt, steht ein eigener Kanal mit allen Infos bereit."
+msgstr "Когда вы найдёте друг друга, у вас будет свой канал со всей информацией."
+
+msgid "Belohnung"
+msgstr "Награда"
+
+msgid "Shards warten in der Treuhand, bis ihr fertig seid. Bricht die Runde ruhig ab, kommen sie zu dir zurück."
+msgstr "Shard ждут на хранении, пока вы не закончите. Если раунд спокойно прервётся, они вернутся к тебе."
+
+msgid "Ohne Bounty"
+msgstr "Без награды"
+
+msgid "Echtgeld ab SUBNET 1.0"
+msgstr "Реальные деньги с SUBNET 1.0"
+
+msgid "Du hast "
+msgstr "У тебя "
+
+msgid "Quest erstellen"
+msgstr "Создать квест"
+
+msgid "  ·  deine Quest"
+msgstr "  ·  твой квест"
+
+msgid "  ·  du spielst mit "
+msgstr "  ·  ты играешь с "
+
+msgid " Anfrage"
+msgstr " заявка"
+
+msgid " Anfragen"
+msgstr " заявок"
+
+msgid "Wartet auf Anfragen"
+msgstr "Ждёт заявок"
+
+msgid "Mate gefunden"
+msgstr "Напарник найден"
+
+msgid "Wird geprüft"
+msgstr "На проверке"
+
+msgid "Ruhig beendet"
+msgstr "Спокойно завершено"
+
+msgid "Ohne Nachricht"
+msgstr "Без сообщения"
+
+msgid "Quest schließen"
+msgstr "Закрыть квест"
+
+msgid "Zum 1-on-1-Raum"
+msgstr "В комнату на двоих"
+
+msgid "Quest-Feed"
+msgstr "Лента квестов"
+
+msgid "Meine Quests"
+msgstr "Мои квесты"
+
+msgid "Dankeschön"
+msgstr "Спасибо"
+
+msgid "Genau ein Mate. Ganz ohne Druck."
+msgstr "Всего один напарник. Без всякого давления."
+
+msgid "Eine Quest ist eine Einladung an genau eine Person. Du suchst dir aus, wer mitspielt. Ihr bekommt einen eigenen ruhigen Raum mit Chat und auf Wunsch einem Sprachkanal. Eine Bounty liegt in der Treuhand und geht erst raus, wenn ihr beide fertig seid."
+msgstr "Квест это приглашение для одного человека. С кем играть, выбираешь ты. У вас своя тихая комната с чатом и, если хотите, голосовым каналом. Награда лежит на хранении и уходит, только когда вы оба закончите."
+
+msgid "Such dir eine Quest aus oder stell selbst eine ein."
+msgstr "Выбери квест или создай свой."
+
+msgid "Finden"
+msgstr "Найти"
+
+msgid "Anfragen"
+msgstr "Заявки"
+
+msgid "Zusammen spielen"
+msgstr "Играть вместе"
+
+msgid "Spiel oder Titel"
+msgstr "Игра или заголовок"
+
+msgid "Mit Bounty"
+msgstr "С наградой"
+
+msgid "Ruhe-Status  "
+msgstr "Тихий статус  "
+
+msgid "Ruhe-Status"
+msgstr "Тихий статус"
+
+msgid "Gerade sucht niemand einen Mate"
+msgstr "Сейчас никто не ищет напарника"
+
+msgid "Quests werden geladen …"
+msgstr "Загрузка квестов …"
+
+msgid "Stell selbst eine Quest ein. Die Erste auf dem Board fällt am meisten auf."
+msgstr "Создай квест сам. Первый на доске заметнее всего."
+
+msgid "Neue Quest erstellen"
+msgstr "Создать новый квест"
+
+msgid "Was du eingestellt hast und wo du mitspielst. Anfragen nimmst du an, wann du willst. Niemand sieht, wen du nicht gewählt hast."
+msgstr "Что ты создаёшь и где играешь. Заявки принимай когда угодно. Никто не видит, кого ты не выбираешь."
+
+msgid "Noch nichts hier. Im Quest-Feed findest du offene Runden."
+msgstr "Здесь пока ничего нет. Открытые раунды есть в ленте квестов."
+
+msgid "Gerade läuft kein 1-on-1-Raum"
+msgstr "Сейчас нет комнаты на двоих"
+
+msgid "Sobald jemand deine Anfrage annimmt oder du einen Mate wählst, öffnet sich hier euer ruhiger Raum."
+msgstr "Когда кто-то примет твою заявку или ты выберешь напарника, здесь откроется ваша тихая комната."
+
+msgid "Schick nach einer entspannten Runde ein paar Shards, ganz ohne Dankesrede. Dein Mate sieht nur, dass sich ein Teampartner bedankt hat."
+msgstr "После спокойного раунда отправь немного Shard, без громких слов. Напарник увидит только, что его благодарит товарищ по команде."
+
+msgid "Sobald du eine Quest mit jemandem gespielt hast, kannst du dich hier bedanken."
+msgstr "После квеста с кем-то здесь можно сказать спасибо."
+
+msgid "Teampartner"
+msgstr "Товарищ по команде"
+
+msgid "Anonymes Echtgeld-Geschenk"
+msgstr "Анонимный подарок реальными деньгами"
+
+msgid "Kommt mit SUBNET 1.0. Niemand sieht dabei Namen oder Zahlungsdaten."
+msgstr "Появится с SUBNET 1.0. Никто не видит имён и платёжных данных."
+
+msgid "Mein Ruhe-Status"
+msgstr "Мой тихий статус"
+
+msgid "Dein Mate sieht es im 1-on-1-Raum."
+msgstr "Напарник видит его в комнате на двоих."
+
+msgid "Du möchtest nicht reden, nur schreiben. Niemand fragt nach Voice, und der Sprachkanal bleibt freiwillig."
+msgstr "Ты хочешь не говорить, а только писать. Никто не просит голос, а голосовой канал остаётся по желанию."
+
+msgid "Ihr geht direkt ins Spiel. Kein Vorstellen, kein Ausfragen, einfach loslegen."
+msgstr "Вы сразу переходите к игре. Без знакомства, без расспросов, просто играете."
+
+msgid "Kurze Pause"
+msgstr "Короткий перерыв"
+
+msgid "Akku leer oder Kopf voll? Dein Mate bekommt einen ruhigen Hinweis, dass du gleich wieder da bist."
+msgstr "Батарея села или голова полная? Напарник получит спокойную записку, что ты скоро вернёшься."
+
+msgid "Verlauf"
+msgstr "Градиент"
+
+msgid "Bonbon"
+msgstr "Конфета"
+
+msgid "Sonne"
+msgstr "Солнце"
+
+msgid "Lagune"
+msgstr "Лагуна"
+
+msgid "Wald"
+msgstr "Лес"
+
+msgid "Eis"
+msgstr "Лёд"
+
+msgid "Anzeigename-Stil"
+msgstr "Стиль отображаемого имени"
+
+msgid "Such dir Schrift, Effekt und Farben aus. So steht dein Name überall, im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Выбери шрифт, эффект и цвета. Так твоё имя выглядит везде: в чате, на карточке и в списке участников."
+
+msgid "SCHRIFT"
+msgstr "ШРИФТ"
+
+msgid "EFFEKT"
+msgstr "ЭФФЕКТ"
+
+msgid "FARBEN"
+msgstr "ЦВЕТА"
+
+msgid "Die Reihenfolge: links beginnt der Verlauf mit Farbe 1 und endet rechts mit Farbe 2."
+msgstr "Порядок: градиент начинается слева с цвета 1 и заканчивается справа цветом 2."
+
+msgid "Ein Klick auf die Farbe öffnet den Farbwähler."
+msgstr "Щелчок по цвету открывает выбор."
+
+msgid "Prism läuft durch alle Farben und beginnt bei deiner Profilfarbe."
+msgstr "Prism проходит через все цвета и начинает с цвета твоего профиля."
+
+msgid "VORSCHAU"
+msgstr "ПРЕДПРОСМОТР"
+
+msgid "Hey, schau mal mein neuer Name!"
+msgstr "Эй, смотри, какое у меня новое имя!"
+
+msgid "Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."
+msgstr "Эффекты входят в Fiber. Шрифт можно оставить."
+
+msgid "Überrasche mich"
+msgstr "Удиви меня"
+
+msgid "Anwenden"
+msgstr "Применить"
+
+msgid "Lifetime aktiv"
+msgstr "Lifetime активен"
+
+msgid "Mehr aus SUBNET holen"
+msgstr "Получить больше от SUBNET"
+
+msgid "Dein fünfter Status"
+msgstr "Твой пятый статус"
+
+msgid "Online, Beschäftigt, Nicht stören und Offline hat jeder. Den fünften zeichnest du selbst: Pixel für Pixel, still oder animiert mit bis zu 60 Bildern."
+msgstr "У всех есть В сети, Занят, Не беспокоить и Не в сети. Пятый ты рисуешь сам: пиксель за пикселем, неподвижный или живой, до 60 кадров."
+
+msgid "Im Studio bearbeiten"
+msgstr "Изменить в студии"
+
+msgid "Status-Studio öffnen"
+msgstr "Открыть студию статусов"
+
+msgid "Jetzt tragen"
+msgstr "Поставить сейчас"
+
+msgid "Aktuell: "
+msgstr "Сейчас: "
+
+msgid "Name & Pronomen"
+msgstr "Имя и местоимения"
+
+msgid "Pronomen"
+msgstr "Местоимения"
+
+msgid "z. B. sie/ihr, er/ihm, they/them"
+msgstr "напр. она, он, они"
+
+msgid "Steht mit einem Punkt neben deinem Namen."
+msgstr "Стоит через точку рядом с твоим именем."
+
+msgid "Profilbild & Banner"
+msgstr "Фото профиля и баннер"
+
+msgid "Klick in der Vorschau auf Bild oder Banner, um es zu ändern, oder füg ein Bild mit Strg+V ein. PNG, JPG, WEBP oder GIF bis 10 MB. Ein GIF bewegt sich nur mit Fiber, sonst steht das erste Bild still."
+msgstr "Щёлкни в предпросмотре по фото или баннеру, чтобы изменить их, или вставь картинку через Ctrl+V. PNG, JPG, WEBP или GIF до 10 МБ. GIF движется только с Fiber, иначе остаётся первый кадр."
+
+msgid "Färbt deine ganze Profilkarte, auch hinter dem Profilbild, und dein Banner, solange kein Bild darin ist. Mit einer zweiten Farbe wird ein Verlauf daraus. So sehen dich alle, im Chat, auf Servern und in deinem Profil."
+msgstr "Окрашивает всю карточку профиля, в том числе за фото, и баннер, пока на нём нет картинки. Со вторым цветом получается градиент. Так тебя видят все: в чате, на серверах и в профиле."
+
+msgid "Verlauf mit zweiter Farbe"
+msgstr "Градиент со вторым цветом"
+
+msgid "Schrift, Effekt und Farben deines Namens. So steht er im Chat, auf deiner Karte und in der Mitgliederliste."
+msgstr "Шрифт, эффект и цвета твоего имени. Так оно выглядит в чате, на карточке и в списке участников."
+
+msgid "Stil ändern"
+msgstr "Изменить стиль"
+
+msgid "Erscheint als Sprechblase neben deinem Profilbild."
+msgstr "Появляется облачком рядом с фото профиля."
+
+msgid "Woran arbeitest du gerade?"
+msgstr "Над чем ты сейчас работаешь?"
+
+msgid "Bis zu 1000 Zeichen. **fett**, *kursiv*, ~~durchgestrichen~~, `Code`, Links und deine Emotes von emoji.gg gehen."
+msgstr "До 1000 символов. Можно **жирный**, *курсив*, ~~зачёркнутый~~, `код`, ссылки и твои эмоуты с emoji.gg."
+
+msgid " übrig"
+msgstr " осталось"
+
+msgid "Ein paar Worte über dich"
+msgstr "Пара слов о себе"
+
+msgid "Deine Spiele"
+msgstr "Твои игры"
+
+msgid "Such deine Spiele und tipp sie an. Jedes bekommt sein echtes Bild aus dem Steam-Store. Mit dem Stern wird eins dein Lieblingsspiel, mit den Pfeilen kommt es in die Rotation. Bis zu 8 Spiele."
+msgstr "Найди свои игры и нажми на них. Каждая получит настоящую картинку из магазина Steam. Звёздочка делает игру любимой, стрелки ставят её в ротацию. До 8 игр."
+
+msgid "Spiel suchen, zum Beispiel Minecraft"
+msgstr "Искать игру, например Minecraft"
+
+msgid "Suche auf Steam …"
+msgstr "Поиск в Steam …"
+
+msgid "Zeichne dir deinen eigenen fünften Status."
+msgstr "Нарисуй свой пятый статус."
+
+msgid "Dieser Nutzer wurde Gebannt"
+msgstr "Этот пользователь заблокирован"
+
+msgid "Banner ändern"
+msgstr "Изменить баннер"
+
+msgid "Aus Zwischenablage einfügen"
+msgstr "Вставить из буфера"
+
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+msgid "  ·  von dir „"
+msgstr "  ·  у тебя записан как „"
+
+msgid "“ genannt"
+msgstr "“"
+
+msgid "Freundschaftsanfrage senden"
+msgstr "Отправить заявку в друзья"
+
+msgid "Anrufen"
+msgstr "Позвонить"
+
+msgid "Profil bearbeiten"
+msgstr "Изменить профиль"
+
+msgid "Mitglied seit"
+msgstr "В SUBNET с"
+
+msgid "Befreundet seit"
+msgstr "Дружите с"
+
+msgid "Verknüpfungen"
+msgstr "Связи"
+
+msgid "Notiz (nur für dich sichtbar)"
+msgstr "Заметка (видна только тебе)"
+
+msgid "Klick hier, um eine Notiz zu schreiben"
+msgstr "Щёлкни здесь, чтобы написать заметку"
+
+msgid "Aktivität"
+msgstr "Активность"
+
+msgid "Gemeinsame Freunde"
+msgstr "Общие друзья"
+
+msgid "Gemeinsame Freunde ("
+msgstr "Общие друзья ("
+
+msgid "Gemeinsame Server ("
+msgstr "Общие серверы ("
+
+msgid "Dein Board ist noch leer"
+msgstr "Твоя доска пока пуста"
+
+msgid "Noch nichts auf dem Board"
+msgstr "На доске пока ничего нет"
+
+msgid "Unter Profil, Board trägst du dein Lieblingsspiel und die Spiele ein, die du gerade spielst."
+msgstr "В разделе Профиль, Доска можно добавить любимую игру и игры, в которые ты сейчас играешь."
+
+msgid " hat noch keine Spiele eingetragen."
+msgstr " пока не показывает игр."
+
+msgid "Lieblingsspiel"
+msgstr "Любимая игра"
+
+msgid "Lieblingsspiel von "
+msgstr "Любимая игра: "
+
+msgid "Spiele in Rotation"
+msgstr "Игры в ротации"
+
+msgid "Spiele, die ich mag"
+msgstr "Игры, которые мне нравятся"
+
+msgid "Gerade"
+msgstr "Сейчас"
+
+msgid "Zuletzt"
+msgstr "Недавно"
+
+msgid "Hörte "
+msgstr "Музыка: "
+
+msgid "Spielte "
+msgstr "Игра: "
+
+msgid "Gerade keine Aktivität"
+msgstr "Сейчас активности нет"
+
+msgid "Wenn du spielst oder Musik hörst, steht es hier. Was angezeigt wird, stellst du unter Aktivität ein."
+msgstr "Когда ты играешь или слушаешь музыку, это видно здесь. Что показывать, настраивается в разделе Активность."
+
+msgid "Wenn "
+msgstr "Когда "
+
+msgid " spielt oder Musik hört, siehst du es hier."
+msgstr " играет или слушает музыку, это видно здесь."
+
+msgid "Keine gemeinsamen Freunde"
+msgstr "Общих друзей нет"
+
+msgid "Ihr habt noch keine Freunde, die ihr beide kennt."
+msgstr "У вас пока нет друзей, которых знаете вы оба."
+
+msgid "Keine gemeinsamen Server"
+msgstr "Общих серверов нет"
+
+msgid "Ihr seid noch auf keinem Server zusammen."
+msgstr "Вы пока не вместе ни на одном сервере."
+
+msgid "Direktnachrichten"
+msgstr "Личные сообщения"
+
+msgid "Server entdecken"
+msgstr "Найти серверы"
+
+msgid "Leute einladen"
+msgstr "Пригласить людей"
+
+msgid "Stumme Kanäle zeigen"
+msgstr "Показать заглушённые каналы"
+
+msgid "Stumme Kanäle ausblenden"
+msgstr "Скрыть заглушённые каналы"
+
+msgid "Servereinstellungen"
+msgstr "Настройки сервера"
+
+msgid "Server verlassen"
+msgstr "Покинуть сервер"
+
+msgid "Server-ID kopieren"
+msgstr "Копировать ID сервера"
+
+msgid "VERWARNUNG"
+msgstr "ПРЕДУПРЕЖДЕНИЕ"
+
+msgid "RANG"
+msgstr "РАНГ"
+
+msgid "NEUER RANG"
+msgstr "НОВЫЙ РАНГ"
+
+msgid "SPERRE"
+msgstr "БЛОКИРОВКА"
+
+msgid "ABZEICHEN"
+msgstr "ЗНАЧОК"
+
+msgid "Eine Nachricht vom SUBNET-Team"
+msgstr "Сообщение от команды SUBNET"
+
+msgid "Das ist alles für dich"
+msgstr "Это всё для тебя"
+
+msgid "Das ist für dich"
+msgstr "Это для тебя"
+
+msgid "Verstanden"
+msgstr "Понятно"
+
+msgid "Danke!"
+msgstr "Спасибо!"
+
+msgid "Gehört dir!"
+msgstr "Твоё!"
+
+msgid "Rubbel mit der Münze frei"
+msgstr "Сотри монеткой"
+
+msgid "SUBNET GUTSCHEIN"
+msgstr "ТАЛОН SUBNET"
+
+msgid "Hier rubbeln"
+msgstr "Сотри здесь"
+
+msgid "Einsacken"
+msgstr "Беру"
+
+msgid "Später"
+msgstr "Позже"
+
+msgid "Das ist für dich!"
+msgstr "Это для тебя!"
+
+msgid "Du hast ein Geschenk bekommen"
+msgstr "Тебе подарок"
+
+msgid "Aufmachen"
+msgstr "Открыть"
+
+msgid "Super!"
+msgstr "Круто!"
+
+msgid "Willkommen im Team, als "
+msgstr "Добро пожаловать в команду, твоя роль: "
+
+msgid "Das SUBNET-Team möchte dich dabeihaben. Du hilfst, SUBNET sicher und freundlich zu halten, und bekommst dafür Werkzeuge und ein eigenes Abzeichen."
+msgstr "Команда SUBNET хочет видеть тебя у себя. Ты помогаешь, чтобы SUBNET был безопасным и дружелюбным, а взамен получаешь инструменты и свой значок."
+
+msgid "Fürs Team brauchen wir ein paar echte Angaben. Sie sieht nur das SUBNET-Team."
+msgstr "Для команды нам нужны несколько настоящих данных. Их видит только команда SUBNET."
+
+msgid "Vor- und Nachname"
+msgstr "Имя и фамилия"
+
+msgid "Geburtsdatum, z. B. 14.03.2004"
+msgstr "Дата рождения, напр. 14.03.2004"
+
+msgid "Wohnort und Land"
+msgstr "Город и страна"
+
+msgid "Warum willst du ins Team? (freiwillig)"
+msgstr "Почему ты хочешь в команду? (необязательно)"
+
+msgid "Ins Team"
+msgstr "Вступить в команду"
+
+msgid "KONTO GESPERRT"
+msgstr "АККАУНТ ЗАБЛОКИРОВАН"
+
+msgid "Du bist dauerhaft gesperrt"
+msgstr "Твой аккаунт заблокирован навсегда"
+
+msgid "Du bist vorübergehend gesperrt"
+msgstr "Твой аккаунт временно заблокирован"
+
+msgid "Bis "
+msgstr "До "
+
+msgid "Grund"
+msgstr "Причина"
+
+msgid "Das Team hat keinen Grund angegeben."
+msgstr "Команда не указала причину."
+
+msgid "Was das heißt"
+msgstr "Что это значит"
+
+msgid "Anmelden und lesen geht weiter"
+msgstr "Ты по-прежнему можешь входить и читать"
+
+msgid "Keine Nachrichten, Reaktionen oder Anrufe"
+msgstr "Никаких сообщений, реакций и звонков"
+
+msgid "Profil, Server und Einstellungen bleiben, wie sie sind"
+msgstr "Профиль, серверы и настройки остаются как есть"
+
+msgid "Andere sehen bei dir den Hammer"
+msgstr "Другие видят у тебя молоток"
+
+msgid "Konto: "
+msgstr "Аккаунт: "
+
+msgid "  ·  SUBNET-ID "
+msgstr "  ·  SUBNET ID "
+
+msgid "Dein Antrag liegt beim Team"
+msgstr "Твоё заявление у команды"
+
+msgid "Entbannungsantrag"
+msgstr "Заявление о разблокировке"
+
+msgid "Antrag schreiben"
+msgstr "Написать заявление"
+
+msgid "Das Team prüft ihn"
+msgstr "Команда проверяет"
+
+msgid "Du bekommst eine Antwort"
+msgstr "Ты получаешь ответ"
+
+msgid "Was ist passiert, und warum möchtest du wieder mitmachen?"
+msgstr "Что случилось и почему ты хочешь вернуться?"
+
+msgid "noch "
+msgstr "ещё "
+
+msgid " Zeichen"
+msgstr " символов"
+
+msgid "Das Team liest ihn und meldet sich. Du musst nichts weiter tun."
+msgstr "Команда прочитает его и ответит. Больше ничего делать не нужно."
+
+msgid "Vorschau schließen"
+msgstr "Закрыть предпросмотр"
+
+msgid "Abmelden"
+msgstr "Выйти"
+
+msgid "Antrag senden"
+msgstr "Отправить заявление"
+
+msgid "Bearbeiten"
+msgstr "Изменить"
+
+msgid "  (vom SUBNET-Team festgelegt)"
+msgstr "  (закреплено командой SUBNET)"
+
+msgid "  (einmal alle 360 Tage änderbar)"
+msgstr "  (менять можно раз в 360 дней)"
+
+msgid "Wieder änderbar in"
+msgstr "Снова можно изменить через"
+
+msgid "Noch keine angegeben"
+msgstr "Пока не указано"
+
+msgid "Noch keine angegeben, bitte nachtragen"
+msgstr "Пока не указано, добавь"
+
+msgid "Hinzufügen"
+msgstr "Добавить"
+
+msgid "Kontostatus"
+msgstr "Состояние аккаунта"
+
+msgid "Dein Konto ist"
+msgstr "Твой аккаунт"
+
+msgid "Danke, dass du die "
+msgstr "Спасибо, что соблюдаешь "
+
+msgid "Nutzungsbedingungen"
+msgstr "условия использования"
+
+msgid " und "
+msgstr " и "
+
+msgid " von SUBNET einhältst."
+msgstr " SUBNET."
+
+msgid "Alle Verwarnungen siehst du hier."
+msgstr "Все предупреждения видны здесь."
+
+msgid "Du bist stummgeschaltet "
+msgstr "Тебе нельзя писать "
+
+msgid " und kannst bis dahin keine Nachrichten senden."
+msgstr " , до этого времени сообщения не отправляются."
+
+msgid "Verwarnung vom "
+msgstr "Предупреждение от "
+
+msgid ", schwer"
+msgstr ", серьёзное"
+
+msgid "Passwort & Sicherheit"
+msgstr "Пароль и безопасность"
+
+msgid "Mit Argon2id geschützt. Ändern geht nur mit deinem bisherigen Passwort."
+msgstr "Защищён Argon2id. Изменить можно только с текущим паролем."
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Двухэтапный вход"
+
+msgid "Beim Anmelden fragt SUBNET zusätzlich nach einem Code aus deiner Authenticator-App."
+msgstr "При входе SUBNET дополнительно спрашивает код из приложения-аутентификатора."
+
+msgid "Schützt dein Konto mit einem zweiten Code aus einer App wie Google Authenticator, Aegis oder 1Password."
+msgstr "Защити аккаунт вторым кодом из приложения вроде Google Authenticator, Aegis или 1Password."
+
+msgid "Verbunden"
+msgstr "Подключено"
+
+msgid "Noch nicht verbunden"
+msgstr "Пока не подключено"
+
+msgid "Trennen"
+msgstr "Отключить"
+
+msgid "Verbinden"
+msgstr "Подключить"
+
+msgid "Wo deine Daten liegen"
+msgstr "Где лежат твои данные"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "На этом ПК, а чаты ещё и в зашифрованном виде на сервере SUBNET, чтобы после входа они были на каждом ПК. Ключ к ним закрыт твоим паролем."
+
+msgid "Konto entfernen"
+msgstr "Убрать аккаунт"
+
+msgid "Konto löschen"
+msgstr "Удалить аккаунт"
+
+msgid "Löscht dein Konto, deine Server und alle Nachrichten von diesem Gerät."
+msgstr "Удаляет твой аккаунт, твои серверы и все сообщения с этого устройства."
+
+msgid "Alle Abzeichen"
+msgstr "Все значки"
+
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
+msgstr "Наведи на значок. Рядом написано, как его получить, а у значков с уровнями виден прогресс и когда придёт каждый уровень."
+
+msgid "Freigeschaltet"
+msgstr "Открыт"
+
+msgid "Noch nicht freigeschaltet"
+msgstr "Пока не открыт"
+
+msgid "Noch niemand hat dieses Abzeichen"
+msgstr "Этого значка пока ни у кого нет"
+
+msgid "1 Person hat dieses Abzeichen"
+msgstr "Этот значок есть у 1 человека"
+
+msgid " Personen haben dieses Abzeichen"
+msgstr " человек имеют этот значок"
+
+msgid "Vergeben an"
+msgstr "Выдан"
+
+msgid "Dieses Abzeichen siehst du auf deinem Profil."
+msgstr "Этот значок виден в твоём профиле."
+
+msgid "Noch keine Stufe"
+msgstr "Уровня пока нет"
+
+msgid "Dein Fortschritt"
+msgstr "Твой прогресс"
+
+msgid "Alle Stufen"
+msgstr "Все уровни"
+
+msgid "nach "
+msgstr "через "
+
+msgid "Auf deinem Profil"
+msgstr "В твоём профиле"
+
+msgid "So sehen alle deine Abzeichen. Zieh eines an einen neuen Platz, mit dem Auge blendest du es aus. Ohne eigene Reihenfolge sortiert SUBNET: Team und Partner zuerst, dann nach Farben."
+msgstr "Так твои значки видят все. Перетащи значок на другое место, глазом его можно скрыть. Без своего порядка SUBNET сортирует так: сначала команда и партнёры, потом по цветам."
+
+msgid "Reihenfolge von SUBNET nehmen"
+msgstr "Взять порядок SUBNET"
+
+msgid "Team-Abzeichen bekommst du als Code vom SUBNET-Team. Ein Code sieht so aus: XXXX-XXXX-XXXX-XXXX. Die Striche kannst du auch weglassen."
+msgstr "Значки команды приходят кодом от команды SUBNET. Код выглядит так: XXXX-XXXX-XXXX-XXXX. Дефисы можно не ставить."
+
+msgid "Link-Schutz"
+msgstr "Защита ссылок"
+
+msgid "Phishing-Links erkennen"
+msgstr "Распознавать фишинговые ссылки"
+
+msgid "Prüft jeden Link in Nachrichten auf deinem Gerät: falsche Marken-Domains, versteckte Ziele, Punycode, Lockangebote. Verdächtige Links fragen vor dem Öffnen."
+msgstr "Проверяет на твоём устройстве каждую ссылку в сообщениях: поддельные домены брендов, скрытые цели, Punycode, приманки. Подозрительные ссылки спрашивают перед открытием."
+
+msgid "Link zum Testen einfügen, z. B. steam-gift.xyz"
+msgstr "Вставь ссылку для проверки, напр. steam-gift.xyz"
+
+msgid "Sieht sauber aus"
+msgstr "Выглядит чисто"
+
+msgid "Vorsicht"
+msgstr "Осторожно"
+
+msgid "Gefährlich"
+msgstr "Опасно"
+
+msgid "Spamfilter"
+msgstr "Фильтр спама"
+
+msgid "Alle Nachrichten filtern"
+msgstr "Фильтровать все сообщения"
+
+msgid "Auch Nachrichten von Freunden werden geprüft."
+msgstr "Сообщения друзей тоже проверяются."
+
+msgid "Nachrichten von Fremden filtern"
+msgstr "Фильтровать сообщения незнакомых"
+
+msgid "Empfohlen. Freunde kommen direkt durch."
+msgstr "Рекомендуется. Друзья проходят сразу."
+
+msgid "Nichts filtern"
+msgstr "Ничего не фильтровать"
+
+msgid "Alles landet ungeprüft bei dir."
+msgstr "Всё приходит без проверки."
+
+msgid "Direktnachrichten von Servermitgliedern"
+msgstr "Личные сообщения от участников серверов"
+
+msgid "Leute, mit denen du einen Server teilst, dürfen dir schreiben."
+msgstr "Люди с общих серверов могут тебе писать."
+
+msgid "Nachrichten von Leuten, die keine Freunde sind, landen erst in den Anfragen."
+msgstr "Сообщения от тех, кто не в друзьях, сначала попадают в запросы."
+
+msgid "Freundschaftsanfragen von"
+msgstr "Заявки в друзья от"
+
+msgid "Jedem"
+msgstr "Всех"
+
+msgid "Freunden von Freunden"
+msgstr "Друзей друзей"
+
+msgid "Servermitgliedern"
+msgstr "Участников серверов"
+
+msgid "Du bist gerade stummgeschaltet. Der Test funktioniert trotzdem, in Anrufen hört dich aber niemand."
+msgstr "Сейчас твой микрофон выключен. Проверка всё равно работает, но в звонках тебя никто не слышит."
+
+msgid "Stumm aufheben"
+msgstr "Включить микрофон"
+
+msgid "Geräte"
+msgstr "Устройства"
+
+msgid "Eingabegerät"
+msgstr "Устройство ввода"
+
+msgid "Dein Mikrofon für Anrufe und Sprachkanäle."
+msgstr "Твой микрофон для звонков и голосовых каналов."
+
+msgid "Ausgabegerät"
+msgstr "Устройство вывода"
+
+msgid "Kopfhörer oder Lautsprecher."
+msgstr "Наушники или колонки."
+
+msgid "Testen"
+msgstr "Проверить"
+
+msgid "Eingangslautstärke"
+msgstr "Громкость ввода"
+
+msgid "Ausgangslautstärke"
+msgstr "Громкость вывода"
+
+msgid "Mikrofontest"
+msgstr "Проверка микрофона"
+
+msgid "Sag etwas. Oben kommt dein Mikrofon roh an, unten das, was andere hören würden. Mit Mithören hörst du dich selbst. Nichts wird aufgenommen oder gesendet."
+msgstr "Скажи что-нибудь. Сверху микрофон как есть, снизу то, что услышат другие. Через Слушать себя ты слышишь свой голос. Ничего не записывается и не отправляется."
+
+msgid "Mikrofon roh"
+msgstr "Микрофон без обработки"
+
+msgid "Nach der Rauschunterdrückung"
+msgstr "После шумоподавления"
+
+msgid "Stimme erkannt"
+msgstr "Голос распознан"
+
+msgid "Test beenden"
+msgstr "Закончить проверку"
+
+msgid "Test starten"
+msgstr "Начать проверку"
+
+msgid "Mithören beenden"
+msgstr "Не слушать себя"
+
+msgid "Mithören"
+msgstr "Слушать себя"
+
+msgid "Rauschunterdrückung"
+msgstr "Шумоподавление"
+
+msgid "Ein neuronales Netz trennt deine Stimme von Lüftern, Tastatur, Straßenlärm und Hall. Läuft komplett auf deinem PC."
+msgstr "Нейросеть отделяет твой голос от вентиляторов, клавиатуры, шума улицы и эха. Работает полностью на твоём ПК."
+
+msgid "Stark"
+msgstr "Сильное"
+
+msgid "Dazu ein strenges Sprach-Gate. Fast nur noch deine Stimme kommt durch."
+msgstr "Плюс строгий голосовой порог. Проходит почти только твой голос."
+
+msgid "Natürlicher Klang, das Sprach-Gate öffnet schon bei leiser Stimme."
+msgstr "Естественный звук, голосовой порог открывается и при тихом голосе."
+
+msgid "Dein Mikrofon so, wie es ist. Gut für Musik."
+msgstr "Микрофон как есть. Хорошо для музыки."
+
+msgid "Eingabeempfindlichkeit"
+msgstr "Чувствительность ввода"
+
+msgid "Automatisch einstellen"
+msgstr "Настраивать автоматически"
+
+msgid "SUBNET erkennt selbst, wann du sprichst."
+msgstr "SUBNET сам понимает, когда ты говоришь."
+
+msgid "Alles links vom Strich bleibt stumm. Der weiße Strich im Test zeigt die Schwelle."
+msgstr "Всё слева от черты остаётся без звука. Белая черта в проверке показывает порог."
+
+msgid "Automatische Lautstärke"
+msgstr "Автоматическая громкость"
+
+msgid "Hebt leise Stimmen an und bremst laute, damit du immer gleich gut ankommst."
+msgstr "Поднимает тихие голоса и сдерживает громкие, чтобы тебя всегда было слышно одинаково хорошо."
+
+msgid "Kamera"
+msgstr "Камера"
+
+msgid "Such deine Kamera aus und schau, wie du aussiehst. Im Sprachkanal schaltest du sie mit dem Kamera-Knopf unten links ein."
+msgstr "Выбери камеру и посмотри, как ты выглядишь. В голосовом канале она включается кнопкой камеры слева внизу."
+
+msgid "Keine Kamera gefunden. Steck eine an und schau noch mal nach."
+msgstr "Камера не найдена. Подключи её и проверь ещё раз."
+
+msgid "Diese Kamera nutzt SUBNET."
+msgstr "SUBNET использует эту камеру."
+
+msgid "Kamera startet …"
+msgstr "Запуск камеры …"
+
+msgid "Hier siehst du dich, sobald die Kamera läuft."
+msgstr "Ты увидишь себя здесь, когда камера заработает."
+
+msgid "Kamera testen"
+msgstr "Проверить камеру"
+
+msgid "Töne"
+msgstr "Звуки"
+
+msgid "Lautstärke der Töne"
+msgstr "Громкость звуков"
+
+msgid "Nachrichten-Ton"
+msgstr "Звук сообщения"
+
+msgid "Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."
+msgstr "Играет, когда приходит сообщение. В режиме Не беспокоить тихо."
+
+msgid "Bedien-Töne"
+msgstr "Звуки управления"
+
+msgid "Stumm, Ton aus und zurück."
+msgstr "Микрофон, отключение звука и обратно."
+
+msgid "Start-Klang"
+msgstr "Звук запуска"
+
+msgid "Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."
+msgstr "Короткий звук, когда ты открываешь SUBNET или входишь."
+
+msgid "Anhören"
+msgstr "Прослушать"
+
+msgid "Neue Nachricht"
+msgstr "Новое сообщение"
+
+msgid "Stumm aus"
+msgstr "Микрофон включён снова"
+
+msgid "Strg"
+msgstr "Ctrl"
+
+msgid "Suchen und springen"
+msgstr "Поиск и переход"
+
+msgid "Pfeil hoch"
+msgstr "Стрелка вверх"
+
+msgid "Letzte eigene Nachricht bearbeiten"
+msgstr "Изменить своё последнее сообщение"
+
+msgid "Fenster schließen"
+msgstr "Закрыть окно"
+
+msgid " · Deine Daten lokal, alles verschlüsselt."
+msgstr " · Твои данные локально, всё зашифровано."
+
+msgid "Neue Versionen erscheinen als Vorabversion auf GitHub."
+msgstr "Новые версии выходят как предварительные на GitHub."
+
+msgid "Versionen ansehen"
+msgstr "Смотреть версии"
+
+msgid "Lizenz"
+msgstr "Лицензия"
+
+msgid "SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."
+msgstr "SUBNET это проприетарное ПО. Все права принадлежат TentixTV."
+
+msgid "Deine Daten"
+msgstr "Твои данные"
+
+msgid "Liegen "
+msgstr "Они лежат "
+
+msgid "auf diesem Mac"
+msgstr "на этом Mac"
+
+msgid "auf diesem Linux-Rechner"
+msgstr "на этом компьютере с Linux"
+
+msgid "auf diesem PC"
+msgstr "на этом ПК"
+
+msgid " unter "
+msgstr " в "
+
+msgid "Im Finder zeigen"
+msgstr "Показать в Finder"
+
+msgid "Ordner öffnen"
+msgstr "Открыть папку"
+
+msgid "Im Explorer zeigen"
+msgstr "Показать в Проводнике"
+
+msgid "Gebaut von T3x"
+msgstr "Автор T3x"
+
+msgid "Idee, Design und Entwicklung von SUBNET."
+msgstr "Идея, дизайн и разработка SUBNET."
+
+msgid "Anzeigename ändern"
+msgstr "Изменить отображаемое имя"
+
+msgid "Benutzername ändern"
+msgstr "Изменить имя пользователя"
+
+msgid "Neuer Benutzername"
+msgstr "Новое имя пользователя"
+
+msgid "Du kannst deinen Benutzernamen nur einmal alle 360 Tage ändern. Freunde finden dich danach unter dem neuen Namen."
+msgstr "Имя пользователя можно менять только раз в 360 дней. После этого друзья найдут тебя по новому имени."
+
+msgid "Kontaktdaten"
+msgstr "Контактные данные"
+
+msgid "Beides ist Pflicht. Andere sehen weder deine E-Mail-Adresse noch deine Nummer."
+msgstr "Оба поля обязательны. Другие не видят твою почту и номер."
+
+msgid "Passwort ändern"
+msgstr "Изменить пароль"
+
+msgid "Aktuelles Passwort"
+msgstr "Текущий пароль"
+
+msgid "Neues Passwort bestätigen"
+msgstr "Подтверди новый пароль"
+
+msgid "Zwei-Faktor ist verbunden"
+msgstr "Два фактора подключены"
+
+msgid "Zwei-Faktor verbinden"
+msgstr "Подключить два фактора"
+
+msgid "Heb diese Ersatzcodes gut auf. Jeder geht einmal, falls du nicht an deine App kommst. Sie werden nur jetzt gezeigt."
+msgstr "Надёжно сохрани эти резервные коды. Каждый работает один раз, если приложение недоступно. Они показаны только сейчас."
+
+msgid "Scanne den Code mit deiner Authenticator-App und gib die 6 Ziffern ein, die sie zeigt."
+msgstr "Отсканируй код приложением-аутентификатором и введи 6 цифр, которые оно покажет."
+
+msgid "Schlüssel kopiert."
+msgstr "Ключ скопирован."
+
+msgid "Wird vorbereitet …"
+msgstr "Подготовка …"
+
+msgid "Alle kopieren"
+msgstr "Копировать все"
+
+msgid "Ersatzcodes kopiert."
+msgstr "Резервные коды скопированы."
+
+msgid "Hab ich gesichert"
+msgstr "Коды сохранены"
+
+msgid "Zwei-Faktor trennen"
+msgstr "Отключить два фактора"
+
+msgid "Danach reicht zum Anmelden wieder dein Passwort allein."
+msgstr "После этого для входа снова хватит одного пароля."
+
+msgid "Code aus der App oder Ersatzcode"
+msgstr "Код из приложения или резервный код"
+
+msgid "Das löscht @"
+msgstr "Это удалит @"
+
+msgid " Server und alle Nachrichten von diesem Gerät. Das kann nicht rückgängig gemacht werden."
+msgstr " серверов и все сообщения с этого устройства. Отменить это нельзя."
+
+msgid "Passwort zur Bestätigung"
+msgstr "Пароль для подтверждения"
+
+msgid "Endgültig löschen"
+msgstr "Удалить навсегда"
+
+msgid "Konto"
+msgstr "Аккаунт"
+
+msgid "Mein Konto"
+msgstr "Мой аккаунт"
+
+msgid "Verbindungen"
+msgstr "Соединения"
+
+msgid "Datenschutz & Sicherheit"
+msgstr "Приватность и защита"
+
+msgid "Freundschaftsanfragen"
+msgstr "Заявки в друзья"
+
+msgid "Zahlungen"
+msgstr "Платежи"
+
+msgid "Abonnements"
+msgstr "Подписки"
+
+msgid "Wallet & Guthaben"
+msgstr "Кошелёк и баланс"
+
+msgid "Aufladen"
+msgstr "Пополнить"
+
+msgid "Geschenkinventar"
+msgstr "Инвентарь подарков"
+
+msgid "Darstellung"
+msgstr "Внешний вид"
+
+msgid "Barrierefreiheit"
+msgstr "Доступность"
+
+msgid "Sprache & Zeit"
+msgstr "Язык и время"
+
+msgid "Sprache & Video"
+msgstr "Голос и видео"
+
+msgid "Empfindlichkeit"
+msgstr "Чувствительность"
+
+msgid "Töne & Hinweise"
+msgstr "Звуки и уведомления"
+
+msgid "Tastenkürzel"
+msgstr "Горячие клавиши"
+
+msgid "Erweitert"
+msgstr "Дополнительно"
+
+msgid "Regeln & Rechtliches"
+msgstr "Правила и право"
+
+msgid "Richtlinien"
+msgstr "Правила"
+
+msgid "Über SUBNET"
+msgstr "О SUBNET"
+
+msgid "Suche"
+msgstr "Поиск"
+
+msgid "Dieser Bereich braucht eine Verbindung zum SUBNET-Server und einen Team-Rang. Melde dich einmal mit Internet neu an, dann lädt er."
+msgstr "Этому разделу нужны связь с сервером SUBNET и ранг команды. Войди ещё раз с интернетом, и он загрузится."
+
+msgid "Verdiene "
+msgstr "Заработай "
+
+msgid "Deine Shards warten auf den Shop"
+msgstr "Твои Shard ждут магазин"
+
+msgid "Sammle deine ersten Shards"
+msgstr "Собери первые Shard"
+
+msgid "Der Shop öffnet mit SUBNET 1.0. Bis dahin sammelst du, schenkst sie deinem Teampartner oder setzt sie als Bounty ein."
+msgstr "Магазин откроется с SUBNET 1.0. А пока ты собираешь их, даришь товарищу по команде или ставишь как награду."
+
+msgid "Shards einlösen"
+msgstr "Потратить Shard"
+
+msgid "Spiele eine Quest zu Ende"
+msgstr "Заверши квест"
+
+msgid "Bedanke dich bei einem Teampartner"
+msgstr "Скажи спасибо товарищу по команде"
+
+msgid "Sei 7 Tage in Folge dabei"
+msgstr "Заходи 7 дней подряд"
+
+msgid "Mit Fiber bekommst du 1.6x so viele Shards pro Aufgabe, mit Fiber Classic 1.2x."
+msgstr "С Fiber ты получаешь 1,6x Shard за задание, с Fiber Classic 1,2x."
+
+msgid "Insgesamt "
+msgstr "Всего "
+
+msgid " verdient  ·  "
+msgstr " заработано  ·  "
+
+msgid " ausgegeben"
+msgstr " потрачено"
+
+msgid "Du betrachtest diesen Server als"
+msgstr "Ты видишь этот сервер как"
+
+msgid "Deaktivieren"
+msgstr "Выключить"
+
+msgid "Du bist noch in einem Anruf"
+msgstr "Твой звонок ещё идёт"
+
+msgid "Bleiben"
+msgstr "Остаться"
+
+msgid "Finde oder starte ein Gespräch"
+msgstr "Найди или начни беседу"
+
+msgid "Finde dein"
+msgstr "Найди"
+
+msgid "Gruppe erstellen"
+msgstr "Создать группу"
+
+msgid "Spielt "
+msgstr "Играет в "
+
+msgid "Hier erscheinen deine Direktnachrichten, sobald du Freunde hast."
+msgstr "Твои личные сообщения появятся здесь, когда у тебя будут друзья."
+
+msgid "Einladung erstellen"
+msgstr "Создать приглашение"
+
+msgid " zu"
+msgstr " к"
+
+msgid "Spielt"
+msgstr "Играет в"
+
+msgid "Möchte mit dir befreundet sein"
+msgstr "Хочет дружить с тобой"
+
+msgid "Anfrage gesendet"
+msgstr "Заявка отправлена"
+
+msgid "Nicht mehr blockieren"
+msgstr "Разблокировать"
+
+msgid "Beschäftigt"
+msgstr "Занят"
+
+msgid "Nicht stören"
+msgstr "Не беспокоить"
+
+msgid "  •  Testfreund"
+msgstr "  •  Тестовый друг"
+
+msgid "Hier gibt es noch nichts zu sehen."
+msgstr "Здесь пока нечего смотреть."
+
+msgid "Rolle"
+msgstr "Роль"
+
+msgid " Tag)"
+msgstr " день)"
+
+msgid " Tage)"
+msgstr " дн.)"
+
+msgid "Ganzes Profil ansehen"
+msgstr "Открыть полный профиль"
+
+msgid "Guthaben senden"
+msgstr "Отправить баланс"
+
+msgid "Fiber schenken"
+msgstr "Подарить Fiber"
+
+msgid "Guthaben an "
+msgstr "Отправить баланс: "
+
+msgid " senden"
+msgstr " "
+
+msgid "Eigener Betrag, z. B. 12,50"
+msgstr "Другая сумма, напр. 12,50"
+
+msgid "Gebühr (4 %, mindestens 1 Cent)"
+msgstr "Комиссия (4 %, минимум 1 цент)"
+
+msgid "Höchstens 1.000 € pro Überweisung"
+msgstr "Не больше 1.000 € за одну отправку"
+
+msgid "Du zahlst insgesamt"
+msgstr "Всего к оплате"
+
+msgid "Seit 90 Tagen befreundet"
+msgstr "Дружите 90 дней"
+
+msgid "Ihr seid seit "
+msgstr "Вы дружите "
+
+msgid "Altersprüfung bestätigt, ab 18"
+msgstr "Возраст подтверждён, 18+"
+
+msgid "Die Altersprüfung kommt mit dem Netzwerk-Update. Bis dahin ist Senden gesperrt."
+msgstr "Проверка возраста появится с сетевым обновлением. До этого отправка закрыта."
+
+msgid "Gesendetes Guthaben bleibt Guthaben für SUBNET, für dich und für "
+msgstr "Отправленный баланс остаётся балансом SUBNET и для тебя, и для "
+
+msgid "Freunde zu "
+msgstr "Пригласить друзей на "
+
+msgid " einladen"
+msgstr " "
+
+msgid "Wer kommt, landet in # "
+msgstr "Кто придёт, попадёт в # "
+
+msgid "Nach Freunden suchen"
+msgstr "Искать друзей"
+
+msgid "Eingeladen"
+msgstr "Приглашён"
+
+msgid "Einladen"
+msgstr "Пригласить"
+
+msgid "Niemand mit \""
+msgstr "Никого с \""
+
+msgid "\" gefunden."
+msgstr "\"."
+
+msgid "Noch keine Freunde hier"
+msgstr "Друзей здесь пока нет"
+
+msgid "Füge Leute über ihre SUBNET-ID oder ihren Benutzernamen hinzu. Oder schick ihnen einfach den Link unten."
+msgstr "Добавляй людей по их SUBNET ID или имени пользователя. Или отправь им ссылку ниже."
+
+msgid "Oder schick einen Einladungslink an einen Freund"
+msgstr "Или отправь другу ссылку-приглашение"
+
+msgid "Wer den Link öffnet oder unter „Einem Server beitreten“ einfügt, ist sofort drin. Der Teil nach # ist der Schlüssel für eure Nachrichten."
+msgstr "Кто откроет ссылку или вставит её в «Войти на сервер», сразу окажется внутри. Часть после # это ключ к вашим сообщениям."
+
+msgid "Auf Profil zeigen"
+msgstr "Показывать в профиле"
+
+msgid "Warte auf den Browser …"
+msgstr "Ожидание браузера …"
+
+msgid "Wird gerade eingerichtet"
+msgstr "Идёт настройка"
+
+msgid "SUBNET erkennt bekannte Spiele und den Song, den Spotify gerade spielt. Das passiert nur auf deinem PC, über die Namen der laufenden Programme."
+msgstr "SUBNET узнаёт известные игры и песню, которую играет Spotify. Это происходит только на твоём ПК по именам запущенных программ."
+
+msgid "Gerade läuft kein Spiel und keine Musik."
+msgstr "Сейчас нет ни игры, ни музыки."
+
+msgid "Spiele anzeigen"
+msgstr "Показывать игры"
+
+msgid "Freunde sehen, was du spielst und seit wann."
+msgstr "Друзья видят, во что и как давно ты играешь."
+
+msgid "Musik von Spotify anzeigen"
+msgstr "Показывать музыку из Spotify"
+
+msgid "Freunde sehen Song und Künstler, solange Spotify spielt. Läuft dazu ein Spiel, steht es als +1 daneben."
+msgstr "Друзья видят песню и исполнителя, пока играет Spotify. Если запущена и игра, рядом стоит +1."
+
+msgid "Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils."
+msgstr "Во что ты недавно играешь и что слушаешь. Это хранится только у тебя и, если хочешь, видно в профиле на вкладке Активность."
+
+msgid "Verlauf speichern"
+msgstr "Сохранять историю"
+
+msgid "Spiele ab 30 Sekunden und Songs kommen in den Verlauf."
+msgstr "Игры от 30 секунд и песни попадают в историю."
+
+msgid "Im Profil zeigen"
+msgstr "Показывать в профиле"
+
+msgid "Andere sehen den Verlauf im Tab Aktivität."
+msgstr "Другие видят историю на вкладке Активность."
+
+msgid "Noch nichts im Verlauf."
+msgstr "В истории пока ничего нет."
+
+msgid "Verlauf löschen"
+msgstr "Очистить историю"
+
+msgid "Verbinde deine Konten, damit andere auf deinem Profil sehen, wo man dich noch findet. Du meldest dich im Browser beim Dienst an, SUBNET bekommt nur deinen Namen dort, nie dein Passwort."
+msgstr "Свяжи свои аккаунты, чтобы другие видели в профиле, где ещё тебя найти. Ты входишь в браузере прямо у сервиса, SUBNET получает только твоё имя там и никогда пароль."
+
+msgid "Freunde auswählen"
+msgstr "Выбрать друзей"
+
+msgid "Du kannst noch "
+msgstr "Можно добавить ещё "
+
+msgid " weitere Person"
+msgstr " человека"
+
+msgid " weitere Personen"
+msgstr " человек"
+
+msgid " hinzufügen."
+msgstr " ."
+
+msgid "Die Gruppe ist voll: zehn Leute passen hinein."
+msgstr "Группа заполнена: в неё помещаются десять человек."
+
+msgid "Gib den Benutzernamen eines Freundes ein"
+msgstr "Введи имя пользователя друга"
+
+msgid "Du hast noch keine Freunde, die du hinzufügen kannst."
+msgstr "У тебя пока нет друзей, которых можно добавить."
+
+msgid "Niemand passt zu deiner Suche."
+msgstr "По запросу никого не найдено."
+
+msgid "Schon im Chat"
+msgstr "Уже в чате"
+
+msgid " zur Gruppe hinzufügen"
+msgstr " : добавить в группу"
+
+msgid "Zur Gruppe hinzufügen"
+msgstr "Добавить в группу"
+
+msgid "Gruppennachricht erstellen"
+msgstr "Создать групповую переписку"
+
+msgid "in Ordnung"
+msgstr "в порядке"
+
+msgid "eingeschränkt"
+msgstr "ограничен"
+
+msgid "sehr eingeschränkt"
+msgstr "сильно ограничен"
+
+msgid "gefährdet"
+msgstr "под угрозой"
+
+msgid "Nachrichten von Fremden"
+msgstr "Сообщения от незнакомых"
+
+msgid "Eigener Status"
+msgstr "Свой статус"
+
+msgid "Du bist großartig. Viel Spaß mit deinem Geschenk!"
+msgstr "Ты супер. Приятного подарка!"
+
+msgid "Uplink Stufe 1"
+msgstr "Uplink уровень 1"
+
+msgid "Uplink Stufe 2"
+msgstr "Uplink уровень 2"
+
+msgid "Uplink Stufe 3"
+msgstr "Uplink уровень 3"
+
+msgid "Hallo"
+msgstr "Привет"
+
+msgid "Verliebt"
+msgstr "Любовь"
+
+msgid "Traurig"
+msgstr "Грусть"
+
+msgid "Müde"
+msgstr "Усталость"
+
+msgid "Daumen hoch"
+msgstr "Палец вверх"
+
+msgid "Wütend"
+msgstr "Злость"
+
+msgid "Danke"
+msgstr "Спасибо"
+
+msgid "Nacht"
+msgstr "Ночь"
+
+msgid "Puls"
+msgstr "Пульс"
+
+msgid "Funkeln"
+msgstr "Искра"
+
+msgid "Herz"
+msgstr "Сердце"
+
+msgid "Katze"
+msgstr "Кот"
+
+msgid "Lagerfeuer"
+msgstr "Костёр"
+
+msgid "Finsternis"
+msgstr "Затмение"
+
+msgid "Zeichne deinen eigenen runden Status-Punkt: ein Bild für einen festen Punkt, bis zu 60 für eine Animation."
+msgstr "Нарисуй свою круглую точку статуса: один кадр для неподвижной, до 60 для анимации."
+
+msgid "Stift (B)"
+msgstr "Карандаш (B)"
+
+msgid "Radierer (E)"
+msgstr "Ластик (E)"
+
+msgid "Füllen (G)"
+msgstr "Заливка (G)"
+
+msgid "Farbe aufnehmen (I)"
+msgstr "Взять цвет (I)"
+
+msgid "Aktuelle Farbe"
+msgstr "Текущий цвет"
+
+msgid "Vorheriges Bild durchscheinen lassen"
+msgstr "Показывать прошлый кадр полупрозрачным"
+
+msgid "Leeres Bild danach"
+msgstr "Пустой кадр после"
+
+msgid "Bild duplizieren"
+msgstr "Дублировать кадр"
+
+msgid "Nach links schieben"
+msgstr "Сдвинуть влево"
+
+msgid "Nach rechts schieben"
+msgstr "Сдвинуть вправо"
+
+msgid "Bild löschen"
+msgstr "Удалить кадр"
+
+msgid "Deine Status  "
+msgstr "Твои статусы  "
+
+msgid "Mit dem jetzigen überschreiben"
+msgstr "Заменить текущим"
+
+msgid "Vorheriges Bild"
+msgstr "Предыдущий кадр"
+
+msgid "Nächstes Bild"
+msgstr "Следующий кадр"
+
+msgid "Fester Punkt"
+msgstr "Неподвижная точка"
+
+msgid "Bild "
+msgstr "Кадр "
+
+msgid "Tempo: "
+msgstr "Скорость: "
+
+msgid " Bilder pro Sekunde"
+msgstr " кадров в секунду"
+
+msgid "Name deines Status"
+msgstr "Название статуса"
+
+msgid "z. B. Im Flow"
+msgstr "напр. Сосредоточен"
+
+msgid "Hover-Bubble"
+msgstr "Облачко при наведении"
+
+msgid "Vorlagen"
+msgstr "Шаблоны"
+
+msgid " / 60 Bilder"
+msgstr " / 60 кадров"
+
+msgid "Speichern und tragen"
+msgstr "Сохранить и поставить"
+
+msgid "Mitternacht"
+msgstr "Полночь"
+
+msgid "Code Dunkel"
+msgstr "Тёмный код"
+
+msgid "Code Gedimmt"
+msgstr "Мягкий код"
+
+msgid "Zuckerwatte"
+msgstr "Сладкая вата"
+
+msgid "Erdbeermilch"
+msgstr "Клубничное молоко"
+
+msgid "Lavendel"
+msgstr "Лаванда"
+
+msgid "Minze"
+msgstr "Мята"
+
+msgid "Pfirsich"
+msgstr "Персик"
+
+msgid "Code Hell"
+msgstr "Светлый код"
+
+msgid "Nicht angemeldet"
+msgstr "Вход не выполнен"
+
+msgid "SUBNET öffnen"
+msgstr "Открыть SUBNET"
+
+msgid "Ton wieder an"
+msgstr "Включить звук снова"
+
+msgid "Suche nach Updates …"
+msgstr "Поиск обновлений …"
+
+msgid "Nach Updates suchen"
+msgstr "Искать обновления"
+
+msgid "Update fehlgeschlagen"
+msgstr "Обновление не удалось"
+
+msgid "SUBNET startet neu"
+msgstr "SUBNET перезапускается"
+
+msgid "SUBNET wird aktualisiert"
+msgstr "SUBNET обновляется"
+
+msgid "Trotzdem starten"
+msgstr "Всё равно запустить"
+
+msgid "Emoji suchen"
+msgstr "Искать эмодзи"
+
+msgid "Kein Emoji"
+msgstr "Нет эмодзи"
+
+msgid "Stummschaltung aufheben (Strg+Shift+M)"
+msgstr "Включить микрофон (Ctrl+Shift+M)"
+
+msgid "Stummschalten (Strg+Shift+M)"
+msgstr "Выключить микрофон (Ctrl+Shift+M)"
+
+msgid "Eingabeoptionen"
+msgstr "Параметры ввода"
+
+msgid "Ton an (Strg+Shift+D)"
+msgstr "Включить звук (Ctrl+Shift+D)"
+
+msgid "Ton aus (Strg+Shift+D)"
+msgstr "Выключить звук (Ctrl+Shift+D)"
+
+msgid "Ausgabeoptionen"
+msgstr "Параметры вывода"
+
+msgid "Einstellungen (Strg+,)"
+msgstr "Настройки (Ctrl+,)"
+
+msgid "Ausgabelautstärke"
+msgstr "Громкость вывода"
+
+msgid "Pegel"
+msgstr "Уровень"
+
+msgid "Spracheinstellungen"
+msgstr "Настройки голоса"
+
+msgid "Eigenen Status zeichnen"
+msgstr "Нарисовать свой статус"
+
+msgid "Konto wechseln"
+msgstr "Сменить аккаунт"
+
+msgid "Konten  ("
+msgstr "Аккаунты  ("
+
+msgid " von 2)"
+msgstr " из 2)"
+
+msgid "Zweitkonto"
+msgstr "Второй аккаунт"
+
+msgid "Hauptkonto"
+msgstr "Основной аккаунт"
+
+msgid "  ·  Mitglied seit "
+msgstr "  ·  В SUBNET с "
+
+msgid "Gesperrt, bis Fiber wieder läuft"
+msgstr "Закрыт, пока не вернётся Fiber"
+
+msgid "Keine Beschreibung"
+msgstr "Нет описания"
+
+msgid "Konten verwalten"
+msgstr "Управлять аккаунтами"
+
+msgid "Du bekommst keine Töne und keine Hinweise"
+msgstr "Звуки и уведомления не приходят"
+
+msgid "Du wirst für andere als offline angezeigt"
+msgstr "Другие видят тебя не в сети"
+
+msgid "Dein selbst gezeichneter Status"
+msgstr "Статус, который рисуешь ты"
+
+msgid "Benutzernamen kopieren"
+msgstr "Копировать имя пользователя"
+
+msgid "6 Ziffern"
+msgstr "6 цифр"
+
+msgid "Legendär"
+msgstr "Легендарный"
+
+msgid "Episch"
+msgstr "Эпический"
+
+msgid "Mythisch"
+msgstr "Мифический"
+
+msgid "Erleuchtet"
+msgstr "Просветлённый"
+
+msgid "Kosmisch"
+msgstr "Космический"
+
+msgid "Besonders"
+msgstr "Особый"
+
+msgid "Visionär"
+msgstr "Провидец"
+
+msgid "Selten"
+msgstr "Редкий"
+
+msgid "0,00 €"
+msgstr "0,00 €"
+
+msgid "2,99 €"
+msgstr "2,99 €"
+
+msgid "29,90 €"
+msgstr "29,90 €"
+
+msgid "295,95 €"
+msgstr "295,95 €"
+
+msgid "3,49 €"
+msgstr "3,49 €"
+
+msgid "7,99 €"
+msgstr "7,99 €"
+
+msgid "79,90 €"
+msgstr "79,90 €"
+
+msgctxt "language"
+msgid "Sprache"
+msgstr "Язык"
+
+msgctxt "history"
+msgid "Verlauf"
+msgstr "История"
+
+msgctxt "song"
+msgid " von "
+msgstr " – "
+
+msgid "1-on-1-Raum"
+msgstr "Комната на двоих"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Синхронизация …"
+
+msgid "Chats in deinem Konto"
+msgstr "Чаты в твоём аккаунте"
+
+msgid "Ältere Chats öffnen"
+msgstr "Открыть старые чаты"
+
+msgid "Deine Chats kommen mit"
+msgstr "Твои чаты идут с тобой"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Часть чатов ещё закрыта прежним паролем. Введи его, и они тоже вернутся."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "Теперь чаты принадлежат твоему аккаунту и после входа есть на каждом ПК. Они шифруются здесь, а ключ закрывает твой пароль. Введи его для этого один раз."
+
+msgid "Früheres Passwort"
+msgstr "Прежний пароль"
+
+msgid "Chats mitnehmen"
+msgstr "Забрать чаты с собой"
+
+msgid "Passwort eingeben"
+msgstr "Ввести пароль"
+
+msgid "Spoiler aufheben"
+msgstr "Убрать спойлер"
+
+msgid "Als Spoiler verdecken"
+msgstr "Скрыть как спойлер"
+
+msgid "Online"
+msgstr "В сети"
+
+msgid "Offline"
+msgstr "Не в сети"
+
+msgid "Server"
+msgstr "Сервер"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Start"
+msgstr "Запуск"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Region"
+msgstr "Регион"
+
+msgid "Moderation"
+msgstr "Модерация"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Niederländisch"
+msgstr "Нидерландский"
+
+msgid "Hört {} zu"
+msgstr "Слушает {}"
+
+msgid "läuft seit {}"
+msgstr "уже {}"
+
+msgid "App"
+msgstr "Приложение"
+
+msgid "Team"
+msgstr "Команда"
+
+msgid "Auto"
+msgstr "Авто"
