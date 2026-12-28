@@ -1,3 +1,4 @@
+import { HistoryDialog } from "settings.slint";
 import { ShardPanel } from "shards.slint";
 import { BadgeTip, BadgeOverview } from "badgerow.slint";
 import { ProfileView } from "profileview.slint";
@@ -221,6 +222,7 @@ export component AppWindow inherits Window {
             if e.text == Key.F11 { Ui.toggle-fullscreen(); return accept; }
             if e.text == Key.Escape && Ui.film-open { Ui.film-sound(false); Ui.film-open = false; return accept; }
             if e.text == Key.Escape && Ui.tour-step > 0 { Ui.tour-step = 0; return accept; }
+            if e.text == Key.Escape && Ui.hist-ask { Ui.hist-later(); return accept; }
             if e.text == Key.Escape && Ui.overlay == "settings" && Ui.account-dialog != "" { Ui.account-dialog = ""; return accept; }
             if e.text == Key.Escape && Ui.ctx-kind != "" { Ui.ctx-kind = ""; return accept; }
             if e.text == Key.Escape && Ui.dm-menu-open { Ui.dm-menu-open = false; return accept; }
@@ -409,6 +411,7 @@ export component AppWindow inherits Window {
         if signed-in && Ui.notices.length == 0 && Ui.scratch-amount == "" && Ui.gift-name != "": GiftShow { y: 36px; height: parent.height - 36px; }
 
         if signed-in && Ui.tour-step > 0: TourShow { y: 36px; height: parent.height - 36px; }
+        if signed-in && Ui.hist-ask && !intro && !compact: HistoryDialog { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.film-open && !intro && !compact: FilmShow { y: 36px; height: parent.height - 36px; }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller

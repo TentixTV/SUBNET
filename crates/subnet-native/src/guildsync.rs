@@ -36,6 +36,8 @@ thread_local! {
     pub static NET_MODE: RefCell<String> = RefCell::new("verified".into());
     /// pictures of people who are not friends: account -> (version, file)
     static FACES: RefCell<HashMap<String, (i64, String)>> = RefCell::new(HashMap::new());
+    /// servers this account was in before it came to this PC: all their messages are fetched, not just the last ones
+    pub static FULL: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
     /// keys already handed to (guild, account) in this run
     static GIVEN: RefCell<HashSet<(String, String)>> = RefCell::new(HashSet::new());
 }
@@ -96,6 +98,7 @@ pub fn poll(ui: &AppWindow) {
         s.1.clone()
     });
     let given = GIVEN.with(|g| g.borrow().clone());
+    let full: HashSet<String> = FULL.with(|f| f.borrow().clone());
     let faces: HashMap<String, i64> = FACES.with(|f| f.borrow().iter().map(|(k, v)| (k.clone(), v.0)).collect());
     BUSY.with(|b| b.set(true));
     let w = ui.as_weak();
@@ -163,7 +166,8 @@ pub fn poll(ui: &AppWindow) {
                     let _ = ng::act(&token, &snap.id, json!({ "action": "has-key" }));
                 }
                 if snap.seq > st.seq {
-                    if let (Ok(list), Some(k)) = (ng::msgs(&token, &snap.id, st.seq), key) {
+                    let from = if st.seq == 0 && full.contains(&snap.id) { 1 } else { st.seq };
+                    if let (Ok(list), Some(k)) = (ng::msgs(&token, &snap.id, from), key) {
                         let top = list.last().map(|e| e.seq).unwrap_or(snap.seq);
                         let mut opened = Vec::new();
                         for e in &list {

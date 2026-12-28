@@ -1,9 +1,10 @@
 //! Direct messages between PCs. Every message is locked on your PC with a key
 //! only you and the other person have; the SUBNET server only passes the
-//! sealed box along and forgets it once it is picked up.
+//! sealed box along and forgets it once it is picked up. (What stays with the
+//! account is in `history`.)
 
 use crate::lang::tr;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -24,6 +25,38 @@ static KEYS: Mutex<Option<HashMap<String, [u8; 32]>>> = Mutex::new(None);
 fn key_file(dir: &Path, me: &str) -> PathBuf {
     dir.join("net").join(format!("{me}.e2e"))
 }
+
+/// Keys this PC had before it took over the one of the account, one after the other.
+fn old_file(dir: &Path, me: &str) -> PathBuf {
+    dir.join("net").join(format!("{me}.e2e-old"))
+}
+
+/// The secret key on this PC as hex, empty if there is none yet.
+pub fn stored(dir: &Path, me: &str) -> String {
+    fs::read(key_file(dir, me)).ok().filter(|b| b.len() == 32).map(|b| hex(&b)).unwrap_or_default()
+}
+
+/// Takes the key the account has on its other PCs. The one from here still opens what was locked for it.
+pub fn adopt(dir: &Path, me: &str, key: &str) {
+    let Some(new) = unhex(key) else { return };
+    if let Ok(b) = fs::read(key_file(dir, me)) {
+        let mut all = fs::read(old_file(dir, me)).unwrap_or_default();
+        all.extend(b);
+        if fs::write(old_file(dir, me), all).is_err() {
+            return;
+        }
+    }
+    let _ = fs::create_dir_all(dir.join("net"));
+    let _ = fs::write(key_file(dir, me), new);
+    if let Ok(mut b) = SHUT.lock() {
+        b.clear();
+    }
+}
+
+/// Boxes in the mail this PC cannot open; they stay for the PC that can.
+static SHUT: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// Mail that is already in the chats here, in case confirming it did not work.
+static DONE: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
 /// Your own secret key. Made the first time and kept on this PC.
 pub fn secret(dir: &Path, me: &str) -> StaticSecret {
@@ -100,12 +133,17 @@ fn open(mine: &StaticSecret, theirs: [u8; 32], sealed: &str) -> Option<Vec<u8>> 
 /// One thing that happened in a chat: a new message, an edit, a delete or a reaction.
 #[derive(Clone, Debug)]
 pub struct Event {
+    /// Its number in the mail, to confirm it once it is stored.
+    pub id: String,
     pub from: String,
     pub body: Value,
 }
 
 /// Sends one event to a friend. Runs on a worker thread.
 pub fn send(dir: &Path, me: &str, token: &str, to: &str, body: Value) -> Result<(), NetError> {
+    if !crate::history::ready(dir, me) {
+        return Err(NetError::Offline);
+    }
     let mine = secret(dir, me);
     // a call locked with an old key would never ring, so it always asks for the current one
     let theirs = their_key(token, to, body["k"] == "call").ok_or(NetError::Said(0, tr("Dein Freund hat die neue Version von SUBNET noch nicht geöffnet. Die Nachricht kommt an, sobald er online war.").into()))?;
@@ -113,28 +151,49 @@ pub fn send(dir: &Path, me: &str, token: &str, to: &str, body: Value) -> Result<
     net::call("POST", "/v1/mail", Some(token), Some(json!({ "to": to, "payload": payload }))).map(|_| ())
 }
 
-/// Picks up everything waiting on the server, opens it and confirms it.
+/// Picks up everything waiting on the server and opens it. It stays there until `ack`.
 pub fn fetch(dir: &Path, me: &str, token: &str) -> Result<Vec<Event>, NetError> {
-    let v = net::call("GET", "/v1/mail", Some(token), None)?;
-    let mine = secret(dir, me);
+    if !crate::history::ready(dir, me) {
+        return Ok(Vec::new());
+    }
+    let skip = SHUT.lock().map(|s| s.iter().rev().take(200).cloned().collect::<Vec<_>>().join(",")).unwrap_or_default();
+    let v = net::call_within(30, "GET", &format!("/v1/mail?skip={skip}"), Some(token), None)?;
+    let mut mine = vec![secret(dir, me)];
+    mine.extend(fs::read(old_file(dir, me)).unwrap_or_default().chunks_exact(32).filter_map(|c| <[u8; 32]>::try_from(c).ok()).map(StaticSecret::from));
     let mut out = Vec::new();
     let mut done = Vec::new();
     for m in v["mail"].as_array().cloned().unwrap_or_default() {
         let (Some(id), Some(from), Some(payload)) = (m["id"].as_str(), m["from"].as_str(), m["payload"].as_str()) else { continue };
-        done.push(id.to_string());
-        let mut plain = their_key(token, from, false).and_then(|k| open(&mine, k, payload));
-        if plain.is_none() {
-            // they may have a new key since we last asked
-            plain = their_key(token, from, true).and_then(|k| open(&mine, k, payload));
+        if DONE.lock().is_ok_and(|d| d.as_ref().is_some_and(|d| d.contains(id))) {
+            done.push(id.to_string());
+            continue;
         }
-        if let Some(body) = plain.and_then(|p| serde_json::from_slice::<Value>(&p).ok()) {
-            out.push(Event { from: from.to_string(), body });
+        let try_open = |k: Option<[u8; 32]>| k.and_then(|k| mine.iter().find_map(|s| open(s, k, payload)));
+        // the key they had when they wrote it, then the one we know, then the one of today
+        let plain = try_open(m["key"].as_str().and_then(unhex)).or_else(|| try_open(their_key(token, from, false))).or_else(|| try_open(their_key(token, from, true)));
+        match plain {
+            Some(p) => out.push(Event { id: id.to_string(), from: from.to_string(), body: serde_json::from_slice(&p).unwrap_or_default() }),
+            // after two weeks nobody will open it any more
+            None if m["at"].as_u64().unwrap_or(0) + 14 * 86_400 < subnet_core::account::now_secs() => done.push(id.to_string()),
+            None => {
+                if let Ok(mut s) = SHUT.lock() {
+                    s.push(id.to_string());
+                }
+            }
         }
     }
     if !done.is_empty() {
-        let _ = net::call("POST", "/v1/mail/ack", Some(token), Some(json!({ "ids": done })));
+        ack(token, done);
     }
     Ok(out)
+}
+
+/// Confirms mail that is stored here, so the server forgets it.
+pub fn ack(token: &str, ids: Vec<String>) {
+    if let Ok(mut d) = DONE.lock() {
+        d.get_or_insert_with(HashSet::new).extend(ids.iter().cloned());
+    }
+    let _ = net::call("POST", "/v1/mail/ack", Some(token), Some(json!({ "ids": ids })));
 }
 
 #[cfg(test)]

@@ -18,6 +18,8 @@ use slint::{
 use crate::AppWindow;
 
 thread_local! {
+    /// The picture the next paste gets, so tests leave the clipboard alone.
+    pub static PASTE: std::cell::Cell<Option<Vec<u8>>> = const { std::cell::Cell::new(None) };
     /// Milliseconds between frames, and the time of the last one.
     static FRAMES: RefCell<(Vec<f32>, Option<std::time::Instant>)> = const { RefCell::new((Vec::new(), None)) };
 }
@@ -165,6 +167,11 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
             "dev" => {
                 ui.global::<crate::Ui>().invoke_dev_action(arg.into());
                 wait = 600;
+            }
+            "hist" => ui.global::<crate::Ui>().set_hist_ask(true),
+            "paste" => {
+                PASTE.set(std::fs::read(arg).ok());
+                ui.global::<crate::Ui>().invoke_paste_pic();
             }
             "w" => wait = arg.parse().unwrap_or(500),
             "s" => {

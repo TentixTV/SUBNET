@@ -20,18 +20,18 @@ pub enum NetError {
     Offline,
 }
 
-fn agent() -> ureq::Agent {
-    patient(8)
-}
-
 /// Pictures may take a while on a slow line.
 fn patient(secs: u64) -> ureq::Agent {
     ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(secs))).http_status_as_error(false).build().into()
 }
 
 pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Value, NetError> {
+    call_within(8, method, path, token, body)
+}
+
+pub(crate) fn call_within(secs: u64, method: &str, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Value, NetError> {
     let url = format!("{}{}", base(), path);
-    let a = agent();
+    let a = patient(secs);
     let auth = token.map(|t| format!("Bearer {t}"));
     let res = match (method, body) {
         ("GET", _) => {
@@ -48,7 +48,8 @@ pub(crate) fn call(method: &str, path: &str, token: Option<&str>, body: Option<V
     let mut res = res.map_err(|_| NetError::Offline)?;
     let status = res.status().as_u16();
     let text = res.body_mut().read_to_string().map_err(|_| NetError::Offline)?;
-    let v: Value = serde_json::from_str(&text).map_err(|_| NetError::Offline)?;
+    // an older server answers a path it does not know with an empty 404
+    let v: Value = serde_json::from_str(&text).or_else(|e| if status == 404 { Ok(json!({})) } else { Err(e) }).map_err(|_| NetError::Offline)?;
     if status >= 400 {
         return Err(NetError::Said(status, v["error"].as_str().unwrap_or(tr("Das hat nicht geklappt.")).to_string()));
     }
@@ -385,8 +386,8 @@ pub fn change_username(token: &str, username: &str, password: &str) -> Result<St
     Ok(v["username"].as_str().unwrap_or_default().to_string())
 }
 
-pub fn change_password(token: &str, old: &str, new: &str) -> Result<(), NetError> {
-    call("POST", "/v1/me/password", Some(token), Some(json!({ "old": old, "new": new }))).map(|_| ())
+pub fn change_password(token: &str, old: &str, new: &str, wraps: Value) -> Result<(), NetError> {
+    call("POST", "/v1/me/password", Some(token), Some(json!({ "old": old, "new": new, "wraps": wraps }))).map(|_| ())
 }
 
 pub fn set_contact(token: &str, email: &str, phone: &str) -> Result<(), NetError> {

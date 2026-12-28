@@ -6,6 +6,7 @@
 pub mod account;
 pub mod groups;
 pub mod guild;
+pub mod history;
 pub mod multi;
 pub mod media;
 pub mod session;

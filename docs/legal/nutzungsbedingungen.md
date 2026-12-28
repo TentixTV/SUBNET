@@ -2,7 +2,7 @@
 
 # Allgemeine Nutzungsbedingungen für SUBNET
 
-Stand: 14.12.2026
+Stand: 28.12.2026
 
 Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon: [Telefon]
 (im Folgenden „wir“ oder „uns“)
@@ -32,13 +32,13 @@ Anbieter: [Name des Betreibers], [Anschrift], E-Mail: [E-Mail-Adresse], Telefon:
 
 2.2 Für dein Konto, deine Freundschaften und die Zustellung von Nachrichten betreiben wir den SUBNET-Server. Dort liegen dein Konto (Benutzername, Anzeigename, Passwort als Hash, freiwillig E-Mail und Telefonnummer), dein öffentliches Profil und deine Freundesliste.
 
-2.3 Direktnachrichten werden auf deinem Gerät Ende-zu-Ende verschlüsselt. Der SUBNET-Server reicht sie nur weiter, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und kann sie nicht lesen.
+2.3 Direktnachrichten werden auf deinem Gerät Ende-zu-Ende verschlüsselt. Der SUBNET-Server reicht sie nur weiter, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und kann sie nicht lesen. Damit deine Chats zu deinem Konto gehören, liegt dort außerdem eine Kopie, die auf deinem Gerät verschlüsselt wird. Der Schlüssel dazu ist mit deinem Passwort verschlossen. Ohne dein Passwort und ohne ein Gerät, auf dem du angemeldet warst, lässt sich diese Kopie nicht öffnen.
 
 2.4 Sprach- und Videoanrufe laufen verschlüsselt über einen Anrufraum auf dem SUBNET-Server, der Ton und Bild nur zwischen den Beteiligten weiterleitet. Anrufe werden nicht aufgezeichnet oder gespeichert.
 
 2.5 SUBNET prüft über den SUBNET-Server, ob es eine neue Version gibt, und lädt Updates von dort. Details stehen in der Datenschutzerklärung.
 
-2.6 Was nur auf deinem PC liegt, haben wir nicht als Kopie. Wenn du den Datenordner löschst, deinen PC neu aufsetzt oder die Daten verloren gehen, können wir sie nicht wiederherstellen. Bitte sichere deine Daten selbst, wenn sie dir wichtig sind.
+2.6 Was nur auf deinem PC liegt, zum Beispiel deine Einstellungen oder Chats, die noch nicht zu deinem Konto übertragen sind, haben wir nicht als Kopie. Vergisst du dein Passwort und hast keinen PC mehr, auf dem du angemeldet warst, können wir auch die verschlüsselte Kopie deiner Chats nicht öffnen. Wenn du den Datenordner löschst, deinen PC neu aufsetzt oder die Daten verloren gehen, können wir sie nicht wiederherstellen. Bitte sichere deine Daten selbst, wenn sie dir wichtig sind.
 
 ## 3. Mindestalter
 

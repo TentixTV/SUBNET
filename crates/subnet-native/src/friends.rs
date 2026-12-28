@@ -241,7 +241,7 @@ pub fn item(app: &App, f: &Friend, d: &UserData, server_members: &[String]) -> F
         .find(|m| m.channel_id == f.id)
         .map(|m| {
             let (kind, text) = crate::view::call_note(&m.content, m.author_id != f.id);
-            if kind.is_empty() { m.content.chars().take(60).collect::<String>() } else { text }
+            if m.content.starts_with("pic:") { crate::lang::tr("Bild").to_string() } else if kind.is_empty() { m.content.chars().take(60).collect::<String>() } else { text }
         })
         .unwrap_or_default()
         .into();

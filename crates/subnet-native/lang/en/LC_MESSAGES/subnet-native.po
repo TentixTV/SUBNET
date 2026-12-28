@@ -4533,8 +4533,8 @@ msgstr "Connect"
 msgid "Wo deine Daten liegen"
 msgstr "Where your data lives"
 
-msgid "Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."
-msgstr "Your account, servers and messages are on this PC. What goes through the SUBNET servers is end-to-end encrypted: they only pass it on and can't read it."
+msgid "Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."
+msgstr "On this PC, and your chats also encrypted on the SUBNET server, so they are there on any PC after you sign in. The key to them is locked with your password."
 
 msgid "Konto entfernen"
 msgstr "Remove account"
@@ -4839,8 +4839,8 @@ msgstr "SUBNET is proprietary software. All rights belong to TentixTV."
 msgid "Deine Daten"
 msgstr "Your data"
 
-msgid "Liegen verschlüsselt "
-msgstr "Stored encrypted "
+msgid "Liegen "
+msgstr "Stored "
 
 msgid "auf diesem Mac"
 msgstr "on this Mac"
@@ -5630,3 +5630,36 @@ msgstr " by "
 
 msgid "1-on-1-Raum"
 msgstr "1-on-1 room"
+
+msgid "Wird gerade abgeglichen …"
+msgstr "Syncing …"
+
+msgid "Chats in deinem Konto"
+msgstr "Chats in your account"
+
+msgid "Ältere Chats öffnen"
+msgstr "Open older chats"
+
+msgid "Deine Chats kommen mit"
+msgstr "Your chats come along"
+
+msgid "Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da."
+msgstr "Some of your chats are still locked with an earlier password. Enter it to get them back too."
+
+msgid "Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein."
+msgstr "From now on your chats belong to your account and are there on any PC after you sign in. They are encrypted here, and your password locks the key. Enter it once for that."
+
+msgid "Früheres Passwort"
+msgstr "Earlier password"
+
+msgid "Chats mitnehmen"
+msgstr "Take my chats along"
+
+msgid "Passwort eingeben"
+msgstr "Enter password"
+
+msgid "Spoiler aufheben"
+msgstr "Remove spoiler"
+
+msgid "Als Spoiler verdecken"
+msgstr "Hide as spoiler"

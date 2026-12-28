@@ -1,4 +1,4 @@
-import { GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, OpenCode, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
+import { Attach, GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, OpenCode, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -230,6 +230,15 @@ export global Ui {
     callback tf-all() -> string;
     callback tf-confirm(string);
     callback tf-off(string, string);
+    // ---- the chats of the account
+    in-out property <bool> hist-ask;
+    in-out property <bool> hist-old;      // asks for an older password
+    in-out property <bool> hist-locked;
+    in-out property <bool> hist-busy;
+    in-out property <string> hist-error;
+    in-out property <string> hist-text: @tr("Wird gerade abgeglichen …");
+    callback hist-answer(string);
+    callback hist-later();
     in-out property <int> admin-mins; // beats admin-days
     callback admin-look(string); // loads the current picture and banner of an account
     in-out property <bool> ag-bound;
@@ -546,6 +555,11 @@ export global Ui {
     callback send(string);
     // Strg+V with a picture on the clipboard: true when it was taken as a picture
     callback paste-pic() -> bool;
+    // pictures waiting in the message box, and the chat they are for
+    in-out property <[Attach]> atts;
+    in-out property <string> att-peer;
+    callback att-do(int, string, string);
+    callback att-send();
     // Strg+V on the profile page: the picture becomes the profile picture or banner
     callback paste-draft(string) -> bool;
     callback edit-message(string, string);

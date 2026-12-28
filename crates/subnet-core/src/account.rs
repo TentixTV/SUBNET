@@ -277,6 +277,13 @@ impl AccountStore {
     }
 }
 
+/// A key made from a password, to lock something with it.
+pub fn derive_key(password: &str, salt: &[u8]) -> Option<[u8; 32]> {
+    let mut key = [0u8; 32];
+    Argon2::default().hash_password_into(password.as_bytes(), salt, &mut key).ok()?;
+    Some(key)
+}
+
 fn hash(password: &str) -> Result<String, AccountError> {
     let salt = SaltString::generate(&mut OsRng);
     Argon2::default()

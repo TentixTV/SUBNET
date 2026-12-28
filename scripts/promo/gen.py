@@ -169,7 +169,7 @@ def info(name, seed, title, sub, css, body, mood, orb):
          + f'<div class="wrap"><div class="top"><div><div class="brand"><i></i>SUBNET</div><h2 style="margin-top:18px">{title}</h2><p class="sub">{sub}</p></div></div>{body}</div>',
          ((900, -180), (1100, 520), (-120, 560)), css=css + ".orbit{z-index:1!important}")
 
-info("schutz", 9, "So bleibt dein Chat bei dir", "Deine Nachrichten werden auf deinem PC verschlüsselt und erst beim Empfänger wieder lesbar.", """
+info("schutz", 9, "So bleibt dein Chat bei dir", "Deine Nachrichten werden auf deinem PC verschlüsselt und erst beim Empfänger wieder lesbar. Sie gehören zu deinem Konto.", """
 .row{flex:1;display:grid;grid-template-columns:1fr 320px 1fr;align-items:center}
 .pc{padding:34px}.pc h3{font-size:28px;font-weight:800;margin-bottom:6px}.who{font-size:16px;color:#b9acdb;margin-bottom:22px}
 .it{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.07);margin-top:10px;font-size:19px;font-weight:600}
@@ -180,15 +180,15 @@ info("schutz", 9, "So bleibt dein Chat bei dir", "Deine Nachrichten werden auf d
 .row>.card:first-child{transform:perspective(1400px) rotateY(12deg)}.row>.card:last-child{transform:perspective(1400px) rotateY(-12deg)}.foot{margin-top:30px;font-size:18px;color:#c9bde8}""",
      '<div class="row"><div class="card pc"><h3>Dein PC</h3><div class="who">hier wird verschlüsselt</div>'
      + "".join(f'<div class="it"><i></i>{t}</div>' for t in ("Dein privater Schlüssel", "Dein Chatverlauf", "Deine Einstellungen", "Rauschfilter und Link-Schutz"))
-     + f'</div><div class="mid"><div class="srv">{LOCK}</div><div>SUBNET-Server<small>kennt dein Konto, deine Freunde und dein Profil, aber nicht, was du schreibst</small></div><div class="line"></div></div>'
+     + f'</div><div class="mid"><div class="srv">{LOCK}</div><div>SUBNET-Server<small>kennt dein Konto, deine Freunde und dein Profil, und bewahrt deine Chats auf, kann sie aber nicht lesen</small></div><div class="line"></div></div>'
      '<div class="card pc"><h3>PC deiner Freunde</h3><div class="who">hier wird wieder lesbar</div>'
      + "".join(f'<div class="it"><i></i>{t}</div>' for t in ("Ihr privater Schlüssel", "Ihr Chatverlauf", "Ihre Einstellungen", "Rauschfilter und Link-Schutz"))
      + '</div></div><div class="foot">X25519 und ChaCha20-Poly1305 für Nachrichten, Argon2id für Passwörter, Ed25519 für Updates, Codes und Abzeichen</div>', "wow", (800, 600, 700, 120, -4))
 
 NUM = [("51", "Abzeichen", "Team, Alter, Fiber, Uplinks und Bug Hunter"), ("12", "Pippa-Sticker", "alle bewegt, alle kostenlos"), ("500+", "Emojis", "mit deutscher Suche, dazu eigene"),
        ("12", "Farbthemen", "sechs dunkle und sechs helle"), ("16", "Rechte", "in fünf Gruppen, jedes erklärt"), ("5", "Status", "einer davon selbst gezeichnet"),
-       ("33", "Versionen", "seit dem Start am 9.12.2026"), ("40k", "Zeilen Code", "fast alles in Rust und Slint")]
-info("zahlen", 10, "SUBNET in Zahlen", "Stand v0.4.007, mitten in der Alpha.", """
+       ("52", "Versionen", "seit dem Start am 9.12.2026"), ("50k", "Zeilen Code", "fast alles in Rust und Slint")]
+info("zahlen", 10, "SUBNET in Zahlen", "Stand v0.4.046, mitten in der Alpha.", """
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;flex:1}.card{padding:28px 30px 26px;display:flex;flex-direction:column;justify-content:space-between}
 .n{font-size:72px;font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(135deg,#fff 0%,#e3c8ff 60%,#ff9fdc 100%);-webkit-background-clip:text;color:transparent}
 .l{font-size:21px;font-weight:700}.d{font-size:16px;color:#c3b6e4;margin-top:6px;line-height:1.4}.card:nth-child(odd){transform:rotate(-1.4deg) translateY(6px)}.card:nth-child(even){transform:rotate(1.2deg) translateY(-6px)}

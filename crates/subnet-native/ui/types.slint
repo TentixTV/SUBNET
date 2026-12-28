@@ -72,9 +72,13 @@ export struct MessageItem {
     // a picture sent in a direct message
     has-pic: bool,
     pic: image,
+    pic-spoiler: bool,
+    pic-name: string,
     cemoji: image,
     pinned: bool,
 }
+// a picture waiting in the message box
+export struct Attach { name: string, spoiler: bool, pic: image }
 export struct EmojiItem { e: string, name: string }
 export struct EmojiCat { id: string, label: string, icon: string, items: [EmojiItem], top: float }
 export struct GifItem { url: string, preview: string, frames: [image], ms: int, fav: bool }

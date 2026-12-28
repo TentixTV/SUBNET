@@ -31,6 +31,7 @@ mod crystal;
 mod film;
 mod net;
 mod mail;
+mod history;
 mod teamcodes;
 use crate::lang::tr;
 use subnet_core::groups;
@@ -184,6 +185,7 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
     if remember { let _ = app.session.set(&acc.id); } else { app.session.clear(); }
     app.me = Some(acc);
     app.load_read();
+    if let Some(me) = &app.me { load_unsent(&app.dir, &me.id); }
     ui.set_auth_error("".into());
     ui.global::<Ui>().set_view("home".into());
     refresh(ui, app);
@@ -195,7 +197,9 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
 
 /// Changes to another account on this PC without typing anything again.
 fn switch_to(ui: &AppWindow, app: &mut App, acc: Account) {
+    ui.global::<Ui>().set_hist_ask(false);
     if let Some(me) = &app.me {
+        history::start(ui, &app.dir, &me.id);
         live::leave(&app.dir, &me.id);
     }
     if CALL.with(|c| c.borrow().is_some()) {
@@ -1322,10 +1326,10 @@ fn faces(app: &App, me: &Account, data: &UserData, mut list: Vec<MessageItem>) -
             }
             want_code(app, code);
         }
-        if let Some(name) = m.raw.strip_prefix("pic:").filter(|n| media_name(n)) {
-            if let Some(i) = app.image(&Some(name.to_string())) {
-                (m.has_pic, m.pic) = (true, i);
-            }
+        if let Some((file, spoiler, name)) = subnet_core::history::picture_parts(&m.raw) {
+            // the picture itself may still be on its way to this PC
+            m.pic = app.image(&Some(file.to_string())).unwrap_or_default();
+            (m.has_pic, m.pic_spoiler, m.pic_name) = (true, spoiler, name.into());
         }
         let id = m.author_id.to_string();
         let img = seen
@@ -2466,7 +2470,12 @@ thread_local! {
     /// Whose key was handed to the server in this run.
     static KEY_SENT: RefCell<String> = const { RefCell::new(String::new()) };
     /// Chat events that could not go out yet; tried again on the next round.
-    static OUTBOX: RefCell<Vec<(String, serde_json::Value)>> = const { RefCell::new(Vec::new()) };
+    /// Account, recipient and event; also kept in a file per account, so nothing unsent is lost.
+    static OUTBOX: RefCell<Vec<(String, String, serde_json::Value)>> = const { RefCell::new(Vec::new()) };
+    /// After a refusal the server gets a minute of rest.
+    static OUTBOX_REST: RefCell<Option<std::time::Instant>> = const { RefCell::new(None) };
+    /// Whose friends the server told us in this run: before that, mail from them would look like mail from strangers.
+    static FRIENDS_OF: RefCell<String> = const { RefCell::new(String::new()) };
     static MAIL_BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -2608,11 +2617,6 @@ fn after_click(f: impl FnOnce() + 'static) {
 /// How big a picture in a message may be.
 const PIC_MAX: usize = 650_000;
 
-/// A file name the media folder gave out, so a message cannot point anywhere else.
-fn media_name(n: &str) -> bool {
-    !n.is_empty() && n.len() <= 80 && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_') && !n.starts_with('.')
-}
-
 /// Makes a picture small enough to send: a JPEG of at most PIC_MAX bytes.
 fn shrink_picture(img: image::DynamicImage) -> Vec<u8> {
     let (mut side, mut q) = (1600u32, 86u8);
@@ -2630,6 +2634,9 @@ fn shrink_picture(img: image::DynamicImage) -> Vec<u8> {
 
 /// The picture on the clipboard, ready to send: a screenshot, a copied picture or a copied picture file.
 fn clipboard_picture() -> Option<Vec<u8>> {
+    if let Some(b) = devshot::PASTE.take() {
+        return Some(b);
+    }
     let mut c = arboard::Clipboard::new().ok()?;
     // Word and Excel put a picture of the text next to the text: then the text is meant
     if c.get_text().is_ok_and(|t| !t.trim().is_empty()) {
@@ -2649,24 +2656,93 @@ fn clipboard_picture() -> Option<Vec<u8>> {
     image::load_from_memory(&b).ok().map(shrink_picture)
 }
 
-/// Sends a picture into the open direct message.
-fn send_picture(ui: &AppWindow, app: &mut App, bytes: Vec<u8>) {
+/// A picture waiting in the message box: file, name, spoiler.
+type Waiting = (String, String, bool);
+
+thread_local! {
+    /// Pictures that go out with the next message, and the chat they belong to.
+    static ATTACHED: RefCell<(String, Vec<Waiting>)> = const { RefCell::new((String::new(), Vec::new())) };
+}
+
+/// As many pictures as one message box holds.
+const ATTACH_MAX: usize = 10;
+
+fn show_attached(ui: &AppWindow, app: &App) {
     let g = ui.global::<Ui>();
+    ATTACHED.with(|a| {
+        let a = a.borrow();
+        g.set_att_peer(a.0.clone().into());
+        g.set_atts(model(a.1.iter().map(|(file, name, spoiler)| Attach { name: name.into(), spoiler: *spoiler, pic: app.image(&Some(file.clone())).unwrap_or_default() }).collect()));
+    });
+}
+
+/// Puts a picture into the message box of the open direct message. It only goes out with Enter.
+fn attach_picture(ui: &AppWindow, app: &App, bytes: Vec<u8>) {
+    let g = ui.global::<Ui>();
+    if ATTACHED.with(|a| a.borrow().0 == app.dm && a.borrow().1.len() >= ATTACH_MAX) {
+        g.set_toast(tr("Mehr als zehn Bilder auf einmal gehen nicht.").into());
+        return;
+    }
+    match app.media.save(&bytes) {
+        Ok(file) => ATTACHED.with(|a| {
+            let mut a = a.borrow_mut();
+            if a.0 != app.dm {
+                for (old, ..) in a.1.drain(..) {
+                    let _ = fs::remove_file(app.media.dir().join(old));
+                }
+                a.0 = app.dm.clone();
+            }
+            let name = format!("image.{}", file.rsplit('.').next().unwrap_or("jpg"));
+            a.1.push((file, name, false));
+        }),
+        Err(e) => g.set_toast(media_error(e.code()).into()),
+    }
+    show_attached(ui, app);
+}
+
+/// Sends a picture into the open direct message.
+fn send_picture(ui: &AppWindow, app: &mut App, (file, name, spoiler): Waiting) {
     let peer = app.dm.clone();
-    let name = match app.media.save(&bytes) {
-        Ok(n) => n,
-        Err(e) => {
-            g.set_toast(media_error(e.code()).into());
-            return;
-        }
+    let Ok(bytes) = fs::read(app.media.dir().join(&file)) else {
+        ui.global::<Ui>().set_toast(tr("Das hat nicht geklappt. Versuch es noch einmal.").into());
+        return;
     };
-    let content = format!("pic:{name}");
+    let content = subnet_core::history::picture_text(&file, spoiler, &name);
     if let Ok(Some(m)) = app.update(|d, me_id| Ok(social::push_dm(d, &peer, me_id, &content))) {
         let img = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &bytes);
-        send_event(ui, app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at, "img": img }));
+        send_event(ui, app, &peer, serde_json::json!({ "k": "msg", "id": m.id, "t": m.content, "ts": m.created_at, "img": img, "sp": spoiler, "n": name }));
     }
-    refresh(ui, app);
-    bump_scroll(ui);
+}
+
+fn outbox_file(dir: &std::path::Path, me: &str) -> PathBuf {
+    dir.join("net").join(format!("{me}.outbox"))
+}
+
+/// Adds events that could not go out, and writes down what waits for this account.
+fn keep_unsent(dir: &std::path::Path, me: &str, more: Vec<(String, serde_json::Value)>) {
+    OUTBOX.with(|o| {
+        let mut o = o.borrow_mut();
+        o.extend(more.into_iter().map(|(to, body)| (me.to_string(), to, body)));
+        // a call is over by the next start
+        let mine: Vec<_> = o.iter().filter(|x| x.0 == me && !matches!(x.2["k"].as_str(), Some("call" | "call-end"))).map(|x| (&x.1, &x.2)).collect();
+        let path = outbox_file(dir, me);
+        if mine.is_empty() {
+            let _ = fs::remove_file(path);
+        } else {
+            let _ = fs::write(path, serde_json::to_vec(&mine).unwrap_or_default());
+        }
+    });
+}
+
+/// What could not go out the last time this account was here.
+fn load_unsent(dir: &std::path::Path, me: &str) {
+    let list: Vec<(String, serde_json::Value)> = fs::read(outbox_file(dir, me)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    OUTBOX.with(|o| {
+        let mut o = o.borrow_mut();
+        if !o.iter().any(|x| x.0 == me) {
+            o.extend(list.into_iter().map(|(to, body)| (me.to_string(), to, body)));
+        }
+    });
 }
 
 fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
@@ -2678,11 +2754,12 @@ fn send_event(ui: &AppWindow, app: &App, peer: &str, body: serde_json::Value) {
     let (dir, peer, w) = (app.dir.clone(), peer.to_string(), ui.as_weak());
     std::thread::spawn(move || {
         let r = mail::send(&dir, &me, &token, &peer, body.clone());
+        let (keep_dir, keep_me) = (dir, me);
         let _ = slint::invoke_from_event_loop(move || match r {
             Ok(()) => {}
-            Err(net::NetError::Offline) => OUTBOX.with(|o| o.borrow_mut().push((peer, body))),
+            Err(net::NetError::Offline) => keep_unsent(&keep_dir, &keep_me, vec![(peer, body)]),
             Err(net::NetError::Said(_, m)) => {
-                OUTBOX.with(|o| o.borrow_mut().push((peer, body)));
+                keep_unsent(&keep_dir, &keep_me, vec![(peer, body)]);
                 if let Some(ui) = w.upgrade() { ui.global::<Ui>().set_toast(m.into()); }
             }
         });
@@ -2966,20 +3043,28 @@ fn poll_mail(ui: &AppWindow) {
         (app.dir.clone(), me.id)
     };
     let Some(token) = net::token(&dir, &me) else { return };
-    let waiting: Vec<(String, serde_json::Value)> = OUTBOX.with(|o| std::mem::take(&mut *o.borrow_mut()));
+    if FRIENDS_OF.with(|f| *f.borrow() != me) {
+        return;
+    }
+    let rest = OUTBOX_REST.with(|r| r.borrow().is_some_and(|t| t.elapsed().as_secs() < 60));
+    let waiting: Vec<(String, serde_json::Value)> = OUTBOX.with(|o| if rest { Vec::new() } else { o.borrow_mut().extract_if(.., |x| x.0 == me).map(|x| (x.1, x.2)).collect() });
     MAIL_BUSY.with(|b| b.set(true));
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let mut still = Vec::new();
+        let (mut still, mut refused, tried) = (Vec::new(), false, !waiting.is_empty());
         for (to, body) in waiting {
-            if mail::send(&dir, &me, &token, &to, body.clone()).is_err() {
+            if let Err(e) = mail::send(&dir, &me, &token, &to, body.clone()) {
+                refused |= matches!(e, net::NetError::Said(..));
                 still.push((to, body));
             }
         }
         let got = mail::fetch(&dir, &me, &token).unwrap_or_default();
         let _ = slint::invoke_from_event_loop(move || {
             MAIL_BUSY.with(|b| b.set(false));
-            OUTBOX.with(|o| o.borrow_mut().extend(still));
+            if tried {
+                keep_unsent(&dir, &me, still);
+                OUTBOX_REST.with(|r| *r.borrow_mut() = refused.then(std::time::Instant::now));
+            }
             if got.is_empty() {
                 return;
             }
@@ -2994,7 +3079,7 @@ fn poll_mail(ui: &AppWindow) {
                 .map(|mut e| {
                     if e.body["k"] == "msg" {
                         if let Some(name) = e.body["img"].as_str().and_then(|b| base64::Engine::decode(&base64::engine::general_purpose::STANDARD, b).ok()).filter(|b| b.len() <= PIC_MAX).and_then(|b| app.media.save(&b).ok()) {
-                            e.body["t"] = serde_json::json!(format!("pic:{name}"));
+                            e.body["t"] = serde_json::json!(subnet_core::history::picture_text(&name, e.body["sp"] == true, e.body["n"].as_str().unwrap_or_default()));
                         }
                     }
                     e
@@ -3017,7 +3102,8 @@ fn poll_mail(ui: &AppWindow) {
                     guildsync::soon();
                 }
             }
-            let _ = app.update(|d, _| {
+            let ids: Vec<String> = got.iter().map(|e| e.id.clone()).collect();
+            let stored = app.update(|d, _| {
                 for e in &got {
                     // only friends can write; everything else is dropped
                     if !d.friends.iter().any(|f| f.id == e.from && f.is_friend()) {
@@ -3065,6 +3151,10 @@ fn poll_mail(ui: &AppWindow) {
                 d.dms.sort_by_key(|m| m.created_at);
                 Ok(())
             });
+            // the server forgets a message only once it is safe here
+            if stored.is_ok() {
+                std::thread::spawn(move || mail::ack(&token, ids));
+            }
             if !fresh_from.is_empty() {
                 let g = ui.global::<Ui>();
                 let open = g.get_view() == "dm" && fresh_from.iter().all(|f| *f == app.dm) && g.get_overlay().is_empty();
@@ -3095,7 +3185,7 @@ fn sync_friends(ui: &AppWindow) {
     let Some(token) = net::token(&dir, &me) else { return };
     sync_me(ui, &me, &token);
     let dot = APP.with(|a| a.borrow().as_ref().and_then(|a| a.borrow().data().map(|d| view::presence_code(view::presence_kind(&d)).to_string()))).unwrap_or_else(|| "online".into());
-    if KEY_SENT.with(|k| k.replace(me.clone())) != me {
+    if history::ready(&dir, &me) && KEY_SENT.with(|k| k.replace(me.clone())) != me {
         let (dir, me, token) = (dir.clone(), me.clone(), token.clone());
         std::thread::spawn(move || mail::publish(&dir, &me, &token));
     }
@@ -3184,6 +3274,7 @@ fn sync_friends(ui: &AppWindow) {
                 }
                 Ok(d.friends != before)
             });
+            if changed.is_ok() { FRIENDS_OF.with(|f| *f.borrow_mut() = me.clone()); }
             if changed.unwrap_or(false) || online_changed {
                 refresh(&ui, &mut app);
             }
@@ -4534,6 +4625,21 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         });
     }
+    let chat_sync = slint::Timer::default();
+    {
+        let w = ui.as_weak();
+        chat_sync.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(5), move || {
+            if let Some(ui) = w.upgrade() { history::tick(&ui); }
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_hist_answer(move |pass| {
+            if let Some(ui) = w.upgrade() { history::answer(&ui, pass.to_string()); }
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_hist_later(move || {
+            if let Some(ui) = w.upgrade() { history::later(&ui); }
+        });
+    }
     let mail_poll = slint::Timer::default();
     {
         let w = ui.as_weak();
@@ -4653,8 +4759,13 @@ fn main() -> Result<(), slint::PlatformError> {
             let Some(ui) = w.upgrade() else { return };
             ui.set_auth_busy(true);
             let (user, pass, code, w) = (user.trim().to_string(), pass.to_string(), code.trim().to_string(), w.clone());
+            let dir = app_dir();
             std::thread::spawn(move || {
                 let r = net::login(&user, &pass, &code);
+                // the keys to the chats of this account; if it fails, SUBNET asks for the password later
+                if let Ok((acc, tok, _)) = &r {
+                    let _ = history::unlock(&dir, &acc.id, tok, &pass);
+                }
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     ui.set_auth_busy(false);
@@ -4686,6 +4797,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 let p = pass.clone();
                                 std::thread::spawn(move || {
                                     if let Ok((_, tok)) = net::register(&mv.id, &mv.username, &mv.display_name, &mv.email, "", &p, false) {
+                                        let _ = history::unlock(&dir, &mv.id, &tok, &p);
                                         net::save_token(&dir, &mv.id, &tok);
                                     }
                                 });
@@ -4714,8 +4826,12 @@ fn main() -> Result<(), slint::PlatformError> {
             ui.set_auth_busy(true);
             let (user, name, pass, phone, w) = (user.trim().to_lowercase(), name.trim().to_string(), pass.to_string(), phone.to_string(), w.clone());
             let id = subnet_core::account::new_id();
+            let dir = app_dir();
             std::thread::spawn(move || {
                 let r = net::register(&id, &user, if name.is_empty() { &user } else { &name }, &email, &phone, &pass, true);
+                if let Ok((acc, tok)) = &r {
+                    let _ = history::unlock(&dir, &acc.id, tok, &pass);
+                }
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
                     ui.set_auth_busy(false);
@@ -4745,7 +4861,9 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     on!(ui, app, on_sign_out, |ui, app| {
+        ui.global::<Ui>().set_hist_ask(false);
         if let Some(me) = &app.me {
+            history::start(&ui, &app.dir, &me.id);
             live::leave(&app.dir, &me.id);
         }
         app.voice_mic = None;
@@ -6564,9 +6682,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(me) = app.me.clone() else { return };
         let id = me.id.clone();
         if let Some(token) = net::token(&app.dir, &id) {
-            let (w, current, next) = (ui.as_weak(), current.to_string(), next.to_string());
+            let (w, current, next, dir) = (ui.as_weak(), current.to_string(), next.to_string(), app.dir.clone());
             std::thread::spawn(move || {
-                let r = net::change_password(&token, &current, &next);
+                let r = net::change_password(&token, &current, &next, history::wraps(&dir, &id, &next));
                 let _ = slint::invoke_from_event_loop(move || {
                     let (Some(ui), Some(a)) = (w.upgrade(), APP.with(|a| a.borrow().clone())) else { return };
                     let app = a.borrow_mut();
@@ -6604,6 +6722,8 @@ fn main() -> Result<(), slint::PlatformError> {
         match app.accounts.delete(&id, &password) {
             Ok(()) => {
                 let _ = app.data.delete(&id);
+                history::forget(&app.dir, &id);
+                let _ = fs::remove_file(outbox_file(&app.dir, &id));
                 if let Some(p) = app.read_path() {
                     let _ = fs::remove_file(p);
                 }
@@ -6783,10 +6903,35 @@ fn main() -> Result<(), slint::PlatformError> {
                 g.set_toast(tr("Bilder kannst du bisher in Direktnachrichten schicken.").into());
                 return true;
             }
-            send_picture(&ui, &mut app, bytes);
+            attach_picture(&ui, &app, bytes);
             true
         });
     }
+    on!(ui, app, on_att_do, |ui, app, i, what, arg| {
+        ATTACHED.with(|a| {
+            let list = &mut a.borrow_mut().1;
+            let i = i.max(0) as usize;
+            let Some(x) = list.get_mut(i) else { return };
+            match what.as_str() {
+                "spoiler" => x.2 = !x.2,
+                "name" if !arg.trim().is_empty() => x.1 = arg.trim().chars().take(80).collect(),
+                "remove" => {
+                    let _ = fs::remove_file(app.media.dir().join(&list.remove(i).0));
+                }
+                _ => {}
+            }
+        });
+        show_attached(&ui, &app);
+    });
+    on!(ui, app, on_att_send, |ui, app| {
+        if ATTACHED.with(|a| a.borrow().0 != app.dm) { return };
+        for x in ATTACHED.with(|a| std::mem::take(&mut a.borrow_mut().1)) {
+            send_picture(&ui, &mut app, x);
+        }
+        show_attached(&ui, &app);
+        refresh(&ui, &mut app);
+        bump_scroll(&ui);
+    });
     {
         let (w, a) = (ui.as_weak(), app.clone());
         ui.global::<Ui>().on_paste_draft(move |which| {
@@ -7433,8 +7578,12 @@ fn main() -> Result<(), slint::PlatformError> {
         let id = subnet_core::account::new_id();
         // the second account is a real SUBNET account, so friends, calls and
         // everything else work for it just like for the main one
+        let dir = app.dir.clone();
         std::thread::spawn(move || {
             let r = net::register(&id, &user, &display, "", "", &pass, true);
+            if let Ok((acc, tok)) = &r {
+                let _ = history::unlock(&dir, &acc.id, tok, &pass);
+            }
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = w.upgrade() else { return };
                 let g = ui.global::<Ui>();

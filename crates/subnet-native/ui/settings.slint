@@ -189,7 +189,11 @@ component AccountPage inherits VerticalLayout {
                 VerticalLayout { alignment: center; Chip { text: Ui.tf-on ? @tr("Verbunden") : @tr("Noch nicht verbunden"); tone: Ui.tf-on ? Theme.online : #ffcf6b; } }
                 Btn { kind: Ui.tf-on ? "danger-ghost" : "ghost"; text: Ui.tf-on ? @tr("Trennen") : @tr("Verbinden"); clicked => { Ui.account-error = ""; Ui.tf-secret = ""; Ui.tf-backup = []; if Ui.tf-on { Ui.account-dialog = "tf-off"; } else { Ui.account-dialog = "tf"; Ui.tf-begin(); } } }
             }
-            Row { title: @tr("Wo deine Daten liegen"); desc: @tr("Konto, Server und Nachrichten liegen auf diesem PC. Was über die SUBNET-Server läuft, ist Ende-zu-Ende verschlüsselt: die Server reichen nur weiter und lesen nichts mit."); last: true; }
+            Row {
+                title: @tr("Chats in deinem Konto"); desc: Ui.hist-text;
+                if Ui.hist-locked: Btn { kind: "ghost"; text: @tr("Passwort eingeben"); clicked => { Ui.hist-error = ""; Ui.hist-ask = true; } }
+            }
+            Row { title: @tr("Wo deine Daten liegen"); desc: @tr("Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."); last: true; }
         }
     }
     Section {
@@ -751,7 +755,7 @@ component AboutPage inherits VerticalLayout {
         Row { title: @tr("Lizenz"); desc: @tr("SUBNET ist proprietäre Software. Alle Rechte bei TentixTV."); }
         Row {
             title: @tr("Deine Daten");
-            desc: @tr("Liegen verschlüsselt ") + (Ui.data-os == "mac" ? @tr("auf diesem Mac") : Ui.data-os == "linux" ? @tr("auf diesem Linux-Rechner") : @tr("auf diesem PC")) + @tr(" unter ") + Ui.data-place;
+            desc: @tr("Liegen ") + (Ui.data-os == "mac" ? @tr("auf diesem Mac") : Ui.data-os == "linux" ? @tr("auf diesem Linux-Rechner") : @tr("auf diesem PC")) + @tr(" unter ") + Ui.data-place;
             Btn { kind: "ghost"; text: Ui.data-os == "mac" ? @tr("Im Finder zeigen") : Ui.data-os == "linux" ? @tr("Ordner öffnen") : @tr("Im Explorer zeigen"); clicked => { Ui.open-data(); } }
         }
         Row { title: @tr("Gebaut von T3x"); desc: @tr("Idee, Design und Entwicklung von SUBNET."); last: true; }
@@ -901,6 +905,28 @@ component TwoFactorDialog inherits Rectangle {
             if !done: Btn { text: Ui.tf-busy ? @tr("Einen Moment …") : @tr("Verbinden"); enabled: !Ui.tf-busy && code != "" && Ui.tf-secret != ""; clicked => { Ui.tf-confirm(code); } }
             if done: Btn { kind: "ghost"; icon: Icons.copy; text: @tr("Alle kopieren"); clicked => { Ui.copy(Ui.tf-all()); Ui.toast = @tr("Ersatzcodes kopiert."); } }
             if done: Btn { text: @tr("Hab ich gesichert"); clicked => { Ui.account-dialog = ""; Ui.tf-backup = []; } }
+        }
+    }
+}
+
+// Once per account: the password that ties the chats to it.
+export component HistoryDialog inherits Rectangle {
+    property <string> pass;
+    function send() { if pass != "" && !Ui.hist-busy { Ui.hist-error = ""; Ui.hist-answer(pass); } }
+    Modal {
+        title: Ui.hist-old ? @tr("Ältere Chats öffnen") : @tr("Deine Chats kommen mit");
+        lead: Ui.hist-old ? @tr("Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da.")
+            : @tr("Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein.");
+        close => { Ui.hist-later(); }
+        Rectangle { height: 16px; }
+        FormLabel { text: Ui.hist-old ? @tr("Früheres Passwort") : @tr("Passwort"); }
+        Rectangle { height: 6px; }
+        Input { password: true; text <=> pass; edited(t) => { pass = t; } init => { self.focus(); } accepted => { root.send(); } }
+        if Ui.hist-error != "": Rectangle { height: 10px; }
+        if Ui.hist-error != "": Text { text: Ui.hist-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
+        DialogFooter {
+            Btn { kind: "ghost"; text: @tr("Später"); clicked => { Ui.hist-later(); } }
+            Btn { text: Ui.hist-busy ? @tr("Einen Moment …") : Ui.hist-old ? @tr("Öffnen") : @tr("Chats mitnehmen"); enabled: !Ui.hist-busy && pass != ""; clicked => { root.send(); } }
         }
     }
 }

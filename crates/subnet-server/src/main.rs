@@ -6,6 +6,7 @@ mod codes;
 mod gifts;
 mod twofa;
 mod guilds;
+mod history;
 mod quests;
 mod oauth;
 
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS mail (
     created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS mail_recipient ON mail (recipient, created_at);
+ALTER TABLE mail ADD COLUMN IF NOT EXISTS skey TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS username_changed_at BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS standing INT NOT NULL DEFAULT 5;
@@ -1407,6 +1409,7 @@ async fn main() {
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(history::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(guilds::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(quests::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     if quests::PIONEER_LIVE {
@@ -1449,6 +1452,8 @@ async fn main() {
         .route("/v1/invites/{code}", get(guilds::peek))
         .route("/v1/invites/{code}/join", post(guilds::join))
         .route("/v1/network", get(guilds::network))
+        .route("/v1/me/history", get(history::pull).post(history::push))
+        .route("/v1/me/history/keys", get(history::keys).post(history::put_key))
         .route("/v1/admin/guilds", get(guilds::admin_list))
         .route("/v1/admin/guilds/{id}", post(guilds::admin_act))
         .route("/v1/admin/guilds/{id}/reject", post(guilds::admin_reject))
@@ -1619,16 +1624,24 @@ async fn send_mail(State(app): State<App>, headers: HeaderMap, Json(m): Json<Mai
     if pending > 5000 {
         return Err(err(StatusCode::TOO_MANY_REQUESTS, "Der Posteingang ist gerade voll."));
     }
-    sqlx::query("INSERT INTO mail (id, sender, recipient, payload, created_at) VALUES ($1, $2, $3, $4, $5)")
+    sqlx::query("INSERT INTO mail (id, sender, recipient, payload, created_at, skey) SELECT $1, id, $3, $4, $5, e2e_key FROM accounts WHERE id = $2")
         .bind(random_hex(12)).bind(&me_id).bind(&m.to).bind(&m.payload).bind(now())
         .execute(&app.db).await.map_err(db_fail)?;
     Ok(Json(json!({ "ok": true })))
 }
 
-async fn fetch_mail(State(app): State<App>, headers: HeaderMap) -> Res {
+#[derive(Deserialize)]
+struct Skip {
+    /// Boxes this PC could not open and leaves for another one, separated by commas.
+    #[serde(default)]
+    skip: String,
+}
+
+async fn fetch_mail(State(app): State<App>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<Skip>) -> Res {
+    let skip: Vec<String> = q.skip.split(',').filter(|s| !s.is_empty()).take(200).map(String::from).collect();
     let me_id = me(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, sender, payload, created_at FROM mail WHERE recipient = $1 ORDER BY created_at LIMIT 300").bind(&me_id).fetch_all(&app.db).await.unwrap_or_default();
-    let list: Vec<Value> = rows.iter().map(|r| json!({ "id": r.get::<String, _>(0), "from": r.get::<String, _>(1), "payload": r.get::<String, _>(2), "at": r.get::<i64, _>(3) })).collect();
+    let rows = sqlx::query("SELECT id, sender, payload, created_at, skey FROM mail WHERE recipient = $1 AND id <> ALL($2) ORDER BY created_at LIMIT 300").bind(&me_id).bind(&skip).fetch_all(&app.db).await.unwrap_or_default();
+    let list: Vec<Value> = rows.iter().map(|r| json!({ "id": r.get::<String, _>(0), "from": r.get::<String, _>(1), "payload": r.get::<String, _>(2), "at": r.get::<i64, _>(3), "key": r.get::<String, _>(4) })).collect();
     Ok(Json(json!({ "mail": list })))
 }
 
@@ -1706,6 +1719,9 @@ async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<
 
 #[derive(Deserialize)]
 struct PasswordChange {
+    /// The keys to the chats, locked with the new password.
+    #[serde(default)]
+    wraps: Vec<history::Wrap>,
     old: String,
     new: String,
 }
@@ -1720,7 +1736,10 @@ async fn change_password(State(app): State<App>, headers: HeaderMap, Json(p): Js
         return Err(err(StatusCode::BAD_REQUEST, "Das neue Passwort braucht mindestens 8 Zeichen."));
     }
     let hash = Argon2::default().hash_password(p.new.as_bytes(), &SaltString::generate(&mut OsRng)).map_err(db_fail)?.to_string();
-    sqlx::query("UPDATE accounts SET password = $2 WHERE id = $1").bind(&id).bind(hash).execute(&app.db).await.map_err(db_fail)?;
+    let mut tx = app.db.begin().await.map_err(db_fail)?;
+    sqlx::query("UPDATE accounts SET password = $2 WHERE id = $1").bind(&id).bind(hash).execute(&mut *tx).await.map_err(db_fail)?;
+    history::rewrap(&mut tx, &id, &p.wraps).await.map_err(db_fail)?;
+    tx.commit().await.map_err(db_fail)?;
     let mine = token_hash(headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or(""));
     let _ = sqlx::query("DELETE FROM sessions WHERE account = $1 AND token <> $2").bind(&id).bind(mine).execute(&app.db).await;
     Ok(Json(json!({ "ok": true })))

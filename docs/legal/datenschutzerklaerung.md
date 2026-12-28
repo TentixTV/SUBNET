@@ -2,7 +2,7 @@
 
 # Datenschutzerklärung für SUBNET
 
-Stand: 14.12.2026
+Stand: 28.12.2026
 
 Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Daten bei der Nutzung der Windows-App SUBNET (im Folgenden „SUBNET“ oder „App“) verarbeitet werden, wer dafür verantwortlich ist und welche Rechte Sie haben.
 
@@ -21,7 +21,7 @@ Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflic
 
 ## 2. Grundprinzip: so wenig wie möglich auf dem Server
 
-2.1 SUBNET arbeitet „local-first“. Nachrichten, Server, Kanäle und Einstellungen werden auf Ihrem eigenen PC gespeichert, im Ordner:
+2.1 SUBNET arbeitet „local-first“. Nachrichten, Server, Kanäle und Einstellungen werden auf Ihrem eigenen PC gespeichert. Ihre Chats liegen zusätzlich verschlüsselt auf dem SUBNET-Server (Abschnitt 3), damit sie nach der Anmeldung auf jedem PC verfügbar sind. Auf dem PC ist es der Ordner:
 
 `%APPDATA%\net.subnet.desktop`
 
@@ -50,7 +50,9 @@ Ihre Freundesliste, offene Anfragen, Online-Status und, wenn Sie das in den Eins
 
 ### 3.4 Nachrichten
 
-Direktnachrichten werden auf Ihrem Gerät Ende-zu-Ende verschlüsselt. Der Server speichert sie verschlüsselt nur so lange, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und löscht sie danach. Den Inhalt kann der Server nicht lesen. Er sieht nur, wer wem wann etwas schickt.
+Direktnachrichten werden auf Ihrem Gerät Ende-zu-Ende verschlüsselt. Der Server speichert sie verschlüsselt nur so lange, bis das Gerät der Empfängerin oder des Empfängers sie abgeholt hat, und löscht diese Zustellung danach. Den Inhalt kann der Server nicht lesen. Er sieht nur, wer wem wann etwas schickt.
+
+Damit Ihre Chats zu Ihrem Konto gehören, speichert der Server außerdem eine Kopie: Nachrichten, Bilder, Reaktionen, Gruppen, angeheftete Nachrichten, Lesezeichen, Erinnerungen, den Lesestand und die Schlüssel Ihrer Chats und Server. Diese Kopie wird auf Ihrem Gerät verschlüsselt. Der Schlüssel dazu liegt auf dem Server nur mit Ihrem Passwort verschlossen. Ihr Passwort wird beim Anmelden verschlüsselt an den Server übertragen, dort geprüft und nicht im Klartext gespeichert. Der Server sieht, wie viele Einträge es gibt, wie groß sie sind und wann sie sich ändern. Löschen Sie eine Nachricht, wird auch der Inhalt ihrer Kopie gelöscht.
 
 ### 3.5 Anrufe
 
@@ -68,9 +70,9 @@ Die Verarbeitung erfolgt zur Bereitstellung der App und damit zur Erfüllung des
 
 Der SUBNET-Server läuft bei [Hosting-Anbieter] in einem Rechenzentrum in der EU.
 
-## 4. Was nur auf Ihrem PC bleibt
+## 4. Was auf Ihrem PC liegt
 
-4.1 Gesendete und empfangene Nachrichten, Server, Kanäle, Lesezeichen, Erinnerungen, Notizen zu Freunden und alle Einstellungen.
+4.1 Notizen zu Freunden und Ihre Einstellungen bleiben nur auf Ihrem PC. Nachrichten, Lesezeichen und Erinnerungen liegen auf Ihrem PC und zusätzlich verschlüsselt auf dem SUBNET-Server (Abschnitt 3).
 
 4.2 Den Aktivitätsverlauf (was Sie gespielt und gehört haben). Er lässt sich in den Einstellungen ausblenden und löschen.
 
@@ -127,9 +129,9 @@ Die App verwendet keine Cookies, keine Analyse- oder Tracking-Werkzeuge und kein
 
 ## 9. Speicherdauer
 
-9.1 Lokal gespeicherte Daten bleiben auf Ihrem PC, bis Sie sie löschen, zum Beispiel indem Sie den Ordner `%APPDATA%\net.subnet.desktop` entfernen.
+9.1 Auf Ihrem PC gespeicherte Daten bleiben auf Ihrem PC, bis Sie sie löschen, zum Beispiel indem Sie den Ordner `%APPDATA%\net.subnet.desktop` entfernen.
 
-9.2 Kontodaten auf dem SUBNET-Server speichern wir, solange Ihr Konto besteht. Nach der Löschung des Kontos werden sie gelöscht, soweit keine gesetzlichen Pflichten oder ein laufender Moderationsfall entgegenstehen. Zugestellte Nachrichten löscht der Server sofort nach der Abholung.
+9.2 Kontodaten auf dem SUBNET-Server speichern wir, solange Ihr Konto besteht. Nach der Löschung des Kontos werden sie gelöscht, soweit keine gesetzlichen Pflichten oder ein laufender Moderationsfall entgegenstehen. Die Zustellung einer Nachricht löscht der Server, sobald sie abgeholt und gespeichert ist, spätestens beim Löschen des Kontos. Die verschlüsselte Kopie Ihrer Chats bleibt, bis Sie die Nachrichten oder Ihr Konto löschen.
 
 9.3 Inhalte, die Sie an andere gesendet haben, liegen auch auf deren Geräten. Diese Kopien können wir nicht löschen.
 

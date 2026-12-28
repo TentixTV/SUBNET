@@ -400,7 +400,7 @@ fn reply_of(m: &subnet_core::userdata::Message, me: &Account, data: &UserData) -
         Some(x) => {
             let who = if x.author_id == me.id { me.display_name.clone() } else { data.friends.iter().find(|f| f.id == x.author_id).map(|f| f.shown_name().to_string()).unwrap_or_else(|| "Unbekannt".into()) };
             let text: String = x.content.lines().next().unwrap_or_default().chars().take(90).collect();
-            (who, if crate::gifs::is_gif_message(&x.content) { "GIF".into() } else { text })
+            (who, if crate::gifs::is_gif_message(&x.content) { "GIF".into() } else if x.content.starts_with("pic:") { tr("Bild").into() } else { text })
         }
         None => ("".into(), tr("Die Nachricht gibt es nicht mehr.").into()),
     }

@@ -543,6 +543,8 @@ pub struct UserData {
     pub groups: Vec<crate::groups::Group>,
     /// Ids of pinned messages in direct and group chats.
     pub pins: Vec<String>,
+    /// Ties this data to what was agreed with the server about the chats (see `history::State`).
+    pub hist: String,
 }
 
 /// An emoji of a server, by its emoji.gg name and picture.
@@ -723,6 +725,7 @@ impl Default for UserData {
             custom_emojis: Vec::new(),
             groups: Vec::new(),
             pins: Vec::new(),
+            hist: String::new(),
         }
     }
 }

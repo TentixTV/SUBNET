@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-51-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-52-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-8-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -92,6 +92,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | klein | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
 | klein | [**v0.4.044**](docs/changelog/v0.4.044.md) | 25.12.2026 | Das Kino-Intro |
 | klein | [**v0.4.043**](docs/changelog/v0.4.043.md) | 25.12.2026 | Flüssiges Licht und ein neuer Shop |
@@ -165,6 +166,20 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.046](docs/changelog/v0.4.046.md)
+
+### Deine Chats gehören zu deinem Konto
+- Alle **Chats** gehen mit deinem Konto mit: Meldest du dich ab, wechselst das Konto oder nimmst einen anderen PC, ist nach dem Anmelden alles wieder da. Dazu gehören Bilder, Reaktionen, Gruppen, Lesezeichen, Erinnerungen und der Lesestand.
+- **Bestehende Chats** werden vollständig übertragen, sobald du auf dem PC angemeldet bist, auf dem sie liegen.
+- Die Kopie auf dem SUBNET-Server wird auf deinem PC **verschlüsselt**. Der Schlüssel ist mit deinem Passwort verschlossen. Deshalb fragt SUBNET nach dem Update einmal nach dem Passwort.
+- Nachrichten warten auf dem Server, bis sie beim anderen **gespeichert** sind, auch wenn sie erst viel später gelesen werden. Was du ohne Internet schreibst, geht später raus, auch nach einem Neustart.
+- In den Einstellungen steht unter **Chats in deinem Konto**, ob alles gesichert ist.
+
+### Bilder erst ansehen, dann senden
+- Mit **Strg+V** landet ein Bild zuerst als Vorschau im Textfeld. Es geht erst mit Enter raus, zusammen mit deinem Text.
+- Vorher kannst du es als **Spoiler** verdecken, umbenennen oder wieder entfernen. Bis zu zehn Bilder passen hinein.
+- Als Spoiler verdeckte Bilder deckt der andere mit einem Klick auf.
 
 ## [v0.4.045](docs/changelog/v0.4.045.md)
 
