@@ -1,8 +1,9 @@
-// node scripts/sound/render-board.mjs [outDir]   (default assets/sounds/board)
+// SAMPLES=dir node scripts/sound/render-board.mjs [outDir]   (default assets/sounds/board)
 // The soundboard in voice channels: real instruments and things, short and playful.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Bus, SR, TAU, clamp, cents, midi, rng, env, saw, lowpass, bandpass, glass, wood, hall, level, master, wav, report } from "./dsp.mjs";
+import { note, hit } from "./sampler.mjs";
+import { Bus, SR, TAU, clamp, rng, env, bandpass, wood, hall, level, master, wav, report } from "./dsp.mjs";
 
 /** A take with its room: `add` puts a sound in both, `make` builds it fresh for each. */
 function take(length, room, wet, draw) {
@@ -15,43 +16,33 @@ function take(length, room, wet, draw) {
   bus.mix(hall(send, room));
   return bus;
 }
-const swept = (from, to, fall, decay) => {
-  let p = 0;
-  return (t) => Math.sin((p += (TAU * (to + (from - to) * Math.exp(-t / fall))) / SR)) * env(t, 0.002, decay);
-};
-
+/** The same for recorded instruments. */
+function played(length, room, wet, draw) {
+  const bus = new Bus(length), send = new Bus(length);
+  draw(bus);
+  send.mix(bus, wet);
+  bus.mix(hall(send, room));
+  return bus;
+}
 const sounds = {
-  // a counter bell, hit once and once more lightly
-  pling: () => take(2.2, { time: 1.6, tone: 8000 }, 0.35, (add) => {
-    add(0, 2.2, () => glass(midi(88), { ring: 0.7, bright: 0.9 }), -0.1, 0.6);
-    add(0.1, 2.1, () => glass(midi(93), { ring: 0.8, bright: 0.8 }), 0.15, 0.5);
-    add(0, 0.2, () => wood(midi(76), { ring: 0.03, hard: 1 }), 0, 0.2);
+  // a triangle with two high piano keys
+  pling: () => played(2.2, { time: 1.2, tone: 8000 }, 0.25, (b) => {
+    hit(b, "Percussion/FPC Triangle.wav", 0, 0.35, { pan: 0.2 });
+    [[0, 89, 0.7], [0.09, 96, 0.8]].forEach(([t, n, g]) => { note(b, "piano", t, 1.6, n, g, { r: 0.4 }); note(b, "rhodes", t, 0.5, n - 12, g * 0.4, { r: 0.4 }); });
   }),
-  // ta-daa: a small brass section, a kettle drum and a cymbal
-  tada: () => take(2.4, { time: 1.7, tone: 7000 }, 0.4, (add) => {
-    const brass = (note, p) => () => {
-      const v = lowpass(saw((t) => midi(note) * cents(p * 8 + 5 * Math.sin(TAU * 5.2 * t) * clamp(t - 0.25, 0, 1))), (t) => 500 + 3400 * clamp(t / 0.05, 0, 1) * (0.45 + 0.55 * Math.exp(-t * 2.5)), 0.8);
-      return (t) => v(t) * clamp(t / 0.025, 0, 1);
-    };
-    const held = (make, on) => () => { const v = make(); return (t) => v(t) * clamp((on - t) / 0.08, 0, 1); };
-    for (const [at, on, notes] of [[0, 0.13, [57, 64, 69]], [0.2, 1.25, [57, 64, 69, 73, 76]]]) {
-      notes.forEach((n, i) => [-1, 1].forEach((p) => add(at, on + 0.1, held(brass(n, p), on), p * (0.2 + i * 0.12), 0.1)));
+  // ta-daa: a brass section with strings, a big drum and a cymbal
+  tada: () => played(2.6, { time: 1.6, tone: 7000 }, 0.3, (b) => {
+    for (const [at, on, notes] of [[0, 0.1, [53, 60, 65, 69]], [0.2, 1.1, [41, 53, 60, 65, 69, 72, 77]]]) {
+      notes.forEach((n, i) => { note(b, "brass", at + i * 0.002, on, n, 0.3, { a: 0.008, r: 0.25, pan: (i - 3) * 0.15 }); if (on > 1) note(b, "strings", at, on, n, 0.15, { a: 0.03, r: 0.4, pan: (3 - i) * 0.15 }); });
     }
-    add(0.2, 1.5, () => swept(150, 110, 0.03, 1.1), 0, 0.4);
-    add(0.2, 2, () => { const c = bandpass(rng(8), () => 7200, 0.5); return (t) => c(t) * env(t, 0.002, 1.5); }, 0.2, 0.16);
+    [0, 0.2].forEach((t, i) => { hit(b, "HQ Rock Kit/Tom 4 HQ Rock #7.wav", t, 0.4 + 0.4 * i, { rate: 0.85 }); hit(b, "HQ Rock Kit/Snare Hit HQ Rock #6.wav", t, 0.3 + 0.2 * i); });
+    hit(b, "HQ Rock Kit/Crash HQ Rock #7.wav", 0.2, 0.4, { pan: 0.3 });
   }),
-  // a snare roll that grows, then drum and cymbal together
-  trommel: () => take(2.6, { time: 1.1, tone: 6500 }, 0.3, (add) => {
-    const side = rng(4);
-    const snare = (seed, tight) => () => {
-      const wires = bandpass(rng(seed), () => 3600, 0.5);
-      const skin = swept(240, 185, 0.01, 0.12);
-      return (t) => wires(t) * env(t, 0.001, tight) * 0.9 + skin(t) * 0.5;
-    };
-    for (let i = 0; i < 34; i++) add(i * 0.042 + side() * 0.003, 0.25, snare(100 + i, 0.13), i % 2 ? 0.18 : -0.18, (0.4 + 0.75 * (i / 34) ** 1.4) * (1 + side() * 0.12));
-    add(1.5, 0.9, () => swept(130, 52, 0.035, 0.8), 0, 0.95);
-    add(1.5, 0.4, snare(77, 0.25), 0, 0.6);
-    add(1.5, 1.1, () => { const c = bandpass(rng(8), () => 6800, 0.4); return (t) => c(t) * env(t, 0.001, 1.1); }, 0.25, 0.4);
+  // a snare roll that grows, then kick and cymbal together
+  trommel: () => played(3, { time: 0.9, tone: 6500 }, 0.18, (b) => {
+    const r = rng(4);
+    for (let i = 0; i < 38; i++) { const v = 0.2 + 0.75 * (i / 38) ** 1.5; hit(b, `HQ Rock Kit/Snare Hit HQ Rock #${Math.max(1, Math.round(v * 8))}.wav`, i * 0.04 + 0.003 * r() + 0.003, (0.25 + 0.6 * v) * (1 + 0.12 * r()), { pan: i % 2 ? 0.12 : -0.12, rate: 1 + 0.012 * r() }); }
+    hit(b, "HQ Rock Kit/Kick 1 HQ Rock #8.wav", 1.56, 1); hit(b, "HQ Rock Kit/Snare Hit HQ Rock #8.wav", 1.56, 0.7); hit(b, "HQ Rock Kit/Crash HQ Rock #8.wav", 1.56, 0.8, { pan: 0.25 });
   }),
   // something fast flies past, from left to right, and its tone drops as it goes
   whoosh: () => take(1.4, { time: 0.8, tone: 5000 }, 0.25, (add) => {
@@ -74,19 +65,13 @@ const sounds = {
     }, 0, 0.6);
     add(0, 0.2, () => wood(190, { ring: 0.03, hard: 1 }), 0, 0.5);
   }),
-  // applause: forty people, each with their own hands, place and pace
-  applaus: () => take(3, { time: 1.3, tone: 6000 }, 0.5, (add) => {
-    const r = rng(21);
-    const any = (a, b) => a + (b - a) * (r() * 0.5 + 0.5);
-    for (let who = 0; who < 40; who++) {
-      const [pace, place, hands, far] = [any(0.17, 0.27), any(-0.9, 0.9), any(750, 1900), any(0.35, 1)];
-      for (let at = any(0, 0.45); at < any(2.0, 2.6); at += pace * any(0.9, 1.1)) {
-        const seed = Math.round(any(1, 1e6));
-        add(at, 0.09, () => {
-          const [low, high] = [bandpass(rng(seed), () => hands, 1.6), bandpass(rng(seed + 1), () => hands * 2.7, 1)];
-          return (t) => (low(t) + high(t) * 0.5) * Math.exp(-t / 0.011) * Math.min(1, t / 0.0006);
-        }, place, 0.5 * far * any(0.7, 1) * clamp((2.7 - at) / 0.7, 0.15, 1), 0.25 + 0.5 * (1 - far));
-      }
+  // applause: forty-five people, each with their own hands, place and pace
+  applaus: () => played(3.4, { time: 1.3, tone: 6000 }, 0.5, (b) => {
+    const r = rng(21), any = (x, y) => x + (y - x) * (r() * 0.5 + 0.5);
+    const claps = ["Grv Clap 01", "Grv Clap 02", "Grv Clap 03", "Grv Clap 04", "Grv Clap 07", "DNC Clap 2", "Pap Clap", "SC Clap"];
+    for (let who = 0; who < 45; who++) {
+      const [pace, pan, rate, far, own] = [any(0.17, 0.28), any(-0.9, 0.9), any(0.75, 1.35), any(0.2, 1), Math.floor(any(0, 7.99))], stop = any(2.1, 2.9);
+      for (let at = any(0, 0.5); at < stop; at += pace * any(0.9, 1.1)) hit(b, `Percussion/${claps[own]}.wav`, at, 0.3 * far * any(0.7, 1) * clamp((3 - at) / 0.8, 0.15, 1), { rate: rate * any(0.97, 1.03), pan, len: 0.05, r: 0.09, dark: 2500 + 7000 * far });
     }
   }),
 };

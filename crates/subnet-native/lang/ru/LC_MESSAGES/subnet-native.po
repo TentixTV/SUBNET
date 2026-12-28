@@ -4548,8 +4548,8 @@ msgstr "Удаляет твой аккаунт, твои серверы и вс�
 msgid "Alle Abzeichen"
 msgstr "Все значки"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Наведи на значок. Рядом написано, как его получить, а у значков с уровнями виден прогресс и когда придёт каждый уровень."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Наведи на значок. Рядом написано, как его получить, а у значков с уровнями виден прогресс и когда придёт каждый уровень. Нажми, и он останется выбранным."
 
 msgid "Freigeschaltet"
 msgstr "Открыт"

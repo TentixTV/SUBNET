@@ -4548,8 +4548,8 @@ msgstr "Hesabını, sunucularını ve tüm mesajları bu cihazdan siler."
 msgid "Alle Abzeichen"
 msgstr "Tüm rozetler"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Bir rozetin üzerine gel. Yanında nasıl alındığı, seviyeli rozetlerde ilerlemen ve her seviyenin ne zaman geleceği yazar."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Bir rozetin üzerine gel. Yanında nasıl alındığı, seviyeli rozetlerde ilerlemen ve her seviyenin ne zaman geleceği yazar. Tıklarsan seçili kalır."
 
 msgid "Freigeschaltet"
 msgstr "Açıldı"

@@ -4548,8 +4548,8 @@ msgstr "Usuwa twoje konto, twoje serwery i wszystkie wiadomości z tego urządze
 msgid "Alle Abzeichen"
 msgstr "Wszystkie odznaki"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Najedź na odznakę. Obok zobaczysz, jak ją zdobyć, a przy odznakach z poziomami twój postęp i kiedy przyjdzie każdy poziom."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Najedź na odznakę. Obok zobaczysz, jak ją zdobyć, a przy odznakach z poziomami twój postęp i kiedy przyjdzie każdy poziom. Kliknij, a zostanie wybrana."
 
 msgid "Freigeschaltet"
 msgstr "Odblokowana"

@@ -1,16 +1,16 @@
 /**
- * Renders SUBNET's startup sound: node scripts/sound/render-startup.mjs [outDir]
+ * Renders SUBNET's startup sound: SAMPLES=dir node scripts/sound/render-startup.mjs [outDir]
  * Every event sits on the timeline of ui/intro.slint. Output: startup-nova.wav
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { SR, TAU, midi, cents, clamp, rng, Bus, env, saw, lowpass, bandpass, glass, string, hall, master, wav, report } from "./dsp.mjs";
+import { SR, clamp, rng, Bus, bandpass, hall, master, wav, report } from "./dsp.mjs";
+import { note, hit } from "./sampler.mjs";
 
 // the same numbers as in ui/intro.slint
 const FLY = 0.75;
 const FLIGHT = 2.1;
 const LAND = 2.75;
-const END = 3.7;
 const HOME = -41.91;
 /** The player hands sound to Windows in blocks of 50 ms, so everything sits a little early. */
 const LEAD = 0.06;
@@ -34,52 +34,39 @@ const when = (r) => {
 };
 
 function startup() {
-  const dry = new Bus(LENGTH);
-  const send = new Bus(LENGTH);
-  const both = (at, dur, make, p, g, wet) => {
-    dry.add(at, dur, make(), p, g);
-    send.add(at, dur, make(), p, wet);
-  };
+  const dry = new Bus(LENGTH), send = new Bus(LENGTH);
+  /** Close and in the room. */
+  const both = (g, wet, play) => { play(dry, g); play(send, wet); };
 
-  // Strings: they rise out of nothing, open with the flight and are widest at the landing.
-  const open = (t) => 160 + 750 * clamp(round(t), 0, 1) ** 1.5 + (t > LAND ? 1700 * Math.sin((clamp((t - LAND) / 0.12, 0, 1) * Math.PI) / 2) * Math.exp(-(t - LAND) * 1.3) : 0);
-  for (const [note, g] of [[33, 0.05], [45, 0.045], [52, 0.035], [57, 0.03], [64, 0.018]]) {
-    for (const side of [-1, 0, 1]) {
-      both(0, LENGTH, () => {
-        const v = lowpass(saw((t) => midi(note) * cents(side * 7 + 3 * Math.sin(TAU * (0.31 + side * 0.07) * t))), open, 0.6);
-        return (t) => v(t) * clamp(t / 1.4, 0, 1) ** 1.6 * (t > END ? Math.exp(-(t - END) * 1.9) : 1);
-      }, side * (note < 41 ? 0.15 : 0.7), g, g * 0.5);
-    }
-  }
+  // Strings rise out of nothing under the flight, cellos first, and open up at the landing.
+  [[41, 0], [48, 0.15], [57, 0.8], [60, 1.1], [65, 1.4]].forEach(([n, at], i) => both(0.13, 0.12, (bus, g) =>
+    note(bus, "strings", at, LAND - at + 0.1, n, g, { a: 1.6 - at * 0.6, r: 0.3, pan: (i - 2) * 0.2, dark: 1800 + 900 * i })));
 
   // The flight: a light breath of air on the side where the star is. The planet hides it on the way behind.
-  both(FLY, FLIGHT, () => {
+  const wind = (bus, g) => {
     const air = bandpass(rng(17), (t) => 420 + 1500 * speed(t + FLY) * (0.4 + 0.6 * near(t + FLY)), 0.7);
-    return (t) => air(t) * speed(t + FLY) ** 1.5 * (0.2 + 0.8 * near(t + FLY));
-  }, (t) => pan(t + FLY), 0.34, 0.16);
+    bus.add(FLY, FLIGHT, (t) => air(t) * speed(t + FLY) ** 1.5 * (0.2 + 0.8 * near(t + FLY)), (t) => pan(t + FLY), g);
+  };
+  both(0.16, 0.1, wind);
 
-  // The ring: a harp runs up along it, every string exactly when the star passes its place.
-  [57, 59, 61, 64, 66, 69, 71, 73, 76, 78].forEach((note, i) => {
-    const at = when(0.34 + i * 0.062);
-    both(at, 2.4, () => string(midi(note), { ring: 1.3, bright: 0.35 + i * 0.03 }), pan(at), 0.085 + 0.009 * i, 0.08 + 0.008 * i);
+  // The ring: a guitar and a soft piano run up along it, every note exactly when the star passes its place.
+  [53, 57, 60, 64, 65, 69, 72, 76, 77, 81].forEach((n, i) => {
+    const at = when(0.34 + i * 0.062), o = { r: 0.6, pan: pan(at) };
+    both(0.13 + 0.012 * i, 0.1 + 0.008 * i, (bus, g) => { note(bus, "guitar", at, 1.2, n, g, o); note(bus, "piano", at + 0.003, 0.9, n + 12, g * 0.4, { ...o, dark: 5000 }); });
   });
 
-  // The landing: a deep, soft beat, one wide chord and a glass bell on top, where the light is.
-  let p = 0;
-  dry.add(LAND, 1.8, (t) => Math.sin((p += (TAU * (55 + 45 * Math.exp(-t * 28))) / SR)) * env(t, 0.006, 1.5), 0, 0.5);
-  [[45, 0, 0.24], [52, -0.3, 0.19], [57, 0.3, 0.17], [61, -0.45, 0.15], [64, 0.45, 0.15], [71, -0.15, 0.12], [76, 0.2, 0.11]].forEach(([note, side, g], i) => {
-    both(LAND + i * 0.009, 3.2, () => string(midi(note), { ring: 2.6, bright: 0.5 }), side, g, g * 0.75);
-  });
-  both(LAND, 3, () => glass(midi(88), { ring: 0.9, bright: 0.35 }), 0.4, 0.085, 0.13);
-  both(LAND + 0.01, 3, () => glass(midi(81), { ring: 1.1, bright: 0.35 }), 0.3, 0.07, 0.11);
+  // The landing: a deep drum, one wide chord of piano, strings and voices, and a triangle where the light is.
+  hit(dry, "Cymbals/Grv Crash 02.wav", LAND - 1.1, 0.07, { back: true, skip: 3.39, a: 0.8 });
+  both(0.4, 0.15, (bus, g) => { hit(bus, "SFX/SFX Big Tom.wav", LAND, g, { rate: 0.9 }); hit(bus, "HQ Rock Kit/Tom 4 HQ Rock #5.wav", LAND, g * 0.5, { rate: 0.7 }); });
+  [29, 41, 53, 57, 60, 67, 72, 77].forEach((n, i) => both(0.17, 0.16, (bus, g) => note(bus, "piano", LAND + i * 0.007, 2.6, n, g, { r: 0.8, pan: (i - 3.5) * 0.12 })));
+  [41, 53, 60, 65, 69].forEach((n, i) => both(0.1, 0.14, (bus, g) => note(bus, "strings", LAND, 1.5, n, g, { a: 0.05, r: 1.7, pan: (i - 2) * 0.25 })));
+  [60, 65, 69, 72].forEach((n, i) => both(0.045, 0.14, (bus, g) => note(bus, "ah", LAND, 1.4, n, g, { a: 0.12, r: 1.7, pan: (i - 1.5) * 0.35 })));
+  both(0.05, 0.08, (bus, g) => hit(bus, "Percussion/FPC Triangle.wav", LAND, g, { pan: 0.4 }));
 
-  // The light runs back along the finished ring: five tiny bells that follow it.
-  [93, 90, 88, 85, 81].forEach((note, i) => {
-    const at = FLY + FLIGHT + 0.05 + i * 0.115;
-    both(at, 1.6, () => glass(midi(note), { ring: 0.35, bright: 0.2 }), Math.cos(((HOME + 60 * (i + 1)) * Math.PI) / 180) * 0.8, 0.022, 0.05);
-  });
+  // The name comes up letter by letter: the last three notes of the tune SUBNET is known by.
+  [[0.35, 84], [0.6, 91], [1.0, 89]].forEach(([at, n], i) => both(0.15 + i * 0.02, 0.17, (bus, g) => { note(bus, "piano", LAND + at, 1.8, n, g, { r: 0.7, pan: 0.15 * (i - 1) }); note(bus, "piano", LAND + at, 1.8, n - 12, g * 0.7, { r: 0.7 }); }));
 
-  dry.mix(hall(send, { time: 3, tone: 7000, pre: 0.02 }));
+  dry.mix(hall(send, { time: 2.4, tone: 7000, pre: 0.02 }));
   const cut = Math.round(LEAD * SR);
   const out = new Bus(LENGTH - LEAD);
   out.L = dry.L.slice(cut);

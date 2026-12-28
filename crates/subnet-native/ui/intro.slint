@@ -88,9 +88,12 @@ export component OrbitIntro inherits Rectangle {
     property <float> round: k * k * (-4 + k * (22 + k * (-27 + 10 * k)));
     property <float> speed: max(0, k * (-8 + k * (66 + k * (-108 + 50 * k)))) / 2.2;
     // how much of the ring is there; after the landing it runs on: a light goes once around the finished ring
-    // It stays 62 degrees behind the star, so the two never touch, and closes just after the landing.
-    property <float> lag: max(0, min(62, round * 360));
-    property <float> drawn: k < 1 ? max(0, round * 360 - lag) : 298 + min(302, (t - fly-at - 2.1) * 300);
+    // It stays 62 degrees behind the star, so the two never touch. When the star brakes for its landing the ring
+    // does not: from there on it keeps its pace of 150 degrees a second and closes just after the landing.
+    property <bool> alone: k > 0.82024;
+    property <float> drawn: alone ? min(600, 276.69 + (t - fly-at - 1.7225) * 150) : max(0, round * 360 - 62);
+    property <angle> tip: -41.91deg - drawn * 1deg;
+    property <float> pace: alone ? 0.398 * max(0, min(1, (352 - drawn) / 60)) : speed;
     property <angle> at: -41.91deg - round * 360deg;
     property <float> depth: Math.sin(at);
     property <bool> behind: depth < 0;
@@ -123,7 +126,7 @@ export component OrbitIntro inherits Rectangle {
     StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
     // ---- behind the planet
-    Tail { back: true; at: root.at + lag * 1deg; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
+    Tail { back: true; at: root.tip; speed: root.pace; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
     // its light spills out around the edge, like a sun behind a planet
     Rectangle {
         property <float> e: behind ? min(1, speed) * Math.abs(depth) : 0;
@@ -161,7 +164,7 @@ export component OrbitIntro inherits Rectangle {
         background: Math.mod(i, 3) == 0 ? #ffc9f2 : #ffffff;
         opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
     }
-    Tail { back: false; at: root.at + lag * 1deg; speed: root.speed; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
+    Tail { back: false; at: root.tip; speed: root.pace; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
     if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: round * -360deg; light: 0.25 + 0.75 * min(1, speed); }
 
     // ---- the landing: the star flares up once and its light fills the sky, nothing else
@@ -194,18 +197,38 @@ export component OrbitIntro inherits Rectangle {
         fill: @linear-gradient(180deg, #cbb2ff00 0%, #e2d4ff 30%, #ffffff 50%, #e2d4ff 70%, #cbb2ff00 100%);
         opacity: flare;
     }
-    Text {
-        property <float> q: max(0, min(1, (since + 0.1) / 0.65));
-        y: cy + mark * 0.54 + 18px - 10px * (1 - q);
+    // two waves run out from the ring, in its own plane
+    for i in 2: Path {
+        property <float> age: max(0, min(1, (since - i * 0.16) / 1.15));
+        property <length> l: mark * (1 + 2.6 * (1 - Math.pow(1 - age, 3)));
+        visible: age > 0 && age < 1;
+        x: pcx - l / 2; y: cy - l / 2; width: l; height: l;
+        viewbox-width: 200; viewbox-height: 200;
+        commands: "M193.4 64.2 A100 26 -21 1 1 6.6 135.8 A100 26 -21 1 1 193.4 64.2 Z";
+        stroke: i == 0 ? #d9c4ff : #a06bff;
+        stroke-width: 2.6px * (1 - age) + 0.2px;
+        opacity: (1 - age) * (0.75 - 0.3 * i);
+    }
+    // the name comes letter by letter
+    HorizontalLayout {
+        y: cy + mark * 0.54 + 8px;
+        height: 50px;
         width: root.width;
-        horizontal-alignment: center;
-        text: "SUBNET";
-        font-family: Theme.display;
-        font-weight: 700;
-        font-size: 30px;
-        letter-spacing: 2px + 12px * (1 - Math.pow(1 - q, 3));
-        color: Theme.starlight;
-        opacity: q;
+        alignment: center;
+        spacing: 2px;
+        for c[i] in ["S", "U", "B", "N", "E", "T"]: Rectangle {
+            property <float> q: max(0, min(1, (since + 0.1 - i * 0.06) / 0.5));
+            width: lt.preferred-width;
+            lt := Text {
+                y: 10px + 16px * Math.pow(1 - q, 3);
+                text: c;
+                font-family: Theme.display;
+                font-weight: 700;
+                font-size: 30px;
+                color: Theme.starlight;
+                opacity: q;
+            }
+        }
     }
 }
 

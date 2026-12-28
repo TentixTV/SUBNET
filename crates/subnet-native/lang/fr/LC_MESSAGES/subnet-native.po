@@ -4548,8 +4548,8 @@ msgstr "Supprime ton compte, tes serveurs et tous les messages de cet appareil."
 msgid "Alle Abzeichen"
 msgstr "Tous les badges"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Passe sur un badge. À côté, tu vois comment l'obtenir et, pour les badges à niveaux, ta progression et quand arrive chaque niveau."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Passe sur un badge. À côté, tu vois comment l'obtenir et, pour les badges à niveaux, ta progression et quand arrive chaque niveau. Clique dessus pour le garder sélectionné."
 
 msgid "Freigeschaltet"
 msgstr "Débloqué"

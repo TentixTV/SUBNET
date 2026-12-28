@@ -4548,8 +4548,8 @@ msgstr "Deletes your account, your servers and all messages from this device."
 msgid "Alle Abzeichen"
 msgstr "All badges"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Hover over a badge. Next to it you see how to get it, and for badges with levels your progress and when each level comes."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Hover over a badge. Next to it you see how to get it, and for badges with levels your progress and when each level comes. Click it to keep it selected."
 
 msgid "Freigeschaltet"
 msgstr "Unlocked"

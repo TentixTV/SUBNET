@@ -216,13 +216,16 @@ component BadgeTile inherits Rectangle {
     in property <float> progress: -1;
     in property <color> tone: #7c4dff;
     in property <ProfileBadge> card;
+    // a click keeps the badge open on the right, so the pointer can go there
+    in property <bool> kept;
+    callback look();
     callback pick();
     width: 64px;
     height: 64px;
     border-radius: 14px;
     background: on ? tone.with-alpha(0.18) : (t.has-hover ? Theme.hover : Theme.rail);
-    border-width: 1px;
-    border-color: on ? tone.with-alpha(0.6) : Theme.line;
+    border-width: kept ? 2px : 1px;
+    border-color: kept ? tone : on ? tone.with-alpha(0.6) : Theme.line;
     animate background, border-color { duration: Theme.fast; }
     BadgeIcon { y: progress >= 0 ? 10px : 15px; id: bid; has-img: has-img; img: img; size: 36px; opacity: owned ? 1 : 0.4; }
     if !owned: Icon { x: parent.width - 20px; y: 6px; d: Icons.lock; size: 13px; tint: Theme.mist-dim; }
@@ -232,7 +235,7 @@ component BadgeTile inherits Rectangle {
     }
     t := TouchArea {
         mouse-cursor: pointer;
-        changed has-hover => { if self.has-hover { root.pick(); } }
+        changed has-hover => { if self.has-hover { root.look(); } }
         clicked => { root.pick(); }
     }
     PeekEye { x: 2px; y: 2px; b: card; }
@@ -252,6 +255,8 @@ component RarityPill inherits Rectangle {
 
 component BadgesPage inherits VerticalLayout {
     property <int> sel: 0;
+    // the clicked badge, -1 for none; a second click lets it go
+    property <int> kept: -1;
     property <string> code;
     property <int> nteam: Ui.badges.length;
     property <bool> is-ladder: sel >= nteam;
@@ -261,7 +266,7 @@ component BadgesPage inherits VerticalLayout {
     spacing: 0px;
     Section {
         sid: "b-team"; first: true; title: @tr("Alle Abzeichen");
-        hint: @tr("Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt.");
+        hint: @tr("Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt.");
         HorizontalLayout {
             spacing: 18px;
             VerticalLayout {
@@ -277,15 +282,18 @@ component BadgesPage inherits VerticalLayout {
                         x: 14px + Math.mod(i, 4) * 72px;
                         y: 14px + Math.floor(i / 4) * 72px;
                         on: sel == i;
+                        kept: kept == i;
                         owned: b.owned;
                         bid: b.id;
                         card: { id: b.id, name: b.name, sub: b.desc, rarity: b.rarity, owner: b.holder, owner-id: b.holder-id };
-                        pick => { sel = i; }
+                        look => { if kept < 0 { sel = i; } }
+                        pick => { sel = i; kept = kept == i ? -1 : i; }
                     }
                     for l[j] in Ui.ladders: BadgeTile {
                         x: 14px + Math.mod(nteam + j, 4) * 72px;
                         y: 14px + Math.floor((nteam + j) / 4) * 72px;
                         on: sel == nteam + j;
+                        kept: kept == nteam + j;
                         owned: l.owned;
                         has-img: true;
                         img: l.owned ? l.cur.img : l.next.img;
@@ -293,7 +301,8 @@ component BadgesPage inherits VerticalLayout {
                         tone: l.tone;
                         property <TierItem> step: l.owned ? l.cur : l.next;
                         card: { id: step.id, kicker: l.title, name: step.name, sub: l.sub != "" ? l.sub : step.need, has-img: l.key != "bug" && l.key != "dist", img: step.img, fx: step.fx, rarity: step.rarity };
-                        pick => { sel = nteam + j; }
+                        look => { if kept < 0 { sel = nteam + j; } }
+                        pick => { sel = nteam + j; kept = kept == nteam + j ? -1 : nteam + j; }
                     }
                 }
             }

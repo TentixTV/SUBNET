@@ -4548,8 +4548,8 @@ msgstr "Elimina tu cuenta, tus servidores y todos los mensajes de este dispositi
 msgid "Alle Abzeichen"
 msgstr "Todas las insignias"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Pasa por encima de una insignia. Al lado pone cómo conseguirla y, en las que tienen niveles, tu progreso y cuándo llega cada nivel."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Pasa por encima de una insignia. Al lado pone cómo conseguirla y, en las que tienen niveles, tu progreso y cuándo llega cada nivel. Haz clic y se queda seleccionada."
 
 msgid "Freigeschaltet"
 msgstr "Desbloqueada"

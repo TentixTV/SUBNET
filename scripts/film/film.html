@@ -29,7 +29,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#04020b;font-family:M
 precision highp float; out vec4 o;
 uniform vec2 R; uniform float T; uniform vec3 cam, look; uniform float roll, fov;
 uniform vec3 logoAt; uniform mat3 logoM; uniform float logoS, ringOn, starOn, starS, starSpin, planetOn; uniform vec3 starP;
-uniform float tunnel, gems, neb, warp, burst; uniform vec3 hue;
+uniform float tunnel, gems, neb, warp, burst, dust, wave, waveOn, split; uniform vec3 hue;
 const float PI=3.14159265;
 float h1(vec2 p){p=fract(p*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}
 vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -117,11 +117,19 @@ vec3 shade(vec2 px){
  // the light around the star
  if(starOn>0.){vec3 sp=logoAt+transpose(logoM)*starP*logoS,e=sp-cam;float z=dot(e,f);if(z>0.){vec2 q=(u-vec2(dot(e,r),dot(e,v))/z*fov)*z/fov/(logoS*starS);float l=length(q);
   float occ=length(e)<far+.25*logoS*starS?1.:.35;col+=starOn*occ*(vec3(.62,.42,1.15)*.010/(l*l+.03)*exp(-l*1.9)+vec3(.9,.75,1.3)*.0010/(abs(q.y)+.006)*exp(-abs(q.x)*3.));}}
+ // in the plane of the ring, outside of it: glittering dust that circles, and the waves of the hits
+ if(dust+waveOn>0.){vec3 a=toRing(logoM*(cam-logoAt)/logoS),b=toRing(logoM*d/logoS);float z=-a.y/b.y;if(z>0.&&z<far){vec3 q=a+b*z;float l=length(vec2(q.x/RX,q.z/RZ)),w=l-wave;
+  col+=waveOn*vec3(.62,.36,1.3)*(exp(-abs(w)*26.)*1.6+exp(-max(-w,0.)*2.6)*step(w,0.)*.22)*smoothstep(1.05,1.3,l);
+  float m=dust*smoothstep(1.22,1.45,l)*smoothstep(2.7,1.7,l);if(m>0.){float i=floor(l*24.),n=floor(i*5.5),x=fract(ringA(q)/6.2832+h1(vec2(i,3.))+T*(.012+.012*h1(vec2(i,9.))))*n,r=h1(vec2(i,floor(x)));
+   vec2 g=vec2(fract(l*24.),fract(x))-.5-(vec2(h1(vec2(r,1.)),h1(vec2(r,2.)))-.5)*.6;
+   col+=m*(vec3(.30,.14,.75)*(.10+.12*sin(l*38.)*sin(l*13.))+step(.74,r)*smoothstep(.2,0.,length(g))*(.5+1.7*pow(.5+.5*sin(T*2.5+r*90.),3.))*mix(vec3(.75,.55,1.4),vec3(1.4,.85,1.2),fract(r*7.)));}}}
  if(warp>0.){float a=atan(u.y,u.x),l=length(u);for(int k=0;k<3;k++){float n=90.+70.*float(k),i=floor((a/6.2832+.5)*n),q=h1(vec2(i,float(k)));float w=fract(q*7.+T*(1.1+q));
    float x=abs(fract((a/6.2832+.5)*n)-.5)*2.;col+=warp*step(.55,q)*smoothstep(.7,.0,x)*smoothstep(0.,.25,l)*smoothstep(.22,.0,abs(l-w*w*1.4)/(w+.1))*mix(vec3(.6,.45,1.4),vec3(1.4,.8,1.3),q)*w;}}
  if(burst>0.){float a=atan(u.y,u.x),l=length(u);float ry=pow(.5+.5*sin(a*9.+T*.6),6.)+pow(.5+.5*sin(a*14.-T*.4+2.),10.);col+=burst*(vec3(.5,.28,1.1)*.10/(l+.12)+vec3(.55,.35,1.1)*ry*.22*exp(-l*1.9));}
  return col;}
-void main(){vec3 c=vec3(0);for(int i=0;i<4;i++)c+=shade(gl_FragCoord.xy+vec2(float(i&1),float(i>>1))*.5-.25);c*=.25;
+void main(){vec3 c=vec3(0);vec2 e=gl_FragCoord.xy-.5*R;
+ // on a hit the lens splits the light: the four samples lie apart and each carries its own colour
+ for(int i=0;i<4;i++){float k=float(i)-1.5;c+=shade(gl_FragCoord.xy+vec2(float(i&1),float(i>>1))*.5-.25+e*k*split*.012)*mix(vec3(1),max(vec3(1.+k*.66,1.+.5-abs(k)*.5,1.-k*.66),0.),min(split*9.,1.));}c*=.25;
  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.86));o=vec4(c+(h1(gl_FragCoord.xy+T)-.5)/200.,1);}
 </script>
 <script>
@@ -178,12 +186,12 @@ window.LENGTH = 38;
 window.draw = (t) => {
   // camera and light of the 3D room, scene by scene
   const shake = flashAt.reduce((s, [a, p]) => t >= a && t < a + .7 ? s + p * Math.exp(-(t - a) * 7) : s, 0), beat = t >= 8 && t < 28 ? Math.exp(-((t * 2) % 1) * 5) : 0;
-  let cam = [0, 0, 4], look = [0, 0, 0], fov = 1.6, roll = 0, at = [0, 0, 0], M = mat(0, 0, 0), s = 1, ring = 0, star = 0, sp = [0, 0, 0], ss = 1, spin = 0, planet = 0, tunnel = 0, gems = 0, neb = .5, warp = 0, burst = 0, hue = [1, 1, 1];
+  let cam = [0, 0, 4], look = [0, 0, 0], fov = 1.6, roll = 0, at = [0, 0, 0], M = mat(0, 0, 0), s = 1, ring = 0, star = 0, sp = [0, 0, 0], ss = 1, spin = 0, planet = 0, tunnel = 0, gems = 0, neb = .5, warp = 0, burst = 0, dust = 0, hue = [1, 1, 1];
   if (t < 4) { // a star falls through a canyon of crystals
     const z = -t * 3.2 - 1.15 * t * t; tunnel = 1; cam = [Math.sin(t * .9) * .5, Math.cos(t * .7) * .35, z]; look = [Math.sin(t * .9 + .5) * .35, Math.cos(t * .7 + .4) * .25, z - 4]; roll = t * .22; fov = mix(1.5, .95, lin(t, 2.4, 4) ** 2);
     star = lin(t, .1, .8); s = .75; spin = t * 2.4; at = [Math.sin(t * 1.8) * .55, Math.cos(t * 1.5) * .42, z - 5.4 + 1.6 * lin(t, 3, 4)]; warp = .9 * lin(t, 2, 4); neb = .35;
   } else if (t < 8) { // it hits: the bubble pops up, the star draws the ring and takes its place above it
-    const u = t - 4, k = out(cl(u / 1.5)); planet = 1; s = back(cl(u / .55)); [ring, sp, ss, spin] = orbit(lin(u, .25, 2.35)); star = lin(u, .1, .3); gems = .5; neb = .7; burst = .22 + 1.3 * Math.exp(-u * 3.2);
+    const u = t - 4, k = out(cl(u / 1.5)); planet = 1; s = back(cl(u / .55)); [ring, sp, ss, spin] = orbit(lin(u, .25, 2.35)); star = lin(u, .1, .3); gems = .5; neb = .7; burst = .22 + 1.3 * Math.exp(-u * 3.2); dust = lin(u, 1.2, 2.8);
     cam = key(t, [[4, -1.9, .7, 3.3], [5.5, -.9, -.35, 4.3], [6.6, .1, .06, 4.5], [7.3, 0, .02, 4.35], [8, -.03, 0, .5]]); M = mat(0, mix(-1.5, 0, k) + Math.sin(u * 1.2) * .10 * (1 - lin(u, 2.4, 3.2)), 0); warp = .9 * lin(t, 7.4, 8);
   } else if (t < 28) { // behind the panes: light clouds, slow crystals
     const u = t - 8, n = Math.floor(u / 4); gems = .42; neb = 1.15; const y = u * .16; cam = [Math.sin(y) * 3 + u * .3, Math.sin(u * .4) * .6, 6 - u * .7]; look = [cam[0] + Math.sin(n * 1.3 + u * .10), cam[1] + .12 * Math.sin(u), cam[2] - 3]; roll = .09 * Math.sin(u * .7) + n * .3; burst = .35 + .55 * beat;
@@ -191,11 +199,12 @@ window.draw = (t) => {
   } else if (t < 32) { // full speed through the crystals towards the light
     const u = t - 28, z = -u * 5 - 1.6 * u * u; tunnel = 1; cam = [Math.sin(u * 1.1) * .45, Math.cos(u * .9) * .4, z]; look = [Math.sin(u * 1.1 + .5) * .3, 0, z - 4]; roll = -u * .32 - .25 * u * u * .3; fov = mix(1.3, .8, lin(u, 1.5, 4) ** 2); warp = .35 + 1.1 * lin(u, 1.5, 4); burst = .4 + 2.6 * lin(u, 2.2, 4) ** 3; neb = .8; hue = [1.25, .8, 1.15];
   } else { // the logo, big and calm
-    const u = t - 32, k = out(cl(u / 1.8)); planet = 1; [ring, sp, ss, spin] = orbit(1); star = 1; ss = 1 + .12 * Math.exp(-(((u - 1.75) / .22) ** 2)) + .02 * Math.sin(u * 2.6); gems = .5; neb = .75; burst = .24 + 1.8 * Math.exp(-u * 2.4);
+    const u = t - 32, k = out(cl(u / 1.8)); planet = 1; [ring, sp, ss, spin] = orbit(1); star = 1; ss = 1 + .12 * Math.exp(-(((u - 1.75) / .22) ** 2)) + .02 * Math.sin(u * 2.6); gems = .5; neb = .75; burst = .24 + 1.8 * Math.exp(-u * 2.4); dust = lin(u, .1, 1.2);
     cam = [0, mix(0, -.36, k), mix(2.2, 5.3, k) - u * .05]; look = [0, -.36, 0]; M = mat(.05 * Math.sin(u * .9), mix(-1.2, 0, k) + .16 * Math.sin(u * .85) * lin(u, 1, 2.6), 0); roll = mix(.35, 0, k);
   }
   roll += shake * .05 * Math.sin(t * 61); cam = [cam[0] + shake * .05 * Math.sin(t * 73), cam[1] + shake * .05 * Math.sin(t * 57), cam[2]];
-  U("R", 1920, 1080); U("T", t); U("cam", ...cam); U("look", ...look); U("roll", roll); U("fov", fov); U("logoAt", ...at); U("logoM", ...M); U("logoS", s); U("ringOn", ring); U("starP", ...sp); U("starS", ss); U("starSpin", spin); U("starOn", star); U("planetOn", planet); U("tunnel", tunnel); U("gems", gems); U("neb", neb); U("warp", warp); U("burst", burst); U("hue", ...hue);
+  U("R", 1920, 1080); U("T", t); U("cam", ...cam); U("look", ...look); U("roll", roll); U("fov", fov); U("logoAt", ...at); U("logoM", ...M); U("logoS", s); U("ringOn", ring); U("starP", ...sp); U("starS", ss); U("starSpin", spin); U("starOn", star); const hitAt = t < 6 ? 4 : t < 34.25 ? 32 : 34.25, since = t - hitAt; // the last note of the tune sends a small wave of its own
+  U("dust", dust); U("wave", 1 + since * 4.2 * Math.exp(-since * .35)); U("waveOn", planet && since >= 0 ? (hitAt > 34 ? .3 : .9) * Math.exp(-since * 2.1) : 0); U("split", shake); U("planetOn", planet); U("tunnel", tunnel); U("gems", gems); U("neb", neb); U("warp", warp); U("burst", burst); U("hue", ...hue);
   gl.viewport(0, 0, 1920, 1080); gl.drawArrays(gl.TRIANGLES, 0, 3);
   const g = $("glow").getContext("2d"); g.globalCompositeOperation = "copy"; g.filter = "brightness(.82) contrast(1.9) blur(9px)"; g.drawImage($("gl"), 0, 0, 480, 270); $("glow").style.opacity = .5 + .25 * shake;
   // panes and pictures

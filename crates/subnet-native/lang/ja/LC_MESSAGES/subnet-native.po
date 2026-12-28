@@ -4548,8 +4548,8 @@ msgstr "アカウント、サーバー、すべてのメッセージをこのデ
 msgid "Alle Abzeichen"
 msgstr "すべてのバッジ"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "バッジにカーソルを合わせると、入手方法が表示されます。レベルのあるバッジでは、進み具合と次のレベルの時期も分かります。"
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "バッジにカーソルを合わせると、入手方法が表示されます。レベルのあるバッジでは、進み具合と次のレベルの時期も分かります。クリックすると選んだままになります。"
 
 msgid "Freigeschaltet"
 msgstr "獲得済み"

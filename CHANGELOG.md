@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-53-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-54-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Echte Sounds, neue Filmmusik, Abzeichen festhalten |
 | **GROSS** | [**v0.4.050**](docs/changelog/v0.4.050.md) | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | klein | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
 | klein | [**v0.4.045**](docs/changelog/v0.4.045.md) | 25.12.2026 | SUBNET spricht Englisch |
@@ -174,6 +175,21 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.051](docs/changelog/v0.4.051.md)
+
+### Neue Sounds
+- **Alle Töne sind neu und echt gespielt**: Klavier, E-Piano, Gitarre und Holz statt berechneter Klänge. Das gilt für Nachrichten, Anrufe, Beitreten, Verlassen, Mikro und Ton.
+- Der **Nachrichtenton** ist weicher und wärmer, der **Klingelton** spielt die kleine Melodie aus dem Intro.
+- Im Soundboard klingen **Pling, Tada, Trommelwirbel und Applaus** nach echten Instrumenten und echten Händen.
+
+### Neues Intro
+- Die Musik im Film spielen jetzt **Flügel, Streicher, Chor, Bläser und Schlagzeug**, passend zu jedem Schnitt.
+- Um das Logo kreist ein **funkelnder Staubring**, und bei den großen Treffern laufen Druckwellen durchs Bild.
+- Beim Start zieht der lila Strich **ohne Halt** durch. Zwei Lichtwellen laufen aus dem Ring, und der Name kommt Buchstabe für Buchstabe. Der Startton ist neu.
+
+### Abzeichen
+- Ein **angeklicktes Abzeichen bleibt ausgewählt**. So kannst du rechts in Ruhe alles ansehen. Ein zweiter Klick löst es wieder.
 
 ## [v0.4.050](docs/changelog/v0.4.050.md) ![Großes Update](https://img.shields.io/badge/-GROSSES%20UPDATE-ff5fa2?style=flat-square)
 

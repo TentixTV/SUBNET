@@ -4548,8 +4548,8 @@ msgstr "Verwijdert je account, je servers en alle berichten van dit apparaat."
 msgid "Alle Abzeichen"
 msgstr "Alle badges"
 
-msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt."
-msgstr "Ga over een badge. Ernaast staat hoe je hem krijgt, en bij badges met niveaus je voortgang en wanneer elk niveau komt."
+msgid "Fahr über ein Abzeichen. Daneben steht, wie du es bekommst, und bei den Stufen-Abzeichen dein Fortschritt und wann jede Stufe kommt. Klick es an, dann bleibt es ausgewählt."
+msgstr "Ga over een badge. Ernaast staat hoe je hem krijgt, en bij badges met niveaus je voortgang en wanneer elk niveau komt. Klik erop en hij blijft geselecteerd."
 
 msgid "Freigeschaltet"
 msgstr "Ontgrendeld"
