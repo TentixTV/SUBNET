@@ -11,6 +11,7 @@ import { BadgeIcon } from "badge.slint";
 import { Section, AlphaPill, Card, Spy } from "skit.slint";
 import { BadgeRow } from "badgerow.slint";
 import { StatusBubble, BubbleTail, ProfileSide } from "profileside.slint";
+import { LogoLoop } from "intro.slint";
 import { Flair, AvatarFrame, NamePlate, Ambient } from "flair.slint";
 export { StatusBubble, BubbleTail }
 
@@ -159,6 +160,57 @@ component PreviewCard inherits VerticalLayout {
             pick-banner => { Ui.draft-pick("banner"); }
         }
     }
+    }
+}
+
+// The account number on wheels that roll to their digit once the plate comes into view.
+component NumberPlate inherits Rectangle {
+    property <int> n: Math.abs(Ui.my-number);
+    property <int> wheels: n < 10000 ? 4 : n < 100000 ? 5 : n < 1000000 ? 6 : 7;
+    property <bool> near: n > 0 && self.absolute-position.y > 0 && self.absolute-position.y - Spy.top < 620px;
+    property <bool> rolled;
+    changed near => { if near { rolled = true; } }
+    init => { if near { rolled = true; } }
+    height: 176px;
+    border-radius: 20px;
+    clip: true;
+    background: @linear-gradient(120deg, #120a2c 0%, #24125a 55%, #41186b 100%);
+    border-width: 1px;
+    border-color: @linear-gradient(120deg, #7c4dff70 0%, #b79bff40 50%, #ff8fd880 100%);
+    Rectangle { x: parent.width - 260px; y: -80px; width: 340px; height: 340px; background: @radial-gradient(circle, #b44cf255 0%, #b44cf200 66%); }
+    property <length> logo: root.width > 440px ? 108px : 76px;
+    if root.width > 366px: LogoLoop { x: parent.width - logo - (root.width > 440px ? 34px : 14px); y: (parent.height - logo) / 2 - 6px; mark: logo; }
+    Text { x: 24px; y: 20px; text: Ui.my-number < 0 ? @tr("Bot- oder Test-Account") : @tr("Dein Account"); color: #cbbcff; font-size: 13px; font-weight: 700; }
+    HorizontalLayout {
+        x: 24px; y: 46px; height: 72px; spacing: 6px; alignment: start;
+        Text { text: "#"; color: #a98bff; font-family: Theme.display; font-size: 46px; font-weight: 800; vertical-alignment: center; }
+        for i in wheels: Rectangle {
+            property <int> place: Math.pow(10, wheels - 1 - i);
+            property <int> digit: Math.mod(Math.floor(n / place), 10);
+            property <float> turn: rolled ? digit : 0;
+            animate turn { duration: 900ms + i * 260ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+            width: 48px;
+            border-radius: 12px;
+            clip: true;
+            background: @linear-gradient(180deg, #0a0520 0%, #1b1040 50%, #0a0520 100%);
+            border-width: 1px;
+            border-color: #ffffff1c;
+            for d in 10: Text {
+                y: (d - turn) * parent.height;
+                height: parent.height;
+                visible: Math.abs(d - turn) < 1;
+                text: d;
+                // zeros in front only fill up
+                color: n >= place ? #ffffff : #ffffff30;
+                font-family: Theme.display; font-size: 42px; font-weight: 800;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+        }
+    }
+    Text {
+        x: 24px; y: 134px; width: parent.width - 48px - logo;
+        text: n == 0 ? @tr("Die Nummer kommt, sobald du online bist.") : Ui.my-number < 0 ? @tr("Bots und Test-Accounts zählen getrennt.") : @tr("Dabei seit {}", Ui.member-since);
+        color: #ffffffb0; font-size: 13px; font-weight: 600; overflow: elide;
     }
 }
 
@@ -417,6 +469,11 @@ export component ProfilePage inherits Rectangle {
                 sid: "p-studio"; prev: "p-board"; title: @tr("Status-Studio");
                 hint: @tr("Zeichne dir deinen eigenen fünften Status.");
                 StatusPage { }
+            }
+            Section {
+                sid: "p-number"; prev: "p-studio"; title: @tr("Account-Nummer");
+                hint: @tr("Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine.");
+                NumberPlate { }
             }
         }
         // the preview stays in view while the page scrolls

@@ -11,7 +11,7 @@ export component FiberPill inherits Rectangle {
     height: 22px;
     border-radius: 11px;
     background: @linear-gradient(120deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%);
-    Image { x: 7px; y: 4px; width: 14px; height: 14px; source: @image-url("marks/fiber.svg"); colorize: white; }
+    Image { x: 7px; y: 4px; width: 14px; height: 14px; source: Ui.crisp(@image-url("marks/fiber-white.png"), Math.round(self.width / 1phx)); }
     fl := Text { x: 24px; height: parent.height; text: "Fiber"; color: white; font-size: 11.5px; font-weight: 800; vertical-alignment: center; }
 }
 
@@ -115,7 +115,7 @@ export component NameStyleDialog inherits Rectangle {
                         clicked => { fx = e.id; }
                         NameText { x: 6px; y: 8px; width: parent.width - 12px; height: 30px; text: "Aa"; fx: e.id; c1: c1; c2: c2; font-family: Flair.family(font); font-size: 22px * Flair.scale(font); font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         // effects come with Fiber
-                        if e.id != "" && !fiber: Image { x: parent.width - 20px; y: 6px; width: 13px; height: 13px; source: @image-url("marks/fiber.svg"); colorize: white; opacity: 0.85; }
+                        if e.id != "" && !fiber: Image { x: parent.width - 20px; y: 6px; width: 13px; height: 13px; source: Ui.crisp(@image-url("marks/fiber-white.png"), Math.round(self.width / 1phx)); opacity: 0.85; }
                     }
                 }
                 if fx != "" && fx != "prism": Rectangle { height: 6px; }
@@ -191,7 +191,7 @@ export component NameStyleDialog inherits Rectangle {
                 border-radius: 12px;
                 background: @linear-gradient(120deg, #5b8cff30 0%, #b44cf230 55%, #ff8fd830 100%);
                 border-width: 1px; border-color: #b44cf260;
-                Image { x: 12px; y: 15px; width: 18px; height: 18px; source: @image-url("marks/fiber.svg"); colorize: white; }
+                Image { x: 12px; y: 15px; width: 18px; height: 18px; source: Ui.crisp(@image-url("marks/fiber-white.png"), Math.round(self.width / 1phx)); }
                 Text { x: 38px; width: parent.width - 48px; height: parent.height; text: @tr("Effekte gibt es mit Fiber. Die Schrift kannst du so behalten."); color: Theme.starlight; font-size: 12.5px; wrap: word-wrap; vertical-alignment: center; }
             }
         }

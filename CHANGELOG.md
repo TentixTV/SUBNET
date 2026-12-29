@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-55-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-56-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.053**](docs/changelog/v0.4.053.md) | 29.12.2026 | Neues Fiber-Logo, deine Account-Nummer |
 | klein | [**v0.4.052**](docs/changelog/v0.4.052.md) | 29.12.2026 | Ins Team bewerben, neuer Start |
 | klein | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Intro ohne Halt, Staubring, Abzeichen festhalten |
 | **GROSS** | [**v0.4.050**](docs/changelog/v0.4.050.md) | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
@@ -176,6 +177,19 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.053](docs/changelog/v0.4.053.md)
+
+### Neues Fiber-Logo
+- Fiber hat ein **neues Logo**: ein gefaltetes Band in Form eines F. Seine Arme **wehen wie eine Fahne**, und immer wieder klettert ein Licht durch die Falten nach oben. Es ist jetzt überall, wo Fiber draufsteht.
+
+### Deine Account-Nummer
+- Ganz unten im Profil in den Einstellungen steht jetzt, **der wievielte Account auf SUBNET** du bist. Die Ziffern rollen auf Rädern an ihren Platz. Nur du siehst sie, und sie bleibt für immer deine.
+- Bots und Test-Accounts zählen getrennt und nehmen niemandem eine Nummer weg.
+
+### Start
+- Der Stern **springt kurz vor dem Ziel nicht mehr** durch den lila Strich.
+- Statt der zwei Ringe am Ende läuft jetzt eine **weiche Welle aus Licht** aus dem Logo, und der Ring wirft Sternenstaub ab.
 
 ## [v0.4.052](docs/changelog/v0.4.052.md)
 

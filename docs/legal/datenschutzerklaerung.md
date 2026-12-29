@@ -36,7 +36,7 @@ Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflic
 - Benutzername und Anzeigename
 - Passwort, nur als Hash-Wert (Argon2), den auch wir nicht zurückrechnen können
 - freiwillig: E-Mail-Adresse und Telefonnummer
-- Zeitpunkt der Registrierung und der letzten Anmeldung
+- Zeitpunkt der Registrierung und der letzten Anmeldung, dazu die laufende Nummer des Kontos
 - Sitzungen (Anmeldungen auf Geräten), gespeichert nur als Hash-Wert
 - bei Konten, die das SUBNET-Team angelegt hat: ein Hash-Wert der IP-Adresse jeder Anmeldung, damit die Einführung an einem neuen Ort einmal erscheint. Die IP-Adresse selbst wird nicht gespeichert.
 

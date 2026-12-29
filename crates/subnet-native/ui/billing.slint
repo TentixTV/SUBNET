@@ -698,7 +698,9 @@ component PlanCard inherits Rectangle {
         x: 0; y: 0; height: 116px;
         clip: true;
         background: @linear-gradient(110deg, a.mix(#120d22, 0.62) 0%, a.mix(#120d22, 0.85) 45%, b.mix(#120d22, 0.8) 100%);
-        Rectangle { x: parent.width - 330px; y: -130px; width: 380px; height: 380px; background: @radial-gradient(circle, b.with-alpha(0.7) 0%, b.with-alpha(0) 66%); }
+        // the pink arm of the Fiber logo needs a dark ground
+        if plan == "fiber": Rectangle { background: @linear-gradient(110deg, #5a25b800 0%, #2a0f6a 62%, #1a0846 100%); }
+        Rectangle { x: parent.width - 330px; y: -130px; width: 380px; height: 380px; background: @radial-gradient(circle, b.with-alpha(plan == "fiber" ? 0.16 : 0.7) 0%, b.with-alpha(0) 66%); }
         for i in 3: Rectangle { x: parent.width - 220px - i * 26px; y: -70px - i * 26px; width: 200px + i * 52px; height: self.width; border-radius: self.width / 2; border-width: 1px; border-color: #ffffff1c; }
         if plan == "uplink": UplinkMark { x: parent.width - 156px; y: 22px; size: 72px; live: hv.has-hover; }
         if plan != "uplink": FiberMark { x: parent.width - 156px; y: 22px; size: 72px; live: hv.has-hover; classic: plan == "fiber-classic"; }

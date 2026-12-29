@@ -324,6 +324,7 @@ export global Ui {
     pure callback intro-trail(float, float, float, bool) -> string; // the light behind the star as a path in the 360-pixel logo: angle, length, width, behind the planet
     pure callback crystal(float, float, float, int) -> image; // the shop's crystal: turned, tipped, leaning (degrees), size in pixels
     pure callback intro-mark(float, int) -> image; // the logo while its ring appears: degrees the star has flown, size in pixels
+    pure callback fiber-mark(float, float, int) -> image; // the Fiber logo: place in its loop (0 to 1), how much it moves (0 to 1), size in pixels
     pure callback crisp(image, int) -> image; // the same picture made for this many pixels, so fine lines stay smooth when it is small
     pure callback badge-card(string, string) -> image; // badge, rarity
     in-out property <bool> staff;
@@ -393,6 +394,7 @@ export global Ui {
     callback admin-overview();
     // your own account standing: 5 all good down to 1 banned
     in-out property <int> my-standing: 5;
+    in-out property <int> my-number; // the how-manieth account this is; below 0 for bots and test accounts, 0 while unknown
     in-out property <[StrikeItem]> my-strikes;
     in-out property <string> my-muted;
     callback admin-make-code(string, string, int);

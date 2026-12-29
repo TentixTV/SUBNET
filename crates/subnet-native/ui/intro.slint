@@ -93,7 +93,9 @@ export component OrbitIntro inherits Rectangle {
     property <float> speed: 4 * k * (1 - k);
     property <angle> at: -41.91deg - flown * 1deg;
     property <float> depth: Math.sin(at);
-    property <bool> behind: depth < 0;
+    // The star comes to the front once and softly while it rounds the left tip, and stays there until it is home:
+    // changing sides at once made it jump through the ribbon.
+    property <float> over: max(0, min(1, (flown - 116) / 22));
     property <length> pcx: cx - mark * 0.0056;
     property <length> sx: pcx + a * Math.cos(at) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
     property <length> sy: cy - a * Math.cos(at) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
@@ -131,7 +133,7 @@ export component OrbitIntro inherits Rectangle {
         background: @radial-gradient(circle, #ffffff 0%, #f4ecff 14%, #d2abffaa 32%, #8b5cff40 54%, #7c4dff00 72%);
         opacity: e * 0.85;
     }
-    if behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; opacity: settle; }
+    if over < 1: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; opacity: settle; }
     // the planet's body hides what flies behind it
     Rectangle {
         property <length> r: mark * 0.264 * (1 + bump);
@@ -161,7 +163,7 @@ export component OrbitIntro inherits Rectangle {
         opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
     }
     Tail { back: false; at: root.at; lead: root.flown - root.drawn; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
-    if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; }
+    if over > 0: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; opacity: over; }
 
     // ---- the landing: the star flares up once and its light fills the sky, nothing else
     Rectangle {
@@ -193,17 +195,31 @@ export component OrbitIntro inherits Rectangle {
         fill: @linear-gradient(180deg, #cbb2ff00 0%, #e2d4ff 30%, #ffffff 50%, #e2d4ff 70%, #cbb2ff00 100%);
         opacity: flare;
     }
-    // two waves run out from the ring, in its own plane
-    for i in 2: Path {
-        property <float> age: max(0, min(1, (since - i * 0.16) / 1.15));
-        property <length> l: mark * (1 + 2.6 * (1 - Math.pow(1 - age, 3)));
+    // a soft swell of light runs out from the ring in its own plane, brightest on the star's side
+    Image {
+        property <float> age: max(0, min(1, since / 1.7));
+        property <length> l: mark * 1.17 * (1 + 1.7 * (1 - Math.pow(1 - age, 3)));
         visible: age > 0 && age < 1;
         x: pcx - l / 2; y: cy - l / 2; width: l; height: l;
-        viewbox-width: 200; viewbox-height: 200;
-        commands: "M193.4 64.2 A100 26 -21 1 1 6.6 135.8 A100 26 -21 1 1 193.4 64.2 Z";
-        stroke: i == 0 ? #d9c4ff : #a06bff;
-        stroke-width: 2.6px * (1 - age) + 0.2px;
-        opacity: (1 - age) * (0.75 - 0.3 * i);
+        source: @image-url("marks/intro-wave.png");
+        opacity: 0.9 * Math.pow(1 - age, 1.5) * min(1, age * 14);
+    }
+    // and the ring throws off stardust that drifts out with it and burns down grain by grain
+    for i in 90: Rectangle {
+        property <float> r1: Math.mod(i * 0.618, 1);
+        property <float> r2: Math.mod(i * 0.377 + 0.13, 1);
+        // it starts at the star and goes around the ring both ways
+        property <float> side: r1 * 2 - 1;
+        property <angle> w: -41.91deg + side * 180deg;
+        property <float> age: max(0, min(1, (since - 0.22 * Math.abs(side)) / (0.8 + 0.9 * r2)));
+        property <float> far: 1 + (0.12 + 0.75 * r2) * (1 - Math.pow(1 - age, 3));
+        property <length> r: (0.7 + 1.4 * Math.mod(i * 0.271, 1)) * 1px * (1 - 0.5 * age);
+        visible: age > 0 && age < 1;
+        x: pcx + far * (a * Math.cos(w) * 0.93358 + (Math.sin(w) > 0 ? front : b) * Math.sin(w) * 0.35837) - r;
+        y: cy + far * ((Math.sin(w) > 0 ? front : b) * Math.sin(w) * 0.93358 - a * Math.cos(w) * 0.35837) + 10px * age * age - r;
+        width: r * 2; height: r * 2; border-radius: r;
+        background: Math.mod(i, 4) == 0 ? #ffb3ee : Math.mod(i, 4) == 1 ? #b79bff : #ffffff;
+        opacity: min(1, age * 12) * Math.pow(1 - age, 1.4) * (0.65 + 0.35 * Math.sin(age * 1100deg + i * 60deg));
     }
     // the name comes letter by letter
     HorizontalLayout {

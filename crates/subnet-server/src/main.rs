@@ -183,6 +183,9 @@ DO $$ BEGIN
             AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.account = a.id AND s.created_at <= a.created_at + 5);
     END IF;
 END $$;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS number BIGINT NOT NULL DEFAULT 0;
+CREATE SEQUENCE IF NOT EXISTS account_number;
+CREATE SEQUENCE IF NOT EXISTS made_number;
 CREATE TABLE IF NOT EXISTS friends (
     a TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     b TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -190,6 +193,16 @@ CREATE TABLE IF NOT EXISTS friends (
     created_at BIGINT NOT NULL,
     PRIMARY KEY (a, b)
 );
+"#;
+
+/// Every account gets a number in the order they came and keeps it, also when others are deleted. Accounts the
+/// founder made and the old probe accounts count on their own, below zero.
+const NUMBERS: &str = r#"
+WITH n AS MATERIALIZED (
+    SELECT id, CASE WHEN made THEN -nextval('made_number') ELSE nextval('account_number') END AS number
+    FROM (SELECT id, made_for OR username ~ '^probe[0-9]+$' AS made FROM accounts WHERE number = 0 ORDER BY created_at, id) o
+)
+UPDATE accounts a SET number = n.number FROM n WHERE a.id = n.id AND a.number = 0;
 "#;
 
 /// Open calls: everyone in a room hears what the others send.
@@ -419,6 +432,8 @@ async fn register(State(app): State<App>, Json(r): Json<Register>) -> Res {
     if res.is_err() {
         return Err(err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."));
     }
+    // one that fails here gets its number at the next start
+    let _ = sqlx::raw_sql(NUMBERS).execute(&app.db).await;
     seed_staff(&app.db).await;
     let token = new_session(&app.db, &id).await?;
     Ok(Json(json!({ "token": token, "account": profile(&app.db, &id).await })))
@@ -525,7 +540,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let banned = is_banned(&app.db, &id).await;
     let b = sqlx::query("SELECT banned_until, ban_reason, team_offer FROM accounts WHERE id = $1").bind(&id).fetch_optional(&app.db).await.ok().flatten();
     let (banned_until, ban_reason, team_offer): (i64, String, String) = b.map(|r| (r.get(0), r.get(1), r.get(2))).unwrap_or_default();
-    let r = sqlx::query("SELECT admin, badges, moderator FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
+    let r = sqlx::query("SELECT admin, badges, moderator, number FROM accounts WHERE id = $1").bind(&id).fetch_one(&app.db).await.map_err(|_| err(StatusCode::NOT_FOUND, "Konto fehlt."))?;
     let grants = sqlx::query("SELECT id, kind, months, note FROM grants WHERE account = $1 ORDER BY created_at").bind(&id).fetch_all(&app.db).await.unwrap_or_default();
     let badges: Vec<String> = r.get(1);
     let lifetime_fiber = has_lifetime(&badges) || grants.iter().any(|g| g.get::<String, _>(1) == "fiber-lifetime");
@@ -541,7 +556,7 @@ async fn whoami(State(app): State<App>, headers: HeaderMap) -> Res {
     let strikes = sqlx::query("SELECT reason, weight, created_at FROM strikes WHERE account = $1 AND (until = 0 OR until > $2) ORDER BY created_at DESC").bind(&id).bind(now()).fetch_all(&app.db).await.unwrap_or_default();
     let strikes: Vec<Value> = strikes.iter().map(|s| json!({ "reason": s.get::<String, _>(0), "weight": s.get::<i32, _>(1), "at": s.get::<i64, _>(2) })).collect();
     let grants: Vec<Value> = grants.iter().map(|g| json!({ "id": g.get::<String, _>(0), "kind": g.get::<String, _>(1), "months": g.get::<i32, _>(2), "note": g.get::<String, _>(3) })).collect();
-    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "badges": badges, "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "username_locked": name_locked, "twofa": twofa::is_on(&app.db, &id).await, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
+    Ok(Json(json!({ "account": profile(&app.db, &id).await, "admin": r.get::<bool, _>(0), "moderator": r.get::<bool, _>(2), "number": r.get::<i64, _>(3), "badges": badges, "grants": grants, "bugs": bug_count(&app.db, &id).await, "ideas": idea_count(&app.db, &id).await, "lifetime_fiber": lifetime_fiber, "lifetime_uplinks": lifetime_uplinks, "shards": shards, "shards_earned": shards_earned, "shards_spent": shards_spent, "shards_first_at": shards_first_at, "email": email, "phone": phone, "username_next": username_next, "username_locked": name_locked, "twofa": twofa::is_on(&app.db, &id).await, "now": now(), "standing": standing, "muted_until": muted_until, "strikes": strikes, "banned": banned, "banned_until": if banned { banned_until } else { 0 }, "ban_reason": if banned { ban_reason } else { String::new() }, "team_offer": team_offer })))
 }
 
 #[derive(Deserialize)]
@@ -1408,6 +1423,7 @@ async fn main() {
     let url = std::env::var("DATABASE_URL").expect("DATABASE_URL fehlt");
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(NUMBERS).execute(&db).await.expect("Die Account-Nummern konnten nicht vergeben werden");
     sqlx::raw_sql(apply::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
@@ -1734,6 +1750,7 @@ async fn admin_create(State(app): State<App>, headers: HeaderMap, Json(n): Json<
         .bind(n.bio.chars().take(1000).collect::<String>()).bind(accent)
         .execute(&app.db).await
         .map_err(|_| err(StatusCode::CONFLICT, "Diesen Benutzernamen gibt es schon."))?;
+    let _ = sqlx::raw_sql(NUMBERS).execute(&app.db).await;
     Ok(Json(json!({ "ok": true, "id": id })))
 }
 

@@ -5810,3 +5810,24 @@ msgstr "Who wants to join the team. You can accept, turn down or give another ra
 
 msgid "Gerade keine Bewerbungen."
 msgstr "No applications right now."
+
+msgid "Account-Nummer"
+msgstr "Account number"
+
+msgid "Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine."
+msgstr "Which account on SUBNET you are, counted from the first one. Only you see the number, and it stays yours forever."
+
+msgid "Bot- oder Test-Account"
+msgstr "Bot or test account"
+
+msgid "Dein Account"
+msgstr "Your account"
+
+msgid "Die Nummer kommt, sobald du online bist."
+msgstr "The number appears once you are online."
+
+msgid "Bots und Test-Accounts zählen getrennt."
+msgstr "Bots and test accounts are counted separately."
+
+msgid "Dabei seit {}"
+msgstr "Here since {}"

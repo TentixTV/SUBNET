@@ -24,6 +24,7 @@ mod emojigg;
 mod camera;
 mod call;
 mod updater;
+mod fiber;
 mod intro;
 mod lang;
 mod crystal;
@@ -958,6 +959,9 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
     }
     g.set_accent(view::color(&data.profile.accent_color));
     g.set_subnet_id(view::subnet_id(&me.id).into());
+    if g.get_my_id() != me.id.as_str() {
+        g.set_my_number(0);
+    }
     g.set_my_id(me.id.clone().into());
     let kind = view::presence_kind(&data);
     g.set_presence(view::presence_code(kind).into());
@@ -2110,6 +2114,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                     g.set_c_email(info.email.clone().into());
                     g.set_c_phone(info.phone.clone().into());
                     g.set_my_standing(info.standing);
+                    g.set_my_number(info.number as i32);
                     g.set_my_muted(if info.muted_until > info.now { crate::lang::say(format!("bis {}", stamp_label(info.muted_until))).into() } else { "".into() });
                     g.set_my_strikes(model(info.strikes.iter().map(|(reason, weight, at)| StrikeItem { id: "".into(), reason: reason.clone().into(), weight: *weight, when: stamp_label(*at).into() }).collect()));
                     // count on our own clock, moved by how far it is off the server's
@@ -9867,6 +9872,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
+    g.on_fiber_mark(fiber::mark);
     g.on_crystal(crystal::show);
     #[cfg(windows)]
     {

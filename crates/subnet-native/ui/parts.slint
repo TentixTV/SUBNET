@@ -16,11 +16,7 @@ export component FiberLink inherits Rectangle {
     border-width: 1px;
     border-color: @linear-gradient(105deg, #5b8cff.with-alpha(hot ? 0.9 : 0.45) 0%, #b44cf2.with-alpha(hot ? 0.9 : 0.45) 55%, #ff8fd8.with-alpha(hot ? 0.9 : 0.5) 100%);
     Rectangle { x: parent.width - 110px; y: -46px; width: 140px; height: 140px; background: @radial-gradient(circle, #ff8fd8.with-alpha(hot ? 0.4 : 0.22) 0%, #ff8fd800 68%); }
-    Rectangle {
-        x: 9px; y: 9px; width: 30px; height: 30px; border-radius: 9px;
-        background: @linear-gradient(135deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%);
-        Image { x: 6px; y: 6px; width: 18px; height: 18px; source: @image-url("marks/fiber.svg"); colorize: white; }
-    }
+    FiberMark { x: 8px; y: 8px; size: 32px; live: hot; }
     Text { x: 49px; y: 7px; text: "Fiber"; color: white; font-size: 15px; font-weight: 800; }
     Text {
         x: 49px; y: 26px; width: parent.width - 80px; overflow: elide;
@@ -58,14 +54,7 @@ export component SideLink inherits Rectangle {
     }
     if active: Rectangle { x: 0; width: 3px; height: 22px; y: 10px; border-radius: 2px; background: accent; }
     if !fiber: Icon { x: 12px; y: 10px; size: 24px; d: icon; tint: active || t.has-hover ? accent : Theme.mist; }
-    // Fiber: the white mark on its own gradient tile
-    if fiber: Rectangle {
-        x: 10px; y: 8px; width: 28px; height: 28px; border-radius: 9px;
-        background: @linear-gradient(135deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%);
-        drop-shadow-blur: active || t.has-hover ? 10px : 4px;
-        drop-shadow-color: #b44cf2a0;
-        Image { x: 5px; y: 5px; width: 18px; height: 18px; source: @image-url("marks/fiber.svg"); colorize: white; }
-    }
+    if fiber: FiberMark { x: 10px; y: 8px; size: 28px; live: active || t.has-hover; }
     lt := Text { x: 48px; height: parent.height; text: root.text; color: active || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; vertical-alignment: center; }
     if after != "": Icon { x: lt.x + lt.preferred-width + 7px; y: 12px; d: after; tint: active || t.has-hover ? after-tint : Theme.mist; animate tint { duration: Theme.fast; } }
     if pill != "": Rectangle {

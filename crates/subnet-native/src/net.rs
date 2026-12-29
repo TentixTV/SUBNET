@@ -479,6 +479,8 @@ pub struct Me {
     pub now: u64,
     /// 5 all good down to 1 banned, see the account page.
     pub standing: i32,
+    /// The how-manieth account this is; bots and test accounts count below zero.
+    pub number: i64,
     pub muted_until: u64,
     /// Warnings: reason, weight, when.
     pub strikes: Vec<(String, i32, u64)>,
@@ -512,6 +514,7 @@ pub fn me(token: &str) -> Result<Me, NetError> {
         twofa: v["twofa"].as_bool().unwrap_or(false),
         now: v["now"].as_u64().unwrap_or(0),
         standing: v["standing"].as_i64().unwrap_or(5) as i32,
+        number: v["number"].as_i64().unwrap_or(0),
         muted_until: v["muted_until"].as_u64().unwrap_or(0),
         strikes: v["strikes"].as_array().map(|a| a.iter().map(|s| (s["reason"].as_str().unwrap_or_default().to_string(), s["weight"].as_i64().unwrap_or(1) as i32, s["at"].as_u64().unwrap_or(0))).collect()).unwrap_or_default(),
         grants: v["grants"].as_array().map(|a| a.iter().filter_map(|g| Some((g["id"].as_str()?.to_string(), g["kind"].as_str()?.to_string(), g["months"].as_u64().unwrap_or(0) as u32))).collect()).unwrap_or_default(),
