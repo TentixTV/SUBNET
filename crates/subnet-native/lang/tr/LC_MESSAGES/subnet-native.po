@@ -5814,8 +5814,8 @@ msgstr "No applications right now."
 msgid "Account-Nummer"
 msgstr "Hesap numarası"
 
-msgid "Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine."
-msgstr "SUBNET'teki kaçıncı hesap olduğun. Numarayı burada yalnızca sen görürsün ve sonsuza dek senin kalır."
+msgid "Der wievielte Account auf SUBNET du bist. Nur du und das SUBNET-Team sehen die Nummer, und sie bleibt für immer deine."
+msgstr "SUBNET'teki kaçıncı hesap olduğun. Numarayı yalnızca sen ve SUBNET ekibi görür ve sonsuza dek senin kalır."
 
 msgid "Bot- oder Test-Account"
 msgstr "Bot veya test hesabı"

@@ -17,7 +17,7 @@ import { Standing, StandingTrack } from "standing.slint";
 import { FiberMark, UplinkMark } from "marks.slint";
 import { FiberPlans, UplinksPage } from "fiber.slint";
 import { Spy, Section, Card, Row, SectionTitle, Gap, RadioRow, Select, Kbd, AlphaPill, StepSlider, Segmented, Chip } from "skit.slint";
-import { ProfilePage } from "profile.slint";
+import { ProfilePage, NumberPlate } from "profile.slint";
 import { AppearancePage, AccessPage, LanguagePage, SystemPage, AdvancedPage } from "look.slint";
 import { ConnectionsPage } from "social.slint";
 import { WalletPage, GiftsPage, SubscriptionsPage, LegalPage } from "billing.slint";
@@ -113,7 +113,12 @@ component AccountPage inherits VerticalLayout {
         }
     }
     Section {
-        sid: "acc-standing"; prev: "acc-card"; title: @tr("Kontostatus");
+        sid: "acc-number"; prev: "acc-card"; title: @tr("Account-Nummer");
+        hint: @tr("Der wievielte Account auf SUBNET du bist. Nur du und das SUBNET-Team sehen die Nummer, und sie bleibt für immer deine.");
+        NumberPlate { }
+    }
+    Section {
+        sid: "acc-standing"; prev: "acc-number"; title: @tr("Kontostatus");
         Rectangle {
             border-radius: 18px;
             background: @linear-gradient(135deg, Standing.tone(Ui.my-standing).with-alpha(0.12) 0%, Theme.rail 55%);
@@ -992,9 +997,9 @@ export component Settings inherits Rectangle {
     property <[{ title: string, items: [NavEntry] }]> groups: [
         { title: @tr("Konto"), items: [
             { id: "account", label: @tr("Mein Konto"), icon: Icons.user, tint: #8b6cff, keywords: "name passwort löschen konto id e-mail",
-              subs: [{ id: "acc-card", label: @tr("Übersicht") }, { id: "acc-standing", label: @tr("Kontostatus") }, { id: "acc-security", label: @tr("Passwort & Sicherheit") }, { id: "acc-remove", label: @tr("Konto entfernen") }] },
+              subs: [{ id: "acc-card", label: @tr("Übersicht") }, { id: "acc-number", label: @tr("Account-Nummer") }, { id: "acc-standing", label: @tr("Kontostatus") }, { id: "acc-security", label: @tr("Passwort & Sicherheit") }, { id: "acc-remove", label: @tr("Konto entfernen") }] },
             { id: "profile", label: @tr("Profil"), icon: Icons.edit, tint: #ff5fa2, keywords: "avatar profilbild gif banner bio farbe pronomen status über mich studio punkt animation zeichnen",
-              subs: [{ id: "p-name", label: @tr("Name & Pronomen") }, { id: "p-pics", label: @tr("Profilbild & Banner") }, { id: "p-color", label: @tr("Profilfarbe") }, { id: "p-font", label: @tr("Anzeigename-Stil") }, { id: "p-status", label: @tr("Status") }, { id: "p-bio", label: @tr("Über mich") }, { id: "p-board", label: @tr("Deine Spiele") }, { id: "p-studio", label: @tr("Status-Studio") }, { id: "p-number", label: @tr("Account-Nummer") }] },
+              subs: [{ id: "p-name", label: @tr("Name & Pronomen") }, { id: "p-pics", label: @tr("Profilbild & Banner") }, { id: "p-color", label: @tr("Profilfarbe") }, { id: "p-font", label: @tr("Anzeigename-Stil") }, { id: "p-status", label: @tr("Status") }, { id: "p-bio", label: @tr("Über mich") }, { id: "p-board", label: @tr("Deine Spiele") }, { id: "p-studio", label: @tr("Status-Studio") }] },
             { id: "badges", label: @tr("Abzeichen"), icon: Icons.star, tint: #ffc24d, keywords: "badge founder supporter bug hunter code einlösen konto alter fiber uplink stufen",
               subs: [{ id: "b-team", label: @tr("Alle Abzeichen") }, { id: "b-order", label: @tr("Auf deinem Profil") }, { id: "b-code", label: @tr("Code einlösen") }] },
             { id: "connections", label: @tr("Verbindungen"), icon: Icons.link, tint: #1db954, keywords: "spotify steam xbox playstation twitch youtube github aktivität spiele musik song verlauf",

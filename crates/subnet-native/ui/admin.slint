@@ -152,7 +152,7 @@ component UserRow inherits Rectangle {
                 if !u.banned && u.muted != "": Chip { text: @tr("Stumm"); tone: #ffa24d; }
                 if !u.banned && u.strikes.length > 0: Chip { text: u.strikes.length == 1 ? @tr("1 Verwarnung") : u.strikes.length + @tr(" Verwarnungen"); tone: Standing.tone(u.standing); }
             }
-            Text { text: "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
+            Text { text: (u.number != "" ? u.number + "   " : "") + "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
         }
         Text { text: u.fiber != "" ? u.fiber : u.uplinks > 0 ? u.uplinks + "x Uplink Lifetime" : ""; color: #ff8fd8; font-size: 12.5px; vertical-alignment: center; width: 124px; overflow: elide; }
         HorizontalLayout {
@@ -298,6 +298,7 @@ component UserDetail inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     LiveTag { text: "LIVE"; tone: #3ddc97; }
+                    if u.number != "": LiveTag { text: u.number; tone: #a98bff; }
                     if u.rank != "": LiveTag { text: u.team; badge: u.rank; tone: u.rank == "founder" ? #ffcc4d : u.rank == "admin" ? #ff5f7a : u.rank == "developer" ? #a88bff : u.rank == "moderator" ? #4dc3ff : #3ddc97; }
                     if u.lifetime: LiveTag { text: "Fiber Lifetime"; badge: "fiber-lifetime"; tone: #d96bff; }
                     if !u.lifetime && u.fiber != "": LiveTag { text: "Fiber · " + u.fiber; icon: Icons.fiber; tone: #b44cf2; }

@@ -123,6 +123,8 @@ export struct StatItem { label: string, value: string, tone: color }
 
 export struct AdminUser {
     id: string,
+    // "#0000007", with "Test" in front for bots and test accounts; empty when the server does not send it
+    number: string,
     sid: string,
     initial: string,
     username: string,

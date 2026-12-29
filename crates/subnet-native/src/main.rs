@@ -1923,9 +1923,18 @@ thread_local! {
     static NEW_PICS: RefCell<(Option<PathBuf>, Option<PathBuf>)> = const { RefCell::new((None, None)) };
 }
 
+/// "#0000007"; bots and test accounts count on their own.
+fn number_label(n: i64) -> String {
+    match n {
+        0 => String::new(),
+        n if n < 0 => format!("Test #{:07}", -n),
+        n => format!("#{n:07}"),
+    }
+}
+
 fn admin_filter(ui: &AppWindow) {
     let g = ui.global::<Ui>();
-    let q = g.get_admin_query().trim().trim_start_matches('@').to_lowercase();
+    let q = g.get_admin_query().trim().trim_start_matches(['@', '#']).to_lowercase();
     let only = g.get_admin_only().to_string();
     let list: Vec<AdminUser> = ADMIN_ALL.with(|a| {
         a.borrow().iter().filter(|u| match only.as_str() {
@@ -1934,7 +1943,7 @@ fn admin_filter(ui: &AppWindow) {
             "muted" => !u.muted.is_empty(),
             "banned" => u.banned,
             _ => true,
-        }).filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
+        }).filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.number.to_lowercase().contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
     });
     // the rows stay, so an open account keeps its tab and what is typed in it
     g.set_admin_users(keep(g.get_admin_users(), list));
@@ -9096,6 +9105,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         Ok(list) => { ADMIN_VERS.with(|v| *v.borrow_mut() = list.iter().map(|u| (u.id.clone(), (u.avatar_v, u.banner_v))).collect());
                         ADMIN_ALL.with(|a| *a.borrow_mut() = list.into_iter().map(|u| AdminUser {
                             sid: view::subnet_id(&u.id).into(),
+                            number: number_label(u.number).into(),
                             initial: u.display_name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "?".into()).into(),
                             id: u.id.into(),
                             username: u.username.into(),

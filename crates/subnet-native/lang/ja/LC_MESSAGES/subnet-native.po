@@ -5814,8 +5814,8 @@ msgstr "No applications right now."
 msgid "Account-Nummer"
 msgstr "アカウント番号"
 
-msgid "Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine."
-msgstr "SUBNETで何番目のアカウントかを示します。番号はここであなたにだけ見え、ずっとあなたのものです。"
+msgid "Der wievielte Account auf SUBNET du bist. Nur du und das SUBNET-Team sehen die Nummer, und sie bleibt für immer deine."
+msgstr "SUBNETで何番目のアカウントかを示します。番号はあなたとSUBNETチームにだけ見え、ずっとあなたのものです。"
 
 msgid "Bot- oder Test-Account"
 msgstr "ボットまたはテスト用アカウント"

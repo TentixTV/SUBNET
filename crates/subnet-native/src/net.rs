@@ -542,6 +542,8 @@ pub fn report_balance(token: &str, cents: i64) {
 
 pub struct AdminUser {
     pub id: String,
+    /// Which account this is; below 0 for bots and test accounts, 0 from a server that does not send it.
+    pub number: i64,
     pub username: String,
     pub display_name: String,
     pub email: String,
@@ -588,6 +590,7 @@ pub fn admin_users(token: &str) -> Result<Vec<AdminUser>, NetError> {
                 .filter_map(|u| {
                     Some(AdminUser {
                         id: u["id"].as_str()?.to_string(),
+                        number: u["number"].as_i64().unwrap_or(0),
                         username: u["username"].as_str()?.to_string(),
                         display_name: u["display_name"].as_str().unwrap_or_default().to_string(),
                         email: u["email"].as_str().unwrap_or_default().to_string(),

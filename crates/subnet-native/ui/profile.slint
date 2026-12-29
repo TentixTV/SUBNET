@@ -164,9 +164,10 @@ component PreviewCard inherits VerticalLayout {
 }
 
 // The account number on wheels that roll to their digit once the plate comes into view.
-component NumberPlate inherits Rectangle {
+export component NumberPlate inherits Rectangle {
     property <int> n: Math.abs(Ui.my-number);
-    property <int> wheels: n < 10000 ? 4 : n < 100000 ? 5 : n < 1000000 ? 6 : 7;
+    property <int> wheels: 7;
+    property <length> wheel: min(48px, (root.width - 130px) / wheels);
     property <bool> near: n > 0 && self.absolute-position.y > 0 && self.absolute-position.y - Spy.top < 620px;
     property <bool> rolled;
     changed near => { if near { rolled = true; } }
@@ -178,8 +179,8 @@ component NumberPlate inherits Rectangle {
     border-width: 1px;
     border-color: @linear-gradient(120deg, #7c4dff70 0%, #b79bff40 50%, #ff8fd880 100%);
     Rectangle { x: parent.width - 260px; y: -80px; width: 340px; height: 340px; background: @radial-gradient(circle, #b44cf255 0%, #b44cf200 66%); }
-    property <length> logo: root.width > 440px ? 108px : 76px;
-    if root.width > 366px: LogoLoop { x: parent.width - logo - (root.width > 440px ? 34px : 14px); y: (parent.height - logo) / 2 - 6px; mark: logo; }
+    property <length> logo: root.width > 620px ? 108px : 0px;
+    if logo > 0px: LogoLoop { x: parent.width - logo - 34px; y: (parent.height - logo) / 2 - 6px; mark: logo; }
     Text { x: 24px; y: 20px; text: Ui.my-number < 0 ? @tr("Bot- oder Test-Account") : @tr("Dein Account"); color: #cbbcff; font-size: 13px; font-weight: 700; }
     HorizontalLayout {
         x: 24px; y: 46px; height: 72px; spacing: 6px; alignment: start;
@@ -189,7 +190,7 @@ component NumberPlate inherits Rectangle {
             property <int> digit: Math.mod(Math.floor(n / place), 10);
             property <float> turn: rolled ? digit : 0;
             animate turn { duration: 900ms + i * 260ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
-            width: 48px;
+            width: wheel;
             border-radius: 12px;
             clip: true;
             background: @linear-gradient(180deg, #0a0520 0%, #1b1040 50%, #0a0520 100%);
@@ -469,11 +470,6 @@ export component ProfilePage inherits Rectangle {
                 sid: "p-studio"; prev: "p-board"; title: @tr("Status-Studio");
                 hint: @tr("Zeichne dir deinen eigenen fünften Status.");
                 StatusPage { }
-            }
-            Section {
-                sid: "p-number"; prev: "p-studio"; title: @tr("Account-Nummer");
-                hint: @tr("Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine.");
-                NumberPlate { }
             }
         }
         // the preview stays in view while the page scrolls

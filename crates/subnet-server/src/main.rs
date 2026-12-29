@@ -578,7 +578,7 @@ fn has_lifetime(badges: &[String]) -> bool {
 
 async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
     staff(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until, shards FROM accounts ORDER BY created_at DESC LIMIT 1000")
+    let rows = sqlx::query("SELECT id, username, display_name, email, created_at, admin, banned, badges, balance_cents, last_seen, moderator, phone, standing, muted_until, shards, number FROM accounts ORDER BY created_at DESC LIMIT 1000")
         .fetch_all(&app.db)
         .await
         .unwrap_or_default();
@@ -603,7 +603,7 @@ async fn admin_users(State(app): State<App>, headers: HeaderMap) -> Res {
             "id": id, "username": r.get::<String, _>(1), "display_name": r.get::<String, _>(2), "email": r.get::<String, _>(3),
             "created_at": r.get::<i64, _>(4), "admin": r.get::<bool, _>(5), "banned": r.get::<bool, _>(6), "badges": r.get::<Vec<String>, _>(7),
             "balance_cents": r.get::<i64, _>(8), "last_seen": r.get::<i64, _>(9), "moderator": r.get::<bool, _>(10), "fiber_lifetime": lifetime, "fiber_months": months, "uplinks_lifetime": uplinks, "phone": r.get::<String, _>(11),
-            "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "strikes": strikes, "notes": notes,
+            "standing": r.get::<i32, _>(12), "muted_until": r.get::<i64, _>(13), "shards": r.get::<i64, _>(14), "number": r.get::<i64, _>(15), "strikes": strikes, "notes": notes,
             "team_offer": team_offer, "team_info": serde_json::from_str::<Value>(&team_info).unwrap_or(Value::Null), "banned_until": banned_until, "ban_reason": ban_reason,
             "fb_bypass": fb_bypass, "ideas": ideas, "bio": bio, "accent": accent, "avatar_v": avatar_v, "banner_v": banner_v,
             "username_next": if renamed > 0 { renamed + 360 * 86_400 } else { 0 }, "username_locked": name_locked, "twofa": twofa,

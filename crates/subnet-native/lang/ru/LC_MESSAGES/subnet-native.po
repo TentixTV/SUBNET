@@ -5814,8 +5814,8 @@ msgstr "No applications right now."
 msgid "Account-Nummer"
 msgstr "Номер аккаунта"
 
-msgid "Der wievielte Account auf SUBNET du bist. Die Nummer siehst nur du hier, und sie bleibt für immer deine."
-msgstr "Какой ты по счёту аккаунт в SUBNET. Номер здесь видишь только ты, и он твой навсегда."
+msgid "Der wievielte Account auf SUBNET du bist. Nur du und das SUBNET-Team sehen die Nummer, und sie bleibt für immer deine."
+msgstr "Какой ты по счёту аккаунт в SUBNET. Номер видишь только ты и команда SUBNET, и он твой навсегда."
 
 msgid "Bot- oder Test-Account"
 msgstr "Бот или тестовый аккаунт"
