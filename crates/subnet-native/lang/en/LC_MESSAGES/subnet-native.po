@@ -5831,3 +5831,81 @@ msgstr "Bots and test accounts are counted separately."
 
 msgid "Dabei seit {}"
 msgstr "Here since {}"
+
+msgid "Deine Planeten"
+msgstr "Your planets"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Every server is a planet. The first one takes you to your direct messages, and the plus opens a new server or lets you join one."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "With Add friend you invite someone by username. Whoever is online then circles on your star map. One click and you are chatting."
+
+msgid "Lebendige Themen"
+msgstr "Living themes"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Your Fiber is active. Pick one, it moves behind the whole app."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "They move behind the whole app and come with Fiber."
+
+msgid "Fiber ansehen"
+msgstr "See Fiber"
+
+msgid "Klassik"
+msgstr "Classic"
+
+msgid "Stumpf"
+msgstr "Dull"
+
+msgid "Melodie"
+msgstr "Melody"
+
+msgid "Deine Klänge"
+msgstr "Your sounds"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Click a version to hear it and use it."
+
+msgid "Du wirst angerufen"
+msgstr "Someone calls you"
+
+msgid "Du rufst an"
+msgstr "You are calling"
+
+msgid "Stumm und Ton aus"
+msgstr "Mute and deafen"
+
+msgid "Deine Chats"
+msgstr "Your chats"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Your servers live down here. On the far left are your direct messages, and the plus opens a new server or lets you join one."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "With Add friend you invite someone by username. Everyone online has a card here. One click and you are chatting."
+
+msgid "Hintergrund"
+msgstr "Background"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Applies to every colour theme, the living ones too."
+
+msgid "Animiert"
+msgstr "Animated"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Everything moves gently."
+
+msgid "Stehend"
+msgstr "Still"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "The same picture, perfectly calm."
+
+msgid "Schlicht"
+msgstr "Plain"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Just the colour, like before."

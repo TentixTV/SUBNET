@@ -7,16 +7,17 @@ import { Ui } from "state.slint";
 import { FriendItem, NetServer } from "types.slint";
 import { FiberPlans } from "fiber.slint";
 import { FiberMark, ShardMark, ShardPill, ServerMark } from "marks.slint";
-import { FriendRow, ActivityCard } from "social.slint";
+import { FriendRow, FriendTile, ActivityCard } from "social.slint";
 
 component Tab inherits Rectangle {
     in property <string> text;
     in property <bool> on;
     callback clicked();
-    width: l.preferred-width + 24px;
-    height: 32px;
-    border-radius: Theme.r-sm;
-    background: on ? Theme.active : (t.has-hover ? Theme.hover : transparent);
+    width: l.preferred-width + 28px;
+    height: 34px;
+    border-radius: 17px;
+    background: on ? Theme.orbit.with-alpha(0.32) : (t.has-hover ? Theme.hover : transparent);
+    animate background { duration: Theme.fast; }
     l := Text { text: root.text; color: on || t.has-hover ? Theme.starlight : Theme.mist; font-size: 15px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
     t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
@@ -25,20 +26,20 @@ component Tab inherits Rectangle {
 export component PageHead inherits Rectangle {
     in property <string> icon;
     in property <string> title;
+    // too narrow for a title beside the tabs
+    in property <bool> slim;
     y: 0;
     height: 50px;
-    Icon { x: 20px; y: 15px; d: icon; tint: Theme.mist; }
-    tl := Text { x: 50px; height: 50px; text: title; font-family: Theme.display; font-size: 16px; font-weight: 600; color: Theme.starlight; vertical-alignment: center; }
-    Rectangle { x: tl.x + tl.width + 16px; y: 14px; width: 1px; height: 22px; background: Theme.line-strong; }
+    Icon { x: 22px; y: 18px; d: icon; tint: Theme.orbit; }
+    tl := Text { visible: !slim; x: 52px; y: 3px; height: 50px; text: title; font-family: Theme.display; font-size: 18px; font-weight: 700; color: Theme.starlight; vertical-alignment: center; }
     HorizontalLayout {
-        x: tl.x + tl.width + 32px;
-        y: 9px;
-        height: 32px;
+        x: slim ? tl.x : tl.x + tl.width + 24px;
+        y: 11px;
+        height: 34px;
         spacing: 8px;
         alignment: start;
         @children
     }
-    Rectangle { y: 49px; height: 1px; background: Theme.line; }
 }
 
 // Centered empty state with title, text and an optional action.
@@ -71,6 +72,7 @@ export component FriendsPage inherits Rectangle {
     PageHead {
         icon: Icons.friends;
         title: @tr("Freunde");
+        slim: root.width < 740px;
         Tab { text: @tr("Online"); on: tab == "online"; clicked => { tab = "online"; } }
         Tab { text: @tr("Alle"); on: tab == "all"; clicked => { tab = "all"; } }
         Tab { text: Ui.count-pending > 0 ? @tr("Ausstehend  ") + Ui.count-pending : @tr("Ausstehend"); on: tab == "pending"; clicked => { tab = "pending"; } }
@@ -92,7 +94,7 @@ export component FriendsPage inherits Rectangle {
     main := Rectangle {
         x: 0;
         y: 50px;
-        width: parent.width - 360px;
+        width: parent.width;
         height: parent.height - 50px;
         if tab != "add" && visible-rows == 0: Empty {
             title: tab == "online" ? @tr("Noch niemand online") : tab == "all" ? @tr("Noch keine Freunde") : tab == "pending" ? @tr("Keine offenen Anfragen") : @tr("Niemand blockiert");
@@ -102,23 +104,71 @@ export component FriendsPage inherits Rectangle {
                 : @tr("Blockierte Personen können dir nicht schreiben und dich nicht anrufen.");
             if tab == "online" || tab == "all": Btn { text: @tr("Freund hinzufügen"); clicked => { tab = "add"; } }
         }
-        if tab != "add" && visible-rows > 0: Flickable {
+        if tab != "add" && visible-rows > 0: page := Flickable {
             content-height: list.preferred-height;
             list := VerticalLayout {
-                padding: 20px;
-                padding-top: 16px;
-                spacing: 0px;
                 alignment: start;
-                Text {
-                    text: (tab == "online" ? @tr("Online") : tab == "all" ? @tr("Alle Freunde") : tab == "pending" ? @tr("Ausstehend") : @tr("Blockiert")) + " — " + visible-rows;
-                    color: Theme.mist; font-size: 12px; font-weight: 800;
+                padding-bottom: 20px;
+                // who plays or listens right now, side by side
+                if tab == "online" && Ui.count-active > 0: Rectangle {
+                    height: 42px;
+                    Text { x: 24px; y: 12px; text: @tr("Gerade aktiv"); font-family: Theme.display; font-size: 17px; font-weight: 700; color: Theme.starlight; }
                 }
-                Rectangle { height: 10px; }
-                for f in Ui.friends: FriendRow {
-                    visible: shows(f);
-                    height: shows(f) ? 62px : 0px;
-                    f: f;
-                    act(a) => { Ui.friend-action(f.id, a); }
+                if tab == "online" && Ui.count-active > 0: Flickable {
+                    height: 172px;
+                    content-width: act.preferred-width;
+                    act := HorizontalLayout {
+                        width: self.preferred-width;
+                        padding-left: 19px;
+                        for f in Ui.friends: Rectangle {
+                            property <bool> on: f.state == "friend" && f.act-kind != "";
+                            visible: on;
+                            width: on ? 300px : 0px;
+                            Rectangle {
+                                x: 5px; y: 4px; width: 290px; height: 162px;
+                                border-radius: 22px;
+                                background: at.has-hover ? Theme.active : Theme.hover;
+                                border-width: 1px;
+                                border-color: at.has-hover ? f.accent : Theme.line;
+                                animate background, border-color { duration: Theme.fast; }
+                                at := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
+                                Avatar { x: 12px; y: 8px; size: 30px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.main; has-image: f.has-image; image: f.img; }
+                                Text { x: 52px; y: 14px; width: 220px; text: f.name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; overflow: elide; }
+                                ActivityCard { x: 8px; y: 45px; width: parent.width - 16px; border-radius: 16px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    x: 24px;
+                    height: 40px;
+                    vertical-alignment: center;
+                    text: (tab == "online" ? @tr("Online") : tab == "all" ? @tr("Alle Freunde") : tab == "pending" ? @tr("Ausstehend") : @tr("Blockiert")) + "  " + visible-rows;
+                    font-family: Theme.display; font-size: 17px; font-weight: 700; color: Theme.starlight;
+                }
+                if tab == "online" || tab == "all": FlexboxLayout {
+                    property <int> cols: max(1, Math.floor((page.width - 38px) / 198px));
+                    padding-left: 19px;
+                    padding-right: 19px;
+                    for f in Ui.friends: FriendTile {
+                        visible: shows(f);
+                        width: shows(f) ? Math.floor((page.width - 38px) / 1px / parent.cols) * 1px : 0px;
+                        height: shows(f) ? 214px : 0px;
+                        f: f;
+                        act(a) => { Ui.friend-action(f.id, a); }
+                    }
+                }
+                if tab == "pending" || tab == "blocked": FlexboxLayout {
+                    property <int> cols: max(1, Math.floor((page.width - 38px) / 330px));
+                    padding-left: 19px;
+                    padding-right: 19px;
+                    for f in Ui.friends: FriendRow {
+                        visible: shows(f);
+                        width: shows(f) ? Math.floor((page.width - 38px) / 1px / parent.cols) * 1px : 0px;
+                        height: shows(f) ? 82px : 0px;
+                        f: f;
+                        act(a) => { Ui.friend-action(f.id, a); }
+                    }
                 }
             }
         }
@@ -175,55 +225,6 @@ export component FriendsPage inherits Rectangle {
                     clicked => { Ui.copy(Ui.subnet-id); copied = true; ct.running = true; }
                 }
                 ct := Timer { interval: 1600ms; running: false; triggered => { copied = false; self.running = false; } }
-            }
-        }
-    }
-
-    // Right column: what friends are doing.
-    Rectangle {
-        x: parent.width - 360px;
-        y: 50px;
-        width: 360px;
-        height: parent.height - 50px;
-        Rectangle { x: 0; width: 1px; background: Theme.line; }
-        VerticalLayout {
-            padding: 22px;
-            padding-left: 24px;
-            spacing: 12px;
-            alignment: start;
-            Text { text: @tr("Gerade aktiv"); font-family: Theme.display; font-size: 20px; font-weight: 700; color: Theme.starlight; }
-            for f in Ui.friends: Rectangle {
-                visible: f.state == "friend" && f.act-kind != "";
-                height: f.state == "friend" && f.act-kind != "" ? 186px : 0px;
-                border-radius: 16px;
-                background: Theme.side;
-                border-width: 1px;
-                border-color: at.has-hover ? Theme.line-strong : Theme.line;
-                at := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-dm(f.id); } }
-                Avatar { x: 14px; y: 14px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; mx: at.has-hover ? at.mouse-x - 14px : -1px; my: at.mouse-y - 14px; size: 36px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; }
-                Text { x: 62px; y: 14px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-                Text { x: 62px; y: 35px; text: f.act-kind == "music" ? @tr("Hört ") + f.act-name : @tr("Spielt gerade"); color: Theme.mist; font-size: 12.5px; }
-                ActivityCard { x: 12px; y: 62px; width: parent.width - 24px; compact: true; kind: f.act-kind; name: f.act-name; detail: f.act-detail; artist: f.act-artist; time: f.act-time; song: f.act-song; }
-            }
-            if Ui.count-active == 0: Rectangle {
-                border-radius: 16px;
-                background: Theme.side;
-                border-width: 1px;
-                border-color: Theme.line;
-                height: act.preferred-height;
-                act := VerticalLayout {
-                    padding: 22px;
-                    spacing: 8px;
-                    HorizontalLayout {
-                        alignment: center;
-                        Rectangle {
-                            width: 56px; height: 56px; border-radius: 28px; background: Theme.raised;
-                            Icon { d: Icons.moon; size: 26px; tint: Theme.mist; }
-                        }
-                    }
-                    Text { text: @tr("Hier ist es ruhig"); font-weight: 700; color: Theme.starlight; font-size: 16px; horizontal-alignment: center; }
-                    Text { text: @tr("Wenn deine Freunde spielen, Musik hören oder in einem Sprachkanal sind, siehst du es hier."); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; horizontal-alignment: center; }
-                }
             }
         }
     }
@@ -478,9 +479,9 @@ component ShardShop inherits Rectangle {
     animate kick { duration: 1800ms; easing: cubic-bezier(0.1, 0.8, 0.2, 1); }
     property <duration> hit: -10s;
     property <float> wave: (animation-tick() - hit) / 1.5s;
-    property <length> size: max(220px, min(560px, min(root.height * 0.66, root.width * 0.62)));
+    property <length> size: max(220px, min(560px, min(root.height * 0.6, root.width * 0.6)));
     property <length> cx: root.width / 2 - mx * 10px;
-    property <length> cy: root.height * 0.37 + 9px * Math.sin(t * 52deg) + 90px * (1 - come);
+    property <length> cy: root.height * 0.34 + 9px * Math.sin(t * 52deg) + 90px * (1 - come);
     init => { born = animation-tick(); }
 
     background: #070412;
@@ -521,11 +522,40 @@ component ShardShop inherits Rectangle {
     }
     // the pool of light it stands over
     for l in [{ w: 1.5, a: 0.30 }, { w: 0.8, a: 0.55 }]: Rectangle {
-        x: cx - self.width / 2; y: root.height * 0.37 + size * 0.45 - self.height / 2; width: size * l.w; height: self.width;
+        x: cx - self.width / 2; y: root.height * 0.34 + size * 0.45 - self.height / 2; width: size * l.w; height: self.width;
         border-radius: self.width / 2;
         transform-scale-y: 0.13;
         background: @radial-gradient(circle, #d9c4ff.with-alpha(l.a) 0%, #7c4dff.with-alpha(l.a * 0.4) 40%, #7c4dff00 70%);
         opacity: come;
+    }
+
+    // what is to come, only as shapes behind frosted glass: nothing to buy, nothing to read
+    for g[i] in [
+        { x: 0.13, y: 0.24, s: 1.0 }, { x: 0.87, y: 0.22, s: 1.05 }, { x: 0.23, y: 0.56, s: 0.8 },
+        { x: 0.78, y: 0.55, s: 0.78 }, { x: 0.05, y: 0.62, s: 0.6 }, { x: 0.95, y: 0.63, s: 0.62 },
+    ]: Rectangle {
+        property <length> u: max(90px, min(150px, root.width * 0.15)) * g.s;
+        property <color> c: i == 0 ? #ff8fd8 : i == 1 ? #8fd3ff : i == 2 ? #ffd38f : i == 3 ? #a5ffcf : i == 4 ? #c5a5ff : #ff9f9f;
+        x: root.width * g.x - u / 2 - mx * (16px + 26px * g.s) + 5px * Math.sin(t * 23deg + i * 70deg);
+        y: root.height * g.y - u * 0.62 - my * (12px + 18px * g.s) + 8px * Math.cos(t * 29deg + i * 50deg);
+        width: u; height: u * 1.24;
+        border-radius: u * 0.16;
+        transform-rotation: (i == 0 || i == 3 || i == 4 ? -6deg : 6deg) + 2deg * Math.sin(t * 19deg + i * 40deg);
+        background: @linear-gradient(155deg, #ffffff24 0%, c.with-alpha(0.10) 45%, #ffffff08 100%);
+        border-width: 1px;
+        border-color: @linear-gradient(155deg, #ffffff66 0%, c.with-alpha(0.25) 50%, #ffffff14 100%);
+        opacity: come * (0.45 + 0.5 * g.s) * 0.85;
+        Rectangle { width: u * 0.95; height: u * 0.95; y: u * 0.02; background: @radial-gradient(circle, c.with-alpha(0.55) 0%, c.with-alpha(0.16) 45%, c.with-alpha(0) 70%); }
+        // a frame for the picture, a name plate, a bubble, a star
+        if Math.mod(i, 4) == 0: Rectangle { y: u * 0.2; width: u * 0.54; height: u * 0.54; border-radius: u * 0.27; border-width: u * 0.055; border-color: c.with-alpha(0.6); }
+        if Math.mod(i, 4) == 1: Rectangle { y: u * 0.33; width: u * 0.68; height: u * 0.26; border-radius: u * 0.13; background: @linear-gradient(90deg, c.with-alpha(0.15) 0%, c.with-alpha(0.7) 100%); }
+        if Math.mod(i, 4) == 2: Rectangle { y: u * 0.24; width: u * 0.6; height: u * 0.42; border-radius: u * 0.14; border-bottom-left-radius: u * 0.03; background: c.with-alpha(0.5); }
+        if Math.mod(i, 4) == 3: Path {
+            y: u * 0.17; width: u * 0.58; height: u * 0.58; viewbox-width: 20; viewbox-height: 20;
+            commands: "M10 0 C11 6 14 9 20 10 C14 11 11 14 10 20 C9 14 6 11 0 10 C6 9 9 6 10 0 Z"; fill: c.with-alpha(0.6);
+        }
+        Rectangle { y: u * 0.92; width: u * 0.56; height: u * 0.07; border-radius: self.height / 2; background: #ffffff30; }
+        Rectangle { y: u * 1.05; width: u * 0.34; height: u * 0.07; border-radius: self.height / 2; background: #ffffff1c; }
     }
 
     // three rings of splinters, drawn behind the crystal and then in front of it
@@ -544,7 +574,7 @@ component ShardShop inherits Rectangle {
         transform-scale-y: 0.42;
     }
     // darker towards the edges and under the words
-    Rectangle { background: @linear-gradient(180deg, #07041200 45%, #070412c0 78%, #070412f0 100%); }
+    Rectangle { border-radius: root.border-radius; background: @linear-gradient(180deg, #07041200 45%, #070412c0 78%, #070412f0 100%); }
 
     ta := TouchArea {
         clicked => {
@@ -611,5 +641,5 @@ export component ShopPage inherits Rectangle {
         }
     }
     ShardPill { x: parent.width - self.width - 16px; y: 8px; amount: Ui.shards; clicked => { Ui.shard-panel = Ui.shard-panel == "top" ? "" : "top"; } }
-    ShardShop { y: 50px; height: parent.height - 50px; }
+    ShardShop { x: 8px; y: 54px; width: parent.width - 16px; height: parent.height - 62px; border-radius: 18px; }
 }

@@ -240,15 +240,15 @@ export component ProfileSide inherits Rectangle {
             HorizontalLayout {
                 alignment: start;
                 spacing: 6px;
-                NameText { text: root.name; fx: root.fx; c1: root.nc1; c2: root.nc2; font-family: Flair.family(root.font); font-size: 23px * Flair.scale(root.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
+                NameText { base: white; text: root.name; fx: root.fx; c1: root.nc1; c2: root.nc2; font-family: Flair.family(root.font); font-size: 23px * Flair.scale(root.font); font-weight: 800; wrap: word-wrap; vertical-alignment: center; }
                 if !preview: VerticalLayout { alignment: center; NameCopy { username: f.username; } }
             }
             HorizontalLayout {
                 alignment: start;
                 spacing: 6px;
-                Handle { text: "@" + f.username; id: f.id; tint: Theme.mist; font: 13.5px; }
-                if pronouns != "": Text { text: "·  " + pronouns; color: Theme.mist; font-size: 13.5px; vertical-alignment: center; }
-                if f.nickname != "": Text { text: @tr("  ·  von dir „") + f.nickname + @tr("“ genannt"); color: Theme.mist; font-size: 13.5px; wrap: word-wrap; }
+                Handle { text: "@" + f.username; id: f.id; tint: #ffffffb8; font: 13.5px; }
+                if pronouns != "": Text { text: "·  " + pronouns; color: #ffffffb8; font-size: 13.5px; vertical-alignment: center; }
+                if f.nickname != "": Text { text: @tr("  ·  von dir „") + f.nickname + @tr("“ genannt"); color: #ffffffb8; font-size: 13.5px; wrap: word-wrap; }
             }
             if f.badges.length > 0: Rectangle { height: 4px; }
             if f.badges.length > 0: HorizontalLayout { alignment: start; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
@@ -296,7 +296,7 @@ export component ProfileSide inherits Rectangle {
                 }
             }
             if f.conns.length > 0: Rectangle { height: 12px; }
-            if f.conns.length > 0: Heading { text: @tr("Verknüpfungen"); }
+            if f.conns.length > 0: Heading { color: #ffffffc8; text: @tr("Verknüpfungen"); }
             if f.conns.length > 0: VerticalLayout {
                 spacing: 6px;
                 for c in f.conns: Rectangle {
@@ -313,7 +313,7 @@ export component ProfileSide inherits Rectangle {
                 }
             }
             if !preview && f.state == "friend" && !f.me: Rectangle { height: 12px; }
-            if !preview && f.state == "friend" && !f.me: Heading { text: @tr("Notiz (nur für dich sichtbar)"); }
+            if !preview && f.state == "friend" && !f.me: Heading { color: #ffffffc8; text: @tr("Notiz (nur für dich sichtbar)"); }
             if !preview && f.state == "friend" && !f.me: Rectangle {
                 height: max(64px, note.preferred-height + 20px);
                 border-radius: 10px;

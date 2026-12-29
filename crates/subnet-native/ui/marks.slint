@@ -29,31 +29,38 @@ export component FiberMark inherits Rectangle {
     }
 }
 
+// The Uplink crystal. Live, its arrows climb one step at a time, the crystal floats and the two sparkles twinkle.
 export component UplinkMark inherits Rectangle {
     in property <length> size: 20px;
-    // gently alive: the crystal floats and a bright arrow climbs through it
     in property <bool> live;
-    property <float> clock: live && !Theme.calm ? animation-tick() / 1ms : 0;
-    property <float> ph: Math.mod(clock / 1500, 1);
+    property <bool> on: live && !Theme.calm;
+    property <float> t: on ? animation-tick() / 1s : 0;
+    property <float> k: min(1, Math.mod(t, 1.7) / 0.95);
+    // one step: starts softly, lands softly, then rests
+    property <float> up: k * k * (3 - 2 * k);
     width: size;
     height: size;
-    Image {
-        y: live ? -size * 0.03 * (0.5 + 0.5 * Math.sin(clock * 0.24deg)) : 0;
+    if !on: Image { width: size; height: size; source: @image-url("marks/uplink.png"); }
+    if on: Rectangle {
+        y: -size * 0.025 * Math.sin(t * 100deg);
         width: size;
         height: size;
-        source: @image-url("marks/uplink.svg");
-    }
-    if live && !Theme.calm: Path {
-        x: 0;
-        y: size * (0.62 - 0.5 * ph);
-        width: size;
-        height: size * 0.2;
-        viewbox-width: 24;
-        viewbox-height: 4.8;
-        commands: "M8.2 4.2 L12 0.6 L15.8 4.2";
-        stroke: #ffffff;
-        stroke-width: max(1.2px, size * 0.085);
-        opacity: 0.9 * Math.sin(ph * 180deg);
+        Image { width: size; height: size; source: @image-url("marks/uplink-body.png"); }
+        for i in 3: Image {
+            y: size * 0.2217 * (1 - i - up);
+            width: size; height: size;
+            source: @image-url("marks/uplink-up2.png");
+            opacity: i == 0 ? up * up : i == 2 ? 1 - up : 1;
+        }
+        for s[i] in [{ x: 0.747, y: 0.106 }, { x: 0.25, y: 0.878 }]: Image {
+            property <float> w: 0.5 + 0.5 * Math.sin(t * 130deg + i * 170deg);
+            width: size; height: size;
+            source: i == 0 ? @image-url("marks/uplink-star1.png") : @image-url("marks/uplink-star2.png");
+            transform-origin: { x: size * s.x, y: size * s.y };
+            transform-scale: 0.55 + 0.6 * w;
+            transform-rotation: 14deg * (w - 0.5);
+            opacity: 0.35 + 0.65 * w;
+        }
     }
 }
 

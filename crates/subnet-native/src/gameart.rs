@@ -1,5 +1,5 @@
-//! Pictures of games from the Steam store, kept in the data folder.
-//! A game Steam does not know keeps its coloured tile.
+//! Real pictures of games, kept in the data folder: from the Steam store, for games that are not
+//! there (Minecraft, Roblox, Fortnite) the app icon, and last the picture of their Wikipedia page.
 
 use std::{cell::RefCell, collections::HashMap, fs, path::PathBuf, time::Duration};
 
@@ -31,16 +31,86 @@ fn same(asked: &str, found: &str) -> bool {
     !a.is_empty() && (f == a || tail_is_number(&f, &a) || (a.starts_with(&f) && f.len() >= 6))
 }
 
-fn fetch(name: &str) -> Option<Vec<u8>> {
-    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(15))).http_status_as_error(false).build().into();
-    let mut res = agent.get("https://store.steampowered.com/api/storesearch/").query("term", name).query("cc", "DE").query("l", "german").call().ok()?;
-    let v: serde_json::Value = serde_json::from_str(&res.body_mut().with_config().limit(1024 * 1024).read_to_string().ok()?).ok()?;
-    let id = v["items"].as_array()?.iter().find(|i| i["type"] == "app" && i["name"].as_str().is_some_and(|n| same(name, n)))?["id"].as_i64()?;
-    let mut res = agent.get(&format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg")).call().ok()?;
+fn json(req: ureq::RequestBuilder<ureq::typestate::WithoutBody>) -> Option<serde_json::Value> {
+    let mut res = req.header("User-Agent", "SUBNET").call().ok()?;
+    serde_json::from_str(&res.body_mut().with_config().limit(1024 * 1024).read_to_string().ok()?).ok()
+}
+
+fn bytes(url: &str) -> Option<Vec<u8>> {
+    let mut res = agent().get(url).header("User-Agent", "SUBNET").call().ok()?;
     if res.status() != 200 {
         return None;
     }
     res.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec().ok()
+}
+
+fn fetch(name: &str) -> Option<Vec<u8>> {
+    from_steam(name).or_else(|| from_apps(name)).or_else(|| from_wiki(name))
+}
+
+/// Steam calls these differently or no longer sells them, but still has their picture.
+const KNOWN: [(&str, i64); 3] = [("Grand Theft Auto V", 271590), ("Rainbow Six Siege", 359550), ("Fall Guys", 1097150)];
+
+fn from_steam(name: &str) -> Option<Vec<u8>> {
+    if let Some((_, id)) = KNOWN.iter().find(|(n, _)| *n == name) {
+        return header(*id);
+    }
+    let v = json(agent().get("https://store.steampowered.com/api/storesearch/").query("term", name).query("cc", "DE").query("l", "german"))?;
+    let id = v["items"].as_array()?.iter().find(|i| i["type"] == "app" && i["name"].as_str().is_some_and(|n| same(name, n)))?["id"].as_i64()?;
+    header(id)
+}
+
+/// The store picture of a Steam game. The newest games keep it at an address only the store knows.
+fn header(id: i64) -> Option<Vec<u8>> {
+    bytes(&format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg")).or_else(|| {
+        let v = json(agent().get("https://store.steampowered.com/api/appdetails").query("appids", id.to_string()).query("filters", "basic"))?;
+        bytes(v[id.to_string()]["data"]["header_image"].as_str()?)
+    })
+}
+
+fn from_apps(name: &str) -> Option<Vec<u8>> {
+    let v = json(agent().get("https://itunes.apple.com/search").query("term", name).query("entity", "software").query("country", "de").query("limit", "10"))?;
+    let hit = v["results"].as_array()?.iter().find(|r| r["primaryGenreName"] == "Games" && r["trackName"].as_str().is_some_and(|n| key(n) == key(name)))?;
+    bytes(hit["artworkUrl512"].as_str()?)
+}
+
+fn from_wiki(name: &str) -> Option<Vec<u8>> {
+    [name.to_string(), format!("{name} (video game)")].iter().find_map(|title| {
+        let q = agent().get("https://en.wikipedia.org/w/api.php").query("titles", title).query("action", "query").query("prop", "pageimages|description");
+        let v = json(q.query("piprop", "thumbnail").query("pithumbsize", "500").query("pilicense", "any").query("redirects", "1").query("format", "json"))?;
+        let page = v["query"]["pages"].as_object()?.values().next()?.clone();
+        if !page["description"].as_str()?.contains("game") {
+            return None;
+        }
+        on_tile(&bytes(page["thumbnail"]["source"].as_str()?)?)
+    })
+}
+
+/// A logo is wide and see-through: it gets a dark tile with room around it. A cover stays as it is.
+fn on_tile(pic: &[u8]) -> Option<Vec<u8>> {
+    let img = image::load_from_memory(pic).ok()?.to_rgba8();
+    let see_through = img.pixels().filter(|p| p[3] < 128).count() * 20 > img.pixels().len();
+    let mut tile = image::RgbaImage::from_pixel(400, 400, image::Rgba([24, 18, 42, 255]));
+    if see_through || img.width() > img.height() * 3 / 2 {
+        let small = image::DynamicImage::ImageRgba8(img).thumbnail(320, 320).to_rgba8();
+        image::imageops::overlay(&mut tile, &small, (400 - small.width() as i64) / 2, (400 - small.height() as i64) / 2);
+    } else {
+        tile = img;
+    }
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(tile).to_rgb8().write_to(&mut out, image::ImageFormat::Jpeg).ok()?;
+    Some(out.into_inner())
+}
+
+/// What a Steam number stands for: None without an answer, Some(None) for a program that is no game.
+pub fn steam_name(id: u32) -> Option<Option<String>> {
+    let v = json(agent().get("https://store.steampowered.com/api/appdetails").query("appids", id.to_string()).query("filters", "basic"))?;
+    let d = &v[id.to_string()]["data"];
+    let name = d["name"].as_str().filter(|_| d["type"] == "game").map(|n| n.replace(['™', '®'], "").chars().take(48).collect::<String>());
+    if let Some(n) = &name {
+        keep(n, id as i64);
+    }
+    Some(name)
 }
 
 fn agent() -> ureq::Agent {
@@ -65,14 +135,10 @@ pub fn keep(name: &str, id: i64) {
     if k.is_empty() || file.exists() {
         return;
     }
-    let Ok(mut res) = agent().get(&format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg")).call() else { return };
-    if res.status() != 200 {
-        return;
-    }
-    if let Ok(bytes) = res.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec() {
+    if let Some(bytes) = header(id) {
         let _ = fs::create_dir_all(dir());
         let _ = fs::write(&file, bytes);
-        let _ = fs::remove_file(dir().join(format!("{k}.none")));
+        let _ = fs::remove_file(dir().join(format!("{k}.miss")));
     }
 }
 
@@ -91,7 +157,7 @@ pub fn art(name: &str) -> Option<Image> {
     if let Some(v) = ART.with(|a| a.borrow().get(&k).cloned()) {
         return v;
     }
-    let (file, none) = (dir().join(format!("{k}.jpg")), dir().join(format!("{k}.none")));
+    let (file, none) = (dir().join(format!("{k}.jpg")), dir().join(format!("{k}.miss")));
     let none_fresh = fs::metadata(&none).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(24 * 3600));
     if file.exists() || none_fresh {
         let img = Image::load_from_path(&file).ok();
@@ -119,6 +185,25 @@ pub fn art(name: &str) -> Option<Image> {
 
 #[cfg(test)]
 mod tests {
+    /// Needs the network: `cargo test -- --ignored real_pictures`.
+    #[test]
+    #[ignore]
+    fn real_pictures() {
+        std::thread::scope(|s| {
+            let all: Vec<_> = crate::activity::GAMES.iter().map(|(_, n)| (*n, s.spawn(move || super::fetch(n)))).collect::<Vec<_>>()
+                .into_iter()
+                .map(|(n, t)| (n, t.join().unwrap()))
+                .collect();
+            for (n, p) in &all {
+                if let (Some(d), Some(p)) = (std::env::var_os("SUBNET_PICS"), p) {
+                    std::fs::write(std::path::Path::new(&d).join(format!("{}.jpg", super::key(n))), p).unwrap();
+                }
+            }
+            let none: Vec<_> = all.iter().filter(|(_, p)| p.is_none()).map(|(n, _)| n).collect();
+            assert!(none.is_empty(), "no picture: {none:?}");
+        });
+    }
+
     #[test]
     fn matches_only_the_same_game() {
         assert!(super::same("elden ring", "ELDEN RING"));

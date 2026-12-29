@@ -47,15 +47,15 @@ pub fn put_look(app: &App, it: &mut FriendItem, l: &subnet_core::userdata::Look,
     // picture frames and name plates are switched off for now
     it.frame = "".into();
     it.plate = "".into();
-    (it.anim, it.anim_ms) = crate::moving(app, avatar, 256, 96);
-    (it.banim, it.banim_ms) = crate::moving(app, banner, 400, 150);
+    (it.anim, it.anim_ms) = crate::moving(app, avatar, 256, 400);
+    (it.banim, it.banim_ms) = crate::moving(app, banner, 400, 400);
 }
 
 /// The light around the top of the card, for people with Fiber.
 fn put_glow(it: &mut FriendItem, fiber: bool, banner: &Option<String>) {
     it.fiber = fiber;
     if let Some(name) = banner.as_ref().filter(|_| fiber && it.has_banner) {
-        (it.glow, it.glows) = crate::glow::of(name, &it.banner, &it.banim);
+        (it.glow, it.glows) = crate::glow::of(name, &it.banner, &it.banim, it.banim_ms);
     }
 }
 
@@ -116,11 +116,20 @@ fn put_activity(it: &mut FriendItem, a: &Activity) {
     it.act_artist = a.artist.clone().into();
     it.act_time = if a.kind == "music" { mmss(subnet_core::account::now_secs().saturating_sub(a.since)) } else { elapsed(a.since) }.into();
     it.act_progress = -1.0;
-    it.act_song = crate::song_of(a);
+    it.act_song = act_song(a);
+}
+
+/// The picture of an activity: a song's cover, a game's own picture, or the server with the game in its corner.
+pub fn act_song(a: &Activity) -> crate::Song {
+    let mut s = crate::song_of(a);
     if let Some(art) = (a.kind == "game").then(|| crate::gameart::art(&a.name)).flatten() {
-        it.act_song.has_cover = true;
-        it.act_song.cover = art;
+        if s.has_cover {
+            (s.has_badge, s.badge) = (true, art);
+        } else {
+            (s.has_cover, s.cover) = (true, art);
+        }
     }
+    s
 }
 
 /// Your own activity, filtered by the settings.

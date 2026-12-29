@@ -5831,3 +5831,81 @@ msgstr "ボットとテスト用アカウントは別に数えます。"
 
 msgid "Dabei seit {}"
 msgstr "{} から参加"
+
+msgid "Deine Planeten"
+msgstr "あなたの惑星"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "サーバーはそれぞれが惑星です。最初の惑星でダイレクトメッセージに移動し、プラスで新しいサーバーを作るか、サーバーに参加できます。"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "「フレンドを追加」からユーザー名で招待できます。オンラインの人は星図の上を回ります。クリックひとつでチャットを始められます。"
+
+msgid "Lebendige Themen"
+msgstr "動くテーマ"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Fiberが有効です。ひとつ選ぶと、アプリ全体の背景で動きます。"
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "アプリ全体の背景で動き、Fiberに含まれています。"
+
+msgid "Fiber ansehen"
+msgstr "Fiberを見る"
+
+msgid "Klassik"
+msgstr "クラシック"
+
+msgid "Stumpf"
+msgstr "こもった音"
+
+msgid "Melodie"
+msgstr "メロディ"
+
+msgid "Deine Klänge"
+msgstr "あなたのサウンド"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "バージョンをクリックすると再生され、選択されます。"
+
+msgid "Du wirst angerufen"
+msgstr "着信"
+
+msgid "Du rufst an"
+msgstr "発信"
+
+msgid "Stumm und Ton aus"
+msgstr "ミュートと音声オフ"
+
+msgid "Deine Chats"
+msgstr "あなたのチャット"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "あなたのサーバーはこの下にあります。左端はダイレクトメッセージ、プラスで新しいサーバーを作るか、サーバーに参加できます。"
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "「フレンドを追加」からユーザー名で招待できます。オンラインの人はここにカードで表示されます。クリックひとつでチャットを始められます。"
+
+msgid "Hintergrund"
+msgstr "背景"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "すべてのカラーテーマに適用されます。動くテーマも含みます。"
+
+msgid "Animiert"
+msgstr "アニメーション"
+
+msgid "Alles bewegt sich sanft."
+msgstr "すべてがゆっくり動きます。"
+
+msgid "Stehend"
+msgstr "静止"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "同じ絵で、動きません。"
+
+msgid "Schlicht"
+msgstr "シンプル"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "以前のように色だけです。"

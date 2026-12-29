@@ -108,7 +108,10 @@ fn sky(r: V) -> V {
     let band = soft(r[1] * 1.5 + r[0] * 0.8 - 0.55, 0.24) * 1.2 + soft(r[1] * 0.9 - r[0] * 1.1 + 0.62, 0.14) * 0.5;
     let lamp = (r[0] * -0.45 + r[1] * 0.62 + r[2] * 0.64).max(0.0).powi(24) * 2.4;
     let tint = [pink * 1.1 + ice * 0.15, pink * 0.25 + ice * 0.75, pink * 0.75 + ice];
-    [0, 1, 2].map(|c| a[c] + (b[c] - a[c]) * k + tint[c] + band + lamp)
+    // a turquoise and a golden light low on both sides, so the stones are not only violet
+    let (sea, gold) = (soft(r[1] * 1.1 + r[0] * 0.5 + 0.3, 0.3) * 0.7, soft(r[1] * 0.7 - r[0] * 0.9 - 0.75, 0.2) * 0.8);
+    let more = [gold, sea * 0.9 + gold * 0.62, sea + gold * 0.2];
+    [0, 1, 2].map(|c| a[c] + (b[c] - a[c]) * k + tint[c] + more[c] + band + lamp)
 }
 
 /// Where a ray from inside a stone leaves it: how far, and through which side.
@@ -176,7 +179,9 @@ fn ray(list: &[Stone; 8], size: f32, x: f32, y: f32) -> (V, u32) {
         let tint = [deep * deep, deep * deep * deep * deep, 1.0 - (1.0 - deep) * 0.4];
         let through = bend(way, back, GLASS);
         let part = if round == 2 { 1.0 } else if through.is_some() { 0.8 } else { 0.0 };
-        let light = sky(through.unwrap_or(way));
+        // red, green and blue leave at slightly different angles: the fire of a cut stone
+        let gone = through.unwrap_or(way);
+        let light = [0, 1, 2].map(|c| sky(unit(add(gone, m, (c as f32 - 1.0) * 0.16)))[c]);
         inside = [0, 1, 2].map(|c| inside[c] + light[c] * tint[c] * left * part);
         left *= 0.92 * (1.0 - part);
         way = add(way, m, -2.0 * dot(m, way));

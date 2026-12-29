@@ -1,9 +1,9 @@
-import { Theme } from "theme.slint";
+import { Theme, World } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Toggle, FormLabel } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Section, Card, Row, Segmented, StepSlider, Chip, Select, RadioRow } from "skit.slint";
-import { AppIcon } from "marks.slint";
+import { FiberMark } from "marks.slint";
 
 // A theme tile: a tiny window drawn in the theme's own colours.
 component ThemeTile inherits Rectangle {
@@ -28,24 +28,15 @@ component ThemeTile inherits Rectangle {
             border-color: on ? Theme.orbit : (t.has-hover ? Theme.line-strong : Theme.line);
             clip: true;
             animate border-color { duration: Theme.fast; }
-            if live: Rectangle {
-                property <float> tk: Theme.calm || (!t.has-hover && !on) ? 0 : animation-tick() / 1ms;
-                for k in 2: Rectangle {
-                    width: 120px; height: 120px;
-                    x: 50px + 40px * Math.sin(tk * 0.05deg + k * 180deg) - 60px;
-                    y: 40px + 25px * Math.cos(tk * 0.04deg + k * 140deg) - 60px;
-                    background: @radial-gradient(circle, (k == 0 ? b : c).with-alpha(0.55) 0%, (k == 0 ? b : c).with-alpha(0) 60%);
-                }
-            }
-            // sidebar strip
-            Rectangle { x: 0; width: 30px; background: light ? a.darker(6%) : a.brighter(12%); }
-            Rectangle { x: 8px; y: 12px; width: 14px; height: 14px; border-radius: 7px; background: b; }
-            Rectangle { x: 8px; y: 32px; width: 14px; height: 14px; border-radius: 7px; background: c; }
-            // chat lines
-            Rectangle { x: 40px; y: 14px; width: 60px; height: 8px; border-radius: 4px; background: b; }
-            Rectangle { x: 40px; y: 30px; width: 78px; height: 6px; border-radius: 3px; background: light ? #0000001f : #ffffff26; }
-            Rectangle { x: 40px; y: 42px; width: 52px; height: 6px; border-radius: 3px; background: light ? #0000001f : #ffffff26; }
-            Rectangle { x: 40px; y: 58px; width: 82px; height: 12px; border-radius: 6px; background: c.with-alpha(0.55); }
+            // the real scene behind the app, small
+            World { scene: live ? id : ""; ground: a; colors: live ? [b, c, b] : [b, c]; still: !live && !on && !t.has-hover; }
+            // list, chat with two bubbles, dock
+            Rectangle { x: 6px; y: 6px; width: 32px; height: parent.height - 28px; border-radius: 6px; background: a.with-alpha(0.72); border-width: 1px; border-color: light ? #00000014 : #ffffff1f; }
+            Rectangle { x: 42px; y: 6px; width: parent.width - 48px; height: parent.height - 28px; border-radius: 6px; background: a.with-alpha(0.72); border-width: 1px; border-color: light ? #00000014 : #ffffff1f; }
+            Rectangle { x: 6px; y: parent.height - 18px; width: parent.width - 12px; height: 12px; border-radius: 6px; background: a.with-alpha(0.72); border-width: 1px; border-color: light ? #00000014 : #ffffff1f; }
+            for k in 4: Rectangle { x: 44px + k * 12px; y: parent.height - 16px; width: 8px; height: 8px; border-radius: 4px; background: Math.mod(k, 2) == 0 ? b : c; }
+            Rectangle { x: 48px; y: 14px; width: 40px; height: 11px; border-radius: 5.5px; background: light ? #0000001f : #ffffff30; }
+            Rectangle { x: parent.width - 56px; y: 31px; width: 44px; height: 11px; border-radius: 5.5px; background: b; }
             if on: Rectangle {
                 x: parent.width - 26px; y: 6px; width: 20px; height: 20px; border-radius: 10px; background: Theme.orbit;
                 Icon { d: Icons.check; size: 14px; tint: white; }
@@ -58,6 +49,30 @@ component ThemeTile inherits Rectangle {
         Text { text: name; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
     }
     t := TouchArea { mouse-cursor: pointer; clicked => { if locked { Ui.go-home("fiber"); Ui.overlay = ""; } else { Ui.set-text("theme", id); } } }
+}
+
+// One of the three backgrounds, shown with the theme you wear.
+component BackTile inherits Rectangle {
+    in property <string> id;
+    in property <string> name;
+    in property <string> desc;
+    property <bool> on: Ui.s-backdrop == id;
+    height: 168px;
+    border-radius: 18px;
+    background: t.has-hover ? Theme.active : Theme.hover;
+    animate background { duration: Theme.fast; }
+    Rectangle {
+        x: 8px; y: 8px; width: parent.width - 16px; height: 92px; border-radius: 12px; clip: true;
+        World { show: id; }
+        Rectangle { x: 8px; y: 8px; width: 44px; height: parent.height - 34px; border-radius: 8px; background: Theme.pane-side; border-width: 1px; border-color: Theme.line; }
+        Rectangle { x: 58px; y: 8px; width: parent.width - 66px; height: parent.height - 34px; border-radius: 8px; background: Theme.pane; border-width: 1px; border-color: Theme.line; }
+        Rectangle { x: 8px; y: parent.height - 20px; width: parent.width - 16px; height: 13px; border-radius: 6.5px; background: Theme.pane-side; border-width: 1px; border-color: Theme.line; }
+    }
+    Text { x: 16px; y: 110px; width: parent.width - 32px; text: name; color: Theme.starlight; font-size: 14.5px; font-weight: 700; }
+    Text { x: 16px; y: 130px; width: parent.width - 32px; text: desc; color: Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+    Rectangle { border-radius: 18px; border-width: on ? 2.5px : 1px; border-color: on ? Theme.orbit : t.has-hover ? Theme.line-strong : Theme.line; }
+    if on: Rectangle { x: parent.width - 32px; y: 14px; width: 20px; height: 20px; border-radius: 10px; background: Theme.orbit; Icon { d: Icons.check; size: 14px; tint: white; } }
+    t := TouchArea { mouse-cursor: pointer; clicked => { Ui.set-text("backdrop", id); } }
 }
 
 // A sample chat to see text size, spacing and density at once.
@@ -104,7 +119,17 @@ component ChatPreview inherits Rectangle {
 
 export component AppearancePage inherits VerticalLayout {
     Section {
-        sid: "a-theme"; first: true; title: @tr("Farbthema");
+        sid: "a-back"; first: true; title: @tr("Hintergrund");
+        hint: @tr("Gilt für jedes Farbthema, auch für die lebendigen.");
+        HorizontalLayout {
+            spacing: 12px;
+            BackTile { horizontal-stretch: 1; id: "live"; name: @tr("Animiert"); desc: @tr("Alles bewegt sich sanft."); }
+            BackTile { horizontal-stretch: 1; id: "still"; name: @tr("Stehend"); desc: @tr("Dasselbe Bild, ganz ruhig."); }
+            BackTile { horizontal-stretch: 1; id: "plain"; name: @tr("Schlicht"); desc: @tr("Nur die Farbe, wie früher."); }
+        }
+    }
+    Section {
+        sid: "a-theme"; prev: "a-back"; title: @tr("Farbthema");
         hint: @tr("Gilt nur für dein Konto. Jedes Konto auf diesem PC hat sein eigenes Thema.");
         Text { text: @tr("Dunkel"); color: Theme.mist; font-size: 12.5px; font-weight: 700; }
         Rectangle { height: 10px; }
@@ -120,14 +145,28 @@ export component AppearancePage inherits VerticalLayout {
             }
         }
         Rectangle { height: 18px; }
-        HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
-            Text { text: @tr("Lebendig"); color: Theme.mist; font-size: 12.5px; font-weight: 700; vertical-alignment: center; }
-            Rectangle {
-                width: fl.preferred-width + 14px; height: 18px; border-radius: 9px; background: #ff7fd626;
-                fl := Text { text: Theme.fiber ? @tr("Mit deinem Fiber") : @tr("Nur mit Fiber"); color: #ffb3e6; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        // the living themes come with Fiber: say so once, with the way there
+        Rectangle {
+            height: 84px;
+            border-radius: 20px;
+            clip: true;
+            background: @linear-gradient(100deg, #1b2358 0%, #4a2387 55%, #8a2f86 100%);
+            for k in 3: Rectangle {
+                width: 220px; height: 220px;
+                x: parent.width * (0.35 + k * 0.28) - 110px + 34px * Math.sin(Theme.now * 0.02deg + k * 120deg); y: -68px + 26px * Math.cos(Theme.now * 0.017deg + k * 90deg);
+                background: @radial-gradient(circle, (k == 0 ? #3ddc97 : k == 1 ? #ff4fd8 : #ff8a3d).with-alpha(0.42) 0%, #ffffff00 64%);
             }
+            FiberMark { x: 18px; y: 18px; size: 48px; live: true; }
+            Text { x: 82px; y: 19px; text: @tr("Lebendige Themen"); color: white; font-family: Theme.display; font-size: 18px; font-weight: 800; }
+            Text { x: 82px; y: 45px; width: parent.width - 82px - go.width - 34px; text: Theme.fiber ? @tr("Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App.") : @tr("Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."); color: #ffffffd0; font-size: 13.5px; font-weight: 600; overflow: elide; }
+            go := Rectangle {
+                x: parent.width - self.width - 18px; y: 23px; height: 38px; width: gl.preferred-width + (Theme.fiber ? 46px : 36px); border-radius: 19px;
+                background: Theme.fiber ? #ffffff26 : gt.has-hover ? #ffffff : #fffffff0;
+                if Theme.fiber: Icon { x: 14px; y: 11px; d: Icons.check; size: 16px; tint: white; }
+                gl := Text { x: Theme.fiber ? 34px : 18px; height: parent.height; text: Theme.fiber ? @tr("Aktiv") : @tr("Fiber ansehen"); color: Theme.fiber ? white : #3a1f6e; font-size: 13.5px; font-weight: 800; vertical-alignment: center; }
+                gt := TouchArea { enabled: !Theme.fiber; mouse-cursor: pointer; clicked => { Ui.go-home("fiber"); Ui.overlay = ""; } }
+            }
+            Rectangle { border-radius: 20px; border-width: 1px; border-color: #ffffff30; }
         }
         Rectangle { height: 10px; }
         Rectangle {

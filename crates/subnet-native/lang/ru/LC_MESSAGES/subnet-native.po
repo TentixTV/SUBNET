@@ -5831,3 +5831,81 @@ msgstr "Боты и тестовые аккаунты считаются отд�
 
 msgid "Dabei seit {}"
 msgstr "Здесь с {}"
+
+msgid "Deine Planeten"
+msgstr "Твои планеты"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Каждый сервер — это планета. Первая ведёт к твоим личным сообщениям, а плюсом ты создаёшь новый сервер или вступаешь в существующий."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Через «Добавить друга» ты приглашаешь человека по имени пользователя. Кто в сети, кружит на твоей звёздной карте. Один клик — и вы общаетесь."
+
+msgid "Lebendige Themen"
+msgstr "Живые темы"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Твой Fiber активен. Выбери тему, она движется за всем приложением."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Они движутся за всем приложением и входят в Fiber."
+
+msgid "Fiber ansehen"
+msgstr "Посмотреть Fiber"
+
+msgid "Klassik"
+msgstr "Классика"
+
+msgid "Stumpf"
+msgstr "Глухой"
+
+msgid "Melodie"
+msgstr "Мелодия"
+
+msgid "Deine Klänge"
+msgstr "Твои звуки"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Нажми на вариант, чтобы услышать и выбрать его."
+
+msgid "Du wirst angerufen"
+msgstr "Тебе звонят"
+
+msgid "Du rufst an"
+msgstr "Ты звонишь"
+
+msgid "Stumm und Ton aus"
+msgstr "Микрофон и звук выключены"
+
+msgid "Deine Chats"
+msgstr "Твои чаты"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Здесь внизу твои серверы. Слева — личные сообщения, а плюсом ты создаёшь новый сервер или вступаешь в существующий."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Через «Добавить друга» ты приглашаешь человека по имени пользователя. У каждого, кто в сети, здесь своя карточка. Один клик — и вы общаетесь."
+
+msgid "Hintergrund"
+msgstr "Фон"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Действует для всех цветовых тем, в том числе живых."
+
+msgid "Animiert"
+msgstr "Анимированный"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Всё плавно движется."
+
+msgid "Stehend"
+msgstr "Неподвижный"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "Та же картина, но спокойная."
+
+msgid "Schlicht"
+msgstr "Простой"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Только цвет, как раньше."

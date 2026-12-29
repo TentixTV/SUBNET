@@ -21,7 +21,7 @@ import "fonts/pacifico.ttf";
 import "fonts/caveat.ttf";
 import "fonts/terminal.ttf";
 import "fonts/glitch.ttf";
-import { Theme, LiveSky } from "theme.slint";
+import { Theme, World } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
 import { AppIcon } from "marks.slint";
 import { OrbitIntro } from "intro.slint";
@@ -239,6 +239,8 @@ export component AppWindow inherits Window {
             return reject;
         }
 
+        Timer { interval: 33ms; running: signed-in && Theme.awake && !Theme.calm; triggered => { Theme.now += 33; } }
+        if signed-in: World { }
         Rectangle {
             y: 36px;
             height: parent.height - 36px;
@@ -274,8 +276,7 @@ export component AppWindow inherits Window {
         Rectangle {
             y: 0;
             height: 36px;
-            background: Theme.rail;
-            if Theme.live: LiveSky { strength: 0.3; }
+            background: signed-in && !intro && Ui.overlay != "settings" ? transparent : Theme.rail;
             property <string> place:
                 Ui.overlay == "settings" ? @tr("Einstellungen")
                 : Ui.overlay == "studio" ? @tr("Status-Studio")
@@ -305,7 +306,7 @@ export component AppWindow inherits Window {
                 }
                 double-clicked => { root.win-maximize(); }
             }
-            if !mac: AppIcon { x: 11px; y: 6px; size: 24px; }
+            if !mac: AppIcon { x: 11px; y: 6px; size: 24px; colorize: Theme.light ? Theme.orbit.darker(20%) : transparent; }
             if !mac: Text {
                 x: 42px;
                 height: parent.height;

@@ -3,11 +3,11 @@ import { MatePage } from "mate.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Tip, Btn } from "widgets.slint";
-import { Modal } from "parts.slint";
+import { Modal, Island } from "parts.slint";
 import { AvatarPicker } from "avatarpick.slint";
 import { ServerMark } from "marks.slint";
 import { Ui } from "state.slint";
-import { Rail } from "rail.slint";
+import { Dock } from "rail.slint";
 import { HomeSidebar, ServerSidebar } from "sidebar.slint";
 import { ChannelView, VoiceView } from "chat.slint";
 import { FriendsPage, RequestsPage, DiscoverPage, FiberPage, ShopPage } from "home.slint";
@@ -22,11 +22,11 @@ import { ServerSettings, ChannelSettings, ModDialog, ContextMenu } from "guild.s
 import { AccountsDialog } from "accounts.slint";
 import { Toast } from "dock.slint";
 
-// The signed-in app: rail | sidebar | content, profile bar floating bottom-left.
+// The signed-in app: islands that float over the world. The lists on the left, the content in the
+// middle, people on the right, and one dock below with you, your servers and your music.
 export component Shell inherits Rectangle {
-    property <length> rail-w: 72px;
-    property <length> side-w: 252px;
-    background: Theme.rail;
+    property <length> g: Theme.gap;
+    property <length> side-w: Theme.side-w;
 
     // Fades in after signing in instead of snapping into place.
     property <bool> shown;
@@ -36,55 +36,44 @@ export component Shell inherits Rectangle {
 
     // looking at a server as one role: a bar across the top, like a mode
     property <length> top-h: Ui.view == "server" && Ui.view-as != "" ? 44px : 0px;
-    rail := Rail { x: 0; y: top-h; width: rail-w; height: parent.height - top-h; }
+    // everything above the dock
+    property <length> deck: root.height - top-h - Theme.dock - 2 * g - 2px;
 
-    side := Rectangle {
-        x: rail-w;
-        y: top-h;
-        width: side-w;
-        height: parent.height - top-h;
-        background: Theme.side;
-        border-top-left-radius: Theme.r-md;
-        Rectangle {
-            border-top-left-radius: Theme.r-md;
-            border-width: 1px;
-            border-color: Theme.line;
-            width: parent.width + 2px;
-            height: parent.height + 2px;
-            x: 0;
-            y: 0;
-        }
+    Island {
+        x: g; y: top-h + 2px;
+        width: side-w; height: deck - Ui.dock-h;
+        animate height { duration: Theme.med; easing: ease-out; }
         if Ui.view == "server": ServerSidebar { }
         if Ui.view != "server": HomeSidebar { }
     }
 
     main := Rectangle {
-        x: rail-w + side-w;
-        y: top-h;
-        width: parent.width - self.x;
-        height: parent.height - top-h;
-        background: Theme.main;
-        Rectangle { y: 0; height: 1px; background: Theme.line; }
+        x: side-w + 2 * g;
+        y: top-h + 2px;
+        width: parent.width - self.x - g;
+        height: deck;
+        // room for the island on the right: people of a server, or the profile next to a direct chat
+        property <length> extra: Ui.view == "server" ? (self.width > 700px ? 236px + g : 0px) : dm-w;
+        Island { x: 0; width: parent.width - extra; main: true; }
         if Ui.view == "home" && Ui.home-page == "friends": FriendsPage { }
         if Ui.view == "home" && Ui.home-page == "requests": RequestsPage { }
         if Ui.view == "home" && Ui.home-page == "fiber": FiberPage { }
         if Ui.view == "home" && Ui.home-page == "mate": MatePage { }
         if Ui.view == "home" && Ui.home-page == "shop": ShopPage { }
         if Ui.view == "discover": DiscoverPage { }
-        property <length> side-panel: Ui.view == "dm" ? (self.width > 760px && Ui.dm-panel && !Ui.dm.group ? 340px : 0px) : Ui.view == "server" ? (self.width > 720px ? 240px : 0px) : 0px;
-        if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { x: 0; width: parent.width - side-panel; }
-        if Ui.view == "server" && Ui.active-channel != "" && Ui.channel-voice: VoiceView { x: 0; width: parent.width - side-panel; }
-        if Ui.view == "server" && side-panel > 0: MemberList { x: parent.width - side-panel; width: side-panel; y: 0; height: parent.height; }
+        if Ui.view == "server" && Ui.active-channel != "" && !Ui.channel-voice: ChannelView { x: 0; width: parent.width - extra; }
+        if Ui.view == "server" && Ui.active-channel != "" && Ui.channel-voice: VoiceView { x: 0; width: parent.width - extra; }
+        if Ui.view == "server" && extra > 0: Island { x: parent.width - extra + g; width: extra - g; MemberList { } }
         // their profile on the right, like a click on them in the friend list
-        property <length> dm-w: Ui.view == "dm" && !Ui.dm.group && self.width > 760px && Ui.dm-panel ? 340px : 0px;
+        property <length> dm-w: Ui.view == "dm" && !Ui.dm.group && self.width > 760px && Ui.dm-panel ? 340px + g : 0px;
         animate dm-w { duration: Theme.calm ? 0ms : 260ms; easing: ease-out; }
         if Ui.view == "dm" && Ui.dm-id != "": ChannelView { x: 0; width: parent.width - dm-w; }
         if Ui.view == "dm" && Ui.dm-id != "" && dm-w > 0: Rectangle {
-            x: parent.width - dm-w; width: 340px; y: 0; height: parent.height;
+            x: parent.width - dm-w + g; width: 340px; y: 0; height: parent.height;
             clip: true;
+            border-radius: 22px;
             background: Theme.side;
             ProfileSide { x: 0; y: 0; height: parent.height; f: Ui.dm; editable: Ui.dm.me; instant: true; pick-avatar => { Ui.quick-pick("avatar"); } pick-banner => { Ui.quick-pick("banner"); } }
-            Rectangle { x: 0; width: 1px; background: Theme.line; }
         }
         // a little tab peeks out on the right; click it and the profile slides in or out
         if Ui.view == "dm" && Ui.dm-id != "" && !Ui.dm.group && self.width > 760px: Rectangle {
@@ -105,10 +94,16 @@ export component Shell inherits Rectangle {
         }
     }
 
-    // the line from top to bottom between the lists and the content
-    Rectangle { x: rail-w + side-w; y: 0; width: 1px; height: parent.height; background: Theme.line; }
+    // the dock
+    Island {
+        x: g; y: parent.height - Theme.dock - g;
+        width: parent.width - 2 * g; height: Theme.dock;
+        border-radius: 26px;
+        Rectangle { x: side-w + 4px; width: 1px; height: 32px; background: Theme.line-strong; }
+        rail := Dock { x: side-w + 12px; width: parent.width - side-w - 24px - (Ui.listening ? 252px : 0px); }
+    }
 
-    UserBar { bar-width: rail-w + side-w; }
+    UserBar { bar-width: side-w; }
 
     if top-h > 0: Rectangle {
         y: 0;
@@ -157,19 +152,20 @@ export component Shell inherits Rectangle {
         }
     }
 
-    // Rail hover labels sit above the sidebar.
+    // the name of the server under the mouse
     if rail.tip-text != "": Rectangle {
-        x: rail-w + 6px; y: rail.tip-y - root.absolute-position.y - 15px;
-        width: tl.preferred-width + 22px + (rail.tip-mark != "" ? 24px : 0px);
-        height: 30px;
-        border-radius: 8px;
+        x: min(root.width - self.width - 8px, rail.tip-x - root.absolute-position.x - self.width / 2);
+        y: root.height - Theme.dock - g - 40px;
+        width: tl.preferred-width + 24px + (rail.tip-mark != "" ? 24px : 0px);
+        height: 32px;
+        border-radius: 16px;
         background: #241e38;
         border-width: 1px;
         border-color: Theme.line-strong;
         drop-shadow-blur: 14px;
         drop-shadow-color: #00000090;
-        if rail.tip-mark != "": ServerMark { x: 10px; y: 7px; size: 16px; kind: rail.tip-mark; cut: #241e38; }
-        tl := Text { x: rail.tip-mark != "" ? 34px : 11px; height: 30px; text: rail.tip-text; color: Theme.starlight; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+        if rail.tip-mark != "": ServerMark { x: 11px; y: 8px; size: 16px; kind: rail.tip-mark; cut: #241e38; }
+        tl := Text { x: rail.tip-mark != "" ? 35px : 12px; height: 32px; text: rail.tip-text; color: white; font-size: 13px; font-weight: 700; vertical-alignment: center; }
     }
 
     if Ui.overlay == "server-create" || Ui.overlay == "server-join" || Ui.overlay == "server-details" || Ui.overlay == "server-edit" || Ui.overlay == "server-delete": ServerDialogs { }
@@ -202,5 +198,5 @@ export component Shell inherits Rectangle {
     if Ui.ap-shown: AvatarPicker { }
     if Ui.ctx-kind != "": ContextMenu { }
     if Ui.mod-kind != "": ModDialog { }
-    if Ui.toast != "": Toast { x: rail-w + side-w + (parent.width - rail-w - side-w - self.width) / 2; y: parent.height - 120px; }
+    if Ui.toast != "": Toast { x: main.x + (main.width - self.width) / 2; y: parent.height - Theme.dock - 116px; }
 }

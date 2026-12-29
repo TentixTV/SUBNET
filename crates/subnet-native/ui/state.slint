@@ -100,6 +100,11 @@ export global Ui {
     in-out property <bool> s-message-sounds;
     in-out property <bool> s-ui-sounds;
     in-out property <bool> s-startup-sound;
+    // the picked version of each sound, 1 to 5
+    in-out property <int> s-snd-mute: 1;
+    in-out property <int> s-snd-message: 1;
+    in-out property <int> s-snd-dial: 1;
+    in-out property <int> s-snd-ring: 1;
     in-out property <bool> s-reduce-motion;
     in-out property <string> s-spam: "strangers";
     in-out property <float> s-volume: 0.6;
@@ -121,6 +126,7 @@ export global Ui {
     in-out property <string> s-time-format: "auto";
     in-out property <float> s-text-size: 15;
     in-out property <string> s-density: "standard";
+    in-out property <string> s-backdrop: "live";
     in-out property <string> s-msg-display: "standard";
     in-out property <float> s-group-gap: 16;
     in-out property <float> s-saturation: 1;
@@ -637,10 +643,10 @@ export global Ui {
     in-out property <[VoicePerson]> voice-people;
     callback voice-leave();
     callback board-play(string);
-    // height the player and the call bar take above the profile bar
+    // height the call bar takes above the profile
     // a call with a friend shows the same bar above your profile as a voice channel
     out property <bool> dm-call: !voice-on && (call-state == "live" || call-state == "out" || call-state == "join");
-    out property <length> dock-h: (voice-on || dm-call ? 112px : 0px) + (listening ? 146px : 0px);
+    out property <length> dock-h: voice-on || dm-call ? 122px : 0px;
     // the stream picker for sharing your screen
     in-out property <bool> stream-open;
     // your screen share: on, and how (e.g. "1080p" and 60)

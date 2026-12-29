@@ -5,7 +5,7 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { SR, TAU, midi, cents, clamp, rng, Bus, env, saw, lowpass, bandpass, hall, master, wav, report } from "./dsp.mjs";
+import { SR, TAU, midi, cents, clamp, rng, chip, Bus, env, saw, lowpass, bandpass, hall, master, wav, report } from "./dsp.mjs";
 
 // the same numbers as in ui/intro.slint
 const FLY = 0.75;
@@ -29,18 +29,6 @@ const pan = (t) => Math.cos(angle(t)) * 0.8;
 const near = (t) => clamp(0.5 + Math.sin(angle(t)) * 0.8, 0, 1);
 /** Everything before the drop fades into the hush. */
 const hush = (t) => clamp((LAND - HUSH - t) / 0.02, 0, 1);
-
-/** A digital bell: one sine bends another; it starts bright and turns round within a moment. */
-function chip(freq, { ratio = 3.5, bite = 3, ring = 0.5, slide = 0 } = {}) {
-  let p = 0;
-  let m = 0;
-  return (t) => {
-    const f = freq * cents(slide * Math.exp(-t / 0.012));
-    p += (TAU * f) / SR;
-    m += (TAU * f * ratio) / SR;
-    return Math.sin(p + Math.sin(m) * bite * Math.exp(-t / 0.07)) * Math.min(1, t / 0.0015) * Math.exp(-t / ring);
-  };
-}
 
 function startup() {
   const dry = new Bus(LENGTH);

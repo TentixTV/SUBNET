@@ -1,7 +1,7 @@
-import { Theme } from "theme.slint";
+import { Theme, World } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Toggle, Tip, ColorPicker } from "widgets.slint";
-import { Modal, MenuRow, Panel } from "parts.slint";
+import { Modal, MenuRow, Panel, Island } from "parts.slint";
 import { Ui } from "state.slint";
 import { Segmented, Select, Card, Row } from "skit.slint";
 import { RoleItem, PermRow, ModMember, ChannelItem } from "types.slint";
@@ -97,24 +97,28 @@ component Tri inherits Rectangle {
 // ------------------------------------------------------------------ server settings
 
 export component ServerSettings inherits Rectangle {
-    property <length> nav-w: max(240px, (self.width - 760px) / 2 + 200px);
+    property <length> nav-w: 270px;
     property <string> role-name: Ui.role.name;
     property <string> role-hex: Ui.role.hex;
     property <bool> own-pick;
     property <string> member-q;
-    background: Theme.main;
+    background: Theme.ink;
+    World { }
     TouchArea { }
+    Island { x: Theme.gap; y: 2px; width: nav-w - 2 * Theme.gap; height: parent.height - 2px - Theme.gap; }
+    Island { main: true; x: nav-w; y: 2px; width: parent.width - nav-w - Theme.gap; height: parent.height - 2px - Theme.gap; }
     // navigation
     Rectangle {
         width: nav-w;
         x: 0;
-        background: Theme.side;
         Flickable {
+        y: 4px;
+        height: parent.height - 6px - Theme.gap;
         content-height: navcol.preferred-height + 60px;
         navcol := VerticalLayout {
-            x: nav-w - 230px;
+            x: 30px;
             width: 210px;
-            padding-top: 50px;
+            padding-top: 22px;
             spacing: 2px;
             alignment: start;
             NavServer { }
@@ -148,11 +152,13 @@ export component ServerSettings inherits Rectangle {
     }
     Flickable {
         x: nav-w;
+        y: 4px;
+        height: parent.height - 6px - Theme.gap;
         width: parent.width - nav-w - 80px;
         content-height: page.preferred-height + 80px;
         page := VerticalLayout {
             x: 40px;
-            y: 50px;
+            y: 34px;
             width: min(740px, parent.width - 60px);
             spacing: 0px;
             alignment: start;
@@ -587,20 +593,24 @@ export component ServerSettings inherits Rectangle {
 // ------------------------------------------------------------------ channel settings
 
 export component ChannelSettings inherits Rectangle {
-    property <length> nav-w: max(240px, (self.width - 760px) / 2 + 200px);
+    property <length> nav-w: 270px;
     property <bool> dirty: false;
-    background: Theme.main;
+    background: Theme.ink;
+    World { }
     TouchArea { }
+    Island { x: Theme.gap; y: 2px; width: nav-w - 2 * Theme.gap; height: parent.height - 2px - Theme.gap; }
+    Island { main: true; x: nav-w; y: 2px; width: parent.width - nav-w - Theme.gap; height: parent.height - 2px - Theme.gap; }
     Rectangle {
         width: nav-w;
         x: 0;
-        background: Theme.side;
         Flickable {
+        y: 4px;
+        height: parent.height - 6px - Theme.gap;
         content-height: navcol.preferred-height + 60px;
         navcol := VerticalLayout {
-            x: nav-w - 230px;
+            x: 30px;
             width: 210px;
-            padding-top: 50px;
+            padding-top: 22px;
             spacing: 2px;
             alignment: start;
             Rectangle {
@@ -634,11 +644,13 @@ export component ChannelSettings inherits Rectangle {
     }
     Flickable {
         x: nav-w;
+        y: 4px;
+        height: parent.height - 6px - Theme.gap;
         width: parent.width - nav-w - 80px;
         content-height: page.preferred-height + 140px;
         page := VerticalLayout {
             x: 40px;
-            y: 50px;
+            y: 34px;
             width: min(740px, parent.width - 60px);
             spacing: 0px;
             alignment: start;

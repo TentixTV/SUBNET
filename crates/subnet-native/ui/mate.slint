@@ -634,6 +634,10 @@ export component MatePage inherits Rectangle {
             && (query == "" || Ui.text-has(q.game + " " + q.title + " " + q.body, query))
     }
     background: Mate.bg;
+    border-radius: 22px;
+    border-width: 1px;
+    border-color: Mate.edge;
+    clip: true;
     // keep the board fresh while it is open
     Timer { interval: 5s; running: true; triggered => { Ui.mate-refresh(); } }
     init => { Ui.mate-refresh(); }
@@ -642,6 +646,8 @@ export component MatePage inherits Rectangle {
     bar := Rectangle {
         y: 0;
         height: 64px;
+        border-top-left-radius: 22px;
+        border-top-right-radius: 22px;
         background: Mate.side;
         Rectangle { y: parent.height - 1px; height: 1px; background: Mate.edge; }
         HorizontalLayout {

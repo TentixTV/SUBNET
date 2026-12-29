@@ -1,42 +1,51 @@
-import { Theme, LiveSky } from "theme.slint";
+import { Theme } from "theme.slint";
 import { Icons, Icon, SubnetMark } from "icons.slint";
-import { UnreadBadge, OrbitRing, MenuRow, Panel } from "parts.slint";
+import { UnreadBadge, MenuRow, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { AppIcon } from "marks.slint";
 
-component RailButton inherits Rectangle {
+// A server in the dock; the one you are on wears a steady ring of light.
+component DockItem inherits Rectangle {
     in property <string> label;
     in property <color> tint: Theme.orbit;
     in property <bool> active;
     in property <bool> home;
     in property <bool> add;
-    in property <bool> on; // discover page open
     in property <int> unread;
     in property <bool> has-icon;
     in property <image> icon;
     in property <[image]> frames;
     in property <int> ms: 100;
+    in property <int> nr;
     out property <bool> hovered: t.has-hover;
     callback clicked();
     callback right-clicked(length, length);
     width: 48px;
     height: 48px;
-    property <bool> hot: t.has-hover || active || on;
+    property <bool> hot: t.has-hover || active;
+    property <length> bob: 1.8px * Math.sin(Theme.now * 0.09deg + nr * 70deg);
 
-    if !add: OrbitRing { x: -8px; y: -8px; active: root.active; hover: t.has-hover; }
+    Rectangle {
+        x: -4px; y: bob - 4px; width: 56px; height: 56px; border-radius: 28px;
+        border-width: 2.5px;
+        border-color: add ? Theme.online : Theme.orbit;
+        drop-shadow-blur: 14px;
+        drop-shadow-color: self.border-color.with-alpha(0.7);
+        opacity: root.active ? 1 : 0;
+        animate opacity { duration: Theme.med; }
+    }
     btn := Rectangle {
-        y: t.pressed ? 1px : 0px;
-        border-radius: hot ? 24px : 16px;
+        y: bob + (t.pressed ? 1px : t.has-hover ? -3px : 0px);
+        border-radius: 24px;
         clip: true;
-        background: add ? (hot ? Theme.online : Theme.side)
-            : home ? (hot ? Theme.orbit.with-alpha(0.35) : Theme.raised)
-            : (hot ? tint : tint.mix(Theme.side, 0.26));
-        border-width: add && !hot ? 1px : 0px;
-        border-color: #3ddc9759;
-        drop-shadow-blur: hot && !home ? 22px : 0px;
-        drop-shadow-color: (add ? Theme.online : tint).with-alpha(0.6);
-        animate border-radius, drop-shadow-blur { duration: Theme.med; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-        animate background { duration: Theme.med; }
+        transform-scale-x: t.has-hover ? 1.08 : active ? 0.92 : 1;
+        transform-scale-y: self.transform-scale-x;
+        animate transform-scale-x { duration: Theme.med; easing: cubic-bezier(0.3, 1.6, 0.5, 1); }
+        background: add ? (hot ? Theme.online : Theme.online.with-alpha(0.12))
+            : home ? Theme.orbit.with-alpha(hot ? 0.4 : 0.2)
+            : @radial-gradient(circle, tint.brighter(18%) 0%, tint.darker(28%) 100%);
+        border-width: add ? 1px : 0px;
+        border-color: Theme.online.with-alpha(0.45);
         if has-icon && !(t.has-hover && frames.length > 1 && !Theme.calm): Image { width: parent.width; height: parent.height; source: icon; image-fit: cover; }
         // a GIF server picture plays while you point at it
         if has-icon && t.has-hover && frames.length > 1 && !Theme.calm: Image {
@@ -45,7 +54,7 @@ component RailButton inherits Rectangle {
         }
         if !has-icon && label != "": Text {
             text: label;
-            color: Theme.starlight;
+            color: white;
             font-family: Theme.display;
             font-weight: 700;
             font-size: 16px;
@@ -54,7 +63,7 @@ component RailButton inherits Rectangle {
         }
         @children
     }
-    UnreadBadge { x: parent.width - self.width + 7px; y: parent.height - 17px; count: unread; }
+    UnreadBadge { x: parent.width - self.width + 7px; y: parent.height - 19px + bob; count: unread; }
     t := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
@@ -66,49 +75,56 @@ component RailButton inherits Rectangle {
     }
 }
 
-// Left rail: home, the servers, create and discover.
-export component Rail inherits Rectangle {
+// The dock: home, your servers, create and discover, side by side and centred.
+export component Dock inherits Rectangle {
     out property <string> tip-text;
     out property <string> tip-mark;
-    out property <length> tip-y;
+    out property <length> tip-x;
     property <string> menu-id;
     property <bool> menu-owner;
     property <bool> menu-manage;
     property <bool> menu-hide;
     property <length> menu-x;
-    property <length> menu-y;
-    background: Theme.rail;
-    if Theme.live: LiveSky { strength: 0.28; }
 
-    function hover(on: bool, label: string, y: length) {
-        if on { tip-text = label; tip-y = y; tip-mark = ""; } else if tip-text == label { tip-text = ""; }
+    function hover(on: bool, label: string, x: length) {
+        if on { tip-text = label; tip-x = x; tip-mark = ""; } else if tip-text == label { tip-text = ""; }
     }
-
-    home := RailButton {
-        x: 12px;
-        y: 18px;
-        home: true;
-        active: Ui.view == "home" || Ui.view == "dm";
-        unread: Ui.dm-unread;
-        clicked => { Ui.go-home("friends"); }
-        changed hovered => { hover(self.hovered, @tr("Direktnachrichten"), self.absolute-position.y + 24px); }
-        AppIcon { x: 6px; y: 6px; size: 36px; }
-    }
-    Rectangle { x: 21px; y: 80px; width: 30px; height: 2px; border-radius: 1px; background: Theme.line-strong; }
 
     list := Flickable {
-        y: 88px;
-        height: parent.height - 88px - 58px - Ui.dock-h;
-        width: parent.width;
-        content-height: col.preferred-height;
-        col := VerticalLayout {
-            padding-top: 12px;
-            padding-bottom: 12px;
-            padding-left: 12px;
-            spacing: 10px;
-            alignment: start;
-            for s in Ui.servers: HorizontalLayout {
-                RailButton {
+        property <length> room: min(parent.width, row.preferred-width);
+        x: (parent.width - room) / 2;
+        width: room;
+        // taller than the dock, so the light around the active button is not cut off
+        y: -12px;
+        height: parent.height + 24px;
+        content-width: row.preferred-width;
+        interactive: false;
+        TouchArea {
+            width: max(row.preferred-width, list.width);
+            scroll-event(e) => {
+                list.content-x = min(0px, max(list.width - row.preferred-width, list.content-x + e.delta-y + e.delta-x));
+                accept
+            }
+            row := HorizontalLayout {
+                x: 0;
+                width: self.preferred-width;
+                height: parent.height;
+                padding-top: 22px;
+                padding-bottom: 22px;
+                padding-left: 22px;
+                padding-right: 22px;
+                spacing: 12px;
+                home := DockItem {
+                    home: true;
+                    active: Ui.view == "home" || Ui.view == "dm";
+                    unread: Ui.dm-unread;
+                    clicked => { Ui.go-home("friends"); }
+                    changed hovered => { hover(self.hovered, @tr("Direktnachrichten"), self.absolute-position.x + 24px); }
+                    AppIcon { x: 6px; y: 6px; size: 36px; colorize: Theme.light ? Theme.orbit.darker(40%) : transparent; }
+                }
+                Rectangle { width: 2px; Rectangle { height: 26px; border-radius: 1px; background: Theme.line-strong; } }
+                for s[i] in Ui.servers: DockItem {
+                    nr: i + 1;
                     label: s.initials;
                     tint: s.color;
                     has-icon: s.has-icon;
@@ -118,7 +134,7 @@ export component Rail inherits Rectangle {
                     unread: s.unread;
                     active: Ui.view == "server" && Ui.active-server == s.id;
                     clicked => { Ui.select-server(s.id); }
-                    changed hovered => { hover(self.hovered, s.name, self.absolute-position.y + 24px); if self.hovered { tip-mark = s.mark; } }
+                    changed hovered => { hover(self.hovered, s.name, self.absolute-position.x + 24px); if self.hovered { tip-mark = s.mark; } }
                     right-clicked(mx, my) => {
                         tip-text = "";
                         menu-id = s.id;
@@ -126,26 +142,21 @@ export component Rail inherits Rectangle {
                         menu-manage = s.manage;
                         menu-hide = s.hide-muted;
                         menu-x = self.absolute-position.x - root.absolute-position.x + mx;
-                        menu-y = self.absolute-position.y - root.absolute-position.y + my;
                         menu.show();
                     }
                 }
-            }
-            HorizontalLayout {
-                addb := RailButton {
+                addb := DockItem {
                     add: true;
                     clicked => { Ui.open-server-form(""); Ui.overlay = "server-create"; }
-                    changed hovered => { hover(self.hovered, @tr("Server erstellen"), self.absolute-position.y + 24px); }
+                    changed hovered => { hover(self.hovered, @tr("Server erstellen"), self.absolute-position.x + 24px); }
                     Icon { x: 13px; y: 13px; d: Icons.plus; size: 22px; tint: addb.hovered ? #0b2a1d : Theme.online; }
                 }
-            }
-            HorizontalLayout {
-                disc := RailButton {
+                disc := DockItem {
                     add: true;
-                    on: Ui.view == "discover";
+                    active: Ui.view == "discover";
                     clicked => { Ui.go-discover(); }
-                    changed hovered => { hover(self.hovered, @tr("Server entdecken"), self.absolute-position.y + 24px); }
-                    Icon { x: 13px; y: 13px; d: Icons.compass; size: 22px; tint: disc.hovered || disc.on ? #0b2a1d : Theme.online; }
+                    changed hovered => { hover(self.hovered, @tr("Server entdecken"), self.absolute-position.x + 24px); }
+                    Icon { x: 13px; y: 13px; d: Icons.compass; size: 22px; tint: disc.hovered || Ui.view == "discover" ? #0b2a1d : Theme.online; }
                 }
             }
         }
@@ -153,8 +164,9 @@ export component Rail inherits Rectangle {
 
     menu := PopupWindow {
         x: menu-x;
-        y: menu-y;
-        width: 220px;
+        // opens upwards: the dock is at the bottom
+        y: -((menu-manage ? 9 : 6) * 36px + 24px);
+        width: 248px;
         Panel {
             height: rows.preferred-height;
             rows := VerticalLayout {

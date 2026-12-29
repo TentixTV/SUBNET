@@ -102,7 +102,13 @@ Wenn Sie in den Einstellungen nach Emojis von emoji.gg suchen, werden Suchbegrif
 
 Wenn Sie ein anderes Konto verknüpfen (zum Beispiel X, Twitch, Spotify, Steam oder Xbox), werden Sie zur Anmeldeseite dieses Dienstes weitergeleitet. Wir erhalten nur den Namen und die Kennung Ihres Kontos dort und speichern sie auf dem SUBNET-Server, damit sie in Ihrem Profil erscheinen. Sie können eine Verknüpfung jederzeit wieder lösen.
 
-### 6.4 Rechtsgrundlage
+### 6.4 Bilder von Spielen und Minecraft-Servern
+
+Zeigt SUBNET ein Spiel an, lädt es dessen Bild aus dem Steam-Store, aus der App-Suche von Apple oder von Wikipedia. Dabei werden der Name des Spiels und Ihre IP-Adresse an den jeweiligen Anbieter übertragen. Das Bild wird danach auf Ihrem Gerät gespeichert. Läuft auf Ihrem PC ein Spiel über Steam, fragt SUBNET dessen Namen im Steam-Store ab.
+
+Spielen Sie Minecraft auf einem öffentlichen Server, liest SUBNET dessen Adresse aus der Protokolldatei des Spiels und fragt den Server nach seinem Bild. Adressen, die nur aus Zahlen bestehen oder in Ihrem Heimnetz liegen, werden weder angezeigt noch abgefragt.
+
+### 6.5 Rechtsgrundlage
 
 Die Übertragung findet nur statt, wenn Sie die jeweilige Funktion aktiv nutzen. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).
 

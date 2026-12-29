@@ -140,6 +140,18 @@ export function wood(freq, { ring = 0.32, hard = 0.5 } = {}) {
 export const glass = (freq, { ring = 0.9, bright = 0.6 } = {}) =>
   body(freq, [[1, 1, ring], [2.002, 0.3 * bright, ring * 0.62], [3.01, 0.14 * bright, ring * 0.4], [4.17, 0.08 * bright, ring * 0.22], [6.8, 0.03 * bright, ring * 0.1]], { attack: 0.003 });
 
+/** A digital bell: one sine bends another; it starts bright and turns round within a moment. */
+export function chip(freq, { ratio = 3.5, bite = 3, ring = 0.5, slide = 0 } = {}) {
+  let p = 0;
+  let m = 0;
+  return (t) => {
+    const f = freq * cents(slide * Math.exp(-t / 0.012));
+    p += (TAU * f) / SR;
+    m += (TAU * f * ratio) / SR;
+    return Math.sin(p + Math.sin(m) * bite * Math.exp(-t / 0.07)) * Math.min(1, t / 0.0015) * Math.exp(-t / ring);
+  };
+}
+
 /** A plucked or softly struck string (harp, felt piano). */
 export function string(freq, { ring = 1.6, bright = 0.5, attack = 0.003 } = {}) {
   const modes = [];

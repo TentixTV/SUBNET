@@ -421,6 +421,12 @@ component MessageRow inherits Rectangle {
     in property <bool> picking;
     callback picked();
     height: col.preferred-height;
+    // speech bubbles: yours on the right in your theme's colour, everyone else on the left. "Kompakt" stays plain lines.
+    property <bool> bub: !Theme.compact-messages;
+    property <bool> own: bub && m.mine;
+    property <LayoutAlignment> side: own ? LayoutAlignment.end : LayoutAlignment.start;
+    property <length> room: max(120px, min(660px, root.width - 170px));
+    property <color> skin: own ? Theme.orbit.mix(Theme.raised, Theme.light ? 0.28 : 0.42) : Theme.raised;
 
     col := VerticalLayout {
         if m.day != "": HorizontalLayout {
@@ -451,7 +457,7 @@ component MessageRow inherits Rectangle {
         if m.pin-note == "": body := Rectangle {
             height: row.preferred-height;
             border-radius: Theme.r-sm;
-            background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover ? Theme.hover : transparent;
+            background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover && !bub ? Theme.hover : transparent;
             mh := TouchArea {
             pointer-event(e) => {
                 if e.button == PointerEventButton.right && e.kind == PointerEventKind.up {
@@ -465,9 +471,9 @@ component MessageRow inherits Rectangle {
                 padding-top: m.head ? (Theme.compact-messages ? 6px : Theme.group-gap * 1px - 2px) * Theme.dense : 2px * Theme.dense;
                 padding-bottom: 2px;
                 padding-left: 4px;
-                padding-right: 90px;
+                padding-right: own ? 4px : 90px;
                 spacing: 14px;
-                if m.head && !Theme.compact-messages: VerticalLayout {
+                if m.head && bub && !own: VerticalLayout {
                     alignment: start;
                     Rectangle {
                         width: 40px; height: 40px;
@@ -485,7 +491,7 @@ component MessageRow inherits Rectangle {
                         }
                     }
                 }
-                if !m.head || Theme.compact-messages: Rectangle {
+                if (!m.head && !own) || !bub: Rectangle {
                     width: 40px;
                     if mh.has-hover || (Theme.compact-messages && m.head): Text { y: 3px; width: 40px; text: m.clock; color: Theme.mist-dim; font-size: 10.5px; horizontal-alignment: right; }
                 }
@@ -500,7 +506,7 @@ component MessageRow inherits Rectangle {
                     }
                     if m.head: HorizontalLayout {
                         spacing: 8px;
-                        alignment: start;
+                        alignment: side;
                         NameText {
                             text: m.author; base: Theme.light ? #1a1424 : #ffffff; font-weight: 700;
                             fx: m.nfx; c1: m.nc1; c2: m.nc2;
@@ -520,7 +526,7 @@ component MessageRow inherits Rectangle {
                         Text { text: m.time; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
                         if m.bookmarked: Icon { y: 2px; d: Icons.star; size: 13px; tint: #ffcf6b; }
                     }
-                    if !editing && m.gif: Rectangle {
+                    if !editing && m.gif: HorizontalLayout { alignment: side; Rectangle {
                         property <float> ratio: m.frames.length > 0 ? m.frames[0].width / Math.max(1, m.frames[0].height) : 1.4;
                         width: Math.min(320px, 220px * ratio);
                         height: self.width / ratio;
@@ -535,11 +541,11 @@ component MessageRow inherits Rectangle {
                                 hb := TouchArea { mouse-cursor: pointer; clicked => { Ui.gif-fav(m.gif-url, !m.fav); } }
                             }
                         }
-                    }
-                    if !editing && m.sticker >= 0: HorizontalLayout { alignment: start; padding-top: Stickers.list[m.sticker].mood == "party" ? 46px : 0px; Pippa { size: 168px; mood: Stickers.list[m.sticker].mood; } }
-                    if !editing && m.gift: HorizontalLayout { alignment: start; GiftMessage { m: m; } }
+                    } }
+                    if !editing && m.sticker >= 0: HorizontalLayout { alignment: side; padding-top: Stickers.list[m.sticker].mood == "party" ? 46px : 0px; Pippa { size: 168px; mood: Stickers.list[m.sticker].mood; } }
+                    if !editing && m.gift: HorizontalLayout { alignment: side; GiftMessage { m: m; } }
                     if !editing && m.call-kind != "": HorizontalLayout {
-                        alignment: start;
+                        alignment: side;
                         Rectangle {
                             height: 44px;
                             width: ct.preferred-width + 58px;
@@ -556,7 +562,7 @@ component MessageRow inherits Rectangle {
                         }
                     }
                     if !editing && m.has-pic: HorizontalLayout {
-                        alignment: start;
+                        alignment: side;
                         Rectangle {
                             property <float> ratio: m.pic.width / Math.max(1, m.pic.height);
                             width: Math.min(360px, 260px * ratio);
@@ -577,22 +583,37 @@ component MessageRow inherits Rectangle {
                         }
                     }
                     if !editing && m.has-cemoji: HorizontalLayout {
-                        alignment: start;
+                        alignment: side;
                         Image { width: 56px; height: 56px; source: m.cemoji; image-fit: contain; }
                     }
                     // bare text: drag over it to select, Strg+C copies
-                    if !editing && m.plain && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": sel := TextInput {
-                        text: m.raw;
-                        read-only: true;
-                        single-line: false;
-                        wrap: word-wrap;
-                        color: Theme.starlight;
-                        font-size: m.jumbo ? 44px : Theme.chat-size * 1px;
-                        selection-background-color: Theme.orbit.with-alpha(0.55);
-                        selection-foreground-color: white;
-                        changed has-focus => { if !self.has-focus { self.clear-selection(); } }
+                    if !editing && m.plain && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": HorizontalLayout {
+                        alignment: side;
+                        Rectangle {
+                            property <length> pad: bub && !m.jumbo ? 14px : 0px;
+                            width: bub ? min(room, ruler.preferred-width + 2 * pad + 2px) : root.width - 164px;
+                            height: sel.preferred-height + (pad > 0px ? 18px : 0px);
+                            border-radius: 18px;
+                            border-top-left-radius: !own && m.head ? 5px : 18px;
+                            border-top-right-radius: own && m.head ? 5px : 18px;
+                            background: pad > 0px ? skin : transparent;
+                            ruler := Text { visible: false; text: m.raw; font-size: sel.font-size; }
+                            sel := TextInput {
+                                x: pad; y: pad > 0px ? 9px : 0px;
+                                width: parent.width - 2 * pad; height: self.preferred-height;
+                                text: m.raw;
+                                read-only: true;
+                                single-line: false;
+                                wrap: word-wrap;
+                                color: Theme.starlight;
+                                font-size: m.jumbo ? 44px : Theme.chat-size * 1px;
+                                selection-background-color: Theme.orbit.with-alpha(0.55);
+                                selection-foreground-color: white;
+                                changed has-focus => { if !self.has-focus { self.clear-selection(); } }
+                            }
+                        }
                     }
-                    if !editing && m.plain && m.edited: Text { text: @tr("(bearbeitet)"); color: Theme.mist-dim; font-size: 11.5px; }
+                    if !editing && m.plain && m.edited: Text { horizontal-alignment: own ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: @tr("(bearbeitet)"); color: Theme.mist-dim; font-size: 11.5px; }
                     if !editing && !m.plain && picking: Rectangle {
                         height: plain-in.preferred-height + 12px;
                         border-radius: 8px;
@@ -606,10 +627,20 @@ component MessageRow inherits Rectangle {
                             changed has-focus => { if !self.has-focus { root.picked(); } }
                         }
                     }
-                    if !editing && !m.plain && !picking && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": Rectangle {
-                      height: stx.preferred-height;
+                    if !editing && !m.plain && !picking && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && !m.has-pic && m.call-kind == "": HorizontalLayout {
+                      alignment: side;
+                      Rectangle {
+                      property <length> pad: bub && !m.jumbo ? 14px : 0px;
+                      width: bub ? min(room, liner.preferred-width + 2 * pad + 6px) : root.width - 164px;
+                      height: stx.preferred-height + (pad > 0px ? 18px : 0px);
+                      border-radius: 18px;
+                      border-top-left-radius: !own && m.head ? 5px : 18px;
+                      border-top-right-radius: own && m.head ? 5px : 18px;
+                      background: pad > 0px ? skin : transparent;
+                      liner := Text { visible: false; text: m.raw; font-size: m.jumbo ? 44px : Theme.chat-size * 1px; }
                       stx := StyledText {
-                        width: parent.width;
+                        x: pad; y: pad > 0px ? 9px : 0px;
+                        width: parent.width - 2 * pad; height: self.preferred-height;
                         text: m.content;
                         default-color: Theme.starlight;
                         default-font-size: m.jumbo ? 44px : Theme.chat-size * 1px;
@@ -627,17 +658,18 @@ component MessageRow inherits Rectangle {
                             }
                         }
                       }
+                      }
                     }
                     // a gift code or gift link in the text gets its own card
                     if !editing && !m.gift && m.call-kind == "" && Ui.gift-in(m.raw) != "": HorizontalLayout {
-                        alignment: start;
+                        alignment: side;
                         padding-top: 4px;
                         ChatGift { brand: Ui.gift-in(m.raw); code: Ui.gift-code(m.raw); mine: m.mine; state: m.code-state; label: m.code-label; left: m.code-left; total: m.code-total; }
                     }
                     // reactions: click one to join in or take yours back
                     if !editing && m.reactions.length > 0: HorizontalLayout {
                         spacing: 6px;
-                        alignment: start;
+                        alignment: side;
                         padding-top: 3px;
                         for r in m.reactions: Rectangle {
                             width: rl.preferred-width;
@@ -696,11 +728,29 @@ component MessageRow inherits Rectangle {
                         Text { text: @tr("Esc zum Abbrechen, Enter zum Speichern"); color: Theme.mist-dim; font-size: 12px; }
                     }
                 }
+                if own: VerticalLayout {
+                    alignment: start;
+                    Rectangle {
+                        width: 40px; height: m.head ? 40px : 0px; visible: m.head;
+                        Avatar { name: m.initials; accent: m.accent; size: 40px; has-image: m.has-img; image: m.img; }
+                        av2 := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { Ui.open-card(m.author-id, self.absolute-position.x + 52px, self.absolute-position.y - 10px); }
+                            pointer-event(e) => {
+                                if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                                    Ui.ctx-id = m.author-id; Ui.ctx-name = m.author; Ui.ctx-owner = m.mine;
+                                    Ui.ctx-x = self.absolute-position.x + self.mouse-x; Ui.ctx-y = self.absolute-position.y + self.mouse-y;
+                                    Ui.ctx-kind = "user";
+                                }
+                            }
+                        }
+                    }
+                }
             }
             // hover bar: quick reactions, more emojis, and edit or delete for your own
             if (mh.has-hover || Ui.react-for == m.id) && !editing: tools := Rectangle {
                 property <bool> can-edit: m.mine && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && m.call-kind == "";
-                x: parent.width - self.width - 6px;
+                x: own ? max(8px, parent.width - room - self.width) : parent.width - self.width - 6px;
                 y: -16px;
                 width: bar.preferred-width;
                 height: 36px;
@@ -760,7 +810,6 @@ export component ChannelView inherits Rectangle {
             color: Theme.starlight;
             vertical-alignment: center;
         }
-        Rectangle { x: name.x + name.width + 14px; y: 14px; width: 1px; height: 22px; background: Theme.line-strong; }
         Icon { x: name.x + name.width + 30px; y: 17px; d: Icons.lock; size: 15px; tint: Theme.mist; }
         // call, video call, pinned messages, add people
         if dm: HorizontalLayout {
@@ -1025,12 +1074,14 @@ export component ChannelView inherits Rectangle {
         y: parent.height - 74px - att-h;
         width: parent.width - 36px;
         height: 52px + att-h;
-        border-radius: Theme.r-md;
+        border-radius: 26px;
         background: Theme.raised;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: composer.has-focus ? Theme.orbit.with-alpha(0.28) : #00000040;
         border-width: 1px;
         border-color: composer.has-focus ? Theme.orbit.with-alpha(0.6) : Theme.line;
         animate border-color { duration: Theme.fast; }
-        if draft == "": Text { x: 16px; y: att-h; height: 52px; text: dm ? @tr("Nachricht an @") + Ui.dm.name : @tr("Nachricht an #") + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
+        if draft == "": Text { x: 22px; y: att-h; height: 52px; text: dm ? @tr("Nachricht an @") + Ui.dm.name : @tr("Nachricht an #") + Ui.channel-name; color: Theme.mist-dim; font-size: 15px; vertical-alignment: center; }
         if att-h > 0px: Flickable {
             x: 12px; y: 12px; width: parent.width - 24px; height: att-h - 12px;
             content-width: al.preferred-width;
@@ -1092,7 +1143,7 @@ export component ChannelView inherits Rectangle {
                 return reject;
             }
             composer := TextInput {
-                x: 16px;
+                x: 22px;
                 width: parent.width - 260px;
                 height: parent.height;
                 text <=> root.draft;
@@ -1111,7 +1162,7 @@ export component ChannelView inherits Rectangle {
             { id: "stickers", icon: Icons.sticker, tip: @tr("Sticker"), on: Ui.gif-open && Ui.picker-tab == "stickers" },
             { id: "emojis", icon: Icons.smile, tip: "Emojis", on: Ui.gif-open && Ui.picker-tab == "emojis" },
         ]: Rectangle {
-            x: parent.width - 44px - (5 - i) * 38px;
+            x: parent.width - 52px - (5 - i) * 38px;
             y: att-h + 10px;
             width: 32px;
             height: 32px;
@@ -1145,13 +1196,16 @@ export component ChannelView inherits Rectangle {
             if bt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -40px; text: b.tip; }
         }
         Rectangle {
-            x: parent.width - 44px;
-            y: att-h + 10px;
-            width: 32px;
-            height: 32px;
-            border-radius: Theme.r-sm;
-            background: snd.has-hover && (draft != "" || att-h > 0px) ? Theme.hover : transparent;
-            Icon { d: Icons.send; size: 19px; tint: draft != "" || att-h > 0px ? Theme.starlight : Theme.mist-dim; }
+            // the way out: lights up as soon as there is something to send
+            property <bool> ready: draft != "" || att-h > 0px;
+            x: parent.width - 46px;
+            y: att-h + 7px;
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: ready ? (snd.has-hover ? Theme.orbit.brighter(20%) : Theme.orbit) : Theme.hover;
+            animate background { duration: Theme.med; }
+            Icon { x: ready && snd.has-hover ? 12px : 9px; y: ready && snd.has-hover ? 7px : 9px; d: Icons.send; size: 19px; tint: ready ? white : Theme.mist-dim; animate x, y { duration: Theme.fast; } }
             snd := TouchArea { mouse-cursor: pointer; clicked => { root.send-all(); } }
         }
     }
@@ -1161,7 +1215,7 @@ export component ChannelView inherits Rectangle {
         y: parent.height - 74px;
         width: parent.width - 36px;
         height: 52px;
-        border-radius: Theme.r-md;
+        border-radius: 26px;
         background: Theme.raised;
         border-width: 1px;
         border-color: Theme.line;

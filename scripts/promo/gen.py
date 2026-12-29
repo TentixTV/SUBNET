@@ -89,9 +89,9 @@ def page(name, body, glow, flip=False, css="", cols=None):
 # App pictures: copy on one side, the window turned away on the other, details float around it
 page("hero", stars(1) + orbit(1130, 470, 640, 150, -14, "a", front=False) + FLOOR
      + copy("Dein Chat.<br>Deine Leute.", "Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Was du schreibst, wird auf deinem PC verschlüsselt, bevor es losfliegt.",
-            ["Direktchats", "Server", "Anrufe", "51 Abzeichen", "12 Themen"])
+            ["Direktchats", "Server", "Anrufe", "51 Abzeichen", "16 Themen"])
      + STAGE + win("direktchat", 690, 50, "rotateY(-20deg) rotateX(7deg) rotateZ(1.5deg) scale(.8)", L)
-     + crop("freunde", (876, 616, 290, 112), 590, 570, 1.2, "rotateZ(-6deg)")
+     + crop("freunde", (936, 780, 246, 50), 590, 590, 1.5, "rotateZ(-6deg)")
      + "</div>" + orbit(1130, 470, 640, 150, -14, "b", spark_at=60)
      + pippa("hallo", 1270, 560, 330, 6) + badge("tiers/fiber-6.png", 1440, 40, 110, 10) + badge("tiers/age-3.png", 690, 60, 100, -10)
      + chip(1080, 80, -4, "Ende-zu-Ende verschlüsselt", "deine Nachrichten, nur für euch", icon=LOCK)
@@ -101,7 +101,7 @@ page("freunde", stars(2) + orbit(470, 460, 470, 150, 12, "a", front=False) + FLO
      + copy("Freunde,<br>ganz nah.", "Wer ist da, wer spielt was, wer hört was? Direktchats, Gruppen und Anrufe liegen einen Klick weiter, das Profil gleich daneben.",
             ["Gerade aktiv", "Anrufe mit Video", "Gruppen", "Großes Profil", "Nickname und Notiz"])
      + STAGE_L + win("freunde", -300, 50, "rotateY(20deg) rotateX(6deg) rotateZ(-1.5deg) scale(.8)", R)
-     + crop("mitglied", (622, 77, 340, 520), 590, 250, .98, "rotateY(8deg) rotateZ(4deg)", 22) + "</div>"
+     + crop("mitglied", (617, 80, 338, 520), 655, 465, .78, "rotateY(8deg) rotateZ(4deg)", 22) + "</div>"
      + orbit(470, 460, 470, 150, 12, "b", spark_at=130)
      + chip(80, 70, -5, "Luna hört Musik", "Mondlicht auf Kassette", dot="#3ddc84") + pippa("verliebt", 30, 590, 270, -8)
      + spark(330, 840, 26, 15, True) + spark(880, 150, 20), LEFT, True)
@@ -110,8 +110,8 @@ page("server", stars(3) + FLOOR
      + copy("Dein Server,<br>deine Regeln.", "Kategorien, Rollen mit eigenen Farben, Rechte pro Kanal und eine AutoMod, die aufpasst, wenn du schläfst. Alle Mitglieder sehen dasselbe, auf jedem PC.",
             ["Rollen", "AutoMod", "Audit-Log", "Einladungslinks", "Sprachkanäle"])
      + STAGE + win("server", 700, 70, "rotateY(-22deg) rotateX(4deg) rotateZ(-2deg) scale(.78)", L)
-     + crop("kanalmenue", (140, 185, 272, 496), 625, 330, .98, "rotateZ(-5deg)")
-     + crop("rollen", (455, 170, 650, 280), 1010, 560, .85, "rotateY(-10deg) rotateZ(3deg)", 18, 6) + "</div>"
+     + crop("kanalmenue", (91, 271, 270, 494), 625, 330, .98, "rotateZ(-5deg)")
+     + crop("rollen", (303, 155, 770, 335), 1010, 540, .74, "rotateY(-10deg) rotateZ(3deg)", 18, 6) + "</div>"
      + orbit(1150, 430, 560, 130, 10, "a", spark_at=40)
      + badge("verified.png", 1440, 60, 120, 8) + badge("partner.png", 660, 130, 110, -10) + pippa("cool", 1330, 310, 230, 8)
      + spark(1540, 250, 22, 10, True) + spark(880, 70, 24), RIGHT)
@@ -120,7 +120,7 @@ page("chat", stars(4) + FLOOR_L
      + copy("Mehr sagen<br>als Worte.", "Pippa tanzt, lacht und schmollt in 12 bewegten Stickern. Dazu GIFs, über 500 Emojis, eigene Emojis und Geschenke, aus denen Pippa springt.",
             ["Pippa-Sticker", "GIF-Favoriten", "Antworten", "Reaktionen", "Geschenke"])
      + STAGE_L + win("direktchat", -330, 70, "rotateY(18deg) rotateX(-4deg) rotateZ(2deg) scale(.8)", R)
-     + crop("sticker", (694, 270, 490, 496), 455, 300, .98, "rotateY(10deg) rotateZ(-5deg)") + "</div>"
+     + crop("sticker", (334, 181, 488, 497), 455, 300, .98, "rotateY(10deg) rotateZ(-5deg)") + "</div>"
      + orbit(460, 480, 480, 160, -10, "a", spark_at=110)
      + pippa("party", 680, 5, 270, 10) + pippa("lol", 10, 600, 270, -10) + pippa("wuetend", 60, 40, 210, -8)
      + spark(640, 70, 22, 0, True) + spark(930, 420, 22, 20) + spark(330, 830, 18), LEFT, True)
@@ -130,7 +130,7 @@ page("profil", stars(5) + orbit(1100, 470, 600, 140, -18, "a", front=False) + FL
      + copy("Dein Profil,<br>deine Art.", "Banner, GIF-Bild, Board mit Lieblingsspielen und ein Status, den du selbst zeichnest. Dazu Abzeichen, die mit dir wachsen und leuchten.",
             ["51 Abzeichen", "Status-Studio", "Board", "Musik live", "Verknüpfungen"])
      + STAGE + win("abzeichen-stufen", 690, 80, "rotateY(-16deg) rotateX(-3deg) rotateZ(2deg) scale(.8)", L)
-     + crop("profil", (800, 148, 320, 392), 650, 440, 1.05, "rotateY(8deg) rotateZ(-5deg)", 22) + "</div>"
+     + crop("profil", (9, 158, 338, 416), 650, 440, 1.05, "rotateY(8deg) rotateZ(-5deg)", 22) + "</div>"
      + orbit(1100, 470, 600, 140, -18, "b", spark_at=45)
      + "".join(badge(f"tiers/{n}.png", x, y, z, r) for n, x, y, z, r in TIERS)
      + badge("tiers/age-10.png", 1420, 610, 170, 6) + badge("tiers/uplink-9.png", 1300, 730, 130, -8)
@@ -140,7 +140,7 @@ page("fiber", stars(6) + orbit(460, 430, 480, 150, 14, "a", front=False) + FLOOR
      + copy("Fiber.<br>Danke sagen.", "Alles Wichtige bleibt gratis. Wer SUBNET unterstützen will, bekommt 150 eigene Emojis, ein Zweitkonto und ein Abzeichen in neun Stufen. Oder verschenkt es.",
             ["Eigene Emojis", "Neun Stufen", "Zweitkonto", "Verschenken"])
      + STAGE_L + win("fiber", -300, 50, "rotateY(20deg) rotateX(5deg) rotateZ(-2deg) scale(.8)", R)
-     + crop("fiber2", (312, 488, 802, 234), 330, 585, .78, "rotateY(8deg) rotateZ(-3deg)", 20) + "</div>"
+     + crop("fiber2", (358, 378, 806, 240), 330, 585, .78, "rotateY(8deg) rotateZ(-3deg)", 20) + "</div>"
      + orbit(460, 430, 480, 150, 14, "b", spark_at=25)
      + pippa("geschenk", 640, 40, 290, 8) + badge("tiers/fiber-9.png", 60, 60, 150, -10) + badge("fiber-lifetime.png", 90, 690, 150, 8)
      + spark(250, 110, 26, 0, True) + spark(900, 500, 22, 10), LEFT, True, cols=("#ff4fb0", "#7a5cff", "#b44cf2"))
@@ -149,18 +149,18 @@ page("wallet", stars(7) + FLOOR
      + copy("Schenken<br>leicht gemacht.", "Guthaben aufladen mit Code, Fiber für einen Monat oder ein Jahr verschenken, mit eigener Nachricht und Konfetti. Nicht eingelöst? Einfach zurücknehmen.",
             ["Wallet-Karte", "Geschenkcodes", "Konfetti", "Sternenregen"])
      + STAGE + win("geschenk", 690, 60, "rotateY(-18deg) rotateX(5deg) rotateZ(2deg) scale(.78)", L)
-     + crop("wallet", (314, 123, 798, 208), 590, 590, .74, "perspective(1200px) rotateY(12deg) rotateZ(-6deg)", 22) + "</div>"
+     + crop("wallet", (317, 130, 782, 222), 590, 590, .74, "perspective(1200px) rotateY(12deg) rotateZ(-6deg)", 22) + "</div>"
      + orbit(1130, 470, 600, 140, -10, "a", spark_at=70)
      + pippa("danke", 1290, 560, 290, 8) + pippa("geschenk", 640, 10, 220, -8)
      + spark(900, 60, 24, 0, True) + spark(1540, 480, 20, 10), RIGHT)
 
 page("look", stars(8) + FLOOR_L
-     + copy("Sieht gut aus.<br>Klingt gut.", "Zwölf Farbthemen, Sounds wie aus einem echten Raum und eine Rauschunterdrückung, die Lüfter und Tastatur direkt auf deinem PC wegfiltert.",
-            ["12 Themen", "Rauschfilter", "Soundboard", "Mikrofontest"])
-     + STAGE_L + win("sprache", -200, 20, "rotateY(14deg) rotateZ(-6deg) scale(.68)", R)
-     + win("darstellung", -320, 130, "rotateY(20deg) rotateX(5deg) rotateZ(3deg) scale(.76)", R) + "</div>"
+     + copy("Sieht gut aus.<br>Klingt gut.", "Sechzehn Farbthemen, Sounds wie aus einem echten Raum und eine Rauschunterdrückung, die Lüfter und Tastatur direkt auf deinem PC wegfiltert.",
+            ["16 Themen", "Rauschfilter", "Soundboard", "Mikrofontest"])
+     + STAGE_L + win("synthwave", -290, 0, "rotateY(14deg) rotateZ(-7deg) scale(.72)", R)
+     + win("darstellung", -400, 190, "rotateY(20deg) rotateX(5deg) rotateZ(3deg) scale(.76)", R) + "</div>"
      + orbit(460, 500, 490, 140, -8, "a", spark_at=75) + pippa("daumen", 680, 560, 290, 8)
-     + chip(80, 80, -5, "Zuckerwatte", "eins von zwölf Themen", dot="#ff8fd8") + spark(700, 60, 24) + spark(60, 560, 20, 10, True), LEFT, True)
+     + chip(80, 80, -5, "Zuckerwatte", "eins von sechzehn Themen", dot="#ff8fd8") + spark(700, 60, 24) + spark(60, 560, 20, 10, True), LEFT, True)
 
 # Info pictures
 def info(name, seed, title, sub, css, body, mood, orb):
@@ -186,9 +186,9 @@ info("schutz", 9, "So bleibt dein Chat bei dir", "Deine Nachrichten werden auf d
      + '</div></div><div class="foot">X25519 und ChaCha20-Poly1305 für Nachrichten, Argon2id für Passwörter, Ed25519 für Updates, Codes und Abzeichen</div>', "wow", (800, 600, 700, 120, -4))
 
 NUM = [("51", "Abzeichen", "Team, Alter, Fiber, Uplinks und Bug Hunter"), ("12", "Pippa-Sticker", "alle bewegt, alle kostenlos"), ("500+", "Emojis", "mit deutscher Suche, dazu eigene"),
-       ("12", "Farbthemen", "sechs dunkle und sechs helle"), ("16", "Rechte", "in fünf Gruppen, jedes erklärt"), ("5", "Status", "einer davon selbst gezeichnet"),
-       ("52", "Versionen", "seit dem Start am 9.12.2026"), ("50k", "Zeilen Code", "fast alles in Rust und Slint")]
-info("zahlen", 10, "SUBNET in Zahlen", "Stand v0.4.046, mitten in der Alpha.", """
+       ("16", "Farbthemen", "vier davon leben im Hintergrund"), ("16", "Rechte", "in fünf Gruppen, jedes erklärt"), ("5", "Status", "einer davon selbst gezeichnet"),
+       ("58", "Versionen", "seit dem Start am 9.12.2026"), ("50k", "Zeilen Code", "fast alles in Rust und Slint")]
+info("zahlen", 10, "SUBNET in Zahlen", "Stand v0.4.055, mitten in der Alpha.", """
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;flex:1}.card{padding:28px 30px 26px;display:flex;flex-direction:column;justify-content:space-between}
 .n{font-size:72px;font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(135deg,#fff 0%,#e3c8ff 60%,#ff9fdc 100%);-webkit-background-clip:text;color:transparent}
 .l{font-size:21px;font-weight:700}.d{font-size:16px;color:#c3b6e4;margin-top:6px;line-height:1.4}.card:nth-child(odd){transform:rotate(-1.4deg) translateY(6px)}.card:nth-child(even){transform:rotate(1.2deg) translateY(-6px)}

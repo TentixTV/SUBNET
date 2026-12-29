@@ -95,14 +95,42 @@ fn shine(img: &Image) -> f32 {
     if n > 0.0 { sum / n } else { 0.0 }
 }
 
-/// `power` dims the whole light: a dark frame of a GIF glows less than a bright one.
-fn light(img: &Image, m: &[f32], power: f32) -> Option<Image> {
-    let src = img.to_rgba8()?;
-    let (w, h) = (src.width() as usize, src.height() as usize);
-    if w == 0 || h == 0 {
-        return None;
-    }
-    let cols = columns(src.as_slice(), w, h);
+type Cols = [[f32; 4]; COLS];
+
+/// The colours of one picture. `power` dims them: a dark frame of a GIF glows less than a bright one.
+fn colours(img: &Image, power: f32) -> Cols {
+    let Some(src) = img.to_rgba8().filter(|s| s.width() > 0 && s.height() > 0) else { return Default::default() };
+    let mut c = columns(src.as_slice(), src.width() as usize, src.height() as usize);
+    c.iter_mut().for_each(|o| o[3] *= power);
+    c
+}
+
+/// Light changes slowly, even when the GIF cuts hard: every step mixes what is up to `reach`
+/// frames away, the nearest counting most. `parts` steps lie between two frames.
+fn glide(all: &[Cols], parts: usize, reach: f32) -> Vec<Cols> {
+    let step = |k: usize| {
+        let t = k as f32 / parts as f32;
+        let (mut out, mut sum) = (Cols::default(), 0.0);
+        for j in (t - reach).ceil() as i32..=(t + reach).floor() as i32 {
+            let w = 1.0 - (j as f32 - t).abs() / reach;
+            let c = &all[j.rem_euclid(all.len() as i32) as usize];
+            sum += w;
+            for (o, c) in out.iter_mut().zip(c) {
+                (0..3).for_each(|i| o[i] += c[i] * c[3] * w);
+                o[3] += c[3] * w;
+            }
+        }
+        for o in &mut out {
+            let lit = o[3].max(0.001);
+            o[..3].iter_mut().for_each(|v| *v /= lit);
+            o[3] /= sum;
+        }
+        out
+    };
+    (0..all.len() * parts).map(step).collect()
+}
+
+fn light(cols: &Cols, m: &[f32]) -> Image {
     let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(W as u32, H as u32);
     let px = buf.make_mut_slice();
     for x in 0..W {
@@ -111,12 +139,12 @@ fn light(img: &Image, m: &[f32], power: f32) -> Option<Image> {
         let (i, f) = (at as usize, at.fract());
         let (a, b) = (cols[i], cols[(i + 1).min(COLS - 1)]);
         let c = [0, 1, 2].map(|k| (a[k] + (b[k] - a[k]) * f) as u8);
-        let lit = (a[3] + (b[3] - a[3]) * f) * power;
+        let lit = a[3] + (b[3] - a[3]) * f;
         for y in 0..H {
             px[y * W + x] = Rgba8Pixel { r: c[0], g: c[1], b: c[2], a: (m[y * W + x] * lit * 255.0) as u8 };
         }
     }
-    Some(Image::from_rgba8(buf))
+    Image::from_rgba8(buf)
 }
 
 /// The light on its own, to be coloured by the card when there is no banner picture.
@@ -128,8 +156,9 @@ pub fn plain() -> Image {
     Image::from_rgba8(buf)
 }
 
-/// The light of a banner file: its still picture and one per frame. Worked out once per file.
-pub fn of(name: &str, still: &Image, frames: &ModelRc<Image>) -> (Image, ModelRc<Image>) {
+/// The light of a banner file: its still picture and the moving ones. A slow GIF (`ms` per frame)
+/// gets steps in between, one every 50 ms at most; `Ambient` counts the same way. Worked out once per file.
+pub fn of(name: &str, still: &Image, frames: &ModelRc<Image>, ms: i32) -> (Image, ModelRc<Image>) {
     type Light = (Image, ModelRc<Image>);
     thread_local!(static DONE: RefCell<HashMap<String, Light>> = RefCell::new(HashMap::new()));
     // without Fiber the same GIF stands still, so the number of frames belongs to the key
@@ -138,11 +167,13 @@ pub fn of(name: &str, still: &Image, frames: &ModelRc<Image>) -> (Image, ModelRc
         return l;
     }
     let m = mask();
-    let first = light(still, &m, 1.0).unwrap_or_default();
+    let first = light(&colours(still, 1.0), &m);
     let shines: Vec<f32> = frames.iter().map(|f| shine(&f)).collect();
     let top = shines.iter().fold(0.05f32, |a, b| a.max(*b));
-    let all: Vec<Image> = frames.iter().zip(shines).map(|(f, s)| light(&f, &m, 0.35 + 0.65 * s / top).unwrap_or_default()).collect();
-    let l = (first, crate::model(all));
+    let all: Vec<Cols> = frames.iter().zip(shines).map(|(f, s)| colours(&f, 0.35 + 0.65 * s / top)).collect();
+    let ms = ms.max(20) as u32;
+    let all = glide(&all, ms.div_ceil(50) as usize, (150.0 / ms as f32).max(1.0));
+    let l = (first, crate::model(all.iter().map(|c| light(c, &m)).collect()));
     DONE.with(|d| d.borrow_mut().insert(key, l.clone()));
     l
 }
@@ -159,10 +190,13 @@ mod tests {
             Image::from_rgba8(b)
         };
         let still = frame([250, 0, 0]);
-        let (_, all) = of("test.gif", &still, &crate::model(vec![still.clone(), frame([0, 0, 250]), frame([0, 0, 40])]));
-        let at = |i: usize| all.row_data(i).unwrap().to_rgba8().unwrap().as_slice()[(PAD - 2) * W + W / 2];
+        let (_, all) = of("test.gif", &still, &crate::model(vec![still.clone(), frame([0, 0, 250]), frame([0, 0, 40])]), 200);
+        assert_eq!(all.row_count(), 12, "a slow GIF gets four steps per frame");
+        let at = |i: usize| all.row_data(i * 4).unwrap().to_rgba8().unwrap().as_slice()[(PAD - 2) * W + W / 2];
         assert!(at(0).r > 200 && at(1).b > 200 && at(1).r < 40);
         assert!(at(2).a < at(1).a / 3 * 2, "a dark frame glows less");
+        let mid = all.row_data(2).unwrap().to_rgba8().unwrap().as_slice()[(PAD - 2) * W + W / 2];
+        assert!(mid.r > 80 && mid.b > 80, "red runs into blue");
     }
 
     #[test]
@@ -172,7 +206,7 @@ mod tests {
         for (i, p) in b.make_mut_slice().iter_mut().enumerate() {
             *p = if i % 40 < 20 { Rgba8Pixel { r: 200, g: 0, b: 0, a: 255 } } else { Rgba8Pixel { r: 0, g: 0, b: 200, a: 255 } };
         }
-        let l = light(&Image::from_rgba8(b), &mask(), 1.0).unwrap().to_rgba8().unwrap();
+        let l = light(&colours(&Image::from_rgba8(b), 1.0), &mask()).to_rgba8().unwrap();
         let at = |x: usize, y: usize| l.as_slice()[y * W + x];
         assert!(at(PAD + 5, PAD - 2).r > 150 && at(PAD + 5, PAD - 2).b < 60);
         assert!(at(W - PAD - 5, PAD - 2).b > 150);

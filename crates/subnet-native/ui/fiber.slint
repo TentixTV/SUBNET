@@ -56,15 +56,15 @@ component Plan inherits Rectangle {
         padding: 24px;
         spacing: 8px;
         Wordmark { classic: classic; }
-        Text { text: tag; color: Theme.mist; font-size: 14px; }
+        Text { text: tag; color: #c6bfe0; font-size: 14px; }
         Rectangle { height: 6px; }
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
-            Text { text: price; font-family: Theme.display; font-size: 36px; font-weight: 800; color: Theme.starlight; }
-            Text { text: @tr("/Monat"); color: Theme.mist; font-size: 14px; vertical-alignment: bottom; }
+            Text { text: price; font-family: Theme.display; font-size: 36px; font-weight: 800; color: white; }
+            Text { text: @tr("/Monat"); color: #c6bfe0; font-size: 14px; vertical-alignment: bottom; }
         }
-        Text { text: year; color: Theme.mist-dim; font-size: 13px; }
+        Text { text: year; color: #a59dc4; font-size: 13px; }
         Rectangle { height: 16px; Rectangle { y: 8px; height: 1px; background: Theme.line; } }
         for p in perks: HorizontalLayout {
             spacing: 12px;
@@ -84,7 +84,7 @@ component Plan inherits Rectangle {
                 if p.kind == "supporter": BadgeIcon { id: "supporter"; size: 22px; }
                 if p.kind == "": Icon { x: 6px; y: 6px; d: p.icon; size: 18px; tint: #ffffff; }
             }
-            Text { text: p.text; color: p.soon ? Theme.mist : Theme.starlight; font-size: 14.5px; wrap: word-wrap; vertical-alignment: center; }
+            Text { text: p.text; color: p.soon ? #c6bfe0 : white; font-size: 14.5px; wrap: word-wrap; vertical-alignment: center; }
             if p.soon: VerticalLayout { alignment: center; Chip { text: @tr("Bald"); tone: #ffcf6b; } }
         }
         Rectangle { vertical-stretch: 1; }
@@ -108,8 +108,8 @@ component Show inherits Rectangle {
     border-width: 1px;
     border-color: tone.with-alpha(0.3);
     @children
-    Text { x: 18px; y: 152px; width: parent.width - 36px; text: title; color: Theme.starlight; font-family: Theme.display; font-size: 16px; font-weight: 800; overflow: elide; }
-    Text { x: 18px; y: 176px; width: parent.width - 36px; text: root.text; color: Theme.mist; font-size: 13px; wrap: word-wrap; }
+    Text { x: 18px; y: 152px; width: parent.width - 36px; text: title; color: white; font-family: Theme.display; font-size: 16px; font-weight: 800; overflow: elide; }
+    Text { x: 18px; y: 176px; width: parent.width - 36px; text: root.text; color: #c6bfe0; font-size: 13px; wrap: word-wrap; }
 }
 
 // The nine Fiber badges, one after the other: each grows in while the last one leaves.

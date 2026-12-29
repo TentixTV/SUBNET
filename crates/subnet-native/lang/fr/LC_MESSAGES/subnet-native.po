@@ -5831,3 +5831,81 @@ msgstr "Les bots et les comptes de test sont comptés à part."
 
 msgid "Dabei seit {}"
 msgstr "Là depuis {}"
+
+msgid "Deine Planeten"
+msgstr "Tes planètes"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Chaque serveur est une planète. La première t’amène à tes messages privés, et le plus te permet de créer un serveur ou d’en rejoindre un."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Avec Ajouter un ami, tu invites quelqu’un par son nom d’utilisateur. Ceux qui sont en ligne tournent ensuite sur ta carte des étoiles. Un clic, et vous discutez."
+
+msgid "Lebendige Themen"
+msgstr "Thèmes vivants"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Ton Fiber est actif. Choisis-en un, il bouge derrière toute l’appli."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Ils bougent derrière toute l’appli et sont inclus dans Fiber."
+
+msgid "Fiber ansehen"
+msgstr "Voir Fiber"
+
+msgid "Klassik"
+msgstr "Classique"
+
+msgid "Stumpf"
+msgstr "Mat"
+
+msgid "Melodie"
+msgstr "Mélodie"
+
+msgid "Deine Klänge"
+msgstr "Tes sons"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Clique sur une version pour l’écouter et la choisir."
+
+msgid "Du wirst angerufen"
+msgstr "On t’appelle"
+
+msgid "Du rufst an"
+msgstr "Tu appelles"
+
+msgid "Stumm und Ton aus"
+msgstr "Micro et son coupés"
+
+msgid "Deine Chats"
+msgstr "Tes discussions"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Tes serveurs sont ici, en bas. Tout à gauche se trouvent tes messages privés, et le plus te permet de créer un serveur ou d’en rejoindre un."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Avec Ajouter un ami, tu invites quelqu’un par son nom d’utilisateur. Chaque ami en ligne a ici sa propre carte. Un clic, et vous discutez."
+
+msgid "Hintergrund"
+msgstr "Arrière-plan"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Vaut pour tous les thèmes de couleur, même les vivants."
+
+msgid "Animiert"
+msgstr "Animé"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Tout bouge en douceur."
+
+msgid "Stehend"
+msgstr "Fixe"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "La même image, bien calme."
+
+msgid "Schlicht"
+msgstr "Sobre"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Juste la couleur, comme avant."

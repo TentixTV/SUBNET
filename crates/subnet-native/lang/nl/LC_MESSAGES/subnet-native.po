@@ -5831,3 +5831,81 @@ msgstr "Bots en testaccounts tellen apart."
 
 msgid "Dabei seit {}"
 msgstr "Erbij sinds {}"
+
+msgid "Deine Planeten"
+msgstr "Jouw planeten"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Elke server is een planeet. De eerste brengt je naar je privéberichten, en met het plusje maak je een nieuwe server of word je lid van een server."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Met Vriend toevoegen nodig je iemand uit via de gebruikersnaam. Wie online is, draait daarna rond op je sterrenkaart. Eén klik en jullie chatten."
+
+msgid "Lebendige Themen"
+msgstr "Levende thema’s"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Je Fiber is actief. Kies er een, het beweegt achter de hele app."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Ze bewegen achter de hele app en horen bij Fiber."
+
+msgid "Fiber ansehen"
+msgstr "Fiber bekijken"
+
+msgid "Klassik"
+msgstr "Klassiek"
+
+msgid "Stumpf"
+msgstr "Dof"
+
+msgid "Melodie"
+msgstr "Melodie"
+
+msgid "Deine Klänge"
+msgstr "Jouw geluiden"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Klik op een versie om die te horen en te gebruiken."
+
+msgid "Du wirst angerufen"
+msgstr "Je wordt gebeld"
+
+msgid "Du rufst an"
+msgstr "Je belt"
+
+msgid "Stumm und Ton aus"
+msgstr "Dempen en geluid uit"
+
+msgid "Deine Chats"
+msgstr "Jouw chats"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Hier beneden staan je servers. Helemaal links vind je je privéberichten, en met het plusje maak je een nieuwe server of word je lid van een server."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Met Vriend toevoegen nodig je iemand uit via de gebruikersnaam. Wie online is, heeft hier een eigen kaart. Eén klik en jullie chatten."
+
+msgid "Hintergrund"
+msgstr "Achtergrond"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Geldt voor elk kleurthema, ook voor de levende."
+
+msgid "Animiert"
+msgstr "Geanimeerd"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Alles beweegt zachtjes."
+
+msgid "Stehend"
+msgstr "Stilstaand"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "Hetzelfde beeld, helemaal rustig."
+
+msgid "Schlicht"
+msgstr "Eenvoudig"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Alleen de kleur, zoals vroeger."

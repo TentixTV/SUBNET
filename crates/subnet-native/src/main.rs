@@ -38,6 +38,7 @@ use crate::lang::tr;
 use subnet_core::groups;
 mod emoji;
 mod activity;
+mod mcserver;
 mod friends;
 mod media;
 mod live;
@@ -284,7 +285,7 @@ thread_local! {
     /// emoji.gg pictures by name: None while one loads or when there is none.
     static GG_IMG: RefCell<HashMap<String, Option<Image>>> = RefCell::new(HashMap::new());
     /// GIF profile pictures and banners as frames, by file name.
-    static MOVING: RefCell<HashMap<String, (Vec<Image>, i32)>> = RefCell::new(HashMap::new());
+    static MOVING: RefCell<HashMap<String, (ModelRc<Image>, i32)>> = RefCell::new(HashMap::new());
 }
 
 /// Redraws with fresh data a moment later, once whatever runs now is done.
@@ -366,18 +367,18 @@ fn emote_now(slug: &str) -> Option<Image> {
 /// The frames of a GIF profile picture or banner; empty for a still picture.
 fn moving(app: &App, file: &Option<String>, side: u32, most: usize) -> (ModelRc<Image>, i32) {
     let Some(name) = file.as_ref().filter(|f| f.ends_with(".gif")) else { return (ModelRc::default(), 0) };
-    if let Some((f, ms)) = MOVING.with(|m| m.borrow().get(name).cloned()) {
-        return (model(f), ms);
+    // always the same list for the same file, so a refresh does not redraw what already moves
+    if let Some(known) = MOVING.with(|m| m.borrow().get(name).cloned()) {
+        return known;
     }
     let Ok(b) = fs::read(app.media.dir().join(name)) else { return (ModelRc::default(), 0) };
     let put = |name: &str, d: Option<gifs::Decoded>| {
-        let got = d.filter(|d| d.frames.len() > 1).map(|d| (d.frames.into_iter().map(Image::from_rgba8).collect::<Vec<_>>(), d.frame_ms as i32)).unwrap_or_default();
+        let got = d.filter(|d| d.frames.len() > 1).map(|d| (model(d.frames.into_iter().map(Image::from_rgba8).collect()), d.frame_ms as i32)).unwrap_or_default();
         MOVING.with(|m| m.borrow_mut().insert(name.to_string(), got.clone()));
         got
     };
     if b.len() < 400 * 1024 {
-        let (f, ms) = put(name, gifs::decode_to(&b, side, most));
-        return (model(f), ms);
+        return put(name, gifs::decode_to(&b, side, most));
     }
     // a big one stands still for a moment and starts moving once its frames are ready
     put(name, None);
@@ -730,6 +731,11 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_message_sounds(s.message_sounds);
     g.set_s_ui_sounds(s.ui_sounds);
     g.set_s_startup_sound(s.startup_sound);
+    let pick = |k: &str| s.sound_picks.get(k).copied().filter(|v| (1..=5).contains(v)).unwrap_or(1) as i32;
+    g.set_s_snd_mute(pick("mute"));
+    g.set_s_snd_message(pick("message"));
+    g.set_s_snd_dial(pick("dial"));
+    g.set_s_snd_ring(pick("ring"));
     g.set_s_reduce_motion(s.reduce_motion);
     g.set_s_spam(s.spam_filter.clone().into());
     g.set_s_volume(s.sound_volume);
@@ -740,6 +746,7 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_time_format(s.time_format.clone().into());
     g.set_s_text_size(s.text_size);
     g.set_s_density(s.density.clone().into());
+    g.set_s_backdrop(s.backdrop.clone().into());
     g.set_s_msg_display(s.message_display.clone().into());
     g.set_s_group_gap(s.group_gap);
     g.set_s_saturation(s.saturation);
@@ -769,6 +776,7 @@ pub fn apply_theme(t: &Theme, s: &userdata::Settings) {
     t.set_mode(s.theme.clone().into());
     t.set_chat_size(s.text_size.clamp(12.0, 24.0));
     t.set_density(s.density.clone().into());
+    t.set_backdrop(s.backdrop.clone().into());
     t.set_group_gap(s.group_gap.clamp(0.0, 24.0));
     t.set_saturation(s.saturation.clamp(0.0, 1.0));
     t.set_underline_links(s.underline_links);
@@ -847,12 +855,12 @@ fn draft_pictures(ui: &AppWindow, app: &App) {
     let bn = app.image(&app.draft_banner);
     g.set_d_has_banner(bn.is_some());
     g.set_d_banner(bn.unwrap_or_default());
-    let (a, ams) = if fiber { moving(app, &app.draft_avatar, 256, 96) } else { (ModelRc::default(), 0) };
-    let (b, bms) = if fiber { moving(app, &app.draft_banner, 400, 150) } else { (ModelRc::default(), 0) };
+    let (a, ams) = if fiber { moving(app, &app.draft_avatar, 256, 400) } else { (ModelRc::default(), 0) };
+    let (b, bms) = if fiber { moving(app, &app.draft_banner, 400, 400) } else { (ModelRc::default(), 0) };
     g.set_d_anim(a);
     g.set_d_anim_ms(ams);
     if let Some(name) = app.draft_banner.as_ref().filter(|_| fiber && g.get_d_has_banner()) {
-        let (one, all) = glow::of(name, &g.get_d_banner(), &b);
+        let (one, all) = glow::of(name, &g.get_d_banner(), &b, bms);
         g.set_d_glow(one);
         g.set_d_glows(all);
     }
@@ -974,6 +982,7 @@ fn refresh_all(ui: &AppWindow, app: &mut App) {
     g.set_banner(bn.unwrap_or_default());
     g.set_member_since(member_since(me.created_at).into());
     fill_settings(&g, &data.settings);
+    *app.sound.picks.borrow_mut() = data.settings.sound_picks.clone();
     let mut server = data.profile.server_badges.clone();
     if wallet::has_lifetime(&data.wallet) {
         server.push("fiber-lifetime".into());
@@ -1586,7 +1595,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
                         it.has_image = true;
                         it.img = img;
                     }
-                    (it.anim, it.anim_ms) = moving(app, &Some(face), 256, 96);
+                    (it.anim, it.anim_ms) = moving(app, &Some(face), 256, 400);
                 }
                 m.push(it);
             }
@@ -1642,7 +1651,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_detail(a.as_ref().map(|a| a.detail.clone()).unwrap_or_default().into());
     g.set_act_artist(a.as_ref().map(|a| a.artist.clone()).unwrap_or_default().into());
     g.set_act_time(a.as_ref().map(|a| friends::elapsed(a.since)).unwrap_or_default().into());
-    g.set_act_song(a.as_ref().map(song_of).unwrap_or_default());
+    g.set_act_song(a.as_ref().map(friends::act_song).unwrap_or_default());
     g.set_listening(a.as_ref().is_some_and(|a| a.kind == "music"));
     g.set_act_more(a.as_ref().map(|a| a.also.len() as i32).unwrap_or(0));
     g.set_my_history(model(history_items(&data.activity_log)));
@@ -1936,15 +1945,20 @@ fn admin_filter(ui: &AppWindow) {
     let g = ui.global::<Ui>();
     let q = g.get_admin_query().trim().trim_start_matches(['@', '#']).to_lowercase();
     let only = g.get_admin_only().to_string();
-    let list: Vec<AdminUser> = ADMIN_ALL.with(|a| {
+    let mut list: Vec<AdminUser> = ADMIN_ALL.with(|a| {
         a.borrow().iter().filter(|u| match only.as_str() {
             "lifetime" => u.lifetime,
             "team" => !u.rank.is_empty(),
             "muted" => !u.muted.is_empty(),
             "banned" => u.banned,
+            "warned" => u.strikes.row_count() > 0,
             _ => true,
         }).filter(|u| q.is_empty() || u.name.to_lowercase().contains(&q) || u.username.contains(&q) || u.id.contains(&q) || u.number.to_lowercase().contains(&q) || u.sid.to_lowercase().contains(&q) || u.email.contains(&q)).cloned().collect()
     });
+    // who was warned most stands on top
+    if only == "warned" {
+        list.sort_by_key(|u| std::cmp::Reverse(u.strikes.iter().map(|s| s.weight).sum::<i32>()));
+    }
     // the rows stay, so an open account keeps its tab and what is typed in it
     g.set_admin_users(keep(g.get_admin_users(), list));
 }
@@ -6406,6 +6420,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 "language" if lang::known(&v) => s.language = v,
                 "time_format" if ["auto", "12", "24"].contains(&v.as_str()) => s.time_format = v,
                 "density" if ["compact", "standard", "spacious"].contains(&v.as_str()) => s.density = v,
+                "backdrop" if ["live", "still", "plain"].contains(&v.as_str()) => s.backdrop = v,
                 "message_display" if v == "standard" || v == "compact" => s.message_display = v,
                 "noise_suppression" if ["off", "standard", "strong"].contains(&v.as_str()) => s.noise_suppression = v,
                 _ => {}
@@ -6421,6 +6436,9 @@ fn main() -> Result<(), slint::PlatformError> {
                 "text_size" => s.text_size = v.clamp(12.0, 24.0).round(),
                 "group_gap" => s.group_gap = v.clamp(0.0, 24.0).round(),
                 "saturation" => s.saturation = v.clamp(0.0, 1.0),
+                k if k.strip_prefix("snd_").is_some_and(|k| sound::PICKS.contains(&k)) => {
+                    s.sound_picks.insert(k[4..].to_string(), v.clamp(1.0, 5.0) as u8);
+                }
                 "input_sensitivity" => s.input_sensitivity = v.clamp(0.0, 1.0),
                 "input_volume" => s.input_volume = v.clamp(0.0, 2.0),
                 "output_volume" => s.output_volume = v.clamp(0.0, 2.0),
@@ -6443,7 +6461,16 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_preview_sound, |ui, app, name| {
         let vol = app.data().map(|d| d.settings.sound_volume).unwrap_or(0.6);
-        app.sound.play(&name, vol);
+        app.sound.solo(&name, vol);
+        // muting is heard with its way back
+        if name.starts_with("mute") {
+            let back = format!("un{name}");
+            slint::Timer::single_shot(std::time::Duration::from_millis(520), move || {
+                if let Some(a) = APP.with(|a| a.borrow().clone()) {
+                    a.borrow().sound.solo(&back, vol);
+                }
+            });
+        }
     });
     on!(ui, app, on_set_spam, |ui, app, v| {
         let _ = app.update(|d, _| {
@@ -8289,8 +8316,8 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     on!(ui, app, on_film_sound, |_ui, app, on| {
         match app.data().map(|d| d.settings).filter(|s| on && s.ui_sounds) {
-            Some(s) => app.sound.film(s.sound_volume),
-            None => app.sound.film_stop(),
+            Some(s) => app.sound.solo("film", s.sound_volume),
+            None => app.sound.solo_stop(),
         }
         #[cfg(windows)]
         if !on {
@@ -8306,6 +8333,15 @@ fn main() -> Result<(), slint::PlatformError> {
             "copy-info" => {
                 let info = dev_info(&ui, &app);
                 g.invoke_copy(info.into());
+            }
+            // the music bubble without a player, for pictures
+            "song" => {
+                if let Some(f) = g.get_friends().iter().find(|f| f.act_kind == "music") {
+                    g.set_act_detail(f.act_detail);
+                    g.set_act_artist(f.act_artist);
+                    g.set_act_song(f.act_song);
+                }
+                g.set_listening(true);
             }
             "intro" => {
                 ui.set_intro(true);
@@ -9884,6 +9920,17 @@ fn main() -> Result<(), slint::PlatformError> {
     g.on_intro_mark(intro::mark);
     g.on_fiber_mark(fiber::mark);
     g.on_crystal(crystal::show);
+    // what moves on its own rests while another window is in front
+    {
+        use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
+        let weak = ui.as_weak();
+        ui.window().on_winit_window_event(move |_, e| {
+            if let (WindowEvent::Focused(on), Some(ui)) = (e, weak.upgrade()) {
+                ui.global::<Theme>().set_awake(*on);
+            }
+            EventResult::Propagate
+        });
+    }
     #[cfg(windows)]
     {
         g.on_film_start(film::start);

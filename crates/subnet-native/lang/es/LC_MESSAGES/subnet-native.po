@@ -5831,3 +5831,81 @@ msgstr "Los bots y las cuentas de prueba se cuentan aparte."
 
 msgid "Dabei seit {}"
 msgstr "Aquí desde {}"
+
+msgid "Deine Planeten"
+msgstr "Tus planetas"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Cada servidor es un planeta. El primero te lleva a tus mensajes directos, y con el signo más creas un servidor nuevo o te unes a uno."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Con Añadir amigo invitas a alguien por su nombre de usuario. Quien esté en línea gira después en tu mapa estelar. Un clic y ya estáis chateando."
+
+msgid "Lebendige Themen"
+msgstr "Temas vivos"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Tu Fiber está activo. Elige uno, se mueve detrás de toda la app."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Se mueven detrás de toda la app y vienen con Fiber."
+
+msgid "Fiber ansehen"
+msgstr "Ver Fiber"
+
+msgid "Klassik"
+msgstr "Clásico"
+
+msgid "Stumpf"
+msgstr "Seco"
+
+msgid "Melodie"
+msgstr "Melodía"
+
+msgid "Deine Klänge"
+msgstr "Tus sonidos"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Haz clic en una versión para oírla y usarla."
+
+msgid "Du wirst angerufen"
+msgstr "Te llaman"
+
+msgid "Du rufst an"
+msgstr "Estás llamando"
+
+msgid "Stumm und Ton aus"
+msgstr "Silencio y sonido apagado"
+
+msgid "Deine Chats"
+msgstr "Tus chats"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Aquí abajo viven tus servidores. A la izquierda del todo están tus mensajes directos, y con el signo más creas un servidor nuevo o te unes a uno."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Con Añadir amigo invitas a alguien por su nombre de usuario. Quien esté en línea tiene aquí su propia tarjeta. Un clic y ya estáis chateando."
+
+msgid "Hintergrund"
+msgstr "Fondo"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Vale para todos los temas de color, también los vivos."
+
+msgid "Animiert"
+msgstr "Animado"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Todo se mueve con suavidad."
+
+msgid "Stehend"
+msgstr "Quieto"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "La misma imagen, en calma."
+
+msgid "Schlicht"
+msgstr "Sencillo"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Solo el color, como antes."

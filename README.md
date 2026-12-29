@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen verschlüsselt mit dir mit, auf jeden PC.**
 
-![Version](https://img.shields.io/badge/version-v0.4.054-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.055-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.054, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.055, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -94,7 +94,7 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 
 - Finden über die SUBNET-ID (zum Beispiel `1A2B-3C4D-5E6F-7A8B`) oder den Benutzernamen.
 - Freundesliste mit Online, Alle, Ausstehend und Blockiert, dazu Nachrichtenanfragen mit Spamfilter.
-- **Gerade aktiv** zeigt rechts, wer was spielt oder hört, mit Cover und laufender Zeitleiste.
+- Jeder Freund hat eine **eigene große Karte** mit Banner, Bild und dem, was gerade läuft. Darüber zeigt **Gerade aktiv**, wer was spielt oder hört, mit Cover und laufender Zeitleiste.
 - Nickname und Notiz pro Person, die nur du siehst.
 
 **Direktchats und Gruppen**
@@ -111,8 +111,8 @@ unter [Woran ich gerade arbeite](#woran-ich-gerade-arbeite).
 
 **Aktivität**
 
-- Über 40 Spiele werden erkannt, wenn sie laufen, mit Spielzeit. Spiel und Musik gleichzeitig geht auch.
-- Dein Spotify-Song mit Cover und Zeitleiste. Du steuerst ihn direkt aus SUBNET.
+- Über 40 Spiele und alles aus **Steam** werden erkannt, wenn sie laufen, mit echtem Bild und Spielzeit. Bei **Minecraft** siehst du auch den Server mit seinem Bild. Spiel und Musik gleichzeitig geht auch.
+- Dein Spotify-Song läuft als Blase im Dock, mit Cover und Zeitleiste. Du steuerst ihn direkt aus SUBNET.
 - Deine Freunde sehen, was du gerade machst. Spiele und Musik lassen sich einzeln ausschalten, den Verlauf kannst du ausblenden oder löschen.
 
 ### Server, Rollen und Rechte
@@ -278,6 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
 | [**v0.4.053**](docs/changelog/v0.4.053.md) | 29.12.2026 | Neues Fiber-Logo, deine Account-Nummer |
 | [**v0.4.052**](docs/changelog/v0.4.052.md) | 29.12.2026 | Ins Team bewerben, neuer Start |
@@ -394,7 +395,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.54`) und werden als `v0.4.054` angezeigt.
+Versionen laufen intern als SemVer (`0.4.55`) und werden als `v0.4.055` angezeigt.
 
 ---
 
@@ -408,7 +409,7 @@ Versionen laufen intern als SemVer (`0.4.54`) und werden als `v0.4.054` angezeig
 
 | Angefangen | Versionen | Code (grob) | Sprache |
 |:---:|:---:|:---:|:---:|
-| 9.12.2026 | 57 | ~50.000 Zeilen | Rust und Slint |
+| 9.12.2026 | 58 | ~50.000 Zeilen | Rust und Slint |
 
 <sub>Gezählt ist nur Programmcode, ohne Texte, Bilder und Sounds.</sub>
 

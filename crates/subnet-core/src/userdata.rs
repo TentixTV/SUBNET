@@ -198,6 +198,8 @@ pub struct Settings {
     pub startup_sound: bool,
     /// 0.0 – 1.0
     pub sound_volume: f32,
+    /// The version (1 to 5) picked for "mute", "message", "dial" and "ring"; missing means 1.
+    pub sound_picks: std::collections::HashMap<String, u8>,
     pub mic_muted: bool,
     pub deafened: bool,
     pub input_device: Option<String>,
@@ -223,6 +225,8 @@ pub struct Settings {
     pub text_size: f32,
     /// "compact", "standard" or "spacious".
     pub density: String,
+    /// The background of the app: "live" moves, "still" is a standing picture, "plain" is only the colour.
+    pub backdrop: String,
     /// "standard" or "compact".
     pub message_display: String,
     /// Space between message groups in px (0 to 24).
@@ -273,6 +277,7 @@ impl Default for Settings {
             message_sounds: true,
             startup_sound: true,
             sound_volume: 0.6,
+            sound_picks: Default::default(),
             mic_muted: false,
             deafened: false,
             input_device: None,
@@ -290,6 +295,7 @@ impl Default for Settings {
             time_format: "auto".into(),
             text_size: 15.0,
             density: "standard".into(),
+            backdrop: "live".into(),
             message_display: "standard".into(),
             group_gap: 16.0,
             saturation: 1.0,

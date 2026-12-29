@@ -10,7 +10,7 @@ import { MenuItem, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
-import { MusicPanel, CallPanel, Soundboard } from "dock.slint";
+import { MusicPanel, MusicBubble, CallPanel, Soundboard } from "dock.slint";
 
 // Emoji for the status and for reactions: the full set, searchable, with your own and your servers' emojis.
 export component StatusEmojiPicker inherits Panel {
@@ -129,7 +129,7 @@ export component UserBar inherits Rectangle {
         }
     }
     property <length> pm-h: 560px;
-    property <length> pm-top: max(8px, dock.y - pm-h - 10px);
+    property <length> pm-top: max(8px, bar.y - pm-h - 14px);
     property <length> pm-bottom: pm-top + pm-h;
     property <length> fly-y: max(8px, pm-bottom - 330px - (Ui.has-design ? 57px : 0px));
     changed fly-hot => {
@@ -159,26 +159,34 @@ export component UserBar inherits Rectangle {
         sub-hover = false;
     }
 
-    // its own section: player, call and the profile bar, edge to edge
-    dock := Rectangle {
-        x: 0;
-        y: parent.height - 58px - Ui.dock-h;
-        width: bar-width;
-        height: 58px + Ui.dock-h;
-        background: Theme.rail;
-        clip: true;
-        animate y, height { duration: Theme.calm ? 0ms : 240ms; easing: ease-out; }
-        Rectangle { x: 0; y: 0; width: parent.width; height: 1px; background: Theme.line; }
-        if Ui.listening: MusicPanel { x: 0; y: 0; width: parent.width; }
-        call := CallPanel { visible: Ui.voice-on || Ui.dm-call; x: 0; y: Ui.listening ? 146px : 0px; width: parent.width; }
+    // a running call floats on its own island over the profile
+    if Ui.dock-h > 0px: Rectangle {
+        x: Theme.gap; y: bar.y - 5px - Ui.dock-h; width: bar-width; height: 112px;
+        border-radius: 20px;
+        background: Theme.pane-side;
+        border-width: 1px;
+        border-color: Theme.online.with-alpha(0.35);
+        call := CallPanel { width: parent.width; }
+        if call.tip != "": Tip { x: call.tip-x; y: -26px; text: call.tip; }
     }
-    if (Ui.voice-on || Ui.dm-call) && call.tip != "": Tip { x: dock.x + call.tip-x; y: dock.y + call.y - 26px; text: call.tip; }
     if Ui.voice-on && Ui.voice-board: TouchArea { clicked => { Ui.voice-board = false; } }
-    if Ui.voice-on && Ui.voice-board: Soundboard { x: bar-width + 6px; y: max(8px, dock.y + (Ui.listening ? 146px : 0px) + 112px - self.height); }
+    if Ui.voice-on && Ui.voice-board: Soundboard { x: Theme.gap + bar-width + 8px; y: max(8px, bar.y - 16px - self.height); }
+
+    // the song that plays: a bubble in the dock with a turning record, a click opens the whole player
+    property <bool> music-open;
+    if Ui.listening && music-open: TouchArea { clicked => { music-open = false; } }
+    if Ui.listening && music-open: Panel {
+        x: parent.width - self.width - Theme.gap; y: bar.y - self.height - 14px;
+        width: 330px; height: 152px;
+        border-radius: 20px;
+        TouchArea { }
+        MusicPanel { x: 4px; y: 2px; width: parent.width - 8px; }
+    }
+    if Ui.listening: MusicBubble { x: parent.width - self.width - Theme.gap - 10px; y: bar.y + 5px; open: music-open; clicked => { music-open = !music-open; } }
 
     bar := Rectangle {
-        x: 0;
-        y: parent.height - 58px;
+        x: Theme.gap;
+        y: parent.height - Theme.gap - Theme.dock + 5px;
         width: bar-width;
         height: 58px;
         // the mouse is on the small activity sign, which lies over the name

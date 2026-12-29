@@ -5831,3 +5831,81 @@ msgstr "Boty i konta testowe liczą się osobno."
 
 msgid "Dabei seit {}"
 msgstr "Tutaj od {}"
+
+msgid "Deine Planeten"
+msgstr "Twoje planety"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Każdy serwer to planeta. Pierwsza prowadzi do twoich wiadomości prywatnych, a plusem założysz nowy serwer albo dołączysz do istniejącego."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Przez Dodaj znajomego zaprosisz kogoś po nazwie użytkownika. Kto jest online, krąży potem po twojej mapie gwiazd. Jedno kliknięcie i piszecie."
+
+msgid "Lebendige Themen"
+msgstr "Żywe motywy"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Twój Fiber jest aktywny. Wybierz jeden, porusza się za całą aplikacją."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Poruszają się za całą aplikacją i są częścią Fibera."
+
+msgid "Fiber ansehen"
+msgstr "Zobacz Fiber"
+
+msgid "Klassik"
+msgstr "Klasyczny"
+
+msgid "Stumpf"
+msgstr "Tępy"
+
+msgid "Melodie"
+msgstr "Melodia"
+
+msgid "Deine Klänge"
+msgstr "Twoje dźwięki"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Kliknij wersję, aby ją usłyszeć i wybrać."
+
+msgid "Du wirst angerufen"
+msgstr "Ktoś dzwoni do ciebie"
+
+msgid "Du rufst an"
+msgstr "Dzwonisz"
+
+msgid "Stumm und Ton aus"
+msgstr "Wyciszenie i dźwięk wyłączony"
+
+msgid "Deine Chats"
+msgstr "Twoje czaty"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Tu na dole są twoje serwery. Po lewej znajdziesz wiadomości prywatne, a plusem założysz nowy serwer albo dołączysz do istniejącego."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Przez Dodaj znajomego zaprosisz kogoś po nazwie użytkownika. Kto jest online, ma tu własną kartę. Jedno kliknięcie i piszecie."
+
+msgid "Hintergrund"
+msgstr "Tło"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Dotyczy każdego motywu, także żywych."
+
+msgid "Animiert"
+msgstr "Animowane"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Wszystko delikatnie się porusza."
+
+msgid "Stehend"
+msgstr "Nieruchome"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "Ten sam obraz, zupełnie spokojny."
+
+msgid "Schlicht"
+msgstr "Proste"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Tylko kolor, jak dawniej."

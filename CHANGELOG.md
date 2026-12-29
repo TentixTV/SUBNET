@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-57-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-58-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-10-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| **GROSS** | [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | klein | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
 | klein | [**v0.4.053**](docs/changelog/v0.4.053.md) | 29.12.2026 | Neues Fiber-Logo, deine Account-Nummer |
 | klein | [**v0.4.052**](docs/changelog/v0.4.052.md) | 29.12.2026 | Ins Team bewerben, neuer Start |
@@ -178,6 +179,43 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.055](docs/changelog/v0.4.055.md)
+
+### Eine eigene Oberfläche
+- SUBNET ist **komplett neu angeordnet**. Alles schwebt als **Inseln** vor einem Hintergrund, der sich bewegt.
+- Deine Server liegen jetzt als runde Knöpfe in einem **Dock** ganz unten. Links daneben sitzt dein Profil, rechts deine Musik.
+- Links oben findest du Freunde, Anfragen und Teampartner als große Kacheln, darunter Shop, Fiber und deine Chats.
+- Im Chat gibt es **Sprechblasen**: deine rechts in der Farbe deines Themas, die der anderen links. Wer lieber schlichte Zeilen mag, schaltet in der Darstellung auf **Kompakt**.
+- Die **Einführung** zeigt den neuen Aufbau.
+
+### Freunde
+- Jeder Freund hat jetzt eine **eigene große Karte** mit Banner, Bild und dem, was gerade läuft. Fährst du drüber, hebt sie sich und zeigt die Knöpfe, und ein Klick öffnet den Chat.
+- Auf jeder Karte siehst du, was die Person gerade hört oder spielt. **Gerade aktiv** liegt darüber nebeneinander.
+
+### Spiele
+- Jedes erkannte Spiel zeigt sein **echtes Bild**, auch Minecraft, Roblox, Fortnite und VALORANT.
+- Alles, was du über **Steam** spielst, wird jetzt erkannt.
+- Bist du in **Minecraft** auf einem öffentlichen Server, siehst du seinen Namen und sein echtes Bild.
+
+### Musik
+- Dein Song läuft in einer **Blase** im Dock, mit dem Cover als Schallplatte. Ein Klick öffnet den ganzen Player.
+
+### Darstellung
+- Die **lebendigen Themen** sind jetzt in der ganzen App zu sehen: Nordlichter, ein Sternenhimmel mit Sternschnuppen, eine Sonne mit Funken und ein Neon-Gitter.
+- Die Vorschau zeigt dir den echten Hintergrund, und die Info zu Fiber ist viel schöner.
+- Den **Hintergrund** suchst du dir aus: animiert, stehend oder ganz schlicht wie früher.
+
+### Töne
+- Stumm, Nachricht, Anrufen und Angerufen werden haben je **fünf Klänge** zur Auswahl: Klassik, Nova, Retro, Stumpf und Melodie.
+
+### Shop
+- Neues Banner, ein **Kristall**, in dem sich das Licht in Farben bricht, und eine erste, noch geheime Vorschau.
+
+### Und sonst
+- **GIFs im Profil laufen flüssig:** Alle Bilder des GIFs werden gezeigt statt nur jedes zweite oder dritte, und das Ambiente-Licht gleitet ruhig mit.
+- Neues, bewegtes **Uplink-Zeichen**.
+- Das Team kann in der Verwaltung nach **verwarnten Konten** filtern, die mit den schwersten Verwarnungen zuerst.
 
 ## [v0.4.054](docs/changelog/v0.4.054.md)
 

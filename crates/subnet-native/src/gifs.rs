@@ -15,6 +15,8 @@ use slint::{Rgba8Pixel, SharedPixelBuffer};
 /// Longest side a GIF is decoded to, and the most frames kept.
 const MAX_SIDE: u32 = 320;
 const MAX_FRAMES: usize = 48;
+/// All frames of one GIF together stay below this, in bytes.
+const MAX_BYTES: usize = 100 * 1024 * 1024;
 
 pub struct Decoded {
     pub frames: Vec<SharedPixelBuffer<Rgba8Pixel>>,
@@ -173,7 +175,6 @@ pub fn decode_to(bytes: &[u8], side: u32, most: usize) -> Option<Decoded> {
     while count < 2000 && dec.next_frame_info().ok().flatten().is_some() {
         count += 1;
     }
-    let step = count.div_ceil(most).max(1);
 
     let mut opts = gif::DecodeOptions::new();
     opts.set_color_output(gif::ColorOutput::RGBA);
@@ -184,6 +185,7 @@ pub fn decode_to(bytes: &[u8], side: u32, most: usize) -> Option<Decoded> {
     }
     let scale = (side as f32 / w.max(h) as f32).min(1.0);
     let (tw, th) = (((w as f32 * scale).round() as usize).max(1), ((h as f32 * scale).round() as usize).max(1));
+    let most = most.min(MAX_BYTES / (tw * th * 4)).clamp(1, count.max(1));
     let mut canvas = vec![0u8; w * h * 4];
     let mut frames = Vec::new();
     let (mut delays, mut seen) = (0u32, 0usize);
@@ -205,7 +207,7 @@ pub fn decode_to(bytes: &[u8], side: u32, most: usize) -> Option<Decoded> {
                 canvas[d..d + 4].copy_from_slice(&f.buffer[s..s + 4]);
             }
         }
-        if seen % step == 0 {
+        if seen == 0 || seen * most / count != (seen - 1) * most / count {
             frames.push(shrink(&canvas, (w, h), (tw, th)));
         }
         seen += 1;
@@ -286,7 +288,7 @@ mod tests {
     #[test]
     fn long_gifs_keep_their_length_and_their_end() {
         let d = super::decode_to(&gif_of(250), 4, 90).unwrap();
-        assert_eq!((d.frames.len(), d.frames[0].width(), d.frames[0].height()), (84, 4, 2));
+        assert_eq!((d.frames.len(), d.frames[0].width(), d.frames[0].height()), (90, 4, 2));
         assert!(d.frames.last().unwrap().as_bytes()[0] > 240, "the end is still there");
         let long = d.frame_ms * d.frames.len() as u32;
         assert!((7200..=7600).contains(&long), "{long}");

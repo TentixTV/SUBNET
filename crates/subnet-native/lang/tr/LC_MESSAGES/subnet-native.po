@@ -5831,3 +5831,81 @@ msgstr "Botlar ve test hesapları ayrı sayılır."
 
 msgid "Dabei seit {}"
 msgstr "Başlangıç: {}"
+
+msgid "Deine Planeten"
+msgstr "Gezegenlerin"
+
+msgid "Jeder Server ist ein Planet. Der erste bringt dich zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Her sunucu bir gezegendir. İlki seni direkt mesajlarına götürür, artı ile yeni bir sunucu açar ya da birine katılırsın."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, kreist danach auf deiner Sternenkarte. Ein Klick, und ihr schreibt."
+msgstr "Arkadaş ekle ile birini kullanıcı adıyla davet edersin. Çevrimiçi olanlar yıldız haritanda döner. Bir tıkla yazışmaya başlarsınız."
+
+msgid "Lebendige Themen"
+msgstr "Canlı temalar"
+
+msgid "Dein Fiber ist aktiv. Such dir eins aus, es bewegt sich hinter der ganzen App."
+msgstr "Fiber’in etkin. Birini seç, tüm uygulamanın arkasında hareket eder."
+
+msgid "Sie bewegen sich hinter der ganzen App und sind bei Fiber dabei."
+msgstr "Tüm uygulamanın arkasında hareket ederler ve Fiber’e dahildir."
+
+msgid "Fiber ansehen"
+msgstr "Fiber’e bak"
+
+msgid "Klassik"
+msgstr "Klasik"
+
+msgid "Stumpf"
+msgstr "Tok"
+
+msgid "Melodie"
+msgstr "Melodi"
+
+msgid "Deine Klänge"
+msgstr "Seslerin"
+
+msgid "Klick auf eine Version, um sie zu hören und zu nehmen."
+msgstr "Dinlemek ve seçmek için bir sürüme tıkla."
+
+msgid "Du wirst angerufen"
+msgstr "Aranıyorsun"
+
+msgid "Du rufst an"
+msgstr "Arıyorsun"
+
+msgid "Stumm und Ton aus"
+msgstr "Mikrofon ve ses kapalı"
+
+msgid "Deine Chats"
+msgstr "Sohbetlerin"
+
+msgid "Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."
+msgstr "Sunucuların burada, aşağıda. En solda direkt mesajların var, artı ile yeni bir sunucu açar ya da birine katılırsın."
+
+msgid "Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."
+msgstr "Arkadaş ekle ile birini kullanıcı adıyla davet edersin. Çevrimiçi olan herkesin burada bir kartı var. Bir tıkla yazışmaya başlarsınız."
+
+msgid "Hintergrund"
+msgstr "Arka plan"
+
+msgid "Gilt für jedes Farbthema, auch für die lebendigen."
+msgstr "Canlı olanlar dahil her renk teması için geçerli."
+
+msgid "Animiert"
+msgstr "Hareketli"
+
+msgid "Alles bewegt sich sanft."
+msgstr "Her şey yavaşça hareket eder."
+
+msgid "Stehend"
+msgstr "Sabit"
+
+msgid "Dasselbe Bild, ganz ruhig."
+msgstr "Aynı görüntü, tamamen sakin."
+
+msgid "Schlicht"
+msgstr "Sade"
+
+msgid "Nur die Farbe, wie früher."
+msgstr "Eskisi gibi yalnızca renk."

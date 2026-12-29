@@ -55,17 +55,13 @@ export global Flair {
 export component Moving inherits Rectangle {
     in property <image> still;
     in property <[image]> frames;
-    in property <int> ms: 100;
+    in property <float> ms: 100;
     in property <ImageFit> fit: cover;
-    // see-through pictures (light): the old one goes while the new one comes
-    in property <bool> light;
     property <bool> live: frames.length > 1 && !Theme.calm;
-    property <float> pos: live ? Math.mod(animation-tick() / 1ms / max(20, ms), frames.length) : 0;
-    property <int> at: floor(pos);
-    // a GIF has 10 to 30 pictures a second; blending them moves with every frame of the screen
-    property <float> next: pos - at;
-    Image { width: parent.width; height: parent.height; source: frames.length > 1 ? frames[at] : still; image-fit: fit; opacity: light ? 1 - next : 1; }
-    if live: Image { width: parent.width; height: parent.height; source: frames[Math.mod(at + 1, frames.length)]; image-fit: fit; opacity: next; }
+    Image {
+        width: parent.width; height: parent.height; image-fit: fit;
+        source: frames.length > 1 ? frames[live ? Math.mod(floor(animation-tick() / 1ms / max(20, ms)), frames.length) : 0] : still;
+    }
 }
 
 // The banner: their picture, or their colour, or a gradient of two colours.
@@ -104,7 +100,7 @@ export component Ambient inherits Rectangle {
     width: card-w + pad * 2;
     height: pad * 40 / 22;
     visible: on;
-    if on && has-banner: Moving { width: parent.width; height: parent.height; still: root.still; frames: root.frames; ms: root.ms; fit: fill; light: true; }
+    if on && has-banner: Moving { width: parent.width; height: parent.height; still: root.still; frames: root.frames; ms: root.ms / max(1, ceil(root.ms / 50)); fit: fill; }
     if on && !has-banner: Image {
         width: parent.width; height: parent.height; source: Ui.glow-plain; image-fit: fill; opacity: breath;
         colorize: @linear-gradient(90deg, accent.brighter(15%) 20%, (grad ? accent2 : accent).brighter(15%) 80%);

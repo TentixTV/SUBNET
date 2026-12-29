@@ -149,13 +149,20 @@ const place = (e, x, y, z, rx = 0, ry = 0, rz = 0, s = 1, o = 1) => { e.style.di
 const pane = (src, w, a, b, f) => thing(`<img src="${IMG}app/${src}.png"><i></i>`, "pane", w, (t, e) => { if (t < a || t > b) return e.style.display = "none"; e.lastChild.style.backgroundPosition = mix(130, -30, lin(t, a + .3, a + 1.9)) + "% 0"; f(t - a, e, lin(t, b - .35, b)); });
 const pic = (src, w, a, b, f) => thing(`<img src="${src}" style="width:100%;display:block;filter:drop-shadow(0 24px 34px #0009) drop-shadow(0 0 26px #a070ff88)">`, "", w, (t, e) => t < a || t > b ? e.style.display = "none" : f(t - a, e, lin(t, b - .35, b)));
 const pip = (m) => `${IMG}pippa-${m}.png`;
-// scene 3, 8 s: writing. The chat flies in, messages pop out of it
-pane("direktchat", 1240, 8, 12, (t, e, x) => { const k = out(cl(t / 1.1)); place(e, mix(1500, 400, k) - t * 26 - x * 2200, 20, mix(-1400, -120, k) + x * 700, 6, mix(-95, -30, k) + t * 4.2 - x * 40, mix(16, 3, k), 1); });
-[["L", "#ff5fa2", "Luna", L("Heute Abend zocken?", "Game night tonight?"), 8.5, -500, -100], ["M", "#ffb347", "Milo", L("Bin dabei!", "I'm in!"), 9.0, -590, 20], ["J", "#3fa7ff", "Juno", L("Ich bring Snacks mit", "I'll bring snacks"), 9.5, -480, 138], ["N", "#31d08b", "Nova", L("Bis gleich!", "See you there!"), 10, -590, 252]].forEach(([c, col, n, m, a, x, y], i) =>
-  thing(`<div class="av" style="background:linear-gradient(135deg,#fff8,${col} 45%)">${c}</div><div><b style="color:${col}">${n}</b>${m}</div>`, "glass msg", 0, (t, e) => { if (t < a || t > 12) return e.style.display = "none"; const k = back(cl((t - a) / .45)), q = lin(t, 11.65, 12); place(e, x - q * 1900, y - (t - a) * 9, 210 + i * 26 + q * 500, -4, mix(70, 17, k) - (t - 10) * 3, (i % 2 ? 2 : -2) * (2 - k), k); }));
-pic(pip("hallo"), 330, 9.25, 12, (t, e, x) => place(e, 600 - x * 1500, 250 - Math.abs(Math.sin(t * 6.28)) * 46, 330, 0, -14, Math.sin(t * 6.28) * 7, back(cl(t / .5))));
-// scene 4, 12 s: a server with all its rooms, seen while flying past
-[["server", 0], ["freunde", 1], ["mitglied", 2], ["rollen", 3]].forEach(([s, i]) => pane(s, 1120, 12, 16, (t, e, x) => { const p = t * .92 - i * .92 + .12, k = out(cl((t + .25 - i * .1) / .9)); const a = (i - t * .98 + .35) * 58; place(e, Math.sin(a / 57.3) * 1150, mix(900, 0, k) + Math.sin(t * 2 + i) * 12, Math.cos(a / 57.3) * 1150 - 1240 + x * 1500, 4, a * .82, -a * .05, 1, cl(1.7 - Math.abs(a) / 62) * (1 - x)); }));
+// scene 3, 8 s: the app puts itself together. Its islands come from all sides, find their places and float on
+const ISLE = 1.02, island = (src, x, y, w, h, at, from) => thing(`<div style="width:100%;height:100%;border-radius:${22 * ISLE}px;background:url(${IMG}app/${src}.png) ${-x * ISLE}px ${-y * ISLE}px/${1200 * ISLE}px auto;box-shadow:0 0 0 1.5px #ffffff38,0 40px 110px #000b,0 0 90px #7c4dff55"></div>`, "", w * ISLE, (t, e) => {
+  if (t < 8 || t > 12) return e.style.display = "none"; e.style.height = h * ISLE + "px";
+  const u = t - 8 - at, k = out(cl(u / 1.15)), q = lin(t, 11.6, 12), f = 1 - k, n = at * 9, bob = Math.sin(t * 2.1 + n) * 7;
+  place(e, (x + w / 2 - 600) * ISLE + from[0] * f, (y + h / 2 - 410) * ISLE + from[1] * f + bob * k, from[2] * f + 26 * Math.sin(t * 1.4 + n) + q * 1300, 7 + from[3] * f, -13 + (t - 8) * 5 + from[4] * f, from[5] * f, 1, cl(u * 4) * (1 - q)); });
+island("freunde", 0, 0, 1200, 36, .1, [0, -700, 300, 40, 0, 0]);
+island("freunde", 10, 38, 312, 722, .25, [-1500, 120, 500, 10, 80, -14]);
+island("freunde", 332, 38, 858, 722, .45, [1600, -80, -700, -8, -75, 10]);
+island("freunde", 10, 772, 1180, 68, .8, [0, 800, 700, -60, 0, 5]);
+// scene 4, 12 s: writing. The chat flies in, messages pop out of it
+pane("direktchat", 1240, 12, 16, (t, e, x) => { const k = out(cl(t / 1.1)); place(e, mix(1500, 400, k) - t * 26 - x * 2200, 20, mix(-1400, -120, k) + x * 700, 6, mix(-95, -30, k) + t * 4.2 - x * 40, mix(16, 3, k), 1); });
+[["L", "#ff5fa2", "Luna", L("Heute Abend zocken?", "Game night tonight?"), 12.5, -500, -100], ["M", "#ffb347", "Milo", L("Bin dabei!", "I'm in!"), 13.0, -590, 20], ["J", "#3fa7ff", "Juno", L("Ich bring Snacks mit", "I'll bring snacks"), 13.5, -480, 138], ["N", "#31d08b", "Nova", L("Bis gleich!", "See you there!"), 14, -590, 252]].forEach(([c, col, n, m, a, x, y], i) =>
+  thing(`<div class="av" style="background:linear-gradient(135deg,#fff8,${col} 45%)">${c}</div><div><b style="color:${col}">${n}</b>${m}</div>`, "glass msg", 0, (t, e) => { if (t < a || t > 16) return e.style.display = "none"; const k = back(cl((t - a) / .45)), q = lin(t, 15.65, 16); place(e, x - q * 1900, y - (t - a) * 9, 210 + i * 26 + q * 500, -4, mix(70, 17, k) - (t - 14) * 3, (i % 2 ? 2 : -2) * (2 - k), k); }));
+pic(pip("hallo"), 330, 13.25, 16, (t, e, x) => place(e, 600 - x * 1500, 250 - Math.abs(Math.sin(t * 6.28)) * 46, 330, 0, -14, Math.sin(t * 6.28) * 7, back(cl(t / .5))));
 // scene 5, 16 s: talking. Faces on a turning ring, everyone's voice moves
 [["#ff5fa2", "L"], ["#ffb347", "M"], ["#3fa7ff", "J"], ["#31d08b", "N"], ["#a78bfa", "K"], ["#ff7a59", "B"], ["#46d6ff", "F"]].forEach(([c, n], i) => thing(`<div class="av" style="width:190px;height:190px;font-size:86px;background:linear-gradient(140deg,#fff9,${c} 42%,${c}99);border:5px solid #fff6"></div>`, "", 190, (t, e) => { if (t < 16 || t > 20) return e.style.display = "none"; const u = t - 16, a = i / 7 * 6.2832 + u * .75, k = back(cl((u - i * .06) / .5)), v = Math.max(0, Math.sin(u * 12.566 / 2 + i * 2.1)) ** 2, q = lin(t, 19.65, 20); e.firstChild.textContent = n; e.firstChild.style.boxShadow = `0 0 0 ${6 + v * 20}px ${c}66,0 0 ${50 + v * 110}px ${c}`; place(e, Math.cos(a) * (740 + q * 1500), Math.sin(a) * 110 - 40, Math.sin(a) * 620 - 150, 0, 0, 0, k * (1 + v * .10)); }));
 thing(Array.from({ length: 41 }, () => `<u style="display:inline-block;width:13px;margin:0 5px;border-radius:9px;background:linear-gradient(#ff8fe0,#8a5cff,#46d6ff);box-shadow:0 0 26px #a070ff;vertical-align:middle"></u>`).join(""), "", 960, (t, e) => { if (t < 16.2 || t > 20) return e.style.display = "none"; const u = t - 16.2, k = out(cl(u / .5)) * (1 - lin(t, 19.6, 19.9)); [...e.children].forEach((b, i) => { const m = Math.exp(-(((i - 20) / 11) ** 2)); b.style.height = 12 + k * m * 190 * Math.abs(Math.sin(u * 7.3 + i * .55) * Math.sin(u * 4.1 - i * .31 + 1) * .8 + .25 * Math.sin(u * 19 + i * 1.7)) * (.7 + .5 * Math.exp(-((t * 2) % 1) * 4)) + "px"; }); place(e, 0, 330, 60, 8, Math.sin(u) * 12, 0, 1, k); });
@@ -163,18 +170,18 @@ thing(Array.from({ length: 41 }, () => `<u style="display:inline-block;width:13p
 pane("profil", 1180, 20, 24, (t, e, x) => { const k = out(cl(t / 1)); place(e, mix(-1500, -270, k) + t * 24, 0, mix(-900, -160, k) + x * 1800, 5, mix(110, 28, k) - t * 4, mix(-14, -3, k), 1, 1 - x); });
 ["party", "cool", "verliebt", "lol", "danke", "daumen"].forEach((m, i) => pic(pip(m), 250, 20.5 + i * .25, 24, (t, e, x) => { const k = back(cl(t / .45)); place(e, 215 + (i % 3) * 205, (i < 3 ? -190 : 70) + Math.sin(t * 3 + i) * 14, 180 + i * 22 + x * 900, 0, mix(-200, -14, out(cl(t / .6))), Math.sin(t * 6.28 + i) * 6, k, 1 - x); }));
 // scene 7, 24 s: fast cuts, one picture per beat
-["darstellung", "fiber", "sticker", "abzeichen-stufen", "geschenk", "wallet", "sprache", "kanalmenue"].forEach((s, i) => pane(s, 1380, 24 + i * .5, 24.5 + i * .5, (t, e) => { const d = i % 2 ? 1 : -1, k = out(cl(t / .32)); place(e, d * mix(700, 60, k), d * 12, mix(500, -60, k) - t * 260, 7 * (i % 3 - 1), d * mix(60, 21, k) - d * t * 14, d * mix(14, 2.5, k), 1); }));
+["nordlicht", "galaxie", "abendrot", "synthwave", "server", "sticker", "abzeichen-stufen", "shop"].forEach((s, i) => pane(s, 1380, 24 + i * .5, 24.5 + i * .5, (t, e) => { const d = i % 2 ? 1 : -1, k = out(cl(t / .32)); place(e, d * mix(700, 60, k), d * 12, mix(500, -60, k) - t * 260, 7 * (i % 3 - 1), d * mix(60, 21, k) - d * t * 14, d * mix(14, 2.5, k), 1); }));
 // --- words
 const words = [];
 const say = (txt, a, b, y, size, how = "up", css = "") => { const e = document.createElement("div"); e.style.cssText = `top:${y}px;font-size:${size}px;${css}`; e.innerHTML = [...txt].map((c) => `<span>${c}</span>`).join(""); $("type").append(e); words.push({ e, a, b, how, s: [...e.children] }); };
 const grad = "filter:drop-shadow(0 6px 22px #0009) drop-shadow(0 0 34px #8a5cffcc);";
 say(L("Irgendwo da draußen", "Somewhere out there"), .7, 2.05, 490, 84, "wide", grad + "font-weight:600;letter-spacing:.01em");
 say(L("ist ein Platz für euch.", "there is a place for you."), 2.1, 3.75, 490, 84, "wide", grad + "font-weight:600;letter-spacing:.01em");
-say(L("Schreibt.", "Talk."), 8.05, 11.8, 150, 150, "slam", grad + "text-align:left;left:110px");
-say(L("Baut euch was auf.", "Build your place."), 12.2, 15.7, 800, 124, "slam", grad);
+say(L("Eure eigene Welt.", "A world of your own."), 8.05, 11.7, 832, 124, "slam", grad);
+say(L("Schreibt.", "Talk."), 12.05, 15.8, 150, 150, "slam", grad + "text-align:left;left:110px");
 say(L("Redet, lacht, bleibt wach.", "Laugh till sunrise."), 16.25, 19.7, 160, 118, "slam", grad);
 say(L("Zeigt, wer ihr seid.", "Be yourselves."), 20.2, 23.7, 795, 124, "slam", grad);
-L([["Farben"], ["Fiber"], ["Sticker"], ["Abzeichen"], ["Geschenke"], ["Guthaben"], ["Stimme"], ["Server"]], [["Colours"], ["Fiber"], ["Stickers"], ["Badges"], ["Gifts"], ["Wallet"], ["Voice"], ["Servers"]]).forEach(([w], i) => say(w, 24 + i * .5, 24.5 + i * .5, 425, 230, "cut", grad));
+L([["Nordlicht"], ["Galaxie"], ["Abendrot"], ["Synthwave"], ["Server"], ["Sticker"], ["Abzeichen"], ["Bald"]], [["Aurora"], ["Galaxy"], ["Sunset"], ["Synthwave"], ["Servers"], ["Stickers"], ["Badges"], ["Soon"]]).forEach(([w], i) => say(w, 24 + i * .5, 24.5 + i * .5, 425, 230, "cut", grad));
 say(L("Alles an einem Ort.", "All in one place."), 28.4, 31.6, 480, 130, "wide", grad);
 say("SUBNET", 33.0, 99, 770, 150, "rise", "letter-spacing:.14em;text-indent:.14em;filter:drop-shadow(0 0 16px #c9b0ff99) drop-shadow(0 0 50px #9a6bff)");
 const flashAt = [[4, .9], [8, .5], [12, .4], [16, .4], [20, .4], [24, .55], ...[1, 2, 3, 4, 5, 6, 7].map((i) => [24 + i * .5, .28]), [28, .7], [32, 1]];

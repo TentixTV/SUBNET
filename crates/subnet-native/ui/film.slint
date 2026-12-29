@@ -294,16 +294,16 @@ export component FilmShow inherits Rectangle {
 export component TourShow inherits Rectangle {
     property <int> i: max(0, min(4, Ui.tour-step - 1));
     property <{x: length, y: length, w: length, h: length}> hole: [
-        { x: 0px, y: 0px, w: 72px, h: root.height - 60px - Ui.dock-h },
-        { x: 78px, y: 6px, w: 242px, h: root.height - 76px - Ui.dock-h },
-        { x: 328px, y: 4px, w: root.width - 334px, h: 56px },
-        { x: 4px, y: root.height - 66px, w: 316px, h: 62px },
+        { x: Theme.side-w + 18px, y: root.height - Theme.dock - Theme.gap - 2px, w: root.width - Theme.side-w - 26px - (Ui.listening ? 256px : 0px), h: Theme.dock + 4px },
+        { x: Theme.gap - 2px, y: 0px, w: Theme.side-w + 4px, h: root.height - Theme.dock - 2 * Theme.gap - Ui.dock-h },
+        { x: Theme.side-w + 2 * Theme.gap - 2px, y: 0px, w: root.width - Theme.side-w - 3 * Theme.gap + 4px, h: 58px },
+        { x: Theme.gap - 2px, y: root.height - Theme.dock - Theme.gap - 2px, w: Theme.side-w + 6px, h: Theme.dock + 4px },
         { x: root.width / 2 - 1px, y: root.height / 2, w: 0px, h: 0px },
     ][i];
     property <{title: string, text: string, mood: string}> say: [
-        { title: @tr("Deine Server"), text: @tr("Ganz oben geht es zu deinen Direktnachrichten. Darunter liegen deine Server, und mit dem Plus machst du einen neuen auf oder trittst einem bei."), mood: "hallo" },
+        { title: @tr("Deine Server"), text: @tr("Hier unten wohnen deine Server. Ganz links geht es zu deinen Direktnachrichten, und mit dem Plus machst du einen neuen Server auf oder trittst einem bei."), mood: "hallo" },
         { title: @tr("Chats und Bereiche"), text: @tr("Hier findest du Freunde, Shop und Fiber und darunter alle deine Chats."), mood: "cool" },
-        { title: @tr("Freunde finden"), text: @tr("Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Sobald die Anfrage angenommen ist, könnt ihr schreiben und anrufen."), mood: "verliebt" },
+        { title: @tr("Freunde finden"), text: @tr("Über Freund hinzufügen lädst du jemanden mit dem Nutzernamen ein. Wer online ist, hat hier eine eigene Karte. Ein Klick, und ihr schreibt."), mood: "verliebt" },
         { title: @tr("Das bist du"), text: @tr("Ein Klick auf dein Bild öffnet dein Profil. Daneben sind Mikrofon, Ton und die Einstellungen."), mood: "daumen" },
         { title: @tr("Fertig!"), text: @tr("Mehr musst du nicht wissen. Viel Spaß mit SUBNET!"), mood: "party" },
     ][i];
@@ -318,11 +318,11 @@ export component TourShow inherits Rectangle {
         { x: 0px, y: 0px, w: root.width, h: hy }, { x: 0px, y: hy + hh, w: root.width, h: root.height - hy - hh },
         { x: 0px, y: hy, w: hx, h: hh }, { x: hx + hw, y: hy, w: root.width - hx - hw, h: hh },
     ]: Rectangle { x: r.x; y: r.y; width: max(0px, r.w); height: max(0px, r.h); background: #05030cb8; }
-    if hw > 1px: Rectangle { x: hx; y: hy; width: hw; height: hh; border-radius: 12px; border-width: 2px; border-color: Theme.orbit; }
+    if hw > 1px: Rectangle { x: hx; y: hy; width: hw; height: hh; border-radius: 22px; border-width: 2px; border-color: Theme.orbit; }
 
     Rectangle {
-        x: i == 4 ? (root.width - self.width) / 2 : i == 2 ? hole.x + 40px : hole.x + hole.w + 24px;
-        y: i == 2 ? 84px : i == 3 ? root.height - self.height - 24px : (root.height - self.height) / 2;
+        x: i == 4 ? (root.width - self.width) / 2 : i == 0 ? hole.x + (hole.w - self.width) / 2 : i == 1 ? hole.x + hole.w + 24px : hole.x + 20px;
+        y: i == 2 ? 84px : i == 0 || i == 3 ? hole.y - self.height - 20px : (root.height - self.height) / 2;
         width: 430px;
         height: col.preferred-height;
         border-radius: 18px;

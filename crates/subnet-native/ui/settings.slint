@@ -1,11 +1,11 @@
 import { ApplyPage } from "apply.slint";
 import { EmojisPage } from "emojis.slint";
 import { AdminPage, ModerationPage, FeedbackPage } from "admin.slint";
-import { Theme } from "theme.slint";
+import { Theme, World } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { LogoLoop } from "intro.slint";
 import { Avatar, Btn, Input, FormLabel, Toggle, Slider, ColorPicker } from "widgets.slint";
-import { Modal, Panel, MenuRow } from "parts.slint";
+import { Modal, Panel, MenuRow, Island } from "parts.slint";
 import { Palette } from "dialogs.slint";
 import { Ui } from "state.slint";
 import { BadgeItem, TierItem, LadderInfo, ProfileBadge } from "types.slint";
@@ -51,7 +51,7 @@ component NavLink inherits VerticalLayout {
                 : Spy.at-end ? i == e.subs.length - 1
                 : Spy.active == sub.id || (i == 0 && Spy.active == "");
             height: 30px * Theme.dense;
-            Rectangle { x: 0; width: 2px; background: cur ? e.tint : Theme.line; animate background { duration: Theme.fast; } }
+            Rectangle { x: 0; y: 4px; width: 3px; height: parent.height - 8px; border-radius: 1.5px; background: cur ? e.tint : Theme.line; animate background { duration: Theme.fast; } }
             Text { x: 14px; height: parent.height; text: sub.label; color: cur ? Theme.starlight : (st.has-hover ? Theme.starlight : Theme.mist); font-size: 13.5px; font-weight: cur ? 700 : 500; vertical-alignment: center; animate color { duration: Theme.fast; } }
             st := TouchArea { mouse-cursor: pointer; clicked => { Spy.target = sub.id; Spy.token += 1; Spy.active = sub.id; Spy.pinned = sub.id; } }
         }
@@ -697,6 +697,57 @@ component VoicePage inherits VerticalLayout {
     }
 }
 
+// One sound in five versions. A click plays it and keeps it; its bars dance while it can be heard.
+component SoundPick inherits VerticalLayout {
+    in property <string> kind;
+    in property <string> icon;
+    in property <string> title;
+    in property <int> at;
+    property <int> heard;
+    property <duration> since: -9s;
+    spacing: 8px;
+    HorizontalLayout {
+        spacing: 8px;
+        Icon { y: 1px; size: 17px; d: icon; tint: Theme.mist; }
+        Text { text: root.title; color: Theme.starlight; font-size: 14.5px; font-weight: 700; vertical-alignment: center; }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        for v[i] in [
+            { n: @tr("Klassik"), c: #8f7bff },
+            { n: "Nova", c: #ff4fd8 },
+            { n: "Retro", c: #ffc24d },
+            { n: @tr("Stumpf"), c: #5b8cff },
+            { n: @tr("Melodie"), c: #3ddc97 },
+        ]: Rectangle {
+            property <bool> on: at == i + 1;
+            property <float> age: heard == i + 1 && !Theme.calm ? (animation-tick() - since) / 1s : 9;
+            property <float> loud: max(0, 1 - age / (kind == "ring" || kind == "dial" ? 2 : 0.9));
+            horizontal-stretch: 1;
+            min-width: 84px;
+            height: 74px;
+            border-radius: 16px;
+            background: on ? v.c.with-alpha(0.18) : t.has-hover ? Theme.hover : Theme.raised;
+            border-width: on ? 2px : 1px;
+            border-color: on ? v.c : Theme.line;
+            animate background, border-color { duration: Theme.fast; }
+            for b in 9: Rectangle {
+                property <float> h: 0.3 + 0.7 * Math.abs(Math.sin((b + 1) * (i * 37deg + 61deg)));
+                x: (parent.width - 60px) / 2 + b * 7px;
+                y: 25px - self.height / 2;
+                width: 4px; height: 24px * h * (0.55 + 0.6 * loud * Math.abs(Math.sin(age * 640deg + b * 55deg)));
+                border-radius: 2px;
+                background: v.c.with-alpha(on || t.has-hover ? 1 : 0.55);
+            }
+            Text { y: 47px; width: parent.width; text: v.n; color: on ? Theme.starlight : Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; }
+            t := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { heard = i + 1; since = animation-tick(); Ui.set-number("snd_" + kind, i + 1); Ui.preview-sound(i == 0 ? kind : kind + "-" + (i + 1)); }
+            }
+        }
+    }
+}
+
 component SoundsPage inherits VerticalLayout {
     Section {
         sid: "so-main"; first: true; title: @tr("Töne");
@@ -707,25 +758,18 @@ component SoundsPage inherits VerticalLayout {
             }
             Row { title: @tr("Nachrichten-Ton"); desc: @tr("Spielt, wenn eine Nachricht ankommt. Bei Nicht stören bleibt es still."); Toggle { checked: Ui.s-message-sounds; toggled(v) => { Ui.set-flag("message_sounds", v); } } }
             Row { title: @tr("Bedien-Töne"); desc: @tr("Stumm, Ton aus und zurück."); Toggle { checked: Ui.s-ui-sounds; toggled(v) => { Ui.set-flag("ui_sounds", v); } } }
-            Row { title: @tr("Start-Klang"); desc: @tr("Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."); last: true; Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
+            Row { title: @tr("Start-Klang"); desc: @tr("Ein kurzer Klang, wenn du SUBNET öffnest oder dich anmeldest."); last: true; Btn { kind: "ghost"; icon: Icons.play; text: @tr("Anhören"); clicked => { Ui.preview-sound("startup"); } } Toggle { checked: Ui.s-startup-sound; toggled(v) => { Ui.set-flag("startup_sound", v); } } }
         }
     }
     Section {
-        sid: "so-listen"; prev: "so-main"; title: @tr("Anhören");
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            for snd in [{ id: "message", label: @tr("Neue Nachricht") }, { id: "startup", label: @tr("Start-Klang") }]: Btn {
-                kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
-            }
-        }
-        Rectangle { height: 10px; }
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            for snd in [{ id: "mute", label: @tr("Stumm") }, { id: "unmute", label: @tr("Stumm aus") }, { id: "deafen", label: @tr("Ton aus") }, { id: "undeafen", label: @tr("Ton an") }]: Btn {
-                kind: "ghost"; icon: Icons.play; text: snd.label; clicked => { Ui.preview-sound(snd.id); }
-            }
+        sid: "so-pick"; prev: "so-main"; title: @tr("Deine Klänge");
+        hint: @tr("Klick auf eine Version, um sie zu hören und zu nehmen.");
+        VerticalLayout {
+            spacing: 14px;
+            SoundPick { kind: "ring"; icon: Icons.bell; title: @tr("Du wirst angerufen"); at: Ui.s-snd-ring; }
+            SoundPick { kind: "dial"; icon: Icons.phone; title: @tr("Du rufst an"); at: Ui.s-snd-dial; }
+            SoundPick { kind: "message"; icon: Icons.chat; title: @tr("Neue Nachricht"); at: Ui.s-snd-message; }
+            SoundPick { kind: "mute"; icon: Icons.mic; title: @tr("Stumm und Ton aus"); at: Ui.s-snd-mute; }
         }
     }
 }
@@ -1025,7 +1069,7 @@ export component Settings inherits Rectangle {
         ] },
         { title: @tr("App"), items: [
             { id: "appearance", label: @tr("Darstellung"), icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
-              subs: [{ id: "a-theme", label: @tr("Farbthema") }, { id: "a-messages", label: @tr("Nachrichten") }, { id: "a-motion", label: @tr("Bewegung") }] },
+              subs: [{ id: "a-back", label: @tr("Hintergrund") }, { id: "a-theme", label: @tr("Farbthema") }, { id: "a-messages", label: @tr("Nachrichten") }, { id: "a-motion", label: @tr("Bewegung") }] },
             { id: "access", label: @tr("Barrierefreiheit"), icon: Icons.access, tint: #5b8cff, keywords: "textgröße schrift dichte sättigung kontrast links",
               subs: [{ id: "x-preview", label: @tr("Vorschau") }, { id: "x-text", label: @tr("Schrift") }, { id: "x-density", label: @tr("Dichte") }, { id: "x-color", label: @tr("Farbe & Kontrast") }] },
             { id: "language", label: @tr("Sprache & Zeit"), icon: Icons.globe, tint: #2ec4d6, keywords: "deutsch englisch english nederlands español français polski türkçe русский 日本語 language zeitformat uhr 12 24",
@@ -1033,7 +1077,7 @@ export component Settings inherits Rectangle {
             { id: "voice", label: @tr("Sprache & Video"), icon: Icons.mic, tint: #5b8cff, keywords: "mikrofon lautsprecher gerät test rauschunterdrückung empfindlichkeit kamera webcam video",
               subs: [{ id: "v-devices", label: @tr("Geräte") }, { id: "v-test", label: @tr("Mikrofontest") }, { id: "v-noise", label: @tr("Rauschunterdrückung") }, { id: "v-sens", label: @tr("Empfindlichkeit") }, { id: "v-cam", label: @tr("Kamera") }] },
             { id: "sounds", label: @tr("Töne & Hinweise"), icon: Icons.bell, tint: #ffc24d, keywords: "sound lautstärke nachricht stumm",
-              subs: [{ id: "so-main", label: @tr("Töne") }, { id: "so-listen", label: @tr("Anhören") }] },
+              subs: [{ id: "so-main", label: @tr("Töne") }, { id: "so-pick", label: @tr("Deine Klänge") }] },
             { id: "emojis", label: "Emojis", icon: Icons.smile, tint: #ffc24d, keywords: "emoji eigene emojis emoji.gg sticker hochladen",
               subs: [{ id: "e-mine", label: @tr("Deine Emojis") }, { id: "e-find", label: @tr("Von emoji.gg holen") }] },
             { id: "keys", label: @tr("Tastenkürzel"), icon: Icons.key, tint: #a98bff, keywords: "shortcut taste" },
@@ -1060,7 +1104,8 @@ export component Settings inherits Rectangle {
     property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
     property <bool> shown;
 
-    background: Theme.main;
+    background: Theme.ink;
+    World { }
     opacity: shown ? 1 : 0;
     animate opacity { duration: Theme.calm ? 0ms : 200ms; }
     Timer { interval: 16ms; running: !shown; triggered => { shown = true; } }
@@ -1112,9 +1157,10 @@ export component Settings inherits Rectangle {
     Rectangle {
         x: 0;
         width: nav-w;
-        background: Theme.side;
-        Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+        Island { x: parent.width - 280px + Theme.gap; y: 2px; width: 270px - Theme.gap; height: parent.height - 2px - Theme.gap; }
         Flickable {
+            y: 4px;
+            height: parent.height - 22px - Theme.gap;
             interactive: false;
             content-height: navcol.preferred-height + 48px;
             navcol := VerticalLayout {
@@ -1161,9 +1207,12 @@ export component Settings inherits Rectangle {
     }
 
     // right: the open section
+    Island { main: true; x: nav-w; y: 2px; width: parent.width - nav-w - Theme.gap; height: parent.height - 2px - Theme.gap; }
     page := Flickable {
         x: nav-w + shake;
-        width: parent.width - nav-w;
+        y: 4px;
+        width: parent.width - nav-w - Theme.gap;
+        height: parent.height - 6px - Theme.gap;
         interactive: false;
         content-height: body.preferred-height;
         animate content-y { duration: Theme.calm ? 0ms : 320ms; easing: ease-in-out; }

@@ -10,7 +10,7 @@ import { BadgeRow } from "badgerow.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, Input, Tip, NameCopy } from "widgets.slint";
 import { Ui } from "state.slint";
-import { Modal } from "parts.slint";
+import { Modal, Beat, UnreadBadge } from "parts.slint";
 import { FriendItem, ConnItem, Song } from "types.slint";
 import { Toggle } from "widgets.slint";
 import { Section, Card, Row } from "skit.slint";
@@ -25,6 +25,7 @@ component RoundBtn inherits Rectangle {
     background: tt.has-hover ? Theme.float : Theme.side;
     Icon { d: icon; size: 18px; tint: tt.has-hover ? (danger ? Theme.danger : good ? Theme.online : Theme.starlight) : Theme.mist; }
     tt := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    out property <bool> hovered: tt.has-hover;
     if tt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -38px; text: tip; }
 }
 
@@ -81,10 +82,15 @@ export component ActivityCard inherits Rectangle {
         if !song.has-cover && music: Image { width: art * 0.5; height: art * 0.5; source: @image-url("brands/spotify.svg"); colorize: white; }
         if song.has-cover: Image { width: parent.width; height: parent.height; source: song.cover; image-fit: cover; }
     }
+    // on a server: its picture, with the game in the corner
+    if song.has-badge: Rectangle {
+        x: pad + art - 20px; y: pad + 28px + art - 20px; width: 26px; height: 26px; border-radius: 8px; background: Theme.main;
+        Rectangle { x: 2px; y: 2px; width: 22px; height: 22px; border-radius: 6px; clip: true; Image { width: 22px; height: 22px; source: song.badge; image-fit: cover; } }
+    }
     property <length> tx: pad + art + 14px;
     property <length> tw: root.width - tx - pad;
     Text { x: tx; y: pad + 28px + (timed ? 2px : (art - 40px) / 2); width: tw; text: music ? detail : name; color: Theme.starlight; font-size: compact ? 14px : 15px; font-weight: 800; overflow: elide; }
-    Text { x: tx; y: pad + 28px + (timed ? 23px : (art - 40px) / 2 + 22px); width: tw; text: music ? artist : @tr("läuft seit {}", time); color: Theme.mist; font-size: 12.5px; overflow: elide; }
+    Text { x: tx; y: pad + 28px + (timed ? 23px : (art - 40px) / 2 + 22px); width: tw; text: music ? artist : (detail != "" ? detail + "  •  " : "") + @tr("läuft seit {}", time); color: Theme.mist; font-size: 12.5px; overflow: elide; }
     // time line: 0:25 ━━━━━━ 2:00
     if timed: Rectangle {
         x: tx; y: pad + 28px + art - 16px; width: tw; height: 16px;
@@ -97,37 +103,90 @@ export component ActivityCard inherits Rectangle {
     }
 }
 
-// One line in the friend list.
+// A friend as a card. It sits in a flowing grid, so its size includes the space around it.
 export component FriendRow inherits Rectangle {
     in property <FriendItem> f;
     callback act(string);
-    height: 62px;
-    border-radius: 10px;
-    background: t.has-hover ? Theme.hover : transparent;
+    height: 82px;
+    Rectangle {
+    x: 5px; y: 5px; width: parent.width - 10px; height: parent.height - 10px;
+    border-radius: 20px;
+    background: @linear-gradient(100deg, f.accent.with-alpha(t.has-hover ? 0.3 : 0.16) 0%, Theme.hover 70%);
+    border-width: 1px;
+    border-color: t.has-hover ? f.accent.with-alpha(0.7) : Theme.line;
+    animate border-color { duration: Theme.fast; }
+    property <bool> hot: t.has-hover;
     t := TouchArea { mouse-cursor: pointer; clicked => { if f.state == "friend" { Ui.open-dm(f.id); } } }
     if f.plate != "": NamePlate { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; kind: f.plate; live: t.has-hover; }
-    Rectangle { x: 10px; y: 0; width: parent.width - 20px; height: 1px; background: t.has-hover ? transparent : Theme.line; }
-    Avatar { x: 12px; y: 13px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.state == "friend" ? f.presence-label : ""; mx: t.has-hover ? t.mouse-x - 12px : -1px; my: t.mouse-y - 13px; size: 36px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; under: Theme.main; has-image: f.has-image; image: f.img; }
-    if f.frame != "": AvatarFrame { x: 12px - 36px * 0.12; y: 13px - 36px * 0.12; size: 36px; kind: f.frame; live: t.has-hover; }
-    Text { x: 60px; y: 12px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
-    Text { x: 60px + nm.width + 6px; y: 13px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
+    Avatar { x: 14px; y: 13px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.state == "friend" ? f.presence-label : ""; mx: t.has-hover ? t.mouse-x - 14px : -1px; my: t.mouse-y - 13px; size: 46px; name: f.initials; accent: f.accent; presence: f.state == "friend" ? f.presence : ""; ring: t.has-hover ? Theme.hover : Theme.main; under: Theme.main; has-image: f.has-image; image: f.img; }
+    if f.frame != "": AvatarFrame { x: 14px - 46px * 0.12; y: 13px - 46px * 0.12; size: 46px; kind: f.frame; live: t.has-hover; }
+    Text { x: 74px; y: 16px; text: f.name; color: Theme.starlight; font-size: 15px; font-weight: 700; }
+    Text { x: 74px + nm.width + 6px; y: 17px; text: f.username; color: Theme.mist-dim; font-size: 13px; visible: t.has-hover; }
     nm := Text { visible: false; text: f.name; font-size: 15px; font-weight: 700; }
     Text {
-        x: 60px; y: 33px; width: parent.width - 200px;
+        x: 74px; y: 38px; width: parent.width - 74px - (t.has-hover || f.state != "friend" ? 144px : 16px);
         text: f.state == "in" ? @tr("Möchte mit dir befreundet sein") : f.state == "out" ? @tr("Anfrage gesendet") : f.state == "blocked" ? @tr("Blockiert")
             : f.act-kind == "music" ? @tr("Hört ") + f.act-detail + @tr("song" => " von ") + f.act-artist : f.act-kind == "game" ? @tr("Spielt ") + f.act-name
             : f.status != "" ? f.status : f.presence-label;
         color: Theme.mist; font-size: 13px; overflow: elide;
     }
     HorizontalLayout {
-        x: parent.width - self.preferred-width - 12px; y: 13px; height: 36px;
-        spacing: 8px;
+        x: parent.width - self.preferred-width - 12px; y: 18px; height: 36px;
+        spacing: 6px;
+        // quiet until you point at the card
+        visible: hot || f.state != "friend";
         if f.state == "friend": RoundBtn { icon: Icons.chat; tip: @tr("Nachricht"); clicked => { Ui.open-dm(f.id); } }
         if f.state == "friend": RoundBtn { icon: Icons.block; tip: @tr("Blockieren"); danger: true; clicked => { root.act("block"); } }
         if f.state == "friend": RoundBtn { icon: Icons.trash; tip: @tr("Freund entfernen"); danger: true; clicked => { root.act("remove"); } }
         if f.state == "in": RoundBtn { icon: Icons.check; tip: @tr("Annehmen"); good: true; clicked => { root.act("accept"); } }
         if f.state == "in" || f.state == "out": RoundBtn { icon: Icons.close; tip: f.state == "in" ? @tr("Ablehnen") : @tr("Zurückziehen"); danger: true; clicked => { root.act("decline"); } }
         if f.state == "blocked": RoundBtn { icon: Icons.close; tip: @tr("Nicht mehr blockieren"); clicked => { root.act("unblock"); } }
+    }
+    }
+}
+
+// A friend as a portrait: banner, big picture, name and what they are up to. The buttons come when you point at it.
+export component FriendTile inherits Rectangle {
+    in property <FriendItem> f;
+    callback act(string);
+    property <bool> hot: t.has-hover;
+    body := Rectangle {
+        x: 5px; y: hot ? 2px : 5px; width: parent.width - 10px; height: 204px;
+        animate y { duration: Theme.med; easing: ease-out; }
+        border-radius: 24px;
+        clip: true;
+        background: Theme.hover;
+        t := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Ui.open-dm(f.id); }
+            Banner { x: 0; y: 0; width: parent.width; height: 80px; opacity: f.presence == "offline" ? 0.35 : 1; accent: f.accent; accent2: f.accent2; grad: f.grad; has-banner: f.has-banner; banner: f.banner; }
+            // the banner fades into the card in the person's colour
+            Rectangle { y: 80px; height: 124px; background: @linear-gradient(180deg, f.accent.with-alpha(hot ? 0.34 : 0.2) 0%, f.accent.with-alpha(0) 100%); }
+            Avatar { x: (parent.width - 76px) / 2; y: 36px; size: 76px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.main; has-image: f.has-image; image: f.img; }
+            if f.frame != "": AvatarFrame { x: (parent.width - 76px) / 2 - 76px * 0.12; y: 36px - 76px * 0.12; size: 76px; kind: f.frame; live: hot; }
+            if f.unread > 0: UnreadBadge { x: parent.width - self.width - 12px; y: 12px; count: f.unread; }
+            Text { x: 12px; y: 118px; width: parent.width - 24px; text: f.name; color: Theme.starlight; font-size: 16px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+            Text { x: 12px; y: 140px; width: parent.width - 24px; text: f.status != "" ? f.status : f.presence-label; color: Theme.mist; font-size: 12.5px; horizontal-alignment: center; overflow: elide; }
+            if !hot && f.act-kind != "": Rectangle {
+                property <bool> music: f.act-kind == "music";
+                property <color> c: music ? #1db954 : f.accent;
+                width: min(parent.width - 24px, al.preferred-width + 42px); height: 28px;
+                x: (parent.width - self.width) / 2; y: 166px;
+                border-radius: 14px;
+                background: c.with-alpha(0.18);
+                if music: Beat { x: 12px; y: 8px; }
+                if !music: Icon { x: 11px; y: 6px; size: 16px; d: Icons.gamepad; tint: Theme.starlight; }
+                al := Text { x: 32px; width: parent.width - 42px; height: 28px; text: music ? f.act-detail : f.act-name; color: Theme.starlight; font-size: 12.5px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+            }
+            if hot: HorizontalLayout {
+                x: (parent.width - self.preferred-width) / 2; y: 161px; width: self.preferred-width; height: 36px;
+                spacing: 8px;
+                RoundBtn { icon: Icons.chat; tip: @tr("Nachricht"); clicked => { Ui.open-dm(f.id); } }
+                RoundBtn { icon: Icons.block; tip: @tr("Blockieren"); danger: true; clicked => { root.act("block"); } }
+                RoundBtn { icon: Icons.trash; tip: @tr("Freund entfernen"); danger: true; clicked => { root.act("remove"); } }
+            }
+        }
+        Rectangle { border-radius: 24px; border-width: 1px; border-color: hot ? f.accent : Theme.line; animate border-color { duration: Theme.fast; } }
     }
 }
 
@@ -163,8 +222,6 @@ component MemberRow inherits Rectangle {
 
 // Right column of a server: counts side by side, then everyone by presence.
 export component MemberList inherits Rectangle {
-    background: Theme.side;
-    Rectangle { x: 0; width: 1px; background: Theme.line; }
     VerticalLayout {
         padding: 12px;
         padding-top: 14px;
