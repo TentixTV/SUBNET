@@ -2203,7 +2203,7 @@ fn sync_me(ui: &AppWindow, me: &str, token: &str) {
                                         d.profile.banner_v = 0;
                                     }
                                 }
-                                NEWS.with(|n| n.borrow_mut().push(notice(if kind == "profile" { "profile" } else { "team" }, if kind == "profile" { tr("Profil geändert") } else { tr("Vom SUBNET-Team") }, &note, "", "#7c4dff")));
+                                NEWS.with(|n| n.borrow_mut().push(notice(if kind == "profile" { "profile" } else { "team" }, if kind == "profile" { tr("Profil geändert") } else { tr("Vom SUBNET-Team") }, &crate::lang::say(note), "", "#7c4dff")));
                                 continue;
                             }
                             if kind == "credit" || kind == "debit" {
@@ -3429,6 +3429,8 @@ fn log_words(action: &str) -> (&'static str, &'static str) {
         "shards" => (tr("hat Shards geändert bei"), "#8f7bff"),
         "uplinks_remove" | "uplinks_revoke" => (tr("hat Uplinks entfernt bei"), "#ff8fa0"),
         "role" => (tr("hat den Rang geändert von"), "#7c6cff"),
+        "apply_yes" => (tr("hat die Bewerbung angenommen von"), "#3ddc97"),
+        "apply_no" => (tr("hat die Bewerbung abgelehnt von"), "#ff8fa0"),
         "rename" => (tr("hat umbenannt"), "#7c6cff"),
         "set_password" => (tr("hat das Passwort gesetzt von"), "#7c6cff"),
         "logout_all" => (tr("hat überall abgemeldet"), "#7c6cff"),
@@ -8622,6 +8624,82 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         });
     }
+    // ---------------------------------------------------------------- applying for the team
+    {
+        fn load(ui: &AppWindow, everyone: bool) {
+            let Some(token) = my_token() else { return };
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = net::call("GET", if everyone { "/v1/admin/apply" } else { "/v1/me/apply" }, Some(&token), None);
+                let _ = slint::invoke_from_event_loop(move || {
+                    let (Some(ui), Ok(v)) = (w.upgrade(), r) else { return };
+                    let list = v["applications"].as_array().into_iter().flatten().map(|a| {
+                        let s = |k: &str| slint::SharedString::from(a[k].as_str().unwrap_or_default());
+                        ApplyItem {
+                            id: s("id"), rank: s("rank"), hours: s("hours"), skills: s("skills"), why: s("why"), state: s("state"), got: s("got"), answer: s("answer"), user: s("username"), name: s("name"), by: s("by"),
+                            age: a["age"].as_i64().unwrap_or(0) as i32,
+                            standing: a["standing"].as_i64().unwrap_or(5) as i32,
+                            when: date_label(a["created_at"].as_u64().unwrap_or(0)).into(),
+                            since: date_label(a["since"].as_u64().unwrap_or(0)).into(),
+                        }
+                    }).collect();
+                    let g = ui.global::<Ui>();
+                    if everyone { g.set_apply_list(model(list)) } else { g.set_apply_mine(model(list)) }
+                });
+            });
+        }
+        /// Sends one step of an application, says what came of it and loads the list again.
+        fn step(ui: &AppWindow, everyone: bool, path: String, body: serde_json::Value, done: &'static str) {
+            let g = ui.global::<Ui>();
+            let Some(token) = my_token() else { g.set_apply_note(tr("Dafür musst du mit dem SUBNET-Server verbunden sein.").into()); return };
+            g.set_apply_busy(true);
+            g.set_apply_note("".into());
+            let w = ui.as_weak();
+            std::thread::spawn(move || {
+                let r = net::call("POST", &path, Some(&token), Some(body));
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(ui) = w.upgrade() else { return };
+                    let g = ui.global::<Ui>();
+                    g.set_apply_busy(false);
+                    let problem = match r {
+                        Ok(_) => None,
+                        Err(net::NetError::Said(_, m)) => Some(m),
+                        Err(_) => Some(tr("Keine Verbindung zum SUBNET-Server.").to_string()),
+                    };
+                    match problem {
+                        None => {
+                            if path == "/v1/me/apply" {
+                                g.set_apply_skills("".into());
+                                g.set_apply_why("".into());
+                            }
+                            g.set_toast(done.into());
+                        }
+                        Some(m) if everyone => g.set_toast(m.into()),
+                        Some(m) => g.set_apply_note(m.into()),
+                    }
+                    load(&ui, everyone);
+                });
+            });
+        }
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_apply_mine_refresh(move || if let Some(ui) = w.upgrade() { load(&ui, false) });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_apply_refresh(move || if let Some(ui) = w.upgrade() { load(&ui, true) });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_apply_send(move |age| {
+            let Some(ui) = w.upgrade() else { return };
+            let g = ui.global::<Ui>();
+            let body = serde_json::json!({ "rank": g.get_apply_rank().as_str(), "age": age, "hours": g.get_apply_hours().as_str(), "skills": g.get_apply_skills().as_str(), "why": g.get_apply_why().as_str() });
+            step(&ui, false, "/v1/me/apply".into(), body, tr("Deine Bewerbung ist unterwegs."));
+        });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_apply_withdraw(move || if let Some(ui) = w.upgrade() { step(&ui, false, "/v1/me/apply/withdraw".into(), serde_json::json!({}), tr("Bewerbung zurückgezogen.")) });
+        let w = ui.as_weak();
+        ui.global::<Ui>().on_apply_decide(move |id, yes, rank, answer| {
+            let Some(ui) = w.upgrade() else { return };
+            step(&ui, true, format!("/v1/admin/apply/{id}"), serde_json::json!({ "accept": yes, "rank": rank.as_str(), "answer": answer.as_str() }), if yes { tr("Bewerbung angenommen.") } else { tr("Bewerbung abgelehnt.") });
+        });
+    }
     // ---------------------------------------------------------------- payment methods
     {
         let g = ui.global::<Ui>();
@@ -9211,7 +9289,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         g.set_admin_log_pages(pages);
                         g.set_admin_log(model(log.into_iter().map(|(action, detail, at, by, target)| {
                             let (what, tone) = log_words(&action);
-                            LogItem { what: what.into(), detail: detail.into(), by: by.into(), target: target.into(), when: stamp_label(at).into(), tone: view::color(tone) }
+                            LogItem { what: what.into(), detail: if action.starts_with("apply_") { rank_word(&detail).into() } else { detail.into() }, by: by.into(), target: target.into(), when: stamp_label(at).into(), tone: view::color(tone) }
                         }).collect()));
                     }
                 });

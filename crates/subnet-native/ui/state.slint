@@ -1,4 +1,4 @@
-import { Attach, GiftBoxItem, PayItem, FeedbackItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, OpenCode, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
+import { Attach, GiftBoxItem, PayItem, FeedbackItem, ApplyItem, AdminGuild, NetServer, VoicePerson, MemberGroup, LegalBlock, LegalSection, LegalDoc, StrikeItem, LogItem, StatItem, UplinkItem, ReportItem, AdminUser, PickItem, OwnEmoji, OpenCode, EmojiPack, BioPart, NoticeItem, GgHit, ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, GifItem, EmojiItem, EmojiCat, TierItem, LadderInfo, ProfileBadge, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song, GameItem, HistItem, MateQuest, MateReq, MateMsg, GamePick } from "types.slint";
 
 // Everything the screens show and every action they can trigger. Rust fills
 // the properties and answers the callbacks; the screens only read and call.
@@ -1023,6 +1023,21 @@ export global Ui {
     callback fb-close(string); // turn it down
     callback fb-watch(string);
     callback fb-reward(string); // report
+    // applying for the SUBNET team: the draft stays while you look around in the settings
+    in-out property <string> apply-rank: "team-supporter";
+    in-out property <string> apply-age;
+    in-out property <string> apply-hours: "4-7";
+    in-out property <string> apply-skills;
+    in-out property <string> apply-why;
+    in-out property <string> apply-note;
+    in-out property <bool> apply-busy;
+    in-out property <[ApplyItem]> apply-mine;
+    in-out property <[ApplyItem]> apply-list; // everyone's, for admins
+    callback apply-send(int); // age
+    callback apply-withdraw();
+    callback apply-mine-refresh();
+    callback apply-refresh();
+    callback apply-decide(string, bool, string, string); // id, yes, rank, answer
     in-out property <[image]> ap-recent;
     in-out property <[string]> ap-suggest;
     in-out property <bool> ap-busy;

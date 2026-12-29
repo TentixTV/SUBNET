@@ -62,6 +62,8 @@ Bei Sprach- und Videoanrufen leitet ein Anrufraum auf dem Server Ton und Bild zw
 
 Meldungen, die Sie absenden, Verwarnungen, Stummschaltungen, Sperren und Notizen des Teams zu einem Konto. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Plattform und die Erfüllung gesetzlicher Pflichten (Art. 6 Abs. 1 lit. c und f DSGVO, Digital Services Act).
 
+Bewerben Sie sich für das SUBNET-Team, speichern wir den gewünschten Rang, Ihr Alter, Ihre Zeitangabe, Ihre Texte und die Entscheidung mit unserer Antwort. Das sehen nur Admins. Eine offene Bewerbung können Sie jederzeit zurückziehen, dann wird sie gelöscht. Mit Ihrem Konto werden alle Bewerbungen gelöscht. Rechtsgrundlage ist die Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b DSGVO).
+
 ### 3.7 Rechtsgrundlage
 
 Die Verarbeitung erfolgt zur Bereitstellung der App und damit zur Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO).

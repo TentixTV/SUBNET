@@ -2,6 +2,7 @@
 //! Messages stay end-to-end encrypted on the clients; the server only
 //! keeps what it needs to find people and connect them.
 
+mod apply;
 mod codes;
 mod gifts;
 mod twofa;
@@ -1407,6 +1408,7 @@ async fn main() {
     let url = std::env::var("DATABASE_URL").expect("DATABASE_URL fehlt");
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
+    sqlx::raw_sql(apply::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(history::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
@@ -1468,6 +1470,10 @@ async fn main() {
         .route("/v1/me/state", post(report_state))
         .route("/v1/me/appeal", post(appeal))
         .route("/v1/me/team", post(team_answer))
+        .route("/v1/me/apply", get(apply::mine).post(apply::send))
+        .route("/v1/me/apply/withdraw", post(apply::withdraw))
+        .route("/v1/admin/apply", get(apply::list))
+        .route("/v1/admin/apply/{id}", post(apply::decide))
         .route("/v1/admin/users", get(admin_users))
         .route("/v1/reports", post(report))
         .route("/v1/gifs", get(gifs))

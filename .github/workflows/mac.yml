@@ -1,11 +1,9 @@
 name: Mac
 
 on:
+  # paused: runs only by hand. To get a .dmg with every new version again, add
+  # push: { branches: [main], paths: [Cargo.toml, .github/workflows/mac.yml, scripts/mac-dmg.sh] }
   workflow_dispatch:
-  push:
-    branches: [main]
-    # Cargo.toml carries the version, so every new one gets its .dmg
-    paths: [Cargo.toml, .github/workflows/mac.yml, scripts/mac-dmg.sh]
 
 concurrency:
   group: mac

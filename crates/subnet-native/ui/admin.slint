@@ -10,6 +10,7 @@ import { Standing, StandingTrack } from "standing.slint";
 import { Panel } from "parts.slint";
 import { GiftTile, Brands } from "gifts.slint";
 import { AppIcon } from "marks.slint";
+import { ApplySection } from "apply.slint";
 
 // A choice of badges, each with its picture in small, in the list and in the field.
 component BadgeSelect inherits Rectangle {
@@ -1308,7 +1309,9 @@ export component AdminPage inherits VerticalLayout {
     Rectangle { height: 20px; }
     Overview { }
     Rectangle { height: 30px; }
-    GiftSender { sid: "ad-gifts"; prev: "ad-overview"; }
+    ApplySection { sid: "ad-apply"; prev: "ad-overview"; }
+    Rectangle { height: 30px; }
+    GiftSender { sid: "ad-gifts"; prev: "ad-apply"; }
     Rectangle { height: 30px; }
     if Ui.is-admin: OpenCodes { sid: "ad-codes"; prev: "ad-gifts"; }
     if Ui.is-admin: Rectangle { height: 30px; }

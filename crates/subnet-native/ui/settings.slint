@@ -1,3 +1,4 @@
+import { ApplyPage } from "apply.slint";
 import { EmojisPage } from "emojis.slint";
 import { AdminPage, ModerationPage, FeedbackPage } from "admin.slint";
 import { Theme } from "theme.slint";
@@ -1015,7 +1016,7 @@ export component Settings inherits Rectangle {
             { id: "moderation", label: @tr("Moderation"), icon: Icons.shield, tint: #c9a0ff, keywords: "mod meldungen founder sperren",
               subs: [{ id: "mo-reports", label: @tr("Meldungen") }, { id: "mo-bugs", label: "Bugs & Feedback" }, { id: "mo-servers", label: @tr("Server") }, { id: "mo-users", label: @tr("Nutzer prüfen") }] },
             { id: "admin", label: "Admin", icon: Icons.key, tint: #ffcf6b, keywords: "admin konten nutzer sperren abzeichen fiber code",
-              subs: [{ id: "ad-overview", label: @tr("Übersicht") }, { id: "ad-gifts", label: @tr("Geschenke verschicken") }, { id: "ad-codes", label: @tr("Codes zum Weitergeben") }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: @tr("Alle Konten") }, { id: "ad-new", label: @tr("Konto anlegen") }] },
+              subs: [{ id: "ad-overview", label: @tr("Übersicht") }, { id: "ad-apply", label: @tr("Bewerbungen") }, { id: "ad-gifts", label: @tr("Geschenke verschicken") }, { id: "ad-codes", label: @tr("Codes zum Weitergeben") }, { id: "ad-bugs", label: "Feedback" }, { id: "ad-users", label: @tr("Alle Konten") }, { id: "ad-new", label: @tr("Konto anlegen") }] },
         ] },
         { title: @tr("App"), items: [
             { id: "appearance", label: @tr("Darstellung"), icon: Icons.palette, tint: #ff8a5c, keywords: "thema farbe dunkel hell pink github animation bewegung",
@@ -1039,6 +1040,7 @@ export component Settings inherits Rectangle {
               subs: [{ id: "r-rules", label: @tr("Richtlinien") }, { id: "r-standing", label: @tr("Kontostatus") }, { id: "r-docs", label: @tr("Dokumente") }] },
             { id: "about", label: @tr("Über SUBNET"), icon: Icons.info, tint: #7fb2ff, keywords: "version update lizenz" },
             { id: "feedback", label: @tr("Feedback & Bugs"), icon: Icons.bug, tint: #ffb35c, keywords: "fehler bug melden video idee vorschlag feedback" },
+            { id: "apply", label: @tr("Ins Team bewerben"), icon: Icons.rocket, tint: #3ddc97, keywords: "bewerbung bewerben team supporter moderator developer admin rang formular mitmachen" },
         ] },
     ];
     property <string> title:
@@ -1049,7 +1051,7 @@ export component Settings inherits Rectangle {
         : Ui.settings-section == "subscriptions" ? @tr("Abonnements") : Ui.settings-section == "shop" ? "Shop" : Ui.settings-section == "quests" ? @tr("Aufgaben")
         : Ui.settings-section == "wallet" ? @tr("Wallet & Guthaben") : Ui.settings-section == "gifts" ? @tr("Geschenkinventar") : Ui.settings-section == "access" ? @tr("Barrierefreiheit")
         : Ui.settings-section == "language" ? @tr("Sprache & Zeit") : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? @tr("Erweitert")
-        : Ui.settings-section == "legal" ? @tr("Regeln & Rechtliches") : Ui.settings-section == "feedback" ? @tr("Feedback & Bugs") : @tr("Über SUBNET");
+        : Ui.settings-section == "legal" ? @tr("Regeln & Rechtliches") : Ui.settings-section == "feedback" ? @tr("Feedback & Bugs") : Ui.settings-section == "apply" ? @tr("Ins Team bewerben") : @tr("Über SUBNET");
     property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
     property <bool> shown;
 
@@ -1209,6 +1211,7 @@ export component Settings inherits Rectangle {
                 if Ui.settings-section == "advanced": AdvancedPage { }
                 if Ui.settings-section == "legal": LegalPage { }
                 if Ui.settings-section == "feedback": FeedbackPage { }
+                if Ui.settings-section == "apply": ApplyPage { }
                 if Ui.settings-section == "keys": KeysPage { }
                 if Ui.settings-section == "emojis": EmojisPage { }
                 if Ui.settings-section == "admin" && Ui.is-admin: AdminPage { }

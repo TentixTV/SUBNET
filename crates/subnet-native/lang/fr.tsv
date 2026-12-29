@@ -2539,3 +2539,40 @@ läuft seit {}	depuis {}
 App	Application
 Team	Équipe
 Auto	Auto
+Du hältst alles zusammen: Konten, Server, Codes und das Team.	Tu fais tenir le tout : comptes, serveurs, codes et équipe.
+Du baust an SUBNET mit und jagst Fehler im Code.	Tu participes au développement de SUBNET et tu traques les bugs.
+Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren.	Tu veilles au calme : signalements, avertissements, bannissements.
+Du hilfst Leuten weiter und beantwortest Bugs und Ideen.	Tu aides les gens et tu réponds aux bugs et aux idées.
+noch {} Zeichen	encore {} caractères
+Wird gelesen	En lecture
+Abgelehnt	Refusée
+Bewerbung als {}	Candidature : {}
+Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET.	Ta candidature est arrivée. Dès que la décision est prise, tu reçois un message dans SUBNET.
+Willkommen im Team!	Bienvenue dans l'équipe !
+Willkommen im Team, und zwar als {}!	Bienvenue dans l'équipe, en tant que {} !
+Diesmal hat es nicht geklappt.	Ça n'a pas marché cette fois.
+Komm ins SUBNET-Team	Rejoins l'équipe SUBNET
+Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins.	Choisis un rang et parle-nous de toi. Seuls les admins voient ta candidature.
+Dein Alter	Ton âge
+ab 16	dès 16 ans
+Stunden pro Woche	Heures par semaine
+Was kannst du gut?	Dans quoi es-tu doué ?
+Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten.	Par exemple : expérience de modération, programmation, langues ou patience avec les gens.
+Warum du?	Pourquoi toi ?
+Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst.	Qu'est-ce que tu veux améliorer dans SUBNET ? Écris comme tu parles.
+Als {} bewerben	Postuler comme {}
+Fürs Team musst du mindestens 16 sein.	Il faut avoir au moins 16 ans pour rejoindre l'équipe.
+Deine Bewerbung läuft	Ta candidature est en cours
+Deine Bewerbungen	Tes candidatures
+Ins Team bewerben	Rejoindre l'équipe
+Deine Bewerbung ist unterwegs.	Ta candidature est en route.
+Bewerbung zurückgezogen.	Candidature retirée.
+Schreib bitte etwas mehr über dich.	Écris-en un peu plus sur toi.
+Sag uns noch, wie viel Zeit du hast.	Dis-nous combien de temps tu as.
+Diesen Rang hast du schon.	Tu as déjà ce rang.
+Deine letzte Bewerbung ist noch offen.	Ta dernière candidature est encore ouverte.
+Du kannst dich in {} Tagen wieder bewerben.	Tu pourras repostuler dans {} jours.
+Du kannst dich in {} Tag wieder bewerben.	Tu pourras repostuler dans {} jour.
+Deine Bewerbung als {} wurde diesmal nicht angenommen.{}	Ta candidature ({}) n'a pas été retenue cette fois.{}
+Deine Bewerbung wurde angenommen. Du bist jetzt {} im SUBNET-Team.{}	Ta candidature est acceptée. Tu es maintenant {} dans l'équipe SUBNET.{}
+Deine Bewerbung als {} wurde angenommen, und zwar als {}. Willkommen im SUBNET-Team.{}	Ta candidature ({}) est acceptée, au rang de {}. Bienvenue dans l'équipe SUBNET.{}

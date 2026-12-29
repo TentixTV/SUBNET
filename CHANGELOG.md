@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-54-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-55-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-9-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.052**](docs/changelog/v0.4.052.md) | 29.12.2026 | Ins Team bewerben, neuer Start |
 | klein | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Intro ohne Halt, Staubring, Abzeichen festhalten |
 | **GROSS** | [**v0.4.050**](docs/changelog/v0.4.050.md) | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | klein | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
@@ -175,6 +176,23 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.052](docs/changelog/v0.4.052.md)
+
+### Ins Team bewerben
+- Ganz unten in den Einstellungen gibt es jetzt **„Ins Team bewerben“**. Such dir einen Rang aus (Supporter, Moderator, Developer oder Admin), erzähl von dir und schick es ab.
+- Du siehst dort immer, wie es steht, und kannst deine Bewerbung zurückziehen. Sobald entschieden ist, bekommst du eine Nachricht.
+- Admins sehen alles unter **Admin → Bewerbungen**: annehmen, ablehnen oder **mit einem anderen Rang annehmen**, dazu eine Antwort an die Person.
+
+### Neuer Start
+- Der Stern **fliegt wieder mit**: einmal um den Planeten, und der lila Strich wächst direkt aus seinem Lichtfaden, ohne Lücke und ohne Halt.
+- Ein **neuer Startton** dazu: Eine Maschine wacht auf, der Flug wird schneller, kurz ist es still, dann der Einschlag und drei Töne.
+
+### Versionen vertragen sich
+- Alte und neue Versionen können nebeneinander laufen. Was eine neuere Version speichert, **geht in einer älteren nicht mehr verloren**.
+
+### Mac
+- Die Mac-Version macht **vorerst Pause**. v0.4.050 lässt sich weiter herunterladen.
 
 ## [v0.4.051](docs/changelog/v0.4.051.md)
 

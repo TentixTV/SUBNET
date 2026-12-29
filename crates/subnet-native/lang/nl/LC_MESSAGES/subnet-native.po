@@ -637,7 +637,7 @@ msgid "Angenommen"
 msgstr "Aangenomen"
 
 msgid "Abgelehnt"
-msgstr "Declined"
+msgstr "Afgewezen"
 
 msgid " öffnen ("
 msgstr " open ("
@@ -5705,3 +5705,108 @@ msgstr "Team"
 
 msgid "Auto"
 msgstr "Auto"
+
+msgid "Du hältst alles zusammen: Konten, Server, Codes und das Team."
+msgstr "Jij houdt alles bij elkaar: accounts, servers, codes en het team."
+
+msgid "Du baust an SUBNET mit und jagst Fehler im Code."
+msgstr "Je bouwt mee aan SUBNET en jaagt op fouten in de code."
+
+msgid "Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren."
+msgstr "Je bewaart de rust: meldingen bekijken, waarschuwen, bannen."
+
+msgid "Du hilfst Leuten weiter und beantwortest Bugs und Ideen."
+msgstr "Je helpt mensen verder en beantwoordt bugs en ideeën."
+
+msgid "noch {} Zeichen"
+msgstr "nog {} tekens"
+
+msgid "Wird gelesen"
+msgstr "Wordt gelezen"
+
+msgid "Bewerbung als {}"
+msgstr "Aanmelding als {}"
+
+msgid "Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET."
+msgstr "Je aanmelding is binnen. Zodra er een besluit is, krijg je een bericht in SUBNET."
+
+msgid "Willkommen im Team!"
+msgstr "Welkom in het team!"
+
+msgid "Willkommen im Team, und zwar als {}!"
+msgstr "Welkom in het team, en wel als {}!"
+
+msgid "Diesmal hat es nicht geklappt."
+msgstr "Deze keer is het niet gelukt."
+
+msgid "Komm ins SUBNET-Team"
+msgstr "Kom bij het SUBNET-team"
+
+msgid "Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins."
+msgstr "Kies een rang en vertel ons over jezelf. Alleen admins zien je aanmelding."
+
+msgid "Dein Alter"
+msgstr "Je leeftijd"
+
+msgid "ab 16"
+msgstr "vanaf 16"
+
+msgid "Stunden pro Woche"
+msgstr "Uren per week"
+
+msgid "Was kannst du gut?"
+msgstr "Waar ben je goed in?"
+
+msgid "Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten."
+msgstr "Bijvoorbeeld ervaring als mod, programmeren, talen of geduld met mensen."
+
+msgid "Warum du?"
+msgstr "Waarom jij?"
+
+msgid "Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst."
+msgstr "Wat wil je beter maken in SUBNET? Schrijf gerust zoals je praat."
+
+msgid "Als {} bewerben"
+msgstr "Aanmelden als {}"
+
+msgid "Fürs Team musst du mindestens 16 sein."
+msgstr "Voor het team moet je minstens 16 zijn."
+
+msgid "Deine Bewerbung läuft"
+msgstr "Je aanmelding loopt"
+
+msgid "Deine Bewerbungen"
+msgstr "Je aanmeldingen"
+
+msgid "Ins Team bewerben"
+msgstr "Aanmelden voor het team"
+
+msgid "will {} werden  ·  {} Jahre  ·  {} Std. pro Woche  ·  Konto seit {}"
+msgstr "wants to be {}  ·  {} years old  ·  {} hrs a week  ·  account since {}"
+
+msgid "Verwarnt"
+msgstr "Warned"
+
+msgid "anders als gewünscht"
+msgstr "not what they asked for"
+
+msgid "Antwort an die Person (freiwillig)"
+msgstr "Reply to the person (optional)"
+
+msgid "Als {} annehmen"
+msgstr "Accept as {}"
+
+msgid "Angenommen als {} von @{}"
+msgstr "Accepted as {} by @{}"
+
+msgid "Abgelehnt von @{}"
+msgstr "Turned down by @{}"
+
+msgid "Bewerbungen"
+msgstr "Applications"
+
+msgid "Wer ins Team will. Du kannst annehmen, ablehnen oder einen anderen Rang geben. Der Rang gilt sofort, und die Person bekommt eine Nachricht."
+msgstr "Who wants to join the team. You can accept, turn down or give another rank. The rank applies at once, and the person gets a message."
+
+msgid "Gerade keine Bewerbungen."
+msgstr "No applications right now."

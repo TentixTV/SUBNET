@@ -2539,3 +2539,40 @@ läuft seit {}	уже {}
 App	Приложение
 Team	Команда
 Auto	Авто
+Du hältst alles zusammen: Konten, Server, Codes und das Team.	Ты держишь всё вместе: аккаунты, серверы, коды и команду.
+Du baust an SUBNET mit und jagst Fehler im Code.	Ты помогаешь создавать SUBNET и ловишь ошибки в коде.
+Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren.	Ты следишь за порядком: проверяешь жалобы, предупреждаешь, блокируешь.
+Du hilfst Leuten weiter und beantwortest Bugs und Ideen.	Ты помогаешь людям и отвечаешь на баги и идеи.
+noch {} Zeichen	ещё {} симв.
+Wird gelesen	На рассмотрении
+Abgelehnt	Отклонено
+Bewerbung als {}	Заявка: {}
+Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET.	Твоя заявка получена. Как только будет решение, ты получишь сообщение в SUBNET.
+Willkommen im Team!	Добро пожаловать в команду!
+Willkommen im Team, und zwar als {}!	Добро пожаловать в команду, твой ранг: {}!
+Diesmal hat es nicht geklappt.	В этот раз не получилось.
+Komm ins SUBNET-Team	Вступай в команду SUBNET
+Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins.	Выбери ранг и расскажи о себе. Заявку видят только админы.
+Dein Alter	Твой возраст
+ab 16	от 16
+Stunden pro Woche	Часов в неделю
+Was kannst du gut?	Что у тебя хорошо получается?
+Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten.	Например, опыт модерации, программирование, языки или терпение к людям.
+Warum du?	Почему именно ты?
+Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst.	Что ты хочешь улучшить в SUBNET? Пиши так, как говоришь.
+Als {} bewerben	Подать заявку: {}
+Fürs Team musst du mindestens 16 sein.	В команду можно с 16 лет.
+Deine Bewerbung läuft	Твоя заявка рассматривается
+Deine Bewerbungen	Твои заявки
+Ins Team bewerben	Заявка в команду
+Deine Bewerbung ist unterwegs.	Заявка отправлена.
+Bewerbung zurückgezogen.	Заявка отозвана.
+Schreib bitte etwas mehr über dich.	Напиши о себе чуть больше.
+Sag uns noch, wie viel Zeit du hast.	Укажи, сколько у тебя времени.
+Diesen Rang hast du schon.	У тебя уже есть этот ранг.
+Deine letzte Bewerbung ist noch offen.	Твоя прошлая заявка ещё открыта.
+Du kannst dich in {} Tagen wieder bewerben.	Снова подать заявку можно через {} дн.
+Du kannst dich in {} Tag wieder bewerben.	Снова подать заявку можно через {} дн.
+Deine Bewerbung als {} wurde diesmal nicht angenommen.{}	Твоя заявка ({}) в этот раз не принята.{}
+Deine Bewerbung wurde angenommen. Du bist jetzt {} im SUBNET-Team.{}	Твоя заявка принята. Теперь ты {} в команде SUBNET.{}
+Deine Bewerbung als {} wurde angenommen, und zwar als {}. Willkommen im SUBNET-Team.{}	Твоя заявка ({}) принята, твой ранг: {}. Добро пожаловать в команду SUBNET.{}

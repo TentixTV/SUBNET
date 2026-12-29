@@ -42,7 +42,8 @@ component NoticeCard inherits Rectangle {
         : n.kind == "warn" ? @tr("VERWARNUNG") : n.kind == "down" ? @tr("RANG") : n.kind == "up" ? @tr("NEUER RANG") : n.kind == "team" ? "TEAM"
         : n.kind == "ban" ? @tr("SPERRE") : n.badge != "" ? @tr("ABZEICHEN") : @tr("GESCHENK");
     width: 236px;
-    height: 326px;
+    // a longer note from the team makes the card longer
+    height: max(326px, 276px + words.preferred-height);
     border-radius: 24px;
     clip: true;
     opacity: on ? 1 : 0;
@@ -94,7 +95,7 @@ component NoticeCard inherits Rectangle {
         lb := Text { x: 10px; height: parent.height; text: label; color: white; font-size: 10.5px; font-weight: 900; letter-spacing: 1.5px; vertical-alignment: center; }
     }
     Text { x: 16px; y: 206px; width: parent.width - 32px; text: n.title; color: white; font-family: Theme.display; font-size: 20px; font-weight: 800; horizontal-alignment: center; wrap: word-wrap; }
-    Text { x: 18px; y: 258px; width: parent.width - 36px; height: 58px; text: n.detail; color: #ffffffd8; font-size: 12.5px; horizontal-alignment: center; wrap: word-wrap; overflow: elide; }
+    words := Text { x: 18px; y: 258px; width: parent.width - 36px; text: n.detail; color: #ffffffd8; font-size: 12.5px; horizontal-alignment: center; wrap: word-wrap; }
     // the glass edge, and the sheen
     Rectangle { border-radius: 24px; border-width: 1.5px; border-color: @linear-gradient(170deg, #ffffffa0 0%, #ffffff18 40%, #ffffff10 70%, #ffffff50 100%); }
     if sweep > 0 && sweep < 1: Rectangle {

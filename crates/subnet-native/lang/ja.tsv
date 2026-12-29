@@ -2539,3 +2539,40 @@ läuft seit {}	{}経過
 App	アプリ
 Team	チーム
 Auto	自動
+Du hältst alles zusammen: Konten, Server, Codes und das Team.	アカウント、サーバー、コード、チーム全体をまとめます。
+Du baust an SUBNET mit und jagst Fehler im Code.	SUBNETの開発に加わり、コードのバグを追います。
+Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren.	通報の確認、警告、BANで平和を守ります。
+Du hilfst Leuten weiter und beantwortest Bugs und Ideen.	みんなを助け、バグやアイデアに返信します。
+noch {} Zeichen	あと{}文字
+Wird gelesen	確認中
+Abgelehnt	不採用
+Bewerbung als {}	{}への応募
+Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET.	応募を受け付けました。結果が決まり次第、SUBNETでお知らせします。
+Willkommen im Team!	チームへようこそ！
+Willkommen im Team, und zwar als {}!	{}としてチームへようこそ！
+Diesmal hat es nicht geklappt.	今回は見送りとなりました。
+Komm ins SUBNET-Team	SUBNETチームに参加しよう
+Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins.	ランクを選んで、自己紹介を書いてください。応募内容を見るのは管理者だけです。
+Dein Alter	年齢
+ab 16	16歳以上
+Stunden pro Woche	週あたりの時間
+Was kannst du gut?	得意なことは？
+Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten.	例：モデレーター経験、プログラミング、語学、人への忍耐強さなど。
+Warum du?	なぜあなた？
+Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst.	SUBNETで何を良くしたいですか？話すように気軽に書いてください。
+Als {} bewerben	{}に応募する
+Fürs Team musst du mindestens 16 sein.	チームに入るには16歳以上である必要があります。
+Deine Bewerbung läuft	応募の選考中
+Deine Bewerbungen	あなたの応募
+Ins Team bewerben	チームに応募
+Deine Bewerbung ist unterwegs.	応募を送信しました。
+Bewerbung zurückgezogen.	応募を取り下げました。
+Schreib bitte etwas mehr über dich.	もう少し詳しく自己紹介を書いてください。
+Sag uns noch, wie viel Zeit du hast.	使える時間を教えてください。
+Diesen Rang hast du schon.	このランクはすでに持っています。
+Deine letzte Bewerbung ist noch offen.	前回の応募がまだ選考中です。
+Du kannst dich in {} Tagen wieder bewerben.	{}日後にまた応募できます。
+Du kannst dich in {} Tag wieder bewerben.	{}日後にまた応募できます。
+Deine Bewerbung als {} wurde diesmal nicht angenommen.{}	{}への応募は今回は不採用となりました。{}
+Deine Bewerbung wurde angenommen. Du bist jetzt {} im SUBNET-Team.{}	応募が承認されました。SUBNETチームの{}になりました。{}
+Deine Bewerbung als {} wurde angenommen, und zwar als {}. Willkommen im SUBNET-Team.{}	{}への応募は{}として承認されました。SUBNETチームへようこそ。{}

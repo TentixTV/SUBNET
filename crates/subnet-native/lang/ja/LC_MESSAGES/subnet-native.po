@@ -637,7 +637,7 @@ msgid "Angenommen"
 msgstr "採用済み"
 
 msgid "Abgelehnt"
-msgstr "Declined"
+msgstr "不採用"
 
 msgid " öffnen ("
 msgstr " open ("
@@ -5705,3 +5705,108 @@ msgstr "チーム"
 
 msgid "Auto"
 msgstr "自動"
+
+msgid "Du hältst alles zusammen: Konten, Server, Codes und das Team."
+msgstr "アカウント、サーバー、コード、チーム全体をまとめます。"
+
+msgid "Du baust an SUBNET mit und jagst Fehler im Code."
+msgstr "SUBNETの開発に加わり、コードのバグを追います。"
+
+msgid "Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren."
+msgstr "通報の確認、警告、BANで平和を守ります。"
+
+msgid "Du hilfst Leuten weiter und beantwortest Bugs und Ideen."
+msgstr "みんなを助け、バグやアイデアに返信します。"
+
+msgid "noch {} Zeichen"
+msgstr "あと{}文字"
+
+msgid "Wird gelesen"
+msgstr "確認中"
+
+msgid "Bewerbung als {}"
+msgstr "{}への応募"
+
+msgid "Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET."
+msgstr "応募を受け付けました。結果が決まり次第、SUBNETでお知らせします。"
+
+msgid "Willkommen im Team!"
+msgstr "チームへようこそ！"
+
+msgid "Willkommen im Team, und zwar als {}!"
+msgstr "{}としてチームへようこそ！"
+
+msgid "Diesmal hat es nicht geklappt."
+msgstr "今回は見送りとなりました。"
+
+msgid "Komm ins SUBNET-Team"
+msgstr "SUBNETチームに参加しよう"
+
+msgid "Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins."
+msgstr "ランクを選んで、自己紹介を書いてください。応募内容を見るのは管理者だけです。"
+
+msgid "Dein Alter"
+msgstr "年齢"
+
+msgid "ab 16"
+msgstr "16歳以上"
+
+msgid "Stunden pro Woche"
+msgstr "週あたりの時間"
+
+msgid "Was kannst du gut?"
+msgstr "得意なことは？"
+
+msgid "Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten."
+msgstr "例：モデレーター経験、プログラミング、語学、人への忍耐強さなど。"
+
+msgid "Warum du?"
+msgstr "なぜあなた？"
+
+msgid "Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst."
+msgstr "SUBNETで何を良くしたいですか？話すように気軽に書いてください。"
+
+msgid "Als {} bewerben"
+msgstr "{}に応募する"
+
+msgid "Fürs Team musst du mindestens 16 sein."
+msgstr "チームに入るには16歳以上である必要があります。"
+
+msgid "Deine Bewerbung läuft"
+msgstr "応募の選考中"
+
+msgid "Deine Bewerbungen"
+msgstr "あなたの応募"
+
+msgid "Ins Team bewerben"
+msgstr "チームに応募"
+
+msgid "will {} werden  ·  {} Jahre  ·  {} Std. pro Woche  ·  Konto seit {}"
+msgstr "wants to be {}  ·  {} years old  ·  {} hrs a week  ·  account since {}"
+
+msgid "Verwarnt"
+msgstr "Warned"
+
+msgid "anders als gewünscht"
+msgstr "not what they asked for"
+
+msgid "Antwort an die Person (freiwillig)"
+msgstr "Reply to the person (optional)"
+
+msgid "Als {} annehmen"
+msgstr "Accept as {}"
+
+msgid "Angenommen als {} von @{}"
+msgstr "Accepted as {} by @{}"
+
+msgid "Abgelehnt von @{}"
+msgstr "Turned down by @{}"
+
+msgid "Bewerbungen"
+msgstr "Applications"
+
+msgid "Wer ins Team will. Du kannst annehmen, ablehnen oder einen anderen Rang geben. Der Rang gilt sofort, und die Person bekommt eine Nachricht."
+msgstr "Who wants to join the team. You can accept, turn down or give another rank. The rank applies at once, and the person gets a message."
+
+msgid "Gerade keine Bewerbungen."
+msgstr "No applications right now."

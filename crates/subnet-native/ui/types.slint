@@ -253,6 +253,8 @@ export struct FriendItem {
     fiber: bool, glow: image, glows: [image] }
 // A bug report or idea from "Feedback & Bugs".
 export struct FeedbackItem { id: string, kind: string, body: string, user: string, account: string, when: string, version: string, open: bool, state: string, video: bool, size: string, file: string }
+// An application for the SUBNET team. state: open, accepted, rejected; got: the rank it ended in
+export struct ApplyItem { id: string, rank: string, age: int, hours: string, skills: string, why: string, state: string, got: string, answer: string, when: string, user: string, name: string, since: string, standing: int, by: string }
 // A server as the SUBNET team sees it.
 export struct AdminGuild { id: string, name: string, owner: string, members: int, verified: bool, partner: bool, listed: bool, apply: string, created: string }
 // A server in the SUBNET Netzwerk list.

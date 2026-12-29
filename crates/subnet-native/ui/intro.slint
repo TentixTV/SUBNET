@@ -2,28 +2,30 @@ import { Theme } from "theme.slint";
 import { StarSky } from "sky.slint";
 import { Ui } from "state.slint";
 
-// Startup: the planet settles in with its star. The star stays in its place and turns once, while a light runs
-// around the planet and draws the ring. When the ring is closed the star flares up and the logo is whole.
+// Startup: the planet settles in with its star. The star takes off and flies once around the planet, a short thread
+// of light hangs on it, and the ring grows out of that thread. Star and ring come home together, the star flares up
+// and the logo is whole.
 // The window switches to its full size at once and the app is there.
 
-// The bright head of the ring while it is drawn: one ribbon of light that gets thinner along its way. One half is
-// drawn under the planet, the other one over it.
+// The thread of light between the star and the ring: it starts right in the star and gets thinner along its way.
+// One half is drawn under the planet, the other one over it.
 component Tail inherits Rectangle {
     in property <bool> back;
     in property <angle> at;
-    in property <float> speed;
+    // how many degrees the star is ahead of the ring
+    in property <float> lead;
     for l in [
         { w: 10.0, len: 105, c: #7c4dff2e },
         { w: 6.5, len: 92, c: #a06bff55 },
         { w: 3.6, len: 74, c: #d9c4ff99 },
         { w: 1.7, len: 52, c: #ffffff },
     ]: Path {
-        visible: speed > 0.02;
+        visible: lead > 1;
         width: 100%;
         height: 100%;
         viewbox-width: 360;
         viewbox-height: 360;
-        commands: Ui.intro-trail(at / 1deg, l.len * speed, l.w * min(1, speed * 2), back);
+        commands: Ui.intro-trail(at / 1deg, l.len / 74 * (lead + 14), l.w * min(1, lead / 22), back);
         fill: l.c;
     }
 }
@@ -81,21 +83,22 @@ export component OrbitIntro inherits Rectangle {
     property <length> a: mark * 0.49167;
     property <length> b: mark * 0.1795;
     property <length> front: mark * 0.08722;
-    // how much of the ring is there: it gets going in 0.7 s and then keeps its pace, closes at the landing
-    // and runs on as a light that goes around the finished ring
+    // how much of the ring is there: always a little behind the star, closed at the landing; then it counts on
+    // for the light that goes around the finished ring
     property <float> s: max(0, t - fly-at);
-    property <float> drawn: min(600, 218.2 * (s < 0.7 ? s * s / 1.4 : s - 0.35));
-    property <float> pace: min(1, s / 0.7) * max(0, min(1, (352 - drawn) / 60));
-    property <angle> tip: -41.91deg - drawn * 1deg;
-    property <float> depth: Math.sin(tip);
-    property <length> pcx: cx - mark * 0.0056;
-    property <length> tx: pcx + a * Math.cos(tip) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
-    property <length> ty: cy - a * Math.cos(tip) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
-    // the star's place in the logo
-    property <length> sx: pcx + a * 0.74420 * 0.93358 - b * 0.66796 * 0.35837;
-    property <length> sy: cy - a * 0.74420 * 0.35837 - b * 0.66796 * 0.93358;
+    property <float> drawn: min(600, max(0, flown - 26 * speed * speed) + 218 * max(0, s - 2));
+    // the star's way around the planet
     property <float> k: max(0, min(1, s / 2));
-    property <length> star: mark * 0.2833 * (1 + 5 * max(0, bump));
+    property <float> flown: k * k * (3 - 2 * k) * 360;
+    property <float> speed: 4 * k * (1 - k);
+    property <angle> at: -41.91deg - flown * 1deg;
+    property <float> depth: Math.sin(at);
+    property <bool> behind: depth < 0;
+    property <length> pcx: cx - mark * 0.0056;
+    property <length> sx: pcx + a * Math.cos(at) * 0.93358 + (depth > 0 ? front : b) * depth * 0.35837;
+    property <length> sy: cy - a * Math.cos(at) * 0.35837 + (depth > 0 ? front : b) * depth * 0.93358;
+    // nearer is bigger; exactly 1 at home
+    property <length> star: mark * 0.2833 * (1 + 0.36 * (depth + 0.668)) * (1 + 5 * max(0, bump));
 
     // the clock starts once the window is really on screen
     Timer {
@@ -119,15 +122,16 @@ export component OrbitIntro inherits Rectangle {
     StarSky { clock: t * 1000; zoom: 0; cx: root.cx; cy: root.cy; calm: Theme.calm; fade-ms: 700; }
 
     // ---- behind the planet
-    Tail { back: true; at: root.tip; speed: root.pace; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
+    Tail { back: true; at: root.at; lead: root.flown - root.drawn; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; opacity: settle; }
     // its light spills out around the edge, like a sun behind a planet
     Rectangle {
-        property <float> e: max(0, -depth) * pace;
+        property <float> e: max(0, -depth) * speed;
         property <length> r: mark * 0.46;
-        x: tx - r; y: ty - r; width: r * 2; height: r * 2; border-radius: r;
+        x: sx - r; y: sy - r; width: r * 2; height: r * 2; border-radius: r;
         background: @radial-gradient(circle, #ffffff 0%, #f4ecff 14%, #d2abffaa 32%, #8b5cff40 54%, #7c4dff00 72%);
         opacity: e * 0.85;
     }
+    if behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; opacity: settle; }
     // the planet's body hides what flies behind it
     Rectangle {
         property <length> r: mark * 0.264 * (1 + bump);
@@ -156,8 +160,8 @@ export component OrbitIntro inherits Rectangle {
         background: Math.mod(i, 3) == 0 ? #ffc9f2 : #ffffff;
         opacity: 0.85 * (1 - age) * (0.6 + 0.4 * Math.sin(age * 900deg + i * 60deg));
     }
-    Tail { back: false; at: root.tip; speed: root.pace; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
-    LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: k * k * (3 - 2 * k) * -360deg; light: 0.25 + 0.5 * pace; opacity: settle; }
+    Tail { back: false; at: root.at; lead: root.flown - root.drawn; x: cx - mark / 2; y: cy - mark / 2; width: mark; height: mark; }
+    if !behind: LogoStar { x: sx - star / 2; y: sy - star / 2; size: star; turn: flown * -1deg; light: 0.25 + 0.5 * speed; }
 
     // ---- the landing: the star flares up once and its light fills the sky, nothing else
     Rectangle {

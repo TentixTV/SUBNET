@@ -637,7 +637,7 @@ msgid "Angenommen"
 msgstr "Accepté"
 
 msgid "Abgelehnt"
-msgstr "Declined"
+msgstr "Refusée"
 
 msgid " öffnen ("
 msgstr " open ("
@@ -5705,3 +5705,108 @@ msgstr "Équipe"
 
 msgid "Auto"
 msgstr "Auto"
+
+msgid "Du hältst alles zusammen: Konten, Server, Codes und das Team."
+msgstr "Tu fais tenir le tout : comptes, serveurs, codes et équipe."
+
+msgid "Du baust an SUBNET mit und jagst Fehler im Code."
+msgstr "Tu participes au développement de SUBNET et tu traques les bugs."
+
+msgid "Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren."
+msgstr "Tu veilles au calme : signalements, avertissements, bannissements."
+
+msgid "Du hilfst Leuten weiter und beantwortest Bugs und Ideen."
+msgstr "Tu aides les gens et tu réponds aux bugs et aux idées."
+
+msgid "noch {} Zeichen"
+msgstr "encore {} caractères"
+
+msgid "Wird gelesen"
+msgstr "En lecture"
+
+msgid "Bewerbung als {}"
+msgstr "Candidature : {}"
+
+msgid "Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET."
+msgstr "Ta candidature est arrivée. Dès que la décision est prise, tu reçois un message dans SUBNET."
+
+msgid "Willkommen im Team!"
+msgstr "Bienvenue dans l'équipe !"
+
+msgid "Willkommen im Team, und zwar als {}!"
+msgstr "Bienvenue dans l'équipe, en tant que {} !"
+
+msgid "Diesmal hat es nicht geklappt."
+msgstr "Ça n'a pas marché cette fois."
+
+msgid "Komm ins SUBNET-Team"
+msgstr "Rejoins l'équipe SUBNET"
+
+msgid "Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins."
+msgstr "Choisis un rang et parle-nous de toi. Seuls les admins voient ta candidature."
+
+msgid "Dein Alter"
+msgstr "Ton âge"
+
+msgid "ab 16"
+msgstr "dès 16 ans"
+
+msgid "Stunden pro Woche"
+msgstr "Heures par semaine"
+
+msgid "Was kannst du gut?"
+msgstr "Dans quoi es-tu doué ?"
+
+msgid "Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten."
+msgstr "Par exemple : expérience de modération, programmation, langues ou patience avec les gens."
+
+msgid "Warum du?"
+msgstr "Pourquoi toi ?"
+
+msgid "Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst."
+msgstr "Qu'est-ce que tu veux améliorer dans SUBNET ? Écris comme tu parles."
+
+msgid "Als {} bewerben"
+msgstr "Postuler comme {}"
+
+msgid "Fürs Team musst du mindestens 16 sein."
+msgstr "Il faut avoir au moins 16 ans pour rejoindre l'équipe."
+
+msgid "Deine Bewerbung läuft"
+msgstr "Ta candidature est en cours"
+
+msgid "Deine Bewerbungen"
+msgstr "Tes candidatures"
+
+msgid "Ins Team bewerben"
+msgstr "Rejoindre l'équipe"
+
+msgid "will {} werden  ·  {} Jahre  ·  {} Std. pro Woche  ·  Konto seit {}"
+msgstr "wants to be {}  ·  {} years old  ·  {} hrs a week  ·  account since {}"
+
+msgid "Verwarnt"
+msgstr "Warned"
+
+msgid "anders als gewünscht"
+msgstr "not what they asked for"
+
+msgid "Antwort an die Person (freiwillig)"
+msgstr "Reply to the person (optional)"
+
+msgid "Als {} annehmen"
+msgstr "Accept as {}"
+
+msgid "Angenommen als {} von @{}"
+msgstr "Accepted as {} by @{}"
+
+msgid "Abgelehnt von @{}"
+msgstr "Turned down by @{}"
+
+msgid "Bewerbungen"
+msgstr "Applications"
+
+msgid "Wer ins Team will. Du kannst annehmen, ablehnen oder einen anderen Rang geben. Der Rang gilt sofort, und die Person bekommt eine Nachricht."
+msgstr "Who wants to join the team. You can accept, turn down or give another rank. The rank applies at once, and the person gets a message."
+
+msgid "Gerade keine Bewerbungen."
+msgstr "No applications right now."

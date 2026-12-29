@@ -81,6 +81,9 @@ pub struct Profile {
     pub badge_hidden: Vec<String>,
     /// Second banner colour, name font, picture frame and name plate.
     pub look: Look,
+    /// What a newer version wrote here; kept, so going back and forth between versions loses nothing.
+    #[serde(flatten)]
+    pub rest: serde_json::Map<String, serde_json::Value>,
 }
 
 /// How a profile is dressed beyond its colour. Every field is a short id or a colour.
@@ -137,12 +140,14 @@ impl Look {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum PresenceKind {
-    #[default]
-    Online,
     Busy,
     Dnd,
     Offline,
     Custom,
+    /// Also what a kind from a newer version turns into.
+    #[default]
+    #[serde(other)]
+    Online,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -256,6 +261,9 @@ pub struct Settings {
     pub show_history: bool,
     /// Set once "Weniger Bewegung" was put back to its default (off).
     pub motion_checked: bool,
+    /// What a newer version wrote here; kept, so going back and forth between versions loses nothing.
+    #[serde(flatten)]
+    pub rest: serde_json::Map<String, serde_json::Value>,
 }
 
 impl Default for Settings {
@@ -309,6 +317,7 @@ impl Default for Settings {
             show_history: true,
             show_music: true,
             motion_checked: true,
+            rest: Default::default(),
         }
     }
 }
@@ -316,9 +325,10 @@ impl Default for Settings {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum ChannelKind {
-    #[default]
-    Text,
     Voice,
+    #[default]
+    #[serde(other)]
+    Text,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -545,6 +555,9 @@ pub struct UserData {
     pub pins: Vec<String>,
     /// Ties this data to what was agreed with the server about the chats (see `history::State`).
     pub hist: String,
+    /// What a newer version wrote here; kept, so going back and forth between versions loses nothing.
+    #[serde(flatten)]
+    pub rest: serde_json::Map<String, serde_json::Value>,
 }
 
 /// An emoji of a server, by its emoji.gg name and picture.
@@ -726,6 +739,7 @@ impl Default for UserData {
             groups: Vec::new(),
             pins: Vec::new(),
             hist: String::new(),
+            rest: Default::default(),
         }
     }
 }
@@ -1150,5 +1164,15 @@ mod tests {
         let d: UserData = serde_json::from_str(r#"{"version":1}"#).expect("old file loads");
         assert_eq!(d.settings.theme, "night");
         assert_eq!(d.wallet.balance_cents, 0);
+    }
+
+    /// An older version opens data of a newer one and gives everything back that it does not know.
+    #[test]
+    fn newer_data_survives_an_older_version() {
+        let newer = r#"{"version":9,"presence":{"kind":"hologram"},"settings":{"theme":"night","warp":7},"profile":{"bio":"hi","aura":["x"]},"planets":{"a":1}}"#;
+        let d: UserData = serde_json::from_str(newer).expect("newer file loads");
+        assert_eq!((d.presence.kind, d.profile.bio.as_str()), (PresenceKind::Online, "hi"));
+        let back = serde_json::to_value(&d).unwrap();
+        assert_eq!((&back["planets"]["a"], &back["settings"]["warp"], &back["profile"]["aura"][0]), (&1.into(), &7.into(), &"x".into()));
     }
 }

@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen verschlüsselt mit dir mit, auf jeden PC.**
 
-![Version](https://img.shields.io/badge/version-v0.4.051-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.052-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.051, Alpha. Für den Mac gibt es unten eine [Alpha zum Herunterladen](#macos-alpha-herunterladen). Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.052, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -278,6 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.052**](docs/changelog/v0.4.052.md) | 29.12.2026 | Ins Team bewerben, neuer Start |
 | [**v0.4.051**](docs/changelog/v0.4.051.md) | 28.12.2026 | Intro ohne Halt, Staubring, Abzeichen festhalten |
 | [**v0.4.050**](docs/changelog/v0.4.050.md) **GROSS** | 28.12.2026 | Neun Sprachen, neues Intro, neue Kristalle |
 | [**v0.4.046**](docs/changelog/v0.4.046.md) | 28.12.2026 | Chats gehören zum Konto |
@@ -391,7 +392,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.51`) und werden als `v0.4.051` angezeigt.
+Versionen laufen intern als SemVer (`0.4.52`) und werden als `v0.4.052` angezeigt.
 
 ---
 
@@ -419,6 +420,6 @@ SUBNET ist proprietäre Software, siehe [LICENSE](LICENSE) (deutsch: [LIZENZ](LI
 
 [![SUBNET für macOS herunterladen](https://img.shields.io/badge/macOS-SUBNET%20v0.4.050-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/TentixTV/SUBNET/releases/download/macos-v0.4.050/SUBNET.dmg)
 
-<sub>Für Apple Silicon (arm64). Der Button lädt die `.dmg` direkt herunter. Danach die DMG öffnen und `SUBNET.app` nach „Programme“ ziehen. Beim ersten Start kann macOS wegen fehlender Apple-Notarisierung eine Sicherheitsbestätigung verlangen.</sub>
+<sub>**Die Mac-Version macht vorerst Pause.** v0.4.050 ist die letzte Version und bekommt gerade keine Updates.<br>Für Apple Silicon (arm64). Der Button lädt die `.dmg` direkt herunter. Danach die DMG öffnen und `SUBNET.app` nach „Programme“ ziehen. Beim ersten Start kann macOS wegen fehlender Apple-Notarisierung eine Sicherheitsbestätigung verlangen.</sub>
 
 </div>

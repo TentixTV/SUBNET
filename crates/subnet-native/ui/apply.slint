@@ -1,0 +1,264 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Btn, Input } from "widgets.slint";
+import { Ui } from "state.slint";
+import { Section, Segmented, Chip } from "skit.slint";
+import { BadgeIcon } from "badge.slint";
+import { ApplyItem } from "types.slint";
+
+export global Ranks {
+    out property <[string]> ids: ["team-supporter", "moderator", "developer", "admin"];
+    pure public function name(id: string) -> string { id == "admin" ? "Admin" : id == "developer" ? "Developer" : id == "moderator" ? "Moderator" : "Supporter" }
+    pure public function tone(id: string) -> color { id == "admin" ? #ff5f7a : id == "developer" ? #a88bff : id == "moderator" ? #4dc3ff : #3ddc97 }
+    pure public function job(id: string) -> string {
+        id == "admin" ? @tr("Du hältst alles zusammen: Konten, Server, Codes und das Team.")
+        : id == "developer" ? @tr("Du baust an SUBNET mit und jagst Fehler im Code.")
+        : id == "moderator" ? @tr("Du sorgst für Ruhe: Meldungen prüfen, verwarnen, sperren.")
+        : @tr("Du hilfst Leuten weiter und beantwortest Bugs und Ideen.")
+    }
+}
+
+// One rank to pick: its badge, its name and what you do there.
+component RankPick inherits Rectangle {
+    in property <string> rank;
+    in property <bool> on;
+    callback pick();
+    property <color> tone: Ranks.tone(rank);
+    height: 98px;
+    border-radius: 16px;
+    background: on ? @linear-gradient(120deg, tone.with-alpha(0.26) 0%, tone.with-alpha(0.07) 100%) : ta.has-hover ? @linear-gradient(120deg, tone.with-alpha(0.1) 0%, Theme.raised 80%) : @linear-gradient(120deg, Theme.raised 0%, Theme.raised 100%);
+    border-width: on ? 2px : 1px;
+    border-color: on ? tone : ta.has-hover ? tone.with-alpha(0.5) : Theme.line;
+    accessible-role: radio-button;
+    accessible-label: Ranks.name(rank);
+    accessible-checked: on;
+    accessible-action-default => { root.pick(); }
+    BadgeIcon { x: 16px; y: 25px; size: 48px; id: rank; }
+    Text { x: 80px; y: 15px; text: Ranks.name(rank); color: Theme.starlight; font-size: 15.5px; font-weight: 800; }
+    Text { x: 80px; y: 38px; width: parent.width - 96px; text: Ranks.job(rank); color: on ? Theme.starlight : Theme.mist; font-size: 12.5px; wrap: word-wrap; }
+    if on: Rectangle {
+        x: parent.width - 32px; y: 12px; width: 20px; height: 20px; border-radius: 10px;
+        background: tone;
+        Icon { x: 3px; y: 3px; size: 14px; d: Icons.check; tint: #0c0a14; }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.pick(); } }
+}
+
+// A question with room to write, and how much is still missing.
+component Answer inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    in property <int> least;
+    in-out property <string> text;
+    property <int> n: text.character-count;
+    spacing: 6px;
+    HorizontalLayout {
+        Text { horizontal-stretch: 1; text: label; color: Theme.starlight; font-size: 14px; font-weight: 700; }
+        Text { text: n < least ? @tr("noch {} Zeichen", least - n) : n + " / 1500"; color: n < least ? Theme.mist-dim : n > 1500 ? Theme.danger : Theme.online; font-size: 12px; }
+    }
+    Rectangle {
+        height: max(104px, ti.preferred-height + 24px);
+        border-radius: 12px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: ti.has-focus ? Theme.orbit : Theme.line;
+        animate border-color { duration: Theme.fast; }
+        ti := TextInput {
+            x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px;
+            text <=> root.text;
+            wrap: word-wrap;
+            single-line: false;
+            color: Theme.starlight;
+            font-size: 14px;
+            accessible-label: root.label;
+        }
+        if root.text == "": Text { x: 14px; y: 12px; width: parent.width - 28px; text: hint; color: Theme.mist-dim; font-size: 14px; wrap: word-wrap; }
+    }
+}
+
+component StateChip inherits Chip {
+    in property <ApplyItem> a;
+    text: a.state == "open" ? @tr("Wird gelesen") : a.state == "accepted" ? @tr("Angenommen") : @tr("Abgelehnt");
+    tone: a.state == "open" ? #ffc24d : a.state == "accepted" ? Theme.online : Theme.danger;
+}
+
+// One of your applications and what became of it.
+component MineRow inherits Rectangle {
+    in property <ApplyItem> a;
+    property <color> tone: Ranks.tone(a.got != "" ? a.got : a.rank);
+    height: col.preferred-height;
+    border-radius: 16px;
+    background: a.state == "open" ? @linear-gradient(120deg, tone.with-alpha(0.2) 0%, Theme.raised 75%) : @linear-gradient(120deg, Theme.raised 0%, Theme.raised 100%);
+    border-width: 1px;
+    border-color: a.state == "open" ? tone.with-alpha(0.45) : Theme.line;
+    BadgeIcon { x: 16px; y: 16px; size: 40px; id: a.got != "" ? a.got : a.rank; }
+    col := VerticalLayout {
+        padding-left: 72px; padding-right: 16px; padding-top: 16px; padding-bottom: 16px;
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 10px;
+            Text { text: @tr("Bewerbung als {}", Ranks.name(a.rank)); color: Theme.starlight; font-size: 15px; font-weight: 800; vertical-alignment: center; }
+            StateChip { a: a; }
+            Text { horizontal-stretch: 1; text: a.when; color: Theme.mist-dim; font-size: 12px; horizontal-alignment: right; vertical-alignment: center; }
+        }
+        Text {
+            text: a.state == "open" ? @tr("Deine Bewerbung ist da. Sobald entschieden ist, bekommst du eine Nachricht in SUBNET.")
+                : a.state == "accepted" ? (a.got == a.rank ? @tr("Willkommen im Team!") : @tr("Willkommen im Team, und zwar als {}!", Ranks.name(a.got)))
+                : @tr("Diesmal hat es nicht geklappt.");
+            color: Theme.mist; font-size: 13.5px; wrap: word-wrap;
+        }
+        if a.answer != "": Text { text: "„" + a.answer + "“"; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+        if a.state == "open": HorizontalLayout { alignment: start; Btn { text: @tr("Zurückziehen"); kind: "danger-ghost"; clicked => { Ui.apply-withdraw(); } } }
+    }
+}
+
+// Settings, "Ins Team": apply for a rank in the SUBNET team.
+export component ApplyPage inherits VerticalLayout {
+    property <bool> waiting: Ui.apply-mine.length > 0 && Ui.apply-mine[0].state == "open";
+    property <int> age: Ui.apply-age.is-float() ? Ui.apply-age.to-float() : 0;
+    property <bool> ready: age >= 16 && age <= 99 && Ui.apply-skills.character-count >= 20 && Ui.apply-why.character-count >= 40;
+    init => { Ui.apply-note = ""; Ui.apply-mine-refresh(); }
+    if !waiting: Section {
+        sid: "ap-form"; first: true; title: @tr("Komm ins SUBNET-Team");
+        hint: @tr("Such dir einen Rang aus und erzähl uns von dir. Deine Bewerbung sehen nur Admins.");
+        for pair in 2: HorizontalLayout {
+            spacing: 12px;
+            padding-bottom: 12px;
+            for side in 2: RankPick {
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                rank: Ranks.ids[pair * 2 + side];
+                on: Ui.apply-rank == self.rank;
+                pick => { Ui.apply-rank = self.rank; }
+            }
+        }
+        Rectangle { height: 10px; }
+        HorizontalLayout {
+            spacing: 28px;
+            alignment: start;
+            VerticalLayout {
+                spacing: 6px;
+                Text { text: @tr("Dein Alter"); color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                Input { width: 110px; height: 36px; placeholder: @tr("ab 16"); max: 2; text <=> Ui.apply-age; }
+            }
+            VerticalLayout {
+                spacing: 6px;
+                Text { text: @tr("Stunden pro Woche"); color: Theme.starlight; font-size: 14px; font-weight: 700; }
+                Segmented {
+                    options: [{ id: "1-3", label: "1–3" }, { id: "4-7", label: "4–7" }, { id: "8-14", label: "8–14" }, { id: "15+", label: "15+" }];
+                    value: Ui.apply-hours;
+                    picked(h) => { Ui.apply-hours = h; }
+                }
+            }
+        }
+        Rectangle { height: 20px; }
+        Answer { label: @tr("Was kannst du gut?"); hint: @tr("Zum Beispiel Erfahrung als Mod, Programmieren, Sprachen oder Geduld mit Leuten."); least: 20; text <=> Ui.apply-skills; }
+        Rectangle { height: 16px; }
+        Answer { label: @tr("Warum du?"); hint: @tr("Was willst du in SUBNET besser machen? Schreib ruhig, wie du sprichst."); least: 40; text <=> Ui.apply-why; }
+        Rectangle { height: 18px; }
+        HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+            Btn {
+                text: Ui.apply-busy ? @tr("Wird gesendet …") : @tr("Als {} bewerben", Ranks.name(Ui.apply-rank));
+                icon: Icons.send; enabled: ready && !Ui.apply-busy;
+                clicked => { Ui.apply-send(age); }
+            }
+            Text {
+                text: Ui.apply-note != "" ? Ui.apply-note : age > 0 && age < 16 && Ui.apply-age.character-count == 2 ? @tr("Fürs Team musst du mindestens 16 sein.") : "";
+                color: Theme.danger; font-size: 13px; vertical-alignment: center;
+            }
+        }
+    }
+    if Ui.apply-mine.length > 0: Section {
+        sid: "ap-mine"; first: waiting; title: waiting ? @tr("Deine Bewerbung läuft") : @tr("Deine Bewerbungen");
+        for a in Ui.apply-mine: VerticalLayout { padding-bottom: 10px; MineRow { a: a; } }
+        if waiting && Ui.apply-note != "": Text { text: Ui.apply-note; color: Theme.danger; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+component Said inherits VerticalLayout {
+    in property <string> label;
+    in property <string> text;
+    spacing: 3px;
+    Text { text: label; color: Theme.mist-dim; font-size: 12px; font-weight: 700; }
+    Text { text: root.text; color: Theme.starlight; font-size: 13.5px; wrap: word-wrap; }
+}
+
+// One application as the admins read it, with the rank they give in the end.
+component ApplyRow inherits Rectangle {
+    in property <ApplyItem> a;
+    property <string> give: a.rank;
+    property <string> answer;
+    property <bool> open: a.state == "open";
+    height: col.preferred-height;
+    border-radius: 16px;
+    background: open ? @linear-gradient(120deg, Ranks.tone(a.rank).with-alpha(0.15) 0%, Theme.raised 60%) : @linear-gradient(120deg, Theme.raised 0%, Theme.raised 100%);
+    border-width: 1px;
+    border-color: open ? Ranks.tone(a.rank).with-alpha(0.45) : Theme.line;
+    opacity: open ? 1 : 0.7;
+    col := VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 12px;
+            BadgeIcon { size: 40px; id: a.rank; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Text { text: a.name + "  @" + a.user; color: Theme.starlight; font-size: 15px; font-weight: 800; overflow: elide; }
+                Text {
+                    text: @tr("will {} werden  ·  {} Jahre  ·  {} Std. pro Woche  ·  Konto seit {}", Ranks.name(a.rank), a.age, a.hours, a.since);
+                    color: Theme.mist; font-size: 12.5px; overflow: elide;
+                }
+            }
+            VerticalLayout { alignment: center; HorizontalLayout { spacing: 8px;
+                if a.standing < 5: Chip { text: @tr("Verwarnt"); tone: Theme.danger; }
+                StateChip { a: a; }
+                Text { text: a.when; color: Theme.mist-dim; font-size: 12px; vertical-alignment: center; }
+            } }
+        }
+        Said { label: @tr("Was kannst du gut?"); text: a.skills; }
+        Said { label: @tr("Warum du?"); text: a.why; }
+        if open: Rectangle { height: 1px; background: Theme.line; }
+        if open: HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text { text: @tr("Rang"); color: Theme.mist; font-size: 13px; vertical-alignment: center; width: 60px; }
+            for r in Ranks.ids: Rectangle {
+                property <bool> on: give == r;
+                width: rl.preferred-width + 50px;
+                height: 36px;
+                border-radius: 10px;
+                background: on ? Ranks.tone(r).with-alpha(0.24) : rt.has-hover ? Theme.hover : Theme.rail;
+                border-width: 1px;
+                border-color: on ? Ranks.tone(r) : Theme.line;
+                BadgeIcon { x: 11px; y: 8px; id: r; size: 20px; }
+                rl := Text { x: 37px; width: self.preferred-width; height: parent.height; text: Ranks.name(r); color: Theme.starlight; font-size: 13.5px; font-weight: 700; vertical-alignment: center; }
+                rt := TouchArea { mouse-cursor: pointer; clicked => { give = r; } }
+            }
+            if give != a.rank: Text { text: @tr("anders als gewünscht"); color: #ffc24d; font-size: 12.5px; vertical-alignment: center; }
+        }
+        if open: HorizontalLayout {
+            spacing: 8px;
+            Input { horizontal-stretch: 1; height: 38px; placeholder: @tr("Antwort an die Person (freiwillig)"); max: 300; text <=> answer; }
+            Btn { horizontal-stretch: 0; max-width: self.preferred-width; text: @tr("Als {} annehmen", Ranks.name(give)); icon: Icons.check; enabled: !Ui.apply-busy; clicked => { Ui.apply-decide(a.id, true, give, answer); } }
+            Btn { horizontal-stretch: 0; max-width: self.preferred-width; text: @tr("Ablehnen"); kind: "danger-ghost"; enabled: !Ui.apply-busy; clicked => { Ui.apply-decide(a.id, false, "", answer); } }
+        }
+        if !open: Text {
+            text: (a.state == "accepted" ? @tr("Angenommen als {} von @{}", Ranks.name(a.got), a.by) : @tr("Abgelehnt von @{}", a.by)) + (a.answer != "" ? "  ·  „" + a.answer + "“" : "");
+            color: Theme.mist; font-size: 12.5px; wrap: word-wrap;
+        }
+    }
+}
+
+export component ApplySection inherits Section {
+    title: @tr("Bewerbungen");
+    hint: @tr("Wer ins Team will. Du kannst annehmen, ablehnen oder einen anderen Rang geben. Der Rang gilt sofort, und die Person bekommt eine Nachricht.");
+    init => { Ui.apply-refresh(); }
+    HorizontalLayout { alignment: start; Btn { text: @tr("Aktualisieren"); kind: "ghost"; clicked => { Ui.apply-refresh(); } } }
+    Rectangle { height: 10px; }
+    if Ui.apply-list.length == 0: Text { text: @tr("Gerade keine Bewerbungen."); color: Theme.mist; font-size: 13.5px; }
+    for a in Ui.apply-list: VerticalLayout { padding-bottom: 10px; ApplyRow { a: a; } }
+}
