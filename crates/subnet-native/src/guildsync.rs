@@ -272,7 +272,7 @@ pub fn poll(ui: &AppWindow) {
                                         if s.messages.iter().any(|m| m.id == e.id) {
                                             continue;
                                         }
-                                        let text: String = if plain.is_empty() { tr("Diese Nachricht ist verschlüsselt. Sie wird lesbar, sobald ein Mitglied dir den Schlüssel gibt.").into() } else { v["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect() };
+                                        let text: String = if plain.is_empty() { tr("Diese Nachricht kommt gleich. Sie erscheint, sobald ein anderes Mitglied online ist.").into() } else { v["t"].as_str().unwrap_or_default().chars().take(userdata::MESSAGE_MAX).collect() };
                                         if text.trim().is_empty() {
                                             continue;
                                         }

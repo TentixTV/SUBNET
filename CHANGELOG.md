@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-58-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-10-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-59-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-11-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| **GROSS** | [**v0.4.060**](docs/changelog/v0.4.060.md) | 30.12.2026 | Chatten mit Stil, Profile zum Anklicken |
 | **GROSS** | [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | klein | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
 | klein | [**v0.4.053**](docs/changelog/v0.4.053.md) | 29.12.2026 | Neues Fiber-Logo, deine Account-Nummer |
@@ -179,6 +180,42 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.060](docs/changelog/v0.4.060.md)
+
+### Testfreund
+- **@test** kannst du jetzt **anrufen**, oder du schreibst ihm "ruf an", dann ruft er dich an. Im Anruf spricht er die ganze Zeit, so siehst du in Ruhe, wie das grüne Leuchten aussieht.
+- Du kannst ihm ein **eigenes Profilbild** geben.
+
+### Chat
+- Fährst du über eine Nachricht, **leuchtet die ganze Zeile** auf.
+- Neue **Leiste an der Nachricht**: deine zwei liebsten und deine letzten Emojis zum Reagieren, daneben der Pfeil zum **Antworten**, der Pfeil zum **Weiterleiten** und die drei Punkte.
+- **Antworten** hat jetzt ein eigenes, klares Zeichen und geht auch auf Servern.
+- Beim **Weiterleiten** suchst du dir den Freund in einer kleinen Liste aus.
+- Auch deine **eigenen Emojis** gehen als Reaktion.
+- Tippst du auf ein Profilbild, kommt erst die Karte. Tippst du dort auf das Bild, öffnet sich das ganze Profil.
+
+### Profil
+- Ein Klick auf deinen **Anzeigenamen** öffnet den Stil deines Namens, ein Klick auf deinen **Benutzernamen** die Profil-Einstellungen.
+- Fährst du über die Karte, erscheint neben dem Namen ein Zeichen zum **Kopieren**.
+- Pronomen und Punkt sind weiß, und ein Hinweis sagt, was dort steht.
+- **Status-Emoji** auch in den Profil-Einstellungen, mit deinen eigenen Emojis. Alle sehen es an deiner Sprechblase.
+- Der Hinweis am Status-Punkt liegt nicht mehr hinter der Sprechblase.
+- Ein Klick auf einen **Song** öffnet ihn in Spotify.
+- Der **Verlauf** zeigt deine letzten 10 Einträge und zählt Gleiches zusammen. Musik und Spiele schaltest du einzeln ab.
+
+### Konto
+- Die **Account-Nummer** steht unter Mein Konto, und das Team sieht sie in der Verwaltung an jedem Konto.
+- Deine **Chats sind auf jedem PC sofort da**, ganz ohne Passwortfrage. Dafür liegt der Schlüssel zu dieser Kopie jetzt bei deinem Konto auf dem SUBNET-Server. Was das bedeutet, steht offen in der Datenschutzerklärung.
+
+### Aussehen
+- Die **Einstellungen** stehen in der Mitte statt am rechten Rand.
+- **Fiber Classic** ist überall silbern, und unter Abonnements siehst du jede Stufe deines Abzeichens.
+- Das **Shards-Fenster** hat einen neuen Hintergrund und überall die passenden Kristalle.
+- Die **Fiber-Startseite** ist einladender, das F ist weiß, und nichts ruckelt mehr.
+- **Teampartner finden** ist neu gestaltet: mit Pippa, Spielbildern und klaren Wegen.
+- Karten im **Geschenkinventar** bleiben beim Drüberfahren ruhig.
+- Der Ring um deine Server im **Dock** bewegt sich mit dem Bild mit.
 
 ## [v0.4.055](docs/changelog/v0.4.055.md)
 

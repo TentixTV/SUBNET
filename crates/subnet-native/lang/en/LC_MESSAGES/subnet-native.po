@@ -5909,3 +5909,63 @@ msgstr "Plain"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Just the colour, like before."
+
+msgid " J."
+msgstr " yr"
+
+msgid "Mehr"
+msgstr "More"
+
+msgid "Auf all deinen PCs"
+msgstr "On all your PCs"
+
+msgid "Weiterleiten an"
+msgstr "Forward to"
+
+msgid "Freund suchen"
+msgstr "Find a friend"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "No direct messages yet."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "You're in. Voice goes through the SUBNET servers once the network update is here. Until then you can try your microphone, noise filter and soundboard here."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "from €2.99 a month, stop any time"
+
+msgid "Noch keine Quest"
+msgstr "No quest yet"
+
+msgid "Zum Quest-Feed"
+msgstr "To the quest feed"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Nobody to thank yet"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "On this PC, and your chats also with your account on the SUBNET server. Sign in on another PC and they are all there right away."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Your chats come along to every PC."
+
+msgid "Quests"
+msgstr "Quests"
+
+msgid "In Spotify öffnen"
+msgstr "Open in Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Your last 10 games and songs. Repeats are added up, and music never pushes out your games."
+
+msgid "Spiele im Verlauf"
+msgstr "Games in the history"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Off means games are not remembered and shown nowhere."
+
+msgid "Musik im Verlauf"
+msgstr "Music in the history"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Off means songs are not remembered and shown nowhere."

@@ -277,7 +277,7 @@ export struct AccItem { id: string, name: string, username: string, initials: st
 export struct MateReq { id: string, name: string, username: string, note: string, initials: string, accent: color }
 // A quest for exactly one teammate. step: 0 open, 1 matched, 2 in session, 3 marked done, 4 paid out, -1 stopped, -2 being checked
 export struct MateQuest {
-    id: string, game: string, title: string, body: string, mode: string, mode-label: string, tags: [string], slot: string,
+    id: string, game: string, tile: GameItem, title: string, body: string, mode: string, mode-label: string, tags: [string], slot: string,
     cur: string, amount: int, state: string, step: int, ago: string,
     owner: string, owner-id: string, owner-initials: string, owner-accent: color,
     partner: string, partner-id: string, partner-initials: string, partner-accent: color,

@@ -64,7 +64,7 @@ component PlanPick inherits Rectangle {
     callback picked();
     min-height: 330px;
     border-radius: 16px;
-    background: classic ? Theme.raised : @linear-gradient(150deg, a.with-alpha(0.55) 0%, b.with-alpha(0.25) 55%, Theme.raised 100%);
+    background: classic ? @linear-gradient(150deg, #4a5268 0%, #2b3142 55%, Theme.raised 100%) : @linear-gradient(150deg, a.with-alpha(0.55) 0%, b.with-alpha(0.25) 55%, Theme.raised 100%);
     border-width: t.has-hover ? 2px : 1px;
     border-color: t.has-hover ? a : Theme.line-strong;
     drop-shadow-blur: t.has-hover ? 26px : 0px;
@@ -125,8 +125,8 @@ export component GiftArt inherits Rectangle {
     property <length> art: min(root.height * 0.94, 216px);
     border-radius: 18px;
     clip: true;
-    background: classic ? @linear-gradient(120deg, #0e1c44 0%, #1d4a9c 60%, #2f86d6 115%) : @linear-gradient(120deg, #1c1046 0%, #4a249e 60%, #a23fc4 115%);
-    FiberLines { a: classic ? #8fe9ff : #ff8fd8; b: classic ? #5f9bff : #9aa8ff; }
+    background: classic ? @linear-gradient(120deg, #1c2130 0%, #46506a 60%, #97a5c4 115%) : @linear-gradient(120deg, #1c1046 0%, #4a249e 60%, #a23fc4 115%);
+    FiberLines { a: classic ? #ffffff : #ff8fd8; b: classic ? #c9d2e3 : #9aa8ff; }
     // the light Pippa stands in
     Rectangle {
         x: parent.width - art * 1.32; y: parent.height - art * 1.1; width: art * 1.5; height: self.width; border-radius: self.width / 2;
@@ -143,12 +143,12 @@ export component GiftArt inherits Rectangle {
         VerticalLayout {
             alignment: center;
             Text { text: "Fiber"; color: white; font-family: Theme.display; font-size: root.classic ? 20px : 28px; font-weight: 800; font-italic: true; }
-            if root.classic: Text { text: "Classic"; color: #bfe6ff; font-size: 12.5px; font-weight: 700; }
+            if root.classic: Text { text: "Classic"; color: #dfe6ff; font-size: 12.5px; font-weight: 700; }
         }
     }
     if mood == "": PippaGift {
         x: parent.width - art - 10px; y: parent.height - art - 2px; size: art;
-        paper-a: classic ? #a6e2ff : #ff8fc4; paper-b: classic ? #3f8fe0 : #e0418f; ribbon: classic ? #ffffff : #ffd98a;
+        paper-a: classic ? #eef1f8 : #ff8fc4; paper-b: classic ? #97a5c4 : #e0418f; ribbon: classic ? #5b6fa8 : #ffd98a;
     }
     if mood != "": Pippa { x: parent.width - art - 10px; y: parent.height - art - 2px; size: art; mood: root.mood; }
     GiftEffect { kind: effect; }
@@ -221,7 +221,7 @@ export component GiftDialog inherits Rectangle {
                 picked => { Ui.gift-plan = "fiber"; Ui.gift-months = 12; Ui.gift-error = ""; Ui.gift-step = 2; }
             }
             PlanPick {
-                name: "Fiber Classic"; month: @tr("2,99 €"); year: @tr("29,90 €"); classic: true; a: #2f6fd6; b: #59e1d4;
+                name: "Fiber Classic"; month: @tr("2,99 €"); year: @tr("29,90 €"); classic: true; a: #c9d2e3; b: #8fa2d6;
                 picked => { Ui.gift-plan = "fiber-classic"; Ui.gift-months = 12; Ui.gift-error = ""; Ui.gift-step = 2; }
             }
         }

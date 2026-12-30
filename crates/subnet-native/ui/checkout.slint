@@ -51,7 +51,7 @@ export component CheckoutDialog inherits Rectangle {
             height: 84px;
             border-radius: 16px;
             clip: true;
-            background: classic ? @linear-gradient(120deg, #1d2a4a 0%, #2c3f73 60%, #5b6fa8 120%) : @linear-gradient(120deg, #2a1660 0%, #6a3dff 60%, #ff5fa2 120%);
+            background: classic ? @linear-gradient(120deg, #262c3d 0%, #59627a 60%, #a9b5d0 120%) : @linear-gradient(120deg, #2a1660 0%, #6a3dff 60%, #ff5fa2 120%);
             FiberMark { x: 20px; y: 22px; size: 40px; classic: classic; live: true; }
             Text { x: 76px; y: 18px; text: classic ? "FIBER CLASSIC" : life ? "FIBER LIFETIME" : "FIBER"; color: white; font-family: Theme.display; font-size: 22px; font-weight: 800; font-italic: true; }
             Text { x: 76px; y: 48px; text: life ? @tr("Einmal zahlen, für immer Fiber. Mit eigenem Abzeichen.") : @tr("Das erste Abzeichen bekommst du sofort."); color: #ffffffcc; font-size: 13px; }
@@ -108,7 +108,7 @@ export component CheckoutDialog inherits Rectangle {
             spacing: 10px;
             alignment: end;
             Btn { kind: "ghost"; text: @tr("Abbrechen"); clicked => { Ui.checkout-open = false; Ui.checkout-error = ""; } }
-            Btn { kind: classic ? "primary" : "fiber"; text: @tr("Jetzt kaufen, ") + total; clicked => { Ui.checkout-pay(); } }
+            Btn { kind: classic ? "silver" : "fiber"; text: @tr("Jetzt kaufen, ") + total; clicked => { Ui.checkout-pay(); } }
         }
     }
 }

@@ -168,7 +168,6 @@ fn next(w: slint::Weak<AppWindow>, queue: Rc<RefCell<VecDeque<String>>>, delay: 
                 ui.global::<crate::Ui>().invoke_dev_action(arg.into());
                 wait = 600;
             }
-            "hist" => ui.global::<crate::Ui>().set_hist_ask(true),
             "paste" => {
                 PASTE.set(std::fs::read(arg).ok());
                 ui.global::<crate::Ui>().invoke_paste_pic();

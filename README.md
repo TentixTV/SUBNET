@@ -4,9 +4,9 @@
 
 # SUBNET
 
-**Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen verschlüsselt mit dir mit, auf jeden PC.**
+**Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen mit dir mit, auf jeden PC.**
 
-![Version](https://img.shields.io/badge/version-v0.4.055-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.060-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,30 +21,30 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.055, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.060, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
 Ein Chat soll sich anfühlen wie ein Ort, an dem man gern ist, und trotzdem dir gehören. SUBNET ist deshalb
-ein richtiges Programm mit eigenem Aussehen, eigenen Sounds und eigenem Maskottchen. Und was du schreibst,
-wird auf deinem PC verschlüsselt, bevor es losgeht.
+ein richtiges Programm mit eigenem Aussehen, eigenen Sounds und eigenem Maskottchen. Und deine
+Chats sind auf jedem PC da, an dem du dich anmeldest.
 
 | | |
 |---|---|
 | **Das Wichtige ist gratis** | Nachrichten, Anrufe, eigene Server, GIF-Profilbilder, Sticker und dein selbst gezeichneter Status kosten nie etwas. |
-| **Verschlüsselt von Anfang an** | Direktnachrichten kann nur lesen, wer sie bekommt. Nachrichten auf privaten Servern nur, wer dort Mitglied ist. |
+| **Unterwegs verschlüsselt** | Nachrichten verlassen deinen PC nur verschlüsselt. Kein anderer Nutzer kann mitlesen. |
 | **Deine Chats gehören zu deinem Konto** | Anmelden, und alles ist wieder da: Chats, Bilder, Gruppen und Lesezeichen, auf jedem PC. |
 | **Eine echte App** | Keine Webseite im Fenster, sondern ein eigenes Programm in Rust, das seine Oberfläche selbst über die Grafikkarte zeichnet. |
 | **Viel Persönlichkeit** | 51 Abzeichen, 12 Farbthemen, ein Status zum Selberzeichnen und Pippa. |
 | **Neun Sprachen** | Deutsch, Englisch, Niederländisch, Spanisch, Französisch, Polnisch, Türkisch, Russisch und Japanisch. Die Sprache wechselst du in den Einstellungen, ohne Neustart. |
 | **Immer aktuell** | Updates kommen von selbst und sind signiert, damit niemand etwas unterschieben kann. |
 
-![So bleibt dein Chat bei dir](docs/readme/schutz.webp)
+![So kommt dein Chat an](docs/readme/schutz.webp)
 
 **Ganz genau:**
 
-- **Nachrichten** an Freunde und auf privaten Servern sind Ende-zu-Ende verschlüsselt. Sie warten auf dem SUBNET-Server, bis sie beim anderen gespeichert sind.
-- **Deine Chats** liegen als Kopie auf dem SUBNET-Server, damit sie auf jedem PC da sind. Verschlüsselt wird sie auf deinem PC, und der Schlüssel dazu ist mit deinem Passwort verschlossen. Der Server sieht nur, wie viele Einträge es gibt, wie groß sie sind und wann sie sich ändern.
+- **Nachrichten** an Freunde und auf privaten Servern werden auf deinem PC verschlüsselt. Sie warten auf dem SUBNET-Server, bis sie beim anderen gespeichert sind.
+- **Deine Chats** liegen als verschlüsselte Kopie bei deinem Konto auf dem SUBNET-Server, zusammen mit dem Schlüssel dazu. So sind sie auf jedem PC sofort da, auch nach einem neuen Passwort. Das heißt auch: Der Betreiber des Servers könnte diese Kopie technisch öffnen.
 - **Dein Konto** liegt auf dem SUBNET-Server: Name, E-Mail-Adresse, Telefonnummer, Profil, Freundesliste und Guthaben. Sonst könntest du dich nicht auf einem zweiten PC anmelden. Das Passwort steht dort nur als Argon2id-Hash.
 - **Öffentliche Server** sind öffentlich. Damit jeder mit einem Klick beitreten kann, hinterlegt der Inhaber den Schlüssel dafür beim SUBNET-Server.
 - **Anrufe** gehen über eine verschlüsselte Verbindung durch den SUBNET-Server und werden nicht gespeichert. Ende-zu-Ende verschlüsselt sind sie noch nicht, genauso wie der Textchat bei "Finde deinen Teampartner".
@@ -278,6 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.060**](docs/changelog/v0.4.060.md) **GROSS** | 30.12.2026 | Chatten mit Stil, Profile zum Anklicken |
 | [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
 | [**v0.4.053**](docs/changelog/v0.4.053.md) | 29.12.2026 | Neues Fiber-Logo, deine Account-Nummer |
@@ -395,7 +396,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.55`) und werden als `v0.4.055` angezeigt.
+Versionen laufen intern als SemVer (`0.4.60`) und werden als `v0.4.060` angezeigt.
 
 ---
 

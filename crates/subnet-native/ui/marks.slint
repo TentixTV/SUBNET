@@ -70,6 +70,7 @@ export component ShardMark inherits Rectangle {
     in property <length> size: 18px;
     in property <color> tint: white;
     in property <bool> still;
+    property <image> pic: size <= 48px ? Ui.crisp(@image-url("marks/shards.png"), Math.round(size / 1phx)) : @image-url("marks/shards.png");
     property <float> t: still ? 0 : Math.mod(animation-tick() / 1ms, 4200) / 4200;
     property <float> glint: t < 0.14 ? Math.sin(t / 0.14 * 180deg) : 0;
     width: size;
@@ -78,7 +79,7 @@ export component ShardMark inherits Rectangle {
     Image {
         width: parent.width;
         height: parent.height;
-        source: @image-url("marks/shards.png");
+        source: pic;
         colorize: tint.mix(#a78bfa, 0.45);
         opacity: still ? 0 : 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(t * 360deg)) + 0.35 * glint;
         transform-scale: 1.22;
@@ -86,7 +87,7 @@ export component ShardMark inherits Rectangle {
     Image {
         width: parent.width;
         height: parent.height;
-        source: @image-url("marks/shards.png");
+        source: pic;
         colorize: tint;
         transform-scale: 1 + 0.05 * glint;
     }
@@ -94,7 +95,7 @@ export component ShardMark inherits Rectangle {
     Image {
         width: parent.width;
         height: parent.height;
-        source: @image-url("marks/shards.png");
+        source: pic;
         colorize: white;
         opacity: 0.9 * glint;
         transform-scale: 1 + 0.05 * glint;

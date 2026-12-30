@@ -5909,3 +5909,63 @@ msgstr "Sobre"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Juste la couleur, comme avant."
+
+msgid " J."
+msgstr " an(s)"
+
+msgid "Mehr"
+msgstr "Plus"
+
+msgid "Auf all deinen PCs"
+msgstr "Sur tous tes PC"
+
+msgid "Weiterleiten an"
+msgstr "Transférer à"
+
+msgid "Freund suchen"
+msgstr "Chercher un ami"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Pas encore de messages privés."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Tu y es. La voix passera par les serveurs SUBNET dès la mise à jour réseau. D'ici là, tu peux essayer ici ton micro, le filtre de bruit et la table de sons."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "dès 2,99 € par mois, arrête quand tu veux"
+
+msgid "Noch keine Quest"
+msgstr "Pas encore de quête"
+
+msgid "Zum Quest-Feed"
+msgstr "Voir les quêtes"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Encore personne à remercier"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "Sur ce PC, et tes discussions aussi avec ton compte sur le serveur SUBNET. Connecte-toi sur un autre PC et elles sont toutes là aussitôt."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Tes discussions te suivent sur chaque PC."
+
+msgid "Quests"
+msgstr "Quêtes"
+
+msgid "In Spotify öffnen"
+msgstr "Ouvrir dans Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Tes 10 derniers jeux et titres. Les doublons sont additionnés, et la musique ne chasse pas tes jeux."
+
+msgid "Spiele im Verlauf"
+msgstr "Jeux dans l'historique"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Désactivé : les jeux ne sont pas retenus et n'apparaissent nulle part."
+
+msgid "Musik im Verlauf"
+msgstr "Musique dans l'historique"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Désactivé : les titres ne sont pas retenus et n'apparaissent nulle part."

@@ -1,6 +1,18 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Ui } from "state.slint";
+import { Tip } from "widgets.slint";
+
+// The pronouns next to a username; resting on them says what they are.
+export component Pronouns inherits Rectangle {
+    in property <string> text;
+    in property <length> font: 14px;
+    width: t.preferred-width;
+    height: t.preferred-height;
+    t := Text { text: root.text; color: Theme.starlight; font-size: root.font; vertical-alignment: center; }
+    ta := TouchArea { }
+    if ta.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: @tr("Pronomen"); }
+}
 
 // A username. Resting on it for two seconds shows the SUBNET-ID underneath,
 // one click copies it; moving away hides it again.
@@ -9,13 +21,19 @@ export component Handle inherits Rectangle {
     in property <string> id;
     in property <color> tint: Theme.starlight;
     in property <length> font: 14px;
+    // leads somewhere: a line under it on hover
+    in property <bool> link;
+    callback clicked();
     property <bool> shown;
     property <float> pop: shown ? 1 : 0;
     animate pop { duration: Theme.calm ? 0ms : 200ms; easing: cubic-bezier(0.34, 1.4, 0.64, 1); }
     width: t.preferred-width;
     height: t.preferred-height;
     t := Text { text: root.text; color: ta.has-hover ? Theme.starlight : root.tint; font-size: root.font; vertical-alignment: center; }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.starlight; opacity: link && ta.has-hover ? 1 : 0; animate opacity { duration: Theme.fast; } }
     ta := TouchArea {
+        mouse-cursor: link ? pointer : default;
+        clicked => { root.clicked(); }
         changed has-hover => {
             if self.has-hover { wait.running = id != ""; } else { wait.running = false; bye.running = true; }
         }

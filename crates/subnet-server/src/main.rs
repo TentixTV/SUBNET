@@ -1,5 +1,5 @@
 //! SUBNET server: accounts, sign-in, friends and the update folder.
-//! Messages stay end-to-end encrypted on the clients; the server only
+//! Direct messages travel sealed between the clients; the server only
 //! keeps what it needs to find people and connect them.
 
 mod apply;
@@ -203,6 +203,24 @@ WITH n AS MATERIALIZED (
     FROM (SELECT id, made_for OR username ~ '^probe[0-9]+$' AS made FROM accounts WHERE number = 0 ORDER BY created_at, id) o
 )
 UPDATE accounts a SET number = n.number FROM n WHERE a.id = n.id AND a.number = 0;
+"#;
+
+/// Once: the first two accounts get the first two numbers, whoever had them takes theirs.
+const FIRST_NUMBERS: &str = r#"
+DO $$
+DECLARE r RECORD; a RECORD;
+BEGIN
+    IF to_regclass('first_numbers') IS NOT NULL THEN RETURN; END IF;
+    CREATE TABLE first_numbers (at TIMESTAMPTZ NOT NULL DEFAULT now());
+    FOR r IN SELECT * FROM (VALUES ('t3x', 1::BIGINT), ('hellokitty', 2::BIGINT)) v(name, n) LOOP
+        SELECT id, number INTO a FROM accounts WHERE username = r.name;
+        IF FOUND AND a.number <> r.n THEN
+            PERFORM setval('account_number', GREATEST((SELECT last_value FROM account_number), 2));
+            UPDATE accounts SET number = CASE WHEN a.number > 0 THEN a.number ELSE nextval('account_number') END WHERE number = r.n;
+            UPDATE accounts SET number = r.n WHERE id = a.id;
+        END IF;
+    END LOOP;
+END $$;
 "#;
 
 /// Open calls: everyone in a room hears what the others send.
@@ -1424,6 +1442,7 @@ async fn main() {
     let db = PgPoolOptions::new().max_connections(10).connect(&url).await.expect("Datenbank nicht erreichbar");
     sqlx::raw_sql(SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(NUMBERS).execute(&db).await.expect("Die Account-Nummern konnten nicht vergeben werden");
+    sqlx::raw_sql(FIRST_NUMBERS).execute(&db).await.expect("Die ersten Account-Nummern konnten nicht vergeben werden");
     sqlx::raw_sql(apply::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(oauth::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
     sqlx::raw_sql(codes::SCHEMA).execute(&db).await.expect("Tabellen konnten nicht angelegt werden");
@@ -1472,6 +1491,7 @@ async fn main() {
         .route("/v1/network", get(guilds::network))
         .route("/v1/me/history", get(history::pull).post(history::push))
         .route("/v1/me/history/keys", get(history::keys).post(history::put_key))
+        .route("/v1/me/history/keys/open", post(history::share_key))
         .route("/v1/admin/guilds", get(guilds::admin_list))
         .route("/v1/admin/guilds/{id}", post(guilds::admin_act))
         .route("/v1/admin/guilds/{id}/reject", post(guilds::admin_reject))

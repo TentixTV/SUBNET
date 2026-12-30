@@ -5909,3 +5909,63 @@ msgstr "Простой"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Только цвет, как раньше."
+
+msgid " J."
+msgstr " г."
+
+msgid "Mehr"
+msgstr "Ещё"
+
+msgid "Auf all deinen PCs"
+msgstr "На всех твоих ПК"
+
+msgid "Weiterleiten an"
+msgstr "Переслать"
+
+msgid "Freund suchen"
+msgstr "Найти друга"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Личных сообщений пока нет."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Ты внутри. Голос пойдёт через серверы SUBNET, когда выйдет сетевое обновление. А пока здесь можно проверить микрофон, шумоподавление и звуковую панель."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "от 2,99 € в месяц, закончить можно в любой момент"
+
+msgid "Noch keine Quest"
+msgstr "Квестов пока нет"
+
+msgid "Zum Quest-Feed"
+msgstr "К квестам"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Пока некого благодарить"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "На этом ПК, а чаты ещё и в твоём аккаунте на сервере SUBNET. Войди на другом ПК, и они сразу будут там."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Твои чаты с тобой на любом ПК."
+
+msgid "Quests"
+msgstr "Квесты"
+
+msgid "In Spotify öffnen"
+msgstr "Открыть в Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Последние 10 игр и песен. Повторы складываются, а музыка не вытесняет игры."
+
+msgid "Spiele im Verlauf"
+msgstr "Игры в истории"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Выключено: игры не запоминаются и нигде не видны."
+
+msgid "Musik im Verlauf"
+msgstr "Музыка в истории"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Выключено: песни не запоминаются и нигде не видны."

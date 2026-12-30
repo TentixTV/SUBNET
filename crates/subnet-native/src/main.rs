@@ -201,7 +201,6 @@ fn sign_in(ui: &AppWindow, app: &mut App, acc: Account, remember: bool) {
 
 /// Changes to another account on this PC without typing anything again.
 fn switch_to(ui: &AppWindow, app: &mut App, acc: Account) {
-    ui.global::<Ui>().set_hist_ask(false);
     if let Some(me) = &app.me {
         history::start(ui, &app.dir, &me.id);
         live::leave(&app.dir, &me.id);
@@ -496,8 +495,23 @@ fn show_in_folder(path: &std::path::Path) {
     }
 }
 
+/// Where a song opens: Spotify itself when it is on this PC, otherwise its web page.
+fn song_link(name: &str, artist: &str, app: bool) -> String {
+    let words: String = format!("{name} {artist}").trim().bytes().take(300).map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+    if app { format!("spotify:search:{words}") } else { format!("https://open.spotify.com/search/{words}") }
+}
+
+fn open_song(name: &str, artist: &str) {
+    if name.is_empty() {
+        return;
+    }
+    let at = |var: &str, rest: &str| std::env::var_os(var).is_some_and(|d| PathBuf::from(d).join(rest).exists());
+    let app = at("APPDATA", "Spotify/Spotify.exe") || at("LOCALAPPDATA", "Microsoft/WindowsApps/Spotify.exe");
+    open_url(&song_link(name, artist, app));
+}
+
 pub fn open_url(url: &str) {
-    if url.starts_with("http://") || url.starts_with("https://") {
+    if url.starts_with("http://") || url.starts_with("https://") || url.starts_with("spotify:search:") {
         // a Mac has no rundll32: there the links did nothing
         #[cfg(windows)]
         let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
@@ -757,6 +771,9 @@ fn fill_settings(g: &Ui, s: &userdata::Settings) {
     g.set_s_show_games(s.show_games);
     g.set_s_keep_activity(s.keep_activity);
     g.set_s_show_history(s.show_history);
+    g.set_s_history_music(s.history_music);
+    g.set_s_history_games(s.history_games);
+    g.set_quick_reacts(model(quick_reacts(&s.react_log).into_iter().map(SharedString::from).collect()));
     g.set_s_show_music(s.show_music);
     g.set_s_tray(s.minimize_to_tray);
     g.set_s_autostart(s.start_with_windows);
@@ -1654,7 +1671,7 @@ fn fill_friends(ui: &AppWindow, app: &mut App, me: &Account, data: &UserData) {
     g.set_act_song(a.as_ref().map(friends::act_song).unwrap_or_default());
     g.set_listening(a.as_ref().is_some_and(|a| a.kind == "music"));
     g.set_act_more(a.as_ref().map(|a| a.also.len() as i32).unwrap_or(0));
-    g.set_my_history(model(history_items(&data.activity_log)));
+    g.set_my_history(model(history_items(&data.activity_log, &data.settings)));
     g.set_act_album(a.as_ref().map(|a| a.album.clone()).unwrap_or_default().into());
     g.set_np_shuffle(a.as_ref().is_some_and(|a| a.shuffle));
     g.set_np_repeat(a.as_ref().map(|a| a.repeat as i32).unwrap_or(0));
@@ -2838,6 +2855,20 @@ fn begin_call(ui: &AppWindow, app: &mut App) {
     let g = ui.global::<Ui>();
     let info = CALL_INFO.with(|c| c.borrow().clone());
     let (Some(me), Some(d)) = (app.me.clone(), app.data()) else { return };
+    if friends::is_test(&info.peer) {
+        // nobody is there: the window behaves like in a real call, call_tick plays their side
+        if let Some(p) = call_peer_item(app, &info.peer) {
+            g.set_call_peer(p);
+        }
+        g.set_call_video(false);
+        g.set_call_cam(false);
+        g.set_call_mic(!d.settings.mic_muted && !d.settings.deafened);
+        g.set_call_their_mic(true);
+        g.set_call_their_cam(false);
+        g.set_call_time("0:00".into());
+        g.set_call_state(if info.outgoing { "out".into() } else { "join".into() });
+        return;
+    }
     let Some(token) = net::token(&app.dir, &me.id) else { return };
     let cam = camera::list().iter().position(|c| *c == g.get_cam_device().as_str()).unwrap_or(0) as u32;
     if info.video {
@@ -2898,9 +2929,10 @@ fn quit() -> ! {
 /// Hangs up; `note` goes into the chat as a line both sides see.
 fn end_call(ui: &AppWindow, app: &mut App, note: Option<String>) {
     let g = ui.global::<Ui>();
-    let was = CALL.with(|c| c.borrow_mut().take()).is_some();
-    g.set_stream_on(false);
     let info = CALL_INFO.with(|c| std::mem::take(&mut *c.borrow_mut()));
+    let was = CALL.with(|c| c.borrow_mut().take()).is_some() || (friends::is_test(&info.peer) && info.live_at.is_some());
+    g.set_stream_on(false);
+    g.set_call_their_talk(false);
     g.set_call_state("".into());
     g.set_call_has_their_img(false);
     g.set_call_has_my_img(false);
@@ -2940,12 +2972,20 @@ fn call_tick(ui: &AppWindow, app: &mut App) {
         end_call(ui, app, None);
         return;
     }
-    let Some((here, left, broken, their_mic, their_cam, their_lvl, my_lvl, their_seq, my_seq)) = CALL.with(|c| {
+    let test = friends::is_test(&info.peer);
+    let Some((here, left, broken, their_mic, their_cam, their_lvl, my_lvl, their_seq, my_seq)) = (if test && state != "in" {
+        // the test friend picks up after a moment and then talks the whole time
+        let here = !info.outgoing || waited > Duration::from_millis(3500);
+        if let Some(s) = app.data().map(|d| d.settings) {
+            g.set_call_mic(!s.mic_muted && !s.deafened);
+        }
+        Some((here, false, false, true, false, if here { 1.0 } else { 0.0 }, 0.0, 0, 0))
+    } else { CALL.with(|c| {
         c.borrow().as_ref().map(|c| {
             let s = &c.shared;
             (s.here.load(Relaxed), s.left.load(Relaxed), s.broken.load(Relaxed), s.their_mic.load(Relaxed), s.their_cam.load(Relaxed), call::level(&s.their_level), call::level(&s.my_level), s.their_seq.load(Relaxed), s.my_seq.load(Relaxed))
         })
-    }) else {
+    }) }) else {
         CALL_INFO.with(|c| *c.borrow_mut() = info);
         return;
     };
@@ -3391,12 +3431,47 @@ fn next_text(tiers: &[wallet::Tier], reached: usize, months: u32, start: &str) -
     crate::lang::say(format!("Nächste Stufe: {} in {}.", t.name, wallet::span(left)))
 }
 
-/// History lines, newest first.
-fn history_items(log: &[userdata::ActLog]) -> Vec<HistItem> {
-    log.iter()
-        .rev()
-        .take(30)
-        .map(|h| HistItem { kind: h.kind.clone().into(), name: h.name.clone().into(), detail: h.detail.clone().into(), when: stamp_label(h.start).into(), span: friends::span(h.end.saturating_sub(h.start)).into() })
+/// The emojis over a message: the two used most, then the latest others, then the usual ones.
+fn quick_reacts(log: &[String]) -> Vec<String> {
+    let mut by_use: Vec<(&String, usize)> = Vec::new();
+    for e in log.iter().rev() {
+        match by_use.iter_mut().find(|x| x.0 == e) {
+            Some(x) => x.1 += 1,
+            None => by_use.push((e, 1)),
+        }
+    }
+    // equal counts keep the newer one first
+    let recent: Vec<String> = by_use.iter().map(|x| x.0.clone()).collect();
+    by_use.sort_by_key(|x| std::cmp::Reverse(x.1));
+    let mut out: Vec<String> = by_use.into_iter().take(2).map(|x| x.0.clone()).collect();
+    for e in recent.into_iter().chain(["👍", "❤️", "😂", "🔥", "🎉"].map(String::from)) {
+        if out.len() < 5 && !out.contains(&e) {
+            out.push(e);
+        }
+    }
+    out
+}
+
+/// How many entries the history shows.
+const HISTORY: usize = 10;
+
+/// The last entries, newest first. The same game or song again only adds to its time, and a
+/// long evening of music does not push out what was played.
+fn history_items(log: &[userdata::ActLog], s: &userdata::Settings) -> Vec<HistItem> {
+    let mut list: Vec<(&userdata::ActLog, u64)> = Vec::new();
+    for h in log.iter().rev().filter(|h| if h.kind == "music" { s.history_music } else { s.history_games }) {
+        let secs = h.end.saturating_sub(h.start);
+        match list.iter_mut().find(|(o, _)| o.kind == h.kind && o.name == h.name && (h.kind != "music" || o.detail == h.detail)) {
+            Some(x) => x.1 += secs,
+            None => list.push((h, secs)),
+        }
+    }
+    let games = list.iter().filter(|x| x.0.kind != "music").count();
+    let mut songs = (HISTORY - games.min(HISTORY)).max(HISTORY / 2);
+    list.retain(|x| x.0.kind != "music" || { let keep = songs > 0; songs = songs.saturating_sub(1); keep });
+    list.into_iter()
+        .take(HISTORY)
+        .map(|(h, secs)| HistItem { kind: h.kind.clone().into(), name: h.name.clone().into(), detail: h.detail.clone().into(), when: stamp_label(h.start).into(), span: friends::span(secs).into() })
         .collect()
 }
 
@@ -4602,7 +4677,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_mac(cfg!(target_os = "macos"));
     WIN.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     ui.global::<Ui>().on_bio_parts(|t| model(bio_parts(&t, emote_now)));
-    ui.global::<Ui>().on_emote(|s| emote_now(&s).unwrap_or_default());
+    ui.global::<Ui>().on_emote(|s| emote_now(s.strip_prefix("gg:").unwrap_or(&s)).unwrap_or_default());
     all_signs();
     start_update_check(&ui, false);
     {
@@ -4657,14 +4732,6 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         chat_sync.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(5), move || {
             if let Some(ui) = w.upgrade() { history::tick(&ui); }
-        });
-        let w = ui.as_weak();
-        ui.global::<Ui>().on_hist_answer(move |pass| {
-            if let Some(ui) = w.upgrade() { history::answer(&ui, pass.to_string()); }
-        });
-        let w = ui.as_weak();
-        ui.global::<Ui>().on_hist_later(move || {
-            if let Some(ui) = w.upgrade() { history::later(&ui); }
         });
     }
     let mail_poll = slint::Timer::default();
@@ -4789,9 +4856,9 @@ fn main() -> Result<(), slint::PlatformError> {
             let dir = app_dir();
             std::thread::spawn(move || {
                 let r = net::login(&user, &pass, &code);
-                // the keys to the chats of this account; if it fails, SUBNET asks for the password later
+                // the keys to the chats of this account
                 if let Ok((acc, tok, _)) = &r {
-                    let _ = history::unlock(&dir, &acc.id, tok, &pass);
+                    let _ = history::unlock(&dir, &acc.id, tok, Some(&pass));
                 }
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
@@ -4824,7 +4891,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 let p = pass.clone();
                                 std::thread::spawn(move || {
                                     if let Ok((_, tok)) = net::register(&mv.id, &mv.username, &mv.display_name, &mv.email, "", &p, false) {
-                                        let _ = history::unlock(&dir, &mv.id, &tok, &p);
+                                        let _ = history::unlock(&dir, &mv.id, &tok, Some(&p));
                                         net::save_token(&dir, &mv.id, &tok);
                                     }
                                 });
@@ -4857,7 +4924,7 @@ fn main() -> Result<(), slint::PlatformError> {
             std::thread::spawn(move || {
                 let r = net::register(&id, &user, if name.is_empty() { &user } else { &name }, &email, &phone, &pass, true);
                 if let Ok((acc, tok)) = &r {
-                    let _ = history::unlock(&dir, &acc.id, tok, &pass);
+                    let _ = history::unlock(&dir, &acc.id, tok, Some(&pass));
                 }
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = w.upgrade() else { return };
@@ -4888,7 +4955,6 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     on!(ui, app, on_sign_out, |ui, app| {
-        ui.global::<Ui>().set_hist_ask(false);
         if let Some(me) = &app.me {
             history::start(&ui, &app.dir, &me.id);
             live::leave(&app.dir, &me.id);
@@ -5054,7 +5120,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 let g = ui.global::<Ui>();
                 g.set_dm_typing(true);
                 app.replies += 1;
-                let reply = friends::test_reply(&text, app.replies);
+                let rings = friends::wants_call(&text);
+                let reply = if rings { tr("Klar, ich rufe dich an!").to_string() } else { friends::test_reply(&text, app.replies) };
                 let wait = 900 + (reply.chars().count() as u64 * 25).min(1800);
                 let (w, a) = (ui.as_weak(), app_for_reply.clone());
                 slint::Timer::single_shot(std::time::Duration::from_millis(wait), move || {
@@ -5070,6 +5137,10 @@ fn main() -> Result<(), slint::PlatformError> {
                     }
                     refresh(&ui, &mut app);
                     bump_scroll(&ui);
+                    if rings {
+                        let call = serde_json::json!({ "k": "call", "id": call::new_room(), "v": false, "ts": subnet_core::account::now_secs() });
+                        call_event(&ui, &mut app, social::TEST_ID, &call);
+                    }
                 });
             } else {
                 // another account on this PC gets it in its own file too
@@ -5391,7 +5462,7 @@ fn main() -> Result<(), slint::PlatformError> {
             g.set_toast(tr("Anrufe gehen im Direktchat mit einer Person.").into());
             return;
         }
-        if !remote_peer(&app, &peer) {
+        if !friends::is_test(&peer) && !remote_peer(&app, &peer) {
             g.set_toast(tr("Mit diesem Kontakt geht kein Anruf.").into());
             return;
         }
@@ -5453,6 +5524,10 @@ fn main() -> Result<(), slint::PlatformError> {
     on!(ui, app, on_call_toggle_cam, |ui, app| {
         let g = ui.global::<Ui>();
         let on = !g.get_call_cam();
+        if on && friends::is_test(&g.get_call_peer().id) {
+            g.set_toast(tr("Im Testanruf bleibt die Kamera aus.").into());
+            return;
+        }
         if on {
             // the camera preview in the settings would hold the camera
             CAM.with(|c| *c.borrow_mut() = None);
@@ -5611,10 +5686,17 @@ fn main() -> Result<(), slint::PlatformError> {
         let server = app.server.clone();
         let peer = app.update(|d, me| {
             let list = if dm { Some(&mut d.dms) } else { d.servers.iter_mut().find(|s| s.id == server).map(|s| &mut s.messages) };
-            Ok(list.and_then(|l| l.iter_mut().find(|m| m.id == id.as_str())).map(|m| {
+            let done = list.and_then(|l| l.iter_mut().find(|m| m.id == id.as_str())).map(|m| {
                 userdata::toggle_reaction(m, &emoji, me);
-                m.channel_id.clone()
-            }))
+                (m.channel_id.clone(), m.reactions.iter().any(|r| r.emoji == emoji.as_str() && r.users.iter().any(|u| u == me)))
+            });
+            if done.as_ref().is_some_and(|x| x.1) {
+                let log = &mut d.settings.react_log;
+                log.push(emoji.to_string());
+                let n = log.len();
+                log.drain(..n.saturating_sub(40));
+            }
+            Ok(done.map(|x| x.0))
         });
         if let (true, Ok(Some(peer))) = (dm, peer.clone()) {
             send_event(&ui, &app, &peer, serde_json::json!({ "k": "react", "id": id.to_string(), "e": emoji.to_string() }));
@@ -5661,6 +5743,7 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_overlay("link-guard".into());
     });
     ui.global::<Ui>().on_open_url(|url| open_url(&url));
+    ui.global::<Ui>().on_open_song(|name, artist| open_song(&name, &artist));
     ui.global::<Ui>().on_copy(|text| {
         if let Ok(mut c) = arboard::Clipboard::new() {
             let _ = c.set_text(text.to_string());
@@ -6369,6 +6452,10 @@ fn main() -> Result<(), slint::PlatformError> {
         g.set_account_dialog("".into());
         reset_draft(&ui, &mut app);
     });
+    on!(ui, app, on_open_name_style, |ui, app| {
+        reset_draft(&ui, &mut app);
+        ui.global::<Ui>().set_ns_open(true);
+    });
     on!(ui, app, on_set_flag, |ui, app, key, v| {
         let _ = app.update(|d, _| {
             let s = &mut d.settings;
@@ -6390,6 +6477,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 "show_games" => s.show_games = v,
                 "keep_activity" => s.keep_activity = v,
                 "show_history" => s.show_history = v,
+                "history_music" => s.history_music = v,
+                "history_games" => s.history_games = v,
                 "show_music" => s.show_music = v,
                 "minimize_to_tray" => s.minimize_to_tray = v,
                 "start_with_windows" => {
@@ -6900,6 +6989,27 @@ fn main() -> Result<(), slint::PlatformError> {
     // the profile card: pick a picture and keep it right away
     on!(ui, app, on_quick_pick, |ui, app, which| {
         drop(app);
+        if which == "test" {
+            pick_picture(&ui, tr("Profilbild wählen"), |ui, app, file| {
+                let g = ui.global::<Ui>();
+                let pic = match app.media.save(&fs::read(&file).unwrap_or_default()) {
+                    Ok(name) => name,
+                    Err(e) => {
+                        g.set_toast(media_error(e.code()).into());
+                        return;
+                    }
+                };
+                let _ = app.update(|d, _| {
+                    if let Some(f) = d.friends.iter_mut().find(|f| f.test) { f.avatar = Some(pic); }
+                    Ok(())
+                });
+                refresh(ui, app);
+                if let (true, Some(it)) = (g.get_card_open(), call_peer_item(app, social::TEST_ID)) {
+                    g.set_card(it);
+                }
+            });
+            return;
+        }
         let title = if which == "avatar" { tr("Profilbild wählen") } else { tr("Banner wählen") };
         pick_picture(&ui, title, move |ui, app, file| {
             let g = ui.global::<Ui>();
@@ -7620,7 +7730,7 @@ fn main() -> Result<(), slint::PlatformError> {
         std::thread::spawn(move || {
             let r = net::register(&id, &user, &display, "", "", &pass, true);
             if let Ok((acc, tok)) = &r {
-                let _ = history::unlock(&dir, &acc.id, tok, &pass);
+                let _ = history::unlock(&dir, &acc.id, tok, Some(&pass));
             }
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = w.upgrade() else { return };
@@ -7724,18 +7834,18 @@ fn main() -> Result<(), slint::PlatformError> {
         let Some(data) = app.data() else { return };
         let id = id.to_string();
         let g = ui.global::<Ui>();
-        let (item, log) = if id == me.id {
-            (friends::me_item(&app, &me, &data, false, g.get_profile_badges()), data.activity_log.clone())
+        let (item, log, kinds) = if id == me.id {
+            (friends::me_item(&app, &me, &data, false, g.get_profile_badges()), data.activity_log.clone(), data.settings.clone())
         } else {
             let other = people::other(&id);
             let other = other.or_else(|| HOLDERS.with(|h| h.borrow().iter().find(|(_, f)| f.id == id).map(|(_, f)| f.clone())));
             let Some(f) = data.friends.iter().find(|f| f.id == id && f.state == "friend").or(other.as_ref()) else { return };
             // their history only when they are on this PC and share it
-            let log = app.data.load(&id).ok().filter(|t| t.settings.show_history).map(|t| t.activity_log).unwrap_or_default();
+            let (log, theirs) = app.data.load(&id).ok().filter(|t| t.settings.show_history).map(|t| (t.activity_log, t.settings)).unwrap_or_default();
             let known = g.get_members().iter().find(|m| m.state == "member" && m.id == id.as_str());
-            (match known { Some(k) => member_item(&app, f, &data, k), None => friends::item(&app, f, &data, &[]) }, log)
+            (match known { Some(k) => member_item(&app, f, &data, k), None => friends::item(&app, f, &data, &[]) }, log, theirs)
         };
-        g.set_pv_history(model(history_items(&log)));
+        g.set_pv_history(model(history_items(&log, &kinds)));
         let servers: Vec<AccItem> = if id == me.id {
             Vec::new()
         } else {
@@ -9833,7 +9943,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let t = subnet_core::account::now_secs();
                 if !ended.is_empty() && app.data().is_some_and(|d| d.settings.keep_activity) {
                     let _ = app.update(|d, _| {
-                        for e in ended.iter().filter(|e| t.saturating_sub(e.since) >= 30) {
+                        for e in ended.iter().filter(|e| t.saturating_sub(e.since) >= 30 && if e.kind == "music" { d.settings.history_music } else { d.settings.history_games }).collect::<Vec<_>>() {
                             let detail = if e.artist.is_empty() { e.detail.clone() } else { crate::lang::say(format!("{} von {}", e.detail, e.artist)) };
                             d.activity_log.push(userdata::ActLog { kind: e.kind.clone(), name: e.name.clone(), detail, start: e.since, end: t });
                         }
@@ -9918,7 +10028,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     let g = ui.global::<Ui>();
     g.on_intro_mark(intro::mark);
-    g.on_fiber_mark(fiber::mark);
+    g.on_fiber_mark(fiber::frame);
     g.on_crystal(crystal::show);
     // what moves on its own rests while another window is in front
     {
@@ -9962,6 +10072,39 @@ fn main() -> Result<(), slint::PlatformError> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn favourite_reactions_come_first() {
+        let log = |l: &[&str]| super::quick_reacts(&l.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(log(&[]), ["👍", "❤️", "😂", "🔥", "🎉"]);
+        assert_eq!(log(&["A", "B", "B", "A", "B", "C", "D"]), ["B", "A", "D", "C", "👍"]);
+        assert_eq!(log(&["👍"]), ["👍", "❤️", "😂", "🔥", "🎉"]);
+    }
+    #[test]
+    fn the_history_is_short_and_smart() {
+        use subnet_core::userdata::{ActLog, Settings};
+        let e = |k: &str, n: &str, d: &str, start: u64| ActLog { kind: k.into(), name: n.into(), detail: d.into(), start, end: start + 60 };
+        let mut log = vec![e("game", "Rust", "", 1), e("game", "Rust", "", 100)];
+        log.extend((0..30).map(|i| e("music", "Spotify", &format!("Lied {i}"), 200 + i)));
+        let mut s = Settings::default();
+        let all = super::history_items(&log, &s);
+        assert_eq!(all.len(), 10);
+        assert_eq!((all[0].detail.as_str(), all[9].name.as_str(), all[9].span.as_str()), ("Lied 29", "Rust", "2 Min."));
+        s.history_music = false;
+        assert_eq!(super::history_items(&log, &s).len(), 1);
+        s.history_games = false;
+        assert!(super::history_items(&log, &s).is_empty());
+    }
+    #[test]
+    fn the_test_friend_hears_when_you_want_a_call() {
+        assert!(crate::friends::wants_call("Ruf mich an!") && crate::friends::wants_call("ruf an"));
+        assert!(!crate::friends::wants_call("Hallo, wie geht es dir?"));
+    }
+
+    #[test]
+    fn songs_open_with_safe_links() {
+        assert_eq!(super::song_link("Für & \"x\"", "A", true), "spotify:search:F%C3%BCr%20%26%20%22x%22%20A");
+        assert_eq!(super::song_link("a", "b", false), "https://open.spotify.com/search/a%20b");
+    }
     #[test]
     fn strangers_files_never_run() {
         let safe = |n: &str| super::safe_to_open(std::path::Path::new(n));

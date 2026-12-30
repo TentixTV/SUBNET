@@ -255,6 +255,8 @@ pub struct Settings {
     pub emoji_favorites: Vec<String>,
     /// Most recently used emoji first.
     pub emoji_recent: Vec<String>,
+    /// The last reactions given, newest last; the bar over a message offers the favourites.
+    pub react_log: Vec<String>,
     /// Others do not see when you type.
     pub silent_typing: bool,
     /// Show the game you play and the song you hear to friends.
@@ -263,6 +265,9 @@ pub struct Settings {
     /// Keep a history of games and songs, and show it on your profile.
     pub keep_activity: bool,
     pub show_history: bool,
+    /// Which kinds the history holds.
+    pub history_music: bool,
+    pub history_games: bool,
     /// Set once "Weniger Bewegung" was put back to its default (off).
     pub motion_checked: bool,
     /// What a newer version wrote here; kept, so going back and forth between versions loses nothing.
@@ -317,10 +322,13 @@ impl Default for Settings {
             recent_avatars: Vec::new(),
             emoji_favorites: Vec::new(),
             emoji_recent: Vec::new(),
+            react_log: Vec::new(),
             silent_typing: false,
             show_games: true,
             keep_activity: true,
             show_history: true,
+            history_music: true,
+            history_games: true,
             show_music: true,
             motion_checked: true,
             rest: Default::default(),

@@ -684,6 +684,9 @@ component PlanCard inherits Rectangle {
     in property <color> a;
     in property <color> b;
     callback buy();
+    property <[int]> needs: plan == "fiber" ? [0, 1, 3, 6, 12, 18, 24, 36, 48] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    property <[image]> steps: plan == "fiber" ? [@image-url("badges/tiers/fiber-1.png"), @image-url("badges/tiers/fiber-2.png"), @image-url("badges/tiers/fiber-3.png"), @image-url("badges/tiers/fiber-4.png"), @image-url("badges/tiers/fiber-5.png"), @image-url("badges/tiers/fiber-6.png"), @image-url("badges/tiers/fiber-7.png"), @image-url("badges/tiers/fiber-8.png"), @image-url("badges/tiers/fiber-9.png")]
+        : plan == "uplink" ? [@image-url("badges/tiers/uplink-1.png"), @image-url("badges/tiers/uplink-2.png"), @image-url("badges/tiers/uplink-3.png"), @image-url("badges/tiers/uplink-4.png"), @image-url("badges/tiers/uplink-5.png"), @image-url("badges/tiers/uplink-6.png"), @image-url("badges/tiers/uplink-7.png"), @image-url("badges/tiers/uplink-8.png"), @image-url("badges/tiers/uplink-9.png"), @image-url("badges/tiers/uplink-10.png"), @image-url("badges/tiers/uplink-11.png"), @image-url("badges/tiers/uplink-12.png"), @image-url("badges/tiers/uplink-13.png")] : [];
     property <[{i: string, t: string}]> perks: plan == "fiber" ? [{ i: Icons.image, t: @tr("Bewegte Profilbilder und Banner") }, { i: Icons.palette, t: @tr("Anzeigename-Stile mit Effekten") }, { i: Icons.smile, t: @tr("Mehr eigene Emojis") }, { i: Icons.user-plus, t: @tr("Ein Zweitkonto") }, { i: Icons.sparkles, t: @tr("Banner-Licht an deinem Profil") }, { i: Icons.badge, t: @tr("Abzeichen, das jeden Monat wächst") }]
         : plan == "fiber-classic" ? [{ i: Icons.badge, t: @tr("Das Classic-Abzeichen, das mitwächst") }, { i: Icons.heart, t: @tr("Unterstützt SUBNET zum kleinen Preis") }, { i: Icons.repeat, t: @tr("Jederzeit zu Fiber wechseln") }]
         : [{ i: Icons.badge, t: @tr("Dein Uplink-Abzeichen in 13 Stufen") }, { i: Icons.star, t: @tr("Jeder Monat bringt die nächste Stufe") }, { i: Icons.link, t: @tr("Uplinks zum Linken sind bald dabei") }];
@@ -698,9 +701,11 @@ component PlanCard inherits Rectangle {
         x: 0; y: 0; height: 116px;
         clip: true;
         background: @linear-gradient(110deg, a.mix(#120d22, 0.62) 0%, a.mix(#120d22, 0.85) 45%, b.mix(#120d22, 0.8) 100%);
+        // Classic is silver on graphite
+        if plan == "fiber-classic": Rectangle { background: @linear-gradient(110deg, #59627a 0%, #333a4e 48%, #1c2130 100%); }
         // the pink arm of the Fiber logo needs a dark ground
         if plan == "fiber": Rectangle { background: @linear-gradient(110deg, #5a25b800 0%, #2a0f6a 62%, #1a0846 100%); }
-        Rectangle { x: parent.width - 330px; y: -130px; width: 380px; height: 380px; background: @radial-gradient(circle, b.with-alpha(plan == "fiber" ? 0.16 : 0.7) 0%, b.with-alpha(0) 66%); }
+        Rectangle { x: parent.width - 330px; y: -130px; width: 380px; height: 380px; background: @radial-gradient(circle, b.with-alpha(plan == "fiber" ? 0.16 : plan == "fiber-classic" ? 0.4 : 0.7) 0%, b.with-alpha(0) 66%); }
         for i in 3: Rectangle { x: parent.width - 220px - i * 26px; y: -70px - i * 26px; width: 200px + i * 52px; height: self.width; border-radius: self.width / 2; border-width: 1px; border-color: #ffffff1c; }
         if plan == "uplink": UplinkMark { x: parent.width - 156px; y: 22px; size: 72px; live: hv.has-hover; }
         if plan != "uplink": FiberMark { x: parent.width - 156px; y: 22px; size: 72px; live: hv.has-hover; classic: plan == "fiber-classic"; }
@@ -742,6 +747,26 @@ component PlanCard inherits Rectangle {
                 Text { x: 42px; width: parent.width - 42px; height: parent.height; text: p.t; color: Theme.starlight; font-size: 13.5px; font-weight: 600; vertical-alignment: center; overflow: elide; }
             }
         }
+        // the badge of the plan, step by step: what you have is lit
+        if steps.length > 0: Rectangle {
+            height: 74px;
+            border-radius: 14px;
+            background: Theme.rail;
+            border-width: 1px;
+            border-color: Theme.line;
+            for s[i] in steps: Rectangle {
+                property <length> step-w: (parent.width - 24px) / steps.length;
+                property <bool> got: (active || months > 0) && months >= needs[i];
+                x: 12px + i * step-w; width: step-w;
+                Image {
+                    x: (parent.width - self.width) / 2; y: st.has-hover ? 10px : 12px; width: min(34px, step-w - 6px); height: self.width; source: s; image-rendering: smooth;
+                    opacity: got || st.has-hover ? 1 : 0.34;
+                    animate opacity, y { duration: Theme.fast; }
+                }
+                Text { y: 52px; width: parent.width; text: needs[i] == 0 ? @tr("Start") : needs[i] < 12 || steps.length > 9 ? needs[i] + @tr(" Mon.") : needs[i] / 12 + @tr(" J."); color: got ? Theme.starlight : Theme.mist-dim; font-size: 10.5px; font-weight: 700; horizontal-alignment: center; }
+                st := TouchArea { }
+            }
+        }
         Rectangle { height: 1px; background: Theme.line; }
         HorizontalLayout {
             spacing: 14px;
@@ -754,7 +779,7 @@ component PlanCard inherits Rectangle {
             }
             if !lifetime: VerticalLayout {
                 alignment: center;
-                Btn { width: self.min-width; kind: active ? "ghost" : plan == "uplink" ? "teal" : "fiber"; text: active ? @tr("Um 1 Monat verlängern") : @tr("Mit Guthaben holen"); clicked => { root.buy(); } }
+                Btn { width: self.min-width; kind: active ? "ghost" : plan == "uplink" ? "teal" : plan == "fiber-classic" ? "silver" : "fiber"; text: active ? @tr("Um 1 Monat verlängern") : @tr("Mit Guthaben holen"); clicked => { root.buy(); } }
             }
         }
     }
@@ -787,7 +812,7 @@ export component SubscriptionsPage inherits VerticalLayout {
                     spacing: 8px;
                     alignment: start;
                     if Ui.fiber-months > 0: Chip { text: "Fiber " + Ui.fiber-months + @tr(" Mon."); tone: #ff7fd6; }
-                    if Ui.classic-months > 0: Chip { text: "Classic " + Ui.classic-months + @tr(" Mon."); tone: #7fd0ff; }
+                    if Ui.classic-months > 0: Chip { text: "Classic " + Ui.classic-months + @tr(" Mon."); tone: #c9d2e3; }
                     if Ui.uplink-months > 0: Chip { text: "Uplinks " + Ui.uplink-months + @tr(" Mon."); tone: #2ec4d6; }
                 }
             }
@@ -799,7 +824,7 @@ export component SubscriptionsPage inherits VerticalLayout {
         sid: "a-fiber"; prev: "a-overview"; title: "Fiber";
         PlanCard { plan: "fiber"; name: "Fiber"; price: @tr("7,99 €"); per: @tr("im Monat, oder 79,90 € im Jahr"); months: Ui.fiber-months; lifetime: Ui.fiber-lifetime; active: Ui.fiber-active || Ui.fiber-lifetime; until: Ui.fiber-until; a: #b44cf2; b: #ff5fa2; buy => { Ui.subscribe("fiber"); } }
         Rectangle { height: 14px; }
-        PlanCard { plan: "fiber-classic"; name: "Fiber Classic"; price: @tr("2,99 €"); months: Ui.classic-months; active: Ui.classic-active; until: Ui.classic-until; a: #2f6fd6; b: #59e1d4; buy => { Ui.subscribe("fiber-classic"); } }
+        PlanCard { plan: "fiber-classic"; name: "Fiber Classic"; price: @tr("2,99 €"); months: Ui.classic-months; active: Ui.classic-active; until: Ui.classic-until; a: #c9d2e3; b: #8fa2d6; buy => { Ui.subscribe("fiber-classic"); } }
     }
     Section {
         sid: "a-uplinks"; prev: "a-fiber"; title: "Uplinks";

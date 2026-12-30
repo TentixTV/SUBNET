@@ -18,16 +18,17 @@ export component Btn inherits Rectangle {
     background: kind == "primary" ? @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%)
         : kind == "fiber" ? @linear-gradient(120deg, #5b8cff 0%, #b44cf2 55%, #ff8fd8 100%)
         : kind == "teal" ? @linear-gradient(135deg, #2dd4bf 0%, #0f9f95 100%)
+        : kind == "silver" ? @linear-gradient(120deg, #f4f6fb 0%, #c9d2e3 50%, #97a5c4 100%)
         : kind == "danger" ? #ff4d6d
         : kind == "danger-ghost" ? (touch.has-hover && enabled ? #ff4d6d18 : transparent)
         : (touch.has-hover && enabled ? Theme.haze : Theme.raised);
     border-width: kind == "ghost" || kind == "danger-ghost" ? 1px : 0;
     border-color: kind == "danger-ghost" ? #ff4d6d73 : (touch.has-hover && enabled ? Theme.line-strong : Theme.line);
-    drop-shadow-blur: touch.has-hover && enabled && (kind == "primary" || kind == "danger" || kind == "fiber" || kind == "teal") ? 22px : 0;
+    drop-shadow-blur: touch.has-hover && enabled && solid ? 22px : 0;
     drop-shadow-offset-y: self.drop-shadow-blur > 0 ? 6px : 0px;
-    drop-shadow-color: kind == "danger" ? #ff4d6d99 : kind == "teal" ? #2dd4bf55 : #9664ff70;
+    drop-shadow-color: kind == "danger" ? #ff4d6d99 : kind == "teal" ? #2dd4bf55 : kind == "silver" ? #c9d2e350 : #9664ff70;
     animate drop-shadow-blur, background { duration: Theme.fast; }
-    property <bool> solid: kind == "primary" || kind == "danger" || kind == "fiber" || kind == "teal";
+    property <bool> solid: kind == "primary" || kind == "danger" || kind == "fiber" || kind == "teal" || kind == "silver";
     // a soft light runs across once when the pointer comes in
     property <float> sheen: touch.has-hover && enabled && !Theme.calm ? 1 : 0;
     animate sheen { duration: 650ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
@@ -52,7 +53,7 @@ export component Btn inherits Rectangle {
         }
         label := Text {
             text: root.text;
-            color: kind == "ghost" ? Theme.starlight : kind == "danger-ghost" ? Theme.danger : white;
+            color: kind == "ghost" ? Theme.starlight : kind == "danger-ghost" ? Theme.danger : kind == "silver" ? #1b1f33 : white;
             font-weight: 600;
             font-size: 13.5px;
             vertical-alignment: center;
@@ -283,7 +284,11 @@ export component IconBtn inherits Rectangle {
 // The small copy button right of a name: copies the username.
 export component NameCopy inherits Rectangle {
     in property <string> username;
+    // fades in while the card is under the pointer
+    in property <bool> shown: true;
     property <bool> done;
+    opacity: shown || done ? 1 : 0;
+    animate opacity { duration: 160ms; }
     width: 26px;
     height: 26px;
     border-radius: 8px;

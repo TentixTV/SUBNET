@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
-import { Btn, Input } from "widgets.slint";
+import { Btn, Input, GlowBtn } from "widgets.slint";
 import { Select, Chip } from "skit.slint";
 import { UplinkItem } from "types.slint";
 import { BadgeIcon } from "badge.slint";
@@ -15,7 +15,7 @@ component Wordmark inherits HorizontalLayout {
     in property <bool> classic;
     spacing: 10px;
     alignment: start;
-    FiberMark { size: 34px; classic: classic; live: true; }
+    FiberMark { size: 34px; classic: classic; live: !Theme.calm; }
     Text { text: "FIBER"; font-family: Theme.display; font-size: 30px; font-weight: 800; font-italic: true; color: classic ? #dfe6ff : #ffffff; vertical-alignment: center; }
     if classic: Rectangle {
         width: cl.preferred-width + 24px;
@@ -34,9 +34,9 @@ component Plan inherits Rectangle {
     in property <string> year;
     in property <[Perk]> perks;
     border-radius: 20px;
-    background: classic ? @linear-gradient(160deg, #22223a 0%, #181628 100%) : @linear-gradient(160deg, #2a1c44 0%, #1a1530 70%);
+    background: classic ? @linear-gradient(160deg, #3a4156 0%, #1f2433 60%, #191c28 100%) : @linear-gradient(160deg, #2a1c44 0%, #1a1530 70%);
     border-width: 1.5px;
-    border-color: classic ? #ffffff1f : #e07cff;
+    border-color: classic ? #c9d2e380 : #e07cff;
     drop-shadow-blur: classic ? 0px : 40px;
     drop-shadow-color: #b44cf244;
     if !classic: Rectangle {
@@ -75,11 +75,11 @@ component Plan inherits Rectangle {
                 width: 30px;
                 height: 30px;
                 border-radius: 9px;
-                background: @linear-gradient(135deg, (classic ? #3fd4ff : #ff7fd6).with-alpha(0.34) 0%, (classic ? #2a6fb0 : #7c4dff).with-alpha(0.30) 100%);
+                background: @linear-gradient(135deg, (classic ? #dfe6ff : #ff7fd6).with-alpha(0.34) 0%, (classic ? #8fa2d6 : #7c4dff).with-alpha(0.30) 100%);
                 border-width: 1px;
-                border-color: (classic ? #9fe8ff : #e0b8ff).with-alpha(0.38);
+                border-color: (classic ? #dfe6ff : #e0b8ff).with-alpha(0.38);
                 drop-shadow-blur: 10px;
-                drop-shadow-color: (classic ? #3fd4ff : #c86bff).with-alpha(0.25);
+                drop-shadow-color: (classic ? #8fa2d6 : #c86bff).with-alpha(0.25);
                 if p.kind == "uplink": UplinkMark { size: 20px; live: true; }
                 if p.kind == "supporter": BadgeIcon { id: "supporter"; size: 22px; }
                 if p.kind == "": Icon { x: 6px; y: 6px; d: p.icon; size: 18px; tint: #ffffff; }
@@ -89,7 +89,7 @@ component Plan inherits Rectangle {
         }
         Rectangle { vertical-stretch: 1; }
         Btn {
-            kind: classic ? "ghost" : "fiber";
+            kind: classic ? "silver" : "fiber";
             text: (classic ? Ui.classic-active : Ui.fiber-active) ? @tr("Verlängern") : (classic ? @tr("Fiber Classic holen") : @tr("Fiber holen"));
             clicked => { Ui.checkout-plan = classic ? "fiber-classic" : "fiber"; Ui.checkout-months = 12; Ui.checkout-method = "credit"; Ui.checkout-error = ""; Ui.checkout-open = true; }
         }
@@ -142,7 +142,7 @@ component FiberHero inherits Rectangle {
         @image-url("badges/tiers/fiber-4.png"), @image-url("badges/tiers/fiber-5.png"), @image-url("badges/tiers/fiber-6.png"),
         @image-url("badges/tiers/fiber-7.png"), @image-url("badges/tiers/fiber-8.png"), @image-url("badges/tiers/fiber-9.png"),
     ];
-    height: 320px;
+    height: Ui.fiber-active || Ui.fiber-lifetime ? 320px : 372px;
     border-radius: 26px;
     clip: true;
     background: @linear-gradient(125deg, #0d0624 0%, #241052 45%, #3c1660 75%, #5a1a5e 100%);
@@ -179,11 +179,18 @@ component FiberHero inherits Rectangle {
         HorizontalLayout {
             spacing: 14px;
             alignment: start;
-            FiberMark { size: 52px; live: !Theme.calm; }
+            Image { width: 52px; height: 52px; source: Ui.crisp(@image-url("marks/fiber-white.png"), Math.round(self.width / 1phx)); }
             Text { text: "FIBER"; font-family: Theme.display; font-size: 50px; font-weight: 800; font-italic: true; letter-spacing: 2px; color: white; vertical-alignment: center; }
         }
         Text { text: Ui.fiber-lifetime ? @tr("Fiber gehört dir, für immer. Danke!") : Ui.fiber-active ? @tr("Du hast Fiber bis ") + Ui.fiber-until + @tr(". Danke!") : @tr("Unterstütze SUBNET und hol dir das Extra."); color: white; font-size: 17px; font-weight: 700; }
         Text { text: @tr("Fiber ist reine Unterstützung. Nachrichten, Anrufe, eigene Server und dein Status bleiben für alle kostenlos, für immer."); color: #ffffffb8; font-size: 13.5px; wrap: word-wrap; }
+        if !Ui.fiber-active && !Ui.fiber-lifetime: Rectangle { height: 6px; }
+        if !Ui.fiber-active && !Ui.fiber-lifetime: HorizontalLayout {
+            alignment: start;
+            spacing: 14px;
+            GlowBtn { height: 44px; pad: 24px; text: @tr("Fiber holen"); c1: #b44cf2; c2: #ff5fa2; clicked => { Ui.checkout-plan = "fiber"; Ui.checkout-months = 12; Ui.checkout-method = "credit"; Ui.checkout-error = ""; Ui.checkout-open = true; } }
+            Text { text: @tr("ab 2,99 € im Monat, jederzeit vorbei"); color: #ffffffd0; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+        }
     }
     // the nine steps of the Fiber badge, riding a wave
     for i in 9: Image {

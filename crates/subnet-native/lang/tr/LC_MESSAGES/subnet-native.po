@@ -5909,3 +5909,63 @@ msgstr "Sade"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Eskisi gibi yalnızca renk."
+
+msgid " J."
+msgstr " yıl"
+
+msgid "Mehr"
+msgstr "Daha fazla"
+
+msgid "Auf all deinen PCs"
+msgstr "Tüm bilgisayarlarında"
+
+msgid "Weiterleiten an"
+msgstr "Şuna ilet"
+
+msgid "Freund suchen"
+msgstr "Arkadaş ara"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Henüz direkt mesaj yok."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "İçeridesin. Ağ güncellemesi gelince ses SUBNET sunucularından geçecek. O zamana kadar mikrofonu, gürültü filtresini ve ses panelini burada deneyebilirsin."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "ayda 2,99 €'dan, istediğin zaman biter"
+
+msgid "Noch keine Quest"
+msgstr "Henüz görev yok"
+
+msgid "Zum Quest-Feed"
+msgstr "Görevlere git"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Henüz teşekkür edecek kimse yok"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "Bu bilgisayarda, sohbetlerin ayrıca SUBNET sunucusundaki hesabında. Başka bir bilgisayarda giriş yapınca hepsi hemen orada olur."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Sohbetlerin her bilgisayara gelir."
+
+msgid "Quests"
+msgstr "Görevler"
+
+msgid "In Spotify öffnen"
+msgstr "Spotify'da aç"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Son 10 oyunun ve şarkın. Aynılar toplanır, müzik oyunlarının yerini almaz."
+
+msgid "Spiele im Verlauf"
+msgstr "Geçmişte oyunlar"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Kapalıyken oyunlar kaydedilmez ve hiçbir yerde görünmez."
+
+msgid "Musik im Verlauf"
+msgstr "Geçmişte müzik"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Kapalıyken şarkılar kaydedilmez ve hiçbir yerde görünmez."

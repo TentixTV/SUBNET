@@ -95,6 +95,7 @@ fn item(v: &Value, me: &str) -> MateQuest {
     MateQuest {
         id: s(v, "id").into(),
         game: s(v, "game").into(),
+        tile: crate::friends::game(&s(v, "game")),
         title: s(v, "title").into(),
         body: s(v, "body").into(),
         mode: s(v, "mode").into(),

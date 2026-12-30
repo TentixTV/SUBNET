@@ -1,12 +1,13 @@
 //! The chats of an account, so they are there again after signing in on any PC.
-//! Everything is sealed on the PC; the server keeps boxes it cannot open. The key
-//! to them lies here too, but only locked with the password of the account.
+//! The key to them belongs to the account and goes to every PC that is signed in.
 
 use argon2::{password_hash::{PasswordHash, PasswordVerifier}, Argon2};
 use axum::{extract::{Query, State}, http::{HeaderMap, StatusCode}, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sqlx::{PgPool, Row};
+
+use sha2::{Digest, Sha256};
 
 use super::{db_fail, err, me, now, App, Res};
 
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS history_keys (
     created_at BIGINT NOT NULL,
     PRIMARY KEY (account, kid)
 );
+ALTER TABLE history_keys ADD COLUMN IF NOT EXISTS key TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS history (
     account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     item TEXT NOT NULL,
@@ -53,8 +55,8 @@ impl Wrap {
 
 pub async fn keys(State(app): State<App>, headers: HeaderMap) -> Res {
     let id = me(&app.db, &headers).await?;
-    let rows = sqlx::query("SELECT kid, wrap FROM history_keys WHERE account = $1 ORDER BY nr").bind(&id).fetch_all(&app.db).await.map_err(db_fail)?;
-    let list: Vec<Value> = rows.iter().map(|r| json!({ "kid": r.get::<String, _>(0), "wrap": r.get::<String, _>(1) })).collect();
+    let rows = sqlx::query("SELECT kid, wrap, key FROM history_keys WHERE account = $1 ORDER BY nr").bind(&id).fetch_all(&app.db).await.map_err(db_fail)?;
+    let list: Vec<Value> = rows.iter().map(|r| json!({ "kid": r.get::<String, _>(0), "wrap": r.get::<String, _>(1), "key": r.get::<String, _>(2) })).collect();
     Ok(Json(json!({ "keys": list })))
 }
 
@@ -67,7 +69,44 @@ pub struct NewKey {
     seen: i64,
 }
 
-/// Keeps a locked key. It asks for the password, so a stolen session cannot replace one.
+#[derive(Deserialize)]
+pub struct OpenKey {
+    kid: String,
+    key: String,
+    seen: i64,
+}
+
+impl OpenKey {
+    /// The name of a key is made from the key, so a wrong one never takes its place.
+    fn ok(&self) -> bool {
+        let mut raw = [0u8; 32];
+        hex::decode_to_slice(&self.key, &mut raw).is_ok() && hex::encode(&Sha256::digest([b"subnet-kid\0".as_slice(), &raw].concat())[..8]) == self.kid
+    }
+}
+
+/// Keeps a key with the account, so every PC signed in to it opens the chats without asking for anything.
+pub async fn share_key(State(app): State<App>, headers: HeaderMap, Json(k): Json<OpenKey>) -> Res {
+    let id = me(&app.db, &headers).await?;
+    if !k.ok() {
+        return Err(err(StatusCode::BAD_REQUEST, "Ungültiger Schlüssel."));
+    }
+    let mut tx = app.db.begin().await.map_err(db_fail)?;
+    sqlx::query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE").bind(&id).fetch_one(&mut *tx).await.map_err(db_fail)?;
+    let done = sqlx::query("UPDATE history_keys SET key = $3 WHERE account = $1 AND kid = $2").bind(&id).bind(&k.kid).bind(&k.key).execute(&mut *tx).await.map_err(db_fail)?;
+    if done.rows_affected() == 0 {
+        let count: i64 = sqlx::query("SELECT COUNT(*) FROM history_keys WHERE account = $1").bind(&id).fetch_one(&mut *tx).await.map_err(db_fail)?.get(0);
+        if count != k.seen || count >= 50 {
+            return Err(err(StatusCode::CONFLICT, "Ein anderer PC war schneller. Versuch es noch einmal."));
+        }
+        sqlx::query("INSERT INTO history_keys (account, kid, wrap, key, nr, created_at) VALUES ($1, $2, '', $3, $4, $5)")
+            .bind(&id).bind(&k.kid).bind(&k.key).bind(count as i32).bind(now())
+            .execute(&mut *tx).await.map_err(db_fail)?;
+    }
+    tx.commit().await.map_err(db_fail)?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+/// Keeps a locked key, for versions before 0.4.60. It asks for the password, so a stolen session cannot replace one.
 pub async fn put_key(State(app): State<App>, headers: HeaderMap, Json(k): Json<NewKey>) -> Res {
     let id = me(&app.db, &headers).await?;
     if !k.key.ok() {
@@ -197,5 +236,10 @@ mod tests {
         assert!(!item("m:a", "xyz", ""));
         assert!(!item("m:a", "0123456789abcdef", "a\0"));
         assert!(!Wrap { kid: "0123456789abcdef".into(), wrap: String::new() }.ok());
+        let open = |kid: &str, key: &str| OpenKey { kid: kid.into(), key: key.into(), seen: 0 }.ok();
+        let name = hex::encode(&Sha256::digest([b"subnet-kid\0".as_slice(), &[7u8; 32]].concat())[..8]);
+        assert!(open(&name, &"07".repeat(32)));
+        assert!(!open(&name, &"08".repeat(32)));
+        assert!(!open(&name, "07"));
     }
 }

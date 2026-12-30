@@ -5909,3 +5909,63 @@ msgstr "Eenvoudig"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Alleen de kleur, zoals vroeger."
+
+msgid " J."
+msgstr " jr."
+
+msgid "Mehr"
+msgstr "Meer"
+
+msgid "Auf all deinen PCs"
+msgstr "Op al je pc's"
+
+msgid "Weiterleiten an"
+msgstr "Doorsturen naar"
+
+msgid "Freund suchen"
+msgstr "Vriend zoeken"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Nog geen privéberichten."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Je bent erin. Spraak loopt via de SUBNET-servers zodra de netwerkupdate er is. Tot dan kun je hier je microfoon, ruisfilter en soundboard uitproberen."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "vanaf € 2,99 per maand, stop wanneer je wilt"
+
+msgid "Noch keine Quest"
+msgstr "Nog geen quest"
+
+msgid "Zum Quest-Feed"
+msgstr "Naar de quests"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Nog niemand om te bedanken"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "Op deze pc, en je chats ook bij je account op de SUBNET-server. Log je in op een andere pc, dan zijn ze er meteen allemaal."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Je chats gaan mee naar elke pc."
+
+msgid "Quests"
+msgstr "Quests"
+
+msgid "In Spotify öffnen"
+msgstr "Openen in Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Je laatste 10 games en nummers. Herhalingen worden opgeteld en muziek verdringt je games niet."
+
+msgid "Spiele im Verlauf"
+msgstr "Games in de geschiedenis"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Uit betekent: games worden niet onthouden en staan nergens."
+
+msgid "Musik im Verlauf"
+msgstr "Muziek in de geschiedenis"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Uit betekent: nummers worden niet onthouden en staan nergens."

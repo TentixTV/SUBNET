@@ -231,7 +231,7 @@ export component NameStyleDialog inherits Rectangle {
             }
             Rectangle { horizontal-stretch: 1; }
             Btn { width: self.min-width; kind: "ghost"; text: @tr("Abbrechen"); clicked => { Ui.ns-open = false; } }
-            if fx != "" && !fiber: Btn { width: self.min-width; kind: "fiber"; icon: Icons.fiber; text: @tr("Fiber holen"); clicked => { Ui.ns-open = false; Ui.settings-section = "fiber"; } }
+            if fx != "" && !fiber: Btn { width: self.min-width; kind: "fiber"; icon: Icons.fiber; text: @tr("Fiber holen"); clicked => { Ui.ns-open = false; Ui.settings-section = "fiber"; Ui.overlay = "settings"; } }
             Btn {
                 width: self.min-width; text: @tr("Anwenden");
                 clicked => {

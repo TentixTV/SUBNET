@@ -2,99 +2,16 @@ import { NameText } from "namefx.slint";
 import { ShardMark } from "marks.slint";
 import { BubbleTail } from "profile.slint";
 import { Flair, Banner, AvatarFrame, NamePlate, CardTint, CardTone, Ambient } from "flair.slint";
-import { Handle } from "handle.slint";
+import { Handle, Pronouns } from "handle.slint";
+import { StatusEmojiPicker } from "emojipick.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon, MicIcon, HeadphoneIcon, GearIcon } from "icons.slint";
-import { Avatar, IconBtn, Tip, Slider } from "widgets.slint";
+import { Avatar, IconBtn, Tip, Slider, NameCopy } from "widgets.slint";
 import { MenuItem, Panel } from "parts.slint";
 import { Ui } from "state.slint";
 import { BadgeRow } from "badgerow.slint";
 import { ActivityCard } from "social.slint";
 import { MusicPanel, MusicBubble, CallPanel, Soundboard } from "dock.slint";
-
-// Emoji for the status and for reactions: the full set, searchable, with your own and your servers' emojis.
-export component StatusEmojiPicker inherits Panel {
-    in property <bool> allow-none: true;
-    // also offer your own emojis (as "gg:" and their name)
-    in property <bool> with-own;
-    callback picked(string);
-    property <string> q;
-    width: 8 * 36px + 20px;
-    height: 400px;
-    TouchArea { }
-    Rectangle {
-        x: 10px; y: 10px; width: parent.width - 20px; height: 34px;
-        border-radius: 9px;
-        background: Theme.rail;
-        border-width: 1px;
-        border-color: qi.has-focus ? Theme.orbit : Theme.line;
-        Icon { x: 10px; y: 9px; d: Icons.search; size: 16px; tint: Theme.mist; }
-        if q == "": Text { x: 34px; height: parent.height; text: @tr("Emoji suchen"); color: Theme.mist-dim; font-size: 13px; vertical-alignment: center; }
-        qi := TextInput {
-            x: 34px; width: parent.width - 44px; height: parent.height;
-            text <=> q;
-            color: Theme.starlight; font-size: 13px; vertical-alignment: center; single-line: true;
-            edited => { Ui.emoji-search(self.text); }
-        }
-    }
-    Flickable {
-        x: 10px; y: 52px; width: parent.width - 20px; height: parent.height - 52px - 46px;
-        content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height + own.preferred-height;
-        // your own emojis and those of your servers (from emoji.gg) first
-        own := VerticalLayout {
-            visible: q == "" && with-own;
-            height: q == "" && with-own && Ui.emoji-packs.length > 0 ? self.preferred-height : 0;
-            for p in Ui.emoji-packs: VerticalLayout {
-                Text { height: 26px; text: p.name; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; overflow: elide; }
-                Rectangle {
-                    height: Math.ceil(p.items.length / 8) * 36px;
-                    for oe[i] in p.items: Rectangle {
-                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
-                        border-radius: 8px;
-                        background: oa.has-hover ? Theme.hover : transparent;
-                        Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
-                        oa := TouchArea { mouse-cursor: pointer; clicked => { root.picked("gg:" + oe.slug); } }
-                    }
-                }
-            }
-        }
-        if q != "": Rectangle {
-            for em[i] in Ui.emoji-results: Rectangle {
-                x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
-                border-radius: 8px;
-                background: ra.has-hover ? Theme.hover : transparent;
-                Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
-                ra := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
-            }
-        }
-        lst := VerticalLayout {
-            y: own.height;
-            visible: q == "";
-            alignment: start;
-            for c in Ui.emoji-cats: VerticalLayout {
-                if c.items.length > 0: Text { height: 26px; text: c.label; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
-                Rectangle {
-                    height: Math.ceil(c.items.length / 8) * 36px;
-                    for em[i] in c.items: Rectangle {
-                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
-                        border-radius: 8px;
-                        background: ea.has-hover ? Theme.hover : transparent;
-                        Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
-                        ea := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
-                    }
-                }
-            }
-        }
-    }
-    if allow-none: Rectangle { x: 0; y: parent.height - 46px; width: parent.width; height: 1px; background: Theme.line; }
-    if allow-none: Rectangle {
-        x: 10px; y: parent.height - 38px; width: parent.width - 20px; height: 30px;
-        border-radius: 8px;
-        background: na.has-hover ? Theme.hover : transparent;
-        Text { text: @tr("Kein Emoji"); color: Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-        na := TouchArea { mouse-cursor: pointer; clicked => { root.picked(""); } }
-    }
-}
 
 // The profile section at the bottom left, with the profile menu above it.
 export component UserBar inherits Rectangle {
@@ -424,8 +341,8 @@ export component UserBar inherits Rectangle {
         clip: true;
         init => { root.pm-h = self.height; }
         changed height => { root.pm-h = self.height; }
-        TouchArea { }
         CardTint { accent: Ui.accent; accent2: Ui.me-item.accent2; grad: Ui.me-item.grad; }
+        over := TouchArea {
         pcol := VerticalLayout {
             Rectangle {
                 height: 84px;
@@ -437,6 +354,8 @@ export component UserBar inherits Rectangle {
             Rectangle {
                 height: 54px;
                 Rectangle {
+                    // above the status, so the name of the dot is not hidden behind it
+                    z: 4;
                     x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float);
                     Avatar { x: 5px; y: 5px; name: Ui.initials; accent: Ui.accent; size: 80px; has-image: Ui.has-avatar; image: Ui.avatar; presence: Ui.presence; dot-name: Ui.presence-label; dot-hover: true; ring: CardTone.under(Ui.accent, Ui.me-item.accent2, Ui.me-item.grad, Theme.float); frames: Ui.me-item.anim; ms: Ui.me-item.anim-ms; }
                     if Ui.me-item.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: Ui.me-item.frame; }
@@ -496,13 +415,23 @@ export component UserBar inherits Rectangle {
                 padding-left: 18px;
                 padding-right: 18px;
                 spacing: 4px;
-                NameText { text: Ui.display-name; fx: Ui.me-item.fx; c1: Ui.me-item.nc1; c2: Ui.me-item.nc2; font-family: Flair.family(Ui.me-item.font); font-weight: 700; font-size: 20px * Flair.scale(Ui.me-item.font); }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    // your name leads to its look, your username to the profile settings
+                    NameText {
+                        text: Ui.display-name; fx: Ui.me-item.fx; c1: Ui.me-item.nc1; c2: Ui.me-item.nc2; font-family: Flair.family(Ui.me-item.font); font-weight: 700; font-size: 20px * Flair.scale(Ui.me-item.font); overflow: elide; vertical-alignment: center;
+                        Rectangle { y: parent.height - 2px; height: 1.5px; background: Theme.starlight; opacity: nst.has-hover ? 1 : 0; animate opacity { duration: Theme.fast; } }
+                        nst := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-name-style(); } }
+                    }
+                    VerticalLayout { alignment: center; NameCopy { username: Ui.username; shown: over.has-hover; } }
+                }
                 HorizontalLayout {
                     spacing: 6px;
                     alignment: start;
-                    Handle { text: Ui.username; id: Ui.my-id; }
-                    if Ui.pronouns != "": Text { text: "•"; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
-                    if Ui.pronouns != "": Text { text: Ui.pronouns; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                    Handle { text: Ui.username; id: Ui.my-id; link: true; clicked => { close-menu(); Ui.settings-section = "profile"; Ui.overlay = "settings"; } }
+                    if Ui.pronouns != "": Text { text: "•"; color: Theme.starlight; font-size: 14px; vertical-alignment: center; }
+                    if Ui.pronouns != "": Pronouns { text: Ui.pronouns; }
                 }
                 Rectangle { height: 4px; }
                 HorizontalLayout { alignment: start; BadgeRow { max-w: 304px; size: 20px; } }
@@ -579,6 +508,7 @@ export component UserBar inherits Rectangle {
                 }
                 MenuItem { icon: Icons.logout; text: @tr("Abmelden"); danger: true; clicked => { close-menu(); Ui.sign-out(); } }
             }
+        }
         }
     }
     if menu-open && acc-open: Panel {

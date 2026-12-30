@@ -300,6 +300,13 @@ pub fn me_item(app: &App, me: &Account, d: &UserData, owner: bool, badges: slint
     it
 }
 
+/// "ruf an", "ruf mich mal an", "Anruf", "call me": the test friend rings you.
+pub fn wants_call(text: &str) -> bool {
+    let low = text.trim().to_lowercase();
+    let words: Vec<&str> = low.split(|c: char| !c.is_alphanumeric()).collect();
+    low.chars().count() <= 60 && (words.iter().any(|w| ["anruf", "anrufen", "call", "bel", "llama", "llámame", "appelle"].contains(w)) || (words.contains(&"ruf") && words.contains(&"an")))
+}
+
 /// A reply from the test friend that fits what you sent.
 pub fn test_reply(text: &str, n: usize) -> String {
     let t = text.trim();

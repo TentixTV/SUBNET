@@ -1,0 +1,88 @@
+import { Theme } from "theme.slint";
+import { Icons, Icon } from "icons.slint";
+import { Panel } from "parts.slint";
+import { Ui } from "state.slint";
+
+// Emoji for the status and for reactions: the full set, searchable, with your own and your servers' emojis.
+export component StatusEmojiPicker inherits Panel {
+    in property <bool> allow-none: true;
+    // also offer your own emojis (as "gg:" and their name)
+    in property <bool> with-own;
+    callback picked(string);
+    property <string> q;
+    width: 8 * 36px + 20px;
+    height: 400px;
+    TouchArea { }
+    Rectangle {
+        x: 10px; y: 10px; width: parent.width - 20px; height: 34px;
+        border-radius: 9px;
+        background: Theme.rail;
+        border-width: 1px;
+        border-color: qi.has-focus ? Theme.orbit : Theme.line;
+        Icon { x: 10px; y: 9px; d: Icons.search; size: 16px; tint: Theme.mist; }
+        if q == "": Text { x: 34px; height: parent.height; text: @tr("Emoji suchen"); color: Theme.mist-dim; font-size: 13px; vertical-alignment: center; }
+        qi := TextInput {
+            x: 34px; width: parent.width - 44px; height: parent.height;
+            text <=> q;
+            color: Theme.starlight; font-size: 13px; vertical-alignment: center; single-line: true;
+            edited => { Ui.emoji-search(self.text); }
+        }
+    }
+    Flickable {
+        x: 10px; y: 52px; width: parent.width - 20px; height: parent.height - 52px - 46px;
+        content-height: q != "" ? Math.ceil(Ui.emoji-results.length / 8) * 36px : lst.preferred-height + own.preferred-height;
+        // your own emojis and those of your servers (from emoji.gg) first
+        own := VerticalLayout {
+            visible: q == "" && with-own;
+            height: q == "" && with-own && Ui.emoji-packs.length > 0 ? self.preferred-height : 0;
+            for p in Ui.emoji-packs: VerticalLayout {
+                Text { height: 26px; text: p.name; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                Rectangle {
+                    height: Math.ceil(p.items.length / 8) * 36px;
+                    for oe[i] in p.items: Rectangle {
+                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                        border-radius: 8px;
+                        background: oa.has-hover ? Theme.hover : transparent;
+                        Image { x: 6px; y: 6px; width: 24px; height: 24px; source: oe.img; image-fit: contain; }
+                        oa := TouchArea { mouse-cursor: pointer; clicked => { root.picked("gg:" + oe.slug); } }
+                    }
+                }
+            }
+        }
+        if q != "": Rectangle {
+            for em[i] in Ui.emoji-results: Rectangle {
+                x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                border-radius: 8px;
+                background: ra.has-hover ? Theme.hover : transparent;
+                Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+                ra := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
+            }
+        }
+        lst := VerticalLayout {
+            y: own.height;
+            visible: q == "";
+            alignment: start;
+            for c in Ui.emoji-cats: VerticalLayout {
+                if c.items.length > 0: Text { height: 26px; text: c.label; color: Theme.mist; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                Rectangle {
+                    height: Math.ceil(c.items.length / 8) * 36px;
+                    for em[i] in c.items: Rectangle {
+                        x: Math.mod(i, 8) * 36px; y: Math.floor(i / 8) * 36px; width: 36px; height: 36px;
+                        border-radius: 8px;
+                        background: ea.has-hover ? Theme.hover : transparent;
+                        Text { text: em.e; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+                        ea := TouchArea { mouse-cursor: pointer; clicked => { root.picked(em.e); } }
+                    }
+                }
+            }
+        }
+    }
+    if allow-none: Rectangle { x: 0; y: parent.height - 46px; width: parent.width; height: 1px; background: Theme.line; }
+    if allow-none: Rectangle {
+        x: 10px; y: parent.height - 38px; width: parent.width - 20px; height: 30px;
+        border-radius: 8px;
+        background: na.has-hover ? Theme.hover : transparent;
+        Text { text: @tr("Kein Emoji"); color: Theme.mist; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        na := TouchArea { mouse-cursor: pointer; clicked => { root.picked(""); } }
+    }
+}

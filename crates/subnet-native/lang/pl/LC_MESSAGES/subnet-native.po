@@ -5909,3 +5909,63 @@ msgstr "Proste"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Tylko kolor, jak dawniej."
+
+msgid " J."
+msgstr " l."
+
+msgid "Mehr"
+msgstr "Więcej"
+
+msgid "Auf all deinen PCs"
+msgstr "Na wszystkich twoich PC"
+
+msgid "Weiterleiten an"
+msgstr "Przekaż do"
+
+msgid "Freund suchen"
+msgstr "Szukaj znajomego"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Nie masz jeszcze wiadomości prywatnych."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Jesteś w środku. Głos pójdzie przez serwery SUBNET, gdy pojawi się aktualizacja sieci. Do tego czasu możesz tu wypróbować mikrofon, filtr szumów i panel dźwięków."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "od 2,99 € miesięcznie, kończysz, kiedy chcesz"
+
+msgid "Noch keine Quest"
+msgstr "Jeszcze żadnej misji"
+
+msgid "Zum Quest-Feed"
+msgstr "Do listy misji"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Nie ma jeszcze komu dziękować"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "Na tym PC, a czaty dodatkowo przy koncie na serwerze SUBNET. Gdy zalogujesz się na innym PC, od razu są tam wszystkie."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Twoje czaty są na każdym PC."
+
+msgid "Quests"
+msgstr "Misje"
+
+msgid "In Spotify öffnen"
+msgstr "Otwórz w Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Twoje ostatnie 10 gier i utworów. Powtórki są sumowane, a muzyka nie wypiera gier."
+
+msgid "Spiele im Verlauf"
+msgstr "Gry w historii"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Wyłączone: gry nie są zapamiętywane i nigdzie ich nie widać."
+
+msgid "Musik im Verlauf"
+msgstr "Muzyka w historii"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Wyłączone: utwory nie są zapamiętywane i nigdzie ich nie widać."

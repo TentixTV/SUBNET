@@ -26,7 +26,11 @@ component DockItem inherits Rectangle {
     property <length> bob: 1.8px * Math.sin(Theme.now * 0.09deg + nr * 70deg);
 
     Rectangle {
-        x: -4px; y: bob - 4px; width: 56px; height: 56px; border-radius: 28px;
+        // moves and grows together with the button, so no edge of light shows on one side
+        x: -4px; y: btn.y - 4px; width: 56px; height: 56px; border-radius: 28px;
+        transform-scale-x: t.has-hover ? 1.08 : 1;
+        transform-scale-y: self.transform-scale-x;
+        animate transform-scale-x { duration: Theme.med; easing: cubic-bezier(0.3, 1.6, 0.5, 1); }
         border-width: 2.5px;
         border-color: add ? Theme.online : Theme.orbit;
         drop-shadow-blur: 14px;
@@ -38,7 +42,7 @@ component DockItem inherits Rectangle {
         y: bob + (t.pressed ? 1px : t.has-hover ? -3px : 0px);
         border-radius: 24px;
         clip: true;
-        transform-scale-x: t.has-hover ? 1.08 : active ? 0.92 : 1;
+        transform-scale-x: active ? (t.has-hover ? 1 : 0.92) : t.has-hover ? 1.08 : 1;
         transform-scale-y: self.transform-scale-x;
         animate transform-scale-x { duration: Theme.med; easing: cubic-bezier(0.3, 1.6, 0.5, 1); }
         background: add ? (hot ? Theme.online : Theme.online.with-alpha(0.12))

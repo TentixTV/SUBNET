@@ -5909,3 +5909,63 @@ msgstr "シンプル"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "以前のように色だけです。"
+
+msgid " J."
+msgstr "年"
+
+msgid "Mehr"
+msgstr "その他"
+
+msgid "Auf all deinen PCs"
+msgstr "すべてのPCで"
+
+msgid "Weiterleiten an"
+msgstr "転送先"
+
+msgid "Freund suchen"
+msgstr "フレンドを検索"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "まだダイレクトメッセージはありません。"
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "参加しました。ネットワークのアップデート後、音声はSUBNETサーバーを通ります。それまではマイク、ノイズフィルター、サウンドボードをここで試せます。"
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "月額2.99ユーロから、いつでも終了可能"
+
+msgid "Noch keine Quest"
+msgstr "まだクエストはありません"
+
+msgid "Zum Quest-Feed"
+msgstr "クエスト一覧へ"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "まだお礼を送る相手がいません"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "このPCと、チャットはSUBNETサーバー上のアカウントにも保存されます。別のPCでログインすると、すぐにすべて表示されます。"
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · チャットはどのPCにもついてきます。"
+
+msgid "Quests"
+msgstr "クエスト"
+
+msgid "In Spotify öffnen"
+msgstr "Spotifyで開く"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "直近10件のゲームと曲です。同じものはまとめられ、音楽がゲームを押し出すことはありません。"
+
+msgid "Spiele im Verlauf"
+msgstr "履歴にゲームを表示"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "オフにすると、ゲームは記録されず、どこにも表示されません。"
+
+msgid "Musik im Verlauf"
+msgstr "履歴に音楽を表示"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "オフにすると、曲は記録されず、どこにも表示されません。"

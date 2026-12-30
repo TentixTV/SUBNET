@@ -195,11 +195,8 @@ component AccountPage inherits VerticalLayout {
                 VerticalLayout { alignment: center; Chip { text: Ui.tf-on ? @tr("Verbunden") : @tr("Noch nicht verbunden"); tone: Ui.tf-on ? Theme.online : #ffcf6b; } }
                 Btn { kind: Ui.tf-on ? "danger-ghost" : "ghost"; text: Ui.tf-on ? @tr("Trennen") : @tr("Verbinden"); clicked => { Ui.account-error = ""; Ui.tf-secret = ""; Ui.tf-backup = []; if Ui.tf-on { Ui.account-dialog = "tf-off"; } else { Ui.account-dialog = "tf"; Ui.tf-begin(); } } }
             }
-            Row {
-                title: @tr("Chats in deinem Konto"); desc: Ui.hist-text;
-                if Ui.hist-locked: Btn { kind: "ghost"; text: @tr("Passwort eingeben"); clicked => { Ui.hist-error = ""; Ui.hist-ask = true; } }
-            }
-            Row { title: @tr("Wo deine Daten liegen"); desc: @tr("Auf diesem PC, und deine Chats zusätzlich verschlüsselt auf dem SUBNET-Server, damit sie nach dem Anmelden auf jedem PC da sind. Der Schlüssel dazu ist mit deinem Passwort verschlossen."); last: true; }
+            Row { title: @tr("Chats in deinem Konto"); desc: Ui.hist-text; }
+            Row { title: @tr("Wo deine Daten liegen"); desc: @tr("Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."); last: true; }
         }
     }
     Section {
@@ -801,7 +798,7 @@ component AboutPage inherits VerticalLayout {
             alignment: center;
             spacing: 4px;
             Text { text: "SUBNET"; font-family: Theme.display; font-size: 24px; font-weight: 700; letter-spacing: 3px; color: Theme.starlight; }
-            Text { text: Ui.version + @tr(" · Deine Daten lokal, alles verschlüsselt."); color: Theme.mist; font-size: 14px; }
+            Text { text: Ui.version + @tr(" · Deine Chats kommen auf jeden PC mit."); color: Theme.mist; font-size: 14px; }
         }
     }
     Gap { }
@@ -968,28 +965,6 @@ component TwoFactorDialog inherits Rectangle {
     }
 }
 
-// Once per account: the password that ties the chats to it.
-export component HistoryDialog inherits Rectangle {
-    property <string> pass;
-    function send() { if pass != "" && !Ui.hist-busy { Ui.hist-error = ""; Ui.hist-answer(pass); } }
-    Modal {
-        title: Ui.hist-old ? @tr("Ältere Chats öffnen") : @tr("Deine Chats kommen mit");
-        lead: Ui.hist-old ? @tr("Ein Teil deiner Chats ist noch mit einem früheren Passwort verschlossen. Gib es ein, dann sind auch sie wieder da.")
-            : @tr("Ab jetzt gehören deine Chats zu deinem Konto und sind nach dem Anmelden auf jedem PC da. Sie werden hier verschlüsselt, dein Passwort verschließt den Schlüssel. Gib es dafür einmal ein.");
-        close => { Ui.hist-later(); }
-        Rectangle { height: 16px; }
-        FormLabel { text: Ui.hist-old ? @tr("Früheres Passwort") : @tr("Passwort"); }
-        Rectangle { height: 6px; }
-        Input { password: true; text <=> pass; edited(t) => { pass = t; } init => { self.focus(); } accepted => { root.send(); } }
-        if Ui.hist-error != "": Rectangle { height: 10px; }
-        if Ui.hist-error != "": Text { text: Ui.hist-error; color: Theme.danger; font-size: 13.5px; wrap: word-wrap; }
-        DialogFooter {
-            Btn { kind: "ghost"; text: @tr("Später"); clicked => { Ui.hist-later(); } }
-            Btn { text: Ui.hist-busy ? @tr("Einen Moment …") : Ui.hist-old ? @tr("Öffnen") : @tr("Chats mitnehmen"); enabled: !Ui.hist-busy && pass != ""; clicked => { root.send(); } }
-        }
-    }
-}
-
 component TwoFactorOffDialog inherits Rectangle {
     property <string> pass;
     property <string> code;
@@ -1101,7 +1076,11 @@ export component Settings inherits Rectangle {
         : Ui.settings-section == "wallet" ? @tr("Wallet & Guthaben") : Ui.settings-section == "gifts" ? @tr("Geschenkinventar") : Ui.settings-section == "access" ? @tr("Barrierefreiheit")
         : Ui.settings-section == "language" ? @tr("Sprache & Zeit") : Ui.settings-section == "windows" ? "Windows" : Ui.settings-section == "advanced" ? @tr("Erweitert")
         : Ui.settings-section == "legal" ? @tr("Regeln & Rechtliches") : Ui.settings-section == "feedback" ? @tr("Feedback & Bugs") : Ui.settings-section == "apply" ? @tr("Ins Team bewerben") : @tr("Über SUBNET");
-    property <length> nav-w: max(280px, min((self.width - 820px) / 2 + 240px, self.width - 950px));
+    // navigation and box stand together in the middle of the window
+    property <length> box-w: min(1160px, self.width - 280px - Theme.gap);
+    property <length> nav-w: 280px + max(0px, (self.width - 280px - Theme.gap - box-w) / 2);
+    // the text sits in the middle of the box; the profile needs the whole width for its preview
+    property <length> pad-l: box-w < 1000px || Ui.settings-section == "profile" ? 36px : (box-w - 820px) / 2;
     property <bool> shown;
 
     background: Theme.ink;
@@ -1207,11 +1186,11 @@ export component Settings inherits Rectangle {
     }
 
     // right: the open section
-    Island { main: true; x: nav-w; y: 2px; width: parent.width - nav-w - Theme.gap; height: parent.height - 2px - Theme.gap; }
+    Island { main: true; x: nav-w; y: 2px; width: box-w; height: parent.height - 2px - Theme.gap; }
     page := Flickable {
         x: nav-w + shake;
         y: 4px;
-        width: parent.width - nav-w - Theme.gap;
+        width: box-w;
         height: parent.height - 6px - Theme.gap;
         interactive: false;
         content-height: body.preferred-height;
@@ -1230,7 +1209,7 @@ export component Settings inherits Rectangle {
         body := VerticalLayout {
             opacity: fresh ? 0 : 1;
             animate opacity { duration: fresh || Theme.calm ? 0ms : 260ms; easing: ease-out; }
-            padding-left: 36px;
+            padding-left: pad-l;
             padding-right: 90px;
             padding-top: 30px;
             padding-bottom: 120px;
@@ -1277,7 +1256,7 @@ export component Settings inherits Rectangle {
 
     // close
     Rectangle {
-        x: parent.width - 64px;
+        x: nav-w + box-w - 56px;
         y: 26px;
         width: 40px;
         height: 64px;
@@ -1295,7 +1274,7 @@ export component Settings inherits Rectangle {
     if dirty: Rectangle {
         x: nav-w + 36px + shake;
         y: parent.height - 78px;
-        width: min(820px, parent.width - nav-w - 126px);
+        width: min(820px, box-w - 126px);
         height: 58px;
         border-radius: Theme.r-md;
         background: Theme.raised;

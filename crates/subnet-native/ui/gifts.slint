@@ -99,7 +99,9 @@ export component GiftBoxCard inherits Rectangle {
     background: Theme.raised;
     border-width: 1px;
     border-color: ht.has-hover ? Brands.b(it.brand).with-alpha(0.55) : Theme.line;
-    ht := TouchArea { }
+    animate border-color { duration: Theme.fast; }
+    // everything lies inside, so the buttons do not end the hover of the card
+    ht := TouchArea {
     GiftTile { x: 14px; y: 14px; width: 136px; height: 84px; brand: it.brand; has-art: it.has-art; art: it.art; value: it.value; shine: false; }
     if !it.opened: Rectangle {
         x: 132px; y: 8px; width: 24px; height: 24px; border-radius: 12px; background: #ff5fa2;
@@ -132,6 +134,7 @@ export component GiftBoxCard inherits Rectangle {
             clicked => { Ui.copy(it.code); copied = true; }
         }
         Btn { width: 36px; kind: "ghost"; icon: Icons.trash; text: ""; clicked => { Ui.gift-act(it.id, "hide"); } }
+    }
     }
 }
 

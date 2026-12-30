@@ -9,7 +9,7 @@ import { Stickers } from "stickers.slint";
 import { Pippa } from "pippa.slint";
 import { GiftArt } from "gift.slint";
 import { ChatGift } from "gifts.slint";
-import { StatusEmojiPicker } from "userbar.slint";
+import { StatusEmojiPicker } from "emojipick.slint";
 import { Panel, MenuItem } from "parts.slint";
 import { CallStage } from "callview.slint";
 
@@ -360,8 +360,18 @@ component Picker inherits Rectangle {
     }
 }
 
+// A reaction as it looks: an emoji, or a picture from emoji.gg.
+component Glyph inherits Rectangle {
+    in property <string> e;
+    in property <length> size;
+    property <bool> gg: Ui.text-has(e, "gg:");
+    if !gg: Text { text: e; font-size: size; horizontal-alignment: center; vertical-alignment: center; animate font-size { duration: 140ms; easing: ease-out; } }
+    if gg: Image { width: size + 4px; height: self.width; source: Ui.emote(e); image-fit: contain; }
+}
+
 component Action inherits Rectangle {
     in property <string> icon;
+    in property <string> tip;
     in property <bool> danger;
     out property <bool> shift;
     callback clicked();
@@ -375,6 +385,7 @@ component Action inherits Rectangle {
         pointer-event(e) => { if e.kind == PointerEventKind.down { root.shift = e.modifiers.shift; } }
         clicked => { root.clicked(); }
     }
+    if tip != "" && t.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 8px; z: 40; text: tip; }
 }
 
 // A gift in the chat: the card, the note and what happened to it.
@@ -417,6 +428,10 @@ component MessageRow inherits Rectangle {
     callback start-edit();
     callback save-edit();
     callback cancel-edit();
+    callback reply();
+    // the menu of the message, or the list of friends to pass it on to; where the pointer is
+    callback more(length, length);
+    callback forward(length, length);
     // the text of a message with links or bold words, laid open for selecting
     in property <bool> picking;
     callback picked();
@@ -457,7 +472,11 @@ component MessageRow inherits Rectangle {
         if m.pin-note == "": body := Rectangle {
             height: row.preferred-height;
             border-radius: Theme.r-sm;
-            background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover && !bub ? Theme.hover : transparent;
+            // the whole line lights up under the pointer, edge to edge
+            Rectangle {
+                x: -18px; width: parent.width + 36px;
+                background: editing ? Theme.orbit.with-alpha(0.07) : mh.has-hover || Ui.react-for == m.id || (Ui.msg-menu-open && Ui.msg-menu.id == m.id) ? Theme.hover : transparent;
+            }
             mh := TouchArea {
             pointer-event(e) => {
                 if e.button == PointerEventButton.right && e.kind == PointerEventKind.up {
@@ -747,7 +766,7 @@ component MessageRow inherits Rectangle {
                     }
                 }
             }
-            // hover bar: quick reactions, more emojis, and edit or delete for your own
+            // hover bar: your reactions, more emojis, then edit for your own or reply for others, pass on, and the rest
             if (mh.has-hover || Ui.react-for == m.id) && !editing: tools := Rectangle {
                 property <bool> can-edit: m.mine && !m.gif && m.sticker < 0 && !m.gift && !m.has-cemoji && m.call-kind == "";
                 x: own ? max(8px, parent.width - room - self.width) : parent.width - self.width - 6px;
@@ -763,16 +782,19 @@ component MessageRow inherits Rectangle {
                 bar := HorizontalLayout {
                     padding: 3px;
                     spacing: 2px;
-                    for e in Ui.quick-reacts: Rectangle {
-                        width: 30px; height: 30px; border-radius: 6px;
+                    for e[i] in Ui.quick-reacts: Rectangle {
+                        visible: i < 3;
+                        width: i < 3 ? 30px : 0px; height: 30px; border-radius: 6px;
                         background: qe.has-hover ? Theme.hover : transparent;
-                        Text { text: e; font-size: qe.has-hover ? 19px : 16px; horizontal-alignment: center; vertical-alignment: center; animate font-size { duration: 140ms; easing: ease-out; } }
+                        Glyph { e: e; size: qe.has-hover ? 19px : 16px; }
                         qe := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(m.id, e); } }
                     }
                     Rectangle { width: 1px; Rectangle { y: 6px; height: parent.height - 12px; background: Theme.line; } }
-                    Action { icon: Icons.smile; clicked => { Ui.react-x = self.absolute-position.x; Ui.react-y = self.absolute-position.y + 30px; Ui.react-for = m.id; } }
-                    if tools.can-edit: Action { icon: Icons.edit; clicked => { root.start-edit(); } }
-                    if m.mine: Action { icon: Icons.trash; danger: true; clicked => { if self.shift { Ui.delete-message(m.id); } else { Ui.del-ask = m; Ui.del-open = true; } } }
+                    Action { icon: Icons.smile; tip: @tr("Reaktion hinzufügen"); clicked => { Ui.react-x = self.absolute-position.x; Ui.react-y = self.absolute-position.y + 30px; Ui.react-for = m.id; } }
+                    if tools.can-edit: Action { icon: Icons.edit; tip: @tr("Bearbeiten"); clicked => { root.start-edit(); } }
+                    if !m.mine: Action { icon: Icons.reply; tip: @tr("Antworten"); clicked => { root.reply(); } }
+                    if m.call-kind == "" && !m.gift: Action { icon: Icons.forward; tip: @tr("Weiterleiten"); clicked => { root.forward(self.absolute-position.x, self.absolute-position.y + 34px); } }
+                    Action { icon: Icons.more; tip: @tr("Mehr"); clicked => { root.more(self.absolute-position.x, self.absolute-position.y + 34px); } }
                 }
             }
             }
@@ -788,6 +810,13 @@ export component ChannelView inherits Rectangle {
     property <string> edit-text;
     property <string> pick-id;
 
+    function answer(m: MessageItem) {
+        Ui.reply-id = m.id; Ui.reply-name = m.author; Ui.reply-text = m.gif ? "GIF" : m.has-pic ? @tr("Bild") : m.raw;
+        composer.focus();
+    }
+    // an answer belongs to the chat it was started in
+    property <string> place: Ui.view + Ui.dm.id + Ui.server-name + Ui.channel-name;
+    changed place => { Ui.reply-id = ""; fwd-open = false; }
     function jump() {
         flick.content-y = min(0px, flick.height - flick.content-height);
     }
@@ -849,7 +878,7 @@ export component ChannelView inherits Rectangle {
         Text {
             x: name.x + name.width + 52px;
             height: 50px;
-            text: Ui.dm.group && dm ? Ui.dm.members + @tr(" Mitglieder") : dm && Ui.dm.remote ? @tr("Ende-zu-Ende verschlüsselt") : @tr("Nur auf deinem Gerät gespeichert");
+            text: Ui.dm.group && dm ? Ui.dm.members + @tr(" Mitglieder") : dm && Ui.dm.remote ? @tr("Auf all deinen PCs") : @tr("Nur auf deinem Gerät gespeichert");
             color: Theme.mist;
             font-size: 13.5px;
             vertical-alignment: center;
@@ -914,6 +943,9 @@ export component ChannelView inherits Rectangle {
                 start-edit => { editing-id = m.id; edit-text = m.raw; }
                 save-edit => { if edit-text != "" { Ui.edit-message(m.id, edit-text); } editing-id = ""; composer.focus(); }
                 cancel-edit => { editing-id = ""; composer.focus(); }
+                reply => { answer(m); }
+                more(x, y) => { Ui.msg-menu = m; Ui.msg-menu-x = x; Ui.msg-menu-y = y; Ui.msg-menu-open = true; }
+                forward(x, y) => { fwd = m; fwd-q = ""; fwd-x = x; fwd-y = y; fwd-open = true; }
             }
         }
     }
@@ -921,8 +953,12 @@ export component ChannelView inherits Rectangle {
     changed token => { jump(); }
 
     // right-click on a message: react, copy, edit or delete
-    if Ui.msg-menu-open: TouchArea { clicked => { Ui.msg-menu-open = false; fwd-open = false; remind-open = false; } }
+    if Ui.msg-menu-open: TouchArea { clicked => { Ui.msg-menu-open = false; remind-open = false; } }
     property <bool> fwd-open;
+    property <MessageItem> fwd;
+    property <string> fwd-q;
+    property <length> fwd-x;
+    property <length> fwd-y;
     property <bool> remind-open;
     if Ui.msg-menu-open: Panel {
         property <MessageItem> mm: Ui.msg-menu;
@@ -941,23 +977,14 @@ export component ChannelView inherits Rectangle {
                 for e in Ui.quick-reacts: Rectangle {
                     width: 52px; height: 44px; border-radius: 10px;
                     background: me.has-hover ? Theme.hover : Theme.raised;
-                    Text { text: e; font-size: me.has-hover ? 23px : 20px; horizontal-alignment: center; vertical-alignment: center; animate font-size { duration: 140ms; easing: ease-out; } }
+                    Glyph { e: e; size: me.has-hover ? 23px : 20px; }
                     me := TouchArea { mouse-cursor: pointer; clicked => { Ui.react(mm.id, e); Ui.msg-menu-open = false; } }
                 }
             }
             MenuItem { icon: Icons.smile; text: @tr("Reaktion hinzufügen"); clicked => { Ui.react-x = Ui.msg-menu-x; Ui.react-y = Ui.msg-menu-y; Ui.react-for = mm.id; Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
-            if dm: MenuItem { icon: Icons.chat; text: @tr("Antworten"); clicked => { Ui.reply-id = mm.id; Ui.reply-name = mm.author; Ui.reply-text = mm.gif ? "GIF" : mm.raw; Ui.msg-menu-open = false; } }
-            if dm: MenuItem { icon: Icons.share; text: @tr("Weiterleiten"); clicked => { fwd-open = !fwd-open; } }
-            if fwd-open: VerticalLayout {
-                padding-left: 12px;
-                for f[i] in Ui.dm-list: MenuItem {
-                    visible: !f.group && i < 8;
-                    height: !f.group && i < 8 ? 32px : 0px;
-                    icon: Icons.send; text: f.name;
-                    clicked => { Ui.msg-action(mm.id, "forward", f.id); Ui.msg-menu-open = false; fwd-open = false; }
-                }
-            }
+            MenuItem { icon: Icons.reply; text: @tr("Antworten"); clicked => { answer(mm); Ui.msg-menu-open = false; } }
+            if mm.call-kind == "" && !mm.gift: MenuItem { icon: Icons.forward; text: @tr("Weiterleiten"); clicked => { fwd = mm; fwd-q = ""; fwd-x = Ui.msg-menu-x; fwd-y = Ui.msg-menu-y; Ui.msg-menu-open = false; fwd-open = true; } }
             Rectangle { height: 1px; background: Theme.line; }
             if mm.mine && !mm.gif && mm.sticker < 0 && !mm.gift && !mm.has-cemoji && mm.call-kind == "": MenuItem { icon: Icons.edit; text: @tr("Nachricht bearbeiten"); clicked => { editing-id = mm.id; edit-text = mm.raw; Ui.msg-menu-open = false; } }
             MenuItem { icon: Icons.copy; text: @tr("Text kopieren"); clicked => { Ui.copy(mm.raw); Ui.msg-menu-open = false; } }
@@ -980,6 +1007,39 @@ export component ChannelView inherits Rectangle {
             if mm.mine: MenuItem { icon: Icons.trash; danger: true; text: @tr("Nachricht löschen"); clicked => { if self.shift { Ui.delete-message(mm.id); } else { Ui.del-ask = mm; Ui.del-open = true; } Ui.msg-menu-open = false; } }
             Rectangle { height: 1px; background: Theme.line; }
             MenuItem { icon: Icons.key; text: @tr("Nachrichten-ID kopieren"); clicked => { Ui.copy(mm.id); Ui.msg-menu-open = false; } }
+        }
+    }
+
+    // passing a message on: pick who gets it
+    if fwd-open: TouchArea { clicked => { fwd-open = false; } }
+    if fwd-open: Panel {
+        x: max(8px, min(root.width - self.width - 8px, fwd-x - root.absolute-position.x));
+        y: max(8px, min(root.height - self.height - 82px, fwd-y - root.absolute-position.y));
+        width: 280px;
+        height: min(400px, 106px + max(44px, fl.preferred-height));
+        border-radius: 12px;
+        TouchArea { }
+        Icon { x: 16px; y: 15px; d: Icons.forward; size: 18px; tint: Theme.starlight; }
+        Text { x: 44px; y: 0; height: 48px; text: @tr("Weiterleiten an"); color: Theme.starlight; font-family: Theme.display; font-size: 15px; font-weight: 700; vertical-alignment: center; }
+        PickSearch { x: 10px; y: 48px; width: parent.width - 20px; hint: @tr("Freund suchen"); text <=> fwd-q; }
+        Flickable {
+            x: 6px; y: 96px; width: parent.width - 12px; height: parent.height - 104px;
+            content-height: fl.preferred-height;
+            fl := VerticalLayout {
+                alignment: start;
+                if Ui.dm-list.length == 0: Text { height: 44px; text: @tr("Noch keine Direktnachrichten."); color: Theme.mist; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; }
+                for f in Ui.dm-list: Rectangle {
+                    property <bool> fits: !f.group && (fwd-q == "" || Ui.text-has(f.name + " " + f.username, fwd-q));
+                    visible: fits;
+                    height: fits ? 44px : 0px;
+                    border-radius: 9px;
+                    background: ft.has-hover ? Theme.hover : transparent;
+                    Avatar { x: 8px; y: 6px; size: 32px; name: f.initials; accent: f.accent; has-image: f.has-image; image: f.img; }
+                    Text { x: 50px; width: parent.width - 80px; height: parent.height; text: f.name; color: Theme.starlight; font-size: 14px; font-weight: 700; overflow: elide; vertical-alignment: center; }
+                    if ft.has-hover: Icon { x: parent.width - 28px; y: 14px; d: Icons.send; size: 16px; tint: Theme.starlight; }
+                    ft := TouchArea { mouse-cursor: pointer; clicked => { Ui.msg-action(fwd.id, "forward", f.id); fwd-open = false; } }
+                }
+            }
         }
     }
 
@@ -1039,19 +1099,20 @@ export component ChannelView inherits Rectangle {
     }
     if Ui.react-for != "": StatusEmojiPicker {
         allow-none: false;
+        with-own: true;
         x: max(8px, min(root.width - self.width - 8px, Ui.react-x - root.absolute-position.x - self.width + 40px));
         y: max(8px, min(root.height - self.height - 8px, Ui.react-y - root.absolute-position.y - self.height - 6px));
         picked(e) => { if e != "" { Ui.react(Ui.react-for, e); } Ui.react-for = ""; }
     }
 
     // answering a message: a bar above the box, X takes it back
-    if dm && Ui.reply-id != "": Rectangle {
+    if Ui.reply-id != "": Rectangle {
         x: 18px; y: parent.height - 108px - att-h; width: parent.width - 36px; height: 34px;
         border-radius: 10px;
         background: Theme.rail;
         border-width: 1px;
         border-color: Theme.line;
-        Icon { x: 12px; y: 9px; d: Icons.chat; size: 16px; tint: Theme.orbit; }
+        Icon { x: 12px; y: 9px; d: Icons.reply; size: 16px; tint: Theme.orbit; }
         Text { x: 36px; width: parent.width - 80px; height: parent.height; text: @tr("Antwort an ") + Ui.reply-name + ":  " + Ui.reply-text; color: Theme.mist; font-size: 13px; vertical-alignment: center; overflow: elide; }
         Rectangle {
             x: parent.width - 30px; y: 6px; width: 22px; height: 22px; border-radius: 6px;
@@ -1278,7 +1339,7 @@ export component VoiceView inherits Rectangle {
             alignment: center;
             Text {
                 text: inside
-                    ? @tr("Du bist drin. Sprache geht Ende-zu-Ende verschlüsselt über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren.")
+                    ? @tr("Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren.")
                     : @tr("Tritt bei, um mit den anderen zu reden. Unten links siehst du dann die Verbindung, die Zeit und das Soundboard.");
                 color: Theme.mist;
                 font-size: 15px;

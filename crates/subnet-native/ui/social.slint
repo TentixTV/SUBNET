@@ -1,6 +1,6 @@
 import { NameText } from "namefx.slint";
 import { Pippa } from "pippa.slint";
-import { Handle } from "handle.slint";
+import { Handle, Pronouns } from "handle.slint";
 import { Theme } from "theme.slint";
 import { BrandTile } from "brand.slint";
 import { StatusBubble, BubbleTail } from "profile.slint";
@@ -64,14 +64,17 @@ export component ActivityCard inherits Rectangle {
         floor(t / 60) + ":" + (mod(floor(t), 60) < 10 ? "0" : "") + mod(floor(t), 60)
     }
     height: pad + 18px + 10px + art + pad;
+    // a click on the song opens it in Spotify
+    ta := TouchArea { enabled: music && detail != ""; mouse-cursor: self.enabled ? pointer : default; clicked => { Ui.open-song(detail, artist); } }
     border-radius: 12px;
     background: music ? @linear-gradient(120deg, #1db95426 0%, Theme.raised 65%) : @linear-gradient(120deg, Theme.orbit.with-alpha(0.20) 0%, Theme.raised 65%);
     border-width: 1px;
-    border-color: music ? #1db95447 : Theme.orbit.with-alpha(0.32);
+    border-color: music ? (ta.has-hover ? #1db954 : #1db95447) : Theme.orbit.with-alpha(0.32);
+    animate border-color { duration: Theme.fast; }
     // header
-    Text { x: pad; y: pad; height: 18px; text: music ? @tr("Hört {} zu", name) : @tr("Spielt"); color: Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+    Text { x: pad; y: pad; height: 18px; text: ta.has-hover ? @tr("In Spotify öffnen") : music ? @tr("Hört {} zu", name) : @tr("Spielt"); color: ta.has-hover ? #1ed760 : Theme.starlight; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
     if music: Image { x: pad + hd.width + 7px; y: pad + 2px; width: 14px; height: 14px; source: @image-url("brands/spotify.svg"); colorize: #1db954; }
-    hd := Text { visible: false; text: music ? @tr("Hört {} zu", name) : @tr("Spielt"); font-size: 12.5px; font-weight: 800; }
+    hd := Text { visible: false; text: ta.has-hover ? @tr("In Spotify öffnen") : music ? @tr("Hört {} zu", name) : @tr("Spielt"); font-size: 12.5px; font-weight: 800; }
     // cover or icon
     Rectangle {
         x: pad; y: pad + 28px; width: art; height: art; border-radius: 10px; clip: true;
@@ -283,8 +286,8 @@ export component UserCard inherits Rectangle {
     drop-shadow-blur: 24px;
     drop-shadow-color: #00000090;
     clip: true;
-    TouchArea { }
     CardTint { accent: f.accent; accent2: f.accent2; grad: f.grad; }
+    over := TouchArea {
     col := VerticalLayout {
         Rectangle {
             height: 108px;
@@ -293,15 +296,22 @@ export component UserCard inherits Rectangle {
         Rectangle {
             height: 54px;
             Rectangle {
+                // above the status, so the name of the dot is not hidden behind it
+                z: 4;
                 x: 14px; y: -44px; width: 90px; height: 90px; border-radius: 45px; background: CardTone.under(f.accent, f.accent2, f.grad, Theme.float);
                 Avatar { x: 5px; y: 5px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; dot-hover: true; size: 80px; name: f.initials; accent: f.accent; presence: f.presence; ring: CardTone.under(f.accent, f.accent2, f.grad, Theme.float); has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
                 if f.frame != "": AvatarFrame { x: 5px - 80px * 0.12; y: 5px - 80px * 0.12; size: 80px; kind: f.frame; }
+                // the picture leads to the whole profile
+                Rectangle { x: 5px; y: 5px; width: 80px; height: 80px; border-radius: 40px; background: pt.has-hover ? #00000059 : #00000000; animate background { duration: Theme.fast; } }
+                if pt.has-hover: Icon { x: 35px; y: 35px; d: Icons.user; size: 20px; tint: white; }
+                pt := TouchArea { x: 5px; y: 5px; width: 80px; height: 58px; mouse-cursor: pointer; clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
             }
-            if f.status != "": BubbleTail { x: 114px; y: 6px; z: 3; }
-            if f.status != "": Rectangle {
+            if f.status != "" || f.status-gg != "": BubbleTail { x: 114px; y: 6px; z: 3; }
+            if f.status != "" || f.status-gg != "": Rectangle {
+                property <length> lead: f.status-gg != "" ? 28px : 0px;
                 property <bool> roll: sh.has-hover && full.preferred-height > 20px;
                 x: 114px; y: 6px; z: 2;
-                width: parent.width - 128px;
+                width: f.status == "" ? 44px : min(parent.width - 128px, full.preferred-width + 25px + lead);
                 height: roll ? min(160px, full.preferred-height + 20px) : 38px;
                 border-radius: 14px;
                 background: Theme.raised;
@@ -310,19 +320,26 @@ export component UserCard inherits Rectangle {
                 clip: true;
                 animate height { duration: Theme.calm ? 0ms : 220ms; easing: ease-out; }
                 sh := TouchArea { }
-                if !roll: Text { x: 12px; width: parent.width - 24px; height: 38px; text: f.status; color: Theme.starlight; font-size: 13px; overflow: elide; vertical-alignment: center; }
-                full := Text { x: 12px; y: 10px; width: parent.width - 24px; text: f.status; color: Theme.starlight; font-size: 13px; wrap: word-wrap; visible: roll; }
+                if f.status-gg != "": Image { x: 11px; y: 8px; width: 22px; height: 22px; source: Ui.emote(f.status-gg); image-fit: contain; }
+                if !roll: Text { x: 12px + lead; width: parent.width - 24px - lead; height: 38px; text: f.status; color: Theme.starlight; font-size: 13px; overflow: elide; vertical-alignment: center; }
+                full := Text { x: 12px + lead; y: 10px; width: parent.width - 24px - lead; text: f.status; color: Theme.starlight; font-size: 13px; wrap: word-wrap; visible: roll; }
             }
         }
         VerticalLayout {
             padding: 18px;
             padding-top: 0px;
             spacing: 4px;
-            NameText { text: f.name; fx: f.fx; c1: f.nc1; c2: f.nc2; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 6px;
+                NameText { text: f.name; fx: f.fx; c1: f.nc1; c2: f.nc2; font-family: Flair.family(f.font); font-weight: 700; font-size: 20px * Flair.scale(f.font); wrap: word-wrap; vertical-alignment: center; }
+                VerticalLayout { alignment: center; NameCopy { username: f.username; shown: over.has-hover; } }
+            }
             HorizontalLayout {
                 alignment: start; spacing: 0;
                 Handle { text: f.username; id: f.test ? "" : f.id; }
-                if f.pronouns != "": Text { text: "  •  " + f.pronouns; color: Theme.mist; font-size: 14px; vertical-alignment: center; }
+                if f.pronouns != "": Text { text: "  •  "; color: Theme.starlight; font-size: 14px; vertical-alignment: center; }
+                if f.pronouns != "": Pronouns { text: f.pronouns; }
                 if f.test: Text { text: @tr("  •  Testfreund"); color: Theme.starlight; font-size: 14px; }
             }
             if f.badges.length > 0: HorizontalLayout { alignment: start; padding-top: 4px; BadgeRow { items: f.badges; max-w: 300px; size: 22px; } }
@@ -365,9 +382,12 @@ export component UserCard inherits Rectangle {
                 clicked => { if f.state == "member" { Ui.add-friend(f.username); } else { Ui.card-open = false; Ui.open-dm(f.id); } }
             }
             if f.state == "member" && Ui.friend-msg != "": Text { text: Ui.friend-msg; color: Ui.friend-ok ? Theme.online : Theme.danger; font-size: 12.5px; wrap: word-wrap; }
-            if !f.test: Rectangle { height: 8px; }
-            if !f.test: Btn { kind: "ghost"; icon: Icons.user; text: @tr("Ganzes Profil ansehen"); clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
+            if f.test: Rectangle { height: 8px; }
+            if f.test: Btn { kind: "ghost"; icon: Icons.camera; text: @tr("Profilbild ändern"); clicked => { Ui.quick-pick("test"); } }
+            Rectangle { height: 8px; }
+            Btn { kind: "ghost"; icon: Icons.user; text: @tr("Ganzes Profil ansehen"); clicked => { Ui.card-open = false; Ui.open-profile(f.id); } }
         }
+    }
     }
     }
 }
@@ -384,6 +404,7 @@ export component DmProfile inherits Rectangle {
         col := VerticalLayout {
             spacing: 0px;
             Rectangle {
+                z: 1;
                 height: 120px;
                 Banner { height: 120px; accent: f.accent; accent2: f.accent2; grad: f.grad; has-banner: f.has-banner; banner: f.banner; banim: f.banim; banim-ms: f.banim-ms; }
                 Avatar { x: 16px; y: 66px; z: 3; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; dot-hover: true; size: 84px; name: f.initials; accent: f.accent; presence: f.presence; ring: Theme.side; has-image: f.has-image; image: f.img; frames: f.anim; ms: f.anim-ms; }
@@ -419,6 +440,8 @@ export component DmProfile inherits Rectangle {
                     Text { x: 14px; y: 12px; text: @tr("Befreundet seit"); color: Theme.mist; font-size: 12px; font-weight: 800; }
                     Text { x: 14px; y: 32px; text: f.since + "  (" + f.days + (f.days == 1 ? @tr(" Tag)") : @tr(" Tage)")); color: Theme.starlight; font-size: 14px; }
                 }
+                if f.test: Rectangle { height: 12px; }
+                if f.test: Btn { kind: "ghost"; icon: Icons.camera; text: @tr("Profilbild ändern"); clicked => { Ui.quick-pick("test"); } }
                 Rectangle { height: 12px; }
                 Btn { icon: Icons.wallet; text: @tr("Guthaben senden"); kind: "ghost"; clicked => { Ui.send-error = ""; Ui.send-ok = ""; Ui.send-open = true; } }
                 Rectangle { height: 8px; }
@@ -624,9 +647,11 @@ export component ConnectionsPage inherits VerticalLayout {
     }
     Section {
         sid: "c-history"; prev: "c-now"; title: @tr("history" => "Verlauf");
-        hint: @tr("Was du zuletzt gespielt und gehört hast. Er liegt nur bei dir und steht, wenn du willst, im Tab Aktivität deines Profils.");
+        hint: @tr("Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht.");
         Card {
             Row { title: @tr("Verlauf speichern"); desc: @tr("Spiele ab 30 Sekunden und Songs kommen in den Verlauf."); Toggle { checked: Ui.s-keep-activity; toggled(v) => { Ui.set-flag("keep_activity", v); } } }
+            Row { title: @tr("Spiele im Verlauf"); desc: @tr("Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."); Toggle { checked: Ui.s-history-games; toggled(v) => { Ui.set-flag("history_games", v); } } }
+            Row { title: @tr("Musik im Verlauf"); desc: @tr("Aus heißt: Songs werden nicht gemerkt und stehen nirgends."); Toggle { checked: Ui.s-history-music; toggled(v) => { Ui.set-flag("history_music", v); } } }
             Row { title: @tr("Im Profil zeigen"); desc: @tr("Andere sehen den Verlauf im Tab Aktivität."); last: true; Toggle { checked: Ui.s-show-history; toggled(v) => { Ui.set-flag("show_history", v); } } }
         }
         Rectangle { height: 10px; }

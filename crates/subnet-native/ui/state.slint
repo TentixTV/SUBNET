@@ -185,6 +185,8 @@ export global Ui {
     in-out property <color> d-nc1: #ff5fa2;
     in-out property <color> d-nc2: #7c4dff;
     in-out property <bool> ns-open;
+    // the look of your name from the profile card: loads the draft first
+    callback open-name-style();
     // the board's games: the picked ones, and what a search on Steam found
     in-out property <[GamePick]> d-games;
     in-out property <[GamePick]> game-results;
@@ -237,14 +239,7 @@ export global Ui {
     callback tf-confirm(string);
     callback tf-off(string, string);
     // ---- the chats of the account
-    in-out property <bool> hist-ask;
-    in-out property <bool> hist-old;      // asks for an older password
-    in-out property <bool> hist-locked;
-    in-out property <bool> hist-busy;
-    in-out property <string> hist-error;
     in-out property <string> hist-text: @tr("Wird gerade abgeglichen …");
-    callback hist-answer(string);
-    callback hist-later();
     in-out property <int> admin-mins; // beats admin-days
     callback admin-look(string); // loads the current picture and banner of an account
     in-out property <bool> ag-bound;
@@ -605,7 +600,7 @@ export global Ui {
     in-out property <length> react-x;
     in-out property <length> react-y;
     // the most used reactions, shown first in the hover bar
-    in-out property <[string]> quick-reacts: ["👍", "❤️", "😂", "🔥"];
+    in-out property <[string]> quick-reacts: ["👍", "❤️", "😂", "🔥", "🎉"];
     callback create-channel(string, string, string, string, bool); // server, kind, name, category, private
     in-out property <string> channel-category;
     in-out property <string> channel-category-name;
@@ -675,6 +670,8 @@ export global Ui {
     callback set-presence(string, int);
     callback sign-out();
     callback open-link(string);
+    // a song in Spotify: its name and who made it
+    callback open-song(string, string);
     callback open-url(string);
     // where this device keeps your data, written the way the system names it
     in-out property <string> data-place;
@@ -714,6 +711,8 @@ export global Ui {
     in-out property <bool> s-show-games;
     in-out property <bool> s-keep-activity;
     in-out property <bool> s-show-history;
+    in-out property <bool> s-history-music;
+    in-out property <bool> s-history-games;
     // your own activity history for the settings page
     in-out property <[HistItem]> my-history;
     callback clear-history();

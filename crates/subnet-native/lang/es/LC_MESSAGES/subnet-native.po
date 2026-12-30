@@ -5909,3 +5909,63 @@ msgstr "Sencillo"
 
 msgid "Nur die Farbe, wie früher."
 msgstr "Solo el color, como antes."
+
+msgid " J."
+msgstr " a."
+
+msgid "Mehr"
+msgstr "Más"
+
+msgid "Auf all deinen PCs"
+msgstr "En todos tus PC"
+
+msgid "Weiterleiten an"
+msgstr "Reenviar a"
+
+msgid "Freund suchen"
+msgstr "Buscar amigo"
+
+msgid "Noch keine Direktnachrichten."
+msgstr "Aún no hay mensajes directos."
+
+msgid "Du bist drin. Sprache geht über die SUBNET-Server, sobald das Netzwerk-Update da ist. Bis dahin kannst du Mikrofon, Rauschfilter und Soundboard hier ausprobieren."
+msgstr "Ya estás dentro. La voz pasará por los servidores de SUBNET cuando llegue la actualización de red. Hasta entonces puedes probar aquí el micrófono, el filtro de ruido y la mesa de sonidos."
+
+msgid "ab 2,99 € im Monat, jederzeit vorbei"
+msgstr "desde 2,99 € al mes, termina cuando quieras"
+
+msgid "Noch keine Quest"
+msgstr "Aún no hay misiones"
+
+msgid "Zum Quest-Feed"
+msgstr "Ir a las misiones"
+
+msgid "Noch niemand zum Bedanken"
+msgstr "Aún nadie a quien agradecer"
+
+msgid "Auf diesem PC, und deine Chats zusätzlich bei deinem Konto auf dem SUBNET-Server. Meldest du dich an einem anderen PC an, sind sie sofort alle da."
+msgstr "En este PC, y tus chats también con tu cuenta en el servidor de SUBNET. Si inicias sesión en otro PC, están todos ahí al momento."
+
+msgid " · Deine Chats kommen auf jeden PC mit."
+msgstr " · Tus chats te acompañan en cada PC."
+
+msgid "Quests"
+msgstr "Misiones"
+
+msgid "In Spotify öffnen"
+msgstr "Abrir en Spotify"
+
+msgid "Deine letzten 10 Spiele und Songs. Gleiches wird zusammengezählt, und Musik verdrängt deine Spiele nicht."
+msgstr "Tus últimos 10 juegos y canciones. Lo repetido se suma, y la música no desplaza a tus juegos."
+
+msgid "Spiele im Verlauf"
+msgstr "Juegos en el historial"
+
+msgid "Aus heißt: Spiele werden nicht gemerkt und stehen nirgends."
+msgstr "Desactivado: los juegos no se guardan ni aparecen en ningún sitio."
+
+msgid "Musik im Verlauf"
+msgstr "Música en el historial"
+
+msgid "Aus heißt: Songs werden nicht gemerkt und stehen nirgends."
+msgstr "Desactivado: las canciones no se guardan ni aparecen en ningún sitio."

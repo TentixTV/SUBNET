@@ -121,16 +121,17 @@ component Span inherits HorizontalLayout {
 component UserRow inherits Rectangle {
     in property <AdminUser> u;
     in property <bool> open;
-    height: 58px;
+    height: 62px;
     border-radius: 12px;
     background: open ? Theme.active : t.has-hover ? Theme.hover : transparent;
     animate background { duration: Theme.fast; }
+    Text { x: 12px; y: 4px; text: u.number; color: #a98bff; font-size: 10.5px; font-weight: 700; }
     HorizontalLayout {
         padding-left: 12px;
         padding-right: 12px;
         spacing: 12px;
         Rectangle {
-            width: 36px; height: 36px; y: (parent.height - 36px) / 2; border-radius: 18px;
+            width: 36px; height: 36px; y: parent.height - 36px - 7px; border-radius: 18px;
             background: u.banned ? Theme.danger.with-alpha(0.25) : @linear-gradient(135deg, Theme.orbit 0%, Theme.nebula 100%);
             if !u.has-img: Text { text: u.initial; font-size: 15px; font-weight: 700; color: white; horizontal-alignment: center; vertical-alignment: center; }
             if u.has-img: Rectangle { border-radius: 18px; clip: true; opacity: u.banned ? 0.5 : 1; Image { width: parent.width; height: parent.height; source: u.img; image-fit: cover; } }
@@ -152,14 +153,14 @@ component UserRow inherits Rectangle {
                 if !u.banned && u.muted != "": Chip { text: @tr("Stumm"); tone: #ffa24d; }
                 if !u.banned && u.strikes.length > 0: Chip { text: u.strikes.length == 1 ? @tr("1 Verwarnung") : u.strikes.length + @tr(" Verwarnungen"); tone: Standing.tone(u.standing); }
             }
-            Text { text: (u.number != "" ? u.number + "   " : "") + "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
+            Text { text: "@" + u.username + "   " + u.sid; color: Theme.mist; font-size: 12px; overflow: elide; }
         }
         Text { text: u.fiber != "" ? u.fiber : u.uplinks > 0 ? u.uplinks + "x Uplink Lifetime" : ""; color: #ff8fd8; font-size: 12.5px; vertical-alignment: center; width: 124px; overflow: elide; }
         HorizontalLayout {
             width: 100px;
             alignment: end;
             spacing: 2px;
-            for b[i] in u.badges: BadgeIcon { id: b; size: 20px; y: (58px - 20px) / 2; visible: i < 4; width: i < 4 ? 20px : 0px; }
+            for b[i] in u.badges: BadgeIcon { id: b; size: 20px; y: (62px - 20px) / 2; visible: i < 4; width: i < 4 ? 20px : 0px; }
         }
         Icon { y: (parent.height - 16px) / 2; d: Icons.chevron-down; size: 16px; tint: Theme.mist-dim; transform-rotation: open ? 180deg : 0deg; animate transform-rotation { duration: Theme.fast; } }
     }

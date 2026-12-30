@@ -21,8 +21,6 @@ pub struct State {
     pub ring: String,
     pub seq: i64,
     pub sent: BTreeMap<String, u64>,
-    /// Asked for the old password already.
-    pub asked: bool,
 }
 
 /// The parts of the chats that live outside `UserData`.

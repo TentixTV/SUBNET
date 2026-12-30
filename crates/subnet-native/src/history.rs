@@ -1,8 +1,8 @@
 //! Your chats belong to your account: every message, reaction, pin and picture
-//! is sealed here and kept on the SUBNET server, and any PC you sign in on puts
-//! them back. The key to them is locked with your password before it leaves this PC.
+//! is kept on the SUBNET server, and any PC you sign in on puts them back. The
+//! key to them lies with the account, so nobody is ever asked for anything.
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -68,7 +68,7 @@ fn open(key: &[u8; 32], about: &str, sealed: &str) -> Option<Vec<u8>> {
     ChaCha20Poly1305::new(key.into()).decrypt(Nonce::from_slice(nonce), Payload { msg: ct, aad: about.as_bytes() }).ok()
 }
 
-/// Locks a key with the password: salt, dot, box.
+/// Locks a key with the password, the way versions before 0.4.60 look for it: salt, dot, box.
 fn wrap(k: &Key, me: &str, pass: &str) -> Option<String> {
     let mut salt = [0u8; 16];
     OsRng.fill_bytes(&mut salt);
@@ -86,61 +86,53 @@ pub fn wraps(dir: &Path, me: &str, pass: &str) -> Value {
     ring(dir, me).iter().filter_map(|k| Some(json!({ "kid": k.0, "wrap": wrap(k, me, pass)? }))).collect()
 }
 
-/// Opens the keys of the account with its password, or makes the first one. Blocks; runs on a worker thread.
-pub fn unlock(dir: &Path, me: &str, token: &str, pass: &str) -> Result<(), NetError> {
+/// Brings the keys here and the ones at the account together, or makes the first one. With the password of the
+/// account it also opens keys that only older versions have left there. Blocks; runs on a worker thread.
+pub fn unlock(dir: &Path, me: &str, token: &str, pass: Option<&str>) -> Result<(), NetError> {
     let mut tries = 0;
-    loop {
+    'again: loop {
         let v = net::call("GET", "/v1/me/history/keys", Some(token), None)?;
         let there = v["keys"].as_array().cloned().unwrap_or_default();
         let mine = ring(dir, me);
-        let (mut keys, mut lock, mut fresh): (Vec<Key>, Vec<Key>, bool) = (Vec::new(), Vec::new(), false);
+        let (mut keys, mut lock, mut share): (Vec<Key>, Vec<Key>, Vec<Key>) = (Vec::new(), Vec::new(), Vec::new());
         for k in &there {
             let (name, w) = (k["kid"].as_str().unwrap_or_default(), k["wrap"].as_str().unwrap_or_default());
-            let have = mine.iter().find(|m| m.0 == name);
-            if let Some(k) = unwrap(name, w, me, pass) {
-                fresh |= have.is_none();
-                keys.push(k);
-            } else if let Some(k) = have {
-                // the password was changed somewhere else: lock it with the one of today
-                keys.push(k.clone());
-                lock.push(k.clone());
-            }
+            let open = k["key"].as_str().and_then(netguild::unhex).filter(|x| kid(x) == name).map(|x| (name.to_string(), x));
+            let by_pass = pass.and_then(|p| unwrap(name, w, me, p));
+            let Some(key) = open.clone().or_else(|| by_pass.clone()).or_else(|| mine.iter().find(|m| m.0 == name).cloned()) else { continue };
+            if open.is_none() { share.push(key.clone()); }
+            if by_pass.is_none() { lock.push(key.clone()); }
+            keys.push(key);
         }
-        for k in mine.iter().filter(|m| there.iter().all(|t| t["kid"] != m.0.as_str())) {
-            keys.push(k.clone());
-            lock.push(k.clone());
-        }
-        if keys.is_empty() {
+        let mut new: Vec<Key> = mine.into_iter().filter(|m| there.iter().all(|t| t["kid"] != m.0.as_str())).collect();
+        if keys.is_empty() && new.is_empty() {
             let mut k = [0u8; 32];
             OsRng.fill_bytes(&mut k);
-            keys.push((kid(&k), k));
-            lock = keys.clone();
+            new.push((kid(&k), k));
         }
-        let save = || write(&ring_file(dir, me), &json!(keys.iter().map(|k| netguild::hex(&k.1)).collect::<Vec<_>>()).to_string());
-        // an old password opens old chats, although it no longer locks anything
-        if fresh {
-            save();
+        for list in [&mut keys, &mut lock, &mut share] {
+            list.extend(new.iter().cloned());
         }
         let mut seen = there.len();
-        let mut again = false;
-        for k in &lock {
-            let new = there.iter().all(|t| t["kid"] != k.0.as_str());
-            let Some(w) = wrap(k, me, pass) else { continue };
-            match net::call("POST", "/v1/me/history/keys", Some(token), Some(json!({ "kid": k.0, "wrap": w, "password": pass, "seen": seen }))) {
-                Ok(_) => seen += new as usize,
+        for k in &share {
+            match net::call("POST", "/v1/me/history/keys/open", Some(token), Some(json!({ "kid": k.0, "key": netguild::hex(&k.1), "seen": seen }))) {
+                Ok(_) => seen += new.contains(k) as usize,
                 Err(NetError::Said(409, _)) if tries < 3 => {
-                    again = true;
-                    break;
+                    tries += 1;
+                    continue 'again;
                 }
-                Err(_) if fresh => break,
                 Err(e) => return Err(e),
             }
         }
-        if !again {
-            save();
-            return Ok(());
+        // a PC with an older version still finds them with the password
+        if let Some(p) = pass {
+            for k in &lock {
+                let Some(w) = wrap(k, me, p) else { continue };
+                let _ = net::call("POST", "/v1/me/history/keys", Some(token), Some(json!({ "kid": k.0, "wrap": w, "password": p, "seen": seen })));
+            }
         }
-        tries += 1;
+        write(&ring_file(dir, me), &json!(keys.iter().map(|k| netguild::hex(&k.1)).collect::<Vec<_>>()).to_string());
+        return Ok(());
     }
 }
 
@@ -308,10 +300,11 @@ pub fn ready(dir: &Path, me: &str) -> bool {
     !mail::stored(dir, me).is_empty() || LOOKED.lock().is_ok_and(|l| l.iter().any(|x| x == me))
 }
 
+/// The account whose keys were brought together in this run, with nothing left closed.
+static SHARED: Mutex<String> = Mutex::new(String::new());
+
 thread_local! {
     static BUSY: Cell<bool> = const { Cell::new(false) };
-    /// The account the password was asked for in this run.
-    static ASKED: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 pub fn tick(ui: &AppWindow) {
@@ -327,10 +320,8 @@ pub fn start(ui: &AppWindow, dir: &Path, me: &str) {
     }
     let (dir, me, w) = (dir.to_path_buf(), me.to_string(), ui.as_weak());
     std::thread::spawn(move || {
-        let none = ring(&dir, &me).is_empty();
-        let r = if none {
-            net::call("GET", "/v1/me/history/keys", Some(&token), None).map(|_| true)
-        } else {
+        let shared = SHARED.lock().is_ok_and(|s| *s == me) && !ring(&dir, &me).is_empty();
+        let r = if shared { Ok(()) } else { unlock(&dir, &me, &token, None) }.and_then(|_| {
             let (w, id) = (w.clone(), me.clone());
             round(&dir, &me, &token, &move |page, sent, mark| {
                 let (tx, rx) = std::sync::mpsc::channel();
@@ -340,9 +331,13 @@ pub fn start(ui: &AppWindow, dir: &Path, me: &str) {
                 });
                 rx.recv().unwrap_or(false)
             })
-        };
+        });
+        if let (Ok(closed), Ok(mut s)) = (&r, SHARED.lock()) {
+            // another PC may still bring the key to the rest
+            *s = if *closed { String::new() } else { me.clone() };
+        }
         // until then a new PC keeps waiting; an older server knows nothing of this and has nothing to wait for
-        if (r.is_ok() && !none) || matches!(r, Err(NetError::Said(404 | 413, _))) {
+        if r.is_ok() || matches!(r, Err(NetError::Said(404 | 413, _))) {
             looked(&me);
         }
         let count = UserDataStore::open(&dir).load(&me).map(|d| d.dms.len()).unwrap_or(0);
@@ -356,30 +351,13 @@ pub fn start(ui: &AppWindow, dir: &Path, me: &str) {
                 return;
             }
             let g = ui.global::<Ui>();
-            g.set_hist_locked(matches!(r, Ok(true)));
-            g.set_hist_old(!none);
             g.set_hist_text(match &r {
-                Ok(true) if none => tr("Gib einmal dein Passwort ein, dann kommen deine Chats auf jeden PC mit.").into(),
-                Ok(true) => tr("Ein Teil deiner Chats ist noch mit deinem alten Passwort verschlossen.").into(),
-                Ok(false) => say(format!("{count} Nachrichten sind verschlüsselt bei deinem Konto gesichert.")).into(),
+                Ok(true) => tr("Ein Teil älterer Chats fehlt noch. Er kommt von selbst, sobald du SUBNET auf dem PC öffnest, auf dem du sie geschrieben hast.").into(),
+                Ok(false) => say(format!("{count} Nachrichten sind bei deinem Konto gesichert und auf jedem PC da.")).into(),
                 Err(NetError::Offline) => tr("Der SUBNET-Server ist gerade nicht erreichbar. Neue Nachrichten werden später gesichert.").into(),
                 Err(NetError::Said(404, _)) => tr("Der SUBNET-Server kann das noch nicht. Deine Chats bleiben so lange auf diesem PC.").into(),
                 Err(NetError::Said(_, m)) => m.as_str().into(),
             });
-            if matches!(r, Ok(true)) && g.get_overlay().is_empty() && !g.get_film_open() && ASKED.with(|a| a.borrow().as_str() != me) {
-                let path = APP.with(|a| a.borrow().as_ref().map(|a| state_file(&a.borrow().dir, &me)));
-                // old chats are asked for once, missing protection at every start
-                let mut st: State = path.as_ref().and_then(|p| fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-                ASKED.with(|a| *a.borrow_mut() = me.clone());
-                if none || !st.asked {
-                    if let Some(p) = path.filter(|_| !none) {
-                        st.asked = true;
-                        write(&p, &serde_json::to_string(&st).unwrap_or_default());
-                    }
-                    g.set_hist_error("".into());
-                    g.set_hist_ask(true);
-                }
-            }
         });
     });
 }
@@ -418,43 +396,6 @@ fn put(w: &slint::Weak<AppWindow>, me: &str, page: Vec<Remote>, sent: &BTreeMap<
     true
 }
 
-/// The password from the question: opens the keys and starts right away.
-pub fn answer(ui: &AppWindow, pass: String) {
-    let Some((dir, me)) = APP.with(|a| a.borrow().as_ref().and_then(|a| a.try_borrow().ok().and_then(|a| Some((a.dir.clone(), a.me.as_ref()?.id.clone()))))) else { return };
-    let Some(token) = net::token(&dir, &me) else { return };
-    let g = ui.global::<Ui>();
-    g.set_hist_busy(true);
-    let w = ui.as_weak();
-    std::thread::spawn(move || {
-        let before = ring(&dir, &me).len();
-        let r = unlock(&dir, &me, &token, &pass);
-        let opened = ring(&dir, &me).len() > before;
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = w.upgrade() else { return };
-            let g = ui.global::<Ui>();
-            g.set_hist_busy(false);
-            match r {
-                Ok(()) if opened => {
-                    g.set_hist_ask(false);
-                    g.set_toast(tr("Deine Chats gehören jetzt zu deinem Konto.").into());
-                    tick(&ui);
-                }
-                Ok(()) => g.set_hist_error(tr("Dieses Passwort öffnet keine älteren Chats.").into()),
-                Err(NetError::Said(_, m)) => g.set_hist_error(m.into()),
-                Err(NetError::Offline) => g.set_hist_error(tr("Der SUBNET-Server ist gerade nicht erreichbar.").into()),
-            }
-        });
-    });
-}
-
-/// The answer "Später": this PC goes on with its own key.
-pub fn later(ui: &AppWindow) {
-    ui.global::<Ui>().set_hist_ask(false);
-    if let Some(me) = APP.with(|a| a.borrow().as_ref().and_then(|a| a.try_borrow().ok().and_then(|a| Some(a.me.as_ref()?.id.clone())))) {
-        looked(&me);
-    }
-}
-
 /// Takes the keys and the state off this PC, together with the account.
 pub fn forget(dir: &Path, me: &str) {
     let _ = fs::remove_file(ring_file(dir, me));
@@ -470,7 +411,8 @@ mod tests {
     #[derive(Default)]
     struct Server {
         password: String,
-        keys: Vec<(String, String)>,
+        /// name, locked for older versions, open
+        keys: Vec<(String, String, String)>,
         items: Vec<(String, String, String, i64)>,
         seq: i64,
         /// everything that ever came in, to look for readable words
@@ -484,7 +426,15 @@ mod tests {
         let v: Value = serde_json::from_str(body).unwrap_or_default();
         let t = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_string();
         if line.starts_with("GET /v1/me/history/keys") {
-            (200, json!({ "keys": s.keys.iter().map(|k| json!({ "kid": k.0, "wrap": k.1 })).collect::<Vec<_>>() }))
+            (200, json!({ "keys": s.keys.iter().map(|k| json!({ "kid": k.0, "wrap": k.1, "key": k.2 })).collect::<Vec<_>>() }))
+        } else if line.starts_with("POST /v1/me/history/keys/open") {
+            let count = s.keys.len();
+            match s.keys.iter_mut().find(|k| k.0 == t(&v, "kid")) {
+                Some(k) => k.2 = t(&v, "key"),
+                None if v["seen"] != count => return (409, json!({ "error": "late" })),
+                None => s.keys.push((t(&v, "kid"), String::new(), t(&v, "key"))),
+            }
+            (200, json!({}))
         } else if line.starts_with("POST /v1/me/history/keys") {
             if t(&v, "password") != s.password {
                 return (401, json!({ "error": "wrong" }));
@@ -493,7 +443,7 @@ mod tests {
             match s.keys.iter_mut().find(|k| k.0 == t(&v, "kid")) {
                 Some(k) => k.1 = t(&v, "wrap"),
                 None if v["seen"] != count => return (409, json!({ "error": "late" })),
-                None => s.keys.push((t(&v, "kid"), t(&v, "wrap"))),
+                None => s.keys.push((t(&v, "kid"), t(&v, "wrap"), String::new())),
             }
             (200, json!({}))
         } else if let Some(after) = line.strip_prefix("GET /v1/me/history?after=") {
@@ -570,7 +520,7 @@ mod tests {
     }
 
     #[test]
-    fn a_new_pc_gets_everything_and_the_server_reads_nothing() {
+    fn every_pc_gets_everything_without_being_asked() {
         let s = serve();
         s.lock().unwrap().password = "first password".into();
         let root = std::env::temp_dir().join(format!("subnet-hist-{}", new_id()));
@@ -584,14 +534,13 @@ mod tests {
         fs::write(a.join(format!("read-{ME}.txt")), "cd34=5\n").unwrap();
         netguild::store_key(&a, ME, "guild", &"ab".repeat(32));
         mail::secret(&a, ME);
-        assert!(matches!(unlock(&a, ME, "t", "wrong password"), Err(NetError::Said(401, _))));
-        assert!(ring(&a, ME).is_empty());
-        assert!(unlock(&a, ME, "t", "first password").is_ok());
+        assert!(unlock(&a, ME, "t", Some("first password")).is_ok());
         assert!(!sync(&a));
         assert!(!s.lock().unwrap().heard.contains("geheim"));
 
         // a new PC
-        assert!(unlock(&b, ME, "t", "first password").is_ok());
+        assert!(unlock(&b, ME, "t", None).is_ok());
+        assert_eq!(s.lock().unwrap().keys.len(), 1);
         sync(&b);
         assert_eq!(all(&a).dms, all(&b).dms);
         assert_eq!(fs::read(b.join("media/bild.jpg")).unwrap(), vec![7u8; 5000]);
@@ -610,16 +559,18 @@ mod tests {
         sync(&a);
         assert_eq!((all(&a).dms.len(), all(&b).dms.len()), (451, 451));
 
-        // the password is set anew by the team: a new PC cannot open the old chats, but loses nothing
+        // only an older version was here so far, and the password is a new one: nothing is lost
         s.lock().unwrap().password = "second password".into();
-        assert!(unlock(&c, ME, "t", "second password").is_ok());
+        s.lock().unwrap().keys[0].2.clear();
+        assert!(unlock(&c, ME, "t", Some("second password")).is_ok());
         change(&c, |d| d.dms.push(msg("later", "neu")));
         assert!(sync(&c));
         assert_eq!(all(&c).dms.len(), 1);
-        // the first PC signs in with the new password and brings the old chats along
-        assert!(unlock(&a, ME, "t", "second password").is_ok());
+        // the first PC is opened and brings the old chats along, all by itself
+        assert!(unlock(&a, ME, "t", None).is_ok());
         sync(&a);
-        sync(&c);
+        assert!(unlock(&c, ME, "t", None).is_ok());
+        assert!(!sync(&c));
         sync(&a);
         assert_eq!((all(&a).dms.len(), all(&c).dms.len()), (452, 452));
 

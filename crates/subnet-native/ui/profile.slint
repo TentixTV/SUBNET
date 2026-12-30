@@ -10,6 +10,7 @@ import { Ui } from "state.slint";
 import { BadgeIcon } from "badge.slint";
 import { Section, AlphaPill, Card, Spy } from "skit.slint";
 import { BadgeRow } from "badgerow.slint";
+import { StatusEmojiPicker } from "emojipick.slint";
 import { StatusBubble, BubbleTail, ProfileSide } from "profileside.slint";
 import { LogoLoop } from "intro.slint";
 import { Flair, AvatarFrame, NamePlate, Ambient } from "flair.slint";
@@ -151,7 +152,7 @@ component PreviewCard inherits VerticalLayout {
             f: Ui.me-item;
             preview: true;
             editable: true;
-            name: Ui.d-name; bio: Ui.d-bio; status: Ui.d-status; pronouns: Ui.d-pronouns;
+            name: Ui.d-name; bio: Ui.d-bio; status: (Ui.status-emoji-gg || Ui.status-emoji == "" ? "" : Ui.status-emoji + "  ") + Ui.d-status; pronouns: Ui.d-pronouns;
             accent: Ui.d-accent; accent2: Ui.d-accent2; grad: Ui.d-grad;
             font: Ui.d-font; frame: Ui.d-frame; fx: Ui.d-fx; nc1: Ui.d-nc1; nc2: Ui.d-nc2;
             has-image: Ui.d-has-avatar; img: Ui.d-avatar; anim: Ui.d-anim; anim-ms: Ui.d-anim-ms;
@@ -219,6 +220,7 @@ export component ProfilePage inherits Rectangle {
     property <bool> own-color;
     property <bool> own-color2;
     property <bool> emote-open;
+    property <bool> semo-open;
     // too narrow for both side by side: the preview goes on top
     property <bool> narrow: self.width < 760px;
     height: max(row.preferred-height, 10px) + (Ui.d-dirty ? 80px : 0px);
@@ -372,7 +374,25 @@ export component ProfilePage inherits Rectangle {
             Section {
                 sid: "p-status"; prev: "p-font"; title: @tr("Status");
                 hint: @tr("Erscheint als Sprechblase neben deinem Profilbild.");
-                Input { placeholder: @tr("Woran arbeitest du gerade?"); text <=> Ui.d-status; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    // an emoji in front of the text, your own ones too; it is kept right away
+                    Rectangle {
+                        width: 42px; height: 42px; border-radius: Theme.r-sm;
+                        background: set.has-hover || semo-open ? Theme.hover : Theme.rail;
+                        border-width: 1px; border-color: semo-open ? Theme.orbit : Theme.line;
+                        if Ui.status-emoji == "": Icon { x: 11px; y: 11px; d: Icons.smile; size: 20px; tint: set.has-hover ? Theme.starlight : Theme.mist; }
+                        if Ui.status-emoji != "" && !Ui.status-emoji-gg: Text { text: Ui.status-emoji; font-size: 21px; horizontal-alignment: center; vertical-alignment: center; }
+                        if Ui.status-emoji-gg: Image { x: 8px; y: 8px; width: 26px; height: 26px; source: Ui.status-emoji-img; image-fit: contain; }
+                        set := TouchArea { mouse-cursor: pointer; clicked => { semo-open = !semo-open; } }
+                    }
+                    Input { placeholder: @tr("Woran arbeitest du gerade?"); text <=> Ui.d-status; }
+                }
+                if semo-open: Rectangle { height: 8px; }
+                if semo-open: HorizontalLayout {
+                    alignment: start;
+                    StatusEmojiPicker { with-own: true; picked(e) => { Ui.set-status-emoji(e); semo-open = false; } }
+                }
             }
             Section {
                 sid: "p-bio"; prev: "p-status"; title: @tr("Über mich");

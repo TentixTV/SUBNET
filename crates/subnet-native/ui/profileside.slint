@@ -1,7 +1,7 @@
 // The left side of a big profile: banner, picture, name and what they tell
 // about themselves. The profile settings show the very same thing as preview.
 import { NameText } from "namefx.slint";
-import { Handle } from "handle.slint";
+import { Handle, Pronouns } from "handle.slint";
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Avatar, Btn, NameCopy } from "widgets.slint";
@@ -218,6 +218,8 @@ export component ProfileSide inherits Rectangle {
         bt := TouchArea { enabled: editable; mouse-cursor: editable ? pointer : default; clicked => { menu = menu == "banner" ? "" : "banner"; ks.focus(); } }
     }
     Rectangle {
+        // above the status, so the name of the dot is not hidden behind it
+        z: 2;
         x: 18px; y: 76px; width: 104px; height: 104px; border-radius: 52px;
         background: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail);
         Avatar { x: 6px; y: 6px; size: 92px; name: f.initials; accent: root.accent; presence: f.presence; dots: f.dots; dot-ms: f.dot-ms; dot-name: f.presence-label; dot-hover: true; ring: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail); under: CardTone.under(root.accent, root.accent2, root.grad, Theme.rail); has-image: root.has-image; image: root.img; frames: root.anim; ms: root.anim-ms; }
@@ -247,7 +249,8 @@ export component ProfileSide inherits Rectangle {
                 alignment: start;
                 spacing: 6px;
                 Handle { text: "@" + f.username; id: f.id; tint: #ffffffb8; font: 13.5px; }
-                if pronouns != "": Text { text: "·  " + pronouns; color: #ffffffb8; font-size: 13.5px; vertical-alignment: center; }
+                if pronouns != "": Text { text: "•"; color: Theme.starlight; font-size: 13.5px; vertical-alignment: center; }
+                if pronouns != "": Pronouns { text: pronouns; font: 13.5px; }
                 if f.nickname != "": Text { text: @tr("  ·  von dir „") + f.nickname + @tr("“ genannt"); color: #ffffffb8; font-size: 13.5px; wrap: word-wrap; }
             }
             if f.badges.length > 0: Rectangle { height: 4px; }

@@ -21,6 +21,8 @@ struct Layer {
 
 thread_local! {
     static LAYERS: RefCell<HashMap<u32, Layer>> = RefCell::new(HashMap::new());
+    /// The finished steps of the full movement, by size and step.
+    static SEEN: RefCell<HashMap<(i32, i32), Image>> = RefCell::new(HashMap::new());
 }
 
 fn load(size: u32) -> Option<Layer> {
@@ -79,6 +81,21 @@ fn way(x: f32, y: f32) -> (f32, bool) {
             (0.32 + (x + y - 910.0) / 655.0 * 0.4, false)
         }
     }
+}
+
+/// Steps in one loop of 4.2 seconds.
+const STEPS: f32 = 126.0;
+
+/// The logo for the window: every step of the loop is drawn once and then kept.
+pub fn frame(t: f32, power: f32, size: i32) -> Image {
+    if power <= 0.0 || power >= 1.0 {
+        let step = if power <= 0.0 { -1 } else { (t * STEPS) as i32 };
+        // shortcut: about 1.6 MB for a mark of 56 pixels; marks above 160 pixels are drawn anew each time
+        if size <= 160 {
+            return SEEN.with(|s| s.borrow_mut().entry((size, step)).or_insert_with(|| mark(step.max(0) as f32 / STEPS, power.clamp(0.0, 1.0), size)).clone());
+        }
+    }
+    mark(t, power, size)
 }
 
 /// The logo `size` pixels wide at `t` (0 to 1) of its loop. `power` 0 is the still logo, 1 the full movement.
