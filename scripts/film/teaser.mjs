@@ -1,5 +1,5 @@
 /**
- * The ten-second logo loop for social media (1080 x 1920), path traced in headless Chrome.
+ * The logo loop for social media (1080 x 1920), path traced in headless Chrome.
  *   node scripts/film/teaser.mjs stills out.png 1,5.5,9 [samples]
  *   node scripts/film/teaser.mjs film out.mp4 sound.wav [samples]
  */
@@ -11,7 +11,7 @@ import { join, extname, normalize } from "node:path";
 
 const root = normalize(join(import.meta.dirname, "../.."));
 const chrome = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const [mode, target, arg, spp = "64"] = process.argv.slice(2), FPS = 30;
+const [mode, target, arg, spp = "64"] = process.argv.slice(2);
 const types = { ".html": "text/html", ".png": "image/png", ".ttf": "font/ttf" };
 const web = createServer((q, a) => {
   const f = normalize(join(root, decodeURIComponent(new URL(q.url, "http://x").pathname)));
@@ -38,8 +38,8 @@ try {
     for (const [i, t] of times.entries()) writeFileSync(target.replace(".png", `${i}.png`), Buffer.from(await cam(`grab(${t},${spp},"image/png")`), "base64"));
     console.log(`${((Date.now() - start) / 1000 / times.length).toFixed(2)} s per picture`);
   } else {
-    const cam = await open("teaser.html"), enc = await open("mux.html"), frames = 10 * FPS, start = Date.now();
-    await cam("window.ready"); await enc(`start(1080,${FPS},24e6,1920)`);
+    const cam = await open("teaser.html"), enc = await open("mux.html"), start = Date.now();
+    await cam("window.ready"); const FPS = await cam("FPS"), frames = Math.round(await cam("LENGTH") * FPS); await enc(`start(1080,${FPS},24e6,1920)`);
     for (let i = 0; i < frames; i++) { await enc(`push(${i},["${await cam(`grab(${i / FPS},${spp})`)}"])`); if (i % 30 === 0) console.log(`${i}/${frames} ${((Date.now() - start) / 1000).toFixed(0)}s`); }
     await enc(`sound(${JSON.stringify(readFileSync(arg).toString("base64"))})`);
     const size = await enc("finish()"), parts = [];
