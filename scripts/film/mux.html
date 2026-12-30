@@ -9,8 +9,8 @@ async function sheet(pics, cols) {
   return b64(new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()));
 }
 let W, H, FPS, enc, vids = [], avcc, auds = [], asc, file, canvas, bad;
-async function start(w, fps, bitrate) {
-  [W, H, FPS] = [w, w * 9 / 16, fps]; canvas = new OffscreenCanvas(W, H);
+async function start(w, fps, bitrate, h = w * 9 / 16) {
+  [W, H, FPS] = [w, h, fps]; canvas = new OffscreenCanvas(W, H);
   enc = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) avcc = new Uint8Array(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); vids.push({ d, key: c.type === "key" }); }, error: (e) => (bad = e) });
   enc.configure({ codec: "avc1.64002a", width: W, height: H, bitrate, framerate: fps, latencyMode: "quality", avc: { format: "avc" } });
 }

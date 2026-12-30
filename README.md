@@ -6,7 +6,7 @@
 
 **Die Chat-App für deine Leute: Nachrichten, Server, Anrufe und ganz viel Persönlichkeit. Deine Chats gehen mit dir mit, auf jeden PC.**
 
-![Version](https://img.shields.io/badge/version-v0.4.060-7c4dff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.061-7c4dff?style=flat-square)
 ![Phase](https://img.shields.io/badge/phase-alpha-ff5fa2?style=flat-square)
 ![v1.0](https://img.shields.io/badge/v1.0-Q2%202027-ffb547?style=flat-square)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%20%7C%20macOS-2ec4d6?style=flat-square)
@@ -21,7 +21,7 @@
 
 ![SUBNET](docs/readme/hero.webp)
 
-> **Stand:** v0.4.060, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
+> **Stand:** v0.4.061, Alpha. Die [Mac-Version](#macos-alpha-herunterladen) macht vorerst Pause. Die Version 1.0 ist für das **2. Quartal 2027** geplant.
 
 ## Die Idee
 
@@ -278,6 +278,7 @@ Jede Version hat ihre eigene Seite, locker erklärt, mit Pfeilen zum Durchklicke
 
 | Version | Datum | Worum es geht |
 |---|---|---|
+| [**v0.4.061**](docs/changelog/v0.4.061.md) | 30.12.2026 | Der Kopieren-Hinweis ist überall ganz zu sehen |
 | [**v0.4.060**](docs/changelog/v0.4.060.md) **GROSS** | 30.12.2026 | Chatten mit Stil, Profile zum Anklicken |
 | [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
@@ -396,7 +397,7 @@ Das Build-Skript legt `SUBNET.exe` und `SUBNET_Installer.exe` in den Projektordn
 installiert nach `%LOCALAPPDATA%\Programs\SUBNET`. Deine Daten liegen in `%APPDATA%\net.subnet.desktop`
 und bleiben beim Deinstallieren erhalten.
 
-Versionen laufen intern als SemVer (`0.4.60`) und werden als `v0.4.060` angezeigt.
+Versionen laufen intern als SemVer (`0.4.61`) und werden als `v0.4.061` angezeigt.
 
 ---
 

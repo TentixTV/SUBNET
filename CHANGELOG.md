@@ -6,7 +6,7 @@
 
 **Alles, was in SUBNET neu ist oder besser wurde. Oben das Neueste, unten das Älteste.**
 
-![Versionen](https://img.shields.io/badge/versionen-59-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-11-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
+![Versionen](https://img.shields.io/badge/versionen-60-7c4dff?style=flat-square) ![Große Updates](https://img.shields.io/badge/gro%C3%9Fe%20updates-11-ff5fa2?style=flat-square) ![Seit](https://img.shields.io/badge/seit-9.12.2026-2ec4d6?style=flat-square)
 
 [Die großen Updates](#die-großen-updates) · [Zeitstrahl](#zeitstrahl) · [Alles im Detail](#alles-im-detail) · [Zurück zur README](README.md)
 
@@ -99,6 +99,7 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 
 | | Version | Datum | Was passiert ist |
 |:---:|---|---|---|
+| klein | [**v0.4.061**](docs/changelog/v0.4.061.md) | 30.12.2026 | Der Kopieren-Hinweis ist überall ganz zu sehen |
 | **GROSS** | [**v0.4.060**](docs/changelog/v0.4.060.md) | 30.12.2026 | Chatten mit Stil, Profile zum Anklicken |
 | **GROSS** | [**v0.4.055**](docs/changelog/v0.4.055.md) | 29.12.2026 | SUBNET bekommt sein eigenes Gesicht |
 | klein | [**v0.4.054**](docs/changelog/v0.4.054.md) | 29.12.2026 | Account-Nummer unter Mein Konto |
@@ -180,6 +181,12 @@ Jede Version auf einen Blick. **GROSS** heißt: ein großes Update mit vielen ne
 | **GROSS** | [**v0.0.001**](docs/changelog/v0.0.001.md) | 10.12.2026 | Project Genesis |
 
 ## Alles im Detail
+
+## [v0.4.061](docs/changelog/v0.4.061.md)
+
+### Profil
+- Der Hinweis **"Benutzernamen kopieren"** wird nicht mehr abgeschnitten, auch nicht bei kurzen Namen.
+- Im Profil rechts neben dem Chat war er gar nicht zu sehen. Jetzt ist er da, genauso wie der Hinweis an den **Pronomen**.
 
 ## [v0.4.060](docs/changelog/v0.4.060.md)
 

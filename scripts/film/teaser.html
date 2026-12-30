@@ -1,0 +1,236 @@
+<!doctype html><meta charset="utf-8"><title>SUBNET teaser</title>
+<style>@font-face{font-family:Sora;src:url(../../crates/subnet-native/ui/fonts/sora.ttf);font-weight:100 900}body{margin:0;background:#000}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+// Ten seconds in a loop: the logo as a real solid, path traced. draw(t, samples) renders one finished frame.
+const q = new URLSearchParams(location.search), W = +(q.get("w") ?? 1080), H = Math.round(W * 16 / 9), LENGTH = 10, SHUTTER = 0.5 / 30;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H;
+const gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
+
+const NOISE = `
+uint seed;
+float rnd(){ seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u; return float((w >> 22u) ^ w) / 4294967296.; }
+vec2 rnd2(){ return vec2(rnd(), rnd()); }`;
+
+const TRACE = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+uniform sampler2D S, Wd; uniform vec2 res; uniform int pass, spp; uniform float word;
+uniform vec4 cam[4], star[4];      // [open, close] eye+fov, target+aperture ; star place+spin, tilt+shown
+uniform vec4 Lc[12], Lu[12], Lv[12]; // six rectangles, open and close: centre+strength, half axes, colour in .w of u, v
+uniform vec3 Lcol[6]; uniform vec4 sun, sunCol; uniform float pulse, lit, starGlow, fog;
+out vec4 o;
+#define PI 3.14159265
+${NOISE}
+vec3 sp; float ss, sa; vec3 lc[6], lu[6], lv[6];
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float ext(float d, float z, float h, float r){ vec2 w = vec2(d + r, abs(z) - h + r); return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r; }
+vec4 logo(vec2 p){ vec2 c = clamp(p, -1., 1.); vec4 v = textureLod(S, vec2(c.x, -c.y) * .5 + .5, 0.); float d = length(p - c); v.xyz = max(v.xyz, vec3(d)); return v; }
+const vec2 SC = vec2(.6015, .4837); // the star's place in the logo
+vec2 axis(vec2 p){ return rot(.345) * p; }
+// how far along the stroke, 0 at the left tip, 1 at the tip under the star
+float along(vec2 p){ vec2 a = axis(p) / vec2(1.03, .2); float g = atan(-a.y, a.x); /* front is +pi/2 */ g = mod(PI - g + PI * .6, 2. * PI) - PI * .6; return clamp((g + 1.1) / 5.05, 0., 1.); }
+float bend(vec2 p){ float x = axis(p).x; return .2 - .36 * x * x; }
+vec3 toStar(vec3 p){ p -= sp; p.xz = rot(ss) * p.xz; p.xy = rot(sa) * p.xy; return p; }
+float word2(vec2 p){ vec2 h = vec2(1., .25), c = clamp(p, -h, h); return max(textureLod(Wd, vec2(c.x, -c.y * 4.) * .5 + .5, 0.).x, length(p - c)); }
+const float WY = -1.1, LEAN = -.14;
+// thin at both tips, full in the middle
+float ringH(vec2 p){ float u = along(p); return mix(.013, .055, smoothstep(0., .3, u) * smoothstep(1., .7, u)); }
+vec2 map(vec3 p){
+  vec4 l = logo(p.xy);
+  vec2 d = vec2(ext(l.x, p.z, .085, .028), 1.);
+  float r = ext(l.z, p.z - bend(p.xy), ringH(p.xy), .012) * .8; if (r < d.x) d = vec2(r, 2.);
+  if (star[1].w > 0.) { vec3 q = toStar(p); float s = ext(logo(q.xy + SC).y, q.z, mix(.1, .012, smoothstep(0., .24, length(q.xy))), .01) * .8; if (s < d.x) d = vec2(s, 3.); }
+  if (word > 0.) { vec3 q = p - vec3(0., WY, 0.); q.yz = rot(LEAN) * q.yz; float w = ext(word2(q.xy), q.z, .045, .012); if (w < d.x) d = vec2(w, 4.); }
+  return d;
+}
+vec2 box(vec3 o, vec3 d, vec3 a, vec3 b){ vec3 i = 1. / d, x = (a - o) * i, y = (b - o) * i, n = min(x, y), f = max(x, y); return vec2(max(max(n.x, n.y), max(n.z, 0.)), min(f.x, min(f.y, f.z))); }
+vec2 span(vec3 o, vec3 d){
+  vec2 a = box(o, d, vec3(-1.02, -1.3, -.3), vec3(1.02, .8, .3));
+  if (star[1].w > 0.) { vec2 b = box(o, d, sp - .3, sp + .3); if (b.x < b.y) a = a.x < a.y ? vec2(min(a.x, b.x), max(a.y, b.y)) : b; }
+  return a;
+}
+const float FLOOR = -1.36;
+// distance and material; 0 nothing, 9 floor
+vec2 hit(vec3 o, vec3 d, float far, int steps){
+  float ft = d.y < -1e-4 ? (FLOOR - o.y) / d.y : 1e9; vec2 res = ft < far ? vec2(ft, 9.) : vec2(far, 0.);
+  vec2 s = span(o, d); if (s.x >= s.y) return res;
+  float t = s.x, e = min(s.y, res.x);
+  for (int i = 0; i < steps && t < e; i++) { vec2 m = map(o + d * t); if (m.x < .0004 + t * .0001) return vec2(t, m.y); t += m.x; }
+  return res;
+}
+bool dark(vec3 a, vec3 b){ vec3 d = b - a; float l = length(d); d /= l; vec2 s = span(a, d); if (s.x >= s.y) return false; float t = max(s.x, .003), e = min(s.y, l); for (int i = 0; i < 70 && t < e; i++) { float m = map(a + d * t).x; if (m < .0006) return true; t += m; } return false; }
+vec3 normal(vec3 p){ vec2 e = vec2(.0016, 0); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
+mat3 basis(vec3 n){ float s = n.z >= 0. ? 1. : -1., a = -1. / (s + n.z), b = n.x * n.y * a; return mat3(vec3(1. + s * n.x * n.x * a, s * b, -s * n.x), vec3(b, s + n.y * n.y * a, -n.y), n); }
+vec3 ggx(vec3 v, vec3 n, float a){ // visible normals
+  mat3 m = basis(n); vec3 w = v * m, h = normalize(vec3(a * w.xy, w.z)); vec2 r = rnd2(); float ph = 2. * PI * r.x, z = (1. - r.y) * (1. + h.z) - h.z, s = sqrt(clamp(1. - z * z, 0., 1.));
+  vec3 c = vec3(s * cos(ph), s * sin(ph), z) + h; return m * normalize(vec3(a * c.xy, max(c.z, 0.))); }
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float fbm(vec2 p){ return vn(p) * .5 + vn(p * 2.1 + 7.) * .3 + vn(p * 4.7 + 3.) * .2; }
+vec3 lights(vec3 o, vec3 d, float far){ vec3 e = vec3(0);
+  for (int i = 0; i < 6; i++) { vec3 n = normalize(cross(lu[i], lv[i])); float t = dot(lc[i] - o, n) / dot(d, n); if (t < 0. || t > far) continue;
+    vec3 p = o + d * t - lc[i]; float x = abs(dot(p, lu[i]) / dot(lu[i], lu[i])), y = abs(dot(p, lv[i]) / dot(lv[i], lv[i])); e += Lcol[i] * smoothstep(1., .55, x) * smoothstep(1., .7, y) * (i == 2 ? .55 + .6 * smoothstep(-.6, .5, dot(p, lv[i]) / dot(lv[i], lv[i])) : 1.); }
+  return e; }
+vec3 ringTint(vec2 p){ float x = axis(p).x; return mix(vec3(.13, .035, 1.), vec3(.42, .03, 1.), smoothstep(.35, 1., abs(x))); }
+vec3 glow(float id, vec3 p){
+  if (id == 2.) { float u = along(p.xy), x = u - pulse; vec3 c = ringTint(p.xy); float on = smoothstep(.02, -.05, x); return c * on * lit + (c * 3. + vec3(1.2, .9, 2.)) * exp(-x * x * 900.) * 7. * step(.001, pulse) * step(pulse, 1.06) + c * exp(min(0., -x) * 0.) * on * exp(x * 9.) * 3. * step(pulse, 1.3); }
+  if (id == 3.) return vec3(.86, .82, 1.) * starGlow;
+  return vec3(0); }
+vec3 shade(vec3 ro, vec3 rd, inout float cover){
+  vec3 L = vec3(0), T = vec3(1); float depth = 0.;
+  for (int b = 0; b < 4; b++) {
+    vec2 h = hit(ro, rd, 14., b == 0 ? 160 : 90);
+    if (b < 2 && fog > 0.) { // light in the haze: one point on the ray, dense near the lamp
+      float ch = starGlow > .01 ? .5 : 0.; bool two = rnd() < ch; vec3 lp = two ? sp : sun.xyz + sun.w * (basis(normalize(-sun.xyz)) * vec3((rnd2() * 2. - 1.), 0.)); vec3 I = two ? vec3(.7, .6, 1.) * starGlow * .03 : sunCol.rgb;
+      if (max(I.r, I.b) > .0001) { float dl = dot(lp - ro, rd), D = max(length(ro + rd * dl - lp), .02), A = atan(-dl, D), B = atan(h.x - dl, D), x = D * tan(mix(A, B, rnd())), t = x + dl, pdf = D / ((B - A) * (D * D + x * x)); vec3 p = ro + rd * t; vec3 w = lp - p; float r2 = dot(w, w);
+        float g = two ? .1 : .62, ph = (1. - g * g) / pow(1. + g * g - 2. * g * dot(rd, w / sqrt(r2)), 1.5) / (4. * PI);
+        float dens = fog * exp(-dot(p.xy, p.xy) * .3) * (.35 + 1.3 * vn(p.xy * 1.6 + p.z)) ;
+        if (two || !dark(p, lp)) L += T * I * dens * ph / (r2 + .02) / pdf / (two ? ch : 1. - ch) * exp(-fog * (t + sqrt(r2))); } }
+    if (b > 0) L += T * lights(ro, rd, h.x);
+    if (h.y == 0.) break;
+    vec3 p = ro + rd * h.x, n; float id = h.y, a; vec3 F0; float dif = 0.;
+    if (b == 0) cover = id == 9. ? 0. : 1.;
+    if (id == 9.) { float w = fbm(p.xz * 1.7); vec2 e = vec2(.02, 0); n = normalize(vec3((vn(p.xz * 9.) - vn(p.xz * 9. + e.xy)) * .5, 1., (vn(p.xz * 9.) - vn(p.xz * 9. + e.yx)) * .5) * vec3(.35, 1., .35)); a = mix(.025, .2, smoothstep(.35, .7, w)); F0 = vec3(.045); }
+    else { n = normal(p); n = normalize(n + (vec3(vn(p.xy * vec2(900., 60.)), vn(p.yx * vec2(900., 60.)), .5) - .5) * .02); L += T * glow(id, p); F0 = vec3(.93, .92, .97); a = .035; if (id == 2.) { F0 = ringTint(p.xy) * .8 + .12; a = .05; } else dif = .16; }
+    if (dot(n, rd) > 0.) n = reflect(n, rd);
+    if (dif > 0. && b < 2) { // soft share of the paint: one lamp, straight
+      int i = int(rnd() * 7.); vec3 lp, I; float g = 1.;
+      if (i < 6) { vec2 r = (rnd2() * 2. - 1.) * .8; lp = lc[i] + lu[i] * r.x + lv[i] * r.y; vec3 ln = cross(lu[i], lv[i]); float ar = 4. * .64 * length(ln); I = Lcol[i] * ar; g = abs(dot(normalize(ln), normalize(lp - p))); } else { lp = sun.xyz; I = sunCol.rgb; }
+      vec3 w = lp - p; float r2 = dot(w, w); w /= sqrt(r2); float c = dot(n, w);
+      if (c > 0. && max(I.r, I.b) > .001 && !dark(p + n * .003, lp)) L += T * dif * vec3(.9, .9, .97) * I * g * c / r2 / PI * 7.; }
+    vec3 m = ggx(-rd, n, a), d = reflect(rd, m); if (dot(d, n) <= 0.) break;
+    float c = clamp(dot(d, m), 0., 1.); T *= F0 + (1. - F0) * pow(1. - c, 5.); T *= exp(-fog * .3 * h.x);
+    ro = p + n * .003; rd = d;
+    if (max(T.r, max(T.g, T.b)) < .004) break;
+  }
+  return L; }
+void main(){
+  uvec2 u = uvec2(gl_FragCoord.xy); seed = u.x * 1973u + u.y * 9277u + uint(pass) * 26699u + 1u; seed ^= seed << 13; rnd();
+  vec4 sum = vec4(0);
+  for (int i = 0; i < spp; i++) {
+    float k = rnd(); vec4 e = mix(cam[0], cam[2], k), g = mix(cam[1], cam[3], k), s = mix(star[0], star[2], k); sp = s.xyz; ss = s.w; sa = mix(star[1].x, star[3].x, k);
+    for (int j = 0; j < 6; j++) { lc[j] = mix(Lc[j].xyz, Lc[j + 6].xyz, k); lu[j] = Lu[j].xyz; lv[j] = Lv[j].xyz; }
+    vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f);
+    vec2 uv = (gl_FragCoord.xy + rnd2() - .5 - res * .5) / res.x * 2. * e.w;
+    float fd = length(g.xyz - e.xyz), an = rnd() * 2. * PI; vec2 l = sqrt(rnd()) * vec2(cos(an), sin(an)) * g.w;
+    vec3 ro = e.xyz + r * l.x + up * l.y, rd = normalize(e.xyz + (f + r * uv.x + up * uv.y) * fd - ro);
+    float cover = 0.; vec3 c = shade(ro, rd, cover); if (any(isnan(c)) || any(isinf(c))) c = vec3(0); float m = max(c.r, max(c.g, c.b)); c *= min(1., 24. / max(m, 1e-4)); sum += vec4(c, cover);
+  }
+  o = sum; }`;
+
+const QUAD = `#version 300 es
+void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0, 1); }`;
+// Dust in the light and the sparks of the hit, drawn as out-of-focus discs, several moments per shutter
+const MOTES = `#version 300 es
+precision highp float; uniform vec4 cam[4]; uniform vec2 res; uniform float t, dt, hitAt; uniform vec4 sun, sunCol; uniform vec3 hitPos; uniform int kind; out vec4 col; out float front;
+float h(float n){ return fract(sin(n * 91.3458) * 47453.5453); }
+const int SUB = 12;
+void main(){ float id = float(gl_VertexID / SUB), k = float(gl_VertexID % SUB) / float(SUB), now = t + dt * k; vec4 e = mix(cam[0], cam[2], k), g = mix(cam[1], cam[3], k);
+  vec3 p; float size, b; vec3 c;
+  if (kind == 0) { p = vec3(h(id) * 5. - 2.5, h(id + 9.1) * 4.4 - 1.3, h(id + 3.7) * 4.6 - 1.8); float a = 6.2832 * h(id + 5.); p += vec3(sin(now * .5 + a), cos(now * .37 + a * 2.) + now * .06, sin(now * .43 + a * 3.)) * .09; size = .0022 + .003 * h(id + 2.);
+    vec3 w = p - sun.xyz; float r2 = dot(w, w); b = 1.; c = sunCol.rgb * .02 / (r2 + .3) + vec3(.5, .35, 1.) * .5 * exp(-max(0., now - hitAt) * 2.2) * step(hitAt, now) / (dot(p - hitPos, p - hitPos) + .15); b *= .5 + .5 * sin(now * (1. + 3. * h(id + 1.)) + a); }
+  else if (kind == 2) { float te = 4.3 + 1.2 * h(id), s = now - te, f0 = 1. - pow((te - 4.3) / 1.2, 2.); p = hitPos + vec3(-.7, 2.5, 2.4) * f0 + (vec3(h(id + 3.), h(id + 5.), h(id + 7.)) - .5) * (.1 + s * .5) + vec3(0, -.1, 0) * s; float life = .25 + .6 * h(id + 15.); b = step(0., s) * smoothstep(life, 0., s); size = .003; c = mix(vec3(1.2, 1., 1.6), vec3(.4, .12, 1.5), smoothstep(0., .4, s / life)) * 5.; }
+  else { float s = now - hitAt; vec3 d = normalize(vec3(h(id) - .5, h(id + 4.) - .45, h(id + 8.) - .35)); float v = 1.2 + 5.5 * pow(h(id + 12.), 3.), dr = 2.6; p = hitPos + d * v * (1. - exp(-dr * max(s, 0.))) / dr * 1.1 + vec3(0, -.32, 0) * s * s; float life = .5 + 1.7 * h(id + 15.); b = step(0., s) * smoothstep(life, 0., s); size = .0032; c = mix(vec3(1.2, 1., 1.6), vec3(.5, .16, 1.5), smoothstep(0., .5, s / life)) * 7.; if (p.y < -1.36) b = 0.; }
+  vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f), q = p - e.xyz; float z = dot(q, f), fd = length(g.xyz - e.xyz);
+  vec2 s = vec2(dot(q, r), dot(q, up)) / z / e.w; gl_Position = vec4(s.x, s.y * res.x / res.y, 0, 1); if (z < .15) gl_Position = vec4(9);
+  float coc = abs(z - fd) / z * g.w / e.w * res.x * .9 / fd, px = size / z / e.w * res.x; float R = min(max(coc + px, 1.1), res.x * .05); gl_PointSize = R * 2.; col = vec4(c * b * min(1., px * px / (R * R) * 6.) / float(SUB), 1); front = p.z; }`;
+const MOTE = `#version 300 es
+precision highp float; in vec4 col; in float front; uniform sampler2D A; uniform vec2 res; uniform float n; out vec4 o;
+void main(){ float r = length(gl_PointCoord * 2. - 1.); if (r > 1.) discard; float hide = front < 0. ? 1. - texture(A, gl_FragCoord.xy / res).a / n : 1.; o = vec4(col.rgb * smoothstep(1., .75, r) * hide, 0); }`;
+const HEAD = `#version 300 es
+precision highp float; uniform sampler2D A, B, C, D; uniform vec2 res, px; uniform float k, n, t, flash, dim; out vec4 o;
+`;
+const MIX = HEAD + `void main(){ vec2 u = gl_FragCoord.xy / res; o = vec4(texture(A, u).rgb / n + texture(B, u).rgb, 1); }`;
+const DOWN = HEAD + `void main(){ vec2 u = gl_FragCoord.xy / res; vec3 c = vec3(0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 s = texture(A, u + vec2(x, y) * px).rgb; float w = float((2 - abs(x)) * (2 - abs(y))); c += s * w; } o = vec4(c / 16., 1); }`;
+const UP = HEAD + `void main(){ vec2 u = gl_FragCoord.xy / res; vec3 c = vec3(0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) c += texture(A, u + vec2(x, y) * px).rgb * float((2 - abs(x)) * (2 - abs(y))); o = vec4(texture(B, u).rgb + c / 16. * k, 1); }`;
+const STREAK = HEAD + `void main(){ vec2 u = gl_FragCoord.xy / res; vec3 c = vec3(0); float w = 0.; for (int i = -7; i <= 7; i++) { float g = exp(-float(i * i) / 22.); vec3 s = texture(A, u + vec2(float(i) * k * px.x, 0)).rgb; if (n > 0.) s *= smoothstep(2.5, 9., max(s.r, max(s.g, s.b))); c += s * g; w += g; } o = vec4(c / w, 1); }`;
+const FINAL = HEAD + `${NOISE}
+vec3 aces(vec3 v){ v = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * v; v = (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081); return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * v, 0., 1.); }
+void main(){ vec2 u = gl_FragCoord.xy / res, c = u - .5; float ab = .0016 * dot(c, c) * 4. + flash * .002; vec3 s;
+  s = vec3(texture(A, u + c * ab).r, texture(A, u).g, texture(A, u - c * ab).b);
+  s += texture(B, u).rgb * .055 + texture(C, u).rgb * vec3(.3, .28, .95) * .5;
+  s *= 1. - .55 * smoothstep(.25, .85, length(c * vec2(.8, 1.)));
+  s = aces(s * 1.15 * dim); s = pow(s, vec3(1. / 2.2));
+  uvec2 g = uvec2(gl_FragCoord.xy); seed = g.x * 1973u + g.y * 9277u + uint(t * 1000.) * 26699u + 5u; seed ^= seed << 13; rnd(); float gr = rnd() + rnd() - 1.; s += gr * (.011 + .02 * s.g * (1. - s.g)); o = vec4(s, 1); }`;
+
+function program(v, f) { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; }
+const target = (w, h, f = gl.RGBA16F) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return { x, fb, w, h }; };
+const dataTex = (w, h, d) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, d); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return x; };
+function run(p, out, tex, uni = {}) {
+  gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, out?.fb ?? null); gl.viewport(0, 0, out?.w ?? W, out?.h ?? H);
+  Object.entries(tex).forEach(([k, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.x ?? x); gl.uniform1i(gl.getUniformLocation(p, k), i); });
+  gl.uniform2f(gl.getUniformLocation(p, "res"), out?.w ?? W, out?.h ?? H);
+  for (const [k, v] of Object.entries(uni)) { const l = gl.getUniformLocation(p, k); if (!l) continue; if (k === "pass" || k === "spp" || k === "kind") gl.uniform1i(l, v); else if (typeof v === "number") gl.uniform1f(l, v); else gl[`uniform${v.size ?? v.length}fv`](l, v); }
+}
+const arr = (size, list) => Object.assign(new Float32Array(list.flat()), { size });
+const tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+// ------------------------------------------------------------ the solid: distances to the edge of each part
+function edt(inside, w, h) { // squared distance to the nearest set pixel
+  const g = new Float64Array(w * h).fill(1e12), m = Math.max(w, h), f = new Float64Array(m), d = new Float64Array(m), v = new Int32Array(m), z = new Float64Array(m + 1);
+  for (let i = 0; i < w * h; i++) if (inside[i]) g[i] = 0;
+  const line = (o, s, n) => { for (let i = 0; i < n; i++) f[i] = g[o + i * s]; let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20; for (let i = 1; i < n; i++) { let x; while ((x = (f[i] + i * i - f[v[k]] - v[k] * v[k]) / (2 * i - 2 * v[k])) <= z[k]) k--; v[++k] = i; z[k] = x; z[k + 1] = 1e20; } k = 0; for (let i = 0; i < n; i++) { while (z[k + 1] < i) k++; d[i] = (i - v[k]) ** 2 + f[v[k]]; } for (let i = 0; i < n; i++) g[o + i * s] = d[i]; };
+  for (let x = 0; x < w; x++) line(x, w, h); for (let y = 0; y < h; y++) line(y * w, 1, w); return g; }
+function blur(a, w, h, r) { const b = new Float32Array(a.length); for (let n = 0; n < 3; n++) for (const [src, dst, s, l, cnt, step] of [[a, b, 1, w, h, w], [b, a, w, h, w, 1]]) for (let j = 0; j < cnt; j++) { const o = j * step; let sum = 0; for (let i = -r; i <= r; i++) sum += src[o + Math.min(l - 1, Math.max(0, i)) * s]; for (let i = 0; i < l; i++) { dst[o + i * s] = sum / (2 * r + 1); sum += src[o + Math.min(l - 1, i + r + 1) * s] - src[o + Math.max(0, i - r) * s]; } } }
+function sdf(mask, w, h, unit, r) { const out = edt(mask, w, h), inn = edt(mask.map((x) => 1 - x), w, h), d = new Float32Array(w * h); for (let i = 0; i < d.length; i++) d[i] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) * unit; blur(d, w, h, r); return d; }
+async function solids() {
+  const img = new Image(); img.src = "../../assets/brand/subnet-mark.png"; await img.decode();
+  const n = 1536, c = new OffscreenCanvas(n, n), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, n, n); const p = g.getImageData(0, 0, n, n).data;
+  const lab = new Int32Array(n * n), parts = [];
+  for (let s = 0; s < n * n; s++) if (!lab[s] && p[s * 4 + 3] > 127) { const id = parts.length + 1, st = [s]; lab[s] = id; let cnt = 0, green = 0, x0 = n; while (st.length) { const i = st.pop(); cnt++; green += p[i * 4 + 1]; x0 = Math.min(x0, i % n); for (const j of [i - 1, i + 1, i - n, i + n]) if (j >= 0 && j < n * n && !lab[j] && p[j * 4 + 3] > 127) { lab[j] = id; st.push(j); } } parts.push(cnt < 500 ? -1 : green / cnt < 130 ? 2 : x0 > n * 0.6 ? 1 : 0); }
+  const d = [0, 1, 2].map((k) => sdf(Uint8Array.from(lab, (l) => +(l > 0 && parts[l - 1] === k)), n, n, 2 / n, k === 2 ? 5 : 2)), t = new Float32Array(n * n * 4); for (let i = 0; i < n * n; i++) { t[i * 4] = d[0][i]; t[i * 4 + 1] = d[1][i]; t[i * 4 + 2] = d[2][i]; }
+  const w = 2048, h = 512, c2 = new OffscreenCanvas(w, h), g2 = c2.getContext("2d"); await document.fonts.load("700 200px Sora"); g2.font = "700 236px Sora"; g2.letterSpacing = "86px"; g2.textAlign = "left"; g2.textBaseline = "middle"; g2.fillStyle = "#fff"; g2.fillText("SUBNET", (w - g2.measureText("SUBNET").width + 86) / 2, h / 2 + 10);
+  const q2 = g2.getImageData(0, 0, w, h).data, m2 = new Uint8Array(w * h); for (let i = 0; i < m2.length; i++) m2[i] = +(q2[i * 4 + 3] > 127); const e = sdf(m2, w, h, 2 / w, 1), t2 = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) t2[i * 4] = e[i];
+  window.parts = parts; return [dataTex(n, n, t), dataTex(w, h, t2)];
+}
+
+// ------------------------------------------------------------ the direction: what happens when
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (t, a, b) => clamp((t - a) / (b - a)), soft = (x) => x * x * (3 - 2 * x), ease = (t, a, b) => soft(lin(t, a, b)), mixv = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
+const HIT = 5.5, CUT1 = 2, CUT2 = 3.75, DOCK = [0.6015, 0.4837, 0];
+const camera = (t) => t < CUT1 ? (() => { const k = t / CUT1; return [[...mixv([-1.5, -0.62, 0.5], [-1.02, -0.5, 0.72], k), 0.36], [...mixv([-0.86, -0.26, -0.05], [-0.42, -0.16, 0.06], k), 0.03]]; })()
+  : t < CUT2 ? (() => { const k = (t - CUT1) / (CUT2 - CUT1); return [[...mixv([0.62, -0.72, 0.62], [1.12, -0.18, 0.66], k), 0.38], [...mixv([0.32, -0.1, 0.05], [0.7, 0.2, -0.04], k), 0.03]]; })()
+  : (() => { const k = lin(t, CUT2, LENGTH), z = 5.3 - 0.9 * soft(k) - 0.35 * ease(t, HIT, HIT + 1.6), a = 0.5 - 0.95 * soft(lin(t, CUT2 - 1.5, LENGTH + 1.5)), jolt = t > HIT ? Math.exp(-(t - HIT) * 5) * 0.02 : 0;
+    return [[Math.sin(a) * z + Math.sin(t * 71) * jolt, -0.95 + 0.25 * soft(k) + Math.cos(t * 83) * jolt, Math.cos(a) * z, 0.27], [0, -0.2, 0, 0.012]]; })();
+function scene(t) {
+  const out = 1 - ease(t, 9.2, 9.93), hit = t >= HIT ? Math.exp(-(t - HIT) * 3.2) : 0, on = ease(t, HIT - 0.02, HIT + 0.25) * out;
+  const s = lin(t, 4.3, HIT), fly = 1 - s ** 2, star = [DOCK[0] - 0.7 * fly, DOCK[1] + 2.5 * fly, DOCK[2] + 2.4 * fly, fly * 9];
+  const lamps = [ // centre, half width, half height, colour, strength
+    // the first two shots: narrow lamps glide past and only draw the edges
+    t < CUT1 ? [[-2.75 + 3.15 * soft(t / CUT1), 1.5, 1.2], [0.28, 0, 0.1], [0, 1.5, 0.4], [0.62, 0.66, 1], 10 * ease(t, 0, 0.35)] : t < CUT2 ? [[2.6 - 3 * soft((t - CUT1) / (CUT2 - CUT1)), 1.2, 2.2], [0.25, 0, -0.05], [0.2, 1.4, 0], [0.75, 0.7, 1], 7] : [[-3.4, 0.6, -0.6], [0.1, 0, 0.5], [0, 2, 0], [0.42, 0.4, 1], 9 * ease(t, CUT2 - 0.6, 4.6) * out],
+    t < CUT1 ? [[0.4, -1.1, 2.6], [1.4, 0, 0], [0, 0.1, 0.1], [0.4, 0.2, 1], 5 * ease(t, 0.5, 1.6)] : t < CUT2 ? [[1.2, 2, -0.8], [1.3, 0, 0], [0, 0.3, 0.6], [0.6, 0.4, 1], 14 * (0.35 + 0.65 * ease(t, CUT1, 2.8))] : [[3.4, 0.4, -0.7], [0.1, 0, -0.5], [0, 2, 0], [0.66, 0.36, 1], 9 * ease(t, CUT2 + 0.4, 5.2) * out],
+    // the big soft window behind the camera: comes with the hit and lights the faces
+    [[0.4, 2.4, 7], [8, 0, 0], [0, 5, 0.5], [0.94, 0.94, 1], 1.35 * on + 2.2 * hit],
+    // the bright band that wipes over the faces and the name after the hit
+    [[-6 + 12 * ease(t, HIT + 0.35, HIT + 2.4), 0, 6.5], [0.5, 0, 0], [0.55, 4, 0], [1, 0.98, 1], 5 * (t > HIT ? 1 : 0) * out],
+    [[0, 4.4, -0.4], [1.8, 0, 0], [0, 0, 0.5], [0.8, 0.78, 1], 5 * ease(t, 4.6, 6) * out],
+    [[0, -0.9, 6.6], [3, 0, 0], [0, 0.4, 0], [0.4, 0.2, 1], 0.9 * on],
+  ];
+  const sunI = t < CUT2 ? 0 : (5 + 30 * ease(t, CUT2, HIT - 0.15) ** 2 * (1 - 0.72 * ease(t, HIT, HIT + 1.2)) + 50 * hit) * ease(t, CUT2 - 0.4, CUT2 + 0.4) * out;
+  return { cam: camera(t), star, tilt: fly * -4, shown: +(t > 4.3), lamps, sun: [0.05, 0.12 + 0.35 * ease(t, CUT2, 9), -2.3, 0.07], sunCol: [0.34 * sunI, 0.2 * sunI, sunI, 0], pulse: t < CUT2 ? 0 : t > HIT + 0.02 ? 2 : lin(t, 4.05, HIT) ** 1.5 * 1.02 + 0.001, lit: 0.3 * on + 1.6 * hit, glow: (s > 0 && t < HIT ? 5 : 0) + (t >= HIT ? 0.65 * out + 26 * Math.exp(-(t - HIT) * 4) : 0), fog: t < CUT2 ? 0.0 : 0.045, word: +(t >= HIT), hit };
+}
+
+let P, tx, acc, motes, full, chain, st;
+const ready = (window.ready = (async () => {
+  tx = await solids(); P = { trace: program(QUAD, TRACE), mote: program(MOTES, MOTE), mix: program(QUAD, MIX), down: program(QUAD, DOWN), up: program(QUAD, UP), streak: program(QUAD, STREAK), final: program(QUAD, FINAL) };
+  acc = target(W, H, gl.RGBA32F); motes = target(W, H); full = target(W, H); chain = Array.from({ length: 7 }, (_, i) => [target(W >> (i + 1), H >> (i + 1)), target(W >> (i + 1), H >> (i + 1))]); st = [target(W >> 2, H >> 2), target(W >> 2, H >> 2)]; gl.bindVertexArray(gl.createVertexArray());
+})());
+// timers of a page in the background only tick once a second, messages do not
+const port = new MessageChannel(), nap = () => new Promise((r) => { port.port1.onmessage = r; port.port2.postMessage(0); });
+const settle = async () => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) await nap(); gl.deleteSync(s); };
+async function draw(t, spp = 128) {
+  const a = scene(t), b0 = scene(Math.min(t + SHUTTER, LENGTH)), cut = [CUT1, CUT2, HIT].some((c) => t < c && t + SHUTTER >= c), b = cut ? a : b0, each = 4;
+  const uni = { spp: each, word: a.word, cam: arr(4, [...a.cam, ...b.cam]), star: arr(4, [a.star, [a.tilt, 0, 0, a.shown], b.star, [b.tilt, 0, 0, 0]]), Lc: arr(4, [...a.lamps, ...b.lamps].map((l) => [...l[0], 0])), Lu: arr(4, a.lamps.map((l) => [...l[1], 0])), Lv: arr(4, a.lamps.map((l) => [...l[2], 0])), Lcol: arr(3, a.lamps.map((l) => l[3].map((x) => x * l[4]))), sun: arr(4, [a.sun]), sunCol: arr(4, [a.sunCol]), pulse: a.pulse, lit: a.lit, starGlow: a.glow, fog: a.fog };
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, acc.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE);
+  for (let i = 0; i < spp; i += each) { gl.enable(gl.BLEND); run(P.trace, acc, { S: tx[0], Wd: tx[1] }, { ...uni, pass: Math.round(t * 600) * 64 + i }); tri(); await settle(); }
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, motes.fb); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
+  const mu = { cam: uni.cam, t, dt: cut ? 0 : SHUTTER, hitAt: HIT, hitPos: new Float32Array(DOCK), sun: uni.sun, sunCol: uni.sunCol, n: spp };
+  if (t >= CUT2) { run(P.mote, motes, { A: acc }, { ...mu, kind: 0 }); gl.drawArrays(gl.POINTS, 0, 900 * 12); } if (t >= HIT && t < HIT + 2.4) { run(P.mote, motes, { A: acc }, { ...mu, kind: 1 }); gl.drawArrays(gl.POINTS, 0, 420 * 12); } if (t >= 4.3 && t < 6.4) { run(P.mote, motes, { A: acc }, { ...mu, kind: 2 }); gl.drawArrays(gl.POINTS, 0, 700 * 12); }
+  gl.disable(gl.BLEND); run(P.mix, full, { A: acc, B: motes }, { n: spp }); tri();
+  let src = full; for (const [d] of chain) { run(P.down, d, { A: src }, { px: new Float32Array([1 / src.w, 1 / src.h]) }); tri(); src = d; }
+  for (let i = chain.length - 2; i >= 0; i--) { run(P.up, chain[i][1], { A: src, B: chain[i][0] }, { px: new Float32Array([1 / src.w, 1 / src.h]), k: 1 }); tri(); src = chain[i][1]; }
+  let s = chain[1][0]; [1, 5, 22].forEach((k, i) => { run(P.streak, st[i % 2], { A: s }, { k, n: i ? 0 : 1, px: new Float32Array([1 / (W >> 2), 1]) }); tri(); s = st[i % 2]; });
+  run(P.final, null, { A: full, B: chain[0][1], C: s }, { t, flash: a.hit, dim: 1 }); tri(); await settle();
+}
+const grab = async (t, spp, type = "image/jpeg") => { await draw(t, spp); const b = await new Promise((r) => cv.toBlob(r, type, 1)); const u = new Uint8Array(await b.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+</script>

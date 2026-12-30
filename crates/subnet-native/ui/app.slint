@@ -30,7 +30,7 @@ import { Shell } from "shell.slint";
 import { ServerItem, ChannelItem, MessageItem, TemplateItem, Duration, SwitchItem, Activity, BadgeItem, TierItem, ShopItem, QuestItem, TxItem, FriendItem, ConnItem, RoleItem, PermRow, ModMember, BanItem, AuditItem, AccItem, Song } from "types.slint";
 import { Panel, MenuRow } from "parts.slint";
 import { DmMenu, DmEditDialog } from "dmmenu.slint";
-import { Btn } from "widgets.slint";
+import { Btn, HintLayer } from "widgets.slint";
 import { Ui } from "state.slint";
 
 import { TrayMenu } from "traymenu.slint";
@@ -411,6 +411,8 @@ export component AppWindow inherits Window {
 
         if signed-in && Ui.tour-step > 0: TourShow { y: 36px; height: parent.height - 36px; }
         if signed-in && Ui.film-open && !intro && !compact: FilmShow { y: 36px; height: parent.height - 36px; }
+
+        HintLayer { }
 
         // the window edges: grab one and pull to make SUBNET bigger or smaller
         if !root.is-maximized && !mac: Rectangle {

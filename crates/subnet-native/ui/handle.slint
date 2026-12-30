@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Icons, Icon } from "icons.slint";
 import { Ui } from "state.slint";
-import { Tip } from "widgets.slint";
+import { HoverHint } from "widgets.slint";
 
 // The pronouns next to a username; resting on them says what they are.
 export component Pronouns inherits Rectangle {
@@ -11,7 +11,7 @@ export component Pronouns inherits Rectangle {
     height: t.preferred-height;
     t := Text { text: root.text; color: Theme.starlight; font-size: root.font; vertical-alignment: center; }
     ta := TouchArea { }
-    if ta.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: @tr("Pronomen"); }
+    HoverHint { on: ta.has-hover; text: @tr("Pronomen"); }
 }
 
 // A username. Resting on it for two seconds shows the SUBNET-ID underneath,

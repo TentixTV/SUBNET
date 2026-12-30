@@ -193,6 +193,31 @@ export component Tip inherits Rectangle {
     label := Text { text: root.text; color: fg; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
 }
 
+// A hint in the window's top layer: no card can cut it off. HoverHint fills it, HintLayer draws it.
+global Hint {
+    in-out property <string> text;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <int> life;
+}
+// Shows a hint over its parent while `on`. It keeps reporting, so the hint also goes when the card closes under the pointer.
+export component HoverHint inherits Rectangle {
+    in property <bool> on;
+    in property <string> text;
+    function show() { Hint.x = self.absolute-position.x + self.width / 2; Hint.y = self.absolute-position.y; Hint.text = root.text; Hint.life = 3; }
+    changed on => { if on { show(); } else { Hint.text = ""; } }
+    changed text => { if on { show(); } }
+    Timer { interval: 100ms; running: on; triggered => { show(); } }
+}
+export component HintLayer inherits Rectangle {
+    Timer { interval: 100ms; running: Hint.text != ""; triggered => { Hint.life -= 1; if Hint.life <= 0 { Hint.text = ""; } } }
+    if Hint.text != "": Tip {
+        x: max(8px, min(root.width - self.width - 8px, Hint.x - self.width / 2));
+        y: max(8px, Hint.y - self.height - 6px);
+        text: Hint.text;
+    }
+}
+
 // Round profile picture: initials on the profile colour, status dot cut in.
 export component Avatar inherits Rectangle {
     in property <string> name;
@@ -296,7 +321,7 @@ export component NameCopy inherits Rectangle {
     Icon { d: done ? Icons.check : Icons.copy; size: 15px; tint: done ? #34d399 : (nt.has-hover ? Theme.starlight : Theme.mist); }
     nt := TouchArea { mouse-cursor: pointer; clicked => { Ui.copy(root.username); done = true; dt.running = true; } }
     dt := Timer { interval: 1500ms; running: false; triggered => { done = false; self.running = false; } }
-    if nt.has-hover: Tip { x: (parent.width - self.width) / 2; y: -self.height - 6px; z: 30; text: done ? @tr("Kopiert") : @tr("Benutzernamen kopieren"); }
+    HoverHint { on: nt.has-hover; text: done ? @tr("Kopiert") : @tr("Benutzernamen kopieren"); }
 }
 
 // Animated switch: the knob glides over and the track fills violet.
