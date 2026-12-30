@@ -2,8 +2,8 @@
 <style>body{margin:0;background:#000}canvas{display:block}</style>
 <canvas id="c"></canvas>
 <script>
-// Twenty seconds out of the black and back into it: the logo as a real solid in dark fog, path traced. draw(t, samples) renders one finished frame.
-const q = new URLSearchParams(location.search), W = +(q.get("w") ?? 1080), H = Math.round(W * 16 / 9), LENGTH = 20, BLACK = 16.9, FPS = 24, SHUTTER = 0.5 / FPS;
+// Twenty-four seconds out of the black and back into it: the logo as a real solid in dark fog, path traced. draw(t, samples) renders one finished frame.
+const q = new URLSearchParams(location.search), W = +(q.get("w") ?? 1080), H = Math.round(W * 16 / 9), LENGTH = 24, BLACK = 21.6, FPS = 24, SHUTTER = 0.5 / FPS;
 const cv = document.getElementById("c"); cv.width = W; cv.height = H;
 const gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
 gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
@@ -19,7 +19,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 uniform sampler2D S; uniform vec2 res; uniform int pass, spp; uniform float now;
 uniform vec4 cam[4];               // [open, close] eye+fov, target+aperture
 uniform vec4 Lc[12], Lu[12], Lv[12]; // six rectangles, open and close: centre+strength, half axes, colour in .w of u, v
-uniform vec3 Lcol[6]; uniform vec4 sun, sunCol; uniform float pulse, lit, fog; uniform vec4 spark, sparkCol; // the light that runs through the ring: place, colour
+uniform vec3 Lcol[6]; uniform vec4 sun, sunCol; uniform float pulse, lit, fog, calm; uniform vec2 roll; uniform vec4 spark, sparkCol; // the light that runs through the ring: place, colour
 out vec4 o;
 #define PI 3.14159265
 ${NOISE}
@@ -73,7 +73,7 @@ vec3 lights(vec3 o, vec3 d, float far){ vec3 e = vec3(0);
   return e + ball(o, d, far); }
 vec3 ringTint(vec2 p){ float x = axis(p).x; return mix(vec3(.13, .035, 1.), vec3(.42, .03, 1.), smoothstep(.35, 1., abs(x))); }
 vec3 glow(float id, vec3 p){
-  if (id == 2.) { float x = along(p.xy) - pulse; vec3 c = ringTint(p.xy); return c * lit + (c * 2.5 + vec3(1., .75, 1.8)) * exp(-x * x * 2600.) * sparkCol.a * 3. + c * step(x, 0.) * exp(x * 11.) * sparkCol.a * 3.; }
+  if (id == 2.) { float x = along(p.xy) - pulse, core = clamp(-logo(p.xy).z / .03, 0., 1.); core *= core; vec3 c = ringTint(p.xy); return c * lit + (c * 10. * (.35 + core) + vec3(1., .72, 1.5) * 9. * core * core) * exp(-x * x * 3200.) * sparkCol.a + c * (.3 + core) * step(x, 0.) * exp(x * 9.) * sparkCol.a * 3.; }
   return vec3(0); }
 vec3 shade(vec3 ro, vec3 rd, inout float cover){
   vec3 L = vec3(0), T = vec3(1); float depth = 0.;
@@ -89,9 +89,9 @@ vec3 shade(vec3 ro, vec3 rd, inout float cover){
     if (h.y == 0.) break;
     vec3 p = ro + rd * h.x, n; float id = h.y, a; vec3 F0; float dif = 0.;
     if (b == 0) cover = id == 9. ? 0. : 1.;
-    if (id == 9.) { vec2 q = p.xz * 2.4, e = vec2(.03, 0); float s = .55 * exp(-h.x * .12);
+    if (id == 9.) { vec2 q = p.xz * 2.4, e = vec2(.03, 0); float s = calm * exp(-h.x * .12);
       #define WAVE(v) (vn((v) + now * vec2(.22, .13)) * .6 + vn((v) * 2.3 - now * vec2(.17, .31)) * .3 + vn((v) * 5.9 + now * .4) * .1)
-      n = normalize(vec3(WAVE(q) - WAVE(q + e.xy), e.x / (.16 * s), WAVE(q) - WAVE(q + e.yx))); a = .012; F0 = vec3(.03); }
+      n = normalize(vec3(WAVE(q) - WAVE(q + e.xy), e.x / (.16 * s), WAVE(q) - WAVE(q + e.yx))); a = .012; F0 = vec3(mix(.42, .06, smoothstep(.12, .4, calm))); }
     else { n = normal(p); vec2 sc = rot(.6) * p.xy; float smear = fbm(p.xy * 5. + p.z * 7.), line = pow(vn(vec2(sc.x * 700., sc.y * 5.)), 7.) + pow(vn(vec2(sc.y * 520., sc.x * 7.) + 40.), 9.); n = normalize(n + (vec3(vn(p.xy * vec2(620., 45.)), vn(p.yx * vec2(620., 45.) + 9.), .5) - .5) * (.018 + .05 * line)); L += T * glow(id, p); F0 = vec3(.93, .92, .97); a = mix(.018, .09, smoothstep(.35, .72, smear)) + .05 * line; F0 *= mix(1., .72, smoothstep(.4, .8, smear)); if (id == 2.) F0 = ringTint(p.xy) * .75 + .1; else dif = .05; }
     if (dot(n, rd) > 0.) n = reflect(n, rd);
     if (dif > 0. && b < 2) { // soft share of the paint: one lamp, straight
@@ -111,7 +111,7 @@ void main(){
   for (int i = 0; i < spp; i++) {
     float k = rnd(); vec4 e = mix(cam[0], cam[2], k), g = mix(cam[1], cam[3], k);
     for (int j = 0; j < 6; j++) { lc[j] = mix(Lc[j].xyz, Lc[j + 6].xyz, k); lu[j] = Lu[j].xyz; lv[j] = Lv[j].xyz; }
-    vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f);
+    vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f); float ro_ = mix(roll.x, roll.y, k); r = r * cos(ro_) + up * sin(ro_); up = cross(r, f);
     vec2 uv = (gl_FragCoord.xy + rnd2() - .5 - res * .5) / res.x * 2. * e.w;
     float fd = length(g.xyz - e.xyz), an = rnd() * 2. * PI; vec2 l = sqrt(rnd()) * vec2(cos(an), sin(an)) * g.w;
     vec3 ro = e.xyz + r * l.x + up * l.y, rd = normalize(e.xyz + (f + r * uv.x + up * uv.y) * fd - ro);
@@ -123,14 +123,14 @@ const QUAD = `#version 300 es
 void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0, 1); }`;
 // Dust in the light and the sparks of the hit, drawn as out-of-focus discs, several moments per shutter
 const MOTES = `#version 300 es
-precision highp float; uniform vec4 cam[4]; uniform vec2 res; uniform float t, dt; uniform vec4 sun, sunCol, spark, sparkCol; out vec4 col; out float front;
+precision highp float; uniform vec4 cam[4]; uniform vec2 res; uniform float t, dt; uniform vec2 roll; uniform vec4 sun, sunCol, spark, sparkCol; out vec4 col; out float front;
 float h(float n){ return fract(sin(n * 91.3458) * 47453.5453); }
 const int SUB = 12;
 void main(){ float id = float(gl_VertexID / SUB), k = float(gl_VertexID % SUB) / float(SUB), now = t + dt * k; vec4 e = mix(cam[0], cam[2], k), g = mix(cam[1], cam[3], k);
   vec3 p; float size, b; vec3 c;
   p = vec3(h(id) * 5. - 2.5, h(id + 9.1) * 3.4 - 1.1, h(id + 3.7) * 4.6 - 1.8); float a = 6.2832 * h(id + 5.); p += vec3(sin(now * .5 + a) + now * .05, cos(now * .37 + a * 2.) + now * .05, sin(now * .43 + a * 3.)) * .09; size = .0016 + .0026 * h(id + 2.);
   vec3 w = p - sun.xyz, w2 = p - spark.xyz; float fwd = .25 + 2. * pow(max(0., dot(normalize(w), -normalize(p - e.xyz))), 6.); c = sunCol.rgb * .03 * fwd / (dot(w, w) + .3) + sparkCol.rgb * .5 / (dot(w2, w2) + .02); b = .5 + .5 * sin(now * (1. + 3. * h(id + 1.)) + a);
-  vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f), q = p - e.xyz; float z = dot(q, f), fd = length(g.xyz - e.xyz);
+  vec3 f = normalize(g.xyz - e.xyz), r = normalize(cross(f, vec3(0, 1, 0))), up = cross(r, f), q = p - e.xyz; float lean = mix(roll.x, roll.y, k); r = r * cos(lean) + up * sin(lean); up = cross(r, f); float z = dot(q, f), fd = length(g.xyz - e.xyz);
   vec2 s = vec2(dot(q, r), dot(q, up)) / z / e.w; gl_Position = vec4(s.x, s.y * res.x / res.y, 0, 1); if (z < .15) gl_Position = vec4(9, 9, 9, 1);
   float coc = abs(z - fd) / z * g.w / e.w * res.x * .9 / fd, px = size / z / e.w * res.x; float R = min(max(coc + px, 1.1), res.x * .014); gl_PointSize = R * 2.; col = vec4(c * b * min(1., px * px / (R * R) * 6.) / float(SUB), 1); front = p.z; }`;
 const MOTE = `#version 300 es
@@ -147,9 +147,9 @@ const FINAL = HEAD + `${NOISE}
 vec3 aces(vec3 v){ v = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * v; v = (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081); return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * v, 0., 1.); }
 void main(){ vec2 u = gl_FragCoord.xy / res, c = u - .5; float ab = .0016 * dot(c, c) * 4.; vec3 s;
   s = vec3(texture(A, u + c * ab).r, texture(A, u).g, texture(A, u - c * ab).b);
-  s += texture(B, u).rgb * .04 + texture(C, u).rgb * vec3(.34, .3, .9) * .16;
+  vec3 gl = texture(B, u).rgb; s = s * .9 + gl * vec3(.082, .06, .08) + texture(C, u).rgb * vec3(.34, .3, .9) * .12;
   s *= 1. - .55 * smoothstep(.25, .85, length(c * vec2(.8, 1.)));
-  s = aces(s * .5 * level); s = pow(s, vec3(1. / 2.2)); s = mix(s, s * s * (3. - 2. * s), .75);
+  s = aces(s * .5 * level); s = pow(s, vec3(1. / 2.2)); s = mix(s, s * s * (3. - 2. * s), .7); float lu = dot(s, vec3(.3, .5, .2)); s += mix(vec3(-.012, .004, .022), vec3(.05, .012, -.03), smoothstep(.04, .6, lu)) * smoothstep(0., .06, lu);
   start(uvec3(gl_FragCoord.xy, t * 1000.)); float gr = rnd() + rnd() - 1.; s += min(1., level * 4.) * gr * (.009 + .02 * s.g * (1. - s.g)); o = vec4(s, 1); }`;
 
 function program(v, f) { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; }
@@ -183,33 +183,39 @@ async function solids() {
 
 // ------------------------------------------------------------ the direction: what happens when
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (t, a, b) => clamp((t - a) / (b - a)), soft = (x) => x * x * (3 - 2 * x), ease = (t, a, b) => soft(lin(t, a, b)), mixv = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
-// four looks, hard cuts; it rises out of the black and sinks back into it, so the loop has no gap
-const level = (t) => (ease(t, 0.15, 2.6) * (1 - ease(t, BLACK - 1.5, BLACK))) ** 2;
-const CUTS = [0, 4.6, 7.8, 10.6, LENGTH], shot = (t) => { const i = CUTS.findIndex((c, n) => t < CUTS[n + 1]); return [i, lin(t, CUTS[i], i < 3 ? CUTS[i + 1] : BLACK)]; };
-const RUN = [[0.2, 0.62], [0.78, 1.12], [-0.4, -0.2], [-0.05, 1.12]]; // the light in the ring, per look
-const VIEWS = [ // eye, target, field, aperture: from, to
-  [[[-1.0, -0.62, 0.62], [-0.62, -0.6, 0.86]], [[-0.55, -0.26, 0], [-0.16, -0.16, 0.08]], 0.36, 0.028],
-  [[[1.22, 0.86, 0.72], [0.98, 0.34, 1.0]], [[0.62, 0.42, 0], [0.62, 0.42, 0]], 0.34, 0.028],
-  [[[-0.86, -0.98, 1.05], [-0.42, -0.92, 1.25]], [[-0.12, -0.06, 0], [0.02, 0.06, 0]], 0.5, 0.02],
-  null];
-const camera = (t) => { const [i, k] = shot(t);
-  if (i < 3) { const [e, g, f, a] = VIEWS[i]; return [[...mixv(e[0], e[1], k), f], [...mixv(g[0], g[1], k), a]]; }
-  const z = 5.1 - 1.25 * k, a = 0.42 - 0.72 * k; return [[Math.sin(a) * z, -0.72 + 0.32 * k, Math.cos(a) * z, 0.27], [0, -0.06, 0, 0.014]]; };
-const wave = (k, m, w) => Math.exp(-(((k - m) / w) ** 2));
+// five looks, hard cuts; it rises out of the black and sinks back into it, so the loop has no gap
+const level = (t) => (ease(t, 0.15, 3) * (1 - ease(t, BLACK - 1.7, BLACK))) ** 2;
+const CUTS = [0, 4.8, 8.8, 12.2, 15.6, LENGTH], shot = (t) => { const i = CUTS.findIndex((c, n) => t < CUTS[n + 1]); return [i, lin(t, CUTS[i], i < 4 ? CUTS[i + 1] : BLACK)]; };
+const RUN = [[-0.05, 0.5], [0.12, 0.8], [0.7, 1.12], [-0.4, -0.3], [0.05, 1.12]]; // the light in the ring, per look
+const wave = (k, m, w) => Math.exp(-(((k - m) / w) ** 2)), STAR = [0.6015, 0.4837, 0];
+const ring = (u) => { const g = clamp(u) * 5.05 - 1.1, x = -Math.cos(g), y = -0.195 * Math.sin(g), c = Math.cos(0.345), n = Math.sin(0.345); return [c * x - n * y, n * x + c * y, 0.2 - 0.36 * x * x]; };
+const orbit = (k) => { const a = 0.95 - 1.15 * k; return [STAR[0] + 0.95 * Math.sin(a), STAR[1] + 0.02 - 0.24 * k, 0.95 * Math.cos(a)]; };
+const add = (a, ...b) => a.map((x, i) => x + b[i]);
+// eye, target, field, aperture, lean
+const SHOTS = [
+  (k) => [[0.45 - 0.4 * k, -0.56 - 0.06 * k, 3.1 - 0.5 * k], [0.08, -2.44 + 0.12 * soft(k), 0], 0.31, 0.005, 0.07 - 0.09 * k], // the logo upside down in the water
+  (k) => { const u = 0.12 + 0.68 * k, p = ring(u - 0.075); return [add(p, -0.1 + 0.05 * k, 0.17 - 0.1 * k, 0.4), add(ring(u + 0.03), 0, 0.02, 0), 0.46, 0.02, -0.22 + 0.3 * k]; }, // along the ring, right behind the light
+  (k) => [orbit(k), [STAR[0], STAR[1] - 0.02, 0], 0.34, 0.022, 0.12 - 0.16 * k], // around the star, the lamp passes behind it
+  (k) => { const z = 2.7 - 3.0 * k ** 1.9; return [[0.35 * (1 - k) - 0.17 * k, -0.35 * (1 - k) + 0.27 * k, z], [-0.17, 0.27 + 0.04 * k, z - 1.6], 0.42, 0.018, 0.3 * k ** 2 - 0.1]; }, // through the logo into the light
+  (k) => { const z = 3.7 + 1.1 * soft(k), a = -0.42 + 0.62 * k; return [[Math.sin(a) * z, -0.98 + 0.62 * soft(k), Math.cos(a) * z], [0, -0.2 + 0.1 * k, 0], 0.29, 0.012, 0]; }, // the light rises out of the water behind it
+];
+const camera = (t) => { const [i, k] = shot(t), [e, g, f, a, r] = SHOTS[i](k); return { cam: [[...e, f], [...g, a]], roll: r }; };
 function scene(t) {
-  const [i, k] = shot(t), dim = [[0.42, 0.4, 1], [0.7, 0.68, 1], [0.5, 0.2, 1]];
+  const [i, k] = shot(t), warm = [1, 0.3, 0.72], cold = [0.2, 0.42, 1], white = [0.75, 0.72, 1];
   const bar = (c, u, v, col, s) => [c, u, v, col, s], off = bar([0, 9, 0], [1, 0, 0], [0, 0, 1], [0, 0, 0], 0);
-  // narrow lamps that glide past and only draw edges; the logo is never lit from the front
+  // narrow lamps that glide past and only draw edges: cold from the left, warm from the right; never from the front
   const lamps = [
-    [bar([-2.9 + 3.9 * k, 1.5, 1.1], [0.16, 0, 0.06], [0, 1.4, 0.4], dim[1], 8), bar([0.4, -0.9, 2.4], [1.4, 0, 0], [0, 0.05, 0.1], dim[2], 3)],
-    [bar([2.6 - 2.6 * k, 1.9, 1.3], [0.16, 0, -0.05], [0.1, 1.1, 0.3], dim[1], 9), bar([-1.6, 0.6, 1.4], [0.05, 0, 0.1], [0, 1, 0], dim[2], 5)],
-    [bar([-2.4, 0.4 + 0.5 * k, -0.4], [0.05, 0, 0.3], [0, 1.6, 0], dim[0], 6), bar([1.9, 1.6 - k, 0.2], [0.1, 0, -0.2], [0, 1, 0], dim[2], 5)],
-    [bar([-3.2, 0.5, -0.7], [0.05, 0, 0.35], [0, 1.8, 0], dim[0], 6 * (0.5 + 0.5 * k)), bar([3.2, 0.6, -0.9], [0.05, 0, -0.35], [0, 1.8, 0], dim[2], 6 * (1 - 0.4 * k)), bar([-4 + 8 * k, 3.4, 4], [0.35, 0, 0], [0, 0.5, 0.5], dim[1], 2.2)],
+    [bar([-2.6, 0.6, -0.5], [0.05, 0, 0.3], [0, 1.6, 0], cold, 6), bar([2.6, 0.4, -0.6], [0.05, 0, -0.3], [0, 1.6, 0], warm, 4)],
+    [bar([-2.4 + 4 * k, 1.6, 0.9], [0.14, 0, 0.05], [0, 1.2, 0.4], cold, 7), bar([1.6 - 2 * k, -0.7, 1.9], [0.7, 0, 0], [0, 0.05, 0.1], warm, 2.5)],
+    [bar([-0.9 + 1.2 * k, 1.9, 0.8], [0.14, 0, -0.05], [0.1, 0.9, 0.3], white, 5), bar([2.4, 0.2, 0.3], [0.05, 0, 0.12], [0, 1.1, 0], warm, 5), bar([-1.7, 0.4, 0.6], [0.05, 0, 0.1], [0, 1, 0], cold, 5)],
+    [bar([-2.2, 0.4, -0.3], [0.05, 0, 0.3], [0, 1.6, 0], cold, 7), bar([2.2, 0.6, -0.3], [0.05, 0, -0.3], [0, 1.6, 0], warm, 5)],
+    [bar([-3.2, 0.5, -0.7], [0.05, 0, 0.35], [0, 1.8, 0], cold, 6 * ease(k, 0, 0.5)), bar([3.2, 0.6, -0.9], [0.05, 0, -0.35], [0, 1.8, 0], warm, 5 * ease(k, 0.1, 0.6))],
   ][i].concat(Array(6).fill(off)).slice(0, 6);
-  // one strong lamp behind the logo, never in the picture: the solid cuts its light into shafts
-  const s = [[-0.35 + 0.5 * k, 1.75, -1.5, 11], [0.15 + 0.75 * k, 1.8, -1.3, 8], [0.5 - 0.5 * k, 1.35, -1.75, 22], [-0.5 + 0.95 * k, 0.34 - 0.2 * k, -1.7, (12 + 27 * wave(k, 0.46, 0.2)) * (1 - 0.8 * ease(k, 0.74, 1))]][i], e = s[3] * (1 + 0.9 * Math.exp(-k * [4, 3.2, 2.8, 6][i] / 0.35) * (i ? 1 : 0));
-  const u = RUN[i][0] + (RUN[i][1] - RUN[i][0]) * k, g = clamp(u) * 5.05 - 1.1, x = -1.0 * Math.cos(g), y = -0.195 * Math.sin(g), c = Math.cos(0.345), n = Math.sin(0.345), on = ease(u, -0.03, 0.06) * (1 - ease(u, 0.97, 1.08));
-  return { cam: camera(t), lamps, sun: [s[0], s[1], s[2], 0.085], sunCol: [0.33 * e, 0.19 * e, e, 0], pulse: u, lit: 0.035, spark: [c * x - n * y, n * x + c * y, 0.2 - 0.36 * x * x, 0], sparkCol: [0.16 * on, 0.06 * on, 0.42 * on, on], fog: [0.21, 0.21, 0.23, 0.26][i] };
+  // one strong lamp behind the logo, never in the picture itself: the solid cuts its light into shafts
+  const o = orbit(0.62), rise = ease(k, 0.02, 0.62);
+  const s = [[0.1 - 0.25 * k, 0.3, -1.6, 34], [0.9 - 0.5 * k, 1.5, -1.5, 9], [...STAR.map((x, n) => x + (x - o[n]) * 1.55), 9 * (1 + 0.9 * wave(k, 0.62, 0.2))], [-0.1, 0.42, -2.1, 9 + 7 * k * k], [-0.3 + 0.35 * k, -1.0 + 1.16 * rise, -2.1, (10 + 25 * wave(k, 0.5, 0.2)) * (1 - 0.8 * ease(k, 0.75, 1))]][i], e = s[3];
+  const u = RUN[i][0] + (RUN[i][1] - RUN[i][0]) * k, on = ease(u, -0.03, 0.06) * (1 - ease(u, 0.97, 1.08));
+  return { ...camera(t), lamps, sun: [s[0], s[1], s[2], 0.085], sunCol: [0.4 * e, 0.22 * e, e, 0], pulse: u, lit: 0.035, spark: [...ring(u), 0], sparkCol: [0.22 * on, 0.07 * on, 0.55 * on, on], fog: [0.1, 0.2, 0.2, 0.2, 0.26][i], calm: i ? 0.55 : 0.022 };
 }
 
 let P, tx, acc, motes, full, chain, st;
@@ -223,11 +229,11 @@ const settle = async () => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLET
 async function draw(t, spp = 128) {
   if (!level(t)) spp = 4;
   const a = scene(t), b0 = scene(Math.min(t + SHUTTER, LENGTH - 1e-6)), gap = shot(t)[0] !== shot(Math.min(t + SHUTTER, LENGTH - 1e-6))[0], b = gap ? a : b0, each = 4;
-  const uni = { spp: each, now: t, cam: arr(4, [...a.cam, ...b.cam]), Lc: arr(4, [...a.lamps, ...b.lamps].map((l) => [...l[0], 0])), Lu: arr(4, a.lamps.map((l) => [...l[1], 0])), Lv: arr(4, a.lamps.map((l) => [...l[2], 0])), Lcol: arr(3, a.lamps.map((l) => l[3].map((x) => x * l[4]))), sun: arr(4, [a.sun]), sunCol: arr(4, [a.sunCol]), spark: arr(4, [a.spark]), sparkCol: arr(4, [a.sparkCol]), pulse: a.pulse, lit: a.lit, fog: a.fog };
+  const uni = { spp: each, now: t, cam: arr(4, [...a.cam, ...b.cam]), Lc: arr(4, [...a.lamps, ...b.lamps].map((l) => [...l[0], 0])), Lu: arr(4, a.lamps.map((l) => [...l[1], 0])), Lv: arr(4, a.lamps.map((l) => [...l[2], 0])), Lcol: arr(3, a.lamps.map((l) => l[3].map((x) => x * l[4]))), sun: arr(4, [a.sun]), sunCol: arr(4, [a.sunCol]), spark: arr(4, [a.spark]), sparkCol: arr(4, [a.sparkCol]), pulse: a.pulse, roll: new Float32Array([a.roll, b.roll]), lit: a.lit, calm: a.calm, fog: a.fog };
   gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, acc.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE);
   for (let i = 0; i < spp; i += each) { gl.enable(gl.BLEND); run(P.trace, acc, { S: tx }, { ...uni, pass: Math.round(t * 600) * 64 + i }); tri(); await settle(); }
   gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, motes.fb); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
-  run(P.mote, motes, { A: acc }, { cam: uni.cam, t, dt: gap ? 0 : SHUTTER, sun: uni.sun, sunCol: uni.sunCol, spark: uni.spark, sparkCol: uni.sparkCol, n: spp }); gl.drawArrays(gl.POINTS, 0, 1400 * 12);
+  run(P.mote, motes, { A: acc }, { cam: uni.cam, roll: uni.roll, t, dt: gap ? 0 : SHUTTER, sun: uni.sun, sunCol: uni.sunCol, spark: uni.spark, sparkCol: uni.sparkCol, n: spp }); gl.drawArrays(gl.POINTS, 0, 1400 * 12);
   gl.disable(gl.BLEND); run(P.mix, full, { A: acc, B: motes }, { n: spp }); tri();
   let src = full; for (const [d] of chain) { run(P.down, d, { A: src }, { px: new Float32Array([1 / src.w, 1 / src.h]) }); tri(); src = d; }
   for (let i = chain.length - 2; i >= 0; i--) { run(P.up, chain[i][1], { A: src, B: chain[i][0] }, { px: new Float32Array([1 / src.w, 1 / src.h]), k: 1 }); tri(); src = chain[i][1]; }
